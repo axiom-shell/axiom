@@ -23,7 +23,7 @@ Arguments: `$ARGUMENTS`
 - With `--since <sha>`: the scope is `git diff <sha>` less what a merge of the base brought in (`git diff <sha> HEAD -- $(git diff --name-only <sha>..HEAD --no-merges)` plus the merge's conflicted files); slices already reviewed and unchanged are never reviewed again. Record the reviewed sha in `<state>/state.md` after each round.
 - With `--since <sha>` where `<sha>` is not an ancestor of HEAD (a rebased stack part), the scope is `git diff <sha> HEAD -- $(git diff --name-only <base> HEAD)`: the files the part itself changes; what its new base brought into them is named to the reviewers as base changes, not the branch's.
 - Uncommitted edits under `.claude/` are tooling, not the branch, unless its commits touch them.
-- Leave out generated files (`docs/dev/generated/`, `docs/dev/config/`, `qml/config/i18n/*.json`, `qml/config/json/config.schema.json`, `qml/config/themes/template/`) and pure renames.
+- Leave out generated files (`docs/dev/generated/`, `qml/config/i18n/*.json`, `qml/config/json/config.schema.json`, `qml/config/themes/template/`) and pure renames.
 - The purpose: the arguments, plus the commit subjects. Where they disagree, tell the reviewers both.
 - A branch built before it had a ledger: the first audit's consistency findings are debt the branch carried, not drift it added. Report them to the user as one batch with the size of each fix; they are fixed in that branch only when the user says so, otherwise they become an `/align` follow-up. Later rounds hold the branch to the ledger as usual.
 

@@ -657,7 +657,7 @@ func TestDevChoiceReadModifyWrite(t *testing.T) {
 	}
 }
 
-// Every polled topic names its request and state types (what rpc.md shows)
+// Every polled topic names its request and state types (what rpc-shapes.json carries)
 func TestSourcesDeclareTypes(t *testing.T) {
 	t.Parallel()
 	d := &Daemon{opts: Options{Getenv: func(string) string { return "" }, Log: slog.New(slog.DiscardHandler)}}

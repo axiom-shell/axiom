@@ -4,7 +4,7 @@
 #
 #   0. builds the generated files (scripts/generate.sh: the schema from
 #      qml/config/schema/, the binary's embedded copies, the reference docs in
-#      docs/dev/config and docs/dev/generated, and the shared fixtures when a
+#      docs/dev/generated, and the shared fixtures when a
 #      change touches what they're recorded from)
 #   1. formats changed QML with Qt 6's qmlformat, writing in place so the
 #      file keeps its inode and the running shell still reloads it

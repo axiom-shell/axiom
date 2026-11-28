@@ -3,7 +3,7 @@
 A module is a card you can place on an overlay page, in a menu and on the desktop, and on the lock screen or login screen when it opts in. Users add it from the library in the layouts editor. At the end you have a QML file and a small `schema.yaml` that makes it show up there, in any size.
 
 **Copy from:** `qml/components/content/Battery/Battery.qml` (a `Card` with `fullMinWidth`/`fullMinHeight`, `compactContent: CompactFigure`, a layout that follows `shape`) and its `schema.yaml` (which adds lock screen and greeter `hosts`); `qml/components/content/Calculator/schema.yaml` (a module with `settings` and a text field, so `keyboard: true`); `qml/components/content/ColorSwatch/ColorSwatch.qml` (for how `properties` drive a module only: its colours are data, not roles to copy); `qml/components/content/Disks/Disks.qml` (acquiring a polled service).
-**Background:** [writing modules](../dev/overlay/writing-modules.md), [content roots](../dev/overlay/content-roots.md), [growing and expanding](../dev/overlay/grow-expand.md), [shared UI pieces](../dev/core/shared-ui-pieces.md), [schema annotations](../dev/core/schema-annotations.md); generated: [config/OverlayModules](../dev/config/OverlayModules.md)
+**Background:** [writing modules](../dev/overlay/writing-modules.md), [content roots](../dev/overlay/content-roots.md), [growing and expanding](../dev/overlay/grow-expand.md), [shared UI pieces](../dev/core/shared-ui-pieces.md), [schema annotations](../dev/core/schema-annotations.md); the type's `schema.yaml`
 
 ## Files
 1. `qml/components/content/<Type>/<Type>.qml`: the module. The file name is the type.

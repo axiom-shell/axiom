@@ -937,7 +937,7 @@ def main():
 
     # Services live in their group's folder (.claude/rules/services.md › Folders):
     # one directly in services/ would escape the singleton checks below,
-    # check_docs and the API pages, which all read services/*/
+    # and check_docs, which both read services/*/
     for path in sources:
         if re.fullmatch(r"qml/services/[^/]+\.qml", path):
             errors.append(f"{path}: directly in services/ (put it in its group's folder: .claude/rules/services.md)")

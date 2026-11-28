@@ -9,8 +9,8 @@
 #     built from its YAML source qml/config/schema/ (`go generate`,
 #     backend/tools/syncassets, a small program: with --no-docs nothing
 #     compiles the whole binary); the binary doesn't compile without data/
-#   - docs/dev/config/ and docs/dev/generated/, the reference docs made from
-#     the code and the schema (scripts/gen_docs.py, which also fails when the
+#   - docs/dev/generated/, the reference docs made from the code and the
+#     schema (scripts/gen_docs.py, which also fails when the
 #     shell calls a daemon method or push the daemon doesn't define, or on
 #     unread settings and unused reader members), after
 #     docs/dev/generated/rpc-shapes.json, the daemon's methods, pushes and

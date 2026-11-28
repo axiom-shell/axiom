@@ -3,7 +3,7 @@
 An OSD system is one feature's contribution to the on-screen display: a status icon (tile), a level bar, a card saying what changed, or a mix. Users add it to an OSD from the Add picker in Settings. At the end you have a folder with a pure definition of what each change shows, a watcher that feeds it from services, and timeline tests that pin the behaviour down.
 
 **Copy from:** `qml/components/surfaces/osd/systems/Caffeine/` (a toggle: one tile and a four-line watcher) with its rows in `tests/osd/Caffeine.js`; `systems/Privacy/` (a set of members, its card built by the engine from `roles` and `groups`); `systems/Drives/` (events: `model: "event"`, `pulse()`, a clickable card handled in the watcher).
-**Background:** [OSD](../dev/features/osd.md) (its **Engine** section is the contract), [actions](../dev/core/actions.md); generated: [config/OSDSystems](../dev/config/OSDSystems.md)
+**Background:** [OSD](../dev/features/osd.md) (its **Engine** section is the contract), [actions](../dev/core/actions.md); the type's `schema.yaml`
 
 ## Files
 1. `qml/components/surfaces/osd/systems/<Type>/<Type>.qml`: the **definition**, an `OSDSystem`. It is pure, and the folder name is the type.

@@ -3,17 +3,17 @@
 A setting is one key in a config section that already exists (`Battery`, `Launcher`, `Appearance`, …). You declare it once in the section's YAML schema, which gives it a default, validation and a row on the settings page, and add one reader property so code can use it. For a new section see [config-section](config-section.md); renaming or reshaping an existing key needs a [migration](migration.md).
 
 **Copy from:** `qml/config/schema/sections/Battery.yaml` (a small section: `x-unit`, minimum and maximum) with `qml/config/BatteryConfig.qml` (the reader).
-**Background:** [schema-annotations](../dev/core/schema-annotations.md), [config-readers](../dev/core/config-readers.md), generated reference `docs/dev/config/<Section>.md`
+**Background:** [schema-annotations](../dev/core/schema-annotations.md), [config-readers](../dev/core/config-readers.md), generated `docs/dev/generated/config-usage.md`
 
 ## Files
 1. `qml/config/schema/sections/<Section>.yaml` → `properties.<key>`: the setting, with a `default`. If the section lists an explicit `x-order`, add the key there too.
-2. The section's reader, `qml/config/<Section>.qml` or `qml/config/<Section>Config.qml` (the table in `docs/dev/config/README.md` lists them): one `readonly property <type> <name>: _c.<key>`.
+2. The section's reader, `qml/config/<Section>.qml` or `qml/config/<Section>Config.qml` (the readers are in `qml/config/`): one `readonly property <type> <name>: _c.<key>`.
 3. The consumer (service or UI) reads `<Reader>.<name>`, never `ConfigManager.config`.
 
 Translation keys for the title and description are added by the pre-commit hook.
 
 ## Steps
-1. Find the section and reader. `docs/dev/config/<Section>.md` shows how its siblings are declared and read.
+1. Find the section and reader. `qml/config/schema/sections/<Section>.yaml` shows how its siblings are declared, `docs/dev/generated/config-usage.md` how they are read.
 2. Add the schema entry, as `lowThreshold` is in `Battery.yaml`:
    ```yaml
    lowThreshold: {type: integer, title: Low at, x-unit: '%', default: 20, minimum: 0, maximum: 100}

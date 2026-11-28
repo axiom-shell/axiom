@@ -7,7 +7,7 @@ A service is a singleton that owns one domain's state and every side effect that
 - `qml/services/session/IdleManager.qml`: an `IpcTarget`, state kept across reloads in `PersistentProperties`, and a daemon push (`idle.state`).
 - The skeleton below: the same API polled in QML, with its command through `CommandManager.run`, for what the daemon doesn't poll.
 
-**Background:** [services-pattern](../dev/core/services-pattern.md), generated API in `docs/dev/generated/api/<Name>.md`
+**Background:** [services-pattern](../dev/core/services-pattern.md)
 
 ## Files
 1. `qml/services/<group>/<Name>Manager.qml`: a `pragma Singleton` `QtObject`, or Quickshell's `Singleton` when it holds child objects such as `PersistentProperties`. Each folder is its own QML module:

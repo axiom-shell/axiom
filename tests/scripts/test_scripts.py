@@ -15,7 +15,7 @@
   - the ratchet (qml_modules.ratchet and its helpers, in a scratch git repo) and the engine manifest reader
     (manifests.py), on small inputs
   - check_engines.py: each of its thirteen rules on the fixture engine `demo` (demo_engine), the base it reads
-  - gen_docs.py's engine pages: the fixture engines' manifest, API and rules pages, and an empty manifest's one page
+  - gen_docs.py's engine page: the fixture engines' manifest page, and an empty manifest's
   - fixtures.py golden: what it writes and refuses, in a fixture root with a stub test runner; record's output
   - each check fails on what it catches: a copy of the tree (fixture_root)
     with one breaking file or edit per rule, and the message it must print
@@ -325,13 +325,6 @@ class RpcShapes(unittest.TestCase):
         self.assertEqual(shape_key_problems("{...base, nope: 1}", self.SHAPE, "m"), [])
         self.assertEqual(shape_key_problems("{[k]: 1}", self.SHAPE, "m"), [])
 
-    def test_render(self):
-        sys.path.insert(0, str(SCRIPTS))
-        from gen_docs import render_shape
-        types = {}
-        self.assertEqual(render_shape(self.SHAPE, types), "{zones: [string], opts?: x.Opts, extra: {[key]: number}}")
-        self.assertEqual(list(types), ["x.Opts"])
-
 
 class ConfigUsage(unittest.TestCase):
     """scripts/gen_docs.py maps each setting to the reader members and files
@@ -353,7 +346,7 @@ class ConfigUsage(unittest.TestCase):
         # A BarStyle key reaches widgets in each bar's look (BarLook.resolve
         # reads it from the merged values); the shadow stays flat on barConfig
         def read(path):
-            return "\n".join(self.ref.leaf_line(path, {"type": "string"}, "leaf"))
+            return self.ref.leaf_line(path, {"type": "string"}, "leaf")
         for path in ("Bars.style.widgetStyle", "Bars.items[].style.tintOpacity"):
             self.assertIn("`barConfig.look`", read(path), path)
             self.assertIn("qml/components/methods/BarLook.qml", read(path), path)
@@ -364,6 +357,29 @@ class ConfigUsage(unittest.TestCase):
         # `_c: ConfigManager.live.Appearance` stands for that section
         self.assertIn("Appearance.surface.blur.throughWindows",
                       self.readers["Appearance"]["members"]["blurThroughWindows"]["paths"])
+
+    def test_page_and_problems(self):
+        # A fixture setting renders one line; the three failures each name their line; a setting
+        # written by an `x-compositor` `if:` gate counts as read
+        from gen_docs import Usage, ConfigReference, config_usage_page, usage_problems
+        usage = Usage()
+        usage.files = {"qml/x.qml": "f(DemoConfig.shown, DemoConfig.gone)"}
+        usage.markers = []
+        member = {"paths": {"Demo.shown"}, "exact": True, "kind": "property", "type": "bool", "comment": ""}
+        readers = {"DemoConfig": {"file": "qml/config/DemoConfig.qml", "members": {"shown": member, "idle": dict(member, paths={"Demo.idle"})}}}
+        usage.files["qml/config/DemoConfig.qml"] = "property bool shown: _c.shown\nproperty bool idle: _c.idle"
+        gated = {"type": "boolean", "x-compositor": {"hyprland": {"if": "gate", "option": "a"}}}
+        schema = {"definitions": {}, "properties": {"Demo": {"type": "object", "properties": {
+            "shown": {"type": "boolean"}, "orphan": {"type": "boolean"}, "gate": {"type": "boolean"}, "wrote": gated}}}}
+        ref = ConfigReference(schema, readers, usage)
+        page = config_usage_page(ref, ["Demo"])
+        self.assertIn("## Demo\n\n- `Demo.shown` · `DemoConfig.shown` · `qml/x.qml`\n", page)
+        self.assertIn("- `Demo.orphan` · no reader member or direct use found", page)
+        self.assertNotIn("- `Demo.gate` · no reader member", page)
+        self.assertEqual(usage_problems(ref), [
+            "a setting with no reader or use (use or delete it): Demo.orphan",
+            "a reader member with no user (use or delete it): DemoConfig.idle",
+            "a read of a reader member that doesn't exist: qml/x.qml: DemoConfig.gone"])
 
     def test_used_inside_the_reader(self):
         # The `.x` of its own `_c.x` binding is the key, not a use
@@ -1823,8 +1839,8 @@ class CheckNames(unittest.TestCase):
 
 
 class GenDocsEngines(unittest.TestCase):
-    """scripts/gen_docs.py renders the engine pages from the manifest: the fixture engines' manifest, API and
-    rules pages, and an empty manifest's one page."""
+    """scripts/gen_docs.py renders the engine page from the manifest: the fixture engines' manifest page and an
+    empty manifest's."""
 
     def engine_pages(self, root):
         """gen_docs.engine_pages() run in a child Python on the fixture copy: its {path: text}."""
@@ -1852,20 +1868,11 @@ class GenDocsEngines(unittest.TestCase):
             write(root, "qml/components/methods/DemoFlat.qml", qml('property var ranks: [{"name": "a", "rank": 1, "why": "a rank"}]'))
             pages = self.engine_pages(root)
             out = "docs/dev/generated"
-            self.assertEqual(set(pages), {f"{out}/engine-manifest.md", f"{out}/engines/DemoEngine.md", f"{out}/engines/SinkEngine.md",
-                                          f"{out}/rules/DemoRules.rows.md", f"{out}/rules/DemoFlat.ranks.md"})
-            api = pages[f"{out}/engines/DemoEngine.md"]
-            for part in ("### model", "### solve", "### drawn", "### pick", "- extra", "| `items` | `DemoRules.itemsOf` |"):
-                self.assertIn(part, api)
-            self.assertTrue(any(line.startswith("| `output` |") for line in api.splitlines()))
-            rules = pages[f"{out}/rules/DemoRules.rows.md"]
-            for part in ("kindA", "kindB", "a is one wide", "b takes the tuned size", "- `kind`: `a`, `b`"):
-                self.assertIn(part, rules)
-            self.assertIn("a rank", pages[f"{out}/rules/DemoFlat.ranks.md"])
+            self.assertEqual(set(pages), {f"{out}/engine-manifest.md"})
             text = pages[f"{out}/engine-manifest.md"]
-            for part in ("[`DemoEngine`](engines/DemoEngine.md)", "### demo", "where a case goes: `DemoRules.rows`",
-                         "where a tuning value goes: `DemoEngine.tuning`", "- [`DemoRules.rows`](rules/DemoRules.rows.md): cell table of `demo`",
-                         "- [`DemoFlat.ranks`](rules/DemoFlat.ranks.md): rank table of `$flat.DemoFlat`"):
+            for part in ("`DemoEngine`", "### demo", "where a case goes: `DemoRules.rows`",
+                         "where a tuning value goes: `DemoEngine.tuning`", "- `DemoRules.rows`: cell table of `demo`",
+                         "- `DemoFlat.ranks`: rank table of `$flat.DemoFlat`"):
                 self.assertIn(part, text)
             self.assertTrue(any(line.startswith("| `demo` |") for line in text.splitlines()))
             self.assertIn("\n".join(["REST", "  demo.model ──> demo.solve", "  demo.solve ──> sink.model (demoFeed)",
