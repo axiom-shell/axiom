@@ -294,8 +294,9 @@ LAYER_SLOT_EXCEPTIONS = {
     "qml/shell/NoParentNotice.qml": "shown where no shell runs, so no layer service",
 }
 LAYER_SERVICE = "qml/services/compositor/LayerManager.qml"
-# The backends that declare the layer facts (supports.layerOrder, layerRestack)
-LAYER_FACT_BACKENDS = ("qml/services/compositor/HyprlandManager.qml", "qml/services/compositor/SwayManager.qml",
+# The compositor backends: they declare the layer facts (supports.layerOrder,
+# layerRestack) and the capabilities (supports)
+COMPOSITOR_BACKENDS = ("qml/services/compositor/HyprlandManager.qml", "qml/services/compositor/SwayManager.qml",
                        "qml/services/compositor/NiriManager.qml")
 # WlrLayer is read by the layer service, the window hosts and the excluded windows
 WLR_LAYER_SCOPES = (LAYER_SERVICE, "qml/components/hosts/window/", *LAYER_SLOT_EXCEPTIONS)
@@ -549,7 +550,7 @@ def layer_service(sources, errors):
                 name = re.search(r"\bWlrLayershell\.namespace\s*:\s*(.*)", line)
                 if name and not re.fullmatch(r"\w+\.layerNamespace", name.group(1).strip()):
                     errors.append(f"{path}:{n}: layer-slot-binding: WlrLayershell.namespace binds `{name.group(1).strip()}`: bind <id>.layerNamespace")
-            if path != LAYER_SERVICE and not path.startswith(LAYER_FACT_BACKENDS) and re.search(r"\blayer(?:Order|Restack)\b", line):
+            if path != LAYER_SERVICE and not path.startswith(COMPOSITOR_BACKENDS) and re.search(r"\blayer(?:Order|Restack)\b", line):
                 errors.append(f"{path}:{n}: layer-slot-binding: reads a layer fact (layerOrder, layerRestack): only {LAYER_SERVICE} does")
             if "WlrLayer." in line and not path.startswith(WLR_LAYER_SCOPES):
                 errors.append(f"{path}:{n}: layer-slot-binding: reads WlrLayer: only the layer service, components/hosts/window/ and the windows with no layer service do")
@@ -1079,15 +1080,20 @@ def main():
             errors.append(f"schema {key} {name!r} has no {target}")
 
     # Every capability the schema gates on (`/$supports.<key>`, x-needs) is
-    # a key of the compositor contract's Capabilities table: one no backend
-    # declares greys its setting out everywhere
-    contract = (ROOT / "docs/dev/compositor/contract.md").read_text()
-    table = contract[contract.find("### Capabilities"):]
-    listed = {key for cell in re.findall(r"^\| ([^|]+) \|", table, re.M) for key in re.findall(r"`(\w+)`", cell)}
+    # one a compositor backend or the facade declares (its `supports`
+    # keys, SwayManager's _fxCapabilities): one no backend declares greys
+    # its setting out everywhere
+    declared = set()
+    for path in (*COMPOSITOR_BACKENDS, "qml/services/compositor/CompositorManager.qml"):
+        text = (ROOT / path).read_text()
+        for m in re.finditer(r"property var supports:\s*", text):
+            declared |= set(re.findall(r'"(\w+)"\s*:', binding(text, m.end())))
+        for m in re.finditer(r"property var _fxCapabilities:\s*", text):
+            declared |= set(re.findall(r'"(\w+)"', binding(text, m.end())))
     built = json.dumps(schema)
     gated = set(re.findall(r'"/\$supports\.(\w+)"', built)) | set(re.findall(r'"x-needs": "(\w+)"', built))
-    for key in sorted(gated - listed):
-        errors.append(f"schema gates on supports.{key}, which docs/dev/compositor/contract.md › Capabilities doesn't list")
+    for key in sorted(gated - declared):
+        errors.append(f"schema gates on supports.{key}, which no compositor backend declares")
 
     # Tool pages (x-tool) are always in config: the Overlay.items default
     # carries every one (and a migration adds a new one to existing configs)

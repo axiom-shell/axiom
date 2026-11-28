@@ -16,7 +16,7 @@ Dependencies point one way: pure helpers (`qml/components/methods/`) at the bott
 | What axiom changed outside its folders (ledger, undo, `axiom footprint`) | `docs/dev/backend/footprint.md` |
 | Taking axiom out of the home and session (`axiom uninstall`, `install.sh --uninstall`) | `docs/dev/backend/uninstall.md` |
 | Config loading, writes, drafts, previews, XDG paths | `docs/dev/core/config-manager.md`, `config-readers.md` |
-| Schema `x-*` annotations (complete list) | `docs/dev/core/schema-annotations.md` |
+| Schema `x-*` annotations (the complete list is `qml/config/schema/annotations.yaml`) | `docs/dev/core/schema-annotations.md` |
 | Settings page, saved configs, import/export | `docs/dev/core/settings-page.md`, `saved-configs-sharing.md` |
 | A new editor (draft, selection, inspector) | `docs/dev/core/editors-pattern.md` |
 | Before drawing any card, row, chip, drag | `docs/dev/core/shared-ui-pieces.md` |
@@ -103,7 +103,7 @@ packaging/        the AUR packages (install.sh stays at the root)
 - [services-pattern](core/services-pattern.md): one singleton per domain, acquire/release for anything polled, CommandManager, the other domain services.
 - [config-manager](core/config-manager.md): load pipeline, the shape of config.json (format 2, type folders, what the schema builder supplies), write API, `ConfigDraft`, previews.
 - [config-readers](core/config-readers.md): the reader singletons, `General.outputs`, `Paths`, `Theme`.
-- [schema-annotations](core/schema-annotations.md): the schema as source of truth and the complete list of `x-*` annotations.
+- [schema-annotations](core/schema-annotations.md): the schema as source of truth and how its `x-*` annotations work (`qml/config/schema/annotations.yaml` is the complete list).
 - [settings-page](core/settings-page.md): how the schema becomes the settings page (layout, cards, folding, sidebar, search).
 - [saved-configs-sharing](core/saved-configs-sharing.md): snapshots, shipped examples, import/export, `x-scope`, `x-takeover`.
 - [editors-pattern](core/editors-pattern.md): the shape every editor follows (draft, selection, page, unsaved reminders, drag, inspector).

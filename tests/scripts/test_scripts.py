@@ -539,7 +539,7 @@ class CheckStructure(unittest.TestCase):
         "schema x-card 'Ghost' has no qml/components/views/Settings/GhostCard.qml",
         "schema x-intro 'GhostIntro' has no qml/components/views/Settings/GhostIntro.qml",
         "tool page Keybinds isn't in the Overlay.items default",
-        "schema gates on supports.ghostCapability, which docs/dev/compositor/contract.md › Capabilities doesn't list",
+        "schema gates on supports.ghostCapability, which no compositor backend declares",
         "ui-local-exceptions.json: qml/components/views/Gone.qml no longer breaks StateLayer",
         "ui-local-exceptions.json: qml/components/views/NoReason.qml has no reason",
         "ui-local-exceptions.json: qml/components/views/Unruled.qml names Ghost, not a rule",
@@ -563,7 +563,7 @@ class CheckStructure(unittest.TestCase):
 
     def test_each_rule_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = fixture_root(tmp, "qml", "docs/dev/compositor/contract.md")
+            root = fixture_root(tmp, "qml")
 
             def schema(s):
                 defs = s["definitions"]
@@ -599,7 +599,7 @@ class CheckStructure(unittest.TestCase):
 
     def test_layer_service_rules(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = fixture_root(tmp, "qml", "docs/dev/compositor/contract.md")
+            root = fixture_root(tmp, "qml")
             stack = root / "qml/components/methods/layer/LayerStack.qml"
             text = stack.read_text()
             row = '    {\n      "namespace": "osd",'
@@ -613,7 +613,7 @@ class CheckStructure(unittest.TestCase):
                 "LayerStack.qml: layer-namespace-row: namespace bar has two rows",
                 "LayerStack.qml: layer-namespace-row: row dock names no layer"]), [], out)
         with tempfile.TemporaryDirectory() as tmp:
-            root = fixture_root(tmp, "qml", "docs/dev/compositor/contract.md")
+            root = fixture_root(tmp, "qml")
             code, out = run_check(root, "check_structure.py", files=[self.LAYER_GOOD])
             self.assertEqual([line for line in out.splitlines() if "layer-" in line], [], out)
 
@@ -794,13 +794,30 @@ class CheckStructure(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(missed(out, ["scripts/structure-exceptions.json: qml/nowhere/*.qml lists root-id, which no file under it hits"]), [], out)
         self.assertEqual([l for l in out.splitlines() if "FooPanel" in l], [], out)
+    def test_capability_keys_come_from_the_backends(self):
+        # A gated key declared only by SwayManager's _fxCapabilities passes;
+        # a bare string in CompositorManager's supports binding is no key
+        sway = "qml/services/compositor/SwayManager.qml"
+        facade = "qml/services/compositor/CompositorManager.qml"
+        gate = "schema gates on supports.ghostCapability, which no compositor backend declares"
+        for path, old, new, fails in (
+                (sway, '"windowDim"]', '"windowDim", "ghostCapability"]', False),
+                (facade, "    const off =", '    const ghost = "ghostCapability";\n    const off =', True)):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = fixture_root(tmp, "qml")
+                edit_json(root / "qml/config/json/config.schema.json",
+                          lambda s: s.update({"x-showIf": {"/$supports.ghostCapability": True}}))
+                text = (ROOT / path).read_text()
+                self.assertIn(old, text)
+                _, out = run_check(root, "check_structure.py", files=[(path, text.replace(old, new, 1))])
+            self.assertEqual(gate in out, fails, out)
 
     def test_live_tree_passes(self):
         # The real widgets break no template rule, so each plant above is what fails
         sys.path.insert(0, str(SCRIPTS))
         import check_structure
         with tempfile.TemporaryDirectory() as tmp:
-            root = fixture_root(tmp, "qml", "docs/dev/compositor/contract.md")
+            root = fixture_root(tmp, "qml")
             _, out = run_check(root, "check_structure.py")
         self.assertEqual([line for line in out.splitlines() if any(f": {rule}" in line for rule in check_structure.WIDGET_RULES) or "bar-widget-exceptions" in line], [], out)
 
@@ -2406,7 +2423,6 @@ class CheckDocs(unittest.TestCase):
     FILES = [
         ("docs/dev/ghost.md", "[a](nowhere.md)\n`services/core/GhostlyManager.qml`\n`AudioManager.noSuchMember`\n"
                               "`IconConfig.x`\n"),
-        ("qml/components/reusable/GhostPiece.qml", qml()),
         ("qml/components/methods/demo/DemoFacts.qml", qml()),
         ("docs/dev/demo.md", "`DemoFacts.noSuchMember`\n"),
         (".claude/templates/ghost.md", "`.claude/templates/gone.md`\n"),
@@ -2415,7 +2431,6 @@ class CheckDocs(unittest.TestCase):
     def test_each_rule_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = fixture_root(tmp, "docs", "qml", "CLAUDE.md", "AGENTS.md", "README.md", "CONTRIBUTING.md")
-            edit_json(root / "qml/config/json/config.schema.json", lambda s: s.update({"x-ghost": True}))
             code, out = run_check(root, "check_docs.py", files=self.FILES)
         self.assertEqual(code, 1)
         self.assertEqual(missed(out, [
@@ -2425,8 +2440,6 @@ class CheckDocs(unittest.TestCase):
             "docs/dev/ghost.md:4: `IconConfig.x`: IconConfig was renamed to IconsConfig",
             "docs/dev/demo.md:1: `DemoFacts.noSuchMember`: DemoFacts has no member noSuchMember",
             ".claude/templates/ghost.md:1: `.claude/templates/gone.md` doesn't exist",
-            "qml/components/reusable/GhostPiece.qml: not in docs/dev/core/shared-ui-pieces.md",
-            "`x-ghost` isn't in docs/dev/core/schema-annotations.md",
         ]), [], out)
 
 

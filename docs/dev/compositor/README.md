@@ -22,7 +22,7 @@ How axiom reaches the compositor it runs under. Read this before anything that r
 - With no backend everything is empty and does nothing, so an unknown compositor still gets the bar, launcher and notifications. The facade's defaults are what "unsupported" looks like.
 
 ### Capabilities
-- `CompositorManager.supports` maps each capability to true or false. The keys are listed in [contract.md › Capabilities](contract.md#capabilities). A backend lists what it does; anything it doesn't list is false.
+- `CompositorManager.supports` maps each capability to true or false. The keys are the ones the backends' `supports` declare ([contract.md › Capabilities](contract.md#capabilities) describes them). A backend lists what it does; anything it doesn't list is false.
 - `AXIOM_COMPOSITOR_OFF=focusGrab,blur` turns capabilities off, so a fallback can be tried on a compositor that has the real thing.
 - **Gate a compositor-specific feature on a capability, not on `kind`.** Only code that is Hyprland's by nature checks `kind === "hyprland"` (the greeter's Hyprland branch).
 

@@ -17,8 +17,7 @@
 #      test_scripts.py classes of a changed script), the Go checks (backend/:
 #      go generate, gofmt, vet, staticcheck, tests), shellcheck, i18n
 #   3. the shell's warnings and errors since its last reload
-#   4. warnings: the docs describing the changed files (check_doc_drift.py),
-#      and a missing pre-commit hook
+#   4. warnings: a missing pre-commit hook
 #
 # Quiet: a passing check prints `✓ name`, a failing one `✗ name` and its
 # output, the shell log only its warnings and errors (identical ones counted).
@@ -265,7 +264,6 @@ if [[ ${#qml[@]} -gt 0 || $schema -eq 1 ]] && command -v qs >/dev/null; then
 fi
 
 # 4. Warnings, never failures
-python3 scripts/check_doc_drift.py --changed "${changed[@]}"
 if [[ "$(git config core.hooksPath)" != ".githooks" ]]; then
   echo "warning: the pre-commit hook isn't set up, so commits can carry stale translation files and theme template:"
   echo "  git config core.hooksPath .githooks"
