@@ -13,6 +13,7 @@ import qs.components.methods
 // them is one commit; the slider commits on release. The value, bounds and
 // step are given as stored and shown divided by `unitScale` (a duration stored
 // in ms, shown in s: SchemaLayout.unitScale).
+// It builds only its mode's control.
 ColumnLayout {
   id: root
 

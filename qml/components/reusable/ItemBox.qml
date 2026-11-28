@@ -16,6 +16,7 @@ import qs.config
 // `bodySpacing` is `Widget.spacing`, 0 for a box of FormRows (they pad
 // themselves, so no gap holds a floating divider: a non-row child after a row
 // takes `Layout.topMargin: Style.space2`, as FieldGroup's).
+// Outlines stay on fields and code blocks only.
 Surface {
   id: root
 

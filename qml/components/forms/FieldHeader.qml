@@ -5,7 +5,8 @@ import qs.config
 import qs.components.reusable
 
 // A form field's label with its description right under it, read as one
-// unit above (or beside) the field's control
+// unit above (or beside) the field's control.
+// Every schema control draws its label through it.
 ColumnLayout {
   id: root
   property string label: ""

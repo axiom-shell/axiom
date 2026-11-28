@@ -18,6 +18,9 @@ import qs.components.reusable
 // saying why on hover, in a form with `keepsPlace`). `form` provides valueAt(path) and edit(path, value)
 // (SchemaPropertiesForm, SettingRows, or the settings page's
 // SettingsContent).
+// Use it for a schema row, not its controls (SchemaSwitch, SchemaNumberField,
+// SchemaComboBox, SchemaToggle, ChoiceTiles, SchemaTextField,
+// SchemaObjectArray), unless one is needed alone.
 Loader {
   id: root
 

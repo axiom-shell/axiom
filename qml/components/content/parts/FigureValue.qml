@@ -5,7 +5,8 @@ import qs.config
 import qs.components.reusable
 
 // A value with its unit beside it, on one baseline (StatFigure,
-// CompactFigure)
+// CompactFigure).
+// The value is in the `display` weight.
 RowLayout {
   id: root
 

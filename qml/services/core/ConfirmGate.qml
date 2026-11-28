@@ -8,6 +8,7 @@ import QtQuick
 // `disarm` (a confirm with a hint to read first).
 // Each owner builds its own: the power menu, the QuickActions and Power
 // modules, and LauncherManager's commands.
+// A services part, so the launcher can use it too.
 QtObject {
   id: root
 

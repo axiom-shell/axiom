@@ -11,6 +11,10 @@ import qs.components.methods
 // The generated cards (SettingsGroupCard), the list cards (EntryListCard)
 // and every editor's group (FieldGroup) are built on it.
 // A settings card's `x-intro` supplies `status` and `statusTone`.
+// It is an outlined Surface: a fold header and a FoldingColumn body, no line
+// between. The card adds `Style.space3` below its rows (always while folded),
+// none when a shut fold row ends it. A non-row child that may hide declares
+// `shown` to take part (DataTab's Notice).
 Surface {
   id: root
 

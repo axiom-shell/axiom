@@ -11,6 +11,9 @@ import qs.components.reusable
 // (a FieldLine: kind flex with `beside`, else block).
 // Keeps StyledTextArea (multi-line, wrapped up to four lines) with
 // CommitEntry's rule written in it, so it doesn't use CommitEntry yet.
+// A decimal (`type: number`) is one too, `beside` its label on a wide form like
+// a dropdown, committed as a number within its bounds (SchemaNumberField is
+// integers only).
 FieldLine {
   id: root
   required property string currentConfigValue

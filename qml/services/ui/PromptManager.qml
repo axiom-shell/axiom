@@ -28,6 +28,7 @@ import qs.services.compositor
 // source ended, calling neither. content "polkit" draws PolkitManager's
 // card instead of the fields and actions.
 //
+// A request the system starts goes here, never a window of its own.
 // Nothing is polled; nothing survives a reload (the sources ask again).
 QtObject {
   id: root

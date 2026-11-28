@@ -18,6 +18,8 @@ import qs.components.bar.look
 // widget's Background off) it takes the active cell's shape (`shape`), and
 // an Auto color its slice of the bar's gradient (`slice`): a box's in the
 // bar's run, an underline's anywhere.
+// It lives in WorkspaceCellRow; cells it stands in for set `indicated`.
+// Dots-only bars keep the cells' own recolour.
 Item {
   id: root
 

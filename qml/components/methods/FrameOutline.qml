@@ -9,6 +9,7 @@ import QtQuick
 // screen), outerLeft, outerTop, outerRight, outerBottom, innerLeft, innerTop,
 // innerRight, innerBottom, innerBorderRadius, strokeWidth } (screen px) and
 // one screen's border openings ({ edge, start, end }).
+// RoundedBorders draws from it, giving it its own settings (`_spec`).
 QtObject {
   id: root
 

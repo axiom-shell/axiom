@@ -12,6 +12,8 @@ import qs.config
 // WifiJoinForm's password, DriveRow's passphrase.
 // Set `canSubmit` to `text.trim() !== ""` where an empty submit would clear
 // something (a stored key).
+// A secret asked for by the system goes in the shared prompt (PromptManager)
+// instead.
 RowLayout {
   id: root
 
