@@ -26,17 +26,13 @@ A popout-only panel needs no schema entry. If the same file should also be an ov
    The name is literal so `check_structure` can check that the file exists.
 
 ## Watch out for
-- **Colours, text and icon sizes.** `Style` roles and the style pieces (`docs/dev/core/style.md`); never `Theme.`, a `fontSizeBy`, an opacity dim or `font.bold`. The copy targets (`Battery`, `Disks`, `Caffeine`, `WeatherForecast`) show the pattern; `check_style.py` fails a file that has them.
 - **Read `extraData` through your own properties** (popout-only content), never the wrapper's `currentData`.
 - **Text fields and growth.** A text field inside needs `wantsKeyboardFocus: true`. A panel that grows needs `maxImplicitHeight` (and `maxImplicitWidth` if it widens), and should keep its controls still: it sizes to what it shows and sets `flips` so they stay beside the bar when it grows upwards ([Bar popout window sizing](../dev/popouts/hosts-and-switching.md#bar-popout-window-sizing)).
 - **Submenus.** A popout opened from inside popout or menu content becomes that popout's submenu (one level deep). It is the same `PopoutAnchor`, with no extra code.
 - **Computed names are unchecked.** `check_structure` only checks literal `popoutName` values.
 - **Unused content is reported.** A content file used by no module and no popout fails the check.
-- **Animation.** Durations are `Appearance.anim*`; content that changes in place cross-fades with `CrossFade`.
+- **Animation.** Content that changes in place cross-fades with `CrossFade`.
 
 ## Check it
 - `scripts/dev/verify.sh`
 - Hovering can't be simulated, so read the anchor's `active` and the log. A panel that is also a module can be seen on a page: `scripts/dev/shot.sh page <ViewType>`.
-
-## Docs to update
-- The feature's doc in `docs/dev/features/`, if the panel adds behaviour worth knowing.

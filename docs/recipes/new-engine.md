@@ -34,6 +34,3 @@ A new engine is a cross-system change: run it under `/orchestrate` with an archi
 - `scripts/run_tests.sh <Facade>`
 - `python3 scripts/check_engines.py`
 - `scripts/dev/verify.sh`
-
-## Docs to update
-- The side doc, and the Seam register in [engines](../dev/core/engines.md) for each seam the engine has.

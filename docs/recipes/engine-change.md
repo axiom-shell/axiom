@@ -23,12 +23,8 @@ An engine is a facade, its internal files and its rules tables under `qml/compon
 - A removed rule removes its rows in the same change.
 - Exactly one table row per cell: `check_engines` › `tables` fails an uncovered cell and a cell with two rows.
 - A number in a decision is a `tuning` field or a table cell, never a literal in a function.
-- The pages under `docs/dev/generated/` are built by `scripts/generate.sh` from the manifest and the engine's files: edit the source, never a page.
 
 ## Check it
 - `scripts/run_tests.sh <Facade>`
 - `python3 scripts/check_engines.py`
 - `scripts/dev/verify.sh`
-
-## Docs to update
-- The side doc's sections per [engines](../dev/core/engines.md) › Editing an engine.

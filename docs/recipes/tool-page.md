@@ -32,7 +32,6 @@ A tool page that edits a list of things (custom widgets, monitors) is built from
 - One left edge: nothing in `pinned`, the body or `footer` sets a side margin of its own.
 - `ToolPane`'s own children go through its default slot; never add one to `headerExtras` or `bodyContent` by hand.
 - A hidden child of a hidden parent reads as hidden: decide a pinned or filter row's visibility from its own condition, not from `visibleChildren` of what it sits in.
-- Colours, text and icon sizes: `Style` roles (`check_style.py`).
 
 ## Check it
 - `scripts/dev/verify.sh` (the layout harness in `tests-layout/` loads the pieces at every scale, density and font size).

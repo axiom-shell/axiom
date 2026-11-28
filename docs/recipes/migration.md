@@ -39,20 +39,18 @@ A short skeleton, for a step that moves `Foo.bar` to `Foo.baz.bar`:
 ## Steps
 1. Change the schema first, then write the step, then its test: the old shape in and the new shape out, a config without the key (nothing to do), one already migrated (unchanged), and odd shapes (a list where an object should be).
 2. Bump `version` in `index.yaml`. `TestSchemaVersionIsCurrent` fails until it matches the last step.
-3. Change the readers to the new shape. They use no `??` fallbacks, because the step and the schema defaults fill everything.
-4. Run the checks.
+3. Change the readers to the new shape.
+4. A user doc that names the old key (`grep -rn 'Section.oldKey' README.md docs/*.md`).
+5. Run the checks.
 
 ## Watch out for
 - A step runs before unknown keys are pruned and before defaults are filled, so check each value's shape (`.(*jsonx.Object)`, `.(*jsonx.Array)`) and leave what doesn't fit alone. Hand-edited configs hold anything.
 - It must be idempotent, because a config may meet it twice (a saved copy, an import). Running it on its own output must change nothing and report nothing.
 - Match a collection item by its `id`, never by its position.
 - A setting moved out of `x-scope: machine` is missing from older shared files, so applying one would reset it to its default. `share.KeepMovedKeys` keeps the user's value, but its list (`backend/internal/share/movedkeys.go`) was generated once for format 1 and is frozen. A format-2 move needs that mechanism extended to format-2 versions first.
-- The running shell's axiom loaded the schema at its start. Test the step with `axiom config validate <file>` (read-only) on a scratch copy of the config, and look at the new shape in `scripts/dev/nested.sh`. Don't write the real config.json.
+- The running shell's axiom loaded the schema at its start. Test the step with `axiom config validate <file>` (read-only) on a scratch copy of the config, and look at the new shape in `scripts/dev/nested.sh`.
 
 ## Check it
 - `scripts/check_go.sh` (the steps' tests and `TestSchemaVersionIsCurrent`), or just `go -C backend test ./internal/migrate/steps`
 - `scripts/dev/verify.sh`
 - `axiom config validate <scratch copy of config.json>`: it lists the step's changes and says the file is valid.
-
-## Docs to update
-- The section's reference doc in `docs/dev/config/` is generated. A doc that names the old key needs a manual edit: `grep -rn 'Section.oldKey' docs/`.
