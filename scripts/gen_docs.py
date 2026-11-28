@@ -464,10 +464,10 @@ def files_page():
         if path.suffix not in (".py", ".sh") or "__pycache__" in path.parts:
             continue
         if path.suffix == ".py":
-            doc = ast.get_docstring(ast.parse(path.read_text())) or ""
+            doc = (ast.get_docstring(ast.parse(path.read_text())) or "").split("\n\n")[0]
         else:
-            lines = path.read_text().splitlines()[1:]
-            doc = " ".join(line[1:].strip() for line in itertools.takewhile(lambda l: l.startswith("#"), lines))
+            lines = list(itertools.dropwhile(lambda l: l.rstrip() == "#", path.read_text().splitlines()[1:]))
+            doc = " ".join(line[1:].strip() for line in itertools.takewhile(lambda l: l.startswith("#") and l.rstrip() != "#", lines))
         out.append(f"- `{rel(path)}`: {first_sentence(doc) if doc else '(no purpose comment)'}")
     return "\n".join(out).rstrip() + "\n"
 
