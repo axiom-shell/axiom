@@ -16,6 +16,15 @@ import qs.components.reusable
 // unsaved changes and takes the look only. The
 // catalog's text is someone else's, so it shows as plain text (`about` as
 // Markdown CommunityCatalog made inert) and only web links open.
+// A tile is a PreviewTile (a Thumbnail, the author, an Applied chip over it);
+// its details show the full screenshot (`fetchScreenshot`; the thumbnail
+// until then), chips for tested compositors, its own palette, missing fonts
+// or a newer axiom, and the wallpaper's license with an "Also use its
+// wallpaper" switch (off). Export and submit opens form for the submission
+// issue (`submitUrl`, its title prefilled from the active saved config;
+// attachments can't be) after exporting the look: personal parts and commands
+// off, monitors by place. The launcher's `/config community <search>` lists
+// matches with their thumbnails and applies one without its wallpaper.
 PageCard {
   id: root
 

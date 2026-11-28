@@ -9,6 +9,9 @@ import QtQuick
 // that `accepts` the drag, the highest `priority` winning where targets
 // overlap; its `indexAt(point)`, if it has one, gives `hoverIndex`.
 // A drop over a target is `dropped`.
+// BarDragLayer's targets are the SectionLanes, plus a TrashTarget away from
+// the bar's edge that takes a `move` and removes the widget. A board of chips
+// that wrap (the bar editor's Flow lanes) finds its drop index on both axes.
 Item {
   id: root
 

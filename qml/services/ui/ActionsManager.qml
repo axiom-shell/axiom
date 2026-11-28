@@ -15,6 +15,8 @@ import qs.services.apps
 // QuickActions tiles, the OSD's status icons, the launcher's commands, the
 // bar widgets' clicks, the Button widget and hot corners, as keybinds do
 // (`axiom ipc`), so each runs the same IPC function.
+// Until the daemon's hello the table is null: icons are `keyboard`, and run()
+// logs that it can't run the action (ShellManager.runAction).
 // docs/dev/core/actions.md says how to add one.
 QtObject {
   id: root

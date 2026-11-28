@@ -14,6 +14,8 @@ import qs.services.core
 // `isKnown(name)` says whether the font has it: until the catalog is read,
 // every name is, and asking schedules the read after the frame, so a page
 // of icon fields never waits on it (a binding asking runs again once read).
+// The names are an object's keys, not a Set: building a Set of 4,300 names
+// took ~30 ms in qs's engine, the object ~1 ms.
 QtObject {
   id: root
 

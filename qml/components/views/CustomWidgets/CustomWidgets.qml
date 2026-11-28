@@ -13,6 +13,10 @@ import qs.components.views.base
 // bar look, its module and Help, each a tab (or, while adding, the Import
 // form or the template gallery). Edits go through
 // CustomWidgetsManager.editor's draft and show live on the bars and pages.
+// The tool-page precedent (docs/recipes/tool-page.md copies it): one shape for
+// every tool page, `[ListPane] [WorkArea over Inspector | Inspector]` on
+// views/base/, each pane a ToolPane whose title is the kind of pane, never the
+// selection's name.
 BaseView {
   id: root
 

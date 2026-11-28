@@ -3,7 +3,13 @@ import QtQuick
 
 // Lays a settings card's rows, and the settings page's cards, out in newspaper
 // columns: how many columns a width holds, which rows must stay together
-// (blocks), and where each row goes. No file access, processes or services.
+// (blocks), and where each row goes. A card's rows take at most two columns,
+// so no control sits far from its label however wide the card is
+// (SettingsGroupCard); the page's cards take two to four, by the page's
+// width, never fewer than 2: 3 from 1400 px and 4 from 1960 px at defaults,
+// `Style.columnTarget` being a fixed 560 px. The width counted is the page
+// area's, never a card's, so no card's content changes the count. No file
+// access, processes or services.
 QtObject {
   id: root
 

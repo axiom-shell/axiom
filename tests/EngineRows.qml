@@ -10,6 +10,20 @@ import qs.components.methods
 // passes each entry to run(). A malformed row is an entry whose run fails
 // with its grammar error, never a skip. tst_OSDSystems uses only
 // differenceOf and messageOf.
+//
+// A rows file is a `.pragma library` with a purpose comment and
+// `var rows = <a JSON array>;` in strict JSON (keys quoted, no comments, no
+// trailing commas), so Python reads it with json.loads. A row has `id`
+// (<PREFIX>-<nn>, stable forever, a removed row's id is never reused), `why`
+// (one sentence in plain words; a product answer's row states the answer
+// itself) and `call`, a function of the facade (a key of `api` when it has
+// one); then exactly one of `fixture` (a function name in `fixtures`),
+// `input` (an object) or `args` (0-4 values, for a positional helper; never
+// against a facade with an `api`); an optional `with` (not with `args`); then
+// exactly one of `expect` or `steps`. A step has now (a number), with and
+// expect, all optional. Any other key is a grammar error. Rows land in the
+// same change as the code they pin, all green: no pending or expected-failure
+// rows, and a check that isn't a facade call (a pixel check) is not a row.
 QtObject {
   id: root
 
@@ -28,7 +42,11 @@ QtObject {
   property var rows: []
 
   // One _data entry per row: { tag, row, error }, `error` "" for a
-  // well-formed row
+  // well-formed row. A malformed row (not an object, both or neither of
+  // `expect` and `steps`, a repeated id, an unknown key, a bad `$` object, a
+  // top-level `prev` in a `with`, which the runner writes itself) is an
+  // entry whose error `run` reports, never a skip; every entry after the
+  // first with an id has `repeated id` in place of any other error
   function data() {
     const out = [];
     const ids = new Set();
@@ -57,7 +75,22 @@ QtObject {
   }
 
   // Runs one entry of data(): one testCase.verify per compared step, and
-  // returns after the first failed one
+  // returns after the first failed one. The base input is the fixture's
+  // output or the written `input`, merged with `with` (objects by key,
+  // arrays and scalars replace; the fixture's output, the row and an
+  // earlier step's input are never mutated). The
+  // runner keeps a carried input per row: step k's is step k-1's merged
+  // with step k's `with`, `now` written into it when the step has one, and
+  // the facade gets a shallow copy of it plus `prev` (the base input's
+  // `prev` key, else null, for step 0; the whole output of the step before
+  // otherwise), never merged into the next input. A row whose `call` has
+  // `api[call].feeds` is a feed row: keyed by stage, each stage with its
+  // own carried input and `prev`, and the fed stage runs once per element
+  // of `call`'s `events` (that element as `event`, never carried). A
+  // failed step reports `<id> step <i>: <path>: expected <e>, got <a>`, a
+  // throw `<id> step <i> threw: <message>`; the try covers only building
+  // the step's input and the facade calls, so QtTest's own failure throw is
+  // never reported as `threw`
   function run(data) {
     const row = data.row;
     if (data.error !== "") {
@@ -99,7 +132,11 @@ QtObject {
   // expected array when the actual is an array of the same length whose
   // elements hold in order; a scalar when ===. A { "$count": n } (array
   // length or key count), { "$less": x }, { "$between": [a, b] } or
-  // { "$absent": true } object holds by its own rule
+  // { "$absent": true } object holds by its own rule (only these four, a
+  // `$` key never mixed with others; a bad one is a difference at its
+  // path, with `expected` the object). No number tolerance, no NaN
+  // equality, no string-to-object ==. An `expect` names at least one
+  // literal leaf (`expect: null` is one)
   function differenceOf(actual, expected) {
     return root._difference(actual, expected, "");
   }

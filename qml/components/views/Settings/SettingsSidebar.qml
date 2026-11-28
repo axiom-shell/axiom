@@ -10,6 +10,20 @@ import qs.components.content.base
 // category also lists its cards, and clicking one scrolls the page to it.
 // The selection and search text live in SettingsManager, so they survive
 // the page reloading.
+// Keyboard: the sidebar's card links (and every foldable card header, Community
+// setups tile, StyledTextButton, FoldRow, ToggleChip and StyledToggle or
+// SegmentRow, one stop with Left/Right stepping) are Tab stops with a
+// FocusRing, through Pressable or their own keys; Space or Enter fold, jump or
+// select. The selected category's cards (`SettingsContent.shownGroups`, one
+// per title) sit under its row in a FoldingColumn that keeps the links it
+// opened with while it folds shut (by then `cardLinks` is the next
+// category's). The list ends with Changed from default
+// (SettingsManager.changedOnly): every setting whose draft value differs from
+// its schema default, from every category, listed like search results. The
+// set is taken when the list is asked for (`showChanged`; clicking it again
+// retakes it), not followed, so a row put back to its default stays until the
+// list is asked for again, and edits don't rebuild the cards. A search
+// narrows it further.
 Item {
   id: root
 

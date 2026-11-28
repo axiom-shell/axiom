@@ -6,7 +6,10 @@ import qs.components.reusable
 
 // One line atop the settings page while dev mode is on (SettingsContent):
 // which tree and checkout run, and on which config. A click opens the
-// Development category (turning the developer options on first)
+// Development category (turning the developer options on first). The banner,
+// the DevMode widget and "Open Development" turn the switch on first unless
+// dev mode is on (DevManager.openDevelopment); the category shows while dev
+// mode is on or the switch is (DevManager.showsDevelopment).
 Notice {
   id: root
   status: "accent"

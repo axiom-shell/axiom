@@ -15,8 +15,7 @@ silently. This fails on a name, read from:
     property named `…Icons` (KeybindManager's `_actionIcons`)
 
 Only literals that read as a name (`[a-z][a-z0-9_]*`) count: a glyph, text
-or a name built at runtime is left alone. A line marked
-`// not an icon: <reason>` is skipped.
+or a name built at runtime is left alone. `// not an icon: <reason>` skips a line.
 
 Prints `error    <file>:<line>: <message>` per problem, as check_structure
 does.

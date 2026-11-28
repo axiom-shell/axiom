@@ -13,6 +13,23 @@ import qs.components.content.base
 // four newspaper columns by the page's width (FlowColumns; wide ones across
 // them all), split by their measured heights so the columns end together,
 // or every setting matching the search, under its category's name. Acts as the `form` for its SchemaField rows.
+// A new category, or entering or leaving search, fades the content in,
+// sliding from the side of the sidebar it was picked from (`_pageIndex`).
+// Search results are grouped by category (`blocks`): a heading with the
+// category's icon, then its own columns. The search applies once typing
+// pauses for 150 ms (`query`, behind SettingsManager.query; clearing it
+// applies at once), so a burst of keystrokes builds the results once and the
+// old ones stay up meanwhile. What each card and row is found by (title,
+// description, section and key, in English and translated) is lowercased once
+// on entering search (`_searchIndex`, SettingsSearch.index), and each query
+// only filters it. Each category keeps where it was scrolled to (ScrollMemory,
+// `scrollKey` "Settings/<category>"), across category switches and the
+// overlay closing; search and the changed list start at the top.
+// A card link's jump (SettingsManager.jumpTo) is made by `_takeJump` once the
+// card is laid out: at once, after the unfold animation, or when its block
+// settles and its card and rows are built (SettingsGroupCard.rowsPending;
+// rows stream in one job each). A jump made before the page exists still
+// lands.
 Item {
   id: root
 

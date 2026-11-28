@@ -36,6 +36,9 @@ QtObject {
   // The saved config the running one was last saved as or restored from
   // ("" only until axiom saves it as "My setup"): the one the settings UI
   // offers to overwrite
+  // The snapshot last saved or restored (kept in ui/savedconfigs.json, pushed
+  // as saved.state). Only its row offers Overwrite, and only the others
+  // Delete (one is always active)
   readonly property string active: _state.active ?? ""
   // Whether the running config's snapshot parts differ from the active
   // saved one's (machine settings, which restoring doesn't change, are left

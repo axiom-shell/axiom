@@ -15,7 +15,23 @@ import qs.components.methods
 // it's made: otherwise, or with `stream: false`, it builds at once, as a
 // plain Loader. A streamed item fades in and slides up into place; the
 // slide is a Translate (never the loader's own `y`, which its layout or a
-// caller owns).
+// caller owns). Give it a size (e.g. Layout.preferredWidth) where the page's
+// box mustn't change size as it fills in; it sizes the item to its own when
+// the item has one. `wanted: false` is for content shown only in some mode
+// (Keybinds' keyboard reference, the editing inspector), with the mode's own
+// condition, never `visible`: an item on a hidden neighbour page is not
+// `visible`, so `wanted: visible` would build it only once on screen and drop
+// it whenever the page slides away. `rise: false` fades only: the settings
+// cards and SchemaPropertiesForm fields set it, since a category switch
+// slides the whole page in and two motions made it jitter (the sidebar and
+// page entrances keep the rise); the slide's Translate and its animation are
+// made only for a loader that rises, so a fade-only loader costs ~25 % less
+// to build. Anything can be loaded, a Popup included: it is parented to the
+// loader, so put the loader where the popup's x/y are measured from; call
+// into it as `(loader.item as Type)?.fn()`. Ids inside it are out of reach
+// from outside: something the page calls by id or reads through an alias
+// stays outside; stream its insides instead (MonthGrid streams its day
+// cells, GridCanvas its tiles).
 Loader {
   id: root
 

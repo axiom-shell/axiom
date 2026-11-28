@@ -19,6 +19,19 @@ import qs.components.reusable
 // Edits go through the settings draft like any other row (the list as
 // one value), so they show live and wait for Save. Folds like the
 // generated cards, under `foldKey`.
+// The screen picker is a floating ScreenSpotPicker (its nine spots: the
+// centre, each edge's middle and the corners), `spotOf` reading
+// `edge`/`position` and, detached, `distance`; a click or drag on it sets
+// `edge` and `position` (nearest edge) and `detached` and `distance`
+// (attached within its snap of an edge). `headerButtons` go before Add in
+// the header; `ownKeys` names the keys `entryContent` edits, left out of the
+// other settings. A `wide` card (its section's `x-card` `wide: true`) puts
+// the picker with the first group and the other groups side by side at the
+// top while it is at least Widget.px(720) wide (SplitColumns, 45 % / 55 %,
+// both top-aligned), `entryContent` full width under them; narrower they
+// stack. The OSD's systems and bars editors do the same inside (SplitColumns
+// at Widget.px(560)): the list on the left (40 %), the selected entry's form
+// on the right in an ItemBox, which a KeyedLoader builds anew per selection.
 FoldingCard {
   id: root
 

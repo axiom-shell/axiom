@@ -240,7 +240,11 @@ QtObject {
   // first; `unfolded` says it had to, so the page waits for it to open.
   // `row` (a key path): the row in it to outline; `setting` (a key path):
   // the setting asked for, which may be inside that row (one row drawing
-  // many, as the Bar style block, opens the fold holding it)
+  // many, as the Bar style block, opens the fold holding it). A card link in
+  // the sidebar calls it; the content makes the jump once the card is laid
+  // out (SettingsContent._takeJump), scrolls to it (TitledCard.scrollTo) and
+  // outlines it in the accent for a moment (FlashOutline); a jump to a
+  // setting centres and outlines that row instead
   signal jumpRequested(string key, bool unfolded)
   function jumpTo(key, row, setting) {
     const unfolded = root.isCollapsed(key);

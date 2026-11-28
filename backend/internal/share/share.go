@@ -12,7 +12,19 @@
 //	machine   what only means something here: monitors, wallpapers, accounts
 //
 // An array item can have a scope of its own by what it holds (`x-scopeIf:
-// {when, scope}`). Pure: no I/O.
+// {when, scope}`).
+//
+// Apply keeps the user's other values inside the carried parts of an array
+// item by `id`, then `name`; anything else by position (machine values
+// only), else the default. Position matching is machine-only because a
+// personal value such as a command must not land on another button. A
+// setting that serves every widget or module of a feature belongs in the
+// feature's top-level section, not in each widget's properties: sections
+// are matched by name, so it never depends on where the widget sits.
+//
+// Export writes the shared file; `axiom config share` prints a file of any
+// version as Export would write it again, plus what it drops: the community
+// setups' CI reads that. Pure: no I/O.
 package share
 
 import (

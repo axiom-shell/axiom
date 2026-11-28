@@ -111,7 +111,13 @@ QtObject {
   // at 0.8, which still gives about 5.6-6.4:1 for the theme's own text over
   // the worst-case pole (gruvbox dark and light), less for a user-picked
   // mid-tone ink; Light is a hint of shade; Off draws none. An unknown
-  // preset takes Strong.
+  // preset takes Strong. The default is Medium; `shadeAlpha(look, floor)`
+  // caps the alpha it is drawn at:
+  //   preset   shown  min contrast              max alpha
+  //   off      no     -                         0
+  //   light    yes    3.0                       0.5
+  //   medium   yes    Tone.textContrast (4.5)   0.8
+  //   strong   yes    Tone.textContrast         1
   readonly property var _shades: ({
       "off": {
         "shown": false,

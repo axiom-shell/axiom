@@ -8,7 +8,9 @@ import qs.components.methods
 // what its edits change. A snapshot is taken before each edit, newest
 // last, up to `limit`; undo puts the newest back and keeps the present
 // for redo. Edits to one field in a row (typing, a stepper) join one step:
-// record(fieldKey) with the same key as the step before adds nothing.
+// record(fieldKey) is called before each edit, and the same key as the step
+// before joins it and adds nothing. take() then push(snap) records a step
+// once an edit turns out to change something; clear() when the draft reloads.
 QtObject {
   id: root
 

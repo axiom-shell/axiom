@@ -3,9 +3,10 @@ pragma Singleton
 import QtQuick
 
 // EngineTrace: while tracing is on, keeps the last input and output of each engine stage per id, so a
-// decision can be explained afterwards. Recording notifies nothing, so an adapter may call it from a
-// binding; reading `tracing` makes a recording binding re-run when it toggles, so turning it on fills the
-// trace at once. Outside this file and the tests only `.record(`, `.forget(` and `.tracing` are used
+// decision can be explained afterwards. The store keeps the last record per stage and id and notifies
+// nothing, so a record may be made from a binding; reading `tracing` makes a recording binding re-run
+// when it toggles, so turning it on fills the trace at once. An adapter calls `forget` when its item
+// goes, and `recordsOf(engine, id)` and `idsOf(engine)` read the store. Outside this file and the tests only `.record(`, `.forget(` and `.tracing` are used
 // (check_engines › trace); `axiom ipc engines …` reads the store and toggles tracing.
 QtObject {
   id: root

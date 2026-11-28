@@ -7,6 +7,23 @@ import QtQuick
 // resolution of a theme's semantic map. The inner math runs on plain
 // [r, g, b] arrays (Tone's *Rgb functions); colors are built only for the
 // returned roles. docs/dev/core/style.md.
+// Light themes: the semantic map already inverts the ramp (theme-defaults.json's
+// light map is in base16 order, the same slots as the dark one, as every
+// bundled light theme's own map is), and the roles read the map, never base
+// slots, so `text` is dark and `surfacePage` light without a branch. Only
+// `derive` differs by variant: `surface` steps toward black (a light page is
+// usually near white, so lighter is impossible) and `surfaceRaised` toward
+// white; `surfaceHighest` steps further from the card (an equal luminance
+// ratio reads weaker on a light card); `surfaceSunken` is the card mixed
+// toward the text and moved a step darker; only the status-container and
+// divider alphas are lower, since a dark ink over a light surface reads
+// stronger; the state layers are stronger, since a tint over a light surface
+// reads weaker. The light fallback theme is the defaults' palette with the grey
+// ramp reversed (`reversedRamp`, called by ThemeManager._parseTheme): the
+// defaults' palette is dark, and with the light map in base16 order it would
+// be a dark theme marked light. `Tone.nudged` picks its pole by contrast, so an
+// accent too weak to read is darkened on a light theme and lightened on a dark
+// one without a variant check.
 QtObject {
   id: root
 

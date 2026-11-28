@@ -5,6 +5,10 @@ import qs.components.methods
 
 // What each owner holds (a request, a frame, a window), one entry per owner,
 // for the service that owns it. Not a singleton: each service holds its own.
+// The owner is the reporting object itself, never a uid. Equality: QObjects
+// compare by identity, plain data by content (value types like Qt.rect too).
+// An owner calls drop in Component.onDestruction: a destroyed owner that never
+// dropped stays listed.
 QtObject {
   id: root
 

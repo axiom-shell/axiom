@@ -3,8 +3,16 @@
 // (migrate, prune, defaults, validate) the shell's ConfigManager did. The
 // defaults and $ref resolution the shell still has a copy of
 // (SchemaValidation.qml, for previews) are checked against it byte for
-// byte by the shared fixtures; validating is this package's alone. Pure:
-// no I/O.
+// byte by the shared fixtures; validating is this package's alone.
+//
+// Format-2 steps run by the file's `version`, an integer from 76 to the
+// current one: without it every step would run again, so a format-2 file
+// missing it (or holding a string, or a format-1 number) fails, the way a
+// file that fails validation does. A file that fails runs nothing: axiom
+// runs on the defaults and blocks saves until it is fixed, but its
+// x-takeover settings stay the file's (when it isn't JSON, the ones last in
+// effect, which the store keeps in its state folder), so the compositor's
+// mode isn't changed by it. Pure: no I/O.
 package config
 
 import (

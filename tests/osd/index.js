@@ -1,6 +1,7 @@
 .pragma library
-// The OSD's timelines (tst_OSDSystems runs them): one file of rows per
-// system, by its name, and Cross for rows across systems. A row of a
+// The OSD timelines (tests/osd/) are their own format, not engine contract rows:
+// tst_OSDSystems runs them and uses only EngineRows' differenceOf and messageOf.
+// One file of rows per system, by its name, and Cross for rows across systems. A row of a
 // system with no folder fails. The row format is
 // docs/dev/features/osd.md › Engine › Timelines.
 .import "Audio.js" as Audio

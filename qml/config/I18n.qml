@@ -23,6 +23,14 @@ import qs.components.methods
 //
 // tr() and formatDate() read the language, so bindings using them update
 // when it (or the active dictionary file) changes.
+// Dates and times: dateFormat(name) names a format ("longDate", "mediumDate",
+// "shortDate", "monthYear", "fullDate", "dateTime", "time24", "time12",
+// "clock24", "clock24s", "clock12", "clock12s"; the clock* ones are the bar
+// clock's, s with seconds). A language overrides any of them in its
+// _meta.formats; the rest stay English's (_formats). formatRelative(epochMs)
+// gives "now", "5m", "3h", "2d"; meridiem(date) is AM/PM in the language;
+// formatHour(date, use24Hour, padded) is the hour alone: Qt's h is 12-hour
+// only beside an AP field.
 QtObject {
   id: root
 

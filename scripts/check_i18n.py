@@ -32,6 +32,19 @@ and a stale template mean the hook didn't run, and fail.
 The canonical format is json.dumps(indent=2, ensure_ascii=False) plus a
 newline: anything else rewrites every line in a diff. Files are written
 atomically (temp file + rename), since the shell reads the active one live.
+
+The pre-commit hook (.githooks/pre-commit) runs --fill --prune on the index
+whenever a commit touches QML, the schema (qml/config/schema/,
+backend/internal/schema/ or a type's schema.yaml), qml/config/i18n/ or this
+checker, and stages the template and each language file it changed: new keys
+added empty, keys nothing uses any more dropped (a reworded string's old
+translation goes with it). A language file with unstaged edits stops the
+commit instead (rewriting it from the index would drop them). So nobody runs
+--fill or --prune by hand, and agents never translate; the empty entries are
+for the maintainer and human contributors. A plain run fails in CI too, on
+everything but an empty entry, so a commit made without the hook fails.
+--untranslated also finds a tr() of a runtime value in a file that declares
+none of its keys.
 """
 import json
 import os

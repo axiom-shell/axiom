@@ -7,6 +7,24 @@ revision's copy goes through the same parse and validation.
 
   scripts/manifests.py --tests-for PATH...   the tests of the engines and patterns holding
                                              these paths, one name per line
+
+engines.json lists only engines whose facade exists and only the domain folders
+that exist: an engine enters when its facade is built, a domain folder when it
+is created, and an entry describes the files as they are (no lifecycle key).
+An engine's `files` are its files outside `folder`, and an engine is aligned
+when `files` is empty and it has no baseline entry. `$flat` holds one entry per
+root helper that has rows or rules tables, `{prefix, tables}`; `$domains` one
+per folder under methods/ that is not an engine, `{uses, tables}` and a
+`prefix` where the folder has rows. A prefix is unique across engines, `$flat`
+and `$domains`. `$seams` holds one row per field or flow that crosses between
+two listed engines, keyed by a lowerCamel id: `{field, shape, rate, producer,
+consumers, ruleOwner}`, `producer` and each consumer naming a stage as
+`<engine>.<stage>`. `--tests-for` prints the tests (the facade's test, its
+`sweep`, `golden` and `pixel` names) of every engine that holds one of the
+paths (its folder, `files`, `helpers`, `itemPaths`, `pluginPaths`, `adapters`,
+`owners` or rows folder) and the `tests` of every pattern in scripts/patterns.json
+one of the paths is a member of; scripts/dev/verify.sh runs it on the changed
+files.
 """
 import copy
 import fnmatch

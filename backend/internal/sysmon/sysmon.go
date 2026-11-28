@@ -7,6 +7,11 @@
 // the shell names it (`system.keep`, from config) or a graph is open, so
 // a graph opens with its minute already drawn and nothing is pushed while
 // none is shown. Also `system.kill`, which signals a process.
+//
+// A card that may runtime-suspend (`power/control` is `auto` and no screen
+// is connected) is never kept in the background, since reading it every
+// second would keep it awake; a card that is suspended reads as 0% and is
+// never read (`power/runtime_status`).
 package sysmon
 
 import (

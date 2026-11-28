@@ -10,6 +10,11 @@ import qs.components.methods
 // shaped as roles. It reads nothing beyond Appearance, Widget, ThemeManager,
 // StyleTokens and Tone, so it stays cheap on the lock screen and in the
 // greeter (tokens.md > Performance 9).
+// A new role is a formula in StyleTokens.derive (its constants at the top,
+// each with a comment), a row in tst_StyleTokens (a pair, if the role is drawn
+// on a fill), a property here, a reader in the same change (the role check
+// fails a role nothing reads); regenerate tests/fixtures/style/expected.json
+// if the role is in it.
 QtObject {
   id: root
 
@@ -30,12 +35,19 @@ QtObject {
   readonly property int revision: root._revision
   on_RolesChanged: root._revision++
 
+  // Surfaces (tonal layering): surfacePage is the theme's raw background
+  // (chrome touching the screen), surface the cards, surfaceSunken fields and
+  // wells, surfaceRaised dropdowns and tooltips, surfaceHighest switch tracks,
+  // chips and tonal buttons. surfaceSunken lies between the page and the card
+  // in dark themes and is a step darker than the card in light themes
   readonly property color surfacePage: root._roles.surfacePage
   readonly property color surface: root._roles.surface
   readonly property color surfaceSunken: root._roles.surfaceSunken
   readonly property color surfaceRaised: root._roles.surfaceRaised
   readonly property color surfaceHighest: root._roles.surfaceHighest
   // A slider's trough, a meter's track and unlit segments: plain, no outline
+  // (only the five trough pieces read it; a muted volume bar's trough is
+  // inkHighest.divider on its highest highlight)
   readonly property color trough: root.surfaceHighest
   readonly property color text: root._roles.text
   readonly property color textMuted: root._roles.textMuted
@@ -44,6 +56,10 @@ QtObject {
   readonly property color textAccent: root._roles.textAccent
   readonly property color accent: root._roles.accent
   readonly property color accentContainer: root._roles.accentContainer
+  // The keyboard map's source tints: the hue mixed into the card until it
+  // sits at least 0.06 OKLab from surfaceSunken, surfaceHighest and the other
+  // tints (StyleTokens.tintApart; Tone.distinctRgb pulls it apart, toward black
+  // or white where mixing can't, on a flat theme)
   readonly property color accentTint: root._roles.accentTint
   readonly property color warningTint: root._roles.warningTint
   readonly property color errorTint: root._roles.errorTint
@@ -60,12 +76,16 @@ QtObject {
   readonly property color info: root._roles.info
   readonly property color infoText: root._roles.infoText
   readonly property color infoContainer: root._roles.infoContainer
+  // Lines: divider, borderSubtle, borderStrong, focusRing, rail, and
+  // frameStroke, the theme's raw foreground, for what joins the screen frame
   readonly property color divider: root._roles.divider
   readonly property color borderSubtle: root._roles.borderSubtle
   readonly property color borderStrong: root._roles.borderStrong
   readonly property color focusRing: root._roles.focusRing
   readonly property color rail: root._roles.rail
   readonly property color frameStroke: root._roles.frameStroke
+  // State layers and washes (translucent colours); the alphas as numbers live
+  // in StyleTokens
   readonly property color stateHover: root._roles.stateHover
   readonly property color statePressed: root._roles.statePressed
   readonly property color stateDrag: root._roles.stateDrag
@@ -401,7 +421,7 @@ QtObject {
   // -- shadows --
 
   // A shadow's colour: `look.shadowColor` (a bar's look or the BarStyle
-  // section's), Automatic the theme's raw accent (not the nudged `accent`)
+  // section's), Automatic the theme's raw accent, not the nudged `accent`
   function shadowBaseColor(look) {
     return Qt.color(look.shadowColor ? root.resolve(look.shadowColor) : root.resolve("accent"));
   }

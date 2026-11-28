@@ -2,6 +2,17 @@
 // folder (`filepicker.pick`, the shell's FilePickerManager):
 // xdg-desktop-portal's FileChooser on the session bus, else zenity, else
 // kdialog. Axiom draws no picker of its own.
+//
+// A filter is "NAME:GLOB" for the portal, the GLOB split on spaces into one
+// pattern each; zenity and kdialog take the spaces as they are. A folder
+// needs FileChooser version 3 (`directory`): an older portal would hand
+// back a file, so it falls back too. The portal's Response signals are
+// subscribed to by interface before calling, and the one on the handle
+// OpenFile returns is taken, so a quick answer isn't missed and a portal
+// older than `handle_token` (answering on a path of its own) still works.
+// When the call ends before the picker does (the shell reloaded, the daemon
+// re-execs), the portal's picker is closed (Request.Close); a zenity or
+// kdialog stays open, its answer going nowhere.
 package filepicker
 
 import (

@@ -9,7 +9,9 @@ import qs.services.ui
 // else zenity or kdialog), for a file or a folder: config import, and the
 // Browse button of folder settings (the schema's x-control: "folder"). One
 // picker at a time; the overlay steps aside while it's open, since the
-// picker is an ordinary window under the overlay's layer.
+// picker is an ordinary window under the overlay's layer. The step-aside ends
+// when filepicker.pick answers, whatever the answer, so a picker that never
+// starts doesn't leave the overlay hidden.
 QtObject {
   id: root
 

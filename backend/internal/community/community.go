@@ -5,7 +5,7 @@
 // a half-downloaded or tampered file never lands; a destination already
 // holding that sha256 is kept without downloading (the cache). Files are
 // written only under the folders the daemon names, fetched only over
-// http(s) (redirects too), and capped at 20 MB.
+// http(s) (redirects too), with a 20 MB cap, 60 s a file.
 package community
 
 import (

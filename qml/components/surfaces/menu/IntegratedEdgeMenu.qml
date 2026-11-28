@@ -24,6 +24,9 @@ import qs.components.hosts.window
 //
 // Open/close and hover-loss dismissal are PopoutWrapperBase's, as for the
 // popouts.
+// An integrated edge menu holds no popout claim: it takes no part in
+// resolving which popouts give way to which (PopoutManager's); its exclusive
+// zone pushes the others inwards instead.
 PopoutWrapperBase {
   id: root
 

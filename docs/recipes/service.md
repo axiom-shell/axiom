@@ -111,6 +111,12 @@ A consumer acquires and releases it:
 6. Persistence:
    - State that must survive a QML reload goes in `PersistentProperties`, as a default child of a `Singleton` root (see `IdleManager`).
    - Small state that must survive a restart goes in `StateManager` (`~/.local/state/axiom/ui/*.json`) or `Paths.userStatePath`, written atomically (temp file and rename).
+7. A one-tap action (a toggle, a session action) is run by the UI through `ActionsManager.run`, so it also takes:
+   - A row in `table.json`'s `ipcActions` (`backend/internal/compositor/actions/table.json`, with `calls` if it opens and closes, `argumentKinds` if it takes one) and its icon in `icons`.
+   - The IPC target and function in its service (`IpcTarget`), and its row in `docs/usage.md`'s IPC table.
+   - Its label in `Keybind.yaml`'s `action` enum and `x-enumLabels`.
+   - Its state in `ActionsManager.available` / `info` if it has any, and its `osdKind` if an OSD shows its change.
+   - Optionally a detail in QuickActions' `details`, a launcher command (`_action` / `_switch`), and an OSD tile's `action` in its system's definition (`qml/components/surfaces/osd/systems/<Type>/<Type>.qml`).
 
 ## Watch out for
 - **The greeter.** A side effect it can reach (writes, integrations, network) checks `Paths.greeter` first, as `CalendarManager` does. The greeter runs data, never code.

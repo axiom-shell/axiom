@@ -3,7 +3,9 @@ import QtQuick
 
 // The settings page's search: what each card and row can be found by,
 // lowercased once (`index`), and the cards matching a query or the
-// changed set (`filter`), so typing only runs `includes` on strings. No
+// changed set (`filter`), so typing only runs `includes` on strings: what each
+// card and row is found by (title, description, section and key, in English and
+// translated) is lowercased once on entering search. No
 // file access, processes or services.
 QtObject {
   id: root
