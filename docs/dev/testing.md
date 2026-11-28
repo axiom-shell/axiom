@@ -39,6 +39,7 @@ All run in CI; `scripts/dev/verify.sh --all` (= `scripts/check_all.sh`) runs eve
 
 ### Reloads and logs
 - The shell runs under `axiom run` (the daemon, which owns config.json) and hot-reloads QML files it has loaded. Starting, stopping or restarting the shell or the daemon is yours to do by hand, in your own session; a second axiom only runs nested (`scripts/dev/nested.sh <sway|niri|hyprland>`) or on scratch folders, never on the live ones.
+- `axiom restart` restarts the daemon's quickshell child; the daemon keeps one instance per display (its instance lock). `qs list` / `qs kill` match the display (`WAYLAND_DISPLAY`), so a nested axiom and the live one never end each other.
 - A check only the live session can show (no test, log or scratch instance reaches it) goes in the pull request as a `LIVE:` line, for the reviewer to try on their session.
 - A scratch environment in zsh: `E="XDG_RUNTIME_DIR=/x XDG_CONFIG_HOME=/y"; env $E …` passes one argument, so the command falls back to the live folders (two test writes once landed in the real config.json this way). Put the assignments inline, use `env ${=E}`, or source a file in `bash -c`, and check `axiom config path` resolves to the scratch folder before any write.
 - `~/.config/axiom/config.json` belongs to the settings UI but may be changed to test. An agent changes it only with `axiom config set <path> <value>` (the guard refuses Edit, Write and Bash writes to it); a person may edit it in an editor. Never a blind `cp`, `sed -i` or redirect: the daemon holds `x-takeover` settings (the compositor mode, …) as they are, and a raw overwrite skips that. An invalid file never replaces the running config (`savesBlocked` refuses saves until it's fixed).
@@ -59,6 +60,47 @@ All run in CI; `scripts/dev/verify.sh --all` (= `scripts/check_all.sh`) runs eve
 - Raw logs: `axiom log --debug -f` (or `axiom log -- -t 50`: `qs log` of the QML folder the daemon's shell runs from); each instance also writes `/run/user/$UID/quickshell/by-id/<instance>/log.log` (plain text; `pgrep -af "qs -p .*/qml"` finds the instance). stdout and journalctl show nothing.
 - If config.json was lost (it falls back to defaults), restore it from a snapshot in `~/.config/axiom/saved/`.
 - **Renaming or deleting a singleton** can leave a reload failing with `Type <Old> unavailable … File not found`: one fired between the edits and kept the old file in its module listing. Force one more reload (above); it rescans and loads. Add the old name to `scripts/names.json` › `retired` so docs still citing it fail.
+
+### Memory and timing
+Almost all of qs's memory is C++ heap and per-window renderer state, not JS: measure before changing anything, and compare against the baseline below.
+
+#### Reading it
+- `scripts/dev/mem.sh [-H] PID` prints one line, in MB: `rss`, `dirty` (Private_Dirty), `anon` (Anonymous) and `huge` (AnonHugePages) from `/proc/PID/smaps_rollup`; `js` and `js_live`, the JS heap at the last GC (the managed chunks it held, and what was still live after the collection); `thr`, the threads, and `render`, the `QSGRenderThread`s among them (one per window that has drawn); `gpu`, the PID's GPU memory from its DRM fdinfo (`drm-total-vram` + `drm-total-gtt`; every `drm-total-*` for a driver with neither), each DRM client once, or `-` with no DRM descriptor: the window buffers, layers and captures in VRAM/GTT, which RSS doesn't see, so a cost is `rss` + `gpu`. `-H` adds the column names.
+- The JS heap comes from the instance's log: qs logs its collections only with `QT_LOGGING_RULES=qt.qml.gc.allocatorStats.debug=true` in its environment (quickshell's own Qt log filter doesn't block it). Without it those columns are `-`. There is no way to read it from outside; the rule logs about 30 lines per GC to that instance's log only, so set it on a nested shell, never the live one.
+- `scripts/dev/bench_overlay.sh -p PID --mem -n CYCLES [PAGE…]` drives the overlay of the qs `PID` (through the `axiom ipc` of its own daemon, from the `AXIOM_SOCKET` and `AXIOM_DAEMON_PID` in its environment, never the live one) through CYCLES open, page…, close cycles and prints a reading before the first and after each.
+
+#### Measuring in a nested session
+Anything the variable or the experiment sets goes in the environment `scripts/dev/nested.sh` is started with: the nested compositor, its axiom and the shell all inherit it. In zsh, write the assignments out (`VAR=value scripts/dev/nested.sh niri`); `env $E` with spaces in `$E` doesn't split, and the run silently falls back to the live dirs.
+
+```sh
+QT_LOGGING_RULES=qt.qml.gc.allocatorStats.debug=true scripts/dev/nested.sh niri &
+P=$(pgrep -f '^qs -p' | grep -vx <live qs pid>)   # the nested qs; wait for its "Configuration Loaded"
+scripts/dev/bench_overlay.sh -w 1 -n 10 -p "$P" --mem Settings Themes
+```
+
+Wait about 20 s after `Configuration Loaded` before the first reading, take one more 30 s after the last cycle, and close the nested window (kill only the nested compositor you started) before the next run, so each starts fresh.
+
+#### Baseline
+2026-10-27: nested niri (one 1656×1301 output), the default config, Qt 6.12.0, quickshell 0.3.2, THP `always`; a cycle is open, Settings, Themes, close with `-w 1`. MB:
+
+| Run | rss before | rss after 1 | rss after 10 | 30 s later | dirty after 10 | huge after 10 | js / live | render |
+|---|---|---|---|---|---|---|---|---|
+| baseline | 510 | 622 | 612 | 591 | 372 | 156 | 27 / 12 | 15 |
+| `GLIBC_TUNABLES=glibc.malloc.arena_max=2:glibc.malloc.trim_threshold=131072` | 516 | 612–619 | 612–616 | 591–598 | 372–376 | 142–156 | 27–28 / 12 | 15 |
+| THP off (`PR_SET_THP_DISABLE` before exec'ing qs; shipped since) | 398 | 499 | 500 | 466 | 260 | 0 | 26 / 12 | 15 |
+| both | 399 | 496 | 492 | 471 | 252 | 0 | 26 / 12 | 15 |
+
+(The tunables row is two runs.) What it says:
+- The JS heap is 20–30 MB, 10–12 MB live: a few percent of RSS.
+- The first cycle adds about 100 MB, which then stays flat over the next nine: built once and kept (pages, their windows' renderer state), not leaked per cycle.
+- Fewer arenas and a fixed trim threshold change nothing measurable: the heap isn't stranded in idle arenas.
+- THP off saves 110–125 MB at rest and after use (all of AnonHugePages, and Private_Dirty with it): huge pages are what holds memory that's freed in small pieces. Shipped: a nested niri started by the daemon read 396 MB RSS, 0 huge after load (the daemon itself kept its huge pages).
+- The live shell, on the user's config, read 1375 MB RSS (868 dirty, 326 huge, 114 threads, 20 render threads) the same day: the nested default config is the reproducible baseline, not the worst case.
+
+#### Timing a page
+- `scripts/dev/bench_overlay.sh [-w SECONDS] [-n CYCLES] [-p PID] [--mem] [PAGE…]` opens the overlay, switches to each page given, closes it, and prints for each step how long the IPC call blocked (a no-op call is ~25 ms) and the log lines from the build: `Overlay page N built in X ms` (the page's synchronous build, `OverlayPage`), `Overlay modules streamed in X ms (N modules)` (`ModuleGrid`), and `Built <label> in X ms` (a slow job). `-n` repeats the cycle, `-p` drives a nested qs instead of the live one, `--mem` adds a memory reading after each cycle (above).
+- Wait long enough for the neighbours (`-w`, default 1.5 s): a neighbour built during the next step's IPC call shows in that step.
+- A temporary `console.log(Date.now() - t)` around a suspect, bisected, finds what a slow job holds; remove it after.
 
 ### Seeing a page or surface
 - Overlay pages: `scripts/dev/shot.sh page <ViewType>` does all of this. By hand: `axiom ipc overlay page <ViewType>`, then `grim -o <monitor>` (or `grim -g "X,Y WxH"`), crop with `magick`, read the PNG, then `axiom ipc overlay close`.
