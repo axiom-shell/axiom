@@ -2,8 +2,9 @@
 """Generate the reference docs that are derived from the code.
 
   docs/dev/generated/    config-usage.md (every setting's reader member and the
-                         files that use it), files.md (every QML file's purpose
-                         comment), ipc.md (every IpcTarget), layers.md
+                         files that use it), files.md (every QML file's, Go package's
+                         and script's purpose comment), shared-ui-pieces.md (the shared pieces'
+                         whole purpose comments), ipc.md (every IpcTarget), layers.md
                          (layer-rule stacking, from LayerStack.layers),
                          engine-manifest.md (every engine scripts/engines.json
                          lists, its edit points, rules tables and stage graph)
@@ -20,7 +21,9 @@ Usages are file level (no line numbers) and found by name, so they're a map
 to start from, not a proof: a member read dynamically (`Reader[key]`) or off
 an entry variable shows as unused or as a name match.
 """
+import ast
 import fnmatch
+import itertools
 import json
 import re
 import shutil
@@ -434,6 +437,56 @@ def files_page():
             out += ["", f"## {folder}/", ""]
             current = folder
         out.append(f"- `{path.name}`: {first_sentence(header) if header else '(no purpose comment)'}")
+    out += ["", "## Go packages", "",
+            "Each folder under `backend/` with Go code: the first sentence of the comment above its `package` clause "
+            "(`doc.go` first, then the files by name).", ""]
+    folders = {}
+    for path in sorted((ROOT / "backend").rglob("*.go")):
+        if not path.name.endswith("_test.go") and "testdata" not in path.parts:
+            folders.setdefault(path.parent, []).append(path)
+    for folder, paths in sorted(folders.items()):
+        comment = ""
+        for path in sorted(paths, key=lambda p: (p.name != "doc.go", p.name)):
+            above = []
+            lines = path.read_text().splitlines()
+            package = next((i for i, line in enumerate(lines) if line.startswith("package ")), 0)
+            for line in reversed(lines[:package]):
+                if not line.startswith("//") or line.startswith("//go:"):
+                    break
+                above.insert(0, line[2:].strip())
+            comment = " ".join(above)
+            if comment:
+                break
+        out.append(f"- `{rel(folder)}/`: {first_sentence(comment) if comment else '(no purpose comment)'}")
+    out += ["", "## Scripts", "",
+            "Each `scripts/` Python file's docstring and shell file's leading `#` lines, first sentence.", ""]
+    for path in sorted((ROOT / "scripts").rglob("*")):
+        if path.suffix not in (".py", ".sh") or "__pycache__" in path.parts:
+            continue
+        if path.suffix == ".py":
+            doc = ast.get_docstring(ast.parse(path.read_text())) or ""
+        else:
+            lines = path.read_text().splitlines()[1:]
+            doc = " ".join(line[1:].strip() for line in itertools.takewhile(lambda l: l.startswith("#"), lines))
+        out.append(f"- `{rel(path)}`: {first_sentence(doc) if doc else '(no purpose comment)'}")
+    return "\n".join(out).rstrip() + "\n"
+
+
+PIECE_FOLDERS = ("qml/components/reusable", "qml/components/forms", "qml/components/views/base",
+                 "qml/components/content/parts")
+
+
+def shared_ui_pieces_page():
+    """`shared-ui-pieces.md`: each file of the four shared-piece folders with its whole purpose comment."""
+    out = [NOTICE, "# Shared UI pieces", "",
+           "Reuse one of these before writing a new piece (a second copy becomes a shared piece). "
+           "Pieces shared from other folders (bar bases, popout hosts, settings cards, `methods/` helpers) are in `files.md`: "
+           "grep it by what they do."]
+    for folder in PIECE_FOLDERS:
+        out += ["", f"## {folder}/", ""]
+        for path in sorted((ROOT / folder).glob("*.qml")):
+            header, _ = parse_qml(path)
+            out.append(f"- `{path.name}`: {header or '(no purpose comment)'}")
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -952,6 +1005,16 @@ def engine_pages():
               for key, kind, *_ in (check_engines._table_entries(owned, files, folder)[0] if isinstance(owned, dict) else [])]
     if listed:
         out += ["## Rules tables", ""] + listed + [""]
+    seams = manifests.seams()
+    out += ["## Seams", ""]
+    if seams:
+        out += ["| Seam | Field | Shape | Rate | Producer | Consumers | Rule owner |", "|---|---|---|---|---|---|---|"]
+        out += [f"| `{seam}` | {table_cell(row['field'])} | {table_cell(row['shape'])} | {table_cell(row['rate'])} | "
+                f"`{table_cell(row['producer'])}` | {code(row['consumers'])} | {table_cell(row['ruleOwner'])} |"
+                for seam, row in sorted(seams.items())]
+    else:
+        out.append("No seam is listed in `scripts/engines.json` `$seams`.")
+    out.append("")
     if engines:
         edges = check_engines._graph(engines)[0]
         groups = {"REST": [], "INTAKE": [], "DRAWN": []}
@@ -1009,7 +1072,8 @@ def generate():
     pages = {f"{GEN_OUT}/config-usage.md": config_usage_page(ref, sections),
              f"{GEN_OUT}/files.md": files_page(),
              f"{GEN_OUT}/ipc.md": ipc_page(),
-             f"{GEN_OUT}/layers.md": layers_page()}
+             f"{GEN_OUT}/layers.md": layers_page(),
+             f"{GEN_OUT}/shared-ui-pieces.md": shared_ui_pieces_page()}
     pages.update(engine_pages())
     return pages, usage_problems(ref), rpc_scan()
 

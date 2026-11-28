@@ -80,7 +80,8 @@ packaging/        the AUR packages (install.sh stays at the root)
 | Page | What | Built from |
 |---|---|---|
 | [generated/config-usage.md](generated/config-usage.md) | every setting with the reader member that exposes it and the files that use it (the daemon's too: `x-compositor`, or its Go reading the key by name); a setting nobody reads, or a reader member with no user, fails `gen_docs.py` | the schema, the readers in `qml/config/`, a name search of the shell |
-| [generated/files.md](generated/files.md) | every QML file with its purpose comment; long: grep it | the QML files |
+| [generated/files.md](generated/files.md) | every QML file, Go package and script with its purpose comment; long: grep it | the QML files, `backend/`, `scripts/` |
+| [generated/shared-ui-pieces.md](generated/shared-ui-pieces.md) | the shared pieces of `reusable/`, `forms/`, `views/base/` and `content/parts/` with their whole purpose comments (reuse one before writing a new piece) | the QML files |
 | [generated/ipc.md](generated/ipc.md) | every IPC target and its functions | the `IpcTarget`s |
 | [generated/layers.md](generated/layers.md) | every layer namespace's `order` and why | `LayerStack.layers` |
 | [generated/engine-manifest.md](generated/engine-manifest.md) | every engine `scripts/engines.json` lists, its edit points, rules tables and stage graph | the manifest and the engine files |
