@@ -117,7 +117,7 @@ What to reach for (every piece is in `qml/components/reusable/`; [generated/shar
 | A loading placeholder | `Skeleton` |
 | A list that grows and shrinks | `MotionListView` |
 | A menu or dropdown row | `MenuRow` |
-| A slider, bar, meter or ring | `StyledSlider`, `StyledVolumeBar`, `LevelMeter`, `SegmentMeter`, `PercentageCircle`; their trough is `Style.trough` (`check_style.py` R21) |
+| A slider, bar, meter or ring | `StyledSlider`, `StyledVolumeBar`, `LevelMeter`, `SegmentMeter`, `PercentageCircle`; their trough is `Style.trough` (`check_style.py` `trough-read`) |
 | Text | `StyledText` / `StyledLabel` with a `role` and a `tone`; an icon: `StyledIcon` with a `size` |
 
 Text and icons inside a Surface take its `ink` by default: `InkHost.find` walks from a text up its visual parents to the nearest item with an `inkScope` (or a relay, which answers for the host above it), in a binding, so it follows a reparent and the first colour is already the ink. Put content inside the Surface it sits on (a sibling fill is not inherited); a Popup's content sits in another window, finds no Surface, and takes the global roles. A colour set explicitly is still a role (`<surface>.ink.*`, `Style.*`), never a literal: `scripts/check_style.py` ([testing](../testing.md) › The checks) enforces it.

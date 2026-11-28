@@ -7,7 +7,7 @@ import qs.components.methods
 // overflow, from Style) and a `tone`; its colour is the ink of the nearest
 // enclosing Surface, else the global role. Optionally turned for a vertical
 // bar. docs/dev/core/style.md.
-// `overflow` and `maxLines` replace wrapMode, elide and maximumLineCount (R14);
+// `overflow` and `maxLines` replace wrapMode, elide and maximumLineCount (`styled-text-overflow`);
 // never `font.bold`: set `font.weight`.
 Text {
   id: root
