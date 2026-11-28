@@ -12,6 +12,9 @@ import qs.components.methods
 // tile greyed with a tooltip on hover). One Tab stop: arrow keys move between the tiles,
 // Enter or Space picks. The owner keeps the value: set `value`, and update it
 // from `picked`.
+// Previews are made once from the build queue (a StreamedLoader with `always`)
+// and kept up to date in place: a new option value or property is set only
+// where it differs, so handing equal ones again redraws nothing.
 TileFlow {
   id: root
 

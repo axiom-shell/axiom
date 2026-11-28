@@ -10,6 +10,8 @@ import qs.config
 // on to the parents (an overlay's close). `typed` is the field's: text typed
 // since it took focus. The button is icon-only unless `buttonText` is set. Callers:
 // WifiJoinForm's password, DriveRow's passphrase.
+// Set `canSubmit` to `text.trim() !== ""` where an empty submit would clear
+// something (a stored key).
 RowLayout {
   id: root
 

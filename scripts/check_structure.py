@@ -894,7 +894,7 @@ def main():
     # The config UI and the onboarding build no hover tint, key handler,
     # sunken box, hand-set row click or `first:` literal, no loose
     # SegmentButton and no pushed `text` that keeps its value: each is a
-    # shared piece's job (docs/dev/core/shared-ui-pieces.md > When a page may
+    # shared piece's job (docs/dev/core/style.md > Pieces: when a page may
     # own a local piece). A file is listed in scripts/ui-local-exceptions.json
     # per rule with a reason (special drawing); an entry whose rule no
     # longer hits is an error

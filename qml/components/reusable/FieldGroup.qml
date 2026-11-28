@@ -15,6 +15,11 @@ import qs.components.methods
 // `Layout.topMargin: Style.space2`. A card whose rows are all hidden hides
 // itself: only its direct children count, a form (`allHidden`) or a FormRow
 // (`shown`), never anything's `visible` or height.
+// A card on any host: tone `surface`, outlined, rows inside the card's padding
+// (`Style.space3`), and the column it sits in spaces cards by `Style.cardGap`.
+// `foldable: false` also for the settings page's hand-built cards (a PageCard).
+// No card sits inside another card; list-item boxes (ActionRow) are list items
+// and stay, and KindBlock is an ItemBox.
 FoldingCard {
   id: root
 

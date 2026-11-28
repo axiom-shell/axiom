@@ -8,7 +8,9 @@ import qs.components.reusable
 
 // A typed value: the box under its label, or with `beside` (a short
 // value, a number) on its label's line when that fits, as a dropdown is
-// (a FieldLine: kind flex with `beside`, else block)
+// (a FieldLine: kind flex with `beside`, else block).
+// Keeps StyledTextArea (multi-line, wrapped up to four lines) with
+// CommitEntry's rule written in it, so it doesn't use CommitEntry yet.
 FieldLine {
   id: root
   required property string currentConfigValue

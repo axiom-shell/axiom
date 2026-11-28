@@ -8,6 +8,10 @@ import QtQuick
 // lines, by whole pixels), and wrapped it centres its lines as a block.
 // Centred by anchors, it takes the half pixel the lines couldn't move off
 // its place too; a host placing it by hand reads `bandOffset`.
+// A paragraph, a heading over a column, a big display figure (the clock) and
+// text sharing a line with a field's typed text (a unit, a preview) stay
+// StyledText: the field's text isn't moved, and a pair on one baseline
+// (FigureValue) keeps it.
 StyledText {
   id: root
 

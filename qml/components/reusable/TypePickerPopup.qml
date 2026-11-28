@@ -19,6 +19,7 @@ import qs.components.methods
 // keeps the types in a group as given, not by label. `openAt(item)` opens it under `item` (or above it when there's no
 // room below; with `matchWidth`, as wide as `item`, long labels elided),
 // else set x/y and call open().
+// Up/Down skip the group headings.
 Popup {
   id: root
 

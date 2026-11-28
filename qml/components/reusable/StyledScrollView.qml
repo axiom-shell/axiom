@@ -7,6 +7,8 @@ import qs.config
 
 // A ScrollView with the shell's padding, clipped to itself, and a thin
 // scroll bar that shows only when asked.
+// The scroll bar is the accent one. A FormRow's tint takes `Style.rowBleed` of
+// bleed.
 ScrollView {
   id: root
 

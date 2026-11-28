@@ -4,6 +4,7 @@ import Quickshell
 
 // The full text of an elided label, as a tooltip while the pointer is over
 // its host: built only while `hovered` and the `target` text is truncated.
+// Every eliding label that can lose text carries one.
 LazyLoader {
   id: root
 

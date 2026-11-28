@@ -13,6 +13,7 @@ import qs.components.reusable
 // keybinds reference's keyboard. `tall` keys show an icon and what the key
 // does under its name. Above it the modifier chips, below it what the
 // colours mean.
+// Each row of keys streams in, held at a key's height.
 ColumnLayout {
   id: root
 

@@ -12,6 +12,8 @@ import qs.services.ui
 // `reset` drops the edits back to what's saved. `compact` drops the labels
 // to icons with tooltips, for headers too narrow for both. Save is a
 // primary StyledTextButton, Discard a text one.
+// `canReset: false` hides Discard while `dirty` means something else (the
+// Monitors page's draft differing from the monitors).
 RowLayout {
   id: root
 

@@ -7,6 +7,7 @@ import qs.config
 // `style: "bars"` draws a bar per value (70 % of its step, from the
 // baseline) instead; `values2` adds a second line in `lineColor2`, on the
 // same range (the scale covers both).
+// It paints only from its own properties, so it needs no `Style.revision`.
 Canvas {
   id: root
 

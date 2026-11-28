@@ -6,7 +6,9 @@ import qs.components.methods
 // Monitors where they stand, read-only: a `delegate` per entry of `model`
 // (given `modelData` and `index`), placed over its rect in `rects` (layout
 // pixels, by index: x, y, width and height are set here), the whole layout
-// fitted in the item and centred, `margin` inside each side
+// fitted in the item and centred, `margin` inside each side.
+// MonitorLayout.fit and place do the fitting, as for the Monitors page's
+// draggable MonitorCanvas.
 Item {
   id: root
 

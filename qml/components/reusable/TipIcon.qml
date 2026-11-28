@@ -3,7 +3,8 @@ import QtQuick
 import Quickshell
 
 // An icon saying what it means in a tooltip on hover (`tip`; none while
-// it's empty): a flag or a problem shown without its text beside it
+// it's empty): a flag or a problem shown without its text beside it.
+// `hovered` reports the hover.
 StyledIcon {
   id: root
 

@@ -82,8 +82,32 @@ In 11 bundled themes the accent is within OKLab distance 0.05 of a status colour
 3. **Per surface context, never per delegate.** On-fill colours (`Style.ink*`), state layers and containers are precomputed. A row on an accent fill reads `Style.inkAccent.text`; it never calls `readableOn`.
 4. **Delegates only read properties.** No UI binding calls a colour function (`Tone.*`, `Utils` colour functions, `Qt.alpha/lighter/darker/tint/color`). Style's lookups are not colour math and are allowed: `Style.inkOf`, `toneColor`, `toneOn`, `toneFill`, `trendLine`, `textRole`, `iconSize`, `resolve` (a `switch` or a map read) and `edgeFill` (one alpha, one binding per surface).
 
+### Sizes
+Everything outside the bars follows the Content size and Density through `Widget` (`qml/config/Widget.qml`); a size written as a number doesn't, and `scripts/check_sizes.py` fails on one of 3 px or more, set alone or added, subtracted or chosen in a size's expression (`Widget.height - 4` is `Widget.height - Widget.px(4)`; factors like `* 2` and grid units like `span(8)` are fine).
+
+| What | Use |
+|---|---|
+| A gap: 3–6 / 8 / 12–14 px | `Widget.spacing` / `Widget.spacing * 2` / `Widget.padding` |
+| Inner margins of a row, field or dropdown (6–8 px) | `Widget.smallPadding` |
+| A panel's or card's padding (10–22 px) | `Widget.padding` (× 2 for 18–22) |
+| A control's height (fields, switches, tabs) | `Widget.height` (or a fixed share of it); it, `smallHeight` and `iconButton` grow with the font size so a control always holds a line of its text (`StyleTokens.controlHeight`) |
+| A square icon button | `Widget.iconButton` (`StyledIconButton`'s default `size`) |
+| A chip, pill or small button (18–22 px) | `Widget.smallHeight` |
+| A compact control beside a full one (a list row's action, a lane's tool button) | `Widget.compactHeight` |
+| A switch's or segmented row's track, a chip or button sized to sit in a full-height line | `Widget.slimHeight` (`height` less 4 px at scale) |
+| A draggable or listed chip's row (bar lanes, grid drag chips, keybind rows) | `Style.chipRowHeight` |
+| A text or icon size | a `role` / `size` (`Style.textRole`, `Style.iconSize`) |
+| A fitted text or icon size only | `Appearance.fontSizeBy(n)` for n px more or less (never `fontSize ± n`: the offset wouldn't scale), on a line marked `// fitted:` |
+| A width, an avatar, a dot, a thin bar | `Widget.px(n)` (the Content size only) |
+| A hairline (0–2 px, `border.width`) | the number |
+| Measured against the screen, a measuring font, a placeholder or stand-in, a layout weight | the number, marked `// fixed px: <reason>` |
+
+A size setting in px outside the bars (`Launcher.width`, `Notifications.width`, tile sizes, `Popouts.padding`) is scaled in its reader (`Widget.px(_c.width)`), so it follows the Content size too; gaps that line up with the compositor's (the toasts' `gap`) stay as set, and hover strips are a fixed `ScreenEdge.triggerSize` deep.
+
+Bars size their own widgets (`BarsConfig.enrichBarConfig`) and never use these: a shared piece the bar uses takes its size from the bar (`CountBadge.textSize`, the bar's `iconGap`).
+
 ### Pieces
-What to reach for (every piece is in `qml/components/reusable/`; [shared-ui-pieces](shared-ui-pieces.md) › Style pieces has each one's API):
+What to reach for (every piece is in `qml/components/reusable/`; [shared-ui-pieces](shared-ui-pieces.md) › Style pieces has each one's API). Every one reads `Style` and takes no colour or size from its caller:
 | You need | Use |
 |---|---|
 | A box | `Surface` (`tone`, `outlined`, `solid`, `shadowed`) |
@@ -93,9 +117,12 @@ What to reach for (every piece is in `qml/components/reusable/`; [shared-ui-piec
 | A loading placeholder | `Skeleton` |
 | A list that grows and shrinks | `MotionListView` |
 | A menu or dropdown row | `MenuRow` |
+| A slider, bar, meter or ring | `StyledSlider`, `StyledVolumeBar`, `LevelMeter`, `SegmentMeter`, `PercentageCircle`; their trough is `Style.trough` (`check_style.py` R21) |
 | Text | `StyledText` / `StyledLabel` with a `role` and a `tone`; an icon: `StyledIcon` with a `size` |
 
 Text and icons inside a Surface take its `ink` by default: `InkHost.find` walks from a text up its visual parents to the nearest item with an `inkScope` (or a relay, which answers for the host above it), in a binding, so it follows a reparent and the first colour is already the ink. Put content inside the Surface it sits on (a sibling fill is not inherited); a Popup's content sits in another window, finds no Surface, and takes the global roles. A colour set explicitly is still a role (`<surface>.ink.*`, `Style.*`), never a literal: `scripts/check_style.py` ([testing](../testing.md) › The checks) enforces it.
+
+**When a page may own a local piece**: only for special drawing (a canvas, a map or screen drawing, a preview that draws its own picture: `MonitorCanvas`, `ScreenSpotPicker`, `ExampleScreen`) or a single-use composition with no second user. A hand-built hover tint (`StateLayer`), key handler (`Keys.onSpacePressed`), `tone: "sunken"` box, loose `SegmentButton`, `onRowClicked` or `first:` literal in a view or onboarding file is a missing use of a shared piece, so `scripts/check_structure.py` fails it unless the file is listed in `scripts/ui-local-exceptions.json` with a one-line reason. The list grows only in review.
 
 The old way to the new, by what the code wrote:
 | Old | New |

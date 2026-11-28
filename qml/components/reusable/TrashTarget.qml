@@ -8,6 +8,8 @@ import qs.config
 // its `dropped` does the removing). Above any target it overlaps
 // (`dropPriority`). Used by the layouts editor's canvas and the bar
 // editor.
+// A "Drop to remove" pill (the error container while hovered), shown while
+// `active`.
 Item {
   id: root
 

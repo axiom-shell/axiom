@@ -11,6 +11,9 @@ import qs.components.methods
 // draw its glyphs for a scaled page. Item.scale doesn't feed back into the
 // sizes, so no binding loop. Shared by the overlay's pages, page windows and
 // the onboarder.
+// No page host scales its own page (a Loader that zooms its item uses
+// ZoomLoader). Not a ZoomFrame: that clips, has no whole-px placement and fits
+// only.
 Item {
   id: root
 

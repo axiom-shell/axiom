@@ -6,32 +6,6 @@
 
 An index of reusable pieces. Reach for one of these before drawing your own; when a pattern appears a second time, it becomes one of these. Every file in `reusable/`, `forms/`, `content/parts/` and `views/base/` is named here or in the docs it links to (`scripts/check_docs.py` checks): add a line when you add a piece.
 
-### Sizes
-Colours, text and icon sizes: `Style` ([style](style.md)).
-
-Everything outside the bars follows the Content size and Density through `Widget` (`qml/config/Widget.qml`); a size written as a number doesn't, and `scripts/check_sizes.py` fails on one of 3 px or more, set alone or added, subtracted or chosen in a size's expression (`Widget.height - 4` is `Widget.height - Widget.px(4)`; factors like `* 2` and grid units like `span(8)` are fine).
-
-| What | Use |
-|---|---|
-| A gap: 3–6 / 8 / 12–14 px | `Widget.spacing` / `Widget.spacing * 2` / `Widget.padding` |
-| Inner margins of a row, field or dropdown (6–8 px) | `Widget.smallPadding` |
-| A panel's or card's padding (10–22 px) | `Widget.padding` (× 2 for 18–22) |
-| A control's height (fields, switches, tabs) | `Widget.height` (or a fixed share of it); it, `smallHeight` and `iconButton` grow with the font size so a control always holds a line of its text (`StyleTokens.controlHeight`) |
-| A square icon button | `Widget.iconButton` (`StyledIconButton`'s default `size`) |
-| A chip, pill or small button (18–22 px) | `Widget.smallHeight` |
-| A compact control beside a full one (a list row's action, a lane's tool button) | `Widget.compactHeight` |
-| A switch's or segmented row's track, a chip or button sized to sit in a full-height line | `Widget.slimHeight` (`height` less 4 px at scale) |
-| A draggable or listed chip's row (bar lanes, grid drag chips, keybind rows) | `Style.chipRowHeight` |
-| A text or icon size | a `role` / `size` (`Style.textRole`, `Style.iconSize`) |
-| A fitted text or icon size only | `Appearance.fontSizeBy(n)` for n px more or less (never `fontSize ± n`: the offset wouldn't scale), on a line marked `// fitted:` |
-| A width, an avatar, a dot, a thin bar | `Widget.px(n)` (the Content size only) |
-| A hairline (0–2 px, `border.width`) | the number |
-| Measured against the screen, a measuring font, a placeholder or stand-in, a layout weight | the number, marked `// fixed px: <reason>` |
-
-A size setting in px outside the bars (`Launcher.width`, `Notifications.width`, tile sizes, `Popouts.padding`) is scaled in its reader (`Widget.px(_c.width)`), so it follows the Content size too; gaps that line up with the compositor's (the toasts' `gap`) stay as set, and hover strips are a fixed `ScreenEdge.triggerSize` deep.
-
-Bars size their own widgets (`BarsConfig.enrichBarConfig`) and never use these: a shared piece the bar uses takes its size from the bar (`CountBadge.textSize`, the bar's `iconGap`).
-
 ### Style pieces (`reusable/`)
 What to reach for ([style](style.md) › Pieces); every one reads `Style` and takes no colour or size from its caller.
 - `Surface`: the one way to draw a box. A `Rectangle` with a `tone` (`page`, `sunken`, `surface`, `raised`, `highest`, `accent`, a container), `outlined` (a hairline), `solid` (opaque in a Popup), `shadowed` (a `RectangularShadow` under it, never a layer: a clipping parent cuts the shadow) and `ink`, the colours that read on it. Text and icons inside inherit the ink: put content inside the Surface it sits on. It publishes `drawnZoom`, the zoom its content is drawn at.
@@ -92,7 +66,6 @@ What to reach for ([style](style.md) › Pieces); every one reads `Style` and ta
 - `LayoutOrder`: shows a layout's items in reverse order while `reversed` (`Panel.flips`: a popout growing up keeps its controls last, by the bar). Only for a layout of plain items, no Repeater directly in it.
 - `PinnedList` (`reusable/`): a list that scrolls inside once it passes `maxHeight` (by default `maxShare`, 0.4, of `shareOf`'s height, a box its host sizes, never its own layout parent (a loop); with neither it takes its content height; padded by the focus ring so a row's ring isn't cut); `cut` says it scrolls, `contentHeight` is the list's own height. `ToolPane`'s `pinned` is one, and the layouts editor's lists.
 - **Which fold**: inside a form column of `FormRow`s (a `FieldGroup`, `FoldingCard`, the settings page, an editor's inspector) a fold is a `FoldFormRow` (a row of the column: it takes the row padding, tint and first-row rule). A fold in free-form content that isn't a row of such a column (the theme list's groups, the presets sheet, the help page, the welcome page) is a `FoldingSection` (`reusable/`: a `FoldHeader` over a `FoldingColumn`, no card, no row). Never a hand-built chevron header: `FoldHeader` and `FoldChevron` draw every fold.
-- **When a page may own a local piece**: only for special drawing (a canvas, a map or screen drawing, a preview that draws its own picture: `MonitorCanvas`, `ScreenSpotPicker`, `ExampleScreen`) or a single-use composition with no second user. A hand-built hover tint (`StateLayer`), key handler (`Keys.onSpacePressed`), `tone: "sunken"` box, loose `SegmentButton`, `onRowClicked` or `first:` literal in a view or onboarding file is a missing use of a shared piece, so `scripts/check_structure.py` fails it unless the file is listed in `scripts/ui-local-exceptions.json` with a one-line reason. The list grows only in review.
 
 ### Controls (`reusable/`)
 - `StyledTextButton`, `StyledIconButton`, `SquareIconButton`, `FlatIconButton` (a `kind`, a hover and press state layer). `StyledTextButton` kinds: `tonal` (default), `primary`, `text`, `outlined`, `danger`, `dangerPrimary`; it is a Tab stop with the focus ring (Space, Return and Enter click; `tabStop: false` for a button sharing a stop, a `SegmentRow`'s), takes `acceptedButtons` and emits `menuRequested(x, y)` on a right click, both through `Pressable`; it dims itself while `enabled` is off (`Style.opacityDisabled`: a caller never sets that opacity); its label is one line and the button never narrower than it (`Layout.minimumWidth`); `overflow: "line"` caps it; `ownFill` (set with `color`) gives a fill of the owner's own colour the solid-fill hover and press tints; `inkColor` sets the label's and icon's colour (null: the kind's). `StyledIconButton` kinds: `text` (default), `tonal`, `primary`, `danger` (quiet: the error container on hover), `dangerPrimary`; it takes Tab focus and shows the focus ring; `SquareIconButton` is a `tonal` one at `Widget.height`. `StyledIconButton` is a square of side `size` that doesn't stretch in a layout; `FlatIconButton` is one with a dimmer icon.

@@ -6,6 +6,8 @@ import qs.components.methods
 
 // A themed on/off switch. `compact` is the dense row's: the track
 // `Widget.smallHeight` high, the same proportions.
+// The track is `Style.surfaceHighest` off and `Style.accent` on, its knob
+// `Style.inkAccent.graphic` while on; the focus ring shows on keyboard focus.
 Switch {
   id: root
 

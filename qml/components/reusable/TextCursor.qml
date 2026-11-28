@@ -5,6 +5,7 @@ import qs.config
 // The text fields' cursor: an accent bar blinking while its input (the
 // parent a cursorDelegate is given) has focus, steady with animations off.
 // StyledTextEntry's and StyledTextArea's cursorDelegate.
+// The `cursorDelegate` of any text input drawn by hand.
 Rectangle {
   id: root
 

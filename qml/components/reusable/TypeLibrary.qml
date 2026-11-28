@@ -13,6 +13,8 @@ import qs.components.methods
 // group's heading as shown (the caller translates them). The caller keeps
 // `grouped` and sets it on `groupingChosen`; `groupable` off hides the
 // switch, `fitsContent` sizes the library to its tiles.
+// The query lasts as long as the library is built (the layouts editor keeps it
+// under a module's options).
 ColumnLayout {
   id: root
 

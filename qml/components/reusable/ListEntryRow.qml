@@ -20,6 +20,12 @@ import qs.components.methods
 // `removeRequested` and Escape, while the row is selected and the page set `escapeClears`, `escapePressed`
 // (the page runs the remove, with its own blocked rule, and clears its
 // selection).
+// Order: leading, icon, name, subtitle, badges, unsaved dot, issue mark,
+// actions, standard actions; a row with neither `canDuplicate` nor `canRemove`
+// builds no standard action (one Loader). An elided label shows in a tooltip;
+// with no `icon` or `image`, no slot is kept for one.
+// Its actions keep their room while dimmed, so the badges beside them are never
+// covered.
 Rectangle {
   id: root
 

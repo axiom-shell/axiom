@@ -7,6 +7,10 @@ import qs.config
 // `toggled`, and the body folds shut while `collapsed`.
 // FoldingCard's fold without the card, for sections inside one (the theme
 // list's groups).
+// For a fold in free-form content that isn't a row of a form column (the theme
+// list's groups, the presets sheet, the help page, the welcome page); inside a
+// column of FormRows a fold is a FoldFormRow. Never a hand-built chevron
+// header: FoldHeader and FoldChevron draw every fold.
 ColumnLayout {
   id: root
 

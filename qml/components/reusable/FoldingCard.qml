@@ -10,6 +10,7 @@ import qs.components.methods
 // with a `status` its chip (`statusTone`) sits by the chevron, folded or not.
 // The generated cards (SettingsGroupCard), the list cards (EntryListCard)
 // and every editor's group (FieldGroup) are built on it.
+// A settings card's `x-intro` supplies `status` and `statusTone`.
 Surface {
   id: root
 

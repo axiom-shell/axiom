@@ -10,6 +10,8 @@ import qs.config
 // track and the thumb (which slides between its buttons) and the button only
 // its label; in SegmentTabs (its own wrapping row, no track) it fills itself,
 // accent while active.
+// Its implicit width is its label's (and icon's); `Layout.fillWidth: false`
+// keeps it in a row of pills.
 StyledTextButton {
   id: root
 
