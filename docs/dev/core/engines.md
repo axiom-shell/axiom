@@ -272,7 +272,7 @@ TestCase {
 OSD timelines (`tests/osd/`) are their own format, run by `tst_OSDSystems`, which uses only `differenceOf` and `messageOf`.
 
 ## The manifest
-`scripts/engines.json` is the one place tooling learns an engine. It lists only engines whose facade exists and only the domain folders that exist: an engine enters when its facade is built, a domain folder when it is created. There is no lifecycle key; an entry describes the files as they are. `scripts/manifests.py` is its only reader (`engines()`, `flat()`, `domains()`, `tests_for()`, `golden_file()`, `pixel_tests()`, `edit_point_rows()`), and it reports bad JSON, a missing or unknown key, a prefix used twice, a `fedBy` or `intakes` that isn't `{stage: [object]}` and a string or list key of another type (`prefix`, `facade`, `doc`, `folder` and `feeder` are strings; `files`, `owners`, `adapters`, `helpers`, `kits`, `uses`, `itemPaths` and `pluginPaths` lists of strings). Today the manifest lists no engine, one `$flat` entry (`SurfaceContext`), and the domain folders `layer` and `polkit`.
+`scripts/engines.json` is the one place tooling learns an engine. It lists only engines whose facade exists and only the domain folders that exist: an engine enters when its facade is built, a domain folder when it is created. There is no lifecycle key; an entry describes the files as they are. `scripts/manifests.py` is its only reader (`engines()`, `flat()`, `domains()`, `seams()`, `tests_for()`, `golden_file()`, `pixel_tests()`, `edit_point_rows()`), and it reports bad JSON, a missing or unknown key, a prefix used twice, a `fedBy` or `intakes` that isn't `{stage: [object]}` and a string or list key of another type (`prefix`, `facade`, `doc`, `folder` and `feeder` are strings; `files`, `owners`, `adapters`, `helpers`, `kits`, `uses`, `itemPaths` and `pluginPaths` lists of strings). Today the manifest lists no engine, one `$flat` entry (`SurfaceContext`), and the domain folders `layer` and `polkit`.
 
 An engine's entry has these keys. Required: `prefix`, `facade`, `files`, `owners`, `adapters`, `tests` and `doc`, plus `editPoints`. Optional, empty by default: `folder`, `helpers`, `kits`, `uses`, `fedBy`, `intakes`, `itemPaths`, `pluginPaths`, `feeder`, `tables` and `alone`.
 
@@ -291,7 +291,7 @@ An engine's entry has these keys. Required: `prefix`, `facade`, `files`, `owners
 | `doc`, `editPoints` | the engine's side doc and where each kind of edit goes |
 | `alone` | "this decision lives here alone" patterns |
 
-`$flat` holds one entry per root helper that has rows or rules tables, `{prefix, tables}`. `$domains` holds one entry per folder under `methods/` that is not an engine, `{uses, tables}` and a `prefix` where the folder has rows. A prefix is unique across engines, `$flat` and `$domains`.
+`$flat` holds one entry per root helper that has rows or rules tables, `{prefix, tables}`. `$domains` holds one entry per folder under `methods/` that is not an engine, `{uses, tables}` and a `prefix` where the folder has rows. A prefix is unique across engines, `$flat` and `$domains`. `$seams` holds one row per field or flow that crosses between two listed engines, keyed by a lowerCamel id like a rule id: `{field, shape, rate, producer, consumers, ruleOwner}`, all strings but `consumers`, a list; `producer` and each consumer name a stage as `<engine>.<stage>`.
 
 `python3 scripts/manifests.py --tests-for <path>...` prints the tests of every engine that holds one of the paths (its folder, `files`, `helpers`, `itemPaths`, `pluginPaths`, `adapters`, `owners` or rows folder): the facade's test, its `sweep`, `golden` and `pixel` names. `scripts/dev/verify.sh` runs it on the changed files, so editing a file of a listed engine runs that engine's tests.
 
@@ -310,7 +310,7 @@ The rendered graph is `docs/dev/generated/engine-manifest.md` › Graph: every e
 - the forward graph (signature edges, `fedBy`, `feeds`) is acyclic over all stage nodes, so a loop at rest is either broken by a declared intake or fails (Timing and flow: "Loops at rest are broken only by named intake rules");
 - no edge runs from a `drawn` node into another stage;
 - an owner or adapter file that calls two stages of one engine has an edge between them in that engine's graph, or the stage's `api` entry lists the other under `unfed` (the owner runs both and carries nothing from one into the other), so an owner-built feed cannot stay invisible;
-- every `fedBy` entry and every cross-engine `intakes` entry names a seam that is a row of the Seam register, and every register row between stages of two listed engines is such an entry;
+- every `fedBy` entry and every cross-engine `intakes` entry names a seam that is a row of `$seams`, and every `$seams` row between stages of two listed engines is such an entry;
 - every `intakes` rule is pinned by a row of the engine's rows file;
 - a cycle among the `uses` of domain folders, or among the files of one engine folder, fails.
 
@@ -329,7 +329,7 @@ The rendered graph is `docs/dev/generated/engine-manifest.md` › Graph: every e
 | `alone` | listed engines (matches anywhere under `qml/`) | a match of an entry's regex in a file outside its `only` paths; a regex that does not compile; `alone` that is not a list |
 | `contract` | listed engines | in the rows file: not `var rows = <JSON array>;`; an `api` key no row calls; a rule id (a table row id or a `"rule"` literal of an engine file) no row's `expect` pins; a row whose `call` is not an `api` key; a row with `args` |
 | `edit-points` | listed engines | an `editPoints` symbol that is not an engine file's stem, or `<Stem>.<member>` of one of its root members; `editPoints` that is not an object |
-| `doc` | listed engines | the `doc` file empty or missing; a heading of The side doc missing or out of order |
+| `doc` | listed engines | the `doc` file missing |
 | `apply` | an engine's `adapters` and `itemPaths` | a `Qt.callLater` without `// allowed: apply <what>` or `// allowed: settle <what>` on its line; an `onContactsChanged`, `onStretchChanged`, `onCoverChanged`, `onPillsChanged` or `onRequestsChanged` handler; a `setRequest(` call |
 | `trace` | everywhere under `qml/` | EngineTrace used in any form but `.record(`, `.forget(` or `.tracing`, or used in an engine's folder or `files` |
 
@@ -354,7 +354,7 @@ Every edit to an engine is one kind below. The table gives where the edit goes, 
 | tuning value | `<Facade>.tuning` (`editPoints.tuning`) | `/engine-change` (a product value's row states the user's answer in its `why`) | Inputs | the engine's rows (`scripts/run_tests.sh <Facade>`); review (Readability › Named numbers) |
 | enum value | the cell table's `axes` | `/engine-change` (with the rows completeness then needs) | none (Rules links the table's page) | `tables` (uncovered cell) |
 | plug-in | its folder (`pluginPaths`) | its kind's recipe (`/bar-widget`, `/osd-system`, …) | the plug-in's area doc | `facade-only` (plug-in extras) |
-| seam change or intake rule | both engines' `api`, `fedBy`/`intakes`, the Seam register row | `/orchestrate` with an architect | Seams of both docs | `dag`, `contract` on both sides |
+| seam change or intake rule | both engines' `api`, `fedBy`/`intakes`, the `$seams` row | `/orchestrate` with an architect | Seams of both docs | `dag`, `contract` on both sides |
 | moving a stage run to another owner | `owners`; both owners | `/orchestrate` with an architect | Owners, adapters, hosts | `facade-only` |
 | moving a rule between engines | the old row removed, the new added with a new id | `/orchestrate` with an architect | Rules of both docs | `contract` |
 | new stage or extra | the facade's `api` and function | `/orchestrate` with an architect | Stages | `shape`, `api` |
@@ -378,7 +378,7 @@ The contract grows with the code:
 The recipes: [engine-change](../../recipes/engine-change.md) (run as `/engine-change`) for the kinds routed there, [new-engine](../../recipes/new-engine.md) for a new engine, which is a cross-system change.
 
 ## The side doc
-Each listed engine has a side doc, the file its manifest `doc` names: `docs/dev/<area>/<engine>-engine.md`, or an `## Engine` section in the area's doc. It describes the engine as it is, and holds the eleven headings below, in this order, each as a `## <n> <Heading>` line (`doc` checks them with `missing_headings`):
+Each listed engine has a side doc, the file its manifest `doc` names: `docs/dev/<area>/<engine>-engine.md`, or an `## Engine` section in the area's doc. It describes the engine as it is, and holds the eleven headings below, in this order, each as a `## <n> <Heading>` line:
 
 | n | Heading | Holds |
 |---|---|---|
@@ -388,15 +388,8 @@ Each listed engine has a side doc, the file its manifest `doc` names: `docs/dev/
 | 4 | Outputs | the fields each stage returns, and which carry a `rule` |
 | 5 | Rules | the rules, and a link to each table's page `docs/dev/generated/rules/<File>.<property>.md` |
 | 6 | Owners, adapters, hosts | who calls each stage, the adapters, the drawing items and consumers |
-| 7 | Seams | the seams to other engines (Seam register) |
+| 7 | Seams | the seams to other engines (`$seams`) |
 | 8 | Tests | the rows file, the runner test and the other tests |
 | 9 | Checks | the checks that hold the engine, and any exception with its reason |
 | 10 | Edit points | a link to the engine's section of `docs/dev/generated/engine-manifest.md` › Edit points; never hand-written |
 | 11 | Known gaps | what the engine does not do right, stated as it stands |
-
-## Seam register
-Every field or flow that crosses between two listed engines is a row here; ids are lowerCamel like a rule id, and the Producer and Consumers cells name stages as backticked `<engine>.<stage>`.
-
-| Id | Field / flow | Shape | Rate | Producer | Consumers | Rule owner |
-|---|---|---|---|---|---|---|
-

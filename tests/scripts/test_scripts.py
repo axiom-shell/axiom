@@ -1155,7 +1155,7 @@ def manifest_text(entry=None, **top):
 def demo_engine(root):
     """Write the fixture engines into a copy of the tree: `demo` (demo_entry) with a file at every
     path it holds, and `sink`, which takes the seam `demoFeed` from it, their manifest, the side doc
-    both share and the seam's row after the separator of engines.md's `## Seam register` table. The
+    both share and the seam's `$seams` row. The
     unbroken fixture passes every rule of check_engines and its rows pass in the runner."""
     sys.path.insert(0, str(SCRIPTS))
     import manifests
@@ -1172,7 +1172,6 @@ def demo_engine(root):
          "input": {"result": {"kind": "a"}, "motion": {"progress": 1}}, "expect": {"box": {"width": 1}, "rule": "kindA"}},
         {"id": "DEMO-06", "why": "a pick answers for its spot", "call": "pick", "input": {"spot": {"kind": "b"}}, "expect": {"rule": "kindB"}},
     ]
-    docs = "\n".join(f"## {i} {h}\nThe demo's {h.lower()}." for i, h in enumerate(manifests.ENGINE_DOC_HEADINGS, 1))
     files = {
         f"{methods}/demo/DemoEngine.qml": 'pragma Singleton\nimport QtQuick\n\n// The demo facade.\nQtObject {\n  id: root\n\n  readonly property var api: ({\n'
             '    "model": {"in": ["config"], "out": {"items": "DemoRules.itemsOf"}},\n'
@@ -1215,7 +1214,7 @@ def demo_engine(root):
             '// The demo engine\'s contract rows (tests/demo/Rows.js)\nTestCase {\n  id: root\n  name: "DemoEngine"\n\n  EngineRows {\n'
             '    id: rows\n    testCase: root\n    facade: DemoEngine\n    rows: Rows.rows\n  }\n\n'
             '  function test_rows_data() {\n    return rows.data();\n  }\n  function test_rows(data) {\n    rows.run(data);\n  }\n}\n',
-        "docs/dev/core/demo-engine.md": f"# Demo engine\n\n{docs}\n",
+        "docs/dev/core/demo-engine.md": "# Demo engine\n\nAny text.\n",
     }
     for path, text in files.items():
         write(root, path, text)
@@ -1230,17 +1229,13 @@ def demo_engine(root):
     # the copied tree has the real domain folders (qml/components/methods/layer/ …), so their entries stay
     text = json.loads(manifest_text(demo, **{"$domains": manifests.domains()}))
     text["sink"] = sink
+    text["$seams"] = {"demoFeed": {"field": "The demo's box", "shape": "rect", "rate": "rest", "producer": "demo.solve",
+                                   "consumers": ["sink.model"], "ruleOwner": "DemoRules"}}
     (root / "scripts" / "engines.json").write_text(json.dumps(text, indent=2) + "\n")
     for entry in manifests.engines(text=json.dumps(text))[0].values():
         for path in manifests.held_paths(entry):
             if path.endswith(".qml") and not (root / path).exists():
                 write(root, path, qml())
-    doc = root / "docs/dev/core/engines.md"
-    lines = doc.read_text().split("\n")
-    at = lines.index("## Seam register")
-    separator = next(i for i in range(at, len(lines)) if lines[i].startswith("|") and set(lines[i]) <= set("|-: "))
-    lines.insert(separator + 1, "| demoFeed | The demo's box | rect | rest | `demo.solve` | `sink.model` | DemoRules |")
-    doc.write_text("\n".join(lines))
 
 
 def fixture_repo(tmp, *paths, plant=None):
@@ -1255,9 +1250,9 @@ def fixture_repo(tmp, *paths, plant=None):
 
 
 def demo_repo(tmp, *paths):
-    """The fixture engines (demo_engine) in a git copy of the tree: `qml`, engines.md and `paths`,
+    """The fixture engines (demo_engine) in a git copy of the tree: `qml` and `paths`,
     committed; (root, the commit)."""
-    return fixture_repo(tmp, "docs/dev/core/engines.md", *paths, plant=demo_engine)
+    return fixture_repo(tmp, *paths, plant=demo_engine)
 
 
 class Manifests(unittest.TestCase):
@@ -1331,14 +1326,32 @@ class Manifests(unittest.TestCase):
             "qml/components/DemoItem.qml", "qml/components/DemoPlugin.qml", "qml/components/DemoAdapter.qml",
             "qml/services/DemoOwner.qml", "tests/demo"])
 
-    def test_missing_headings(self):
-        names = self.m.ENGINE_DOC_HEADINGS
-        doc = [f"## {i} {n}" for i, n in enumerate(names, 1)]
-        self.assertEqual(self.m.missing_headings("\n".join(doc), names), [])
-        self.assertEqual(self.m.missing_headings("\n".join(doc[:3] + doc[4:]), names), ["Outputs"])
-        self.assertEqual(self.m.missing_headings("\n".join(doc[:2] + [doc[3], doc[2]] + doc[4:]), names), ["Outputs"])
-        self.assertEqual(self.m.missing_headings("\n".join(doc[:1] + ["## 3 Inputs"] + doc[2:]), names), ["Inputs"])
-        self.assertEqual(self.m.missing_headings("\n".join(["see ## 1 Role"] + doc[1:]), names), ["Role"])
+    def test_seams(self):
+        row = {"field": "The box", "shape": "rect", "rate": "rest", "producer": "demo.solve", "consumers": ["sink.model"],
+               "ruleOwner": "DemoRules"}
+        text = manifest_text(demo_entry(), **{"$seams": {"demoFeed": row}})
+        self.assertEqual(self.m.engines(text=text)[1], [])
+        self.assertEqual(self.m.seams(text=text), {"demoFeed": row})
+        self.assertEqual(self.m.seams(text=manifest_text()), {})
+        self.assertEqual(self.m.tests_for(["tests/demo/Rows.js"], text=text), ["DemoEngine", "DemoGolden", "DemoPixels", "DemoSweep"])
+        gone = {k: v for k, v in row.items() if k != "ruleOwner"}
+        cases = [
+            ({"a": gone}, "$seams.a: missing key ruleOwner"),
+            ({"a": {**row, "producer": ["demo.solve"]}}, "$seams.a.producer is not <engine>.<stage>"),
+            ({"a": {**row, "producer": "demo solve"}}, "$seams.a.producer is not <engine>.<stage>"),
+            ({"a": {**row, "consumers": ["sink"]}}, "$seams.a.consumers is not a list of <engine>.<stage>"),
+            ({"a": {**row, "consumers": "sink.model"}}, "$seams.a.consumers is not a list of <engine>.<stage>"),
+            ({"a": {**row, "rate": 5}}, "$seams.a.rate is not a string"),
+            ({"a": {**row, "extra": "x"}}, "$seams.a: unknown key extra"),
+            ({"a": "x"}, "$seams.a is not an object"),
+            ([], "$seams is not an object"),
+        ]
+        for seams, message in cases:
+            text = manifest_text(demo_entry(), **{"$seams": seams})
+            errors = self.m.engines(text=text)[1]
+            self.assertEqual([e for e in errors if message in e], errors, (message, errors))
+            self.assertEqual(len(errors), 1, (message, errors))
+            self.assertNotIn("a", self.m.seams(text=text))
 
     def test_edit_point_rows(self):
         entry = {"editPoints": {"tuning": "E.tuning", "other": "Z", "case": "R.rows", "rule": ["A", "B"]}}
@@ -1460,7 +1473,7 @@ class CheckEngines(unittest.TestCase):
             f"{mine}/demo/DemoHelper.qml: dag DemoHelper:DemoHelper→DemoInternal→DemoHelper: not in the baseline",
             "scripts/engines.json: dag demo.drawn:demo.drawn→sink.solve: not in the baseline",
             "scripts/engines.json: dag sink.model:noSuchSeam: not in the baseline",
-            "docs/dev/core/engines.md: dag demoFeed:demo.solve→sink.model: not in the baseline",
+            "scripts/engines.json: dag demoFeed:demo.solve→sink.model: not in the baseline",
             "tests/demo/Rows.js: dag demo.solve:noRowRule: not in the baseline",
             "qml/services/DemoOwner.qml: dag run:drawn+model: not in the baseline",
             f"{mine}/demo/DemoTraced.qml: trace y:EngineTrace.record: not in the baseline",
@@ -1540,10 +1553,6 @@ class CheckEngines(unittest.TestCase):
             kept = [r for r in rows if r["call"] != "pick" and r["id"] != "DEMO-04" and r["call"] != "drawn"]
             kept += [{"id": "DEMO-20", "why": "a call that is no api key", "call": "nope", "input": {}, "expect": {"rule": "kindA"}},
                      {"id": "DEMO-21", "why": "a row with args", "call": "drawn", "args": [{}], "expect": {"rule": "kindA"}}]
-            doc = (root / "docs/dev/core/demo-engine.md").read_text().split("\n")
-            doc = [l for l in doc if not l.startswith("## 9 ")]
-            at = doc.index("## 3 Stages")
-            doc[at:at + 4] = doc[at + 2:at + 4] + doc[at:at + 2]
             files = [
                 (f"{m}/demo/DemoEngine.qml", padded), (f"{m}/demo/DemoInternal.qml", internal), (f"{m}/demo/DemoRules.qml", rules),
                 (f"{m}/demo/DemoKit.qml", qml('property int size: 1\n  property var axes: ({"kind": [["a"]]})\n  property var grid: []')),
@@ -1559,7 +1568,6 @@ class CheckEngines(unittest.TestCase):
                 ("qml/components/DemoPlugin.qml", "import QtQuick\n// A fixture.\nItem {\n  function hook() { DemoEngine.pick({}); }\n}\n"),
                 ("tests/demo/Rows.js", ".pragma library\n// The demo rows.\nvar rows = " + json.dumps(kept) + ";\n"),
                 ("tests/sink/Rows.js", "var rows = [{"),
-                ("docs/dev/core/demo-engine.md", "\n".join(doc)),
             ]
             code, out = run_check(root, "check_engines.py", "--base", base, files=files)
         self.assertEqual(code, 1)
@@ -1589,7 +1597,6 @@ class CheckEngines(unittest.TestCase):
             "scripts/engines.json: edit-points lone.editPoints:not an object", "scripts/engines.json: alone lone.alone:not a list",
             "scripts/engines.json: edit-points demo.editPoints.consumer:DemoGone",
             "scripts/engines.json: edit-points demo.editPoints.rule:DemoRules.nope",
-            "docs/dev/core/demo-engine.md: doc demo:9 Checks", "docs/dev/core/demo-engine.md: doc demo:4 Outputs",
             "scripts/engines.json: doc lone.doc:docs/dev/core/gone.md"]]), [], out)
         lines = out.splitlines()
         for absent in ("once:", "oldRule", "atLimit:lines", "api api.solve:in", "api api.drawn:in", "dag api:", "api.drawn:no row",
@@ -1838,7 +1845,7 @@ class GenDocsEngines(unittest.TestCase):
 
     def test_fixture_engines(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = fixture_root(tmp, "docs/dev/core/engines.md")
+            root = fixture_root(tmp)
             demo_engine(root)
             edit_json(root / "scripts/engines.json", lambda data: data["$flat"].update(
                 {"DemoFlat": {"prefix": "DEMOF", "tables": {"DemoFlat.ranks": {"kind": "rank"}}}}))

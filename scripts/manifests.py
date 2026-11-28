@@ -26,8 +26,7 @@ OPTIONAL_KEYS = {"folder": "", "helpers": [], "kits": [], "uses": [], "fedBy": {
 TESTS_KEYS = {"rows": "", "golden": {}, "timeline": "", "sweep": [], "pixel": []}
 FLAT_KEYS = {"prefix", "tables"}
 DOMAIN_KEYS = {"uses", "tables", "prefix"}
-ENGINE_DOC_HEADINGS = ["Role", "Inputs", "Stages", "Outputs", "Rules", "Owners, adapters, hosts", "Seams", "Tests",
-                       "Checks", "Edit points", "Known gaps"]
+SEAM_KEYS = {"field", "shape", "rate", "producer", "consumers", "ruleOwner"}
 
 
 def _load(text, file):
@@ -45,10 +44,11 @@ def _load(text, file):
 
 
 def _parsed(text):
-    """A manifest's text -> (data, errors): the parsed object (engines, `$flat`, `$domains`) and
+    """A manifest's text -> (data, errors): the parsed object (engines, `$flat`, `$domains`, `$seams`) and
     every error found in it (bad JSON, an unknown or missing key, a prefix used twice, a `fedBy` or `intakes`
     that isn't `{stage: [object]}` with string `from`, `seam` and `rule`, a string key that isn't a string or a list key that
-    isn't a list of strings)."""
+    isn't a list of strings, a `$seams` row with a missing or unknown key, a non-string value or a `producer` or `consumers`
+    entry that isn't `<engine>.<stage>`)."""
     name = "scripts/engines.json"
     data, errors = _load(text, ENGINES)
     if errors:
@@ -74,7 +74,7 @@ def _parsed(text):
 
     out = {}
     for engine, entry in data.items():
-        if engine in ("$flat", "$domains"):
+        if engine in ("$flat", "$domains", "$seams"):
             continue
         if not check_keys(engine, entry, set(REQUIRED_KEYS) | set(OPTIONAL_KEYS)):
             continue
@@ -119,7 +119,27 @@ def _parsed(text):
                         errors.append(f"{name}: {section}.{helper}: missing key {key}")
                         entry[key] = copy.deepcopy({**REQUIRED_KEYS, **OPTIONAL_KEYS}[key])
                 claim_prefix(f"{section}.{helper}", entry)
-    return {"engines": out, **sections}, errors
+    seams = data.get("$seams", {})
+    if not isinstance(seams, dict):
+        errors.append(f"{name}: $seams is not an object")
+        seams = {}
+    for seam, row in list(seams.items()):
+        before = len(errors)
+        if not check_keys(f"$seams.{seam}", row, SEAM_KEYS):
+            del seams[seam]
+            continue
+        errors += [f"{name}: $seams.{seam}: missing key {key}" for key in sorted(SEAM_KEYS - set(row))]
+        for key in ("field", "shape", "rate", "ruleOwner"):
+            if key in row and not isinstance(row[key], str):
+                errors.append(f"{name}: $seams.{seam}.{key} is not a string")
+        for key in ("producer", "consumers"):
+            many = key == "consumers"
+            cells = row.get(key) if many else [row.get(key)]
+            if key in row and not (isinstance(cells, list) and all(isinstance(c, str) and re.fullmatch(r"\w+\.\w+", c) for c in cells)):
+                errors.append(f"{name}: $seams.{seam}.{key} is not {'a list of ' if many else ''}<engine>.<stage>")
+        if len(errors) > before:
+            del seams[seam]
+    return {"engines": out, **sections, "$seams": seams}, errors
 
 
 def engines(text=None):
@@ -160,6 +180,11 @@ def retired(text=None):
     return out, errors
 
 
+def seams(text=None):
+    """`$seams`: {seam: {field, shape, rate, producer, consumers, ruleOwner}}."""
+    return _parsed(text)[0].get("$seams", {})
+
+
 def within(path, held):
     held = held.rstrip("/")
     return bool(held) and (path == held or path.startswith(held + "/"))
@@ -187,20 +212,6 @@ def edit_point_rows(entry):
         return []
     keys = [*(k for k in kinds if k in points), *sorted(k for k in points if k not in kinds)]
     return [(k, symbol) for k in keys for symbol in (points[k] if isinstance(points[k], list) else [points[k]])]
-
-
-def missing_headings(doc, headings):
-    """The names in `headings` that `doc` (a doc's text) lacks: heading `i` (0-based) must be the whole
-    line `## {i+1} {name}`, after the line of the previous heading found (a heading out of order is
-    missing)."""
-    lines, at, missing = doc.split("\n"), 0, []
-    for i, name in enumerate(headings):
-        found = next((j for j in range(at, len(lines)) if lines[j] == f"## {i + 1} {name}"), None)
-        if found is None:
-            missing.append(name)
-        else:
-            at = found + 1
-    return missing
 
 
 def tests_for(paths, text=None):
