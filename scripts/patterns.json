@@ -1,0 +1,408 @@
+{
+  "topic-service": {
+    "prefix": "TOP",
+    "members": [
+      "qml/services/system/SystemManager.qml",
+      "qml/services/system/UpdatesManager.qml",
+      "qml/services/system/LockKeysManager.qml",
+      "qml/services/system/InputSourceManager.qml",
+      "qml/services/system/TimeZoneManager.qml",
+      "qml/services/apps/WeatherManager.qml",
+      "qml/services/apps/MarketsManager.qml",
+      "qml/services/apps/ClaudeUsageManager.qml",
+      "qml/services/apps/TailscaleManager.qml",
+      "qml/services/apps/CalendarManager.qml",
+      "qml/services/apps/CustomWidgetsManager.qml",
+      "qml/services/apps/NotesManager.qml",
+      "qml/services/core/CommandManager.qml",
+      "qml/services/ui/WallpaperToneManager.qml"
+    ],
+    "doc": "docs/dev/core/services-pattern.md",
+    "recipe": ".claude/skills/service/SKILL.md",
+    "rules": [],
+    "editPoints": {
+      "member": "docs/recipes/service.md",
+      "request": "TopicRequest"
+    },
+    "tests": []
+  },
+  "push-service": {
+    "prefix": "PUSH",
+    "members": [
+      "qml/services/compositor/CompositorConfigManager.qml",
+      "qml/services/compositor/WindowRulesManager.qml",
+      "qml/services/compositor/KeybindManager.qml",
+      "qml/services/core/StateManager.qml",
+      "qml/services/core/WaylandManager.qml",
+      "qml/services/core/SavedConfigsManager.qml",
+      "qml/services/core/SecretsManager.qml",
+      "qml/services/core/DependencyManager.qml",
+      "qml/services/core/SelfUpdateManager.qml",
+      "qml/services/core/DevManager.qml",
+      "qml/services/core/ThemeManager.qml",
+      "qml/services/core/BackendManager.qml",
+      "qml/services/core/FileManager.qml",
+      "qml/services/core/ConfigManager.qml",
+      "qml/services/system/DateTimeManager.qml",
+      "qml/services/system/NightLightManager.qml",
+      "qml/services/system/ClipboardManager.qml",
+      "qml/services/system/PrivacyManager.qml",
+      "qml/services/system/DrivesManager.qml",
+      "qml/services/system/VpnManager.qml",
+      "qml/services/system/BluetoothManager.qml",
+      "qml/services/system/FootprintManager.qml",
+      "qml/services/system/DefaultAppsManager.qml",
+      "qml/services/system/SystemInfoManager.qml",
+      "qml/services/system/UninstallManager.qml",
+      "qml/services/system/AudioManager.qml",
+      "qml/services/system/BatteryManager.qml",
+      "qml/services/system/BrightnessManager.qml",
+      "qml/services/system/AppIconManager.qml",
+      "qml/services/system/MediaManager.qml",
+      "qml/services/system/NetworkingManager.qml",
+      "qml/services/system/NotificationManager.qml",
+      "qml/services/system/NotificationDnd.qml",
+      "qml/services/system/NotificationFiles.qml",
+      "qml/services/system/ConnectionNotes.qml",
+      "qml/services/session/IdleManager.qml",
+      "qml/services/session/AccountManager.qml",
+      "qml/services/session/GreeterManager.qml",
+      "qml/services/session/GreetdManager.qml",
+      "qml/services/session/AuthManager.qml",
+      "qml/services/session/PolkitManager.qml",
+      "qml/services/session/OnboardingManager.qml",
+      "qml/services/session/RecommendedSetupManager.qml",
+      "qml/services/apps/FileSearchManager.qml",
+      "qml/services/apps/ChatManager.qml",
+      "qml/services/apps/ScreenShareManager.qml",
+      "qml/services/apps/EmojiManager.qml",
+      "qml/services/apps/TodoManager.qml",
+      "qml/services/apps/CalculatorManager.qml",
+      "qml/services/apps/FilePickerManager.qml",
+      "qml/services/apps/CommunitySetupsManager.qml",
+      "qml/services/apps/ScreenshotManager.qml",
+      "qml/services/ui/IntegrationHookupManager.qml",
+      "qml/services/ui/CursorThemeManager.qml",
+      "qml/services/ui/IconManager.qml",
+      "qml/services/ui/WallpaperManager.qml"
+    ],
+    "doc": "docs/dev/core/services-pattern.md",
+    "recipe": ".claude/skills/service/SKILL.md",
+    "rules": [],
+    "editPoints": {
+      "member": "docs/recipes/service.md"
+    },
+    "tests": []
+  },
+  "registry": {
+    "prefix": "REG",
+    "members": [
+      "qml/services/ui/SurfaceManager.qml",
+      "qml/services/ui/MenuManager.qml",
+      "qml/services/ui/BackdropManager.qml",
+      "qml/services/ui/ScreenEdgeManager.qml",
+      "qml/services/ui/PopoutManager.qml",
+      "qml/services/ui/BlurManager.qml",
+      "qml/services/ui/BarRevealManager.qml",
+      "qml/services/ui/DockManager.qml",
+      "qml/services/compositor/FocusGrab.qml",
+      "qml/services/compositor/LayerManager.qml"
+    ],
+    "doc": "docs/dev/core/services-pattern.md",
+    "recipe": ".claude/skills/service/SKILL.md",
+    "rules": [],
+    "editPoints": {
+      "member": "docs/recipes/service.md",
+      "registry": "OwnerRegistry"
+    },
+    "tests": []
+  },
+  "editor": {
+    "prefix": "ED",
+    "members": [
+      "qml/services/core/ConfigDraft.qml",
+      "qml/services/ui/EditHistory.qml",
+      "qml/services/ui/EditsManager.qml",
+      "qml/services/ui/BarManager.qml",
+      "qml/services/ui/OverlayManager.qml",
+      "qml/services/ui/MenuEditor.qml",
+      "qml/services/ui/ScreenLayoutEditor.qml",
+      "qml/services/ui/SettingsManager.qml",
+      "qml/services/ui/DesktopManager.qml",
+      "qml/services/ui/GridEditor.qml",
+      "qml/services/compositor/MonitorManager.qml",
+      "qml/services/compositor/KeybindEditor.qml",
+      "qml/services/compositor/WindowRulesEditor.qml",
+      "qml/services/apps/CustomWidgetsEditor.qml",
+      "qml/services/apps/EventDraft.qml"
+    ],
+    "doc": "docs/dev/core/editors-pattern.md",
+    "recipe": "",
+    "rules": [],
+    "editPoints": {
+      "undo": "EditHistory.record",
+      "write": "ConfigOps.apply",
+      "new entry": "ConfigManager.withDefaults"
+    },
+    "tests": []
+  },
+  "compositor-backend": {
+    "prefix": "CB",
+    "members": [
+      "qml/services/compositor/CompositorManager.qml",
+      "qml/services/compositor/HyprlandManager.qml",
+      "qml/services/compositor/NiriManager.qml",
+      "qml/services/compositor/SwayManager.qml",
+      "qml/services/compositor/SwayIpcManager.qml",
+      "qml/services/compositor/HyprlandGrab.qml",
+      "qml/services/compositor/WorkspaceRemap.qml"
+    ],
+    "doc": "docs/dev/compositor/contract.md",
+    "recipe": ".claude/skills/compositor-backend/SKILL.md",
+    "rules": [],
+    "editPoints": {
+      "member": "docs/recipes/compositor-backend.md",
+      "contract": "CompositorManager",
+      "capability": "CompositorManager.supports"
+    },
+    "tests": []
+  },
+  "timed-unit": {
+    "prefix": "TU",
+    "members": [
+      "qml/services/apps/DeadlineTicker.qml",
+      "qml/services/apps/StopwatchManager.qml",
+      "qml/services/apps/PomodoroManager.qml",
+      "qml/services/core/DailySchedule.qml"
+    ],
+    "doc": "docs/dev/core/services-pattern.md",
+    "recipe": ".claude/skills/service/SKILL.md",
+    "rules": [],
+    "editPoints": {
+      "deadline": "DueTimer.next",
+      "schedule": "Schedules"
+    },
+    "tests": []
+  },
+  "action-runner": {
+    "prefix": "ACT",
+    "members": [
+      "qml/services/ui/ActionsManager.qml",
+      "qml/services/ui/ShellManager.qml",
+      "qml/services/ui/PromptManager.qml",
+      "qml/services/ui/LauncherCommands.qml",
+      "qml/services/ui/PageWindowManager.qml",
+      "qml/services/ui/LauncherManager.qml",
+      "qml/services/ui/LauncherFiles.qml",
+      "qml/services/ui/LauncherConfigBrowser.qml",
+      "qml/services/core/BuildQueueManager.qml",
+      "qml/services/session/SessionManager.qml",
+      "qml/services/session/LockManager.qml",
+      "qml/services/compositor/WindowSwitcherManager.qml"
+    ],
+    "doc": "docs/dev/core/actions.md",
+    "recipe": "docs/dev/core/actions.md",
+    "rules": [],
+    "editPoints": {
+      "state": "ActionsManager.info",
+      "run": "ActionsManager.run"
+    },
+    "tests": []
+  },
+  "service-piece": {
+    "prefix": "SVC",
+    "members": [
+      "qml/services/core/OwnerRegistry.qml",
+      "qml/services/core/KeptList.qml",
+      "qml/services/core/IpcTarget.qml",
+      "qml/services/core/ConfirmGate.qml",
+      "qml/services/core/DueTimer.qml",
+      "qml/services/core/EngineTrace.qml"
+    ],
+    "doc": "docs/dev/core/services-pattern.md",
+    "recipe": ".claude/skills/service/SKILL.md",
+    "rules": [],
+    "editPoints": {
+      "registry": "OwnerRegistry.set",
+      "equality": "Utils.deepEqual"
+    },
+    "tests": []
+  },
+  "reader": {
+    "prefix": "RD",
+    "members": [
+      "qml/config/"
+    ],
+    "doc": "docs/dev/core/config-readers.md",
+    "recipe": ".claude/skills/config-section/SKILL.md",
+    "rules": [],
+    "editPoints": {
+      "section": "docs/recipes/config-section.md",
+      "key": "docs/recipes/setting.md",
+      "colour": "Style.resolve"
+    },
+    "tests": []
+  },
+  "form": {
+    "prefix": "FM",
+    "members": [
+      "qml/components/forms/",
+      "qml/components/views/Settings/"
+    ],
+    "doc": "docs/dev/core/settings-page.md",
+    "recipe": ".claude/skills/settings-card/SKILL.md",
+    "rules": [],
+    "editPoints": {
+      "setting": "docs/recipes/setting.md",
+      "card": "docs/recipes/settings-card.md",
+      "fold default": "SectionFolds"
+    },
+    "tests": []
+  },
+  "module": {
+    "prefix": "MOD",
+    "members": [
+      "qml/components/content/",
+      "qml/components/content/parts/custom/elements/"
+    ],
+    "doc": "docs/dev/overlay/writing-modules.md",
+    "recipe": ".claude/skills/overlay-module/SKILL.md",
+    "rules": [],
+    "editPoints": {
+      "member": "docs/recipes/overlay-module.md",
+      "exposed": "Card"
+    },
+    "tests": []
+  },
+  "view": {
+    "prefix": "VW",
+    "members": [
+      "qml/components/views/",
+      "qml/components/views/base/BaseView.qml",
+      "qml/components/views/Settings/Settings.qml",
+      "qml/services/apps/CalendarPageState.qml",
+      "qml/services/compositor/KeybindsPageState.qml"
+    ],
+    "doc": "docs/dev/overlay/pages-and-grid.md",
+    "recipe": ".claude/skills/overlay-view/SKILL.md",
+    "rules": [],
+    "editPoints": {
+      "member": "docs/recipes/overlay-view.md",
+      "toolPage": "docs/recipes/tool-page.md"
+    },
+    "tests": []
+  },
+  "shared-piece": {
+    "prefix": "SP",
+    "members": [
+      "qml/components/reusable/",
+      "qml/components/content/parts/",
+      "qml/components/views/base/"
+    ],
+    "doc": "docs/dev/README.md",
+    "recipe": "",
+    "rules": [
+      "piece-home"
+    ],
+    "editPoints": {
+      "helper": "Utils",
+      "text": "I18n"
+    },
+    "tests": []
+  },
+  "content-host": {
+    "prefix": "HO",
+    "members": [
+      "qml/components/hosts/overlay/OverlaySlot.qml",
+      "qml/components/hosts/overlay/ExpandedModule.qml",
+      "qml/components/hosts/overlay/OverlayView.qml",
+      "qml/components/hosts/overlay/OverlayPages.qml",
+      "qml/components/hosts/popout/BarPopouts.qml",
+      "qml/components/hosts/popout/SubPopout.qml",
+      "qml/components/content/parts/custom/CustomElement.qml",
+      "qml/components/views/CustomWidgets/BarTab.qml"
+    ],
+    "doc": "docs/dev/overlay/content-roots.md",
+    "recipe": ".claude/skills/overlay-module/SKILL.md",
+    "rules": [],
+    "editPoints": {
+      "exposed": "Card",
+      "url": "Paths.contentUrl"
+    },
+    "tests": []
+  },
+  "surface": {
+    "prefix": "SF",
+    "members": [
+      "qml/shell/",
+      "qml/components/surfaces/",
+      "qml/components/bar/",
+      "qml/components/hosts/window/",
+      "qml/components/hosts/overlay/ReservedAreaWindow.qml",
+      "qml/services/apps/ScreenshotPickState.qml",
+      "qml/services/compositor/FocusLeave.qml"
+    ],
+    "doc": "docs/dev/core/shell-manager-targeting.md",
+    "recipe": "",
+    "rules": [],
+    "editPoints": {
+      "target": "ShellManager.isTarget",
+      "close": "SurfaceManager",
+      "lifecycle": "scripts/patterns-exceptions.json"
+    },
+    "tests": []
+  },
+  "tooling": {
+    "prefix": "",
+    "members": [
+      "scripts/check_*.py",
+      "scripts/gen_docs.py",
+      "scripts/manifests.py",
+      "scripts/qml_modules.py",
+      "scripts/dev/*",
+      "scripts/run_tests.sh"
+    ],
+    "doc": "docs/dev/testing.md",
+    "recipe": "",
+    "rules": [],
+    "editPoints": {
+      "check rule": "tests/scripts/test_scripts.py",
+      "retired name": "scripts/names.json",
+      "exception": "scripts/patterns-exceptions.json",
+      "pattern": "scripts/patterns.json",
+      "platform use": "scripts/quickshell-exceptions.json"
+    },
+    "tests": []
+  },
+  "go-seam": {
+    "prefix": "GO",
+    "members": [
+      "backend/internal/daemon/*.go"
+    ],
+    "doc": "docs/dev/backend/README.md",
+    "recipe": "",
+    "rules": [],
+    "editPoints": {
+      "part": "backend/internal/daemon/idle.go",
+      "rpc": "backend/internal/rpc",
+      "sharedRule": "scripts/dev/fixtures.py"
+    },
+    "tests": []
+  },
+  "$roots": [
+    "qml/services",
+    "qml/config",
+    "qml/components/bar",
+    "qml/components/content",
+    "qml/components/forms",
+    "qml/components/hosts",
+    "qml/components/reusable",
+    "qml/components/surfaces",
+    "qml/components/views",
+    "qml/shell"
+  ],
+  "$contentRules": {
+    "pressable": "qml/components/**",
+    "drag-threshold": "qml/**"
+  }
+}

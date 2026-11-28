@@ -1119,6 +1119,54 @@ class Ratchet(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.qm.new_rules(base, path, {"a"}, root=self.root)
 
+    def test_expand(self):
+        tree = Path(self.tmp.name) / "tree"
+        for rel in ("a/x.go", "a/b/y.go", "a/z.txt", "c/check_1.py", "c/d/check_2.py", "c/other.py"):
+            write(tree, rel, "x\n")
+        self.qm.ROOT, root = tree, self.qm.ROOT
+        self.addCleanup(setattr, self.qm, "ROOT", root)
+        self.assertEqual(self.qm.expand(["a/x.go", "nope"]), ["a/x.go"])
+        self.assertEqual(self.qm.expand(["a", "c/d/"]), ["a/b/y.go", "a/x.go", "a/z.txt", "c/d/check_2.py"])
+        self.assertEqual(self.qm.expand(["a"], ".go"), ["a/b/y.go", "a/x.go"])
+        self.assertEqual(self.qm.expand(["a/*.go"]), ["a/b/y.go", "a/x.go"])
+        self.assertEqual(self.qm.expand(["c/check_*.py", "a/z.txt"]), ["a/z.txt", "c/check_1.py"])
+        self.assertEqual(self.qm.expand(["*.go"], ".go"), ["a/b/y.go", "a/x.go"])
+        self.assertEqual(self.qm.expand(["nope/*", "a/b/y.go"]), ["a/b/y.go"])
+
+    def test_module_name(self):
+        self.assertEqual(self.qm.module_name(Path(".")), "qs")
+        self.assertEqual(self.qm.module_name(Path("services")), "qs.services")
+        self.assertEqual(self.qm.module_name(Path("components/content/parts")), "qs.components.content.parts")
+
+    def test_new_listed(self):
+        path = "scripts/demo.json"
+        self.qm.ROOT, root, file_at = self.root, self.qm.ROOT, self.qm.file_at
+        self.qm.file_at = lambda base, path: file_at(base, path, root=self.root)
+        self.addCleanup(setattr, self.qm, "ROOT", root)
+        self.addCleanup(setattr, self.qm, "file_at", file_at)
+        for rel in ("d/a.qml", "d/b.txt", "e.qml"):
+            write(self.root, rel, "x\n")
+        write(self.root, path, "{}")
+        git(self.root, self.tmp.name, "add", "-A")
+        git(self.root, self.tmp.name, "commit", "-q", "-m", "empty manifest")
+        base = git(self.root, self.tmp.name, "rev-parse", "HEAD")
+
+        def read(text=None):
+            entries = json.loads(text if text is not None else (self.root / path).read_text())
+            return entries, []
+        paths = lambda entry: entry["paths"]  # noqa: E731
+        write(self.root, path, json.dumps({"old": {"paths": ["e.qml"]}}))
+        git(self.root, self.tmp.name, "commit", "-q", "-am", "old")
+        old = git(self.root, self.tmp.name, "rev-parse", "HEAD")
+        write(self.root, path, json.dumps({"old": {"paths": ["e.qml"]}, "new": {"paths": ["d", "nope"]}}))
+        self.assertEqual(self.qm.new_listed(old, path, read, paths), {"d", "nope", "d/a.qml", "d/b.txt"})
+        self.assertEqual(self.qm.new_listed(base, path, read, paths), {"e.qml", "d", "nope", "d/a.qml", "d/b.txt"})
+        self.assertEqual(self.qm.new_listed(self.bare, path, read, paths), {"e.qml", "d", "nope", "d/a.qml", "d/b.txt"})
+        write(self.root, path, json.dumps({"old": {"paths": ["e.qml"]}}))
+        self.assertEqual(self.qm.new_listed(old, path, read, paths), set())
+        with self.assertRaises(ValueError):
+            self.qm.new_listed("nosuchref", path, read, paths)
+
     def test_waive(self):
         def found():
             return {"qml/Foo.qml": {"short-params": ["outline:o", "other:o"], "spelling": ["x:centre"]},
@@ -1312,6 +1360,88 @@ class Manifests(unittest.TestCase):
             self.assertEqual(self.m.tests_for([path], text=text), names, path)
         self.assertEqual(self.m.tests_for(["qml/components/methods/Other.qml", "qml/components/methods/demox/A.qml"], text=text), [])
         self.assertEqual(self.m.tests_for(["qml/components/methods/Other.qml"], text=manifest_text()), [])
+
+    def pattern_entry(self, **over):
+        return {**self.m.PATTERN_KEYS, **over}
+
+    def test_patterns(self):
+        text = json.dumps({"a": self.pattern_entry(prefix="A", members=["x/"], editPoints={"k": "v", "l": ["w"]}), "$roots": ["qml/x"],
+                           "$contentRules": {"pressable": "qml/**"}, "injections": {}})
+        got = self.m.patterns(text=text)
+        self.assertEqual(got, ({"a": self.pattern_entry(prefix="A", members=["x/"], editPoints={"k": "v", "l": ["w"]})}, []))
+        self.assertEqual((self.m.roots(text=text), self.m.content_rules(text=text)), (["qml/x"], {"pressable": "qml/**"}))
+        self.assertEqual((self.m.patterns(text="{}"), self.m.roots(text="{}"), self.m.content_rules(text="{}")), (({}, []), [], {}))
+        self.assertEqual(self.m.patterns(text=json.dumps({"a": {"prefix": "A"}}))[0]["a"], self.pattern_entry(prefix="A"))
+
+    def test_refused_patterns(self):
+        gone = self.pattern_entry()
+        del gone["doc"]
+        cases = [
+            ("[]", "not an object"), ("{", "not JSON"),
+            ({"$other": []}, "unknown section $other"),
+            ({"a": "x"}, "a is not an object"),
+            ({"a": self.pattern_entry(phase="x")}, "a: unknown key phase"),
+            ({"a": gone}, "a: missing key doc"),
+            ({"a": self.pattern_entry(prefix=5)}, "a.prefix is not a string"),
+            ({"a": self.pattern_entry(doc=[])}, "a.doc is not a string"),
+            ({"a": self.pattern_entry(recipe=None)}, "a.recipe is not a string"),
+            ({"a": self.pattern_entry(members="x/")}, "a.members is not a list of strings"),
+            ({"a": self.pattern_entry(rules=[1])}, "a.rules is not a list of strings"),
+            ({"a": self.pattern_entry(tests={})}, "a.tests is not a list of strings"),
+            ({"a": self.pattern_entry(editPoints=[])}, "a.editPoints is not an object of strings or lists of strings"),
+            ({"a": self.pattern_entry(editPoints={"k": 1})}, "a.editPoints is not an object of strings or lists of strings"),
+            ({"a": self.pattern_entry(editPoints={"k": [1]})}, "a.editPoints is not an object of strings or lists of strings"),
+            ({"a": self.pattern_entry(prefix="P"), "b": self.pattern_entry(prefix="P")}, "prefix P is used by a and b"),
+            ({"$roots": "qml"}, "$roots is not a list of strings"),
+            ({"$roots": [1]}, "$roots is not a list of strings"),
+            ({"$contentRules": []}, "$contentRules is not an object of strings"),
+            ({"$contentRules": {"pressable": 1}}, "$contentRules is not an object of strings"),
+            ({"injections": []}, "injections is not an object"),
+        ]
+        for data, message in cases:
+            errors = self.m.patterns(text=data if isinstance(data, str) else json.dumps(data))[1]
+            self.assertEqual([e for e in errors if message in e], errors, (message, errors))
+            self.assertEqual(len(errors), 1, (message, errors))
+            self.assertTrue(errors[0].startswith("scripts/patterns.json: "), errors)
+        two = self.m.patterns(text=json.dumps({"a": self.pattern_entry(prefix="P"), "b": self.pattern_entry(prefix="P"), "c": self.pattern_entry(), "d": self.pattern_entry()}))
+        self.assertEqual((list(two[0]), len(two[1])), (["a", "b", "c", "d"], 1))
+        bad = self.m.patterns(text=json.dumps({"a": self.pattern_entry(members="x/", editPoints=[]), "b": "x"}))
+        self.assertEqual(list(bad[0]), ["a"])
+        self.assertEqual((bad[0]["a"]["members"], bad[0]["a"]["editPoints"]), ([], {}))
+        self.assertEqual(self.m.patterns(text="{")[0], {})
+        self.assertEqual((self.m.roots(text="{"), self.m.content_rules(text="{")), ([], {}))
+
+    def test_pattern_of(self):
+        def pats(**members):
+            return {n: self.pattern_entry(members=m) for n, m in members.items()}
+        got = lambda path, p: self.m.pattern_of(path, p)  # noqa: E731
+        p = pats(file=["c/views/base/BaseView.qml"], folder=["c/views/base/"], wide=["c/views/"])
+        self.assertEqual(got("c/views/base/BaseView.qml", p), ["file"])
+        self.assertEqual(got("c/views/base/Other.qml", p), ["folder"])
+        self.assertEqual(got("c/views/Settings/A.qml", p), ["wide"])
+        self.assertEqual(got("c/other/A.qml", p), [])
+        deep = pats(a=["c/content/"], b=["c/content/parts/"])
+        self.assertEqual(got("c/content/parts/X.qml", deep), ["b"])
+        self.assertEqual(got("c/content/Y.qml", deep), ["a"])
+        self.assertEqual(got("c/content/parts/X.qml", pats(b=["c/content/"], a=["c/content/"])), ["a", "b"])
+        glob = pats(g=["backend/internal/daemon/*.go"], h=["backend/"], i=["scripts/check_*.py"])
+        self.assertEqual(got("backend/internal/daemon/sub/idle.go", glob), ["g"])
+        self.assertEqual(got("backend/internal/daemon/idle.txt", glob), ["h"])
+        self.assertEqual(got("scripts/check_a.py", glob), ["i"])
+        self.assertEqual(got("scripts/dev/check_a.py", glob), [])
+        self.assertEqual(got("c/views/A.qml", pats(f=["c/views"])), [])
+        self.assertEqual(got("c/views", pats(f=["c/views"])), ["f"])
+        self.assertEqual(got("c/viewsX/A.qml", pats(f=["c/views/"])), [])
+
+    def test_pattern_members_parity(self):
+        """`expand` (member -> files) and `pattern_of` (file -> pattern) agree on every member of the real manifest."""
+        import qml_modules
+        every = qml_modules.expand(["qml", "scripts", "backend"])
+        for pattern, entry in self.m.patterns()[0].items():
+            for member in entry["members"]:
+                only = {"x": self.pattern_entry(members=[member])}
+                self.assertEqual(set(qml_modules.expand([member])),
+                                 {f for f in every if self.m.pattern_of(f, only) == ["x"]}, (pattern, member))
 
     def test_golden_and_pixel(self):
         text = manifest_text(demo_entry())

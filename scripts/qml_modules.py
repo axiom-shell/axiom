@@ -20,7 +20,9 @@ As a library it also holds the checks' shared pieces: `baseline_diff` for counte
 baselines, `ratchet` and `add_to_baseline` for symbol baselines that only shrink,
 `Source` (one QML file's code and declarations), `Hits` (with `MEMBER`, a root declaration, `DECLARATION`, one at any depth, `blank_comments`,
 `blank_strings`) for a run's hits,
-`new_rules`, `waive` and `rule_statements` for a check's `RULES` and exceptions.
+`new_rules`, `waive` and `rule_statements` for a check's `RULES` and exceptions, `expand` for the files
+a manifest's paths hold, `new_listed` for those of the entries a manifest gained since a base, `module_name` for a
+folder's QML module name.
 """
 import ast
 import collections
@@ -329,6 +331,35 @@ def new_rules(base, path, rules, root=ROOT):
     return set(rules) - set(values[0] if values else [])
 
 
+def expand(paths, suffix=""):
+    """The repo-relative files under these files, folders and `*` globs that exist, sorted. A glob holds every
+    file under the deepest folder of the text before its first `*` whose repo path `fnmatch`es it (`*` crosses `/`)."""
+    out = set()
+    for p in paths:
+        if "*" in p:
+            folder = ROOT / p.partition("*")[0].rpartition("/")[0]
+            found = [f for f in folder.rglob("*") if fnmatch.fnmatch(f.relative_to(ROOT).as_posix(), p)] if folder.is_dir() else []
+        else:
+            path = ROOT / p
+            found = path.rglob("*") if path.is_dir() else [path] if path.is_file() else []
+        out |= {f.relative_to(ROOT).as_posix() for f in found if f.is_file() and f.name.endswith(suffix)}
+    return sorted(out)
+
+
+def new_listed(base, manifest, read, paths):
+    """The paths, and the files under them, of each entry of `read()` (a manifest reader: `text=None` ->
+    (entries, errors)) absent from the base's copy of the manifest at repo path `manifest` (no entries when the
+    file is absent at the base); `paths(entry)` gives an entry's paths; ValueError when the base can't be read."""
+    text = file_at(base, manifest)
+    at_base = read(text=text)[0] if text is not None else {}
+    new = set()
+    for name, entry in read()[0].items():
+        if name not in at_base:
+            held = paths(entry)
+            new |= set(held) | set(expand(held))
+    return new
+
+
 def _waives(key, file, symbol):
     """Whether an exceptions key waives the hit `symbol` of `file`: a glob key (it holds `/` or `*`) by file;
     a name key by the token after the last `:` of the symbol (`#k` stripped); a dotted `Owner.member` also
@@ -437,6 +468,11 @@ def add_stubs(out, stubs):
         qmldir.write_text("\n".join(lines) + "\n")
 
 
+def module_name(rel_dir):
+    """The QML module name (`qs.a.b`; `qs` for qml/ itself) of a folder given relative to qml/."""
+    return ".".join(("qs",) + Path(rel_dir).parts)
+
+
 def build_tree(out, only=None):
     """Build the module tree in `out` (emptied first); returns `out`.
 
@@ -453,8 +489,7 @@ def build_tree(out, only=None):
     for rel_dir, files in sorted(by_dir.items()):
         target = out / "qs" / rel_dir
         target.mkdir(parents=True, exist_ok=True)
-        module = ".".join(("qs",) + rel_dir.parts)
-        lines = [f"module {module}"]
+        lines = [f"module {module_name(rel_dir)}"]
         for f in sorted(files):
             shutil.copy2(f, target / f.name)
             kind = "singleton " if SINGLETON.search(f.read_text()) else ""

@@ -76,16 +76,6 @@ FILE_LINES = 500
 FUNCTION_LINES = 60
 
 
-def _expand(paths, suffix=""):
-    """The repo-relative files under these files and folders that exist, sorted."""
-    out = set()
-    for p in paths:
-        path = ROOT / p
-        found = path.rglob("*") if path.is_dir() else [path] if path.is_file() else []
-        out |= {f.relative_to(ROOT).as_posix() for f in found if f.is_file() and f.name.endswith(suffix)}
-    return sorted(out)
-
-
 def _matches(text, patterns):
     """[(offset in the comment-stripped code, token)] of every match of {token: regex}."""
     code = qml_modules.blank_comments(text)
@@ -130,19 +120,13 @@ def _load_rows(path):
 def _new_rules(base):
     """The rule ids absent from the base's RULES and the files of each engine absent from the base's
     manifest; ValueError when the base can't be read."""
-    new = qml_modules.new_rules(base, SELF, RULES)
-    text = qml_modules.file_at(base, MANIFEST)
-    at_base = manifests.engines(text=text)[0] if text is not None else {}
-    for name, entry in manifests.engines()[0].items():
-        if name not in at_base:
-            held = manifests.held_paths(entry)
-            new |= set(held) | set(_expand(held))
-    return new
+    return (qml_modules.new_rules(base, SELF, RULES)
+            | qml_modules.new_listed(base, MANIFEST, manifests.engines, manifests.held_paths))
 
 
 def _engine_files(entry):
     """An engine's own QML files: the .qml under its folder and files, sorted."""
-    return _expand([p for p in (entry["folder"], *entry["files"]) if p], ".qml")
+    return qml_modules.expand([p for p in (entry["folder"], *entry["files"]) if p], ".qml")
 
 
 def _facade(entry):
@@ -176,7 +160,7 @@ def _placed(hits, engines, domains):
 
 
 def _purity(hits, engines, domains):
-    for f in _expand([qml_modules.METHODS], ".qml"):
+    for f in qml_modules.expand([qml_modules.METHODS], ".qml"):
         text = (ROOT / f).read_text()
         uses = next((e["uses"] for e in engines.values() if manifests.within(f, e["folder"])), None)
         if uses is None:
@@ -236,13 +220,13 @@ def _dag(hits, engines, domains):
     for cycle in _cycles(uses):
         hits.add(MANIFEST, "dag", _cycle_symbol(cycle))
     for name, entry in engines.items():
-        files = _expand([entry["folder"]], ".qml") if entry["folder"] else []
+        files = qml_modules.expand([entry["folder"]], ".qml") if entry["folder"] else []
         code = {Path(f).stem: qml_modules.blank_comments((ROOT / f).read_text()) for f in files}
         inner = {s: [o for o in code if o != s and re.search(rf"\b{o}(?:\.| \{{)", code[s])] for s in code}
         for cycle in _cycles(inner):
             hits.add(next(f for f in files if Path(f).stem == cycle[0]), "dag", _cycle_symbol(cycle))
         stages = graphs[name][0]
-        for f in _expand([*entry["owners"], *entry["adapters"]], ".qml"):
+        for f in qml_modules.expand([*entry["owners"], *entry["adapters"]], ".qml"):
             text = (ROOT / f).read_text()
             called = [(m.start(), m.group(1)) for m in re.finditer(rf"\b{entry['facade']}\.(\w+)\(", qml_modules.blank_comments(text)) if m.group(1) in stages]
             seen = sorted({s for _, s in called})
@@ -308,7 +292,7 @@ def _trace(hits, engines):
 
 
 def _apply(hits, engines):
-    for f in _expand(manifests.adapter_paths(engines), ".qml"):
+    for f in qml_modules.expand(manifests.adapter_paths(engines), ".qml"):
         text = (ROOT / f).read_text()
         lines = text.split("\n")
         found = [(at, token) for at, token in _matches(text, APPLY)
@@ -615,7 +599,7 @@ def _edit_points(hits, engines):
             hits.add(MANIFEST, "edit-points", f"{name}.editPoints:not an object")
             continue
         members = {}
-        for f in _expand(manifests.held_paths(entry), ".qml"):
+        for f in qml_modules.expand(manifests.held_paths(entry), ".qml"):
             members.setdefault(Path(f).stem, set()).update(m["name"] for m in gen_docs.parse_qml(ROOT / f)[1])
         for kind, symbol in manifests.edit_point_rows(entry):
             stem, _, member = str(symbol).partition(".")

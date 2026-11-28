@@ -139,6 +139,7 @@ for f in "${changed[@]}"; do
   scripts/check_engines.py) script_tests+=(CheckEngines GenDocsEngines) ;;
   scripts/check_names.py | scripts/names.json | scripts/names-exceptions.json | scripts/names-baseline.json) script_tests+=(CheckNames CheckStructure CheckDocs NewNames) ;;
   scripts/engines.json | scripts/engines-baseline.json | scripts/engines-exceptions.json) script_tests+=(CheckEngines) ;;
+  scripts/patterns.json) script_tests+=(Manifests) ;;
   scripts/manifests.py) script_tests+=(Manifests CheckEngines CheckNames CheckDocs NewNames GenDocsEngines) ;;
   scripts/check_style.py | scripts/style-exceptions.json) script_tests+=(CheckStyle) ;;
   scripts/check_docs.py) script_tests+=(CheckDocs) ;;

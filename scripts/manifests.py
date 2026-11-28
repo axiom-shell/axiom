@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The one reader of the manifests: scripts/engines.json and scripts/names.json.
+"""The one reader of the manifests: scripts/engines.json, scripts/patterns.json and scripts/names.json.
 
 Every check and tool reads a manifest through these functions, each taking
 `text` (a manifest's JSON text; None = the tree's file) so a test or a base
@@ -9,6 +9,7 @@ revision's copy goes through the same parse and validation.
                                              paths, one name per line
 """
 import copy
+import fnmatch
 import json
 import posixpath
 import re
@@ -18,6 +19,7 @@ from qml_modules import ROOT
 
 ENGINES = ROOT / "scripts" / "engines.json"
 NAMES = ROOT / "scripts" / "names.json"
+PATTERNS = ROOT / "scripts" / "patterns.json"
 
 REQUIRED_KEYS = {"prefix": "", "facade": "", "files": [], "owners": [], "adapters": [], "tests": {}, "doc": "",
                  "editPoints": {}}
@@ -27,6 +29,8 @@ TESTS_KEYS = {"rows": "", "golden": {}, "timeline": "", "sweep": [], "pixel": []
 FLAT_KEYS = {"prefix", "tables"}
 DOMAIN_KEYS = {"uses", "tables", "prefix"}
 SEAM_KEYS = {"field", "shape", "rate", "producer", "consumers", "ruleOwner"}
+PATTERN_KEYS = {"prefix": "", "members": [], "doc": "", "recipe": "", "rules": [], "editPoints": {}, "tests": []}
+PATTERN_SECTIONS = {"$roots", "$contentRules", "injections"}
 
 
 def _load(text, file):
@@ -158,6 +162,81 @@ def domains(text=None):
     return _parsed(text)[0].get("$domains", {})
 
 
+def _parsed_patterns(text):
+    """`patterns.json`'s text -> ({"patterns", "$roots", "$contentRules"}, errors): every pattern filled to
+    PATTERN_KEYS' shape (a mistyped key reset to its empty value, the entry kept) and every error found (bad JSON,
+    not an object, a `$` key outside PATTERN_SECTIONS, a pattern that isn't an object (dropped), an unknown or
+    missing key, a mistyped key, a prefix used twice, a `$roots` or `$contentRules` of the wrong shape, `injections`
+    that isn't an object; `injections` is accepted and unread)."""
+    name = "scripts/patterns.json"
+    data, errors = _load(text, PATTERNS)
+    out = {"patterns": {}, "$roots": [], "$contentRules": {}}
+    if errors:
+        return out, errors
+    if not isinstance(data, dict):
+        return out, [f"{name}: not an object"]
+    owners = {}
+    for pattern, entry in data.items():
+        if pattern in PATTERN_SECTIONS:
+            continue
+        if pattern.startswith("$"):
+            errors.append(f"{name}: unknown section {pattern}")
+            continue
+        if not isinstance(entry, dict):
+            errors.append(f"{name}: {pattern} is not an object")
+            continue
+        errors += [f"{name}: {pattern}: unknown key {key}" for key in entry if key not in PATTERN_KEYS]
+        errors += [f"{name}: {pattern}: missing key {key}" for key in PATTERN_KEYS if key not in entry]
+        entry = {**copy.deepcopy(PATTERN_KEYS), **{k: v for k, v in entry.items() if k in PATTERN_KEYS}}
+        for key in ("prefix", "doc", "recipe"):
+            if not isinstance(entry[key], str):
+                errors.append(f"{name}: {pattern}.{key} is not a string")
+                entry[key] = ""
+        for key in ("members", "rules", "tests"):
+            if not isinstance(entry[key], list) or not all(isinstance(p, str) for p in entry[key]):
+                errors.append(f"{name}: {pattern}.{key} is not a list of strings")
+                entry[key] = []
+        if not isinstance(entry["editPoints"], dict) or not all(
+                isinstance(v, str) or isinstance(v, list) and all(isinstance(i, str) for i in v) for v in entry["editPoints"].values()):
+            errors.append(f"{name}: {pattern}.editPoints is not an object of strings or lists of strings")
+            entry["editPoints"] = {}
+        if entry["prefix"]:
+            if entry["prefix"] in owners:
+                errors.append(f"{name}: prefix {entry['prefix']} is used by {owners[entry['prefix']]} and {pattern}")
+            owners.setdefault(entry["prefix"], pattern)
+        out["patterns"][pattern] = entry
+    if "$roots" in data:
+        if isinstance(data["$roots"], list) and all(isinstance(r, str) for r in data["$roots"]):
+            out["$roots"] = data["$roots"]
+        else:
+            errors.append(f"{name}: $roots is not a list of strings")
+    if "$contentRules" in data:
+        rules = data["$contentRules"]
+        if isinstance(rules, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in rules.items()):
+            out["$contentRules"] = rules
+        else:
+            errors.append(f"{name}: $contentRules is not an object of strings")
+    if "injections" in data and not isinstance(data["injections"], dict):
+        errors.append(f"{name}: injections is not an object")
+    return out, errors
+
+
+def patterns(text=None):
+    """{name: entry} of the listed patterns (every key filled, PATTERN_KEYS) and the errors."""
+    data, errors = _parsed_patterns(text)
+    return data["patterns"], errors
+
+
+def roots(text=None):
+    """`$roots` of `patterns.json`: the folders every QML file of which belongs to a pattern or an engine."""
+    return _parsed_patterns(text)[0]["$roots"]
+
+
+def content_rules(text=None):
+    """`$contentRules` of `patterns.json`: {family rule: fnmatch glob of the files it covers}."""
+    return _parsed_patterns(text)[0]["$contentRules"]
+
+
 def retired(text=None):
     """`names.json`'s `retired`: ({old: {"new", "why"}}, errors). Errors: bad JSON, a top level without
     `retired`, an entry that isn't an object with a string `new` and a non-empty `why`, a key that isn't
@@ -188,6 +267,24 @@ def seams(text=None):
 def within(path, held):
     held = held.rstrip("/")
     return bool(held) and (path == held or path.startswith(held + "/"))
+
+
+def pattern_of(path, patterns):
+    """The names of the pattern(s) of `patterns()` placing the repo-relative file `path`: an exact file member beats
+    every folder (ends `/`, matched by `within`) or glob (holds `*`, matched by `fnmatch`); among those the longest text
+    before the first `*` (a folder's whole text) wins; a tie gives every tied pattern, sorted; none gives []."""
+    ranks = {}
+    for name, entry in patterns.items():
+        for member in entry["members"]:
+            if "*" in member:
+                rank = (0, len(member.partition("*")[0])) if fnmatch.fnmatch(path, member) else None
+            elif member.endswith("/"):
+                rank = (0, len(member)) if within(path, member) else None
+            else:
+                rank = (1, 0) if path == member else None
+            if rank:
+                ranks.setdefault(rank, set()).add(name)
+    return sorted(ranks[max(ranks)]) if ranks else []
 
 
 def adapter_paths(engines):
