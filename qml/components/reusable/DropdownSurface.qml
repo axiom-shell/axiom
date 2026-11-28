@@ -3,7 +3,9 @@ import QtQuick
 
 // The box of something that drops down over other content (a picker, a
 // list opened from a header): a raised, outlined Surface, solid with a soft
-// shadow while `floating`
+// shadow while `floating`.
+// In a Popup (a combo box's list, TypePickerPopup, StyledContextMenu) nothing
+// blurs behind it, so a translucent fill would show the page through it.
 Surface {
   id: root
 

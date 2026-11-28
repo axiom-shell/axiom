@@ -17,25 +17,19 @@ Translation keys for the titles and descriptions are added by the pre-commit hoo
    - `x-category` is the `name` of one of the root's `x-categories` in `index.yaml` (General, Look & Feel, Compositor, Workspaces, Overlay & Popouts, Dock, OSD, Launcher, Notifications, Screen & Power, Calendar, Modules, Theme integrations, System, Development).
    - `x-scope` (`look`, `personal`, `commands`) is only for a section that should travel with examples and exports. Otherwise it inherits the root's `machine`.
    - A section that takes something over on this PC (a system agent, a daemon) marks that setting `x-takeover: true`.
-2. Write the reader as `PolkitConfig.qml` does: `pragma Singleton`, a `QtObject`, `import qs.services.core` for `ConfigManager`, and `readonly property var _c: ConfigManager.live.<Section>`. Then one `readonly property` per key that is used, as `_c.<key>`, with no `??` fallback (defaults are always filled). A value derived from a key is its own property (`NotesConfig.directory`).
+2. Write the reader as `PolkitConfig.qml` does: `pragma Singleton`, a `QtObject`, `import qs.services.core` for `ConfigManager`, and `readonly property var _c: ConfigManager.live.<Section>`. Then one `readonly property` per key that is used, as `_c.<key>`. A value derived from a key is its own property (`NotesConfig.directory`).
 3. Use it: services read it to act and UI binds to it.
 4. A hand-built settings card is only for what the generated form can't express: [settings-card](settings-card.md).
 
 ## Watch out for
 - **Unknown sections are pruned on load**, with a warning, so a key missing from the schema vanishes from the user's config on the next save.
 - **Reader naming.** The name must not collide with a type its users can see (bar widgets, content, views, Quickshell types); `check_structure` reports two same-named types in one file's scope.
-- **Layering.** Readers read only `ConfigManager`, `ThemeManager`, `I18n` and other readers, never a service with side effects. They read `ConfigManager.live`, not `.config`, so an editor's unsaved preview shows through ([config-readers](../dev/core/config-readers.md)).
 - **Reloads.** A new singleton is picked up on reload. A log error like `module "qs.config" … not a type` means the file isn't where the module expects it (`scripts/log.sh`).
 - **Schema before config.** The running axiom validates config.json against the schema it loaded at start ([testing](../dev/testing.md) › Reloads and logs), so confirm it has the new schema before writing the new section into `~/.config/axiom/config.json`.
 - **No version bump** for a new section: defaults fill it in.
-- **Takeovers** need the user's go-ahead before you turn one on in the live config.
 
 ## Check it
 - `scripts/dev/verify.sh`
 - `scripts/run_tests.sh Config`: every default validates.
 - `scripts/check_i18n.py`
 - To see its settings: `scripts/dev/shot.sh page Settings`.
-
-## Docs to update
-- The feature's doc in `docs/dev/features/` (a new one, with the `> **Files:** / **Config:** / **Related:**` header, if the feature is new) and its line in `docs/dev/README.md`.
-- A line for the reader under Readers in [config-readers](../dev/core/config-readers.md). The generated `docs/dev/config/` updates itself.

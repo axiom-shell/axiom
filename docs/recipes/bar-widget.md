@@ -3,7 +3,7 @@
 A bar widget is a type users add to a bar from the bar editor's library. You write a `schema.yaml` and a QML file that declares data on `BarWidget`; the base draws it, colours it and handles the pointer.
 
 **Copy from** (`qml/components/bar/widgets/<Name>/`): `Weather` (polled data, a popout), `Updates` (a request, both buttons, a state field), `Bluetooth` (a one-tap action), `LockKeys` (`items`, `segmentData`, boxes). Each has its `schema.yaml` beside it.
-**Background:** [bar/composition](../dev/bar/composition.md), [bar/widget-style](../dev/bar/widget-style.md) (the template, the guard, exceptions), [bar/display-styles](../dev/bar/display-styles.md), [schema annotations](../dev/core/schema-annotations.md) (`order:`), [config/BarWidgets](../dev/config/BarWidgets.md) (generated)
+**Background:** [bar/composition](../dev/bar/composition.md), [bar/widget-style](../dev/bar/widget-style.md) (the template, the guard, exceptions), [bar/display-styles](../dev/bar/display-styles.md), [schema annotations](../dev/core/schema-annotations.md) (`order:`), the type's `schema.yaml`
 
 ## Files
 1. `qml/components/bar/widgets/<Type>/<Type>.qml` (a purpose comment above the root) and `schema.yaml` beside it, which the build expands over `definitions/kinds/WidgetBase.yaml`; nothing else lists the type.
@@ -23,15 +23,12 @@ A bar widget is a type users add to a bar from the bar editor's library. You wri
    | own content | `headIcon`/`headText`/`headItem`, `ownContent` drawn with `paint` |
    | interaction | `clickable`/`onClicked(button)`, `acceptedButtons`, `scrollable` |
 
-   A widget names colour fields and never resolves a colour. One-tap actions run through `ActionsManager.run`; polled data acquires and releases a request built from `properties` only (`Component.onCompleted` / `onDestruction`).
+   A widget names colour fields and never resolves a colour.
 3. **`scripts/dev/verify.sh`:** the `bar_widget_template` guard and `tst_Config` catch colour and field mistakes. Add an exception (`scripts/bar-widget-exceptions.json`, with a reason) only when the widget really isn't icon plus label: [widget-style › The widget template](../dev/bar/widget-style.md#the-widget-template).
 4. One nested screenshot of the widget on a bar (`docs/dev/testing.md`).
+5. `docs/features.md`, if it lists bar widgets.
 
 ## Watch out for
 1. **The popout gate:** an anchor's `active` goes through `MenusConfig.opensOwnPopout(root.properties)`, never `properties.popout.enabled` alone.
 2. **Resizing:** a value that gains or loses digits sets `minimumText` to its widest usual form (`"00%"`).
 3. **Own content taller than a line** declares `ownAcross` from config, never measured.
-4. **`items` and Repeater models come from config only** (`shownItems`), never live values.
-
-## Docs to update
-`docs/features.md`, if it lists bar widgets.

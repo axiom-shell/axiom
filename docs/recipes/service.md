@@ -7,7 +7,7 @@ A service is a singleton that owns one domain's state and every side effect that
 - `qml/services/session/IdleManager.qml`: an `IpcTarget`, state kept across reloads in `PersistentProperties`, and a daemon push (`idle.state`).
 - The skeleton below: the same API polled in QML, with its command through `CommandManager.run`, for what the daemon doesn't poll.
 
-**Background:** [services-pattern](../dev/core/services-pattern.md), generated API in `docs/dev/generated/api/<Name>.md`
+**Background:** [services-pattern](../dev/core/services-pattern.md)
 
 ## Files
 1. `qml/services/<group>/<Name>Manager.qml`: a `pragma Singleton` `QtObject`, or Quickshell's `Singleton` when it holds child objects such as `PersistentProperties`. Each folder is its own QML module:
@@ -89,7 +89,7 @@ QtObject {
   }
 }
 ```
-The consumer builds its request from config only, never from live values:
+A consumer acquires and releases it:
 ```qml
   readonly property var fooRequest: ({
       "interval": root.properties.interval
@@ -106,17 +106,14 @@ The consumer builds its request from config only, never from live values:
    - Polled by the daemon (preferred): a `topics.Source{Name, Floor, Default, Fetch}` in a package of its own under `backend/internal/`, listed in `backend/internal/daemon/topics.go`. The service sends the merged request with `BackendManager.acquire(topic, …)` while `_consumers.active` (and `release(topic)` when not) and fills its state from `BackendManager.listen("<topic>.state", …)`. Copy `TailscaleManager.qml`. The floor lives in Go ([protocol](../dev/backend/protocol.md) › Polled topics).
    - Polled in QML (the skeleton): the interval is the shortest one asked for, with a floor, and the timer runs only while `_consumers.active`, so nothing is fetched with no consumer.
 4. IPC is a `property IpcTarget _ipc` with typed functions (`(): void`, `(): string`). Parameters are `string`, since arguments arrive as text (`check_structure` enforces it); read a number through `_int(text)`, which answers a word with `bad_request`. A handler that belongs to one screen lives on that surface instead, with `enabled: ShellManager.isTarget(…)`.
-5. Processes and files go through the daemon's helpers: `CommandManager.run` / `runDetached`, `FileManager.read` / `write` / `watch`, `StateManager` for small state. A socket or anything else is a daemon method. Only the files `scripts/quickshell-exceptions.json` lists (and the remaining `structure-baseline.json` entries) may use a Quickshell API; `check_structure` › `quickshell-use` fails any other use.
+5. Processes and files go through the daemon's helpers: `CommandManager.run` / `runDetached`, `FileManager.read` / `write` / `watch`, `StateManager` for small state. A socket or anything else is a daemon method.
 6. Persistence:
    - State that must survive a QML reload goes in `PersistentProperties`, as a default child of a `Singleton` root (see `IdleManager`).
    - Small state that must survive a restart goes in `StateManager` (`~/.local/state/axiom/ui/*.json`) or `Paths.userStatePath`, written atomically (temp file and rename).
-7. Config is read through the readers and written only through `ConfigManager` or `SettingsManager`.
-8. Add it to `_services` if nothing else references it.
 
 ## Watch out for
 - **The greeter.** A side effect it can reach (writes, integrations, network) checks `Paths.greeter` first, as `CalendarManager` does. The greeter runs data, never code.
-- **Secrets** go through `SecretsManager` (stdin), never argv or config.json.
-- **The compositor** is reached only through `CompositorManager`, in neutral shapes: workspace and window focus through its `goToWorkspace`, `stepWorkspace`, `nthWorkspace` and `focusWindow`. Only the `Hyprland*`, `Niri*` and `Sway*` backend files talk to a compositor ([compositor/README](../dev/compositor/README.md)). Gate on `CompositorManager.supports.<key>`, never on which compositor it is.
+- **The compositor.** Workspace and window focus go through `CompositorManager`'s `goToWorkspace`, `stepWorkspace`, `nthWorkspace` and `focusWindow`. Only the `Hyprland*`, `Niri*` and `Sway*` backend files talk to a compositor ([compositor/README](../dev/compositor/README.md)).
 - **Requests.** An identical re-`set` is a no-op, but a new object on every sample churns every binding on `values`. Build requests from config only, and never key a Repeater model on live values: that once pushed qs past 25 GB.
 - **Names are checked.** `check_structure` errors on a `<Name>Manager.` reference with no matching file and on near-miss names.
 - **Reloads** pick up a new singleton and start its timer again, so make `refresh()` idempotent (the skeleton's `_checking`).
@@ -126,7 +123,3 @@ The consumer builds its request from config only, never from live values:
 - `scripts/dev/verify.sh`: structure, formatting, the generated API and IPC docs, and the log since the reload.
 - `axiom ipc <target> <function>` for each IPC function; `docs/dev/generated/ipc.md` lists them after `scripts/gen_docs.py`.
 - `scripts/log.sh --debug` while a consumer is shown: the process should run at the expected interval and stop when the consumer goes.
-
-## Docs to update
-- `docs/dev/features/<feature>.md` (new or existing) and its line in `docs/dev/README.md`. If it is polled, add it to the polled list in [services-pattern](../dev/core/services-pattern.md).
-- `docs/usage.md` → the IPC targets table, for a new IPC target.

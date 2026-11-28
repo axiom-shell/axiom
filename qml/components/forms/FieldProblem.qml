@@ -8,6 +8,7 @@ import qs.components.reusable
 // { level, text } (an IssueList issue's shape: "error" red, "warning"
 // amber) or null for none. SchemaFormRow and FieldRow draw it; a control or
 // host only sets `problem`.
+// An editor's list of issues (IssueList) is a different thing.
 StyledText {
   id: root
 

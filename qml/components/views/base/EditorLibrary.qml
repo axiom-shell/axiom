@@ -14,6 +14,7 @@ import qs.components.content.base
 // (given `modelData`) at `tileWidth`; `groups` are the schema's group order,
 // `groupable: false` drops the switch (types with no groups), `minColumns`
 // and `fitsContent` as the TypeLibrary's.
+// With `groupable` off it is always A–Z, whatever choice was kept.
 ColumnLayout {
   id: root
 

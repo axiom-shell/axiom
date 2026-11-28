@@ -7,6 +7,7 @@ import qs.components.reusable
 // A faint icon over a line of text, for a module with nothing to show
 // ("All caught up", "No paired devices"), with an optional `hint` line and
 // an `actionText` button (`triggered`). Centre it in the free space.
+// The icon is faint and `xl`, the line is a `caption`.
 ColumnLayout {
   id: root
 

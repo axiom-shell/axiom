@@ -3,7 +3,7 @@
 An OSD system is one feature's contribution to the on-screen display: a status icon (tile), a level bar, a card saying what changed, or a mix. Users add it to an OSD from the Add picker in Settings. At the end you have a folder with a pure definition of what each change shows, a watcher that feeds it from services, and timeline tests that pin the behaviour down.
 
 **Copy from:** `qml/components/surfaces/osd/systems/Caffeine/` (a toggle: one tile and a four-line watcher) with its rows in `tests/osd/Caffeine.js`; `systems/Privacy/` (a set of members, its card built by the engine from `roles` and `groups`); `systems/Drives/` (events: `model: "event"`, `pulse()`, a clickable card handled in the watcher).
-**Background:** [OSD](../dev/features/osd.md) (its **Engine** section is the contract), [actions](../dev/core/actions.md); generated: [config/OSDSystems](../dev/config/OSDSystems.md)
+**Background:** [OSD](../dev/features/osd.md) (its **Engine** section is the contract), [actions](../dev/core/actions.md); the type's `schema.yaml`
 
 ## Files
 1. `qml/components/surfaces/osd/systems/<Type>/<Type>.qml`: the **definition**, an `OSDSystem`. It is pure, and the folder name is the type.
@@ -25,7 +25,6 @@ Translation files need nothing: the pre-commit hook adds new strings to every la
 7. Run `scripts/run_tests.sh OSDSystems` until the rows pass, then add the system to an OSD in Settings in a nested shell and make it change.
 
 ## Watch out for
-- **Colours, text and icon sizes.** `Style` roles and the style pieces (`docs/dev/core/style.md`); never `Theme.`, a `fontSizeBy`, an opacity dim or `font.bold`. `check_style.py` fails a file that has them.
 - **No `judge()` without a reason.** Every shipped system is declarations. A behaviour the engine lacks becomes a new generic declaration in `OSDEngine` (with a `tst_OSDEngine` case and a line in osd.md › Engine), never a system's name in the engine or in `OSDHost`. A one-off `judge()` says why above it.
 - The definition imports only `QtQuick`, `qs.components.methods` and `qs.components.surfaces.osd.engine` (`check_structure`), so the test can load it; anything that reads a service goes in the watcher.
 - No file of the folder names another (`check_structure`), because they are loaded by URL. A design file is named by `design`, not imported.
@@ -33,13 +32,9 @@ Translation files need nothing: the pre-commit hook adds new strings to every la
 - The watcher's first 1.5 seconds only move its state on, while services settle. Event models and keys declaring `countsWithin` are the exceptions and show at once, so don't expect a state change at the start to be seen.
 - An event model's state needs its `seq` (`pulse()` counts it), so the same event twice shows twice, and a re-read with another field changed isn't a new event.
 - An event that becomes a notification where no OSD shows its card goes through `NotificationManager.announce(system, key, notify, …)`, which picks the OSD or a notification by `OSDConfig.routeOf` (`OSDEngine.cardRoute`; see osd.md › Where events go). The service sets its event only when the route is the OSD, as `DrivesManager` does.
-- Repeater models and `holds` come from config only, never live values.
+- A system's `holds` come from config only, never live values.
 
 ## Check it
 - `scripts/run_tests.sh OSDSystems` for the timelines, and `scripts/run_tests.sh OSDEngine` if the engine changed.
 - `scripts/dev/verify.sh` (`check_structure` checks the folder, `tst_Config` the schema defaults).
 - In `scripts/dev/nested.sh`, add the system under Settings › OSD, make it change, and check `scripts/log.sh` stays clean.
-
-## Docs to update
-- [OSD](../dev/features/osd.md) › Systems: a short section for the system (its key, what each change shows, its declarations and anything custom).
-- The doc of the feature the system shows, with a line linking the OSD.

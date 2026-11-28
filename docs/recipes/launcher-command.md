@@ -33,6 +33,3 @@ New translation keys are added by the pre-commit hook.
 ## Check it
 - `scripts/dev/verify.sh`
 - To see it: `axiom ipc appLauncher search "/foo"`, take a screenshot with `grim -o <monitor> <file>`, then `axiom ipc appLauncher close`. The launcher takes keyboard focus, so anything you type meanwhile lands in it ([features/launcher](../dev/features/launcher.md) › Testing).
-
-## Docs to update
-- `docs/usage.md`, and [features/launcher](../dev/features/launcher.md) if it is a new kind of command.

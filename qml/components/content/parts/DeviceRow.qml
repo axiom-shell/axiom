@@ -13,6 +13,8 @@ import qs.components.reusable
 // a password field). The button at the end connects or disconnects, or
 // does what `actionIcon` says; a row only to read (`connectable` off) has
 // none.
+// A connected or selected row is on `surfaceRaised`; the row tints under the
+// pointer with a StateLayer.
 Rectangle {
   id: root
 

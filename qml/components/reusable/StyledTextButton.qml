@@ -9,6 +9,9 @@ import qs.components.methods
 // from its `kind`, with a state layer for hover and press, a Tab stop with
 // the focus ring and an optional tooltip. The label is one line and never
 // elided unless `overflow: "line"`.
+// It dims itself while `enabled` is off (`Style.opacityDisabled`): a caller
+// never sets that opacity. The button is never narrower than its label
+// (`Layout.minimumWidth`); `overflow: "line"` caps it.
 Surface {
   id: root
 

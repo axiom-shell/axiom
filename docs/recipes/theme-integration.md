@@ -19,6 +19,7 @@ A theme integration makes another app follow axiom's theme. The daemon writes th
 3. Add the reader property.
 4. If the app can reload, add an `effects` entry wrapped in `live(…)`, so only the daemon's integrator runs it and no test does.
 5. Write the goldens with `-update` and read them.
+6. The apps table in `docs/features.md` (Theming › Theme integrations).
 
 ## Watch out for
 - **Only the hookup touches the user's config.** An integration writes only its own `axiom.*` file (`TestOnlyAxiomFiles` checks that every path has an `axiom` part), and only Apply (`hookup.apply`) edits the user's app config, after a backup. ncspot and kdeglobals are the documented exceptions.
@@ -31,7 +32,3 @@ A theme integration makes another app follow axiom's theme. The daemon writes th
 - `go -C backend test ./internal/theme/...`: the goldens, every shipped theme through every integration, the writer in a scratch home, and the table against the schema (`TestTableIsTheSchemas`).
 - `go -C backend test ./internal/compositor/edit`: applies every schema hookup to empty configs in a scratch home (`TestEveryHookupApplies`).
 - `scripts/dev/verify.sh`: schema, reader, generated docs and the Go checks.
-
-## Docs to update
-- [theme integrations](../dev/theming/theme-integrations.md), if the integration needed anything new (a reload, a version gate, a file reshaped).
-- The apps table in `docs/features.md` (Theming › Theme integrations).

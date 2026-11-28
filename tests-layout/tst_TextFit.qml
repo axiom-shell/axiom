@@ -1357,6 +1357,8 @@ TestCase {
     waitForRendering(row);
     verify(row.revealed);
     tryCompare(action, "opacity", 1);
+    // waitForRendering can return on a frame from before the width change; read x once the layout has run
+    verify(waitForPolish(row.Window.window), "laid out at its width");
     const actionAt = action.mapToItem(row, 0, 0).x;
     verify(actionAt + action.width <= row.width + 0.5, "× inside");
     for (const badge of badges) {

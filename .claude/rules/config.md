@@ -5,7 +5,7 @@ paths:
 
 # Config (`qml/config/`)
 
-Readers (`<Section>.qml` / `<Section>Config.qml`), the schema's YAML (`schema/`; the built `json/config.schema.json` is gitignored), `themes/`, `i18n/`. Docs: `docs/dev/core/config-readers.md`, `config-manager.md`, `schema-annotations.md`; per setting, its readers and users: `docs/dev/config/<Section>.md` (generated). Recipes: `/setting`, `/config-section`, `/migration`.
+Readers (`<Section>.qml` / `<Section>Config.qml`), the schema's YAML (`schema/`; the built `json/config.schema.json` is gitignored), `themes/`, `i18n/`. Docs: `docs/dev/core/config-readers.md`, `config-manager.md`, `schema-annotations.md`; per setting, its readers and users: `docs/dev/generated/config-usage.md` (generated). Recipes: `/setting`, `/config-section`, `/migration`.
 
 - **A reader** is `pragma Singleton` `QtObject { readonly property var _c: ConfigManager.live.<Section>; readonly property <type> x: _c.x }` (copy `PolkitConfig.qml`). It reads `ConfigManager.live` (saved config plus editors' previews), never `.config`, except a member exposing the saved config by name (`BarsConfig.savedBars`).
 - **A new setting**: a property in `schema/sections/<Section>.yaml` with `default`, `title`, `description` (and `x-group` to pick its card), plus a reader property. Additive keys need no migration; renames and reshapes do (schema first, then the step).

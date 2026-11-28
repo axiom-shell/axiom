@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/core/BuildQueueManager.qml`, `qml/components/methods/BuildOrder.qml`, `qml/components/reusable/StreamedLoader.qml`, `qml/components/views/base/BaseView.qml`, `qml/components/hosts/overlay/ModuleGrid.qml`, `qml/components/hosts/overlay/OverlayPages.qml`, `qml/components/hosts/overlay/OverlayPage.qml`, `qml/services/core/ConfigDraft.qml`, `tests/tst_BuildOrder.qml`, `scripts/dev/bench_overlay.sh`
 > **Config:** none
-> **Related:** [Overlay pages and the module grid](../overlay/pages-and-grid.md) (Loading), [Shared UI pieces](shared-ui-pieces.md), [Editors pattern](editors-pattern.md), [QML pitfalls](qml-pitfalls.md), [Testing](../testing.md)
+> **Related:** [Overlay pages and the module grid](../overlay/pages-and-grid.md) (Loading), [Shared UI pieces](../generated/shared-ui-pieces.md), [Editors pattern](editors-pattern.md), [QML pitfalls](qml-pitfalls.md), [Testing](../testing.md)
 
 How the overlay shows a page at once and fills it in over the next frames, instead of freezing while everything on it is built. QML builds synchronously: whatever a page instantiates is built in the frame it appears, and before the window has even mapped when the overlay opens. On a slow laptop a page of 34 small modules once took 8.4 s to open this way. Read this before adding a tool page, a heavy panel or a long list.
 

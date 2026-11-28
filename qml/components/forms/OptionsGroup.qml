@@ -4,7 +4,9 @@ import QtQuick.Layouts
 import qs.components.reusable
 
 // An editor inspector's "Options" card for a bar widget's or an overlay
-// module's `properties`: the form, or `emptyText` when the type has no options
+// module's `properties`: the form, or `emptyText` when the type has no options.
+// A FieldGroup that is title-less unless its host sets `title` (it then folds
+// as any titled card); its rows indent only where they depend on each other.
 FieldGroup {
   id: root
 

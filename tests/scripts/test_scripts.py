@@ -15,7 +15,7 @@
   - the ratchet (qml_modules.ratchet and its helpers, in a scratch git repo) and the engine manifest reader
     (manifests.py), on small inputs
   - check_engines.py: each of its thirteen rules on the fixture engine `demo` (demo_engine), the base it reads
-  - gen_docs.py's engine pages: the fixture engines' manifest, API and rules pages, and an empty manifest's one page
+  - gen_docs.py's engine page: the fixture engines' manifest page, and an empty manifest's
   - fixtures.py golden: what it writes and refuses, in a fixture root with a stub test runner; record's output
   - each check fails on what it catches: a copy of the tree (fixture_root)
     with one breaking file or edit per rule, and the message it must print
@@ -325,13 +325,6 @@ class RpcShapes(unittest.TestCase):
         self.assertEqual(shape_key_problems("{...base, nope: 1}", self.SHAPE, "m"), [])
         self.assertEqual(shape_key_problems("{[k]: 1}", self.SHAPE, "m"), [])
 
-    def test_render(self):
-        sys.path.insert(0, str(SCRIPTS))
-        from gen_docs import render_shape
-        types = {}
-        self.assertEqual(render_shape(self.SHAPE, types), "{zones: [string], opts?: x.Opts, extra: {[key]: number}}")
-        self.assertEqual(list(types), ["x.Opts"])
-
 
 class ConfigUsage(unittest.TestCase):
     """scripts/gen_docs.py maps each setting to the reader members and files
@@ -353,7 +346,7 @@ class ConfigUsage(unittest.TestCase):
         # A BarStyle key reaches widgets in each bar's look (BarLook.resolve
         # reads it from the merged values); the shadow stays flat on barConfig
         def read(path):
-            return "\n".join(self.ref.leaf_line(path, {"type": "string"}, "leaf"))
+            return self.ref.leaf_line(path, {"type": "string"}, "leaf")
         for path in ("Bars.style.widgetStyle", "Bars.items[].style.tintOpacity"):
             self.assertIn("`barConfig.look`", read(path), path)
             self.assertIn("qml/components/methods/BarLook.qml", read(path), path)
@@ -364,6 +357,29 @@ class ConfigUsage(unittest.TestCase):
         # `_c: ConfigManager.live.Appearance` stands for that section
         self.assertIn("Appearance.surface.blur.throughWindows",
                       self.readers["Appearance"]["members"]["blurThroughWindows"]["paths"])
+
+    def test_page_and_problems(self):
+        # A fixture setting renders one line; the three failures each name their line; a setting
+        # written by an `x-compositor` `if:` gate counts as read
+        from gen_docs import Usage, ConfigReference, config_usage_page, usage_problems
+        usage = Usage()
+        usage.files = {"qml/x.qml": "f(DemoConfig.shown, DemoConfig.gone)"}
+        usage.markers = []
+        member = {"paths": {"Demo.shown"}, "exact": True, "kind": "property", "type": "bool", "comment": ""}
+        readers = {"DemoConfig": {"file": "qml/config/DemoConfig.qml", "members": {"shown": member, "idle": dict(member, paths={"Demo.idle"})}}}
+        usage.files["qml/config/DemoConfig.qml"] = "property bool shown: _c.shown\nproperty bool idle: _c.idle"
+        gated = {"type": "boolean", "x-compositor": {"hyprland": {"if": "gate", "option": "a"}}}
+        schema = {"definitions": {}, "properties": {"Demo": {"type": "object", "properties": {
+            "shown": {"type": "boolean"}, "orphan": {"type": "boolean"}, "gate": {"type": "boolean"}, "wrote": gated}}}}
+        ref = ConfigReference(schema, readers, usage)
+        page = config_usage_page(ref, ["Demo"])
+        self.assertIn("## Demo\n\n- `Demo.shown` · `DemoConfig.shown` · `qml/x.qml`\n", page)
+        self.assertIn("- `Demo.orphan` · no reader member or direct use found", page)
+        self.assertNotIn("- `Demo.gate` · no reader member", page)
+        self.assertEqual(usage_problems(ref), [
+            "a setting with no reader or use (use or delete it): Demo.orphan",
+            "a reader member with no user (use or delete it): DemoConfig.idle",
+            "a read of a reader member that doesn't exist: qml/x.qml: DemoConfig.gone"])
 
     def test_used_inside_the_reader(self):
         # The `.x` of its own `_c.x` binding is the key, not a use
@@ -539,7 +555,7 @@ class CheckStructure(unittest.TestCase):
         "schema x-card 'Ghost' has no qml/components/views/Settings/GhostCard.qml",
         "schema x-intro 'GhostIntro' has no qml/components/views/Settings/GhostIntro.qml",
         "tool page Keybinds isn't in the Overlay.items default",
-        "schema gates on supports.ghostCapability, which docs/dev/compositor/contract.md › Capabilities doesn't list",
+        "schema gates on supports.ghostCapability, which no compositor backend declares",
         "ui-local-exceptions.json: qml/components/views/Gone.qml no longer breaks StateLayer",
         "ui-local-exceptions.json: qml/components/views/NoReason.qml has no reason",
         "ui-local-exceptions.json: qml/components/views/Unruled.qml names Ghost, not a rule",
@@ -563,7 +579,7 @@ class CheckStructure(unittest.TestCase):
 
     def test_each_rule_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = fixture_root(tmp, "qml", "docs/dev/compositor/contract.md")
+            root = fixture_root(tmp, "qml")
 
             def schema(s):
                 defs = s["definitions"]
@@ -599,7 +615,7 @@ class CheckStructure(unittest.TestCase):
 
     def test_layer_service_rules(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = fixture_root(tmp, "qml", "docs/dev/compositor/contract.md")
+            root = fixture_root(tmp, "qml")
             stack = root / "qml/components/methods/layer/LayerStack.qml"
             text = stack.read_text()
             row = '    {\n      "namespace": "osd",'
@@ -613,7 +629,7 @@ class CheckStructure(unittest.TestCase):
                 "LayerStack.qml: layer-namespace-row: namespace bar has two rows",
                 "LayerStack.qml: layer-namespace-row: row dock names no layer"]), [], out)
         with tempfile.TemporaryDirectory() as tmp:
-            root = fixture_root(tmp, "qml", "docs/dev/compositor/contract.md")
+            root = fixture_root(tmp, "qml")
             code, out = run_check(root, "check_structure.py", files=[self.LAYER_GOOD])
             self.assertEqual([line for line in out.splitlines() if "layer-" in line], [], out)
 
@@ -794,13 +810,30 @@ class CheckStructure(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(missed(out, ["scripts/structure-exceptions.json: qml/nowhere/*.qml lists root-id, which no file under it hits"]), [], out)
         self.assertEqual([l for l in out.splitlines() if "FooPanel" in l], [], out)
+    def test_capability_keys_come_from_the_backends(self):
+        # A gated key declared only by SwayManager's _fxCapabilities passes;
+        # a bare string in CompositorManager's supports binding is no key
+        sway = "qml/services/compositor/SwayManager.qml"
+        facade = "qml/services/compositor/CompositorManager.qml"
+        gate = "schema gates on supports.ghostCapability, which no compositor backend declares"
+        for path, old, new, fails in (
+                (sway, '"windowDim"]', '"windowDim", "ghostCapability"]', False),
+                (facade, "    const off =", '    const ghost = "ghostCapability";\n    const off =', True)):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = fixture_root(tmp, "qml")
+                edit_json(root / "qml/config/json/config.schema.json",
+                          lambda s: s.update({"x-showIf": {"/$supports.ghostCapability": True}}))
+                text = (ROOT / path).read_text()
+                self.assertIn(old, text)
+                _, out = run_check(root, "check_structure.py", files=[(path, text.replace(old, new, 1))])
+            self.assertEqual(gate in out, fails, out)
 
     def test_live_tree_passes(self):
         # The real widgets break no template rule, so each plant above is what fails
         sys.path.insert(0, str(SCRIPTS))
         import check_structure
         with tempfile.TemporaryDirectory() as tmp:
-            root = fixture_root(tmp, "qml", "docs/dev/compositor/contract.md")
+            root = fixture_root(tmp, "qml")
             _, out = run_check(root, "check_structure.py")
         self.assertEqual([line for line in out.splitlines() if any(f": {rule}" in line for rule in check_structure.WIDGET_RULES) or "bar-widget-exceptions" in line], [], out)
 
@@ -1138,7 +1171,7 @@ def manifest_text(entry=None, **top):
 def demo_engine(root):
     """Write the fixture engines into a copy of the tree: `demo` (demo_entry) with a file at every
     path it holds, and `sink`, which takes the seam `demoFeed` from it, their manifest, the side doc
-    both share and the seam's row after the separator of engines.md's `## Seam register` table. The
+    both share and the seam's `$seams` row. The
     unbroken fixture passes every rule of check_engines and its rows pass in the runner."""
     sys.path.insert(0, str(SCRIPTS))
     import manifests
@@ -1155,7 +1188,6 @@ def demo_engine(root):
          "input": {"result": {"kind": "a"}, "motion": {"progress": 1}}, "expect": {"box": {"width": 1}, "rule": "kindA"}},
         {"id": "DEMO-06", "why": "a pick answers for its spot", "call": "pick", "input": {"spot": {"kind": "b"}}, "expect": {"rule": "kindB"}},
     ]
-    docs = "\n".join(f"## {i} {h}\nThe demo's {h.lower()}." for i, h in enumerate(manifests.ENGINE_DOC_HEADINGS, 1))
     files = {
         f"{methods}/demo/DemoEngine.qml": 'pragma Singleton\nimport QtQuick\n\n// The demo facade.\nQtObject {\n  id: root\n\n  readonly property var api: ({\n'
             '    "model": {"in": ["config"], "out": {"items": "DemoRules.itemsOf"}},\n'
@@ -1198,7 +1230,7 @@ def demo_engine(root):
             '// The demo engine\'s contract rows (tests/demo/Rows.js)\nTestCase {\n  id: root\n  name: "DemoEngine"\n\n  EngineRows {\n'
             '    id: rows\n    testCase: root\n    facade: DemoEngine\n    rows: Rows.rows\n  }\n\n'
             '  function test_rows_data() {\n    return rows.data();\n  }\n  function test_rows(data) {\n    rows.run(data);\n  }\n}\n',
-        "docs/dev/core/demo-engine.md": f"# Demo engine\n\n{docs}\n",
+        "docs/dev/core/demo-engine.md": "# Demo engine\n\nAny text.\n",
     }
     for path, text in files.items():
         write(root, path, text)
@@ -1213,17 +1245,13 @@ def demo_engine(root):
     # the copied tree has the real domain folders (qml/components/methods/layer/ …), so their entries stay
     text = json.loads(manifest_text(demo, **{"$domains": manifests.domains()}))
     text["sink"] = sink
+    text["$seams"] = {"demoFeed": {"field": "The demo's box", "shape": "rect", "rate": "rest", "producer": "demo.solve",
+                                   "consumers": ["sink.model"], "ruleOwner": "DemoRules"}}
     (root / "scripts" / "engines.json").write_text(json.dumps(text, indent=2) + "\n")
     for entry in manifests.engines(text=json.dumps(text))[0].values():
         for path in manifests.held_paths(entry):
             if path.endswith(".qml") and not (root / path).exists():
                 write(root, path, qml())
-    doc = root / "docs/dev/core/engines.md"
-    lines = doc.read_text().split("\n")
-    at = lines.index("## Seam register")
-    separator = next(i for i in range(at, len(lines)) if lines[i].startswith("|") and set(lines[i]) <= set("|-: "))
-    lines.insert(separator + 1, "| demoFeed | The demo's box | rect | rest | `demo.solve` | `sink.model` | DemoRules |")
-    doc.write_text("\n".join(lines))
 
 
 def fixture_repo(tmp, *paths, plant=None):
@@ -1238,9 +1266,9 @@ def fixture_repo(tmp, *paths, plant=None):
 
 
 def demo_repo(tmp, *paths):
-    """The fixture engines (demo_engine) in a git copy of the tree: `qml`, engines.md and `paths`,
+    """The fixture engines (demo_engine) in a git copy of the tree: `qml` and `paths`,
     committed; (root, the commit)."""
-    return fixture_repo(tmp, "docs/dev/core/engines.md", *paths, plant=demo_engine)
+    return fixture_repo(tmp, *paths, plant=demo_engine)
 
 
 class Manifests(unittest.TestCase):
@@ -1314,14 +1342,32 @@ class Manifests(unittest.TestCase):
             "qml/components/DemoItem.qml", "qml/components/DemoPlugin.qml", "qml/components/DemoAdapter.qml",
             "qml/services/DemoOwner.qml", "tests/demo"])
 
-    def test_missing_headings(self):
-        names = self.m.ENGINE_DOC_HEADINGS
-        doc = [f"## {i} {n}" for i, n in enumerate(names, 1)]
-        self.assertEqual(self.m.missing_headings("\n".join(doc), names), [])
-        self.assertEqual(self.m.missing_headings("\n".join(doc[:3] + doc[4:]), names), ["Outputs"])
-        self.assertEqual(self.m.missing_headings("\n".join(doc[:2] + [doc[3], doc[2]] + doc[4:]), names), ["Outputs"])
-        self.assertEqual(self.m.missing_headings("\n".join(doc[:1] + ["## 3 Inputs"] + doc[2:]), names), ["Inputs"])
-        self.assertEqual(self.m.missing_headings("\n".join(["see ## 1 Role"] + doc[1:]), names), ["Role"])
+    def test_seams(self):
+        row = {"field": "The box", "shape": "rect", "rate": "rest", "producer": "demo.solve", "consumers": ["sink.model"],
+               "ruleOwner": "DemoRules"}
+        text = manifest_text(demo_entry(), **{"$seams": {"demoFeed": row}})
+        self.assertEqual(self.m.engines(text=text)[1], [])
+        self.assertEqual(self.m.seams(text=text), {"demoFeed": row})
+        self.assertEqual(self.m.seams(text=manifest_text()), {})
+        self.assertEqual(self.m.tests_for(["tests/demo/Rows.js"], text=text), ["DemoEngine", "DemoGolden", "DemoPixels", "DemoSweep"])
+        gone = {k: v for k, v in row.items() if k != "ruleOwner"}
+        cases = [
+            ({"a": gone}, "$seams.a: missing key ruleOwner"),
+            ({"a": {**row, "producer": ["demo.solve"]}}, "$seams.a.producer is not <engine>.<stage>"),
+            ({"a": {**row, "producer": "demo solve"}}, "$seams.a.producer is not <engine>.<stage>"),
+            ({"a": {**row, "consumers": ["sink"]}}, "$seams.a.consumers is not a list of <engine>.<stage>"),
+            ({"a": {**row, "consumers": "sink.model"}}, "$seams.a.consumers is not a list of <engine>.<stage>"),
+            ({"a": {**row, "rate": 5}}, "$seams.a.rate is not a string"),
+            ({"a": {**row, "extra": "x"}}, "$seams.a: unknown key extra"),
+            ({"a": "x"}, "$seams.a is not an object"),
+            ([], "$seams is not an object"),
+        ]
+        for seams, message in cases:
+            text = manifest_text(demo_entry(), **{"$seams": seams})
+            errors = self.m.engines(text=text)[1]
+            self.assertEqual([e for e in errors if message in e], errors, (message, errors))
+            self.assertEqual(len(errors), 1, (message, errors))
+            self.assertNotIn("a", self.m.seams(text=text))
 
     def test_edit_point_rows(self):
         entry = {"editPoints": {"tuning": "E.tuning", "other": "Z", "case": "R.rows", "rule": ["A", "B"]}}
@@ -1443,7 +1489,7 @@ class CheckEngines(unittest.TestCase):
             f"{mine}/demo/DemoHelper.qml: dag DemoHelper:DemoHelper→DemoInternal→DemoHelper: not in the baseline",
             "scripts/engines.json: dag demo.drawn:demo.drawn→sink.solve: not in the baseline",
             "scripts/engines.json: dag sink.model:noSuchSeam: not in the baseline",
-            "docs/dev/core/engines.md: dag demoFeed:demo.solve→sink.model: not in the baseline",
+            "scripts/engines.json: dag demoFeed:demo.solve→sink.model: not in the baseline",
             "tests/demo/Rows.js: dag demo.solve:noRowRule: not in the baseline",
             "qml/services/DemoOwner.qml: dag run:drawn+model: not in the baseline",
             f"{mine}/demo/DemoTraced.qml: trace y:EngineTrace.record: not in the baseline",
@@ -1523,10 +1569,6 @@ class CheckEngines(unittest.TestCase):
             kept = [r for r in rows if r["call"] != "pick" and r["id"] != "DEMO-04" and r["call"] != "drawn"]
             kept += [{"id": "DEMO-20", "why": "a call that is no api key", "call": "nope", "input": {}, "expect": {"rule": "kindA"}},
                      {"id": "DEMO-21", "why": "a row with args", "call": "drawn", "args": [{}], "expect": {"rule": "kindA"}}]
-            doc = (root / "docs/dev/core/demo-engine.md").read_text().split("\n")
-            doc = [l for l in doc if not l.startswith("## 9 ")]
-            at = doc.index("## 3 Stages")
-            doc[at:at + 4] = doc[at + 2:at + 4] + doc[at:at + 2]
             files = [
                 (f"{m}/demo/DemoEngine.qml", padded), (f"{m}/demo/DemoInternal.qml", internal), (f"{m}/demo/DemoRules.qml", rules),
                 (f"{m}/demo/DemoKit.qml", qml('property int size: 1\n  property var axes: ({"kind": [["a"]]})\n  property var grid: []')),
@@ -1542,7 +1584,6 @@ class CheckEngines(unittest.TestCase):
                 ("qml/components/DemoPlugin.qml", "import QtQuick\n// A fixture.\nItem {\n  function hook() { DemoEngine.pick({}); }\n}\n"),
                 ("tests/demo/Rows.js", ".pragma library\n// The demo rows.\nvar rows = " + json.dumps(kept) + ";\n"),
                 ("tests/sink/Rows.js", "var rows = [{"),
-                ("docs/dev/core/demo-engine.md", "\n".join(doc)),
             ]
             code, out = run_check(root, "check_engines.py", "--base", base, files=files)
         self.assertEqual(code, 1)
@@ -1572,7 +1613,6 @@ class CheckEngines(unittest.TestCase):
             "scripts/engines.json: edit-points lone.editPoints:not an object", "scripts/engines.json: alone lone.alone:not a list",
             "scripts/engines.json: edit-points demo.editPoints.consumer:DemoGone",
             "scripts/engines.json: edit-points demo.editPoints.rule:DemoRules.nope",
-            "docs/dev/core/demo-engine.md: doc demo:9 Checks", "docs/dev/core/demo-engine.md: doc demo:4 Outputs",
             "scripts/engines.json: doc lone.doc:docs/dev/core/gone.md"]]), [], out)
         lines = out.splitlines()
         for absent in ("once:", "oldRule", "atLimit:lines", "api api.solve:in", "api api.drawn:in", "dag api:", "api.drawn:no row",
@@ -1799,12 +1839,12 @@ class CheckNames(unittest.TestCase):
 
 
 class GenDocsEngines(unittest.TestCase):
-    """scripts/gen_docs.py renders the engine pages from the manifest: the fixture engines' manifest, API and
-    rules pages, and an empty manifest's one page."""
+    """scripts/gen_docs.py renders the engine page from the manifest: the fixture engines' manifest page and an
+    empty manifest's."""
 
-    def engine_pages(self, root):
-        """gen_docs.engine_pages() run in a child Python on the fixture copy: its {path: text}."""
-        code = "import json, sys; sys.path.insert(0, 'scripts'); import gen_docs; print(json.dumps(gen_docs.engine_pages()))"
+    def generated(self, root, call="engine_pages"):
+        """gen_docs.<call>() run in a child Python on the fixture copy: its JSON."""
+        code = f"import json, sys; sys.path.insert(0, 'scripts'); import gen_docs; print(json.dumps(gen_docs.{call}()))"
         done = subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True, check=True)
         return json.loads(done.stdout)
 
@@ -1812,41 +1852,59 @@ class GenDocsEngines(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = fixture_root(tmp)
             write(root, "scripts/engines.json", manifest_text())
-            pages = self.engine_pages(root)
+            pages = self.generated(root)
             self.assertEqual(set(pages), {"docs/dev/generated/engine-manifest.md"})
             text = pages["docs/dev/generated/engine-manifest.md"]
             self.assertTrue(text.startswith("<!-- Generated by scripts/gen_docs.py"))
             self.assertIn("No engine is listed in `scripts/engines.json`.", text)
+            self.assertIn("No seam is listed in `scripts/engines.json` `$seams`.", text)
             self.assertNotIn("## Graph", text)
 
     def test_fixture_engines(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = fixture_root(tmp, "docs/dev/core/engines.md")
+            root = fixture_root(tmp)
             demo_engine(root)
             edit_json(root / "scripts/engines.json", lambda data: data["$flat"].update(
                 {"DemoFlat": {"prefix": "DEMOF", "tables": {"DemoFlat.ranks": {"kind": "rank"}}}}))
             write(root, "qml/components/methods/DemoFlat.qml", qml('property var ranks: [{"name": "a", "rank": 1, "why": "a rank"}]'))
-            pages = self.engine_pages(root)
+            pages = self.generated(root)
             out = "docs/dev/generated"
-            self.assertEqual(set(pages), {f"{out}/engine-manifest.md", f"{out}/engines/DemoEngine.md", f"{out}/engines/SinkEngine.md",
-                                          f"{out}/rules/DemoRules.rows.md", f"{out}/rules/DemoFlat.ranks.md"})
-            api = pages[f"{out}/engines/DemoEngine.md"]
-            for part in ("### model", "### solve", "### drawn", "### pick", "- extra", "| `items` | `DemoRules.itemsOf` |"):
-                self.assertIn(part, api)
-            self.assertTrue(any(line.startswith("| `output` |") for line in api.splitlines()))
-            rules = pages[f"{out}/rules/DemoRules.rows.md"]
-            for part in ("kindA", "kindB", "a is one wide", "b takes the tuned size", "- `kind`: `a`, `b`"):
-                self.assertIn(part, rules)
-            self.assertIn("a rank", pages[f"{out}/rules/DemoFlat.ranks.md"])
+            self.assertEqual(set(pages), {f"{out}/engine-manifest.md"})
             text = pages[f"{out}/engine-manifest.md"]
-            for part in ("[`DemoEngine`](engines/DemoEngine.md)", "### demo", "where a case goes: `DemoRules.rows`",
-                         "where a tuning value goes: `DemoEngine.tuning`", "- [`DemoRules.rows`](rules/DemoRules.rows.md): cell table of `demo`",
-                         "- [`DemoFlat.ranks`](rules/DemoFlat.ranks.md): rank table of `$flat.DemoFlat`"):
+            for part in ("`DemoEngine`", "### demo", "where a case goes: `DemoRules.rows`",
+                         "where a tuning value goes: `DemoEngine.tuning`", "- `DemoRules.rows`: cell table of `demo`",
+                         "- `DemoFlat.ranks`: rank table of `$flat.DemoFlat`"):
                 self.assertIn(part, text)
             self.assertTrue(any(line.startswith("| `demo` |") for line in text.splitlines()))
+            self.assertIn("## Seams", text)
+            self.assertTrue(any(line.startswith("| `demoFeed` |") for line in text.splitlines()), text)
             self.assertIn("\n".join(["REST", "  demo.model ──> demo.solve", "  demo.solve ──> sink.model (demoFeed)",
                                      "  sink.model ──> sink.solve", "INTAKE", "  demo.model ⇢ demo.solve  demoSeeded",
                                      "DRAWN", "  demo.solve ──> demo.drawn"]), text)
+
+    def test_files_and_pieces(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = fixture_root(tmp)
+            write(root, "backend/internal/ghost/doc.go", "// Package ghost haunts things. More.\npackage ghost\n")
+            write(root, "backend/internal/bare/bare.go", "package bare\n")
+            write(root, "scripts/ghost.py", '"""Ghost script boos. More."""\n')
+            write(root, "scripts/bare.py", "x = 1\n")
+            write(root, "qml/shell.qml", "Item {\n}\n")
+            write(root, "qml/greeter.qml", "Item {\n}\n")
+            write(root, "scripts/ghost.sh", "#!/usr/bin/env bash\n# Ghost shell boos. More.\nset -e\n")
+            write(root, "qml/components/reusable/GhostPiece.qml", "// Ghost piece one. Ghost piece two.\nItem {\n}\n")
+            write(root, "qml/components/reusable/BarePiece.qml", "Item {\n}\n")
+            files = self.generated(root, "files_page")
+            for line in ("- `backend/internal/ghost/`: Package ghost haunts things.", "- `backend/internal/bare/`: (no purpose comment)",
+                         "- `scripts/ghost.py`: Ghost script boos.", "- `scripts/ghost.sh`: Ghost shell boos.",
+                         "- `scripts/bare.py`: (no purpose comment)"):
+                self.assertIn(line, files.splitlines())
+            pieces = self.generated(root, "shared_ui_pieces_page")
+            intro, _, folders = pieces.partition("\n## ")
+            self.assertIn("Pieces shared from other folders (bar bases, popout hosts, settings cards, `methods/` helpers) are in `files.md`", intro)
+            reusable = folders.split("\n## ")[0]
+            self.assertIn("- `GhostPiece.qml`: Ghost piece one. Ghost piece two.", reusable.splitlines())
+            self.assertIn("- `BarePiece.qml`: (no purpose comment)", reusable.splitlines())
 
 
 class CheckPackages(unittest.TestCase):
@@ -2397,8 +2455,7 @@ class CheckDocs(unittest.TestCase):
                 "ghostGone": {"new": "ghostNow", "why": "fixture"}, "ghostKept": {"new": "ghostNew", "why": "fixture"}}))
             code, out = run_check(root, "check_docs.py", files=[
                 ("qml/components/reusable/GhostSite.qml", qml("property int ghostKept: 0")),
-                ("docs/dev/ghost.md", "`ghostGone.x`\n`ghostKept.x`\n"),
-                ("docs/dev/core/shared-ui-pieces.md", (root / "docs/dev/core/shared-ui-pieces.md").read_text() + "\nGhostSite\n")])
+                ("docs/dev/ghost.md", "`ghostGone.x`\n`ghostKept.x`\n")])
         self.assertEqual(code, 1)
         self.assertEqual(missed(out, ["docs/dev/ghost.md:1: `ghostGone.x`: ghostGone was renamed to ghostNow"]), [], out)
         self.assertNotIn("ghostKept", out)
@@ -2406,7 +2463,6 @@ class CheckDocs(unittest.TestCase):
     FILES = [
         ("docs/dev/ghost.md", "[a](nowhere.md)\n`services/core/GhostlyManager.qml`\n`AudioManager.noSuchMember`\n"
                               "`IconConfig.x`\n"),
-        ("qml/components/reusable/GhostPiece.qml", qml()),
         ("qml/components/methods/demo/DemoFacts.qml", qml()),
         ("docs/dev/demo.md", "`DemoFacts.noSuchMember`\n"),
         (".claude/templates/ghost.md", "`.claude/templates/gone.md`\n"),
@@ -2415,7 +2471,6 @@ class CheckDocs(unittest.TestCase):
     def test_each_rule_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = fixture_root(tmp, "docs", "qml", "CLAUDE.md", "AGENTS.md", "README.md", "CONTRIBUTING.md")
-            edit_json(root / "qml/config/json/config.schema.json", lambda s: s.update({"x-ghost": True}))
             code, out = run_check(root, "check_docs.py", files=self.FILES)
         self.assertEqual(code, 1)
         self.assertEqual(missed(out, [
@@ -2425,8 +2480,6 @@ class CheckDocs(unittest.TestCase):
             "docs/dev/ghost.md:4: `IconConfig.x`: IconConfig was renamed to IconsConfig",
             "docs/dev/demo.md:1: `DemoFacts.noSuchMember`: DemoFacts has no member noSuchMember",
             ".claude/templates/ghost.md:1: `.claude/templates/gone.md` doesn't exist",
-            "qml/components/reusable/GhostPiece.qml: not in docs/dev/core/shared-ui-pieces.md",
-            "`x-ghost` isn't in docs/dev/core/schema-annotations.md",
         ]), [], out)
 
 

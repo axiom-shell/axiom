@@ -45,12 +45,12 @@ RULES = {
     "facade-only": "outside an engine's files: a use of an internal file; a stage called from a file its Caller column (engines.md > Stages) doesn't allow; a kit used outside `itemPaths`; an extra called from a plug-in folder without `\"plugins\": true`",
     "api": "in a facade: `api` not JSON, not the first member, a function with no key or a key with no function, an `in` that isn't the function's destructure, an `out` producer that isn't an engine file's member",
     "shape": "in a facade: an `api` key that isn't a stage or an extra, an `in` key a verb doesn't allow or a required one missing, a function not in the one form; in an engine file: more lines than the file shape allows, a function over 60 lines, an expression with two ternaries",
-    "dag": "a cycle in the forward graph (signature edges model -> solve -> drawn, `fedBy`, api `feeds`), in the `$domains` `uses` or among an engine folder's files (a file naming another's stem and `.` or ` {`); an owner or adapter calling two stages of one engine with no edge or `unfed` between them; an edge from a `drawn` node into another stage; a cross-engine `fedBy` or `intakes` entry whose seam isn't a row of engines.md > Seam register, and a register row between two listed engines with no such entry; an `intakes` rule no row of the engine's rows file names",
+    "dag": "a cycle in the forward graph (signature edges model -> solve -> drawn, `fedBy`, api `feeds`), in the `$domains` `uses` or among an engine folder's files (a file naming another's stem and `.` or ` {`); an owner or adapter calling two stages of one engine with no edge or `unfed` between them; an edge from a `drawn` node into another stage; a cross-engine `fedBy` or `intakes` entry whose seam isn't a `$seams` row of the manifest, and a `$seams` row between two listed engines with no such entry; an `intakes` rule no row of the engine's rows file names",
     "tables": "the manifest's `tables` entries, and each table in its file: a row with the wrong keys or no `why`, a repeated id, an uncovered or doubled cell, an ordered table without a catch-all, a `\"rule\": \"<id>\"` literal that names no row or function",
     "alone": "a match of an `alone` entry's regex in a file outside its `only` paths; the key itself not a list",
     "contract": "an engine's rows file: an `api` key or a rule id no row names, a row whose `call` isn't an `api` key, a row with `args`",
     "edit-points": "an `editPoints` symbol that isn't a file or a member of a file the engine holds; the key itself not an object",
-    "doc": "the manifest's `doc` file missing, or lacking one of the eleven headings in order",
+    "doc": "the manifest's `doc` file missing",
     "apply": "in an engine's adapters and itemPaths: a Qt.callLater without `// allowed: apply <what>` or `// allowed: settle <what>` on its line; an onContactsChanged, onStretchChanged, onCoverChanged, onPillsChanged or onRequestsChanged handler; a setRequest( call",
     "trace": "EngineTrace used anywhere under qml/ other than through .record(, .forget( or .tracing, outside qml/services/core/EngineTrace.qml; any EngineTrace use in an engine's folder or files",
 }
@@ -64,7 +64,6 @@ APPLY = {"Qt.callLater": r"\bQt\.callLater\b",
          **{f"on{n}Changed": rf"\bon{n}Changed\b" for n in ("Contacts", "Stretch", "Cover", "Pills", "Requests")},
          "setRequest": r"\bsetRequest\("}
 ALLOWED = re.compile(r"// allowed: (?:apply|settle) \S")
-STAGE_NAME = re.compile(r"`([^`]+)`")
 # engines.md > Stages: verb -> (allowed input keys, [required groups: one key of each])
 STAGES = {"model": ({"config", "state", "env", "tuning"}, [{"config", "state"}]),
           "solve": ({"request", "model", "prev", "env", "tuning"}, [{"request"}]),
@@ -126,20 +125,6 @@ def _load_rows(path):
     return json.loads(body)
 
 
-def _seam_register():
-    """{Id: (producers, consumers)} of the table under `## Seam register` in engines.md, each a set of the
-    backticked `<engine>.<stage>` names of its Producer and Consumers cells; {} when there is no such heading."""
-    doc = ROOT / DOC
-    text = doc.read_text() if doc.exists() else ""
-    rows, inside = {}, False
-    for line in text.split("\n"):
-        if line.startswith("#"):
-            inside = line.strip() == "## Seam register"
-        elif inside and line.startswith("|"):
-            cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            if len(cells) >= 6 and cells[0] != "Id" and not set(cells[0]) <= set("-: "):
-                rows[cells[0].strip("`")] = (set(STAGE_NAME.findall(cells[4])), set(STAGE_NAME.findall(cells[5])))
-    return rows
 
 
 def _new_rules(base):
@@ -269,7 +254,7 @@ def _dag(hits, engines, domains):
 
 
 def _seams(hits, engines):
-    register = _seam_register()
+    register = manifests.seams()
     for name, entry in engines.items():
         rows = []
         try:
@@ -285,14 +270,14 @@ def _seams(hits, engines):
             for it in items:
                 if it.get("rule") and not any(_pins(row, it["rule"]) for row in rows):
                     hits.add(entry["tests"]["rows"] or MANIFEST, "dag", f"{name}.{stage}:{it['rule']}")
-    for seam, (producers, consumers) in sorted(register.items()):
-        for p in sorted(producers):
-            for c in sorted(consumers):
-                to, stage = c.partition(".")[0], c.partition(".")[2]
-                if p.partition(".")[0] in engines and to in engines:
-                    entries = engines[to]["fedBy"].get(stage, []) + engines[to]["intakes"].get(stage, [])
-                    if not any(it.get("seam") == seam and it.get("from") == p for it in entries):
-                        hits.add(DOC, "dag", f"{seam}:{p}→{c}")
+    for seam, row in sorted(register.items()):
+        p = row["producer"]
+        for c in sorted(row["consumers"]):
+            to, stage = c.partition(".")[0], c.partition(".")[2]
+            if p.partition(".")[0] in engines and to in engines:
+                entries = engines[to]["fedBy"].get(stage, []) + engines[to]["intakes"].get(stage, [])
+                if not any(it.get("seam") == seam and it.get("from") == p for it in entries):
+                    hits.add(MANIFEST, "dag", f"{seam}:{p}→{c}")
 
 
 def _pins(row, rule):
@@ -643,9 +628,6 @@ def _doc(hits, engines):
         doc = entry["doc"]
         if not doc or not (ROOT / doc).is_file():
             hits.add(MANIFEST, "doc", f"{name}.doc:{doc}")
-            continue
-        for heading in manifests.missing_headings((ROOT / doc).read_text(), manifests.ENGINE_DOC_HEADINGS):
-            hits.add(doc, "doc", f"{name}:{manifests.ENGINE_DOC_HEADINGS.index(heading) + 1} {heading}")
 
 
 def survey():

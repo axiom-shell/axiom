@@ -22,6 +22,9 @@ import qs.components.methods
 // the click cover the band: the whole row, or with a `hitHeight` shorter than
 // the body, the first `hitHeight` of it padded below by as much as above, so
 // the field sits centred in it. What the row holds sits in its body.
+// Only a depth-0 row bleeds `Style.rowBleed` past its left; the tint reaches
+// `Style.rowBleed` past its sides. A form's grid or column keeps no row spacing
+// of its own.
 Item {
   id: root
 

@@ -12,6 +12,8 @@ import qs.components.content.parts
 // (children) and a fixed `footer`. While `emptyKind` is set the body shows
 // that empty state instead: "none" (nothing yet, with the way to add), "select"
 // (nothing selected) or "results" (a search or filter matched nothing).
+// emptyIcon is the page's own icon for "none"; "select" and "results" default
+// to touch_app and search_off.
 TitledCard {
   id: root
 

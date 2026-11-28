@@ -4,7 +4,7 @@
 #
 #   0. builds the generated files (scripts/generate.sh: the schema from
 #      qml/config/schema/, the binary's embedded copies, the reference docs in
-#      docs/dev/config and docs/dev/generated, and the shared fixtures when a
+#      docs/dev/generated, and the shared fixtures when a
 #      change touches what they're recorded from)
 #   1. formats changed QML with Qt 6's qmlformat, writing in place so the
 #      file keeps its inode and the running shell still reloads it
@@ -17,8 +17,7 @@
 #      test_scripts.py classes of a changed script), the Go checks (backend/:
 #      go generate, gofmt, vet, staticcheck, tests), shellcheck, i18n
 #   3. the shell's warnings and errors since its last reload
-#   4. warnings: the docs describing the changed files (check_doc_drift.py),
-#      and a missing pre-commit hook
+#   4. warnings: a missing pre-commit hook
 #
 # Quiet: a passing check prints `✓ name`, a failing one `✗ name` and its
 # output, the shell log only its warnings and errors (identical ones counted).
@@ -139,7 +138,7 @@ for f in "${changed[@]}"; do
   scripts/qml_modules.py) script_tests+=(CheckStructure CheckStyle Ratchet CheckQmllint CheckEngines CheckNames CheckDocs) ;;
   scripts/check_engines.py) script_tests+=(CheckEngines GenDocsEngines) ;;
   scripts/check_names.py | scripts/names.json | scripts/names-exceptions.json | scripts/names-baseline.json) script_tests+=(CheckNames CheckStructure CheckDocs NewNames) ;;
-  docs/dev/core/engines.md | scripts/engines.json | scripts/engines-baseline.json | scripts/engines-exceptions.json) script_tests+=(CheckEngines) ;;
+  scripts/engines.json | scripts/engines-baseline.json | scripts/engines-exceptions.json) script_tests+=(CheckEngines) ;;
   scripts/manifests.py) script_tests+=(Manifests CheckEngines CheckNames CheckDocs NewNames GenDocsEngines) ;;
   scripts/check_style.py | scripts/style-exceptions.json) script_tests+=(CheckStyle) ;;
   scripts/check_docs.py) script_tests+=(CheckDocs) ;;
@@ -265,7 +264,6 @@ if [[ ${#qml[@]} -gt 0 || $schema -eq 1 ]] && command -v qs >/dev/null; then
 fi
 
 # 4. Warnings, never failures
-python3 scripts/check_doc_drift.py --changed "${changed[@]}"
 if [[ "$(git config core.hooksPath)" != ".githooks" ]]; then
   echo "warning: the pre-commit hook isn't set up, so commits can carry stale translation files and theme template:"
   echo "  git config core.hooksPath .githooks"

@@ -7,6 +7,8 @@ import qs.config
 // box's padding, the scroll bar's lane on the right, room for a row's tint
 // past both sides) and the card gap. The host places it like any item (fill
 // or anchors) and never adds bleed margins of its own.
+// The room past both sides is `Style.rowBleed`, the gap between cards
+// `Style.cardGap`.
 Item {
   id: root
 

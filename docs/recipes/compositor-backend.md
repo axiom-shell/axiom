@@ -31,22 +31,19 @@ A compositor backend lets axiom run under another compositor. Hyprland, sway and
 5. Add the daemon's writer, IPC client, takeover kind and bind merge, if config modes apply.
 6. The layer service: declare `layerRestack` and `layerOrder` in `supports` truthfully; a compositor that can order layers itself gets it from its writer and reports `layerOrder` only while that order is in; every row's intent (`layer`, `overFullscreen`, `modal`) must hold. `LayerManager` alone reads these facts ([layer arrangement](../dev/compositor/layer-arrangement.md)).
 7. Write the backend's doc.
+8. `docs/features.md` (Your compositor) and the README's list of supported compositors.
 
 ## Watch out for
 - **No compositor objects past the backend.** Hand out snapshots. A binding on a list of live objects re-evaluates on every event, and the next backend's objects won't have the same fields.
-- **A capability not listed is false.** List only what the backend really does; the facade and the settings hide the rest. Never gate anything on `kind` outside the backend; use `CompositorManager.supports.<key>`.
+- **A capability not listed is false.** List only what the backend really does; the facade and the settings hide the rest.
 - **The facade keeps the layout logic.** Workspace ids, blocks, steps, wrapping and the remap plan are `CompositorManager`'s. A backend that wants to know "which workspace is next" is duplicating it.
 - **Workspace ids** are axiom's numbers (`WorkspacesConfig`), not the compositor's internal ids.
 - **Setting the compositor up** (binds, window look, input, monitors, the three modes) is the daemon's. The writer only turns the layer into text and runs it, and the manager drives the modes. The backend's `layerApplied()` reads back what it follows after the daemon changed the compositor at runtime.
 - **Don't start the backend's processes unless `CompositorManager.kind` picked it.** The singleton is created lazily, but anything that names it creates it.
-- **Never try the config modes on your real config.** Use a nested session (`scripts/dev/nested.sh <kind> --managed`) or scratch folders.
+- **Try the config modes in a nested session** (`scripts/dev/nested.sh <kind> --managed`) or scratch folders.
 
 ## Check it
 - `scripts/run_tests.sh <Name>State`, then `scripts/dev/verify.sh`.
 - For the daemon's side: `go -C backend test ./internal/compositor/...`, which includes the golden files each writer produces (`manager/golden_test.go`; `-update` only for a change meant to reach users' configs).
 - `scripts/dev/nested.sh <kind>`: the bar's workspaces follow switches, the overview shows windows, the dock lists running apps, the launcher finds windows, and the log (`scripts/log.sh`) is clean.
 - Back on the live shell, the log is still clean.
-
-## Docs to update
-- `docs/dev/compositor/<kind>-backend.md` (new), the Capabilities table in [contract](../dev/compositor/contract.md) if you added a capability, and `docs/dev/README.md`.
-- `docs/features.md` (Your compositor) and the README's list of supported compositors.

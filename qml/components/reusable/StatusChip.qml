@@ -6,6 +6,7 @@ import qs.config
 // its tone's container, on the settings page's status cards. A caller's
 // `color:` (a data colour: a custom widget's Status element) wins over the
 // tone and passes the `ink`.
+// Never below the chip floor, its word never elided.
 PopInRectangle {
   id: root
 

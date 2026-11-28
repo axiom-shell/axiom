@@ -4,6 +4,9 @@ import QtQuick
 // Pure helpers: deep copies, comparison and lookup by path, free ids, usage counts, text width
 // and truncation, colors, calendar grids, byte sizes and rates. No file access, processes or
 // services (those live in services/).
+// `valueAt` is the one by-path read of config data (forms,
+// SettingsManager.configValueAt, ConfigDraft); a schema property's default by
+// path is SchemaLayout.defaultAt.
 QtObject {
   id: root
 

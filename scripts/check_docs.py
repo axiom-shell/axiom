@@ -13,11 +13,6 @@ Docs drift silently; this catches the drift a reader would trip on:
   old name when renaming a singleton, so docs still citing it fail once no
   unwaived site of it is left in qml/; an old name that is also a schema
   definition fails only with a member that isn't a setting)
-- every shared piece (a file in qml/components/reusable, forms or content/parts)
-  is named in the shared-ui-pieces index or the docs it defers to, so the
-  index agents check before building stays whole
-- every `x-*` annotation the config schema uses is named in
-  docs/dev/core/schema-annotations.md, so that list stays complete
 
 Covers docs/**/*.md (not the generated docs/dev/config and docs/dev/generated),
 the agent instructions (CLAUDE.md, AGENTS.md, .claude/rules, .claude/agents,
@@ -120,48 +115,6 @@ def strip_fences(text):
     return re.sub(r"(?ms)^```.*?^```", "", text)
 
 
-# Folders of shared pieces -> the docs that must name each of their files
-PIECE_INDEX = {
-    "qml/components/reusable": ["docs/dev/core/shared-ui-pieces.md"],
-    "qml/components/forms": ["docs/dev/core/shared-ui-pieces.md"],
-    "qml/components/views/base": ["docs/dev/core/shared-ui-pieces.md"],
-    "qml/components/content/parts": ["docs/dev/core/shared-ui-pieces.md", "docs/dev/overlay/content-roots.md",
-                                 "docs/dev/overlay/writing-modules.md"],
-}
-
-
-def check_piece_index():
-    errors = []
-    for folder, index in PIECE_INDEX.items():
-        text = "\n".join((ROOT / doc).read_text() for doc in index)
-        for path in sorted((ROOT / folder).glob("*.qml")):
-            if not re.search(rf"\b{re.escape(path.stem)}\b", text):
-                errors.append(f"{folder}/{path.name}: not in {index[0]} (add a line for it)")
-    return errors
-
-
-ANNOTATIONS_DOC = "docs/dev/core/schema-annotations.md"
-
-
-def schema_annotations(node, found):
-    if isinstance(node, dict):
-        for key, value in node.items():
-            if key.startswith("x-"):
-                found.add(key)
-            schema_annotations(value, found)
-    elif isinstance(node, list):
-        for value in node:
-            schema_annotations(value, found)
-    return found
-
-
-def check_annotations():
-    text = (ROOT / ANNOTATIONS_DOC).read_text()
-    used = schema_annotations(json.loads((ROOT / SCHEMA).read_text()), set())
-    return [f"{SCHEMA}: `{name}` isn't in {ANNOTATIONS_DOC} (add a line for it)"
-            for name in sorted(used) if not re.search(rf"`{re.escape(name)}(?![\w-])", text)]
-
-
 def main():
     members = singletons()
     configs = config_names()
@@ -195,8 +148,6 @@ def main():
                         and m.group(2) not in ("qml", "json", "md", "sh", "py") and span.split("(")[0] not in configs:
                     if m.group(2) not in members[m.group(1)]:
                         errors.append(f"{where}: `{span}`: {m.group(1)} has no member {m.group(2)}")
-    errors += check_piece_index()
-    errors += check_annotations()
     for e in errors:
         print(f"error    {e}")
     print("docs ok" if not errors else f"{len(errors)} doc errors")

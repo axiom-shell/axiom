@@ -11,6 +11,7 @@ import QtQuick
 // EdgeAttach places the box along its edge; this decides what it's given:
 // which ends may join, which are walls, the room kept at each, whether it's
 // detached, and how it casts its shadow.
+// Its rules cover joins, walls, room, detached, shadow and the stroke openings.
 QtObject {
   id: root
 

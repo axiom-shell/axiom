@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/ui/PromptManager.qml`, `qml/shell/Prompt.qml`, `qml/components/surfaces/prompt/PromptWindow.qml`, `qml/components/surfaces/prompt/PromptCard.qml`, `qml/components/surfaces/prompt/PolkitCard.qml`, `qml/components/reusable/ModalHeader.qml`, `qml/components/reusable/ModalFooter.qml`, `qml/components/surfaces/prompt/PromptSettle.qml`
 > **Config:** none (its sources' own: `Polkit.enabled`, `Bluetooth.pairingAgent`)
-> **Related:** [Polkit](polkit.md), [Networking and Bluetooth](networking-bluetooth.md) › The pairing agent, [VPN](vpn.md), [Removable drives](drives.md), [Shared UI pieces](../core/shared-ui-pieces.md)
+> **Related:** [Polkit](polkit.md), [Networking and Bluetooth](networking-bluetooth.md) › The pairing agent, [VPN](vpn.md), [Removable drives](drives.md), [Shared UI pieces](../generated/shared-ui-pieces.md)
 
 One prompt for every password, PIN or confirmation the system asks for. **The rule:** a request the system starts goes here; a form the user opens by clicking in a menu stays in its row.
 

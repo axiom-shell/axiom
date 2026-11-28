@@ -22,7 +22,7 @@ How axiom reaches the compositor it runs under. Read this before anything that r
 - With no backend everything is empty and does nothing, so an unknown compositor still gets the bar, launcher and notifications. The facade's defaults are what "unsupported" looks like.
 
 ### Capabilities
-- `CompositorManager.supports` maps each capability to true or false. The keys are listed in [contract.md › Capabilities](contract.md#capabilities). A backend lists what it does; anything it doesn't list is false.
+- `CompositorManager.supports` maps each capability to true or false. The keys are the ones the backends' `supports` declare ([contract.md › Capabilities](contract.md#capabilities) describes them). A backend lists what it does; anything it doesn't list is false.
 - `AXIOM_COMPOSITOR_OFF=focusGrab,blur` turns capabilities off, so a fallback can be tried on a compositor that has the real thing.
 - **Gate a compositor-specific feature on a capability, not on `kind`.** Only code that is Hyprland's by nature checks `kind === "hyprland"` (the greeter's Hyprland branch).
 
@@ -34,7 +34,7 @@ How axiom reaches the compositor it runs under. Read this before anything that r
 - **Settings.** An `x-showIf` key starting with `/$` reads the compositor, not the config ([schema-annotations](../core/schema-annotations.md)); a row it fails is hidden, and a window look row (`x-hintedIf`) greyed instead where an upgrade can ("SwayFX can."):
   - `"/$supports.<capability>": true`
   - `"/$compositor": "sway"`
-- A section whose own `x-showIf` fails drops out of its category (`SchemaLayout.categories`): the `Hyprland` section needs `configModes`. The `WindowLook` fields each need their part (`windowBorders`, `windowShape`, `windowGaps`, `windowBlur`, `windowOpacity`), and a field one compositor's part lacks its own key (the blur's contrast `blurContrast`, the fullscreen opacity `fullscreenOpacity`). A key the schema gates on must be in [contract.md › Capabilities](contract.md#capabilities) (`check_structure`).
+- A section whose own `x-showIf` fails drops out of its category (`SchemaLayout.categories`): the `Hyprland` section needs `configModes`. The `WindowLook` fields each need their part (`windowBorders`, `windowShape`, `windowGaps`, `windowBlur`, `windowOpacity`), and a field one compositor's part lacks its own key (the blur's contrast `blurContrast`, the fullscreen opacity `fullscreenOpacity`). A key the schema gates on must be one a backend's `supports` (or SwayFX's `_fxCapabilities`) declares (`check_structure`); [contract.md › Capabilities](contract.md#capabilities) says what it gates.
 - **Pages.** A view type's `x-needs` names the capability it needs (Keybinds: `keybinds`, Monitors: `monitors`, Window rules: `configModes`). `OverlayPages` leaves the page out, and the launcher's `/keybinds` and `/monitors` aren't listed.
 - **Onboarding.** The Hyprland and Monitors pages need `configModes`.
 

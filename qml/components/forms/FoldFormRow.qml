@@ -10,6 +10,12 @@ import qs.components.reusable
 // host owns `open` (a plain property); the rows behind it are its siblings
 // with `shown: open && …`, each keeping its own tree level (a fold is not a
 // dependency: no indent, no rail).
+// Inside a form column of FormRows (a FieldGroup, FoldingCard, the settings
+// page, an editor's inspector) a fold is this row: it takes the row padding,
+// tint and first-row rule. It has no row tint, row click or rail of its own:
+// the header's own trigger is the row's band (`reach*` the row's padding), so
+// the whole row tints and folds as a button. `foldable` is false in search
+// results; a SchemaPropertiesForm behind it takes `folded: !open`.
 FormRow {
   id: root
 

@@ -11,6 +11,7 @@ import qs.config
 // bare in it), the headline and, under it, a message or caption. Anything
 // else the head carries (a tab row) goes in the default slot, right of the
 // text.
+// The title and message are plain text: a device or app name is never markup.
 RowLayout {
   id: root
 

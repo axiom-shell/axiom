@@ -16,17 +16,17 @@ Dependencies point one way: pure helpers (`qml/components/methods/`) at the bott
 | What axiom changed outside its folders (ledger, undo, `axiom footprint`) | `docs/dev/backend/footprint.md` |
 | Taking axiom out of the home and session (`axiom uninstall`, `install.sh --uninstall`) | `docs/dev/backend/uninstall.md` |
 | Config loading, writes, drafts, previews, XDG paths | `docs/dev/core/config-manager.md`, `config-readers.md` |
-| Schema `x-*` annotations (complete list) | `docs/dev/core/schema-annotations.md` |
+| Schema `x-*` annotations (the complete list is `qml/config/schema/annotations.yaml`) | `docs/dev/core/schema-annotations.md` |
 | Settings page, saved configs, import/export | `docs/dev/core/settings-page.md`, `saved-configs-sharing.md` |
 | A new editor (draft, selection, inspector) | `docs/dev/core/editors-pattern.md` |
-| Before drawing any card, row, chip, drag | `docs/dev/core/shared-ui-pieces.md` |
+| Before drawing any card, row, chip, drag | `docs/dev/generated/shared-ui-pieces.md` |
 | Colours, text roles, icon sizes, radii, hairlines (`Style`) | `docs/dev/core/style.md` |
 | Bar / popouts, edge surfaces / overlay / menus | `docs/dev/bar/`, `popouts/` (start at `surface-context.md`), `overlay/`, `menus/` |
 | Compositor: windows, outputs, workspaces, capabilities, sway/niri | `docs/dev/compositor/` |
 | Config modes (detached / included / managed), the config writer | `docs/dev/compositor/config-modes.md` |
 | Where the tree is found and installed; dev mode, dev trees, the dev config | `docs/dev/backend/README.md` (What exists now, Dev mode), `docs/dev/packaging.md` |
 | What axiom takes out of the session when it stops (the runtime layer, stopped agents, the portal line), the guard | `docs/dev/backend/session-teardown.md` |
-| The shell ↔ axiom binary connection (env, socket, methods, pushes) | `docs/dev/backend/protocol.md`; every method and push: `docs/dev/generated/rpc.md` (generated) |
+| The shell ↔ axiom binary connection (env, socket, methods, pushes) | `docs/dev/backend/protocol.md`; every method and push: the code and `docs/dev/generated/rpc-shapes.json` (generated) |
 | Hyprland's writer, binds, monitors, workspaces | `docs/dev/hyprland/` |
 | Themes, integrations, wallpaper, blur | `docs/dev/theming/` |
 | A feature (launcher, lockscreen, greeter, dock, OSD, chat, …) | `docs/dev/features/<feature>.md` |
@@ -34,9 +34,9 @@ Dependencies point one way: pure helpers (`qml/components/methods/`) at the bott
 | A page or panel slow to open, streaming (`StreamedLoader`), measuring it | `docs/dev/core/streamed-building.md` |
 | An engine: its stages, rows, runner, manifest, checks and how to edit one | `docs/dev/core/engines.md`; the listed engines, their edit points and graph: `docs/dev/generated/engine-manifest.md` (generated) |
 | install.sh, AUR packages, packaged installs | `docs/dev/packaging.md` |
-| A setting: meaning, default, readers | `docs/dev/config/<Section>.md` (generated; `grep -rn 'Section.key' docs/dev/config/`) |
-| A bar widget / overlay module / view type's settings | `docs/dev/config/{BarWidgets,OverlayModules,OverlayViews}/<Type>.md` (generated) |
-| A service's or reader's public API | `docs/dev/generated/api/<Name>.md` (generated) |
+| A setting: meaning, default, readers | `qml/config/schema/sections/<Section>.yaml` (meaning, default); its readers and files: `grep -n 'Section.key' docs/dev/generated/config-usage.md` (generated) |
+| A bar widget / overlay module / view type's settings | the type's `schema.yaml` beside its file (short form); the expanded settings: `definitions.<Def>` in the built `qml/config/json/config.schema.json` (e.g. `definitions.BluetoothWidget`) |
+| A service's or reader's public API | the file itself (`qml/services/<group>/<Name>.qml`, `qml/config/<Name>.qml`): its purpose comment and the comment above each member |
 | Which file does X | `grep -n '<word>' docs/dev/generated/files.md` (generated; grep it, never read it whole) |
 | IPC targets / layer stacking order | `docs/dev/generated/ipc.md`, `layers.md` (generated) |
 
@@ -77,13 +77,15 @@ packaging/        the AUR packages (install.sh stays at the root)
 - [../recipes/](../recipes/): step-by-step for each recurring change (files to touch, file to copy, gotchas, checks).
 
 ### Generated references (`scripts/gen_docs.py`, run by `scripts/generate.sh`; built, never committed)
-- [config/](config/README.md): every setting per section: type, default, annotations, description, reader member, files that use it (the daemon's too: `x-compositor`, or its Go reading the key by name). Plus one page per bar widget, overlay module and view type. A setting nobody reads, or a reader member with no user, fails `gen_docs.py`.
-- [generated/api.md](generated/api.md): public members of every service and config reader, one page each.
-- [generated/files.md](generated/files.md): every QML file with its purpose comment. Long: grep it.
-- [generated/ipc.md](generated/ipc.md): every IPC target and its functions.
-- [generated/rpc.md](generated/rpc.md): every method, push and call between the shell and the axiom daemon, with their fields and the files on each side.
-- [generated/layers.md](generated/layers.md): every layer namespace's `order` and why, from `LayerStack.layers`.
-- [generated/engine-manifest.md](generated/engine-manifest.md): every engine `scripts/engines.json` lists, its edit points, rules tables and stage graph; one API page per engine facade in `generated/engines/` and one page per rules table in `generated/rules/`.
+| Page | What | Built from |
+|---|---|---|
+| [generated/config-usage.md](generated/config-usage.md) | every setting with the reader member that exposes it and the files that use it (the daemon's too: `x-compositor`, or its Go reading the key by name); a setting nobody reads, or a reader member with no user, fails `gen_docs.py` | the schema, the readers in `qml/config/`, a name search of the shell |
+| [generated/files.md](generated/files.md) | every QML file, Go package and script with its purpose comment; long: grep it | the QML files, `backend/`, `scripts/` |
+| [generated/shared-ui-pieces.md](generated/shared-ui-pieces.md) | the shared pieces of `reusable/`, `forms/`, `views/base/` and `content/parts/` with their whole purpose comments (reuse one before writing a new piece) | the QML files |
+| [generated/ipc.md](generated/ipc.md) | every IPC target and its functions | the `IpcTarget`s |
+| [generated/layers.md](generated/layers.md) | every layer namespace's `order` and why | `LayerStack.layers` |
+| [generated/engine-manifest.md](generated/engine-manifest.md) | every engine `scripts/engines.json` lists, its edit points, rules tables and stage graph | the manifest and the engine files |
+| `generated/rpc-shapes.json` | the daemon's methods, pushes and topics with their fields (`gen_docs.py` fails when the shell disagrees) | the daemon's registry (`backend/tools/rpcshapes`) |
 
 ### Installing
 - [packaging.md](packaging.md): install.sh (distributions, compositors, `--dry-run`), the AUR packages, what a packaged shell does differently, and `check_packages.py`.
@@ -97,13 +99,13 @@ packaging/        the AUR packages (install.sh stays at the root)
 - [dbus](backend/dbus.md): the daemon's own D-Bus client (pure Go): connection, calls and signals, descriptors, what uses it.
 - [wayland](backend/wayland.md): the daemon's own Wayland connection and what each compositor offers for idle, gamma, clipboard and typing.
 - [session-teardown](backend/session-teardown.md): what axiom leaves in the session and takes out when it stops however it stops: the session records, scope, the teardown order, the guard process, heal, the niri portal line.
-- [protocol](backend/protocol.md): how the shell and the binary talk: the environment, runtime files, the socket's calls and pushes, a session, topics, guards, and when to bump the protocol (every method and push: [generated/rpc.md](generated/rpc.md)).
+- [protocol](backend/protocol.md): how the shell and the binary talk: the environment, runtime files, the socket's calls and pushes, a session, topics, guards, and and when to bump the protocol.
 
 ### core/: config, services, schema, shared UI
 - [services-pattern](core/services-pattern.md): one singleton per domain, acquire/release for anything polled, CommandManager, the other domain services.
 - [config-manager](core/config-manager.md): load pipeline, the shape of config.json (format 2, type folders, what the schema builder supplies), write API, `ConfigDraft`, previews.
 - [config-readers](core/config-readers.md): the reader singletons, `General.outputs`, `Paths`, `Theme`.
-- [schema-annotations](core/schema-annotations.md): the schema as source of truth and the complete list of `x-*` annotations.
+- [schema-annotations](core/schema-annotations.md): the schema as source of truth and how its `x-*` annotations work (`qml/config/schema/annotations.yaml` is the complete list).
 - [settings-page](core/settings-page.md): how the schema becomes the settings page (layout, cards, folding, sidebar, search).
 - [saved-configs-sharing](core/saved-configs-sharing.md): snapshots, shipped examples, import/export, `x-scope`, `x-takeover`.
 - [editors-pattern](core/editors-pattern.md): the shape every editor follows (draft, selection, page, unsaved reminders, drag, inspector).
@@ -113,9 +115,8 @@ packaging/        the AUR packages (install.sh stays at the root)
 - [icons](core/icons.md): the bundled Material Symbols font, its catalog and update script, the icon field (`x-control: icon`, `IconManager`) and `check_icons.py`.
 - [file-picker](core/file-picker.md): the desktop's file/folder picker (`FilePickerManager`, axiom's `filepicker.pick`), folder settings' Browse button.
 - [i18n](core/i18n.md): translation mechanics, language files, `check_i18n.py`.
-- [shared-ui-pieces](core/shared-ui-pieces.md): index of reusable widgets and helpers. Check it before drawing anything.
 - [style](core/style.md): `Style`, the one place UI reads colours, text roles, icon sizes, radii and hairlines from; the colour math (`Tone`), the tokens (`StyleTokens`), the contrast pairs every theme is tested for.
-- [engines](core/engines.md): what an engine is, the facade and stage skeleton, the readability and timing rules, the row format and runner (`EngineRows`) its contract tests use, the manifest (`scripts/engines.json`), the engine graph, the `check_engines` rules, editing an engine (`/engine-change`), the side doc and the seam register.
+- [engines](core/engines.md): what an engine is, the facade and stage skeleton, the readability and timing rules, the row format and runner (`EngineRows`) its contract tests use, the manifest (`scripts/engines.json`), the engine graph, the `check_engines` rules, editing an engine (`/engine-change`), the side doc and `$seams`.
 - [streamed-building](core/streamed-building.md): how pages show at once and fill in over frames (`BuildQueueManager`, `StreamedLoader`), what made them slow, and measuring it (`bench_overlay.sh`).
 - [memory](core/memory.md): reading the shell's memory (`mem.sh`, `bench_overlay.sh --mem`) in a nested session, and a recorded baseline.
 - [qml-pitfalls](core/qml-pitfalls.md): traps of QML, its JS engine and URL-loaded files that have each bitten. Read it before writing QML.

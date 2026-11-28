@@ -11,8 +11,8 @@
 # qml/config/json/config.schema.json, is built from qml/config/schema/ and the
 # components' schema.yaml files in the snapshot
 # (backend/tools/syncassets, through go generate) and never committed, like the
-# reference docs in docs/dev/config and docs/dev/generated (scripts/generate.sh
-# builds both in the tree).
+# reference docs in docs/dev/generated (scripts/generate.sh builds them in the
+# tree).
 # Enabled per clone with
 #   git config core.hooksPath .githooks
 set -euo pipefail

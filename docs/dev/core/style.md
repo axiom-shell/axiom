@@ -2,7 +2,7 @@
 
 > **Files:** `qml/config/Style.qml`, `qml/config/StyleInk.qml`, `qml/config/StyleTextRole.qml`, `qml/components/methods/Tone.qml`, `qml/components/methods/StyleTokens.qml`
 > **Config:** `Appearance.font`, `Appearance.shape`, `Appearance.surface`, `Interface.*`, the theme
-> **Related:** [Shared UI pieces](shared-ui-pieces.md), [Themes](../theming/themes.md), [QML pitfalls](qml-pitfalls.md), [Translucency and blur](../theming/translucency-blur.md)
+> **Related:** [Shared UI pieces](../generated/shared-ui-pieces.md), [Themes](../theming/themes.md), [QML pitfalls](qml-pitfalls.md), [Translucency and blur](../theming/translucency-blur.md)
 
 `Style` is the one place UI reads a colour, text role, icon size, radius or hairline from. It derives every colour of the theme once per theme change, aliases `Appearance` and `Widget` as roles, and has a test that sweeps every bundled theme for its contrast targets. The shared pieces (below) read it, and the bar keeps its own readability stack on the same colour math (`Tone`).
 
@@ -19,7 +19,7 @@
 The roles are computed by formulas of the theme's resolved semantic map (never base slots, so a theme's own mapping is honoured). The numbers are `StyleTokens`' constants, each with a comment.
 
 ### The roles
-The member list is `docs/dev/generated/api/Style.md`. The groups:
+The member list is `qml/config/Style.qml`. The groups:
 - **Surfaces** (tonal layering): `surfacePage` (the theme's raw background: chrome touching the screen), `surface` (cards), `surfaceSunken` (fields, wells), `surfaceRaised` (dropdowns, tooltips), `surfaceHighest` (switch tracks, chips, tonal buttons), `trough` (= `surfaceHighest`: every slider trough, meter track and unlit segment, plain with no outline; only the five trough pieces read it (`trough-read`); a muted volume bar's trough is `inkHighest.divider` on its highest highlight). `surfaceSunken` lies between the page and the card in dark themes and is a step darker than the card in light themes.
 - **Text**: `text`, `textMuted`, `textFaint`, `textDisabled`, `textAccent`.
 - **Accent and status**: `accent`, `accentAlt`, `success`, `warning`, `error`, `info`, each with `…Text`, `…Container`, `on…` and `on…Container`; `accentTint`, `warningTint`, `errorTint` (the keyboard map's source tints: the hue mixed into the card until it sits at least 0.06 OKLab from `surfaceSunken`, `surfaceHighest` and the other tints, `StyleTokens.tintApart`; `Tone.distinctRgb` pulls it apart, toward black or white where mixing can't, on a flat theme); `series` (8 colours for charts); `segmentTrackTone` (a segmented control's track; its chosen option is a solid accent thumb).
@@ -82,8 +82,32 @@ In 11 bundled themes the accent is within OKLab distance 0.05 of a status colour
 3. **Per surface context, never per delegate.** On-fill colours (`Style.ink*`), state layers and containers are precomputed. A row on an accent fill reads `Style.inkAccent.text`; it never calls `readableOn`.
 4. **Delegates only read properties.** No UI binding calls a colour function (`Tone.*`, `Utils` colour functions, `Qt.alpha/lighter/darker/tint/color`). Style's lookups are not colour math and are allowed: `Style.inkOf`, `toneColor`, `toneOn`, `toneFill`, `trendLine`, `textRole`, `iconSize`, `resolve` (a `switch` or a map read) and `edgeFill` (one alpha, one binding per surface).
 
+### Sizes
+Everything outside the bars follows the Content size and Density through `Widget` (`qml/config/Widget.qml`); a size written as a number doesn't, and `scripts/check_sizes.py` fails on one of 3 px or more, set alone or added, subtracted or chosen in a size's expression (`Widget.height - 4` is `Widget.height - Widget.px(4)`; factors like `* 2` and grid units like `span(8)` are fine).
+
+| What | Use |
+|---|---|
+| A gap: 3–6 / 8 / 12–14 px | `Widget.spacing` / `Widget.spacing * 2` / `Widget.padding` |
+| Inner margins of a row, field or dropdown (6–8 px) | `Widget.smallPadding` |
+| A panel's or card's padding (10–22 px) | `Widget.padding` (× 2 for 18–22) |
+| A control's height (fields, switches, tabs) | `Widget.height` (or a fixed share of it); it, `smallHeight` and `iconButton` grow with the font size so a control always holds a line of its text (`StyleTokens.controlHeight`) |
+| A square icon button | `Widget.iconButton` (`StyledIconButton`'s default `size`) |
+| A chip, pill or small button (18–22 px) | `Widget.smallHeight` |
+| A compact control beside a full one (a list row's action, a lane's tool button) | `Widget.compactHeight` |
+| A switch's or segmented row's track, a chip or button sized to sit in a full-height line | `Widget.slimHeight` (`height` less 4 px at scale) |
+| A draggable or listed chip's row (bar lanes, grid drag chips, keybind rows) | `Style.chipRowHeight` |
+| A text or icon size | a `role` / `size` (`Style.textRole`, `Style.iconSize`) |
+| A fitted text or icon size only | `Appearance.fontSizeBy(n)` for n px more or less (never `fontSize ± n`: the offset wouldn't scale), on a line marked `// fitted:` |
+| A width, an avatar, a dot, a thin bar | `Widget.px(n)` (the Content size only) |
+| A hairline (0–2 px, `border.width`) | the number |
+| Measured against the screen, a measuring font, a placeholder or stand-in, a layout weight | the number, marked `// fixed px: <reason>` |
+
+A size setting in px outside the bars (`Launcher.width`, `Notifications.width`, tile sizes, `Popouts.padding`) is scaled in its reader (`Widget.px(_c.width)`), so it follows the Content size too; gaps that line up with the compositor's (the toasts' `gap`) stay as set, and hover strips are a fixed `ScreenEdge.triggerSize` deep.
+
+Bars size their own widgets (`BarsConfig.enrichBarConfig`) and never use these: a shared piece the bar uses takes its size from the bar (`CountBadge.textSize`, the bar's `iconGap`).
+
 ### Pieces
-What to reach for (every piece is in `qml/components/reusable/`; [shared-ui-pieces](shared-ui-pieces.md) › Style pieces has each one's API):
+What to reach for (every piece is in `qml/components/reusable/`; [generated/shared-ui-pieces](../generated/shared-ui-pieces.md) has each one's API). Every one reads `Style` and takes no colour or size from its caller:
 | You need | Use |
 |---|---|
 | A box | `Surface` (`tone`, `outlined`, `solid`, `shadowed`) |
@@ -93,9 +117,12 @@ What to reach for (every piece is in `qml/components/reusable/`; [shared-ui-piec
 | A loading placeholder | `Skeleton` |
 | A list that grows and shrinks | `MotionListView` |
 | A menu or dropdown row | `MenuRow` |
+| A slider, bar, meter or ring | `StyledSlider`, `StyledVolumeBar`, `LevelMeter`, `SegmentMeter`, `PercentageCircle`; their trough is `Style.trough` (`check_style.py` `trough-read`) |
 | Text | `StyledText` / `StyledLabel` with a `role` and a `tone`; an icon: `StyledIcon` with a `size` |
 
 Text and icons inside a Surface take its `ink` by default: `InkHost.find` walks from a text up its visual parents to the nearest item with an `inkScope` (or a relay, which answers for the host above it), in a binding, so it follows a reparent and the first colour is already the ink. Put content inside the Surface it sits on (a sibling fill is not inherited); a Popup's content sits in another window, finds no Surface, and takes the global roles. A colour set explicitly is still a role (`<surface>.ink.*`, `Style.*`), never a literal: `scripts/check_style.py` ([testing](../testing.md) › The checks) enforces it.
+
+**When a page may own a local piece**: only for special drawing (a canvas, a map or screen drawing, a preview that draws its own picture: `MonitorCanvas`, `ScreenSpotPicker`, `ExampleScreen`) or a single-use composition with no second user. A hand-built hover tint (`StateLayer`), key handler (`Keys.onSpacePressed`), `tone: "sunken"` box, loose `SegmentButton`, `onRowClicked` or `first:` literal in a view or onboarding file is a missing use of a shared piece, so `scripts/check_structure.py` fails it unless the file is listed in `scripts/ui-local-exceptions.json` with a one-line reason. The list grows only in review.
 
 The old way to the new, by what the code wrote:
 | Old | New |
@@ -126,7 +153,7 @@ Three units for a size: control sizes from `Widget` (`Widget.px(n)`), text measu
 
 ### Over the wallpaper
 Where text sits straight on the wallpaper, the style layer decides from what is under it (D-72…D-75; `theme.backdrop`, [Themes](../theming/themes.md)): Go samples each shown wallpaper into a small luminance grid, `WallpaperToneManager` maps a rectangle onto it (`Backdrop.region`, through the wallpaper's own placement and parallax travel) and `Tone` decides.
-- One alpha function serves three uses: `Tone.alphaFloor(fill, ink, backs, 4.5 + margin)`, the least alpha of `fill` over every back at which `ink` reads. A translucent bar's fill floor (`Style._edgeAlpha`, [Translucency and blur](../theming/translucency-blur.md)), a transparent bar's shade ([Bar widget style](../bar/widget-style.md)), and a bare module's shade (`BackdropScrim`, [Shared UI pieces](shared-ui-pieces.md)).
+- One alpha function serves three uses: `Tone.alphaFloor(fill, ink, backs, 4.5 + margin)`, the least alpha of `fill` over every back at which `ink` reads. A translucent bar's fill floor (`Style._edgeAlpha`, [Translucency and blur](../theming/translucency-blur.md)), a transparent bar's shade ([Bar widget style](../bar/widget-style.md)), and a bare module's shade (`BackdropScrim`, [Shared UI pieces](../generated/shared-ui-pieces.md)).
 - The shade is the theme background (`Style.surfacePage`), never a halo; colours the user picked stay as set and get the shade computed from them, which stops at the opaque background where they can't read.
 - Unknown tone: at shell start, until the daemon answers, nothing changes (no shade, no floor) and then it glides (on a wallpaper change the previous wallpaper's grid stands in until the new one's arrives); a wallpaper the daemon can't decode, no daemon, or the lock or the greeter before an answer is the pole under the dim (white behind a dark theme, black behind a light one), the worst case, deterministic. `BackdropScrim` never waits for the daemon (lock-on-start budget). Readability over the result is guaranteed only at the Strong shade preset (below).
 - No setting turns the bars' floor and shade off. A bare module's shade follows its layout's `shade` preset (`Backdrop.shade(preset)` → `{ shown, minContrast, maxAlpha }`, capped by `Backdrop.shadeAlpha(look, floor)`; the default is Medium):
@@ -155,4 +182,4 @@ Where text sits straight on the wallpaper, the style layer decides from what is 
 `scripts/check_style.py` fails on every hit (the rules in its `RULES`); a line is waived with `// style-exempt: <reason>`, a file with an entry in `scripts/style-exceptions.json` (rules and reason; an entry no longer needed fails). It then runs the role check: a public member of `Style.qml` (a `property` or `function` not starting with `_`) that no `.qml` under `qml/` outside `Style`, `StyleInk` and `StyleTextRole` reads as `Style.<member>` fails as `unused role`. The pieces count as readers (`Surface`, `StateLayer`, `FocusRing`, `Skeleton`, `StyledScrollIndicator` and `BarColors` read the `fill*`, `ink*`, `state*` and `focus*` roles), and a role returned by `toneColor`, `textRole`, `iconSize` or `inkOf` counts as read when that function is read (`StyledText.tone: "success"` reaches `successText` through `toneColor`). `--roles` runs only the role check; `--files <paths>` prints the hits of those files.
 
 ### Adding a role
-A formula in `StyleTokens.derive` (its constants at the top, each with a comment), a row in `tst_StyleTokens` (a pair, if the role is drawn on a fill), a property in `Style`, a reader in the same change (the role check fails a role nothing reads), and a line here. Regenerate `tests/fixtures/style/expected.json` if the role is in it. The generated `docs/dev/generated/api/Style.md` lists the members.
+A formula in `StyleTokens.derive` (its constants at the top, each with a comment), a row in `tst_StyleTokens` (a pair, if the role is drawn on a fill), a property in `Style`, a reader in the same change (the role check fails a role nothing reads), and a line here. Regenerate `tests/fixtures/style/expected.json` if the role is in it. `qml/config/Style.qml` lists the members.

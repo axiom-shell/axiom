@@ -12,6 +12,16 @@ import qs.components.methods
 // `top` / `bottom` (StyledLabel does), and where the host places the Text
 // itself, take `offset` off its position before rounding it:
 //   readonly property TextBandPadding _band: TextBandPadding { label: textLabel; text: textLabel.text }
+// The band is the font's, not the string's ink, so a label doesn't move with
+// its descenders or capitals (only, by half the bands' difference, when
+// lowercase comes or goes); the x-height's middle is also the middle of
+// ascenders over descenders, so "gaming", "Gaming" and "vpn.batk.me" sit alike.
+// The lines move by whole pixels because a baseline is drawn on one: a fraction
+// would round either way with where the box lands. The ascent is read off the
+// Text as laid out, not measured from its string: Qt lays some fallback glyphs
+// (Arabic, an icon font's) on the primary font's ascent. Each one keeps two
+// TextMetrics (re-measured only when the font changes), so it goes on labels,
+// not every Text.
 QtObject {
   id: root
 

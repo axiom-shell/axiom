@@ -20,9 +20,9 @@ A new engine is a cross-system change: run it under `/orchestrate` with an archi
 1. Write the facade: `api` first, then `tuning`, the stages in order, the extras; each stage function in the one form `check_engines` › `shape` reads.
 2. Write the internal files, opening with their tables; each rules table is listed in `tables` with its kind.
 3. Write the rows (`Rows.js`, `Fixtures.js`) and the test file (`tst_<Facade>.qml`).
-4. Add the manifest entry.
+4. Add the manifest entry, and a `$seams` row per seam it has (`docs/dev/core/engines.md` › The manifest).
 5. Write the feeder and the owner, then the adapter.
-6. Write the side doc with its eleven headings.
+6. Write the side doc (`docs/dev/core/engines.md` › The side doc).
 7. Run `scripts/run_tests.sh <Facade>`, `python3 scripts/check_engines.py` and `scripts/dev/verify.sh`.
 
 ## Watch out for
@@ -34,6 +34,3 @@ A new engine is a cross-system change: run it under `/orchestrate` with an archi
 - `scripts/run_tests.sh <Facade>`
 - `python3 scripts/check_engines.py`
 - `scripts/dev/verify.sh`
-
-## Docs to update
-- The side doc, and the Seam register in [engines](../dev/core/engines.md) for each seam the engine has.

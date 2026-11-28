@@ -2,7 +2,7 @@
 
 > **Files:** `qml/config/WorkspacesConfig.qml`, `qml/config/WorkspaceOverlayConfig.qml`, `qml/services/compositor/CompositorManager.qml`, `qml/services/compositor/WorkspaceRemap.qml`, `qml/services/compositor/HyprlandManager.qml`, `qml/components/methods/WorkspaceGeometry.qml`, `qml/components/methods/WorkspaceCells.qml`, `qml/components/bar/widgets/Workspaces/Workspaces.qml`, `qml/components/bar/widgets/Workspaces/`, `qml/components/surfaces/workspaces/`, `qml/components/views/Settings/WorkspacesStatus.qml`
 > **Config:** `Workspaces.*` (`layout`, `count`, `columns`, `rows`, …), `Workspaces.specialWorkspaces`, `WorkspaceOverlay.specialWorkspaces`, `WorkspaceOverlay.specialWorkspaceColor`
-> **Related:** [Workspace strips](workspace-strips.md), [Keybinds](keybinds.md), [Bar composition](../bar/composition.md), [Shared UI pieces](../core/shared-ui-pieces.md)
+> **Related:** [Workspace strips](workspace-strips.md), [Keybinds](keybinds.md), [Bar composition](../bar/composition.md), [Shared UI pieces](../generated/shared-ui-pieces.md)
 
 One workspace layout serves everything that shows workspaces or moves between them:
 - the `Workspaces` bar widget, with its `WorkspaceGrid` and `WorkspaceStrips` popouts

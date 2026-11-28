@@ -12,6 +12,8 @@ import qs.components.reusable
 // the reason a row can't be ticked, how each row's apply went, and Apply.
 // Shared by the Compositor card and the onboarder's Welcome page. The list
 // is plumbing: the rows, ticks and the run live in the manager.
+// Once the greeter step has run (done or failed), the greeter's form
+// (GreeterSetup) shows under the list.
 ColumnLayout {
   id: root
 

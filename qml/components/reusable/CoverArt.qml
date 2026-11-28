@@ -6,6 +6,7 @@ import qs.config
 // A track's cover, rounded, a new one fading in over the old once it has
 // loaded; a note while `source` is empty (MediaManager.artSource). The
 // Now Playing module's and the OSD's now playing card's.
+// The cover is decoded at most 640 px across.
 Item {
   id: root
 

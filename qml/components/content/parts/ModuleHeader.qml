@@ -5,7 +5,8 @@ import qs.config
 import qs.components.reusable
 
 // Icon + title row at the top of a module; children go on the right at their own width, the title
-// eliding first. A trailing label caps itself: Layout.maximumWidth: Widget.textPx(160), overflow: "line"
+// eliding first. A trailing label caps itself: Layout.maximumWidth: Widget.textPx(160), overflow: "line".
+// The icon is an `md` accent icon, the title is in role `title`.
 RowLayout {
   id: root
 

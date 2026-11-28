@@ -11,6 +11,8 @@ import qs.components.content.base
 // header's tools sit at the right in a fixed order: `undoRedo`, `tools`, then
 // Save and Discard (`showActions`, `dirty`, `canSave`; signals `save` and `reset`).
 // An embedded work area with no `title` draws no header at all.
+// The header is a CardHeader (`icon`, `title`, `count`, `help`), the tools its
+// `trailingTools`.
 Surface {
   id: root
 

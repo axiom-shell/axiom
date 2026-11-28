@@ -14,6 +14,7 @@ import qs.components.reusable
 // `choices`, a right click or long press on the right button swaps the
 // buttons for them (`chosen(value)`). Clicked, it takes the keyboard:
 // Space is the main button, `leftKey` / `rightKey` the others.
+// With `fill`, `horizontal` is on by itself when the room is wide and short.
 Item {
   id: root
 

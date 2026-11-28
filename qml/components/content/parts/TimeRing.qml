@@ -10,6 +10,7 @@ import qs.components.reusable
 // `running`) and a short `label` under it. While running it sweeps on
 // between progress steps a `tick` (ms) apart, and jumps back or far ones;
 // `urgent` turns it the warning colour.
+// The label grows with the ring.
 Item {
   id: root
 

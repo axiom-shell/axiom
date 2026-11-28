@@ -14,6 +14,8 @@ import QtQuick
 // a colour: beside at `controlShare` of the width, at least controlLeast),
 // "slider" (beside from inlineFrom), "fill" (beside, filling the rest),
 // "block" (never beside).
+// A host reads `FieldLine.fit` (`fit.fill` for a control that takes the width
+// stacked), never re-derives it.
 QtObject {
   id: root
 

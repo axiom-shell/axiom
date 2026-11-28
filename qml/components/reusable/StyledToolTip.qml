@@ -11,6 +11,9 @@ import qs.services.ui
 // small layer windows (bars, popouts) buttons live in. Appears after a
 // short delay once created; create it only while hovered, e.g.
 //   LazyLoader { active: area.containsMouse && tip !== ""; StyledToolTip { target: button; text: tip } }
+// Buttons take `tooltipText`; a bar widget's tooltip is a BarToolTip. It stays
+// in `reusable/` though it reads services (blur, capture freeze): the buttons
+// here use it.
 PopupWindow {
   id: root
 

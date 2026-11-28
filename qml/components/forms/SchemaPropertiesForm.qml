@@ -10,6 +10,9 @@ import qs.components.methods
 // with schema defaults for what's missing. Used for array items, bar
 // widget options and overlay module options; it acts as the `form` for
 // its SchemaField rows.
+// Its rows are `SchemaLayout.formRows(propertiesSchema, order)`: each key's own
+// rows, with group and object rows and the keys an icon field draws left out,
+// `order` first.
 ColumnLayout {
   id: root
 

@@ -7,6 +7,10 @@ import qs.config
 // module type in the editors. With a `payload`, pressing and moving it
 // starts a drag on `dragLayer`; a click without moving is `clicked`.
 // Children go after the name.
+// `selected` fills it with the accent (`solid` off, for a live bar widget chip:
+// the accent wash, ringed in the accent at focus width); `highlighted` draws it
+// hovered for a pointer elsewhere; with `hasMenu` a right click is
+// `menuRequested(x, y)`.
 Rectangle {
   id: root
 

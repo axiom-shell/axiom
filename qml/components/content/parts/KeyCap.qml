@@ -3,7 +3,9 @@ import QtQuick
 import qs.config
 import qs.components.reusable
 
-// One key (or modifier) of a keybind, drawn as a small keycap
+// One key (or modifier) of a keybind, drawn as a small keycap.
+// A sunken keycap; a folded direction set's keys (H J K L) go spaced in one
+// cap.
 Surface {
   id: root
   tone: "sunken"

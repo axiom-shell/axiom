@@ -2,7 +2,7 @@
 
 > **Files:** `qml/components/views/Settings/BarStyleBlock.qml`, `qml/components/views/Settings/BarLookSample.qml`, `qml/components/reusable/ChoiceTiles.qml`, `qml/components/reusable/PreviewTile.qml`, `qml/config/schema/definitions/widgets/BarStyle.yaml`, `qml/components/views/BarEditor/BarsPanel.qml`, `backend/internal/schema/yamlsrc/check.go`
 > **Config:** `Bars.style` (a `BarStyle`), and each bar's own `style` (`Bars.items[].style`)
-> **Related:** [Settings page](../core/settings-page.md), [Schema annotations](../core/schema-annotations.md), [Bar editor](bar-editor.md), [Shared UI pieces](../core/shared-ui-pieces.md)
+> **Related:** [Settings page](../core/settings-page.md), [Schema annotations](../core/schema-annotations.md), [Bar editor](bar-editor.md), [Shared UI pieces](../generated/shared-ui-pieces.md)
 
 Every BarStyle setting in one block: the settings page's wide Bar style card, and the bar editor's Style tab for the selected bar's style.
 

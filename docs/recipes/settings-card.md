@@ -29,19 +29,13 @@ New translation keys are added by the pre-commit hook.
    onToggled: SettingsManager.setCollapsed(root.foldKey, !root.collapsed)
    ```
    and `EntryListCard` for a list of entries.
-3. Edit settings only through the settings draft: `SettingsManager.setValue` / `commitValue(s)`, reading unsaved values from `SettingsManager.localConfig`. Never write `ConfigManager.config`.
+3. Edit settings only through the settings draft: `SettingsManager.setValue` / `commitValue(s)`, reading unsaved values from `SettingsManager.localConfig`.
 4. Run `scripts/dev/verify.sh`. `check_structure` fails an `x-card`, `x-intro` or `x-row` whose file doesn't exist.
 
 ## Watch out for
-- **Colours, text and icon sizes.** `Style` roles and the style pieces (`docs/dev/core/style.md`); never `Theme.`, a `fontSizeBy`, an opacity dim or `font.bold`. The copy targets above show the pattern: text is `role`/`tone`; a status is `StatusChip.tone`; boxes are `Surface` (`sunken` for list items, `<status>Container` for callouts); buttons take a `kind`. `check_style.py` fails a file that breaks it.
 - **Text fields** follow the push pattern (`StyledTextEntry`: push values in unless focused, act on `textEdited`); see [qml-pitfalls](../dev/core/qml-pitfalls.md).
-- **Takeovers.** A card that takes over something on this PC (compositor mode, locker, idle, polkit, greeter) belongs to an `x-takeover` setting, and only that card changes it.
 - **Secrets** typed in a card go to `SecretsManager`, never the draft (`CalendarAccountsCard`).
-- **Reuse.** Check [shared-ui-pieces](../dev/core/shared-ui-pieces.md) before drawing anything; a second copy of a pattern becomes a shared piece.
 
 ## Check it
 - `scripts/dev/verify.sh`
 - Settings categories have no IPC. Add a temporary `IpcTarget` to `qml/shell.qml` that calls `SettingsManager.openCategory("<Category>")`, look with `scripts/dev/shot.sh`, then remove it ([testing](../dev/testing.md)).
-
-## Docs to update
-- [core/settings-page](../dev/core/settings-page.md), if it adds a new kind of card, and the feature's doc.

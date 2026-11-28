@@ -15,6 +15,8 @@ import qs.components.reusable
 // edits (a selection's id, a row's key): a commit of text typed under another
 // scope is dropped, so a selection changing mid-edit never writes the typed
 // text onto the new one.
+// The Binding with RestoreNone that pushes `value` in is inside it: never bind
+// `text`.
 StyledTextEntry {
   id: root
 

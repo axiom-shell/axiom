@@ -51,7 +51,7 @@ A Quickshell desktop for Hyprland, niri and sway: `qml/` (run by `qs`, no build 
 - `I18n.tr("{0} updates", count)`, never a built sentence; runtime keys listed in a comment. Dates via `I18n.formatDate`. Logs stay English.
 
 ### UI
-- Reuse first (`docs/dev/core/shared-ui-pieces.md`); a second copy becomes a shared piece. Only plumbing reusables read services.
+- Reuse first (`docs/dev/generated/shared-ui-pieces.md`); a second copy becomes a shared piece. Only plumbing reusables read services.
 - Bars, pages, menus, docks, OSDs are config arrays keyed by stable ids.
 - Pages show at once: panels are `StreamedLoader`s, nothing built hidden, unbounded lists are ListViews.
 - Repeater models and `acquire()` requests come from config only, never live values (one pushed qs past 25 GB).
