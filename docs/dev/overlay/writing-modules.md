@@ -2,7 +2,7 @@
 
 > **Files:** `qml/components/content/<Type>/<Type>.qml`, `qml/components/content/base/SlotContext.qml`, `qml/components/content/parts/`, `qml/components/methods/GridPlacement.qml`, `qml/config/json/config.schema.json` (`definitions.OverlayModule`)
 > **Config:** `Overlay.items[].layout.modules[]`, `Menus.items[].layout.modules[]` (`{ type, place, properties }`)
-> **Related:** [Content roots](content-roots.md), [Pages and grid](pages-and-grid.md), [Growing and expanding](grow-expand.md), [Utility modules](utility-modules.md), [Shared UI pieces](../core/shared-ui-pieces.md)
+> **Related:** [Content roots](content-roots.md), [Pages and grid](pages-and-grid.md), [Growing and expanding](grow-expand.md), [Utility modules](utility-modules.md), [Shared UI pieces](../generated/shared-ui-pieces.md)
 
 How a module adapts to any size, the shared parts in `content/parts/`, where data comes from, and how to try a new module safely.
 
@@ -51,7 +51,7 @@ A module is a folder `content/<Type>/` with `<Type>.qml` and a `schema.yaml` bes
 - `EmptyState`: a faint `xl` icon over a `caption` line, with an optional `hint` and an `actionText` button (`triggered`); takes an `availableHeight` and drops to its icon when short.
 - Data that arrives after build: a `Skeleton` while the service has none and no error; `EmptyState` for nothing there; a spinner only for an action in progress (copy target: Weather).
 - `PasswordField` is the lock screen's field and `LoginField` the greeter's box (see [Lockscreen](../features/lockscreen.md)); `FocusKeeper` keeps the keyboard on them.
-- Generic controls: see [Shared UI pieces](../core/shared-ui-pieces.md).
+- Generic controls: see [Shared UI pieces](../generated/shared-ui-pieces.md).
 
 ### Data sources
 - `SystemManager` adds:

@@ -2,7 +2,7 @@
 
 > **Files:** `qml/config/Style.qml`, `qml/config/StyleInk.qml`, `qml/config/StyleTextRole.qml`, `qml/components/methods/Tone.qml`, `qml/components/methods/StyleTokens.qml`
 > **Config:** `Appearance.font`, `Appearance.shape`, `Appearance.surface`, `Interface.*`, the theme
-> **Related:** [Shared UI pieces](shared-ui-pieces.md), [Themes](../theming/themes.md), [QML pitfalls](qml-pitfalls.md), [Translucency and blur](../theming/translucency-blur.md)
+> **Related:** [Shared UI pieces](../generated/shared-ui-pieces.md), [Themes](../theming/themes.md), [QML pitfalls](qml-pitfalls.md), [Translucency and blur](../theming/translucency-blur.md)
 
 `Style` is the one place UI reads a colour, text role, icon size, radius or hairline from. It derives every colour of the theme once per theme change, aliases `Appearance` and `Widget` as roles, and has a test that sweeps every bundled theme for its contrast targets. The shared pieces (below) read it, and the bar keeps its own readability stack on the same colour math (`Tone`).
 
@@ -107,7 +107,7 @@ A size setting in px outside the bars (`Launcher.width`, `Notifications.width`, 
 Bars size their own widgets (`BarsConfig.enrichBarConfig`) and never use these: a shared piece the bar uses takes its size from the bar (`CountBadge.textSize`, the bar's `iconGap`).
 
 ### Pieces
-What to reach for (every piece is in `qml/components/reusable/`; [shared-ui-pieces](shared-ui-pieces.md) › Style pieces has each one's API). Every one reads `Style` and takes no colour or size from its caller:
+What to reach for (every piece is in `qml/components/reusable/`; [generated/shared-ui-pieces](../generated/shared-ui-pieces.md) has each one's API). Every one reads `Style` and takes no colour or size from its caller:
 | You need | Use |
 |---|---|
 | A box | `Surface` (`tone`, `outlined`, `solid`, `shadowed`) |
@@ -153,7 +153,7 @@ Three units for a size: control sizes from `Widget` (`Widget.px(n)`), text measu
 
 ### Over the wallpaper
 Where text sits straight on the wallpaper, the style layer decides from what is under it (D-72…D-75; `theme.backdrop`, [Themes](../theming/themes.md)): Go samples each shown wallpaper into a small luminance grid, `WallpaperToneManager` maps a rectangle onto it (`Backdrop.region`, through the wallpaper's own placement and parallax travel) and `Tone` decides.
-- One alpha function serves three uses: `Tone.alphaFloor(fill, ink, backs, 4.5 + margin)`, the least alpha of `fill` over every back at which `ink` reads. A translucent bar's fill floor (`Style._edgeAlpha`, [Translucency and blur](../theming/translucency-blur.md)), a transparent bar's shade ([Bar widget style](../bar/widget-style.md)), and a bare module's shade (`BackdropScrim`, [Shared UI pieces](shared-ui-pieces.md)).
+- One alpha function serves three uses: `Tone.alphaFloor(fill, ink, backs, 4.5 + margin)`, the least alpha of `fill` over every back at which `ink` reads. A translucent bar's fill floor (`Style._edgeAlpha`, [Translucency and blur](../theming/translucency-blur.md)), a transparent bar's shade ([Bar widget style](../bar/widget-style.md)), and a bare module's shade (`BackdropScrim`, [Shared UI pieces](../generated/shared-ui-pieces.md)).
 - The shade is the theme background (`Style.surfacePage`), never a halo; colours the user picked stay as set and get the shade computed from them, which stops at the opaque background where they can't read.
 - Unknown tone: at shell start, until the daemon answers, nothing changes (no shade, no floor) and then it glides (on a wallpaper change the previous wallpaper's grid stands in until the new one's arrives); a wallpaper the daemon can't decode, no daemon, or the lock or the greeter before an answer is the pole under the dim (white behind a dark theme, black behind a light one), the worst case, deterministic. `BackdropScrim` never waits for the daemon (lock-on-start budget). Readability over the result is guaranteed only at the Strong shade preset (below).
 - No setting turns the bars' floor and shade off. A bare module's shade follows its layout's `shade` preset (`Backdrop.shade(preset)` → `{ shown, minContrast, maxAlpha }`, capped by `Backdrop.shadeAlpha(look, floor)`; the default is Medium):

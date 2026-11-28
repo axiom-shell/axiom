@@ -19,7 +19,7 @@ Dependencies point one way: pure helpers (`qml/components/methods/`) at the bott
 | Schema `x-*` annotations (the complete list is `qml/config/schema/annotations.yaml`) | `docs/dev/core/schema-annotations.md` |
 | Settings page, saved configs, import/export | `docs/dev/core/settings-page.md`, `saved-configs-sharing.md` |
 | A new editor (draft, selection, inspector) | `docs/dev/core/editors-pattern.md` |
-| Before drawing any card, row, chip, drag | `docs/dev/core/shared-ui-pieces.md` |
+| Before drawing any card, row, chip, drag | `docs/dev/generated/shared-ui-pieces.md` |
 | Colours, text roles, icon sizes, radii, hairlines (`Style`) | `docs/dev/core/style.md` |
 | Bar / popouts, edge surfaces / overlay / menus | `docs/dev/bar/`, `popouts/` (start at `surface-context.md`), `overlay/`, `menus/` |
 | Compositor: windows, outputs, workspaces, capabilities, sway/niri | `docs/dev/compositor/` |
@@ -115,7 +115,6 @@ packaging/        the AUR packages (install.sh stays at the root)
 - [icons](core/icons.md): the bundled Material Symbols font, its catalog and update script, the icon field (`x-control: icon`, `IconManager`) and `check_icons.py`.
 - [file-picker](core/file-picker.md): the desktop's file/folder picker (`FilePickerManager`, axiom's `filepicker.pick`), folder settings' Browse button.
 - [i18n](core/i18n.md): translation mechanics, language files, `check_i18n.py`.
-- [shared-ui-pieces](core/shared-ui-pieces.md): index of reusable widgets and helpers. Check it before drawing anything.
 - [style](core/style.md): `Style`, the one place UI reads colours, text roles, icon sizes, radii and hairlines from; the colour math (`Tone`), the tokens (`StyleTokens`), the contrast pairs every theme is tested for.
 - [engines](core/engines.md): what an engine is, the facade and stage skeleton, the readability and timing rules, the row format and runner (`EngineRows`) its contract tests use, the manifest (`scripts/engines.json`), the engine graph, the `check_engines` rules, editing an engine (`/engine-change`), the side doc and `$seams`.
 - [streamed-building](core/streamed-building.md): how pages show at once and fill in over frames (`BuildQueueManager`, `StreamedLoader`), what made them slow, and measuring it (`bench_overlay.sh`).

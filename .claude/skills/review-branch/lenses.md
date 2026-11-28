@@ -41,7 +41,7 @@ For each changed function, property, signal, schema key, file name or script int
 
 The code should end smaller and plainer than the first draft that worked.
 - Dead: members, imports, ids, files, schema keys, reader members, `supports` keys, script flags, IPC functions, test helpers nothing reaches (grep, and remember what loads by name); leftovers of abandoned attempts (code, comments, debug `console.log`, temporary IPC handlers); code alive but powerless (a condition always false, a parameter every caller passes the same, a property always overwritten before it's read).
-- Repeated: the same logic twice, or again where a shared piece does it (`docs/dev/core/shared-ui-pieces.md`, `qml/components/methods/`, `qml/components/reusable/`). A decision a methods helper makes (`SurfaceContext`, `EdgeAttach`, `BarEnds`, `GridPlacement`, `LayerStack`, …) worked out again in a host is also a rules break.
+- Repeated: the same logic twice, or again where a shared piece does it (`docs/dev/generated/shared-ui-pieces.md`, `qml/components/methods/`, `qml/components/reusable/`). A decision a methods helper makes (`SurfaceContext`, `EdgeAttach`, `BarEnds`, `GridPlacement`, `LayerStack`, …) worked out again in a host is also a rules break.
 - Simpler shapes: a state machine that is a boolean, a Timer that should be a binding, a wrapper that only forwards, state synced by hand that can be a binding, a special case the general path covers, a generalisation with one user.
 - Comments that describe old code or the debugging history, or repeat the next line.
 

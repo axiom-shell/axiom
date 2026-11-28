@@ -3,7 +3,7 @@
 A helper is a singleton in `qml/components/methods/` holding pure functions: geometry, parsing, formatting, layout maths, walking the schema. It follows the purity list in `.claude/rules/methods.md`, which `check_engines` › `purity` checks (no files, processes, timers or services), so it can be unit-tested outside the shell. At the end you have the helper, a `TestCase` for it, and callers that import it. Anything with side effects belongs in a [service](service.md) instead.
 
 **Copy from:** `qml/components/methods/ColorTemperature.qml` + `tests/tst_ColorTemperature.qml` (the smallest pair), `qml/components/methods/TimeZones.qml` + `tests/tst_TimeZones.qml`
-**Background:** [shared UI pieces](../dev/core/shared-ui-pieces.md) › Pure helpers (check that no helper already does the job: `Utils`, `Search`, `GridPlacement`, `SurfaceContext`, …), `docs/dev/generated/files.md` (`grep` it for what a file does)
+**Background:** `docs/dev/generated/files.md` under `qml/components/methods/` (check that no helper already does the job: `Utils`, `Search`, `GridPlacement`, `SurfaceContext`, …; `grep` it for what a file does)
 
 ## Files
 1. `qml/components/methods/<domain>/<Name>.qml` (the root only for a generic helper): `pragma Singleton`, a `QtObject`, functions and readonly constants.
@@ -13,7 +13,7 @@ A helper is a singleton in `qml/components/methods/` holding pure functions: geo
 ## Steps
 1. Is the helper inside an engine's `folder` or `files` (`scripts/engines.json`)? Then it's an engine edit: `/engine-change`.
 2. Which domain owns it? A helper of one domain goes in `qml/components/methods/<domain>/` with its `$domains` entry in `scripts/engines.json` (`uses`, `tables`, `prefix` for rows), added when the folder is new; only a generic helper two or more domains use goes in the root.
-3. Look for an existing helper first (shared UI pieces, `files.md`).
+3. Look for an existing helper first (`files.md`).
 4. Write the helper. Import only `QtQuick`; other helpers of the folder need no import. Put a comment on every function saying what goes in and what comes out, and a purpose comment above the root object.
 5. Write the test. `name` matches the helper, and there is one `test_*` function per behaviour, with a message on any `compare` whose point isn't obvious. Repo files such as the built schema come through `RepoFiles { id: files }` (`files.json("path")`, `files.text("path")`), which lives in `tests/`.
 6. Run `scripts/run_tests.sh <Name>`.
@@ -33,5 +33,4 @@ A helper is a singleton in `qml/components/methods/` holding pure functions: geo
 - `python3 scripts/check_qmllint.py`
 
 ## Docs to update
-- A line in [shared UI pieces](../dev/core/shared-ui-pieces.md) › Pure helpers if other features should reuse it.
 - The doc of the feature whose mechanics it implements.

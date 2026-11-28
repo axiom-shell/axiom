@@ -37,7 +37,7 @@ New translation keys are added by the pre-commit hook.
 - **Text fields** follow the push pattern (`StyledTextEntry`: push values in unless focused, act on `textEdited`); see [qml-pitfalls](../dev/core/qml-pitfalls.md).
 - **Takeovers.** A card that takes over something on this PC (compositor mode, locker, idle, polkit, greeter) belongs to an `x-takeover` setting, and only that card changes it.
 - **Secrets** typed in a card go to `SecretsManager`, never the draft (`CalendarAccountsCard`).
-- **Reuse.** Check [shared-ui-pieces](../dev/core/shared-ui-pieces.md) before drawing anything; a second copy of a pattern becomes a shared piece.
+- **Reuse.** Check [shared-ui-pieces](../dev/generated/shared-ui-pieces.md) before drawing anything; a second copy of a pattern becomes a shared piece.
 
 ## Check it
 - `scripts/dev/verify.sh`

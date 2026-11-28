@@ -2,7 +2,7 @@
 
 > **Files:** `tests/EngineRows.qml`, `tests/tst_EngineRows.qml`, `tests/enginerows/`, `scripts/engines.json`, `scripts/manifests.py`, `scripts/check_engines.py`, `scripts/engines-baseline.json`, `scripts/engines-exceptions.json`, `.claude/skills/engine-change/SKILL.md`, `docs/recipes/engine-change.md`, `docs/recipes/new-engine.md`
 > **Config:** none
-> **Related:** [Testing](../testing.md), [Shared UI pieces](shared-ui-pieces.md) (Pure helpers)
+> **Related:** [Testing](../testing.md), [Files](../generated/files.md) (`qml/components/methods/`)
 
 What an engine is, the shape every engine facade takes, the rules that keep an engine readable, and the row format and runner its contract tests are written in. Read it before adding a decision module to `qml/components/methods/`, before writing rule rows for a helper, and before changing `tests/EngineRows.qml`.
 

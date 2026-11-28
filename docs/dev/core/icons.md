@@ -2,7 +2,7 @@
 
 > **Files:** `qml/assets/fonts/MaterialSymbolsRounded.ttf`, `qml/assets/fonts/VERSION`, `qml/config/json/material-symbols.json`, `scripts/gen_icons.py`, `qml/config/Appearance.qml`, `qml/components/reusable/StyledIcon.qml`, `qml/services/ui/IconManager.qml`, `qml/components/methods/Search.qml`, `qml/components/reusable/StyledComboEntry.qml`, `qml/components/forms/SchemaField.qml`, `scripts/check_icons.py`
 > **Config:** none of its own; `x-control: "icon"` on a string setting makes it an icon field
-> **Related:** [Shared UI pieces](shared-ui-pieces.md), [Schema annotations](schema-annotations.md), [Testing](../testing.md)
+> **Related:** [Shared UI pieces](../generated/shared-ui-pieces.md), [Schema annotations](schema-annotations.md), [Testing](../testing.md)
 
 Every icon is a Material Symbols name (`"wifi"`, `"battery_full"`) that `StyledIcon` draws in the icon font. Axiom bundles that font, so there's nothing to install and every machine draws the same version.
 
