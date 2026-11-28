@@ -2455,8 +2455,7 @@ class CheckDocs(unittest.TestCase):
                 "ghostGone": {"new": "ghostNow", "why": "fixture"}, "ghostKept": {"new": "ghostNew", "why": "fixture"}}))
             code, out = run_check(root, "check_docs.py", files=[
                 ("qml/components/reusable/GhostSite.qml", qml("property int ghostKept: 0")),
-                ("docs/dev/ghost.md", "`ghostGone.x`\n`ghostKept.x`\n"),
-                ("docs/dev/core/shared-ui-pieces.md", (root / "docs/dev/core/shared-ui-pieces.md").read_text() + "\nGhostSite\n")])
+                ("docs/dev/ghost.md", "`ghostGone.x`\n`ghostKept.x`\n")])
         self.assertEqual(code, 1)
         self.assertEqual(missed(out, ["docs/dev/ghost.md:1: `ghostGone.x`: ghostGone was renamed to ghostNow"]), [], out)
         self.assertNotIn("ghostKept", out)
