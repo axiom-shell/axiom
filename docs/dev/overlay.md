@@ -58,7 +58,7 @@ Notes are shared documents behind modules; their own doc says how.
 - The bar editor's New menu… (`OverlayManager.newMenuFor(zone, index, path)`) saves a new `popout` menu at once (`addSavedMenu` → `_commitNew`), the menu draft takes it as saved (`ConfigDraft.adopt`), and only then does it set the field in the bar draft and open the menu in Layouts. So the bar draft never points at an unsaved menu.
 
 ### Page windows
-- A view type with `window: true` (`x-window`) can leave the overlay for a window of its own (`PageWindowManager`, `qml/shell/PageWindows.qml`, `hosts/window/PageWindow`)..
+- A view type with `window: true` (`x-window`) can leave the overlay for a window of its own (`PageWindowManager`, `qml/shell/PageWindows.qml`, `hosts/window/PageWindow`).
 - `opened(key)` (a view type or a Custom page's name) focuses the window and answers true when that page is out. `OverlayPanel.openPage` asks it first, so everything that opens a page by name (launcher commands, keybinds, `openSetting`, `axiom ipc overlay page`, a link) goes to the window instead. A navigator tab click doesn't, so it shows the card.
 - A link followed from a window (`ShellManager.followLink` notes it as `linkFromWindow`) to a page that is itself out focuses that window; any other opens the overlay, and `OverlayPages` sets the way back to `window:<type>`, so the back chip names that page and `followLinkBack` closes the overlay and focuses the window.
 
