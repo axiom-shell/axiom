@@ -32,7 +32,9 @@ QtObject {
   property string fitText: ""
   property bool fitWarning: false
   // Where to change what the fit line says, beside it (an `x-link`: {
-  // setting } or { page }), or null
+  // setting } or { page }), or null: fitLink puts a SettingsLink beside the
+  // fit line (GridCanvas), an outdated login screen's to its settings card,
+  // the lock screen's under another locker to `Lockscreen.mode`
   property var fitLink: null
   // Arrows under the canvas title moving it along its edge (an edge
   // menu's): what they say ("" for no arrows), whether they run up and
@@ -57,7 +59,10 @@ QtObject {
   property string notEditableHint: ""
 
   // The line under the Size row at `path` of a form
-  // (SchemaPropertiesForm.fieldNote), "" for any other row
+  // (SchemaPropertiesForm.fieldNote; LayoutsPanel takes this target for
+  // it), "" for any other row: under every Size row (a page's, a menu's, a
+  // screen layout's) a muted line saying what it comes to, the page's
+  // being the monitor that shrinks it most
   function sizingNote(path) {
     return root._sizingNotes.noteFor(path);
   }
@@ -67,7 +72,8 @@ QtObject {
     return root._sizingNotes.shrinkClause(shrunkTo, screen);
   }
 
-  // The line under a module's own Content size (`contentSize`, a % or null)
+  // The line under a module's own Content size (`contentSize`, a % or
+  // null), handed to EditorInspector.moduleNote
   function moduleSizingNote(contentSize) {
     return root._sizingNotes.moduleLine(contentSize);
   }

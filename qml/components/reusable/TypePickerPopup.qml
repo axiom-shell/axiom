@@ -12,8 +12,9 @@ import qs.components.methods
 // { type, label, icon?, image?, detail?, group?, keywords? } (image: a
 // picture drawn in place of the glyph, an app's icon; detail: a faint
 // second text after the label, elided), shown in the order given, or
-// with `groups` (the schema's `x-libraryGroups`) under a heading per
-// group (LibraryOrder.grouped). The caller tracks what it opened this
+// with `groups` (the schema's `x-libraryGroups`, one of which each type
+// joins with `x-libraryGroup`) under a heading per group
+// (LibraryOrder.grouped). The caller tracks what it opened this
 // for. `current` is the type shown as picked: its row ends in a check, and
 // the list opens on it (an empty search) with it highlighted; `keepOrder`
 // keeps the types in a group as given, not by label. `openAt(item)` opens it under `item` (or above it when there's no

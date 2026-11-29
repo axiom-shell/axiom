@@ -18,8 +18,9 @@ import qs.components.reusable
 // drafts survive leaving a page or closing the overlay).
 // After a link took the user to another page (ShellManager.followLink), a
 // back chip leads the arrows: back arrow and that page's icon.
-// Kept as its own item, anchored directly to the overlay's screen edge,
-// so it doesn't move when the current page's content height changes.
+// Kept as its own item, pinned to the edge, not the box: anchored directly
+// to the overlay's screen edge, so it doesn't move when the current page's
+// content height changes.
 Surface {
   id: root
 

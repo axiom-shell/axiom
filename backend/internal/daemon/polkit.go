@@ -65,9 +65,13 @@ func namesOf(found []sessx.Found) []string {
 	return names
 }
 
-// stopOthers stops the polkit agents of this session (their units when the
-// user manager is ours, then their processes), each recorded before it is
-// stopped; matches outside the session are logged and left alone.
+// stopOthers stops the polkit agents of this session (session.Scope: the same
+// WAYLAND_DISPLAY, runtime dir and bus): their units (systemctl --user stop,
+// when the user manager is ours), then their processes (SIGTERM, up to a
+// second). Each is recorded before it is stopped (the unit in the state
+// record, the process's argv, environment and cwd in the runtime record), so
+// handBack can start the same agent again. Another session's agents are
+// logged and left alone.
 func (d *Daemon) stopOthers(ctx context.Context, re *regexp.Regexp, units []string) stopOthersResult {
 	scope := d.sessionScope()
 	o, closeBus := d.teardownOptions(ctx, &sessx.Runtime{})

@@ -5,9 +5,13 @@
 #              installed copy):
 #                greeter-session.sh         axiom's greeter in a compositor
 #                                           of its own: sway (sway.conf
-#                                           beside this), else Hyprland
-#                                           (hyprland.lua), also when sway
-#                                           can't start; if neither can,
+#                                           beside this: no binds, no bar,
+#                                           no XWayland, numlock on), else
+#                                           Hyprland (hyprland.lua: logo
+#                                           off, numlock on, no animations),
+#                                           also when sway exited non-zero
+#                                           without the failure marker (it
+#                                           couldn't start); if neither can,
 #                                           greetd's text greeter, agreety,
 #                                           so a login is always possible
 #                greeter-session.sh shell   (from that compositor) the
@@ -15,10 +19,15 @@
 #                                           it loads the bundle and runs
 #                                           greeter.qml on it), its log in the
 #                                           greeter's state folder
-#                                           (greeter.log); if it fails
+#                                           (greeter.log, emptied at each
+#                                           start; it and the compositor's
+#                                           log are greetd's user's, so
+#                                           read them with sudo); if it fails
 #                                           without starting a session, once
 #                                           more on its fallback config
-#                                           only; then the compositor exits,
+#                                           only (--safe: the snapshot,
+#                                           never the bundle; qs exits
+#                                           non-zero on a broken load); then the compositor exits,
 #                                           and greetd starts the session or
 #                                           the greeter again (agreety
 #                                           instead, when the second try
@@ -34,7 +43,8 @@ if [ -f "$install/.greeter-source" ]; then
   read -r kind dir <"$install/.greeter-source"
   [ "$kind" = package ] && [ -f "$dir/qml/greeter.qml" ] && copy=$dir
 fi
-# Where axiom greeter and ThemeManager find that snapshot
+# Where axiom greeter and Paths.greeterFallbackUrl find that snapshot
+# (without it, fallback/ beside the code)
 export AXIOM_GREETER_FALLBACK="$install/fallback/"
 # The axiom binary: the install's own copy (root's), else a packaged one
 axiom="$install/bin/axiom"

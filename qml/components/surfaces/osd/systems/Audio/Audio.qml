@@ -7,7 +7,12 @@ import qs.components.surfaces.osd.engine
 // icon through) and the device-switch card ("Output", "Input", "Output and
 // input" while the other tile holds the same device). AudioWatch reads
 // PipeWire; a switch is judged here, settled or not, a mute and a level
-// only while the device is settled
+// only while the device is settled. The device is the physical one
+// (AudioManager.deviceKey: its device id, else the Bluetooth address, else
+// the node), judged once the new node has bound: a headset's profile
+// switch, which replaces its nodes, is no switch. Its name is the node's
+// nick unless a sound chip's generic one, else its description without
+// the profile it ends with, else (a built-in chip) the kind's name
 OSDSystem {
   id: root
 

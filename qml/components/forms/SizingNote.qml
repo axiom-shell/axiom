@@ -8,8 +8,9 @@ import qs.components.methods
 // Look & Feel Card and Content sizes (the numbers: Sizing.breakdown), and
 // what shrinks it (`fit`: { screen, scale, capped, card }, an entry of
 // OverlayManager.fitOf or the same for a menu or a screen layout; null for
-// none, a popout's is only known per open). Shared by the Layouts editor's
-// targets (EditTarget.sizingNote) and the bar editor's widget popouts.
+// none, a popout's is only known per open). One I18n.tr per sentence.
+// Shared by the Layouts editor's targets (EditTarget.sizingNote) and the
+// bar editor's widget popouts.
 QtObject {
   id: root
 
@@ -26,6 +27,7 @@ QtObject {
   readonly property var _breakdown: Sizing.breakdown(root.own, root._global, root.fit?.scale ?? null, root.fit?.capped ?? false)
 
   // The clause saying a surface is shrunk to `shrunkTo` % to fit `screen`
+  // (the Layouts targets reach it as EditTarget.shrinkClause)
   function shrinkClause(shrunkTo, screen) {
     return I18n.tr("Shrunk to {0}% to fit {1}", shrunkTo, screen);
   }

@@ -115,10 +115,13 @@ QtObject {
 
   // Saves one option of a module shown in `host` (an OverlaySlot's host) at
   // once, to the module's place in the saved config (its card's
-  // `saveProperty`). False, nothing written, in a preview, with no module
-  // id, while the layouts have unsaved edits (their save would overwrite
-  // it), for a host with no layout to write to, or when the module isn't
-  // there or saves can't be made.
+  // `saveProperty`): writes `<module path>.properties.<key>` through
+  // SettingsManager.commitValues, finding the module in its host's layout
+  // (an overlay page or menu by `host.id`, the desktop layout the screen
+  // matches). Nothing is written in a preview, with no module id, while
+  // the layouts have unsaved edits (their save would overwrite it), for a
+  // host with no layout to write to, or when the module isn't there or
+  // saves can't be made: false then.
   function saveModuleProperty(host, moduleId, key, value) {
     if (host?.preview || !moduleId || root.layoutsDirty)
       return false;

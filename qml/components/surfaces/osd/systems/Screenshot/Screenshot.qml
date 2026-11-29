@@ -3,10 +3,11 @@ import QtQuick
 import qs.components.surfaces.osd.engine
 
 // Screenshots on the OSD: a screenshot taken (ScreenshotManager's
-// lastShot: not one opened in the annotator, nor one taken for a caller),
+// lastShot: not one opened in the annotator, not one taken for a caller),
 // only ever its card: the picture in place of the icon, what happened (the
 // service's own words, already translated), Copied to the clipboard (unless
-// a late save wasn't) and the folder. A click on it opens the picture (ScreenshotWatch's activate)
+// a late save wasn't) and the folder. Its card takes a click: ScreenshotWatch's
+// activate opens the picture
 OSDSystem {
   model: "event"
   onAdd: "card"

@@ -7,7 +7,8 @@ import qs.components.reusable
 // The top of the Notifications card (the section's `x-intro`): where the
 // toasts sit, on PlaceIntro's screen picker with its own eight dots, and a
 // Show button (its `trailing`) sending a test notification, toasted with the
-// settings as edited, as the OSD and dock cards' Show
+// settings as edited (the readers read the editors' previews), as the OSD and
+// dock cards' Show
 PlaceIntro {
   id: root
 

@@ -7,7 +7,8 @@ import qs.services.core
 import qs.services.compositor
 import qs.services.system
 
-// The shell's signals, link navigation and screen targeting
+// The shell's signals, link navigation and screen targeting. The signals
+// are the ones modules connect to instead of calling each other directly.
 QtObject {
   id: root
 

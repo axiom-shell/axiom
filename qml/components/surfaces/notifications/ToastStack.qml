@@ -56,6 +56,8 @@ Scope {
   // attached box's show (its rows' heights arriving as it loaded), a
   // binding loop that left the box open over the popout.
   readonly property int toastMaxHeight: Widget.px(260)
+  // A toast's drawn height; until it draws it counts at its tallest
+  // (toastMaxHeight)
   function _heightOf(key) {
     return root._heights[key] ?? root.toastMaxHeight;
   }

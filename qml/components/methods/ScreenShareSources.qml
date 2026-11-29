@@ -44,7 +44,8 @@ QtObject {
   }
 
   // The hookup targets that point `kind`'s portal at axiom's picker, the
-  // binary at `bin`. xdph runs its picker binary with no arguments (axiom
+  // binary at `bin`: the one the daemon runs, written by its path, as the
+  // portals' PATH may not have it. xdph runs its picker binary with no arguments (axiom
   // knows it by xdph's environment); xdpw runs its chooser through sh;
   // niri has none: the daemon adds its portal line itself while axiom runs
   // (screenshare.portalLine).

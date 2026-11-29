@@ -11,8 +11,15 @@ import qs.components.forms
 // First page: what axiom is, language and name, and the overlay's size
 // (this window is sized as the overlay is, so it's the preview), and where the
 // compositor can be set up, Use recommended: the Recommended setup list
-// (RecommendedSetupManager) applied at once, its rows under a fold. Its
-// compositor mode row applies on Finish, like the Compositor page's choice
+// (RecommendedSetupManager) applied at once, its rows under a fold. The Use
+// recommended button runs the Apply at once, like every page here applies as
+// you go, with a summary line ("Applying...", "Done", "{0} failed") and the
+// rows under "What this turns on", closed unless a row fails. Its compositor
+// mode row is a `later` row: ticked, it calls OnboardingManager.chooseMode
+// ("managed"), and finish() still commits the mode, like the Compositor
+// page's choice. It starts unticked for a config of the user's own
+// (OnboardingManager.recommendedMode isn't managed), tickable by hand. Nothing
+// warns if the button isn't pressed
 OnboardingPage {
   id: root
 

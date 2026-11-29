@@ -12,7 +12,9 @@ import qs.services.compositor
 // front, so two requests never fight over the screen. A Wi-Fi password or
 // drive passphrase asked from its menu stays in its row instead.
 //
-// A source calls request(spec, onAnswer, onCancel) and keeps the id:
+// A source is the service that owns the request, and calls
+// request(spec, onAnswer, onCancel) from there, never from UI; it keeps
+// the id and withdraw()s it when the request ends elsewhere.
 //   spec: { icon (a glyph), title, message, code (shown large: a
 //   PIN or passkey), entered (how many of code's digits are typed, -1
 //   none), fields [{ key, label, secret, digits, maxLength }], actions

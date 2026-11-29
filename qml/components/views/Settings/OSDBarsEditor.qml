@@ -87,7 +87,8 @@ ColumnLayout {
 
   // A kind from the picker: "<System>" adds that one-bar system; a list's
   // kind ("<System>:<kind>") adds a bar to its system's item (switching
-  // its bars on), or the item with only that bar (its `barOnly`). With an
+  // its bars on), or the item with only that bar and its `barOnly` (Audio's
+  // `shows: []`, `card: false`: no icons or cards appear unasked). With an
   // order set, its key goes at its end (shown last, as it would be)
   function add(kindType) {
     const at = kindType.indexOf(":");

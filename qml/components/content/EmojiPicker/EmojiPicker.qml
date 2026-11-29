@@ -11,8 +11,8 @@ import qs.components.content.parts
 import qs.components.methods
 
 // Emoji to copy (EmojiManager, as the launcher's ";" does): a search field,
-// Unicode's groups as tabs and a grid, most used first until you search or
-// pick a group. Click one to copy it; the line under the grid names the one
+// Unicode group tabs and a virtualised GridView, most used first until you
+// search or pick a group. Click one to copy it; the line under the grid names the one
 // under the pointer. A short card is a row of the most used.
 // properties: { showSearch, showGroups }
 Panel {

@@ -9,7 +9,10 @@ import qs.components.reusable
 // (OSDEngine.tileOf's) as its icon, or its short label (a layout's code),
 // in a rounded square: on the accent while `on` (the fill fading in), its
 // icon in the faint text colour while off (a mute also struck through:
-// SlashedIcon). The one that just changed is ringed (the ring fading in
+// SlashedIcon). Its icon is always the feature's base icon, never its _off
+// form: off is told by the missing fill and the faint icon, and only a mute
+// (`slash`) is also struck through, since a plain speaker doesn't read as
+// muted. The one that just changed is ringed (the ring fading in
 // and out) and pops in. Hovered, it takes a state layer over it and names
 // itself and its state; with `canToggle` a click runs its action
 // (`toggled`). With `highlight` (its system selected in the settings'

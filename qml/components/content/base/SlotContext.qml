@@ -42,10 +42,10 @@ QtObject {
   // room for the key figure only (by px once laid out, so a module isn't
   // built compact and rebuilt before it has a size)
   readonly property bool compact: embedded && ((cols <= 2 && rows <= 2) || _tooNarrow || _tooShort)
-  // What the grid grows it to: what it wants, but never less than its full
-  // layout needs (fullMinHeight inside the padding), so growing shows the
-  // full layout and never shrinks it back to compact. 0 when it wants
-  // nothing, or is too narrow for the full layout (taller wouldn't help)
+  // What the grid grows it to: what it wants, never less than fullMinHeight
+  // inside the padding, so growing shows the full layout and never shrinks
+  // it back to compact. 0 when it wants nothing, or is too narrow for the
+  // full layout (taller wouldn't help)
   readonly property real growHeight: wantedHeight > 0 && !_tooNarrow ? Math.max(wantedHeight, fullMinHeight + fullPad * 2) : 0
   // No card box (an overlay page, an edge menu or the lock screen with
   // moduleBorders off)

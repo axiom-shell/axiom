@@ -28,7 +28,9 @@ import qs.components.methods
 // silent), run by its desktop entry's handler (registerHandler).
 //
 // The history keeps NotificationsConfig.maxEntries alerts and
-// quietMaxEntries silent ones, none older than their age limits; with
+// quietMaxEntries silent ones, none older than their age limits, the
+// silent ones counted apart so status notes never push real
+// notifications out; with
 // clearOnFocus an app's entries go when one of its windows is focused,
 // with followApps one its app withdraws goes too.
 Singleton {
@@ -200,8 +202,9 @@ Singleton {
 
   // A click on a notification (a Notification or an entry, with its live
   // Notification or null): runs its default action, then focuses its app's
-  // window (NotificationsConfig.clickFocuses: the app can't raise itself
-  // under niri, as the server sends no activation token); without a
+  // window (NotificationsConfig.clickFocuses: the server sends no
+  // xdg-activation token with the action, so niri, and Hyprland without
+  // focus_on_activate, refuse the app's own raise); without a
   // default action it opens the app (openApp). False if nothing happened.
   function activate(entry, live) {
     const action = (live?.actions ?? []).find(a => a.identifier === "default");

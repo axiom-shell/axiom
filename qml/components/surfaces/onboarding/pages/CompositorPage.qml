@@ -18,7 +18,9 @@ import qs.components.views.Settings
 // need in the compositor's config (IntegrationHookup: copy or Apply) and
 // the keyboard and touchpad. The mode is only applied on Finish. Its paths
 // and names come from the compositor's config writer
-// (CompositorConfigManager), so nothing here is one compositor's.
+// (CompositorConfigManager) and CompositorManager.displayName, so nothing on
+// it is one compositor's. Once a hookup is in (includeDone, autostartDone),
+// the "won't start axiom" warnings go, here and on Finish.
 OnboardingPage {
   id: root
 

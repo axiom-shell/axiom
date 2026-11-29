@@ -148,9 +148,9 @@ Scope {
         readonly property bool autoDismiss: false
         implicitWidth: Math.min(LauncherConfig.width, root.screen.width - Widget.px(64))
         // On a side edge the panel runs along it; on the top or bottom
-        // edge, the box grows from that edge, so a search field at its
-        // other end (reversed under the top edge, not reversed over the
-        // bottom one) stays put
+        // edge, the box grows from that edge, so it holds the height too
+        // when the field is at its other end (reversed under the top edge,
+        // not reversed over the bottom one), and the field stays put
         holdHeight: popout.vertical || LauncherConfig.reverse === (popout.edge === ScreenEdge.Top)
         shown: popout.isOpen
         onCloseRequested: popout.hide()

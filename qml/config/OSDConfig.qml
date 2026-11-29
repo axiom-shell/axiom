@@ -5,7 +5,9 @@ import qs.services.core
 
 // Reader for the OSD section (the on-screen displays of levels, lock keys,
 // the keyboard layout, toggles and the track). Named OSDConfig because
-// `OSD` is the module type.
+// `OSD` is the module type. The OSDs are read through a JSON string
+// (`_osdsJson`) so a reload that leaves the list unchanged doesn't rebuild
+// them; a system type listed twice keeps its first item.
 QtObject {
   id: root
 

@@ -19,14 +19,19 @@ Item {
   required property OverlayGrid grid
   // Room to grow into ({ width, height }, either optional), null for none
   property var stretch: null
-  // Where the modules are shown, handed to each as `host` (see OverlaySlot)
+  // Where the modules are shown, handed to each as `host` (see OverlaySlot).
+  // A Custom page adds its name as `page`, its `id`, `padded: true` and
+  // `bare: !OverlayConfig.moduleBorders` (one setting for every page): with
+  // module borders off its modules drop their card box but keep their padding
   property var host: ({
       "kind": "overlay"
     })
 
   // What each module is drawn at: laid out at its slot's size over this,
   // then scaled to fill it (a menu's, MenusConfig.layoutOf). The
-  // grid itself is laid out at `grid`'s card size, drawn
+  // grid itself is laid out at `grid`'s card size, drawn. StyledIcon finds
+  // this zoom up its parents and draws unfilled symbols with the
+  // distance-field renderer, which scales cleanly
   property real zoom: 1
 
   // The least the grid spans ({ cols, rows }) whatever its modules reach
@@ -51,7 +56,7 @@ Item {
   }
   // Where the grid's edge is (GridPlacement.grown): -1 at its top (a page,
   // a top or side menu), 1 at its bottom (a bottom menu). Growing takes the
-  // free rows that way first, then grows away from it
+  // free rows in its columns that way first, then grows away from it
   property int growTowards: -1
   // Where each module is shown: its place, grown
   readonly property var places: {

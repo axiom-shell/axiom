@@ -16,7 +16,7 @@ import qs.services.ui
 // its own (the Keybinds page's filters are left alone). `sections` keeps to
 // some sections (by title); undescribed binds show only with
 // `showUndescribed`. A short card runs the first binds along one row;
-// compact, the count. `style` "keyboard" shows a keyboard under `mods`
+// compact, the count (compact keys on the setting, never on the pick). `style` "keyboard" shows a keyboard under `mods`
 // instead; "auto" picks it when its full layout fits. A click on one of axiom's
 // binds opens it in the Keybinds editor.
 // properties: { sections, showUndescribed, showSearch, style, mods }

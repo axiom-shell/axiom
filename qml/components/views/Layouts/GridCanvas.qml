@@ -12,8 +12,9 @@ import qs.components.views.base
 // grid of quarter cards, drawn at the scale that fits, with room around them
 // to drop into (left of or above the grid shifts it to make room). Drag a
 // module to move it, an edge or corner to resize it; a library module
-// dropped into a gap shrinks to fit it, and one dropped onto modules
-// pushes them aside (GridEditor's plans, shown live while dragging).
+// dropped into a gap shrinks to fit it, one dropped onto modules pushes
+// them aside, and a module moved onto a module of the same size to swap
+// with it (GridEditor's plans, shown live while dragging).
 // Drag a box on the background (Shift: adding) or Shift/Ctrl+click
 // modules to select several, then drag one to move them all.
 // A WorkArea: the icon, title and count in its header, then at its
@@ -38,7 +39,7 @@ WorkArea {
   property string edge: ""
   // An edge menu's screen around it ({ x, y, w, h } in grid units from
   // the grid's origin, GridPlacement.screenBox), else null: drawn as a
-  // dashed outline, with what lies outside it tinted (it'd scroll)
+  // dashed outline, with the units outside it tinted (they'd scroll)
   property var screenBox: null
   // That screen's size in px ({ width, height }), for what's drawn on it in
   // px: the band along its edge taken by the bars and border, or reserved
@@ -143,10 +144,12 @@ WorkArea {
   readonly property var places: root.list.map(module => module?.place ?? null)
   // The centre of their frame drawn faintly (GridEditor.guideFrame): a
   // screen layout's screen, the page's modules (what the overlay
-  // centres), an edge menu's screen along its edge
+  // centres), an edge menu's screen along its edge and its modules across
+  // it
   readonly property var centreLines: GridPlacement.centreGuides(root.dragLayer.editor.guideFrame(root.places, []))
   // While a module is carried or resized: wherever it lines up with the
-  // others (where they'd be) or is centred among them, or on a bounded
+  // others (where they'd be) or is centred among them (the frame is the
+  // cover of the other modules, excluding those carried), or on a bounded
   // grid (GridPlacement.alignments)
   readonly property var guidePlaces: root.dragLayer.previewPlaces ?? root.places
   readonly property var guides: {

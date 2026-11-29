@@ -237,9 +237,12 @@ Item {
       flick.contentY = bottom - flick.height;
   }
 
-  // Where each note was left (EditsManager, by path), so reopening it
-  // comes back there. Keyed by the path it was opened at, not bound to it:
-  // a rename of the open note would change the key and scroll to the top
+  // A ScrollMemory keyed by the note's path keeps where each note was left
+  // (EditsManager, in memory), so reopening it comes back there; a reload
+  // from disk keeps the place. Keyed by the path it was opened at, set when
+  // the note changes, not bound to it: a rename of the open note would
+  // change the key and scroll to the top. A jump to a line or a match
+  // cancels the restore
   ScrollMemory {
     id: memory
     flickable: root._flick

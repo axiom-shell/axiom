@@ -5,7 +5,15 @@
 // config, and format 1 from before) to the greeter's folder, and the
 // install keeps a snapshot of it (fallback/) for when the bundle doesn't
 // load. Only data crosses: this pipeline, the greeter's own, turns it
-// into a config.
+// into a config: the same as config.json's, over the candidates in order
+// (the bundle's greeter.json, then the fallback's, then the schema
+// defaults), with why each was skipped in Result.Problems. A format-1 file
+// is converted; a format-2 one from a newer axiom (the user's updated
+// before the greeter's copy) is still tried as the current version, with
+// its unknown keys pruned. An older greeter copy therefore prunes a key
+// the newer axiom renamed (Interface.contentSize, say) and the login
+// screen runs without it until the greeter is updated (Settings >
+// Greeter > Update).
 package greeter
 
 import (

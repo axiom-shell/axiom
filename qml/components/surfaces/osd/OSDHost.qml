@@ -130,9 +130,10 @@ Item {
           "entry": e
         })))), root.osd.barOrder)
   // Their keys in that order, one string: it changes only as a bar comes,
-  // goes or moves, so the bars' Repeater builds each one anew then, never
-  // handing one bar's delegate another system's (its design and watcher
-  // would meet midway: a VolumeBar given Brightness's watcher)
+  // goes or moves, so the bars' Repeater (keyed by "<type>/<key>") builds
+  // each one anew then, never handing a delegate another system's bar (its
+  // design and watcher would meet midway: a VolumeBar given Brightness's
+  // watcher)
   readonly property string _levelKeys: root._levelEntries.map(e => e.key).join("\n")
   // The tiles it may show, in order (ids), their English names, and each
   // one now (OSDEngine.tileOf's, the watchers')

@@ -14,7 +14,8 @@ import QtQuick
 QtObject {
   id: root
 
-  // A size setting (%) as a factor; null follows the level above: 1
+  // A size setting (%) as a factor; null follows the level above: 1. Turning
+  // a size's switch on stores 100 (x-auto's `start`), so nothing moves.
   function factor(value) {
     return value === null || value === undefined ? 1 : value / 100;
   }

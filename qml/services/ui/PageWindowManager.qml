@@ -8,7 +8,10 @@ import qs.services.compositor
 // Page windows: overlay tool pages (`x-window`) popped out into windows of
 // their own (shell/PageWindows, hosts/window/PageWindow). A page is built
 // in one place at a time, as its state lives in singletons: while it's in
-// a window, the overlay shows a box in its place (PoppedOutCard).
+// a window, the overlay shows a box in its place (PoppedOutCard). A page
+// is out only while it's in Overlay.items (OverlayConfig.viewEntry):
+// removing it from config closes its window, and putting it back doesn't
+// reopen one.
 //   popOut(type)   closes the overlay and opens the page in a window
 //   popIn(type)    closes the window and opens the page in the overlay
 //   focus(type)    closes the overlay and goes to the page's window (its
@@ -92,8 +95,9 @@ Singleton {
       root._activeType = "";
   }
 
-  // The compositor's window for a page: ours (this shell's app id) by its
-  // title, null before it's mapped
+  // The compositor's window for a page: ours (this shell's app id, one for
+  // every qs window: there's no per-window app id) by its title, null
+  // before it's mapped
   function _windowOf(type) {
     const title = root.titleOf(type);
     return CompositorManager.windows.find(win => win.title === title && win.appId === Quickshell.appId) ?? null;

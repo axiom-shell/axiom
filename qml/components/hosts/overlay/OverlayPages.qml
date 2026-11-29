@@ -31,8 +31,8 @@ Item {
   property bool built: false
   property var viewsConfig: OverlayConfig.views || []
   // Every config change is a new views array, so the pages are keyed by
-  // their JSON: a string only notifies when it really changes, and pages
-  // aren't rebuilt by edits elsewhere (e.g. each settings change)
+  // the views' JSON: a string only notifies when it really changes, and
+  // pages aren't rebuilt by edits elsewhere (e.g. each settings change)
   readonly property string _viewsKey: JSON.stringify(viewsConfig)
   property var viewsModel: buildViewsModel(JSON.parse(_viewsKey))
   property int currentIndex: 0

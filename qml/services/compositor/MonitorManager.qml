@@ -529,8 +529,8 @@ Singleton {
   // 1.25 or 1.5 on a laptop, which blurs and misaligns the shell. The
   // onboarding, finding it on a first run, rounds those down: a saved
   // layout with every scale whole (MonitorLayout.wholeScaleRules), which
-  // axiom's layer applies like any other. A whole scale (2 on a HiDPI
-  // panel) is left alone, and nothing happens once a layout is saved, or
+  // axiom's layer applies like any other. A scale of 2 stays, so a HiDPI
+  // panel stays readable, and nothing happens once a layout is saved, or
   // when no scale is fractional.
   function useWholeScale() {
     if (outputs.length === 0) {

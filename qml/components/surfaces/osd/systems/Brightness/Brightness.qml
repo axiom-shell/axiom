@@ -9,7 +9,8 @@ import qs.components.surfaces.osd.engine
 // BrightnessWatch's `setAt`), not one a refresh found or idle dimming;
 // every such set counts, so a key at its limit still shows the bar. A
 // plain bar: its drag and scroll set the monitors through the watcher
-// (setLevel)
+// (setLevel). It gates itself, not held by the watcher's settle window
+// (a key just after a start or a list edit shows)
 OSDSystem {
   // Within 500 ms of axiom's own set: its reading comes in the same pass
   countsWithin: ({

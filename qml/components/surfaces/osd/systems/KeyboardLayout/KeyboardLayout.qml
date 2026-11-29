@@ -5,10 +5,12 @@ import qs.components.surfaces.osd.engine
 // Keyboard layout on the OSD: the input source in use, by its own short
 // label (a layout's code, an input method's あ) and its kind's icon;
 // hidden with one source, unusual past the first. A switch is its icon;
-// a changed list is a config reload, and a change just after the focused
-// window changed is that window's own input method coming back (fcitx5,
-// shareState off) unless axiom switched then (KeyboardLayoutWatch reads
-// InputSourceManager and the focused window)
+// a changed list is a config reload, and a change within 1 s of the
+// focused window changing is the focused window's own input method coming
+// back (fcitx5 keeps one per window with shareState off) unless axiom
+// switched then (KeyboardLayoutWatch reads InputSourceManager and the
+// focused window). fcitx5's own switch popup is off while
+// Input.keyboard.method.showSwitchPopup is
 OSDSystem {
   // Only a switch from one source to another shows: none current (or the
   // list appearing) is nothing, and the label read again for the same

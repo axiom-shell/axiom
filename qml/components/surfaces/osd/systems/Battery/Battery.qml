@@ -7,7 +7,9 @@ import qs.components.surfaces.osd.engine
 // Charging / Fully charged / Plugged in, the time to full; it folds back
 // as it's unplugged) and the battery dropping to low, then critical (its
 // card, critical on the warning colour, only through
-// BatteryManager.levelEvent, never the level alone). BatteryWatch reads
+// BatteryManager.levelEvent, never the level alone). Critical also sends
+// urgent notification beside its card (NotificationManager.announce,
+// `urgency` critical) unless Battery.notify is off. BatteryWatch reads
 // BatteryManager; nothing is judged with no battery
 OSDSystem {
   // A drop to low or critical opens the OSD while a window rule pauses

@@ -13,9 +13,13 @@ import qs.components.reusable
 // picker (applied once, on a click), a restart of the portal so it takes
 // effect, and a try of the picker. Under niri there is no hookup and no
 // restart: the daemon adds the portal's line while axiom runs and takes it
-// out when it stops (a link as the file: the user adds the line by hand). The body of the ScreenSharing card
-// (ScreenSharingStatus, whose card shows `statusLabel` in its header) and
-// of the onboarder's System page.
+// out when it stops (a link as the file: the user adds the line by hand). Only
+// its Apply writes the portal's files (not niri's). The portal reads its
+// config as it starts, so Restart (the daemon's screenshare.restartPortal:
+// no systemctl from QML) restarts xdg-desktop-portal and this compositor's
+// backend (ScreenShareSources.portals' busName), which ends a share running.
+// The body of the ScreenSharing card (ScreenSharingStatus, whose card shows
+// `statusLabel` in its header) and of the onboarder's System page.
 ColumnLayout {
   id: root
 

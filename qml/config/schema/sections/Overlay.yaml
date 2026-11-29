@@ -24,6 +24,8 @@ properties:
           all: Every monitor
         x-link: {setting: General.screen}
       names: null
+  # The page switcher is pinned to the edge, not the box, since the box
+  # changes height with each page.
   navigator:
     x-scope: look
     x-group: Page switcher
@@ -33,6 +35,8 @@ properties:
     enum: [bottom, top]
     x-enumLabels: {bottom: Bottom, top: Top}
     default: bottom
+  # auto drops the other tabs to icons when all names don't fit; current names
+  # only the current tab; icons names none. Tool tabs are icons only anyway.
   navigatorLabels:
     x-scope: look
     x-group: Page switcher

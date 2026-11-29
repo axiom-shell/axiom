@@ -10,7 +10,12 @@ import (
 	"github.com/axiom-shell/axiom/backend/internal/screenshare"
 )
 
-// How long portal-wait waits for the daemon to take the portal's name
+// How long portal-wait waits for the daemon to take the portal's name.
+// Under niri xdg-desktop-portal needs axiom.portal (data/portal/, installed
+// by install.sh into ~/.local/share/xdg-desktop-portal/portals/, by the
+// package into /usr/share) and the name's D-Bus activation file, whose
+// `axiom portal-wait` waits up to 15 s for the daemon to take the name:
+// xdg-desktop-portal may start first at login.
 const portalWaitFor = 15 * time.Second
 
 func portalWaitCommand() *Command {

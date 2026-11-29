@@ -1,8 +1,10 @@
 // Package lockscreen makes `axiom lock` dependable. With the built-in locker
-// (Lockscreen.mode "quickshell") it succeeds only when the shell confirms
-// the lock screen is up on every output, else tries harder (a shell
-// started locked), then fails loudly: there is no other locker to fall
-// back on. With the user's own locker ("none") it runs their lock
+// (Lockscreen.mode "quickshell") `axiom lock` (and `axiom ipc lockscreen
+// lock`) asks the shell and exits 0 only once the shell confirms the
+// lock screen is up on every output (its session lock secure, the
+// compositor having acknowledged it, with a lock surface on each), else
+// tries harder (a shell started locked), then fails loudly: there is no
+// other locker to fall back on. With the user's own locker ("none") it runs their lock
 // command. A shell that dies while locked is started again at once,
 // locking before anything else. Nothing here unlocks: only PAM, in the
 // shell, does (docs/dev/features/lockscreen.md).
@@ -23,7 +25,11 @@ import (
 type Options struct {
 	// AskShell asks the running shell to lock (ipc lockscreen lock)
 	AskShell func(ctx context.Context) error
-	// StartLocked (re)starts the shell with AXIOM_LOCK_ON_START=1
+	// StartLocked (re)starts the shell with AXIOM_LOCK_ON_START=1, which
+	// locks before anything else shows, once per process: the variable
+	// stays in its environment, so a reload after the unlock doesn't lock
+	// again (Lockscreen.qml's `lockState.startedLocked`, kept across
+	// reloads)
 	StartLocked func(ctx context.Context) error
 	// Mode is Lockscreen.mode, and Command Lockscreen.lockCommand (the
 	// user's own locker, for mode "none")
@@ -42,21 +48,26 @@ type Options struct {
 	Go func(func(context.Context))
 }
 
-// State is what the shell last reported.
+// State is what the shell last reported. Surfaces are the lock surfaces it
+// built (LockManager.builtinSurfaces) and Outputs the monitors connected
+// (General.outputs): a monitor without a surface keeps the lock
+// unconfirmed.
 type State struct {
 	// Locked: the session lock is up and the compositor acknowledged it
 	Locked bool `json:"locked"`
 	// Holding: the shell holds the session lock or is taking it,
-	// acknowledged or not. A shell that dies so is restarted locked: the
-	// acknowledgement can be missing while the compositor keeps the
-	// session locked (a lock taken over by a reloaded generation never
-	// sees it again), and nothing else would take the lock back
+	// acknowledged or not (see held): a shell that dies so is restarted
+	// locked, as nothing else would take the lock back
 	Holding  bool `json:"holding"`
 	Surfaces int  `json:"surfaces"`
 	Outputs  int  `json:"outputs"`
 }
 
-// held: the session is locked, or being locked, by the shell.
+// held: the session is locked, or being locked, by the shell: Holding,
+// not Locked, is what a restart must lock again. A lock a reloaded
+// generation took over never sees the compositor's acknowledgement
+// again (Locked stays false), and a shell restarted unlocked then left
+// niri's red screen.
 func (s State) held() bool {
 	return s.Locked || s.Holding
 }

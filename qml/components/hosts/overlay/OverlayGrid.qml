@@ -7,8 +7,9 @@ import qs.components.methods
 // times the page's own sizing, at most two filling the height
 // (OverlayConfig.layoutFor), their content laid out at `unit` and drawn
 // `zoom` (its Content size factor) times that, so text stays at the Content
-// size on every monitor. Each overlay page, page window and the
-// onboarder has its own; a page that still overflows is shrunk by its
+// size on every monitor. All of it comes from one object, so a page's card,
+// zoom and cap never come from two bindings. Each overlay page, page window
+// and the onboarder has its own; a page that still overflows is shrunk by its
 // PageBox.
 QtObject {
   id: root

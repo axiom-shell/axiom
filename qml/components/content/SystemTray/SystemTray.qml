@@ -4,7 +4,8 @@ import QtQuick
 import qs.components.content.parts
 
 // A tray item's menu. Its submenus open beside it, in its popout's
-// submenu (SubPopout, BarPopouts.submenu).
+// submenu (SubPopout, BarPopouts.submenu). Popout-only content, rooted in a
+// plain Item rather than a Card or Panel.
 Item {
   id: root
 

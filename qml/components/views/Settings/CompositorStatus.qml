@@ -119,7 +119,9 @@ ColumnLayout {
 
   // The Recommended setup list is offered once after a save into managed
   // mode (RecommendedSetupManager.offered); its button reads Close once an
-  // Apply has finished
+  // Apply has finished. Not now or Close ends the offer, as does the mode
+  // leaving managed; the onboarder's Finish saves through commitValues, so it
+  // never makes it
   readonly property bool offersRecommended: RecommendedSetupManager.offered && root.mode === "managed" && !root.pending
   readonly property var _recommendedStates: RecommendedSetupManager.ids.map(id => RecommendedSetupManager.rows[id].state)
   readonly property bool recommendedRan: root._recommendedStates.some(state => state !== "idle") && !root._recommendedStates.some(state => state === "pending" || state === "running")

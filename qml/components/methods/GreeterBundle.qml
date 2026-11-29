@@ -11,14 +11,19 @@ import QtQuick
 QtObject {
   id: root
 
-  // The sections exported whole
+  // The sections exported whole: Interface so the greeter's controls are
+  // sized and rounded as on the desktop, and Greeter holds the wallpaper
+  // blur (layout.backdrop.blur, at blurStrength)
   readonly property var sections: ["Greeter", "Appearance", "Interface", "General", "Weather"]
 
   // The bundle for `config`: its sections, the wallpapers renamed through
   // `wallpaperUrls` ({ the user's url: the bundle's copy }; a wallpaper
   // without a copy is left out, and the background falls back to its
   // color), the monitor layouts, and the Input options marked x-greeter
-  // (`inputSchema`: Input's schema)
+  // (`inputSchema`: Input's schema: the part switches, the input sources,
+  // keyboard, mouse, touchpad and cursor). The greeter runs no input
+  // method, so its compositor takes only the sources' xkb layouts
+  // (render.XkbLayouts), the ones the password is typed on
   function exportConfig(config, inputSchema, wallpaperUrls) {
     const out = {
       "format": config.format,

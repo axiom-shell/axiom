@@ -10,7 +10,9 @@ import qs.components.content.base
 // Current weather, plus the next hours and days where they fit (the days
 // beside it in wide slots), centred as one block; compact, the figure (in
 // a row along a strip). Its place and unit are its own `location` and
-// `units`, empty and default: the Weather settings'.
+// `units`, empty and default: the Weather settings'. The copy target for
+// data that arrives after build: a Skeleton while there is none and no error,
+// an EmptyState for the error, a spinner only for an action in progress.
 // properties (card): { showHourly, showDaily, showDetails, location, units }
 Card {
   id: root

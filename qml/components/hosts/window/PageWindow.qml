@@ -10,7 +10,8 @@ import qs.components.hosts.overlay
 // One overlay tool page in a window of its own (PageWindowManager): a
 // header with its name, its unsaved dot and the way back into the
 // overlay, and the page below, laid out on a grid of the page's own sizing
-// on the screen it opened on (so it never stretches with the window),
+// on the screen it opened on (the card size comes from that screen, never from
+// the window's size, so content keeps the overlay's size and never stretches),
 // filling the window's height and growing wider to a cap
 // (BaseView.windowed), shrunk as a whole only below its least size.
 FloatingWindow {

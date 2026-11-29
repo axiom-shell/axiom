@@ -25,10 +25,15 @@ import qs.services.ui
 // An Apply runs RecommendedSetup.steps one at a time: the later rows (the
 // onboarder's compositor mode, applied on Finish), one commit of every
 // setting (a takeover save: an explicit user action, so nothing else may
-// commit these paths this way), the screen-sharing hookup and portal step,
-// the app hookups, and the greeter install last (its root prompt). A failed
-// commit fails every row in it and stops the run; a hookup or portal failure
-// marks only its own row.
+// commit these paths this way; the run goes on once axiom has answered,
+// commitValues' done(ok)), the screen-sharing hookup, then the portal step
+// (its restart waits while a share runs, ScreenShareManager.shareActive, as
+// it would end it: the row then offers Restart), the app hookups, and the
+// login screen last (the greeter install, its root prompt; forms/GreeterSetup
+// shows under the list afterwards). It waits up to 10 s while Polkit, turned
+// on in this run, is still starting, and fails as busy if another install is
+// running. A failed commit fails every row in it and stops the run; a hookup
+// or portal failure marks only its own row; earlier steps stay applied.
 //
 // `offered` (the Compositor card shows the list once after a save into
 // managed mode) is kept across reloads. IPC `recommendedSetup`: rows, check,

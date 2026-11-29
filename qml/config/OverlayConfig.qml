@@ -227,7 +227,11 @@ QtObject {
   }
 
   // Card grid layout (see GridPlacement for the geometry). Card radius/border
-  // follow Appearance so the overlay matches the shell.
+  // follow Appearance so the overlay matches the shell. The spacing is layout
+  // px, so it scales with the zoom: a grid drawn in drawn px (OverlayGrid.fixedUnit)
+  // takes GridPlacement.gapOf its zoom as its gap, and the size helpers take
+  // that gap (unitOf, span, stepOf, fineUnit, trackSizes, whose `sizes.gap`
+  // rectPx reads, and the menu and screen lattices).
   readonly property int cardSpacing: GridPlacement.cardSpacing
   // The inner padding a module lays its content out within (Card/Panel
   // `pad`): none when bare, less in a quarter slot (Widget's density)

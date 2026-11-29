@@ -24,7 +24,9 @@ import qs.components.views.Settings // qmllint disable unused-imports
 // again slides, with no rebuild. On Top under the chrome (LayerStack: after
 // the backdrop, before the backing window), held while closed (a pixel
 // drawing nothing); on Overlay over a fullscreen window while shown (its
-// slot's layer).
+// slot's layer). Under it, shell/Overlay's BackdropRequest dims the whole
+// monitor under the bars and border, as dark as Overlay.backdrop while
+// Overlay.showBackdrop.
 ReservedAreaWindow {
   id: root
 

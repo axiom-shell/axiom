@@ -4,8 +4,9 @@ import qs.components.surfaces.osd.engine
 
 // Screen recording on the OSD: axiom's own recording, one tile, lit and
 // unusual while on, hidden with no recorder; either way its icon. A click
-// on it only stops a recording running (RecordingWatch reads
-// ScreenshotManager)
+// on it only stops a recording running (its actionOf: screenRecord's
+// `close`, only while it runs, so OSDHost.toggleable is a binding;
+// RecordingWatch reads ScreenshotManager)
 OSDSystem {
   // I18n.tr("Screen recording")
   exposes: [

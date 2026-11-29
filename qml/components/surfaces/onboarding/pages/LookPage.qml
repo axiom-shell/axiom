@@ -13,7 +13,13 @@ import qs.components.content.WallpaperPicker
 
 // The look: the wallpaper folder, bar style, screen border and the example
 // setups (applied at once) here, with the wallpaper picker and theme list
-// beside it
+// beside it as they are. With the folder missing it offers the compositor's
+// own wallpapers, named by CompositorManager.displayName. The example setups
+// are PreviewTiles drawing an ExampleScreen, one Tab stop each: a click
+// applies one at once (SavedConfigsManager.applyExample, keeping the running
+// config first as every apply does), and the applied one is the tile's accent
+// ring and fill plus an Applied chip on its screen. Workspaces is `personal`
+// scope, so an example doesn't undo the Workspaces step.
 OnboardingPage {
   id: root
 

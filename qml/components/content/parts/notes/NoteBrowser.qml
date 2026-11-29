@@ -10,7 +10,8 @@ import qs.components.reusable
 // The notes folder, one level at a time: folders first, then notes. A
 // folder opens on click; the path above goes back up. Notes and folders
 // can be made, renamed and sent to the trash here. The search field above
-// looks through every note's name and text instead (NotesManager.search).
+// looks through every note's name and text instead (NotesManager.search):
+// name matches first, then grep -F line matches (0-based).
 DropdownSurface {
   id: root
 

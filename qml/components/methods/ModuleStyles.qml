@@ -10,8 +10,9 @@ QtObject {
   // The style to draw: `style` unless it is "auto", else the style of the
   // first of `candidates` ([{ style, minWidth, minHeight }], px, in
   // preference order) with `width >= minWidth && height >= minHeight`, else
-  // the last candidate, or "" for none. A list ends with its fallback at
-  // minWidth 0, minHeight 0, so it is explicit and always fits.
+  // the last candidate, or "" for none. Candidates go in px from
+  // Appearance.fontSize (never cols/rows), ending with the fallback at
+  // minWidth: 0, minHeight: 0, so it is explicit and always fits.
   function resolvedStyle(style, candidates, width, height) {
     if (style !== "auto")
       return style;

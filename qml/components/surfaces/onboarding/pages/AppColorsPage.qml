@@ -12,7 +12,9 @@ import qs.components.forms
 // Theme integrations (other apps in axiom's colors), the onboarding's last
 // page before Checks: each marked by whether the app is installed, then
 // the switched-on ones' hookups (IntegrationHookup). Optional: nothing on
-// it needs a decision
+// it needs a decision, so it doesn't lengthen the System page's choices.
+// Each integration is one SwitchRow with a leading installed tick, in two
+// FormColumns.
 OnboardingPage {
   id: root
 

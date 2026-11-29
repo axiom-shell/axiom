@@ -14,7 +14,9 @@ import qs.components.reusable
 // (ShellManager.osdPinned: it follows the tab), the system or bar
 // selected last outlined on it (ShellManager.osdFocus); off as the page
 // opens, and again as the card folds or goes (another category, the
-// overlay closing).
+// overlay closing). Every edit from the two editors replaces the OSD's whole
+// `systems` list (or its `barLayout`, or its `barOrder`) through the settings
+// draft (`EntryListCard.edit`), so it shows live and waits for Save.
 EntryListCard {
   id: root
 

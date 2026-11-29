@@ -84,10 +84,10 @@ Item {
 
   // Bar popout only: which way the popout grows as the content does
   // (BarPopouts.growth), "down" in a card. Content that grows keeps its
-  // controls on the side it grows from: with `flips`, its column's items
-  // show in reverse order while it grows "up" (from a bottom bar, or low
-  // on a side bar), the controls last, by the bar (see LayoutOrder for
-  // what the column may hold).
+  // controls on the side it grows from: `flips` flips to show its column in
+  // reverse while it grows "up" (from a bottom bar, or low on a side bar),
+  // the controls last, by the bar (see LayoutOrder for what the column may
+  // hold).
   readonly property string growth: root.embedded ? "down" : root.wrapper?.growth ?? "down"
   readonly property bool growsUp: root.growth === "up"
   property bool flips: false

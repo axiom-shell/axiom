@@ -9,7 +9,7 @@ import qs.services.core
 // Which app streams use the camera or share the screen, from active
 // PipeWire links (no polling), and the apps holding a camera's device open
 // themselves (axiom's `camera.state`, internal/camera: Chromium and
-// Electron apps such as Vesktop read V4L2, not PipeWire): the Privacy
+// Electron apps such as Vesktop read V4L2, and PipeWire never sees V4L2): the Privacy
 // widget's indicators and the OSD's camera and screen sharing statuses. Video comes from a
 // `Video/Source` node (a camera, xdg-desktop-portal's screencast) or a
 // program's `Stream/Output/Video` (niri's own screencast stream) into an

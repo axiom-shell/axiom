@@ -16,7 +16,8 @@ import qs.components.surfaces.screenlayout
 // start. Only the modules take clicks (the input mask): the rest of the
 // desktop is clicked through. The keyboard only on a click, and only
 // while a module takes typing (x-keyboard, e.g. Notes): otherwise clicking
-// a clock would take it from the focused window.
+// a clock would take it from the focused window; a click on a window gives
+// it back.
 PanelWindow {
   id: root
 

@@ -6,9 +6,12 @@ import qs.components.surfaces.osd.engine
 // name it). One coming up is its card (their names, Connected, the first
 // one's address); one taken down on screen is the unlit icon; the last
 // one going down that nobody took down on screen is a "Disconnected"
-// card. Every change counts, the user's or not (a drop, an autoconnect);
-// up and down are judged across connecting and disconnecting, and a row
-// appearing (Tailscale's first status) or going away is neither. Its card
+// card ("on screen" is the mark within `userWindow`, 15 s: a VPN taken
+// down by a keybind or IPC gets the card, one from the OSD's own tile the
+// icon). Every change counts, the user's or not (a drop, an autoconnect).
+// Each VPN is judged by its last settled state, so up and down are judged
+// across connecting and disconnecting, and a row appearing (Tailscale's
+// first status) or going away is neither. Its card
 // folds back as the VPNs go down. VpnWatch reads VpnManager; nothing is
 // judged with no VPN
 OSDSystem {

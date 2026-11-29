@@ -7,7 +7,8 @@ import qs.services.core
 // Math, units and currencies through qalc (libqalculate, which fetches and
 // caches its own exchange rates), for the launcher's calculator rows and
 // the Calculator module. Each caller evaluates under its own key, so they
-// don't take each other's answers:
+// never take each other's answers (when qalc only echoes its input back,
+// that counts as no answer):
 //   evaluate(key, expr)   asks for expr (debounced; "" forgets the key's)
 //   resultFor(key, expr)  qalc's answer once it's in, else ""
 //   busyFor(key)          an answer is on its way

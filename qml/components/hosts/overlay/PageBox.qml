@@ -12,8 +12,9 @@ import qs.components.methods
 // sizes, so no binding loop. Shared by the overlay's pages, page windows and
 // the onboarder.
 // No page host scales its own page (a Loader that zooms its item uses
-// ZoomLoader). Not a ZoomFrame: that clips, has no whole-px placement and fits
-// only.
+// ZoomLoader). A page that doesn't fit its room (wider than the screen, higher
+// than two cards) is shrunk as a whole by its PageBox.fitScale. Not a
+// ZoomFrame: that clips, has no whole-px placement and fits only.
 Item {
   id: root
 

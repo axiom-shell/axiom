@@ -8,7 +8,8 @@ import qs.components.surfaces.menu
 // A menu's modules in another menu's submenu (SubPopout, loaded as
 // "Submenu/MenuSubmenu" by a Submenu module): its MenuBody, at the card
 // size of the menu it opens from, scaled by its own Card and Content
-// sizes. Its modules' host is this menu's, marked `submenu`.
+// sizes. Its modules' host is this menu's, marked `submenu`. Rooted in a
+// plain Item, like SystemTray.
 Item {
   id: root
 
