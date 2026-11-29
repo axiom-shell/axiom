@@ -62,9 +62,10 @@ RULES = {
 def _placed(hits, patterns):
     engines = manifests.engines()[0]
     held = [p for entry in engines.values() for p in manifests.held_paths(entry)]
+    roots = manifests.roots()
     for f in qml_modules.qml_files():
         rel = f.relative_to(ROOT).as_posix()
-        if not any(manifests.within(rel, r) for r in manifests.roots()) or any(manifests.within(rel, h) for h in held):
+        if not any(manifests.within(rel, r) for r in roots) or any(manifests.within(rel, h) for h in held):
             continue
         placed = manifests.pattern_of(rel, patterns)
         if len(placed) != 1:
@@ -189,15 +190,19 @@ def _piece_home(hits, patterns, usage):
             hits.add(piece, "piece-home", f"{Path(piece).stem}:{next(iter(areas), 'no users')}")
 
 
-def _pressable(hits):
-    """A MouseArea with its own onClicked or onPressed and no `// not Pressable: <why>` line above it, outside Pressable.qml."""
-    glob = manifests.content_rules()["pressable"]
+def _content_files(rule, own):
+    """(rel, text, code) of each QML file the rule's `$contentRules` glob covers, except `own`."""
+    glob = manifests.content_rules()[rule]
     for f in qml_modules.qml_files():
         rel = f.relative_to(ROOT).as_posix()
-        if not fnmatch.fnmatch(rel, glob) or rel == PRESSABLE_FILE:
-            continue
-        text = f.read_text()
-        code = qml_modules.blank_comments(text)
+        if fnmatch.fnmatch(rel, glob) and rel != own:
+            text = f.read_text()
+            yield rel, text, qml_modules.blank_comments(text)
+
+
+def _pressable(hits):
+    """A MouseArea with its own onClicked or onPressed and no `// not Pressable: <why>` line above it, outside Pressable.qml."""
+    for rel, text, code in _content_files("pressable", PRESSABLE_FILE):
         lines = text.split("\n")
         found = []
         for m in re.finditer(r"\bMouseArea\s*\{", code):
@@ -216,13 +221,7 @@ def _pressable(hits):
 
 def _drag_threshold(hits):
     """A pointer delta compared with an integer, or a threshold property set to one, outside Widget.qml."""
-    glob = manifests.content_rules()["drag-threshold"]
-    for f in qml_modules.qml_files():
-        rel = f.relative_to(ROOT).as_posix()
-        if not fnmatch.fnmatch(rel, glob) or rel == THRESHOLD_FILE:
-            continue
-        text = f.read_text()
-        code = qml_modules.blank_comments(text)
+    for rel, text, code in _content_files("drag-threshold", THRESHOLD_FILE):
         found = [(m.start(), m.group(2)) for m in DRAG_TEST.finditer(code) if POINTER_DELTA.search(m.group(1))]
         found += [(m.start(1), m.group(1)) for m in THRESHOLD_PROP.finditer(code)]
         hits.add_at(rel, "drag-threshold", text, found)

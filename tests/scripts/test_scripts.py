@@ -340,6 +340,7 @@ class ConfigUsage(unittest.TestCase):
     def test_naming_matches_of(self):
         usage = self.ref.usage
         for word in ("StyledText", "Sparkline", "Pressable"):
+            self.assertTrue(usage.naming(word), word)
             self.assertEqual(usage.naming(word), usage.of(rf"\b{word}\b"), word)
         own = ("qml/components/reusable/Pressable.qml",)
         self.assertEqual(usage.naming("Pressable", exclude=own), usage.of(r"\bPressable\b", exclude=own))
