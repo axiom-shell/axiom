@@ -22,7 +22,7 @@ baselines, `ratchet` and `add_to_baseline` for symbol baselines that only shrink
 `blank_strings`) for a run's hits,
 `new_rules`, `waive` and `rule_statements` for a check's `RULES` and exceptions, `expand` for the files
 a manifest's paths hold, `new_listed` for those of the entries a manifest gained since a base, `module_name` for a
-folder's QML module name.
+folder's QML module name, `cycle_edges` for the edges of a graph that lie on a cycle.
 """
 import ast
 import collections
@@ -471,6 +471,43 @@ def add_stubs(out, stubs):
 def module_name(rel_dir):
     """The QML module name (`qs.a.b`; `qs` for qml/ itself) of a folder given relative to qml/."""
     return ".".join(("qs",) + Path(rel_dir).parts)
+
+
+def cycle_edges(graph):
+    """The edges `(a, b)`, sorted, of `graph` ({node: [node]}) that lie on a cycle: both ends in one strongly
+    connected component."""
+    nodes = sorted(set(graph) | {w for ws in graph.values() for w in ws})
+    index, low, on, stack, comp = {}, {}, set(), [], {}
+    for root in nodes:
+        if root in index:
+            continue
+        work = [(root, iter(sorted(graph.get(root, ()))))]
+        index[root] = low[root] = len(index)
+        stack.append(root)
+        on.add(root)
+        while work:
+            v, children = work[-1]
+            for w in children:
+                if w not in index:
+                    index[w] = low[w] = len(index)
+                    stack.append(w)
+                    on.add(w)
+                    work.append((w, iter(sorted(graph.get(w, ())))))
+                    break
+                if w in on:
+                    low[v] = min(low[v], index[w])
+            else:
+                work.pop()
+                if work:
+                    low[work[-1][0]] = min(low[work[-1][0]], low[v])
+                if low[v] == index[v]:
+                    while True:
+                        w = stack.pop()
+                        on.discard(w)
+                        comp[w] = v
+                        if w == v:
+                            break
+    return sorted((a, b) for a in graph for b in set(graph[a]) if comp[a] == comp[b])
 
 
 def build_tree(out, only=None):

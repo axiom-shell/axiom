@@ -19,10 +19,12 @@ new there, or it moved to another file.
                                                 lists, re-key a moved entry, drop the fixed ones
 """
 import argparse
+import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_engines  # noqa: E402
 import gen_docs  # noqa: E402
 import manifests  # noqa: E402
 import qml_modules  # noqa: E402
@@ -88,6 +90,59 @@ def _edit_points(hits, patterns):
                 hits.add(MANIFEST, "edit-points", f"{name}.tests:{test}")
 
 
+def _layer(module):
+    """A module's layer: methods 0, qs.config 1, a service folder 2, every other module 3."""
+    if module == "qs.components.methods" or module.startswith("qs.components.methods."):
+        return 0
+    if module == "qs.config":
+        return 1
+    return 2 if module == "qs.services" or module.startswith("qs.services.") else 3
+
+
+def _cycle_unit(module):
+    """A module's node in the cycle graph: the service folders are one."""
+    return "qs.services" if _layer(module) == 2 else module
+
+
+def _layering(hits, usage):
+    """Cycles (a file's imports on a cycle edge of the cycle-unit graph, one hit per type of the imported module the file names,
+    else one for the module) and imports of a higher layer (qs.config may import qs.services.core)."""
+    files = [f.relative_to(ROOT).as_posix() for f in qml_modules.qml_files()]
+    modules = {f: qml_modules.module_name(Path(f).parent.relative_to("qml")) for f in files}
+    stems = {}
+    for f, module in modules.items():
+        stems.setdefault(module, set()).add(Path(f).stem)
+    imports = {}
+    for f in files:
+        for module in set(check_engines.IMPORT.findall(qml_modules.blank_comments((ROOT / f).read_text()))):
+            if (module == "qs" or module.startswith("qs.")) and module != modules[f]:
+                imports.setdefault((modules[f], module), []).append(f)
+    graph = {}
+    for a, b in imports:
+        if _cycle_unit(a) != _cycle_unit(b):
+            graph.setdefault(_cycle_unit(a), []).append(_cycle_unit(b))
+    on_cycle = set(qml_modules.cycle_edges(graph))
+    for (a, b), importers in sorted(imports.items()):
+        for f in importers:
+            if (_cycle_unit(a), _cycle_unit(b)) in on_cycle:
+                named = sorted(s for s in stems.get(b, ()) if re.search(rf"\b{re.escape(s)}\b", usage.files[f]))
+                for symbol in named or [b]:
+                    hits.add(f, "layering", f"cycle:{symbol}")
+            if _layer(a) < _layer(b) and (a, b) != ("qs.config", "qs.services.core"):
+                hits.add(f, "layering", f"{Path(f).stem}:{b}")
+
+
+def _engine_trace(hits, patterns):
+    engines = manifests.engines()[0]
+    held = [*manifests.adapter_paths(engines), *(p for e in engines.values() for p in e["owners"])]
+    for f in sorted({m for entry in patterns.values() for m in qml_modules.expand(entry["members"], ".qml")}):
+        if f == check_engines.TRACE_FILE or any(manifests.within(f, h) for h in held):
+            continue
+        text = (ROOT / f).read_text()
+        hits.add_at(f, "engine-trace", text, [(m.start(), f"EngineTrace.{m.group(1)}")
+                                               for m in check_engines.TRACE.finditer(qml_modules.blank_comments(text))])
+
+
 def _manifest_errors(patterns):
     """The manifest's own errors past the reader's: a rule id that isn't a family rule, a prefix the engine manifest uses."""
     errors = [f"{MANIFEST}: {name}.rules names {rule}, not a family rule"
@@ -108,6 +163,8 @@ def survey():
     _placed(hits, patterns)
     _doc(hits, patterns)
     _edit_points(hits, patterns)
+    _layering(hits, gen_docs.Usage())
+    _engine_trace(hits, patterns)
     found = hits.found()
     exceptions, more = qml_modules.load_exceptions(EXCEPTIONS, set(RULES))
     return found, errors + _manifest_errors(patterns) + more + qml_modules.waive(found, exceptions, "scripts/patterns-exceptions.json")

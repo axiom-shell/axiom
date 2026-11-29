@@ -1119,6 +1119,14 @@ class Ratchet(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.qm.new_rules(base, path, {"a"}, root=self.root)
 
+    def test_cycle_edges(self):
+        self.assertEqual(self.qm.cycle_edges({}), [])
+        self.assertEqual(self.qm.cycle_edges({"a": ["b"], "b": []}), [])
+        self.assertEqual(self.qm.cycle_edges({"a": ["b"], "b": ["a"]}), [("a", "b"), ("b", "a")])
+        graph = {"a": ["b", "d"], "b": ["c"], "c": ["a", "e"], "d": ["e"], "e": ["f"], "f": ["e"], "g": ["g"]}
+        self.assertEqual(self.qm.cycle_edges(graph),
+                         [("a", "b"), ("b", "c"), ("c", "a"), ("e", "f"), ("f", "e"), ("g", "g")])
+
     def test_expand(self):
         tree = Path(self.tmp.name) / "tree"
         for rel in ("a/x.go", "a/b/y.go", "a/z.txt", "c/check_1.py", "c/d/check_2.py", "c/other.py"):
@@ -2005,6 +2013,62 @@ class CheckPatterns(unittest.TestCase):
             "scripts/patterns.json: placed reader.members:qml/config",
             "placed: a `.qml` file under a `$roots` folder"]), [], out)
         self.assertNotIn("qml/shell.qml: placed", out)
+
+    def test_layering(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, base = fixture_repo(tmp, *self.PATHS)
+            cfg = [("qml/config/X.qml", "import QtQuick\nimport qs.services.ui\n// A fixture.\nQtObject {}\n")]
+            code, out = run_check(root, "check_patterns.py", "--base", base, files=cfg)
+            self.assertEqual(code, 1)
+            self.assertEqual([l for l in out.splitlines() if "layering" in l and l.startswith("qml/")],
+                             ["qml/config/X.qml: layering X:qs.services.ui: not in the baseline (fix it, or add an exception with its reason to patterns-exceptions.json)",
+                              "qml/config/X.qml: layering cycle:qs.services.ui: not in the baseline (fix it, or add an exception with its reason to patterns-exceptions.json)"], out)
+            (root / "qml/config/X.qml").unlink()
+            code, out = run_check(root, "check_patterns.py", "--base", base, files=[
+                ("qml/config/X.qml", qml("property var c: ConfigManager.config", "import qs.services.core")),
+                ("qml/services/apps/Y.qml", qml("property int n: 1", "import qs.services.session"))])
+            self.assertNotIn("layering", out)
+            for path in ("qml/config/X.qml", "qml/services/apps/Y.qml"):
+                (root / path).unlink()
+            cycle = [("qml/components/xa/A.qml", qml("B {}", "import qs.components.xb")),
+                     ("qml/components/xb/B.qml", qml("A {}", "import qs.components.xa")),
+                     ("qml/components/xa/C.qml", qml("property int n: 1", "import qs.components.xb"))]
+            code, out = run_check(root, "check_patterns.py", "--base", base, files=cycle)
+            self.assertEqual(code, 1)
+            self.assertEqual(missed(out, ["qml/components/xa/A.qml: layering cycle:B: ", "qml/components/xb/B.qml: layering cycle:A: ",
+                                          "qml/components/xa/C.qml: layering cycle:qs.components.xb: "]), [], out)
+            self.assertNotIn("A.qml: layering cycle:qs", out)
+
+    def test_layering_move(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def plant(root):
+                write(root, "qml/components/xa/A.qml", qml("B {}", "import qs.components.xb"))
+                write(root, "qml/components/xb/B.qml", qml("A {}", "import qs.components.xa"))
+                edit_json(root / "scripts/patterns-baseline.json", lambda d: d.update({
+                    "qml/components/xa/A.qml": {"layering": ["cycle:B"]}, "qml/components/xb/B.qml": {"layering": ["cycle:A"]}}))
+            root, base = fixture_repo(tmp, *self.PATHS, plant=plant)
+            git(root, tmp, "mv", "qml/components/xb", "qml/components/xc")
+            write(root, "qml/components/xa/A.qml", qml("B {}", "import qs.components.xc"))
+            write(root, "qml/components/xc/B.qml", qml("A {}", "import qs.components.xa"))
+            code, out = run_check(root, "check_patterns.py", "--base", base, "--update-baseline")
+            self.assertEqual(code, 0, out)
+            code, out = run_check(root, "check_patterns.py", "--base", base)
+            data = json.loads((root / "scripts/patterns-baseline.json").read_text())
+        self.assertEqual((code, out), (0, "patterns ok\n"))
+        self.assertEqual(data["qml/components/xc/B.qml"], {"layering": ["cycle:A"]})
+        self.assertEqual(data["qml/components/xa/A.qml"], {"layering": ["cycle:B"]})
+        self.assertNotIn("qml/components/xb/B.qml", data)
+
+    def test_engine_trace(self):
+        owned, traced = "qml/services/ui/OwnedManager.qml", "qml/services/ui/TracedManager.qml"
+
+        def plant(root):
+            edit_json(root / "scripts/patterns.json", lambda d: d["topic-service"]["members"].extend([owned, traced]))
+            edit_json(root / "scripts/engines.json", lambda d: d.update(demo=demo_entry(owners=[owned])))
+        code, out, _ = self.run_patterns(plant=plant, files=[(path, qml("Component.onCompleted: EngineTrace.record(1)")) for path in (owned, traced)])
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, [f"{traced}: engine-trace TracedManager:EngineTrace.record"]), [], out)
+        self.assertNotIn(owned, out)
 
     def test_doc(self):
         code, out, _ = self.run_patterns(plant=lambda root: edit_json(

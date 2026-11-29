@@ -1,3 +1,321 @@
 {
-  "_comment": "Files and names allowed to break a pattern rule, each with its reason; scripts/check_patterns.py fails an entry that waives nothing."
+  "_comment": "Files and names allowed to break a pattern rule, each with its reason; scripts/check_patterns.py fails an entry that waives nothing.",
+  "ConfigManager": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the config readers read the data owners in services/core: a lasting cycle by design"
+  },
+  "ThemeManager": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the config readers read the data owners in services/core: a lasting cycle by design"
+  },
+  "FileManager": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the config readers read the data owners in services/core: a lasting cycle by design"
+  },
+  "I18n": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "Paths": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "General": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "Appearance": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "OverlayConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "MenusConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "Apps": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "WorkspacesConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "ChatConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "CustomWidgetsConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "LauncherConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "BarsConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "InputConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "Theme": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "ThemeIntegrations": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "MonitorsConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "KeybindsConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "NotificationsConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "CompositorConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "GreeterConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "CalendarConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "MarketsConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "Screenshots": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "Idle": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "DockConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "SelfUpdate": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "LockscreenConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "BluetoothConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "OSDConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "Style": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "DesktopConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "CommunitySetups": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "NotesConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "PomodoroConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "StopwatchConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "TailscaleConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "TodoConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "WeatherConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "WindowLookConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "WindowSwitcherConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "PolkitConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "IconsConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "BatteryConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "DrivesConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "NightLight": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "UpdatesConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "VpnConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "BarStyle": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "Widget": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "PopoutsConfig": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  }
 }
