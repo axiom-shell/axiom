@@ -25,8 +25,7 @@ import (
 //	          user's hyprland.lua loads
 //	managed   ~/.config/hypr/hyprland.lua itself, loading user/*.lua after it
 //
-// It needs Hyprland's Lua config (0.55+): axiom's own evals and dispatches
-// are all Lua (hl.*). One Lua layer covers the binds, the required
+// It needs Hyprland's Lua config (0.55+). One Lua layer covers the binds, the required
 // settings (allow_session_lock_restore, a named rule suppressing maximize
 // requests, a workspaces animation), the window look and blur, the monitor
 // profiles, the strips and the user's window rules. The rules are last in

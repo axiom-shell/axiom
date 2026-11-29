@@ -65,6 +65,9 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 - `BarManager.liveReports()` gives the selected bar's reports, one per screen: they feed the board's fit line and lane meters, the chips' crowded badge and the inspector's sizing text.
 - A widget in the editor's board is live (`preview: true`): it opens no menu and takes no input. `BarContainer.widgetModel` keeps each widget's `configIndex`, since widgets hidden in config aren't on the bar; a widget drawn one box per item is several hosts with one `configIndex`, selected, hovered and reported as one.
 
+### Workspaces
+- The widget: the purpose comments of `Workspaces.qml`, `WorkspaceStrip`, `WorkspaceGridStrip` and `CellContents`; what a cell shows first is `WorkspaceCells.pick`'s, and the wheel scrolls a strip through `CompositorManager.stepStrip`.
+
 ## Invariants
 ### Ends and widgets at the edges
 - End widgets line up with windows. At an end that isn't held, a solid or pill bar's first and last widgets sit the screen margin from the side edge (with the border off, the larger of margin and padding; `BarEnds.endInset`), a solid bar and pills alike. What isn't part of the frame, a floating bar's islands and a transparent bar's widgets, ends where windows start: the frame or the bars it makes way for, plus the compositor's `gaps_out` (with no backend, the screen margin; `BarEnds.windowInset`). A floating bar's own float gap counts only across it.
