@@ -26,7 +26,7 @@ A new engine is a cross-system change: run it under `/orchestrate` with an archi
 7. Run `scripts/run_tests.sh <Facade>`, `python3 scripts/check_engines.py` and `scripts/dev/verify.sh`.
 
 ## Facade skeleton
-One `pragma Singleton` with one destructure form everywhere: `function <verb>(input) { const {…} = input; … }`. Parameter destructuring is not used, so `api.<verb>.in` is read against one line shape. Members in order: `api` first, then `tuning`, the stages, the extras.
+One `pragma Singleton`; its destructure form and member order are in `docs/dev/engines.md` › Invariants.
 
 ```qml
 // Where an example thing sits, and how its ends meet what is there
