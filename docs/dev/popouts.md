@@ -8,12 +8,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 
 ### One rule set
 - Bar popouts, edge popouts (OSDs, floating edge menus, the attached launcher), docks and submenus all ask `methods/SurfaceContext` what each end meets. An intersection that fillets for one does for all.
-- `endKind` classifies what an end meets on the perpendicular edge. Its input is `ScreenEdgeManager.surfaceEnd`, the one place the bars, the border and integrated menus' zones are read for this. The kinds:
-  - `border`: a solid bar under the border counts as this too.
-  - `bare`: no border and no bar there; surfaces run straight off it, with no fillets and no `-borderWidth` margin.
-  - `solidStroke`: a solid bar's own inner stroke, with the border off.
-  - `pillBar`: a perpendicular pill bar.
-  - `wall`: a transparent or floating bar, a hidden pill bar, or an integrated menu's strip.
+- `endKind` classifies what an end meets on the perpendicular edge (its kinds: `SurfaceContext.endKind`'s comment; a bar's own ends are `BarEnds`' kinds, a separate set). Its input is `ScreenEdgeManager.surfaceEnd`, the one place the bars, the border and integrated menus' zones are read for this. At a bare edge (no border and no bar there) surfaces run straight off it, with no fillets and no `-borderWidth` margin.
 - Surfaces arranged after every bar (edge popouts, docks, floating menus, the OSD) meet the innermost bar in place. A bar's own popouts grow out of their bar wherever it lies, or past the connected bars inside it.
 - What each host kind keeps:
   - Bar popout: one window per bar spanning its edge, the anchor, and switching in place.
@@ -83,14 +78,14 @@ This doc holds what spans them: how each end meets what is there, where a box go
   - Context across the slide grows first, then the surface slides; closing mirrors it.
   - Context along the slide follows the drawn far wall, never past where it rests, and nothing waits for it.
 - A bar popout keeps the anchor rect it opened at. A widget moving or growing meanwhile doesn't drag it, and it opens where it belongs the next time.
-- Over a fullscreen window an `EdgePopout` is held and placed as if the screen's edges were bare. Its window stays mapped on the Overlay layer, so its layer never changes and nothing maps in response to the fullscreen window.
+- Over a fullscreen window an `EdgePopout` is held and placed as if the screen's edges were bare. Its window stays on the Overlay layer, so its layer never changes.
 - A bar popout's content never maps small and grows a frame later: it maps once its payload is applied and its positioners are laid out. Row, Column and Grid lay out on polish, which an unmapped window never runs, and on a bottom or right bar the popup would also have to move, which the compositor didn't always follow.
 - A popout never stays open over a higher one, whether it opens or its footprint changes while it shows (a resize, a switch in place, its window's real place arriving):
   - A claim closes only what its footprint overlaps; lower and equal ranks close, the newer wins, a higher rank refuses it. A popout's own submenu and parent never collide with it.
   - Residents (docks, pinned menus, a menu previewing from its editor) give way instead of closing, and return once nothing above them covers them. One coming back never evicts another of its rank, so two never take turns.
   - A host shows only once granted, so the pill it stands on draws back only after its box has slid away. The evicted start closing in the frame the new one starts opening.
 - An open menu never moves to another screen. Asked for again while open it stays, and the screen is forgotten once it closes. One on its `screen` setting follows that setting when it changes; a drag stays clamped to its screen.
-- An opening in a stroke spans only what's drawn over it: the box while it slides, and its fillets once it's out (until then they're behind the edge it slides from, and an opened stroke showed as a dark gap at each corner).
+- An opening in a stroke spans only what's drawn over it: the box while it slides, and its fillets once it's out (until then they're behind the edge it slides from, where an opening would show as a dark gap at each corner).
 - Every opening is published on whole pixels (`SurfaceContext.opening`: ceil start, floor end), so the thresholded mask cuts no pixel the wall covers less than half, and one is re-sent once per pixel, not every frame.
 
 ## Decisions
