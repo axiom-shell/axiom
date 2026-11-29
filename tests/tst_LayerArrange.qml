@@ -6,7 +6,7 @@ import "layer/LayerArrange.js" as Rows
 import "layer/Fixtures.js" as Fixtures
 
 // Where layer surfaces land (LayerArrange). The first case is the probe
-// measured in nested sway and niri (docs/dev/compositor/layer-arrangement.md)
+// measured in nested sway and niri (qml/components/methods/layer/LayerArrange.qml)
 TestCase {
   id: test
   name: "LayerArrange"

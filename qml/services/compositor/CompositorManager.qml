@@ -10,11 +10,11 @@ import qs.services.core
 
 // The running compositor, for the rest of axiom: its windows, outputs and
 // workspaces in shapes that don't depend on it, what it supports, and every
-// workspace switch and window focus (docs/dev/compositor/README.md). The
-// compositor's own work is its backend's (HyprlandManager, SwayManager); with none
-// (an unknown compositor) everything here is empty and does nothing. What a
-// backend gives axiom is said where axiom reads it: here, CompositorConfigManager
-// and WindowSwitcherManager.
+// workspace switch and window focus. The compositor's own work is its
+// backend's (HyprlandManager, SwayManager); with none (an unknown compositor)
+// everything here is empty and does nothing. What a backend gives axiom is
+// said where axiom reads it: here, CompositorConfigManager and
+// WindowSwitcherManager.
 Singleton {
   id: root
 
@@ -46,8 +46,8 @@ Singleton {
   }
 
   // Whether axiom can set the compositor up, for the onboarding's Compositor
-  // page: calls back with { supported, problem, legacyNote } (contract.md ›
-  // Config layer). A backend that doesn't check calls back at once with
+  // page: calls back with { supported, problem, legacyNote }.
+  // A backend that doesn't check calls back at once with
   // supported and no notes.
   function withSetupCheck(callback) {
     if (root.backend?.withSetupCheck)
@@ -75,7 +75,7 @@ Singleton {
     }, {}));
   }
 
-  // The backend for `kind`, or null (docs/dev/compositor/contract.md). Only
+  // The backend for `kind`, or null. Only
   // the one picked is ever created.
   readonly property var backend: kind === "hyprland" ? HyprlandManager : kind === "sway" ? SwayManager : kind === "niri" ? NiriManager : null
 
@@ -83,7 +83,7 @@ Singleton {
   // by asking (sway: SwayFX or not) isn't until it knows
   readonly property bool ready: root.backend?.ready ?? true
 
-  // What the compositor can do, by capability (contract.md › Capabilities):
+  // What the compositor can do, by capability:
   // false for anything the backend doesn't say, and for what
   // AXIOM_COMPOSITOR_OFF ("focusGrab,blur") turns off, so the
   // fallbacks can be tried on a compositor that has them. `inputMethod`
@@ -167,7 +167,7 @@ Singleton {
     value: root.supports.blur === true && !Paths.greeter
   }
 
-  // -- State (contract.md › Shapes) --
+  // -- State --
 
   // Each list is a KeptList: the same array and objects while its content
   // is equal (as ScreenEdgeManager.bars), so a backend rebuilding one on a
@@ -532,7 +532,7 @@ Singleton {
 
   // Calls back with every output in detail, disabled ones too ({ name,
   // description, width, height, refreshRate, x, y, scale, transform,
-  // disabled, mirrorOf, vrr, availableModes, … }, contract.md), or null.
+  // disabled, mirrorOf, vrr, availableModes, … }), or null.
   // Needs monitors
   function withOutputDetails(callback) {
     if (root.supports.monitors)

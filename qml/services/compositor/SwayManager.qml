@@ -9,8 +9,7 @@ import qs.config
 import qs.components.methods
 import qs.services.core
 
-// CompositorManager's backend on sway (docs/dev/compositor/contract.md,
-// docs/dev/compositor/sway-backend.md): sway's state as the
+// CompositorManager's backend on sway (CompositorManager.qml): sway's state as the
 // compositor-neutral shapes (SwayState), and the primitives CompositorManager
 // builds on. Outputs and workspaces come live from Quickshell.I3; the windows
 // from sway's tree (get_tree), read again on its events. The only reader of
@@ -18,7 +17,7 @@ import qs.services.core
 Singleton {
   id: root
 
-  // -- Backend state (docs/dev/compositor/contract.md) --
+  // -- Backend state (CompositorManager.qml) --
 
   // The windows (SwayState.window), most recently used ranked first
   readonly property var windows: SwayState.ranked(_info.windows, JSON.parse(_recent.idsJson), _info.order, activeWindowId)

@@ -2,7 +2,7 @@
 
 > **Files:** `qml/config/Appearance.qml`, `qml/services/ui/WallpaperToneManager.qml`, `qml/services/ui/BlurManager.qml`, `qml/components/reusable/BlurRegion.qml`, `qml/components/reusable/BoxBlurRegion.qml`, `backend/internal/compositor/render/niri.go`, `qml/services/compositor/CompositorConfigManager.qml`, `backend/internal/compositor/manager/hypr.go`, `qml/components/views/Settings/TranslucencyStatus.qml`, `qml/components/surfaces/screenlayout/ScreenLayoutView.qml`
 > **Config:** `Appearance.surface.opacity`, `Appearance.surface.blur` (`enabled`, `throughWindows`, `backdrops`, `pauseFullscreen`)
-> **Related:** [Window look](../compositor/window-look.md), [Popouts](../popouts.md)
+> **Related:** [Compositor](../compositor.md), [Popouts](../popouts.md)
 
 The translucency setting, how fills apply it, the Hyprland layer rules axiom writes for blur, and per-screen and fullscreen behaviour. How chrome surfaces share one blurred backing window is in [Popouts](../popouts.md) › Decisions.
 
@@ -10,7 +10,7 @@ The translucency setting, how fills apply it, the Hyprland layer rules axiom wri
 - Look & Feel → Translucency, `Appearance.surface.opacity`: 60–100%. 100 is solid and blurs nothing.
 - Appearance → Translucency → Blur (`Appearance.surface.blur`, from `WindowLook.surfaceBlur` before config version 105): `enabled`, `throughWindows`, `backdrops`, `pauseFullscreen` (`x-scope: machine`). Shown while the opacity isn't 100.
 - **Without `supports.blur`** (plain sway) the surfaces are solid: `Appearance.surfaceAlpha` is 1 whatever the opacity says, which stays set but greyed out, as are the blur settings (`x-hintedIf`, "SwayFX can."). A translucent surface over another would show it through unblurred. `Appearance.compositorBlurs` is handed over by `CompositorManager` (a `Binding`): a reader reads no service, and building `CompositorManager` reads `Appearance` (reading it directly aborted the shell's start in a creation loop).
-- The strength isn't axiom's. Hyprland has one blur, for windows and layers alike, set by the window look's blur part (Compositor → Window look, see [Window look](../compositor/window-look.md)) or the user's own config.
+- The strength isn't axiom's. Hyprland has one blur, for windows and layers alike, set by the window look's blur part (Compositor → Window look, see [the compositor](../compositor.md)) or the user's own config.
 - The card's intro (`TranslucencyStatus`):
   - warns that transparency and blur are experimental;
   - while blurring, shows the blur in effect;
@@ -54,7 +54,7 @@ niri (26.04) blurs a layer rule's whole rectangle, with no alpha threshold, so a
 - The strength is niri's `blur {}` (the window look's blur part writes it); `NiriManager.blur` reads it back from `axiom compositor niri info` (its offset as the size) for the Translucency card and the lock screen's frost.
 
 ### No reload per step
-- The window look and the blur are the layer's live part (`liveKey`, [config modes](../compositor/config-modes.md)): the daemon builds them from `WindowLook` and the facts `CompositorConfigManager` sends (`look`, `blur`).
+- The window look and the blur are the layer's live part (`liveKey`, [the compositor](../compositor.md)): the daemon builds them from `WindowLook` and the facts `CompositorConfigManager` sends (`look`, `blur`).
 - In every mode a change is only evaluated at runtime (`manager.applyLive`, which also runs after every reload); the file catches up on its next write. A pause or resume of the blur alone sends only the blur's lines.
 - Turning a look part off rewrites the file (an eval can't take a setting back).
 
@@ -66,7 +66,7 @@ Every mode is backed: `BlurManager.backingOn(screen)` follows the backing window
   - It reads its host's `onOverlayLayer`, which its submenu follows (true for bar and edge popouts; false for a free menu, whose window is on Top).
 - BlurManager's fullscreen reads (backing, pause, reduce, opaque) are the layer pass's (`LayerManager.hasFullscreen`), so a surface's handover to the backing window and that window's move to Overlay happen in one turn and the move rides its first frame (a frame drawn on Top in between would never be followed by another: no frame callback under a fullscreen window).
 - A surface on Top (bars, the border, docks, integrated menus) leaves the backing window while a fullscreen window shows there, since that fades the Top layer out.
-  - The backing window itself then rises to the Overlay layer on that screen (its row's `overFullscreen: "always"`, order 9 keeping it under the surfaces there, after the overlay's page), so what shows over a fullscreen window still blurs. Where layers stack by map order, each move lands it on top of its new layer, so the windows ordered over it there map again (`LayerManager`'s sequence pass; [layer arrangement](../compositor/layer-arrangement.md)).
+  - The backing window itself then rises to the Overlay layer on that screen (its row's `overFullscreen: "always"`, order 9 keeping it under the surfaces there, after the overlay's page), so what shows over a fullscreen window still blurs. Where layers stack by map order, each move lands it on top of its new layer, so the windows ordered over it there map again (`LayerManager`'s sequence pass; [the compositor](../compositor.md)).
 
 ### A box sliding in over the bars
 - A detached box slides in from off the screen, over the bars and border on its edge, so its part there lies over them while the backing window (under the bars, on Top) draws and blurs the rest. The split is in space, never in time, so no frame has both fills or neither:

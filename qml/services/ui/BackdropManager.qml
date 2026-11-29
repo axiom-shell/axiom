@@ -8,7 +8,7 @@ import qs.services.compositor
 // built by shell/Backdrops), showing the request that showed last there. One
 // window rather than one per surface keeps it in its place in the stack
 // where the compositor stacks by map order alone: it stays mapped there
-// (docs/dev/compositor/layer-arrangement.md). Without a native focus
+// (docs/dev/compositor.md). Without a native focus
 // grab, the same windows catch the click outside a grabbing surface
 // (FocusGrab, `catching`).
 QtObject {

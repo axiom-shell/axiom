@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 #
 # Runs a compositor nested (a window in this session) with a second
-# axiom inside it, for working on a compositor backend
-# (docs/dev/compositor/sway-backend.md). The live shell, its config and its
+# axiom inside it, for working on a compositor backend. The live shell, its config and its
 # D-Bus names are left alone:
 #   - config, state, data and cache are scratch folders (AXIOM_NESTED_DIR,
 #     default $XDG_RUNTIME_DIR/axiom-nested-<compositor>)

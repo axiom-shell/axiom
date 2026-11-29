@@ -13,7 +13,7 @@ import (
 	"github.com/axiom-shell/axiom/backend/internal/testkit"
 )
 
-// HY1 (docs/dev/hyprland/config-modes.md): hl.on("hyprland.start", …) does
+// HY1: hl.on("hyprland.start", …) does
 // not run again on `hyprctl reload`. With a config that appends a tag to a
 // file in the handler and at its top level, `hyprctl reload` on a nested
 // Hyprland 0.57's own instance left the top level run twice and the handler
@@ -24,7 +24,7 @@ import (
 // 1.12 lacks, and, nested in niri, zwp_linux_dmabuf_v1 version 4, which
 // niri's doesn't offer (CBackend::create() failed both times). The answer
 // was found by one run of scripts/dev/nested.sh hyprland --managed on the
-// host (docs/dev/hyprland/config-modes.md › HY1).
+// host.
 func TestContainerHyprlandStartHandlerOnReload(t *testing.T) {
 	s := NewSession(t)
 	s.StartSway("")

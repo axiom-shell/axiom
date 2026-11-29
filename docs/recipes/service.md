@@ -120,7 +120,7 @@ A consumer acquires and releases it:
 
 ## Watch out for
 - **The greeter.** A side effect it can reach (writes, integrations, network) checks `Paths.greeter` first, as `CalendarManager` does. The greeter runs data, never code.
-- **The compositor.** Workspace and window focus go through `CompositorManager`'s `goToWorkspace`, `stepWorkspace`, `nthWorkspace` and `focusWindow`. Only the `Hyprland*`, `Niri*` and `Sway*` backend files talk to a compositor ([compositor/README](../dev/compositor/README.md)).
+- **The compositor.** Workspace and window focus go through `CompositorManager`'s `goToWorkspace`, `stepWorkspace`, `nthWorkspace` and `focusWindow`. Only the `Hyprland*`, `Niri*` and `Sway*` backend files talk to a compositor ([the compositor](../dev/compositor.md)).
 - **Requests.** An identical re-`set` is a no-op, but a new object on every sample churns every binding on `values`. Build requests from config only, and never key a Repeater model on live values: that once pushed qs past 25 GB.
 - **Names are checked.** `check_structure` errors on a `<Name>Manager.` reference with no matching file and on near-miss names.
 - **Reloads** pick up a new singleton and start its timer again, so make `refresh()` idempotent (the skeleton's `_checking`).

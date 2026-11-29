@@ -1,5 +1,5 @@
 // Package binds moves the binds in a managed compositor config's user/
-// files into axiom (docs/dev/hyprland/bind-merge.md): extract reads what
+// files into axiom (docs/dev/compositor.md): extract reads what
 // can move (as Keybinds.binds entries) and what stays and why; remove
 // comments the moved ones out of the files after a dated backup (marks
 // UnmarkMoved takes out again, when the takeover is released). Every compositor

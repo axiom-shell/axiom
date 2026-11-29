@@ -17,8 +17,7 @@ import (
 	"github.com/axiom-shell/axiom/backend/internal/session"
 )
 
-// swayWriter is sway's config writer: axiom's layer as sway's commands
-// (docs/dev/compositor/sway-backend.md):
+// swayWriter is sway's config writer: axiom's layer as sway's commands:
 //
 //	detached  sent at runtime; binds on keys the user's config already
 //	          binds are skipped

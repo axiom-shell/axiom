@@ -165,7 +165,7 @@
       "qml/services/compositor/HyprlandGrab.qml",
       "qml/services/compositor/WorkspaceRemap.qml"
     ],
-    "doc": "docs/dev/compositor/contract.md",
+    "doc": "docs/dev/compositor.md",
     "recipe": ".claude/skills/compositor-backend/SKILL.md",
     "rules": [],
     "editPoints": {

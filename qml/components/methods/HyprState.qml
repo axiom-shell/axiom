@@ -39,7 +39,7 @@ QtObject {
     };
   }
 
-  // A client from j/clients as a window (docs/dev/compositor/contract.md),
+  // A client from j/clients as a window (CompositorManager.qml),
   // or null while it isn't mapped. outputNames: { [monitor id]: name }, as
   // a client names its monitor by id. Fullscreen mode is a bitmask: 1 is
   // maximized, 2 fullscreen.
@@ -110,7 +110,7 @@ QtObject {
     };
   }
 
-  // The special workspaces (contract.md › Shapes, Special) among
+  // The special workspaces (CompositorManager.qml, Shapes) among
   // `workspaces` (workspace() shapes), with `outputs` (output() shapes) and
   // `windows` (the contract's). Matched by name, never id: named workspaces
   // have negative ids too, and Hyprland 0.57 gives a special workspace no id

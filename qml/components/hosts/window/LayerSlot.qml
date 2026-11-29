@@ -8,7 +8,7 @@ import qs.services.compositor
 // `shown`, and what used to decide it to `wanted`. LayerManager shows it
 // once every window ordered before it on its screen and layer
 // (LayerStack.layers) has mapped, and maps it again when it lands out of
-// place (docs/dev/compositor/layer-arrangement.md).
+// place (docs/dev/compositor.md).
 QtObject {
   id: root
 

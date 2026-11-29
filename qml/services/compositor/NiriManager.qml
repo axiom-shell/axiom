@@ -9,8 +9,7 @@ import qs.components.methods
 import qs.services.core
 
 // CompositorManager's backend on niri, checked against niri 26.04
-// (docs/dev/compositor/contract.md,
-// docs/dev/compositor/niri-backend.md): niri's state as the
+// (CompositorManager.qml): niri's state as the
 // compositor-neutral shapes (NiriState), and the primitives CompositorManager
 // builds on. The state comes from niri's event stream, kept up event by
 // event (NiriState.reduce); the outputs, which the stream doesn't hold,
@@ -18,7 +17,7 @@ import qs.services.core
 Singleton {
   id: root
 
-  // -- Backend state (docs/dev/compositor/contract.md) --
+  // -- Backend state (CompositorManager.qml) --
 
   // Whether the wallpaper stays put as workspaces slide: niri draws the
   // background layer inside each workspace unless axiom's module puts it

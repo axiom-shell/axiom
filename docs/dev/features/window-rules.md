@@ -2,7 +2,7 @@
 
 > **Files:** `backend/internal/windowrules/`, `backend/internal/windowrules/fromwindow.go`, `backend/internal/windowrules/builtin.go`, `backend/internal/windowrules/engine/`, `backend/internal/powerprofiles/`, `backend/internal/daemon/windowrules.go`, `backend/internal/daemon/powerprofiles.go`, `backend/internal/procinfo/`, `backend/internal/compositor/windows/`, `backend/internal/compositor/place/`, `backend/internal/compositor/render/windowrules.go`, `qml/config/schema/sections/WindowRules.yaml`, `qml/config/schema/definitions/common/WindowRule.yaml`, `qml/config/schema/definitions/common/WindowRuleCondition.yaml`, `qml/config/schema/definitions/shared/WindowRuleWhen.yaml`, `tests/fixtures/windowrules/regex.json`, `qml/components/views/WindowRules/{WindowRules,RulesPanel,RuleInspector,KindBlock,SwitchesGroup}.qml`, `qml/components/forms/PickedChips.qml`, `qml/services/compositor/{WindowRulesManager,WindowRulesEditor}.qml`, `qml/components/methods/WindowRuleIssues.qml`, `qml/components/methods/DndHold.qml`, `qml/components/methods/HideFromHold.qml`, `qml/services/system/NotificationDnd.qml`
 > **Config:** `WindowRules.*` (no reader: the page edits a `ConfigDraft`; the daemon reads the rest)
-> **Related:** [Config modes](../compositor/config-modes.md), [Keybinds](../hyprland/keybinds.md), [Config](../config.md)
+> **Related:** [Compositor](../compositor.md), [Config](../config.md)
 
 The user's window rules: the model, its validation, the renderers that compile it, the writers that put the rules in each compositor's config, and the Window rules page that edits them.
 
@@ -37,7 +37,7 @@ The user's window rules: the model, its validation, the renderers that compile i
 - The codes and their checks are in `validate.go`.
 
 ### Writing
-- The daemon compiles the usable rules once per config change (`windowRules` in `buildInputs`) and each writer puts them where its compositor's rules go: the module, the managed config, niri's detached module, or the runtime (Hyprland's `AXIOM_RULES`, sway's `for_window`). Who wins per mode, the managed split on niri, and the runtime layers: [config modes](../compositor/config-modes.md), [Hyprland](../hyprland/config-modes.md), [niri](../compositor/niri-backend.md), [sway](../compositor/sway-backend.md).
+- The daemon compiles the usable rules once per config change (`windowRules` in `buildInputs`) and each writer puts them where its compositor's rules go: the module, the managed config, niri's detached module, or the runtime (Hyprland's `AXIOM_RULES`, sway's `for_window`). Who wins per mode, the managed split on niri, and the runtime layers: [the compositor](../compositor.md).
 - `compositor.state`'s `windowRules` reports the issues and, per usable rule, what the config applies, what the daemon will place after open, what's dropped; `compositor.checkRules` checks an unsaved draft the same way (unsaved rules never reach the compositor).
 
 ### Compiling

@@ -3,7 +3,7 @@ import QtQuick
 
 // niri's IPC replies and events (NiriManager) as the shapes the rest of the
 // shell reads, which don't depend on the compositor
-// (docs/dev/compositor/contract.md), as SwayState is for sway.
+// (CompositorManager.qml), as SwayState is for sway.
 //
 // niri's state is kept as its own objects, updated event by event
 // (reduce), and turned into the shapes from there. Its workspaces belong

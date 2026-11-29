@@ -119,7 +119,7 @@ func TestContainerSwayFreshDaemonKeepsAUsersNewBind(t *testing.T) {
 	}
 }
 
-// What niri does with load-config-file (docs/dev/compositor/niri-backend.md
+// What niri does with load-config-file (backend/internal/compositor/manager/niri.go
 // records it; the writer's choices rest on it). The output's scale tells
 // which config niri runs (niri 26.04, nested in a headless sway).
 func TestContainerNiriLoadConfigProbe(t *testing.T) {

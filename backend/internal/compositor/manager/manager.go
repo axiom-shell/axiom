@@ -1,6 +1,6 @@
 // Package manager sets the compositor up for axiom: the Compositor section's
 // mode, through the running compositor's config writer
-// (docs/dev/compositor/config-modes.md). One layer (binds, required
+// (docs/dev/compositor.md). One layer (binds, required
 // settings, the window look, input, blur, monitor profiles, strips) reaches
 // the compositor in one of three ways:
 //

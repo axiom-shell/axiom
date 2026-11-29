@@ -3,8 +3,7 @@ import QtQuick
 
 // Where a compositor puts layer-shell surfaces on an output, and which of
 // the windows axiom maps in order may show (pure): the wlr-layer-shell
-// arrangement that sway, niri and Hyprland share
-// (docs/dev/compositor/layer-arrangement.md). Axiom places its popouts,
+// arrangement that sway, niri and Hyprland share. Axiom places its popouts,
 // joins and blur shapes from this rather than asking the compositor,
 // which only Hyprland can answer. Each decision is a named rule function
 // and its answer carries the rule's name (`rule`); LayerManager alone calls

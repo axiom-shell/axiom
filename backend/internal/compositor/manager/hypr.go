@@ -18,7 +18,7 @@ import (
 )
 
 // hyprWriter is Hyprland's config writer: axiom's layer as Hyprland's Lua
-// (docs/dev/hyprland/config-modes.md):
+// (docs/dev/compositor.md):
 //
 //	detached  evaluated at runtime; binds on keys already taken are skipped
 //	included  the module at $XDG_STATE_HOME/axiom/hyprland.lua, which the

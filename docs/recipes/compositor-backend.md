@@ -7,15 +7,15 @@ A compositor backend lets axiom run under another compositor. Hyprland, sway and
 - `qml/components/methods/SwayState.qml` + `tests/tst_SwayState.qml`, with fixtures captured from the real compositor in `tests/fixtures/sway/` (or `NiriState.qml`, `tst_NiriState.qml` and `tests/fixtures/niri/`): the pure code that maps replies to neutral shapes.
 - The daemon's side: `backend/internal/compositor/manager/sway.go` or `niri.go`.
 
-**Background:** [the compositor](../dev/compositor/README.md), [contract](../dev/compositor/contract.md), [config modes](../dev/compositor/config-modes.md), [sway backend](../dev/compositor/sway-backend.md), [niri backend](../dev/compositor/niri-backend.md) (files only, with its layer taken from files)
+**Background:** [the compositor](../dev/compositor.md) (files only, with its layer taken from files)
 
 ## Files
-1. `qml/services/compositor/<Name>Manager.qml`: a `pragma Singleton` with every member in [contract › Backend members](../dev/compositor/contract.md#backend-members) and its `supports`. Leave out the optional members it has no use for (the facade checks for them: `withCursorPos`, `warpCursorToLayer`, `withLayerRects`, `leaveSwitcher`, `scrollStrip`, `applyRemap`, `withMainBinds`, `layersChanged`), and never write an empty stub. Only this file talks to the compositor: its socket, its Quickshell module or its CLI.
-2. `qml/components/methods/<Name>State.qml` and `tests/tst_<Name>State.qml`: the compositor's replies turned into the [shapes](../dev/compositor/contract.md#shapes). The service itself holds no parsing.
+1. `qml/services/compositor/<Name>Manager.qml`: a `pragma Singleton` with every member in `CompositorManager.qml` (Backend members) and its `supports`. Leave out the optional members it has no use for (the facade checks for them: `withCursorPos`, `warpCursorToLayer`, `withLayerRects`, `leaveSwitcher`, `scrollStrip`, `applyRemap`, `withMainBinds`, `layersChanged`), and never write an empty stub. Only this file talks to the compositor: its socket, its Quickshell module or its CLI.
+2. `qml/components/methods/<Name>State.qml` and `tests/tst_<Name>State.qml`: the compositor's replies turned into the shapes in `CompositorManager.qml`. The service itself holds no parsing.
 3. `qml/services/compositor/CompositorManager.qml`: the `backend` line (`kind === "<kind>" ? <Name>Manager : …`), and `nameOf`'s display name. `qml/components/methods/CompositorKind.qml` gets the compositor's socket variable in `names`, which is how `kind` is found.
 4. `scripts/check_structure.py`: a row in its `backends` table (the module, CLI and socket only this backend's services may use), so nothing else talks to the compositor.
-5. `docs/dev/compositor/<kind>-backend.md`, saying what it supports and how it maps.
-6. If axiom manages the compositor's config (`configModes` in `supports`), the daemon's side, described in [config modes › The writers](../dev/compositor/config-modes.md#the-writers):
+5. The service's purpose comment (`<Name>Manager.qml`) says what it supports and how it maps; a fact every backend shares goes in `docs/dev/compositor.md`.
+6. If axiom manages the compositor's config (`configModes` in `supports`), the daemon's side, described in [the compositor](../dev/compositor.md) › Model (the writers):
    - a writer, `backend/internal/compositor/manager/<kind>.go`, implementing the `writer` interface in `writer.go` (its files, texts, runtime layer, `checkLoaded`, `reload`), and chosen in `manager.go`'s `New`;
    - the texts it writes in `backend/internal/compositor/render/<kind>.go`, with test cases;
    - an IPC client with its reload stream in `backend/internal/compositor/ipc/<kind>.go` (the socket variable also goes in `ipc/detect.go`'s `compositorVars`), with fake-socket tests;
@@ -29,8 +29,8 @@ A compositor backend lets axiom run under another compositor. Hyprland, sway and
 3. Write the `<Name>Manager` service from the contract's members, listing in `supports` only what the compositor really does.
 4. Hook it into `CompositorManager` and `CompositorKind`, add the `check_structure` row, and try it in `scripts/dev/nested.sh <kind>`.
 5. Add the daemon's writer, IPC client, takeover kind and bind merge, if config modes apply.
-6. The layer service: declare `layerRestack` and `layerOrder` in `supports` truthfully; a compositor that can order layers itself gets it from its writer and reports `layerOrder` only while that order is in; every row's intent (`layer`, `overFullscreen`, `modal`) must hold. `LayerManager` alone reads these facts ([layer arrangement](../dev/compositor/layer-arrangement.md)).
-7. Write the backend's doc.
+6. The layer service: declare `layerRestack` and `layerOrder` in `supports` truthfully; a compositor that can order layers itself gets it from its writer and reports `layerOrder` only while that order is in; every row's intent (`layer`, `overFullscreen`, `modal`) must hold. `LayerManager` alone reads these facts ([the compositor](../dev/compositor.md) › Model, the layer service).
+7. Write the purpose comments of Files 5.
 8. `docs/features.md` (Your compositor) and the README's list of supported compositors.
 
 ## Watch out for

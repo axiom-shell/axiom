@@ -79,8 +79,7 @@ func nilObj(o *jsonx.Object) any {
 
 // writer is one compositor's config writer: axiom's layer as its own text,
 // the files and lines of each mode, and the runtime layer standing in while
-// no file of axiom's is loaded (docs/dev/compositor/config-modes.md › The
-// writer).
+// no file of axiom's is loaded (docs/dev/compositor.md › Model).
 type writer interface {
 	files(in Inputs) files
 	// The texts, from a spec ({ look, surfaces, input })

@@ -25,8 +25,8 @@ QtObject {
   // Every special workspace that exists as a row, `""` (the unnamed one)
   // never among them: the configured `entries` ([{ id, icon, text }]) in
   // their order, then the ids settings refer to (`refs`, as references()
-  // gives them) in the order met, then the live `specials` (contract.md ›
-  // Shapes) by id. A row: { id, label, icon, configured, special,
+  // gives them) in the order met, then the live `specials`
+  // (CompositorManager.qml, Shapes) by id. A row: { id, label, icon, configured, special,
   // windowCount, refs, editable }: `label` the entry's text, `icon` its
   // icon, `configured` whether it has an entry, `special` the live special
   // or null, `refs` the references to it, `editable` whether its id is
@@ -79,7 +79,7 @@ QtObject {
     return row?.configured === true && root.blockers(row).length === 0;
   }
 
-  // The specials (contract.md › Shapes) to show as cells for `mode` ("off",
+  // The specials (CompositorManager.qml, Shapes) to show as cells for `mode` ("off",
   // "occupied" or "all"), from `list` (list()'s rows), as the shape of
   // `specials` (name is the id): occupied are those with windows or open;
   // all adds every row of the list, as an empty closed one where no special
