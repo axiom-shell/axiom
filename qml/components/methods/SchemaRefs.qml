@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 
 // The fields of the config schema that refer to something defined elsewhere
-// (`x-ref`, schema-annotations.md): where they are, read from the built
+// (`x-ref`, qml/config/schema/annotations.yaml): where they are, read from the built
 // schema. No file access, processes or services.
 QtObject {
   id: root

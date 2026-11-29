@@ -1,8 +1,7 @@
 import QtQuick
 import qs.components.methods
 
-// The one runner of contract rows (docs/dev/core/engines.md › The row
-// format): each row calls a facade function (or a positional helper's) with
+// The one runner of contract rows: each row calls a facade function (or a positional helper's) with
 // an input built from a fixture or written out, optionally over several
 // steps, and compares the answer to what the row expects with the subset
 // compare, differenceOf. A test wires one up with its TestCase, the facade

@@ -17,7 +17,7 @@
       "qml/services/core/CommandManager.qml",
       "qml/services/ui/WallpaperToneManager.qml"
     ],
-    "doc": "docs/dev/core/services-pattern.md",
+    "doc": "docs/dev/services.md",
     "recipe": ".claude/skills/service/SKILL.md",
     "rules": [],
     "editPoints": {
@@ -88,7 +88,7 @@
       "qml/services/ui/IconManager.qml",
       "qml/services/ui/WallpaperManager.qml"
     ],
-    "doc": "docs/dev/core/services-pattern.md",
+    "doc": "docs/dev/services.md",
     "recipe": ".claude/skills/service/SKILL.md",
     "rules": [],
     "editPoints": {
@@ -110,7 +110,7 @@
       "qml/services/compositor/FocusGrab.qml",
       "qml/services/compositor/LayerManager.qml"
     ],
-    "doc": "docs/dev/core/services-pattern.md",
+    "doc": "docs/dev/services.md",
     "recipe": ".claude/skills/service/SKILL.md",
     "rules": [],
     "editPoints": {
@@ -140,7 +140,7 @@
       "qml/services/apps/CustomWidgetsEditor.qml",
       "qml/services/apps/EventDraft.qml"
     ],
-    "doc": "docs/dev/core/editors-pattern.md",
+    "doc": "docs/dev/config.md",
     "recipe": "",
     "rules": [],
     "editPoints": {
@@ -187,7 +187,7 @@
       "qml/services/apps/PomodoroManager.qml",
       "qml/services/core/DailySchedule.qml"
     ],
-    "doc": "docs/dev/core/services-pattern.md",
+    "doc": "docs/dev/services.md",
     "recipe": ".claude/skills/service/SKILL.md",
     "rules": [],
     "editPoints": {
@@ -214,8 +214,8 @@
       "qml/services/session/LockManager.qml",
       "qml/services/compositor/WindowSwitcherManager.qml"
     ],
-    "doc": "docs/dev/core/actions.md",
-    "recipe": "docs/dev/core/actions.md",
+    "doc": "docs/dev/services.md",
+    "recipe": "docs/recipes/service.md",
     "rules": [],
     "editPoints": {
       "state": "ActionsManager.info",
@@ -233,7 +233,7 @@
       "qml/services/core/DueTimer.qml",
       "qml/services/core/EngineTrace.qml"
     ],
-    "doc": "docs/dev/core/services-pattern.md",
+    "doc": "docs/dev/services.md",
     "recipe": ".claude/skills/service/SKILL.md",
     "rules": [],
     "editPoints": {
@@ -253,7 +253,7 @@
     "members": [
       "qml/config/"
     ],
-    "doc": "docs/dev/core/config-readers.md",
+    "doc": "docs/dev/config.md",
     "recipe": ".claude/skills/config-section/SKILL.md",
     "rules": [],
     "editPoints": {
@@ -273,7 +273,7 @@
       "qml/components/forms/",
       "qml/components/views/Settings/"
     ],
-    "doc": "docs/dev/core/settings-page.md",
+    "doc": "docs/dev/ui.md",
     "recipe": ".claude/skills/settings-card/SKILL.md",
     "rules": [],
     "editPoints": {

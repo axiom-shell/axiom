@@ -2,8 +2,8 @@
 
 A new engine is a cross-system change: run it under `/orchestrate` with an architect. This recipe is the order of its pieces. At the end you have the facade with its stages, the rules tables, the rows that pin them, the owner and adapter that call it, the manifest entry and its role comment. Editing an existing engine is [engine-change](engine-change.md).
 
-**Copy from:** [engines](../dev/core/engines.md) › The facade (the facade), › The runner (the test file), `tests/tst_EngineRows.qml` (row wiring), `backend/internal/idle/plan.go` (`SettingsFrom` `:41` → `Plan` `:121`, the Go shape of a pure plan)
-**Background:** [engines](../dev/core/engines.md) › What an engine is, › Stages, › The manifest
+**Copy from:** › Facade skeleton below (the facade), `tests/EngineRows.qml` (the test file), `tests/tst_EngineRows.qml` (row wiring), `backend/internal/idle/plan.go` (`SettingsFrom` `:41` → `Plan` `:121`, the Go shape of a pure plan)
+**Background:** [engines](../dev/engines.md) › Model, `scripts/manifests.py` (the manifest)
 
 ## Files
 1. `qml/components/methods/<engine>/`: the facade `<Name>Engine.qml` and the internal files.
@@ -20,7 +20,7 @@ A new engine is a cross-system change: run it under `/orchestrate` with an archi
 1. Write the facade: `api` first, then `tuning`, the stages in order, the extras; each stage function in the one form `check_engines` › `shape` reads.
 2. Write the internal files, opening with their tables; each rules table is listed in `tables` with its kind.
 3. Write the rows (`Rows.js`, `Fixtures.js`) and the test file (`tst_<Facade>.qml`).
-4. Add the manifest entry, and a `$seams` row per seam it has (`docs/dev/core/engines.md` › The manifest).
+4. Add the manifest entry, and a `$seams` row per seam it has (`scripts/manifests.py`).
 5. Write the feeder and the owner, then the adapter.
 6. An engine's role, stages (why the split) and known gaps go in its facade's purpose comment, plus one paragraph under its area doc's Engines and patterns; its manifest `doc` is that area doc.
 7. Run `scripts/run_tests.sh <Facade>`, `python3 scripts/check_engines.py` and `scripts/dev/verify.sh`.

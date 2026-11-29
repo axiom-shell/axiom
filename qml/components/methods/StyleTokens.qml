@@ -6,7 +6,7 @@ import QtQuick
 // shape rules beside it (concentric radii, the text size floor) and the
 // resolution of a theme's semantic map. The inner math runs on plain
 // [r, g, b] arrays (Tone's *Rgb functions); colors are built only for the
-// returned roles. docs/dev/core/style.md.
+// returned roles. docs/dev/ui.md.
 // Light themes: the semantic map already inverts the ramp (theme-defaults.json's
 // light map is in base16 order, the same slots as the dark one, as every
 // bundled light theme's own map is), and the roles read the map, never base
@@ -277,7 +277,7 @@ QtObject {
       set("on" + name, root._onColour(rgbs[status], s.page, [text]));
       set("on" + name + "Container", nudged([rgbs[status + "Container"]], Tone.mixRgb(text, c, root.onStatusContainerMix), Tone.textContrast));
     }
-    // key tints (style.md › The roles): the hue in the card, pulled apart
+    // key tints (docs/dev/ui.md › Invariants): the hue in the card, pulled apart
     // from sunken, highest and each other
     const tintMin = root.tintApart + root.margin / 10;
     const tintOf = (name, hue, from, others) => {

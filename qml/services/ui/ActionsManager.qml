@@ -17,7 +17,7 @@ import qs.services.apps
 // (`axiom ipc`), so each runs the same IPC function.
 // Until the daemon's hello the table is null: icons are `keyboard`, and run()
 // logs that it can't run the action (ShellManager.runAction).
-// docs/dev/core/actions.md says how to add one.
+// docs/recipes/service.md › Steps says how to add one.
 QtObject {
   id: root
 

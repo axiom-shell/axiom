@@ -3,7 +3,7 @@
 Most of the settings page is generated from the schema. When a section needs more than rows (a status card with actions, a list of entries, a status line above the fields) you write a card by hand and attach it to the section with an annotation. At the end the section shows your card first, or your intro at the top of its own card.
 
 **Copy from:** `qml/components/views/Settings/PolkitStatus.qml` (an `x-intro` with a status and a setup fold), `qml/components/views/Settings/DependenciesCard.qml` (a `FieldGroup` with a header button), `qml/components/views/Settings/CalendarAccountsCard.qml` (a `FoldingCard`, wide), `qml/components/views/Settings/OSDListCard.qml` (an entry list via `EntryListCard`), `qml/components/views/Settings/NightLightStatus.qml` (an `x-intro`). The sections that use them are in `qml/config/schema/sections/` (`Polkit.yaml`, `Calendar.yaml`, `OSD.yaml`; the intro: the NightLight section's file).
-**Background:** [core/settings-page](../dev/core/settings-page.md), [core/schema-annotations](../dev/core/schema-annotations.md) › Hand-built parts
+**Background:** [ui](../dev/ui.md), `qml/config/schema/annotations.yaml`
 
 ## Files
 1. `qml/config/schema/sections/<Section>.yaml`: the annotation on the section.
@@ -33,7 +33,7 @@ New translation keys are added by the pre-commit hook.
 4. Run `scripts/dev/verify.sh`. `check_structure` fails an `x-card`, `x-intro` or `x-row` whose file doesn't exist.
 
 ## Watch out for
-- **Text fields** follow the push pattern (`StyledTextEntry`: push values in unless focused, act on `textEdited`); see [qml-pitfalls](../dev/core/qml-pitfalls.md).
+- **Text fields** follow the push pattern (`StyledTextEntry`: push values in unless focused, act on `textEdited`); see [qml-pitfalls](../dev/qml-pitfalls.md).
 - **Secrets** typed in a card go to `SecretsManager`, never the draft (`CalendarAccountsCard`).
 
 ## Check it

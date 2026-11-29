@@ -3,7 +3,7 @@ import QtQuick
 
 // The Surface whose ink a text inherits: the nearest visual ancestor with an
 // `inkScope`. Called inside a binding, so the binding re-runs when any
-// ancestor is reparented (docs/dev/core/style.md > Pieces).
+// ancestor is reparented (docs/dev/ui.md › Model).
 QtObject {
   id: root
 

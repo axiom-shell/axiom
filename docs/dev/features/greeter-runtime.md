@@ -2,7 +2,7 @@
 
 > **Files:** `qml/greeter.qml`, `qml/shell/Greeter.qml`, `qml/shell/GreeterPreview.qml`, `qml/components/surfaces/greeter/GreeterSurface.qml`, `qml/components/surfaces/greeter/GreeterWindow.qml`, `qml/components/surfaces/greeter/GreeterPreviewWindow.qml`, `qml/services/session/GreetdManager.qml`, `qml/services/session/GreeterManager.qml`, `qml/components/methods/GreeterBundle.qml`, `qml/components/methods/GreeterUsers.qml`, `qml/components/methods/GreeterSessions.qml`, `qml/components/content/Login/Login.qml`, `qml/components/content/Session/Session.qml`, `qml/components/content/KeyboardLayout/KeyboardLayout.qml`, `qml/components/content/Power/Power.qml`, `qml/components/content/parts/LoginField.qml`, `data/greeter/greeter-session.sh`, `data/greeter/sway.conf`, `data/greeter/hyprland.lua`, `backend/internal/greeter/greeter.go`, `backend/internal/cli/greeter.go`, `backend/internal/daemon/greeter.go`
 > **Config:** `Greeter.*` (reader `GreeterConfig`), plus the sections exported in the bundle
-> **Related:** [Greeter install](greeter-install.md), [Lockscreen](lockscreen.md), [Themes](../theming/themes.md), [Config manager](../core/config-manager.md), [Monitors](../hyprland/monitors.md), [Schema annotations](../core/schema-annotations.md)
+> **Related:** [Greeter install](greeter-install.md), [Lockscreen](lockscreen.md), [Themes](../theming/themes.md), [Config](../config.md), [Monitors](../hyprland/monitors.md)
 
 This doc covers what runs at the login screen and the data it reads: the bundle the user's axiom exports, the greetd session script, greeter mode (`Paths.greeter`), `GreetdManager`'s login API, and the greeter's surfaces and modules. Installing the root-owned copy is in [greeter-install.md](greeter-install.md).
 

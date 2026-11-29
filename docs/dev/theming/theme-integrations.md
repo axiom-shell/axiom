@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/core/ThemeManager.qml`, `qml/services/ui/IntegrationHookupManager.qml`, `qml/config/ThemeIntegrations.qml`, `backend/internal/theme/integrations/`, `backend/internal/theme/integrate.go`, `backend/internal/theme/effects.go`, `backend/internal/daemon/theme.go`, `backend/internal/hookup/`, `backend/internal/compositor/edit/hookup.go`, `backend/internal/daemon/hookup.go`, `data/templates/nvim/`, `qml/components/forms/IntegrationHookup.qml`, `tests/scripts/test_scripts.py`
 > **Config:** `ThemeIntegrations.*`
-> **Related:** [Themes](themes.md), [Schema annotations](../core/schema-annotations.md), [Hyprland config modes](../hyprland/config-modes.md)
+> **Related:** [Themes](themes.md), [Config](../config.md), [Hyprland config modes](../hyprland/config-modes.md)
 
 How axiom themes other apps: the daemon writes each app's own `axiom.*` file, and the hookup makes the app load it.
 

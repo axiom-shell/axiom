@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/system/NetworkingManager.qml`, `qml/services/system/BluetoothManager.qml`, `qml/config/BluetoothConfig.qml`, `qml/components/methods/DeviceBatteries.qml`, `backend/internal/nmnet/`, `backend/internal/daemon/net.go`, `backend/internal/bluez/`, `backend/internal/daemon/bluetooth.go`, `qml/components/content/BluetoothDevices/BluetoothDevices.qml`, `qml/components/content/WifiNetworks/WifiNetworks.qml`, `qml/components/content/parts/WifiJoinForm.qml`, `qml/components/content/parts/ConnectionDetails.qml`, `qml/services/system/BatteryManager.qml`, `qml/components/content/Battery/Battery.qml`, `qml/components/bar/widgets/Battery/Battery.qml`
 > **Config:** `Apps.networkEditor` (the Wi-Fi menu's Settings button), `Bluetooth.pairingAgent` (no reader: the daemon reads it), `Bluetooth.notify` / `lowThreshold` / `criticalThreshold` (`BluetoothConfig`), the Battery widget's and module's `showPeripherals`, the module's `showTime` and `showPowerProfile` (a power profile row, `BatteryManager.setProfile`; hidden on the lock screen and greeter)
-> **Related:** [Services pattern](../core/services-pattern.md), [VPN](vpn.md), [Prompts](prompts.md)
+> **Related:** [Services](../services.md), [VPN](vpn.md), [Prompts](prompts.md)
 
 Wi-Fi and wired state, built on Quickshell's Networking module, and Bluetooth, which axiom's daemon follows (`bluez`). Throughput is not here: it stays in SystemManager. VPNs are VpnManager's ([VPN](vpn.md)).
 

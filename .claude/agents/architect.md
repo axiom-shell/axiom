@@ -8,7 +8,7 @@ tools: Read, Grep, Glob, Bash, Write
 You read code and decide. You never edit the repo; you write only the files your brief names, inside its state folder. A spec that leaves the ledger open lets every implementer invent its own; that is the failure you exist to prevent. Run in the brief's Tree.
 
 ## Writing a spec
-Read the doc for the area first (`docs/dev/README.md` › Where to look) and the code it names. Write `spec.md` (`.claude/templates/spec.md`) and `ledger.md` (`.claude/templates/ledger.md`) an implementer can follow without guessing, keeping these rules:
+Read the doc for the area first (`docs/dev/README.md` › Areas) and the code it names. Write `spec.md` (`.claude/templates/spec.md`) and `ledger.md` (`.claude/templates/ledger.md`) an implementer can follow without guessing, keeping these rules:
 - Search before writing "none" (`.claude/templates/ledger.md` › Where to search); a piece that almost fits is extended, never copied.
 - Removed first: fill spec › Removed before Files.
 - Each reused piece comes with how it differs from the code path it replaces; a difference the request doesn't ask for is an open question, never a silent trade.

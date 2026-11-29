@@ -7,7 +7,7 @@ A service is a singleton that owns one domain's state and every side effect that
 - `qml/services/session/IdleManager.qml`: an `IpcTarget`, state kept across reloads in `PersistentProperties`, and a daemon push (`idle.state`).
 - The skeleton below: the same API polled in QML, with its command through `CommandManager.run`, for what the daemon doesn't poll.
 
-**Background:** [services-pattern](../dev/core/services-pattern.md)
+**Background:** [services](../dev/services.md)
 
 ## Files
 1. `qml/services/<group>/<Name>Manager.qml`: a `pragma Singleton` `QtObject`, or Quickshell's `Singleton` when it holds child objects such as `PersistentProperties`. Each folder is its own QML module:
@@ -124,7 +124,7 @@ A consumer acquires and releases it:
 - **Requests.** An identical re-`set` is a no-op, but a new object on every sample churns every binding on `values`. Build requests from config only, and never key a Repeater model on live values: that once pushed qs past 25 GB.
 - **Names are checked.** `check_structure` errors on a `<Name>Manager.` reference with no matching file and on near-miss names.
 - **Reloads** pick up a new singleton and start its timer again, so make `refresh()` idempotent (the skeleton's `_checking`).
-- **One-tap actions** (toggles, session actions) are rows of the action catalogue, and the UI runs them through `ActionsManager.run`. A service that adds one also adds its table row ([actions](../dev/core/actions.md)).
+- **One-tap actions** (toggles, session actions) are rows of the action catalogue, and the UI runs them through `ActionsManager.run`. A service that adds one also adds its table row ([services](../dev/services.md)).
 
 ## Check it
 - `scripts/dev/verify.sh`: structure, formatting, the generated API and IPC docs, and the log since the reload.

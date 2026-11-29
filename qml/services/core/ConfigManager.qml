@@ -18,7 +18,7 @@ import qs.components.methods
 // readers read. A first run (no config.json, defaults written) is said in
 // axiom's hello, and firstRun is acknowledged (config.ackFirstRun) so a QML
 // reload doesn't start the onboarding again.
-// docs/dev/core/config-manager.md
+// docs/dev/config.md › Model
 QtObject {
   id: root
 

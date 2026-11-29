@@ -136,8 +136,8 @@ QML_ROOT = ROOT / "qml"
 SCHEMA = QML_ROOT / "config" / "json" / "config.schema.json"
 
 # (schema oneOf definition, root its types load from, file prefix): a type
-# is a folder <root>/<Type>/ with <prefix><Type>.qml (docs/dev/core/config-manager.md,
-# › The shape of config.json). Custom widget elements are Custom<Type>.qml, so an element
+# is a folder <root>/<Type>/ with <prefix><Type>.qml (docs/dev/config.md › Invariants).
+# Custom widget elements are Custom<Type>.qml, so an element
 # named after a Qt type (Text, Image, List) never shadows it
 LOADERS = [
     ("BarWidget", "qml/components/bar/widgets", ""),
@@ -894,7 +894,7 @@ def main():
     # The config UI and the onboarding build no hover tint, key handler,
     # sunken box, hand-set row click or `first:` literal, no loose
     # SegmentButton and no pushed `text` that keeps its value: each is a
-    # shared piece's job (docs/dev/core/style.md > Pieces: when a page may
+    # shared piece's job (docs/dev/ui.md › Invariants: when a page may
     # own a local piece). A file is listed in scripts/ui-local-exceptions.json
     # per rule with a reason (special drawing); an entry whose rule no
     # longer hits is an error
@@ -956,15 +956,15 @@ def main():
         for n, line in enumerate(text.split("\n"), 1):
             code = line.split("//", 1)[0]
             if optional_call.search(code):
-                errors.append(f"{path}:{n}: an optional call on a computed member (x[k]?.()) crashes Qt's QML compiler: take it into a const first (docs/dev/core/qml-pitfalls.md)")
+                errors.append(f"{path}:{n}: an optional call on a computed member (x[k]?.()) crashes Qt's QML compiler: take it into a const first (docs/dev/qml-pitfalls.md)")
 
-    # JS the QML engine lacks (qml-pitfalls.md › The JS engine) throws only
+    # JS the QML engine lacks (docs/dev/qml-pitfalls.md › The JS engine) throws only
     # when the line runs, so no load or test catches it
     missing_js = re.compile(r"\bObject\.fromEntries\b|\.flatMap\s*\(|\.flat\s*\(\s*(Infinity)?\s*\)")
     for path, text in sources.items():
         for n, line in enumerate(text.split("\n"), 1):
             if missing_js.search(line.split("//", 1)[0]):
-                errors.append(f"{path}:{n}: Object.fromEntries, flat or flatMap, which Qt's JS engine lacks: use reduce or [].concat(...arr.map(...)) (docs/dev/core/qml-pitfalls.md)")
+                errors.append(f"{path}:{n}: Object.fromEntries, flat or flatMap, which Qt's JS engine lacks: use reduce or [].concat(...arr.map(...)) (docs/dev/qml-pitfalls.md)")
 
     # Every library type joins one of the root's `x-libraryGroups` (the
     # editors' libraries group by them); required modules aren't offered
@@ -1297,7 +1297,7 @@ def main():
 
     # A property named on<X> next to a property, signal or function <x> (in
     # its file, or inherited from the Qt types the shell builds on) never
-    # takes its value: it reads the type's default (qml-pitfalls.md)
+    # takes its value: it reads the type's default (docs/dev/qml-pitfalls.md)
     windows = {"PanelWindow", "Window", "FloatingWindow", "PopupWindow", "WlrLayershell"}
     inherited = {"width", "height", "visible", "color", "enabled", "focus", "opacity", "scale", "rotation", "clip", "parent", "state", "text", "x", "y", "z"}
     for path, text in sources.items():
@@ -1311,7 +1311,7 @@ def main():
                 errors.append(f"{path}:{text.count(chr(10), 0, m.start()) + 1}: property on{m.group(1)} beside `{low}`: a QML on<X> property next to <x> never takes its value; name it otherwise")
 
     # One way to run an action: the UI runs a catalogue action through
-    # ActionsManager.run (docs/dev/core/actions.md), never its service's
+    # ActionsManager.run (docs/dev/services.md › Model), never its service's
     # toggle, so a tile, a command, an OSD icon and a key run the same code
     action_toggles = r"\b(?:NetworkingManager\.(?:toggleWifi|setWifiEnabled|setAirplane)|BluetoothManager\.(?:toggleEnabled|setEnabled)|IdleManager\.(?:toggle|setCaffeine)|NotificationManager\.(?:toggleDnd|setDnd)|NightLightManager\.(?:toggle|setActive)|ThemeManager\.(?:toggleDarkMode|setLightMode)|AudioManager\.(?:toggleMute|toggleSourceMute)|VpnManager\.toggleLast|ScreenshotManager\.(?:toggleRecording|stopRecording)|BatteryManager\.setPowerSaver|SessionManager\.sessionAction|NotificationManager\.clearAll|MonitorManager\.identify|ScreenshotManager\.take|PomodoroManager\.(?:toggle|skip|stop)|StopwatchManager\.(?:toggleStopwatch|lap|resetStopwatch|toggleTimer|resetTimer)|MediaManager\.(?:togglePlayPause|next|previous|stop)|InputSourceManager\.(?:next|prev)|ShellManager\.runAction)\("
     for path, text in sources.items():

@@ -4,8 +4,8 @@ import qs.services.ui
 import qs.components.reusable
 
 // A text entry editing a value that lives elsewhere (config, a draft): the
-// one place the pushed-value rule is written (docs/dev/core/qml-pitfalls.md ›
-// Bindings). `value` is pushed in while the entry is unfocused and holds
+// one place the pushed-value rule is written (docs/dev/qml-pitfalls.md ›
+// Bindings and properties). `value` is pushed in while the entry is unfocused and holds
 // nothing typed, so a value arriving mid-edit never eats keystrokes, and
 // only an edit made in the entry emits. `live` emits `edited(text)` on each
 // edit; otherwise the typed text is held and `committed(text)` fires on

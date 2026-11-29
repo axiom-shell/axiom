@@ -44,7 +44,7 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 if [[ $mem -eq 1 && -z "$pid" ]]; then
-  echo "--mem needs -p PID (measure a nested shell: docs/dev/core/memory.md)" >&2
+  echo "--mem needs -p PID (measure a nested shell: docs/dev/testing.md › Memory and timing)" >&2
   exit 2
 fi
 repo="$(cd "$(dirname "$0")/../.." && pwd)"

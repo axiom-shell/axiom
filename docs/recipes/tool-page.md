@@ -3,7 +3,7 @@
 A tool page that edits a list of things (custom widgets, monitors) is built from the same pieces in `qml/components/views/base/`, so every one looks and behaves alike. At the end you have a page of one or two panes: a list, and for the selected entry an inspector (and for a canvas page, a work area).
 
 **Copy from:** `qml/components/views/CustomWidgets/` (`CustomWidgets.qml` and `DefinitionsPanel.qml`: a list pinned above a script form, an inspector with an `InspectorHeader`, tabs and the empty states) and `qml/components/views/Monitors/` (a toolbar, an embedded `WorkArea` and a footer). For a `ToolBar` also read `Monitors` and `Keybinds`; for a `ListSection`, `CalendarPage` (CustomWidgets uses neither).
-**Background:** [editors pattern](../dev/core/editors-pattern.md) (the vocabulary this page follows), [shared UI pieces](../dev/generated/shared-ui-pieces.md) › `## qml/components/views/base/`, [overlay-view](overlay-view.md) (the page type itself, its schema and launcher command), [style](../dev/core/style.md)
+**Background:** [config](../dev/config.md) (the vocabulary this page follows), [shared UI pieces](../dev/generated/shared-ui-pieces.md) › `## qml/components/views/base/`, [overlay-view](overlay-view.md) (the page type itself, its schema and launcher command), [ui](../dev/ui.md)
 
 ## The shape
 `[ListPane] [WorkArea over Inspector | Inspector]`, every pane a `ToolPane` and the page `BaseView.pageWidth` wide (a pane from `sideWidth`, `editorWidth`, `inspectorWidth` or `listWidth`). The page's own Content size (`sizing: tool`, Layouts) zooms it whole, so tool pages at different sizes differ in width.

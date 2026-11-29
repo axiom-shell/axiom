@@ -1,5 +1,5 @@
 .pragma library
-// SurfaceContext's contract rows (docs/dev/core/engines.md › The row format):
+// SurfaceContext's contract rows (tests/EngineRows.qml):
 // where a box sliding in from a screen edge draws itself and where the
 // backing window does, one row per decision. A 1000 x 600 screen, the bars'
 // inner edge (frameLine) 40 px in unless a row says; edges are ScreenEdge

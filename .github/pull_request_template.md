@@ -10,7 +10,7 @@ Fixes #
 
 ## Checklist
 
-<!-- Touching settings, user text, the config's shape, side effects or the shell ↔ binary protocol? CONTRIBUTING.md › Where to look and › How it's laid out, and `docs/dev/core/i18n.md` for user text, say what each needs. -->
+<!-- Touching settings, user text, the config's shape, side effects or the shell ↔ binary protocol? CONTRIBUTING.md › Where to look and › How it's laid out, and `docs/dev/ui.md` for user text, say what each needs. -->
 
 - [ ] `scripts/dev/verify.sh` prints `verify ok`
 - [ ] `scripts/log.sh` shows no new warnings after a reload

@@ -6,7 +6,7 @@ import qs.components.methods
 // Text in the shell's font: a `role` (size, weight, default tone and
 // overflow, from Style) and a `tone`; its colour is the ink of the nearest
 // enclosing Surface, else the global role. Optionally turned for a vertical
-// bar. docs/dev/core/style.md.
+// bar. docs/dev/ui.md.
 // `overflow` and `maxLines` replace wrapMode, elide and maximumLineCount (`styled-text-overflow`);
 // never `font.bold`: set `font.weight`.
 Text {

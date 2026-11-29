@@ -986,8 +986,8 @@ def engine_pages():
     tables = check_engines._tables_of(engines, manifests.flat(), manifests.domains())
     pages = {}
     intro = ("Every engine `scripts/engines.json` lists: its facade and the files that call it, the edges into its stages, "
-             "where each kind of edit goes ([engines](../core/engines.md) › Editing an engine), its rules tables and the stage graph "
-             "([engines](../core/engines.md) › The engine graph). Built from the manifest and the engine files by `scripts/gen_docs.py`: edit those, never this page.")
+             "where each kind of edit goes ([engine-change](../../recipes/engine-change.md)), its rules tables and the stage graph "
+             "([engines](../engines.md) › Model). Built from the manifest and the engine files by `scripts/gen_docs.py`: edit those, never this page.")
     out = [NOTICE, "# Engine manifest", "", intro, ""]
     if not engines:
         out += ["No engine is listed in `scripts/engines.json`.", ""]
@@ -1032,7 +1032,7 @@ def engine_pages():
             else:
                 label = " (feeds)" if kind == "feeds" else seam
                 groups["DRAWN" if b.endswith(".drawn") else "REST"].append(f"{a} ──> {b}{label}")
-        out += ["## Graph", "", "The edges of the listed engines ([engines](../core/engines.md) › The engine graph): REST the edges into a stage other than `drawn`, INTAKE the named back edges, "
+        out += ["## Graph", "", "The edges of the listed engines ([engines](../engines.md) › Model): REST the edges into a stage other than `drawn`, INTAKE the named back edges, "
                 "DRAWN the edges into a `drawn` stage.", "", "```"]
         for label, lines in groups.items():
             if lines:

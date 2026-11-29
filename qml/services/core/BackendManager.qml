@@ -488,7 +488,7 @@ QtObject {
     for (const id in pending) {
       delete root._repeatable[id];
       // Through a const: V4 crashes compiling an optional call on a
-      // computed member (docs/dev/core/qml-pitfalls.md)
+      // computed member (docs/dev/qml-pitfalls.md)
       const done = pending[id];
       if (done)
         done(error, null);

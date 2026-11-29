@@ -64,7 +64,7 @@ func (c *checker) node(v any, where string, isRoot bool) {
 		at := join(where, key)
 		if strings.HasPrefix(key, "x-") {
 			if !c.annotations[key] {
-				c.fail(obj, key, where, "unknown annotation %s (add it to %s, and to docs/dev/core/schema-annotations.md)", key, AnnotationsFile)
+				c.fail(obj, key, where, "unknown annotation %s (add it to %s)", key, AnnotationsFile)
 			}
 			continue
 		}

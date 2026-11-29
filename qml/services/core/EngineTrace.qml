@@ -11,7 +11,7 @@ import QtQuick
 QtObject {
   id: root
 
-  // Mutated in place, never reassigned, so a record inside a binding notifies nothing (qml-pitfalls.md:
+  // Mutated in place, never reassigned, so a record inside a binding notifies nothing (docs/dev/qml-pitfalls.md:
   // plain objects only, a Map in a singleton's var crashes the GC): {engine: {id: {stage: {input, output}}}}
   property var _store: Object.create(null)
   property bool _tracing: false

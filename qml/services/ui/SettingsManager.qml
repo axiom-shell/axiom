@@ -698,8 +698,8 @@ QtObject {
 
   // A value anywhere in the running config, by dotted path
   // ("Workspaces.layout"): what an `x-showIf` key starting with `/` reads.
-  // Two paths read the running compositor instead (schema-annotations.md ›
-  // Compositor): `$compositor` (CompositorManager.kind) and
+  // Two paths read the running compositor instead (docs/dev/config.md ›
+  // Model): `$compositor` (CompositorManager.kind) and
   // `$supports.<capability>` (true or false); `$distro` reads the
   // distribution family (DependencyManager.distro: "arch", "fedora", ""),
   // `$packaged` whether axiom is installed as a package

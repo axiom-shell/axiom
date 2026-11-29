@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/ui/PageWindowManager.qml`, `qml/shell/PageWindows.qml`, `qml/components/hosts/window/PageWindow.qml`, `qml/components/hosts/overlay/PoppedOutCard.qml`, `qml/components/hosts/overlay/OverlayPages.qml`, `qml/components/hosts/overlay/OverlayPageNavigator.qml`, `qml/components/hosts/overlay/OverlayGrid.qml`, `qml/components/views/base/BaseView.qml`, `qml/services/ui/ShellManager.qml`, `data/applications/`
 > **Config:** `Overlay.items`, `Overlay.screen`
-> **Related:** [Overlay pages and the module grid](pages-and-grid.md), [Editors pattern](../core/editors-pattern.md), [Shell manager targeting](../core/shell-manager-targeting.md)
+> **Related:** [Overlay pages and the module grid](pages-and-grid.md), [Config](../config.md), [Shell manager targeting](../core/shell-manager-targeting.md)
 
 How a tool page leaves the overlay for a window of its own (an xdg toplevel, Quickshell's `FloatingWindow`) and comes back. Read this before changing which pages pop out, the window's sizing, or how pages are opened by name.
 

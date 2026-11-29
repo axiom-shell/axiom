@@ -4,7 +4,7 @@ import qs.services.core
 import qs.components.methods
 
 // The only place UI reads a colour, text role, icon size, radius or hairline
-// from (docs/dev/core/style.md, tokens.md). Colours are derived once per
+// from (docs/dev/ui.md, tokens.md). Colours are derived once per
 // theme change from ThemeManager.currentTheme (`_roles`, one binding:
 // StyleTokens.derive), everything else is an alias of Appearance and Widget
 // shaped as roles. It reads nothing beyond Appearance, Widget, ThemeManager,
@@ -107,7 +107,7 @@ QtObject {
   // -- inks: what reads on each tone --
 
   // No property here is named on<X>: a QML property on<X> next to a property
-  // <x> never takes its value (qml-pitfalls.md), so content on a fill reads
+  // <x> never takes its value (docs/dev/qml-pitfalls.md), so content on a fill reads
   // that fill's ink (inkAccent.text, not an onAccent).
   readonly property StyleInk inkPage: StyleInk {
     text: root._roles.ink.page.text

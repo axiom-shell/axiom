@@ -12,7 +12,7 @@ A launcher command is a `/name` typed into the app launcher: `/wifi on`, `/theme
 New translation keys are added by the pre-commit hook.
 
 ## Steps
-1. If the thing is a one-tap action (a toggle, a session action, a surface), it already is, or should be, a row of the action catalogue ([actions](../dev/core/actions.md)). Then the entry is one line, `root._switch(name, actionId, aliases, "Description")` for `[on | off]`, or `root._action(…)` otherwise, and the helper runs it through `ActionsManager.run`. To open an overlay page use `root._page(name, aliases, "<ViewType>", "Description")`.
+1. If the thing is a one-tap action (a toggle, a session action, a surface), it already is, or should be, a row of the action catalogue ([services](../dev/services.md)). Then the entry is one line, `root._switch(name, actionId, aliases, "Description")` for `[on | off]`, or `root._action(…)` otherwise, and the helper runs it through `ActionsManager.run`. To open an overlay page use `root._page(name, aliases, "<ViewType>", "Description")`.
 2. Anything else is a hand-written entry, an object in `list`. It calls a service function and leaves the work to it. The `caffeine` entry is a good model: it takes a duration or on/off, shows its state in `status`, and falls back to the action for plain on/off. `eject` shows `available`, `options` and an argument.
 3. The entry's fields:
    - `name`, `aliases`, `glyph` (a Material Symbols name), `usage`.

@@ -46,7 +46,7 @@ func contrast(a, b rgb8) float64 {
 // Luminance is WCAG's relative luminance (0-1) of "#rrggbb" (black for
 // anything else): what Go's own decisions and tests measure with. The
 // compositor files use render.Luminance, the JS port frozen to the shell's
-// output (docs/dev/core/style.md > Contrast in QML and Go).
+// output (docs/dev/ui.md › Decisions).
 func Luminance(hex string) float64 {
 	c, _ := parseHex(hex)
 	return c.luminance()

@@ -14,7 +14,7 @@ A compositor backend lets axiom run under another compositor. Hyprland, sway and
 2. `qml/components/methods/<Name>State.qml` and `tests/tst_<Name>State.qml`: the compositor's replies turned into the [shapes](../dev/compositor/contract.md#shapes). The service itself holds no parsing.
 3. `qml/services/compositor/CompositorManager.qml`: the `backend` line (`kind === "<kind>" ? <Name>Manager : …`), and `nameOf`'s display name. `qml/components/methods/CompositorKind.qml` gets the compositor's socket variable in `names`, which is how `kind` is found.
 4. `scripts/check_structure.py`: a row in its `backends` table (the module, CLI and socket only this backend's services may use), so nothing else talks to the compositor.
-5. `docs/dev/compositor/<kind>-backend.md`, saying what it supports and how it maps, and a line for it in `docs/dev/README.md`.
+5. `docs/dev/compositor/<kind>-backend.md`, saying what it supports and how it maps.
 6. If axiom manages the compositor's config (`configModes` in `supports`), the daemon's side, described in [config modes › The writers](../dev/compositor/config-modes.md#the-writers):
    - a writer, `backend/internal/compositor/manager/<kind>.go`, implementing the `writer` interface in `writer.go` (its files, texts, runtime layer, `checkLoaded`, `reload`), and chosen in `manager.go`'s `New`;
    - the texts it writes in `backend/internal/compositor/render/<kind>.go`, with test cases;

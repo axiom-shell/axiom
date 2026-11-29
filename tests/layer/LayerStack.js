@@ -1,5 +1,5 @@
 .pragma library
-// LayerStack's contract rows (docs/dev/core/engines.md › The row format):
+// LayerStack's contract rows (tests/EngineRows.qml):
 // the layer a window is on now, over a fullscreen window and under a modal.
 
 var rows = [

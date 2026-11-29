@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The style lint: keep colours, text sizes, weights and text rendering on the Style roles.
 
-Every hit fails (docs/dev/core/style.md; the checks are listed in
+Every hit fails (docs/dev/ui.md; the checks are listed in
 docs/dev/testing.md > The checks). The rules are `RULES`: each id and what it fails.
 
 A line is waived with `// style-exempt: <reason>`, a file with an

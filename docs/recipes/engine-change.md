@@ -1,9 +1,9 @@
 # Editing an engine
 
-An engine is a facade, its internal files and its rules tables under `qml/components/methods/`, listed in `scripts/engines.json`. Every edit to one is a kind in [engines](../dev/core/engines.md) › Editing an engine, with one edit point, a contract row written first and, for some kinds, a facade comment to update. At the end you have the edit at its edit point, the row that pins it, and a facade comment that still describes the engine as it is. A new engine, a seam change and the other kinds routed to `/orchestrate` are not this recipe.
+An engine is a facade, its internal files and its rules tables under `qml/components/methods/`, listed in `scripts/engines.json`. Every edit to one is a kind in › Kinds below, with one edit point, a contract row written first and, for some kinds, a facade comment to update. At the end you have the edit at its edit point, the row that pins it, and a facade comment that still describes the engine as it is. A new engine, a seam change and the other kinds routed to `/orchestrate` are not this recipe.
 
 **Copy from:** the engine's own files: its rows file (`tests.rows` in its manifest entry) for a row, its rules table for a table row.
-**Background:** [engines](../dev/core/engines.md) › Editing an engine, › Readability, › The row format
+**Background:** [engines](../dev/engines.md) › Invariants, `tests/EngineRows.qml` (the row format)
 
 ## Files
 1. The edit point the kind names (the rules table, the stage's internal file, the facade's `api` or `tuning`, the feeder, the host).
@@ -11,7 +11,7 @@ An engine is a facade, its internal files and its rules tables under `qml/compon
 3. The engine's facade's purpose comment (role, stages with why the split, known gaps) and its area doc's Engines and patterns paragraph (the manifest `doc`), when the kind's Comment column names them.
 
 ## Steps
-1. Find the kind in [engines](../dev/core/engines.md) › Editing an engine. A kind whose route there isn't `/engine-change` stops here: report its route and change nothing. The five `/orchestrate` kinds (seam change, new intake rule, moving a stage run to another owner, moving a rule between engines, new stage or extra) go to `/orchestrate` with an architect; a plug-in goes to its kind's recipe, a helper to `/methods-helper`, an exception to an architect.
+1. Find the kind in › Kinds below. A kind whose route there isn't `/engine-change` stops here: report its route and change nothing. The five `/orchestrate` kinds (seam change, new intake rule, moving a stage run to another owner, moving a rule between engines, new stage or extra) go to `/orchestrate` with an architect; a plug-in goes to its kind's recipe, a helper to `/methods-helper`, an exception to an architect.
 2. Find the edit point on the engine's section of `docs/dev/generated/engine-manifest.md` › Edit points (built from its manifest entry's `editPoints`), then in its `scripts/engines.json` entry: `tables`, `feeder`, `adapters`, `itemPaths`. A rules table's rows are in the table's own file.
 3. For an edit that adds a case, a rule or an output, write its contract row first, in the engine's `tests.rows` file, with a new id (`<prefix>-<nn>`, never a removed one's) whose `expect` names the rule id it pins. A rule removal removes the rule's rows instead; the other kinds add no row.
 4. Make the edit at the one edit point. A cell case is one row per new cell, and a new axis value goes in `axes` with its rows. A file split moves whole functions, by stage or by rule family, into a file the entry holds (under its `folder`, or added to its `files`).

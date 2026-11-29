@@ -2,7 +2,7 @@
 
 > **Files:** `qml/components/views/Layouts/Layouts.qml`, `qml/components/views/Layouts/` (`LayoutsPanel`, `PagesSection`, `MenusSection`, `EditTarget`, `PageTarget`, `MenuTarget`, `ScreenLayoutTarget`, `DesktopTarget`, `LockscreenTarget`, `GreeterTarget`, `LayoutsEditorLayout`, `EditorInspector`), `qml/components/hosts/overlay/OverlayPages.qml`, `qml/services/ui/OverlayManager.qml`, `qml/services/ui/MenuEditor.qml`, `qml/config/OverlayConfig.qml`, `qml/components/reusable/TypePickerPopup.qml`
 > **Config:** `Overlay.items`, `Menus`, `Desktop`, `Lockscreen.layout`, `Greeter.layout`
-> **Related:** [Grid canvas](grid-canvas.md), [Editors pattern](../core/editors-pattern.md), [Menu editing](../menus/editing-submenus.md), [Desktop](../features/desktop.md), [Lockscreen](../features/lockscreen.md), [Greeter runtime](../features/greeter-runtime.md)
+> **Related:** [Grid canvas](grid-canvas.md), [Config](../config.md), [Menu editing](../menus/editing-submenus.md), [Desktop](../features/desktop.md), [Lockscreen](../features/lockscreen.md), [Greeter runtime](../features/greeter-runtime.md)
 
 One page that edits overlay pages, edge menus, the desktop, the lock screen and the login screen. This doc covers the page itself, its edit targets and its left panel; the canvas, drag and `GridEditor` are in [Grid canvas](grid-canvas.md).
 
@@ -34,7 +34,7 @@ One page that edits overlay pages, edge menus, the desktop, the lock screen and 
 
 ### Layout of the page
 - `LayoutsPanel` on the left, two separate outlined boxes `OverlayConfig.cardSpacing` apart (the gap the bar editor's inspector and library keep): the lists under the "Layouts" header on top, and below the selection's cards in a `CardScroll` (with "Can't save yet" under it), no divider between them; on the right `GridCanvas` (a `WorkArea`, its well filling the canvas card) above `EditorInspector`, placed by `LayoutsEditorLayout` from the page's whole-pixel sizes (`BaseView.pageHeight`, `sideWidth`); a `GridDragLayer` covering it all.
-- Streamed in as the page opens (`StreamedLoader`, [streamed building](../core/streamed-building.md)): the side panel (its two boxes, the lists and the selection's cards, a job each), each canvas tile (the tile's place and size are the loader's, so it glides as before) and the module library, built once and kept while a module's options show over it. The canvas and inspector themselves stay, reached through `LayoutsEditorLayout.canvas` / `inspector`.
+- Streamed in as the page opens (`StreamedLoader`, [UI](../ui.md)): the side panel (its two boxes, the lists and the selection's cards, a job each), each canvas tile (the tile's place and size are the loader's, so it glides as before) and the module library, built once and kept while a module's options show over it. The canvas and inspector themselves stay, reached through `LayoutsEditorLayout.canvas` / `inspector`.
 
 ### Left panel (`LayoutsPanel`)
 - The lists are the top box (a `PinnedList`, capped at its default share of the panel's height, scrolling inside), each a `ListSection` with its count that folds like Tools do (a click on its header; the chevron shows it); the rows take the lists' keyboard route (Delete runs the row's remove; Escape is left to the overlay, as the editor always has something selected). "Can't save yet" is the bottom box's footer.

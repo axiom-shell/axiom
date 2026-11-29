@@ -2,13 +2,13 @@
 
 > **Files:** `qml/components/views/BarEditor/BarEditor.qml`, `qml/components/views/BarEditor/` (`BarsPanel`, `BarDragLayer`, `SectionsBoard`, `SectionLane`, `WidgetChip`, `WidgetInspector`, `LayoutOverrideField`), `qml/services/ui/BarManager.qml`, `qml/services/ui/EditsManager.qml`, `qml/components/bar/BarContainer.qml`
 > **Config:** `Bars` (edited through BarManager's draft)
-> **Related:** [Editors pattern](../core/editors-pattern.md), [Bar style block](style-block.md), [Bar composition](composition.md), [Layouts editor](../overlay/layouts-editor.md)
+> **Related:** [Config](../config.md), [Bar style block](style-block.md), [Bar composition](composition.md), [Layouts editor](../overlay/layouts-editor.md)
 
 The BarEditor overlay page: the bar list and its settings under tabs, the sections board, the widget inspector beside the widget library, plus the live reports the running bars send back while it's open.
 
 ### Layout of the page
-- `views/BarEditor/BarEditor.qml`, with its pieces in `views/BarEditor/`. It follows the shared [editor pattern](../core/editors-pattern.md).
-- `BarsPanel`, `SectionsBoard` and `WidgetInspector` are streamed in as the page opens (`StreamedLoader`, [streamed building](../core/streamed-building.md)), as are the panel's field groups and each form field. The board's loader takes its height from the board (`board.implicitHeight`), so it settles a moment after the page shows.
+- `views/BarEditor/BarEditor.qml`, with its pieces in `views/BarEditor/`. It follows the shared [Config](../config.md).
+- `BarsPanel`, `SectionsBoard` and `WidgetInspector` are streamed in as the page opens (`StreamedLoader`, [UI](../ui.md)), as are the panel's field groups and each form field. The board's loader takes its height from the board (`board.implicitHeight`), so it settles a moment after the page shows.
 - **Left: `BarsPanel`**, a `ToolPane` "Bars" (the [tool-page recipe](../../recipes/tool-page.md)). Save and Discard are not here: they are the Widgets board's, top right, and cover the whole draft (the bar's settings and its widgets).
   - The bars pinned above (scrolling inside past 40 % of the pane), with duplicate and remove; the rows take the lists' keyboard route (Up/Down, Delete removes the bar while there is more than one, Escape clears the selection).
   - The selected bar's settings under four tabs (a scrolling `StyledTabBar`; the tab is `BarManager.panelTab`, kept while the page is rebuilt; a tab holding unsaved fields shows a dot after its label, `BarManager.changedTabs` through `ToolPane.tabMarked`), each showing schema groups by their `x-group` title (`BarsConfig.editorTabs`; a `BarEditor:<key>` page link shows the tab holding that bar field, `BarManager.showBarField`): **Layout** (Placement, Size, and any Bar group no tab names), **Surface** (Surface), **Style** (the Bar style block: the style's Look, Size, Colors, Accents and Shadow, the tab's `styles`), **Behaviour** (Behaviour). Only the shown tab's groups are built.

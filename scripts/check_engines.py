@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The engine checks: what lives in qml/components/methods/ and how the engines listed in
-scripts/engines.json call each other (docs/dev/core/engines.md > Checks). Rules: `RULES` below, one statement each; a
+scripts/engines.json call each other (docs/dev/engines.md). Rules: `RULES` below, one statement each; a
 failing rule's statement prints under the failures.
 
 A hit is `<file>: <rule> <symbol>`, the symbol `<member>:<token>` (the root member enclosing it, else
@@ -35,7 +35,7 @@ import qml_modules  # noqa: E402
 ROOT = qml_modules.ROOT
 MANIFEST = manifests.ENGINES.relative_to(ROOT).as_posix()
 SELF = "scripts/check_engines.py"
-DOC = "docs/dev/core/engines.md"
+DOC = "docs/dev/engines.md"
 TRACE_FILE = "qml/services/core/EngineTrace.qml"
 EXCEPTIONS = ROOT / "scripts" / "engines-exceptions.json"
 BASELINE = "scripts/engines-baseline.json"
@@ -43,7 +43,7 @@ BASELINE = "scripts/engines-baseline.json"
 RULES = {
     "placed": "a folder under methods/ that is neither a listed engine's folder nor a `$domains` key; a listed folder, `files` or `helpers` path that doesn't exist",
     "purity": "in methods/: an import other than QtQuick, qs.components.methods and the folders the file's engine or `$domains` entry `uses` (a root file, and a listed engine's `files`, have no `uses`); Timer, Date.now(, new Date(), Math.random, console., Qt.callLater",
-    "facade-only": "outside an engine's files: a use of an internal file; a stage called from a file its Caller column (engines.md > Stages) doesn't allow; a kit used outside `itemPaths`; an extra called from a plug-in folder without `\"plugins\": true`",
+    "facade-only": "outside an engine's files: a use of an internal file; a stage called from a file its Caller column (docs/dev/engines.md › Model › Stages) doesn't allow; a kit used outside `itemPaths`; an extra called from a plug-in folder without `\"plugins\": true`",
     "api": "in a facade: `api` not JSON, not the first member, a function with no key or a key with no function, an `in` that isn't the function's destructure, an `out` producer that isn't an engine file's member",
     "shape": "in a facade: an `api` key that isn't a stage or an extra, an `in` key a verb doesn't allow or a required one missing, a function not in the one form; in an engine file: more lines than the file shape allows, a function over 60 lines, an expression with two ternaries",
     "dag": "a cycle in the forward graph (signature edges model -> solve -> drawn, `fedBy`, api `feeds`), in the `$domains` `uses` or among an engine folder's files (a file naming another's stem and `.` or ` {`); an owner or adapter calling two stages of one engine with no edge or `unfed` between them; an edge from a `drawn` node into another stage; a cross-engine `fedBy` or `intakes` entry whose seam isn't a `$seams` row of the manifest, and a `$seams` row between two listed engines with no such entry; an `intakes` rule no row of the engine's rows file names",
@@ -65,7 +65,7 @@ APPLY = {"Qt.callLater": r"\bQt\.callLater\b",
          **{f"on{n}Changed": rf"\bon{n}Changed\b" for n in ("Contacts", "Stretch", "Cover", "Pills", "Requests")},
          "setRequest": r"\bsetRequest\("}
 ALLOWED = re.compile(r"// allowed: (?:apply|settle) \S")
-# engines.md > Stages: verb -> (allowed input keys, [required groups: one key of each])
+# docs/dev/engines.md › Model › Stages: verb -> (allowed input keys, [required groups: one key of each])
 STAGES = {"model": ({"config", "state", "env", "tuning"}, [{"config", "state"}]),
           "solve": ({"request", "model", "prev", "env", "tuning"}, [{"request"}]),
           "reduce": ({"prev", "now", "entries", "event", "state", "env", "config", "tuning"},
@@ -666,7 +666,7 @@ def main():
         print("\n".join(errors))
         for line in qml_modules.rule_statements(errors, RULES):
             print(line)
-        print(f"\n{len(errors)} engine check failure(s) ({DOC} > Checks)")
+        print(f"\n{len(errors)} engine check failure(s) ({DOC})")
         sys.exit(1)
     print("engines ok")
 

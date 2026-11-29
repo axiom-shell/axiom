@@ -54,7 +54,7 @@ Hyprland's config writer (the daemon's `manager/hypr.go`, with its [runtime laye
 - `checkLoaded` evals a check of it; when it isn't set, the runtime layer stands in and `problem` says why.
 
 ### Managed options (`render.ConfigTable`)
-- The managed options (`Compositor.hyprland`) become one `hl.config({...})` through `render.ConfigTable` (pure), driven by each field's `x-compositor.hyprland` spec (`key`, `scale`, `value`, `if`, `skip`, `always`: [Schema annotations](../core/schema-annotations.md) › Compositor config).
+- The managed options (`Compositor.hyprland`) become one `hl.config({...})` through `render.ConfigTable` (pure), driven by each field's `x-compositor.hyprland` spec (`key`, `scale`, `value`, `if`, `skip`, `always`: [Config](../config.md) › Model).
 - A field is written only when it differs from its default (Hyprland's own), so a new option is just a schema entry.
 - Its cards come from `x-group`/`x-order`, and it shows only while Hyprland is the compositor and the mode is managed (`x-showIf`).
 - Not mapped through annotations:

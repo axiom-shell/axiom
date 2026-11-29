@@ -8,7 +8,7 @@ A Quickshell desktop for Hyprland, niri and sway: `qml/` (run by `qs`, no build 
 - After every change run `scripts/dev/verify.sh` until `verify ok` (`--all` = CI, prints `all checks passed`; run it once, at the end). It formats QML and prints the shell's log; a clean reload is `Reloading configuration...` + `Configuration Loaded`; `console.warn` only for real problems.
 - Log `scripts/log.sh`, screenshots `scripts/dev/shot.sh`, a second shell only via `scripts/dev/nested.sh`, and only when absolutely necessary; a check no test or log can show becomes a `LIVE:` line in the PR (`docs/dev/testing.md`).
 - qs watches by inode: edit QML in place, never temp file + rename; after `sed -i` or `git checkout`, force a reload.
-- Read `docs/dev/core/qml-pitfalls.md` before writing QML and the area's doc before changing it. Which file does X: `grep -n '<word>' docs/dev/generated/files.md`. Recipes: `docs/recipes/`.
+- Read `docs/dev/qml-pitfalls.md` before writing QML and the area's doc (`docs/dev/README.md` › Areas) before changing an area. A file's why is its purpose comment: change it with the code. Hand docs under `docs/dev/` change mostly in docs PRs; no PR is required to edit one, and none is forbidden to. Which file does X: `grep -n '<word>' docs/dev/generated/files.md`. Recipes: `docs/recipes/`.
 - A problem outside the task: tell the user, don't fix it unasked.
 
 ## Never
@@ -29,7 +29,7 @@ A Quickshell desktop for Hyprland, niri and sway: `qml/` (run by `qs`, no build 
 ## Architecture rules
 
 ### Layering
-`qml/components/methods/` (pure: no files, processes, timers, clocks, randomness, logging, deferral or Quickshell; imports only `QtQuick`, `qs.components.methods` and the engine or domain folders its manifest entry `uses`; the root holds generic helpers two or more domains use, `<engine>/` an engine, `<domain>/` a domain's helpers) → data owners (`ConfigManager`, `ThemeManager`, `I18n`) → `qml/config/` readers → services → UI. UI runs no polling Process or repeating Timer and never reads `ConfigManager.config`. An engine's decision (`scripts/engines.json`) is read from its facade's output, a helper's from its own, never re-derived in a host: a new case is a rules row plus a contract row for an engine (`docs/dev/core/engines.md`), else a helper rule plus a test row.
+`qml/components/methods/` (pure: no files, processes, timers, clocks, randomness, logging, deferral or Quickshell; imports only `QtQuick`, `qs.components.methods` and the engine or domain folders its manifest entry `uses`; the root holds generic helpers two or more domains use, `<engine>/` an engine, `<domain>/` a domain's helpers) → data owners (`ConfigManager`, `ThemeManager`, `I18n`) → `qml/config/` readers → services → UI. UI runs no polling Process or repeating Timer and never reads `ConfigManager.config`. An engine's decision (`scripts/engines.json`) is read from its facade's output, a helper's from its own, never re-derived in a host: a new case is a rules row plus a contract row for an engine (`docs/dev/engines.md`), else a helper rule plus a test row.
 
 ### Services
 - One singleton `*Manager` per domain, never shadowing a Quickshell singleton.
@@ -47,7 +47,7 @@ A Quickshell desktop for Hyprland, niri and sway: `qml/` (run by `qs`, no build 
 - Empty monitor = primary; expand `~` (`Paths.expandHome`); processes run without a shell.
 
 ### Theme, animation, text
-- Colours, text and icon sizes: `Style` roles and the style pieces (`docs/dev/core/style.md`); `check_style.py` enforces.
+- Colours, text and icon sizes: `Style` roles and the style pieces (`docs/dev/ui.md`); `check_style.py` enforces.
 - A `duration:` is `Appearance.animFast`/`animNormal`/`animSlow` with `Appearance.easing`, unless a behaviour needs a fixed time (a blink, a pause); loops gate `running` on `Appearance.animations`.
 - `I18n.tr("{0} updates", count)`, never a built sentence; runtime keys listed in a comment. Dates via `I18n.formatDate`. Logs stay English.
 
@@ -56,7 +56,7 @@ A Quickshell desktop for Hyprland, niri and sway: `qml/` (run by `qs`, no build 
 - Bars, pages, menus, docks, OSDs are config arrays keyed by stable ids.
 - Pages show at once: panels are `StreamedLoader`s, nothing built hidden, unbounded lists are ListViews.
 - Repeater models and `acquire()` requests come from config only, never live values (one pushed qs past 25 GB).
-- Sizes from `Widget`, `Widget.px(n)`; text and icon sizes and radii from `Style` roles (`docs/dev/core/style.md`) (bars from their config); `Style.radiusOuter` outer edges only; `ClippingRectangle` for rounded clips; icons are `StyledIcon`.
+- Sizes from `Widget`, `Widget.px(n)`; text and icon sizes and radii from `Style` roles (`docs/dev/ui.md`) (bars from their config); `Style.radiusOuter` outer edges only; `ClippingRectangle` for rounded clips; icons are `StyledIcon`.
 - Surfaces on `General.screensFor(target)`, never `Quickshell.screens`; `ShellManager.isTarget` answers shortcuts and IPC; outside clicks close via `FocusGrab`.
 
 ### Formatting and layout

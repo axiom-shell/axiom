@@ -4,7 +4,7 @@ import qs.components.methods
 
 // A Loader whose item is laid out at the Loader's size and drawn `zoom`
 // times that from its top left: a zoom host and relay for the texts inside
-// (`contentZoom`, `drawnZoom`, `inkHostAbove`: style.md › Crisp text).
+// (`contentZoom`, `drawnZoom`, `inkHostAbove`: docs/dev/ui.md › Invariants).
 // OverlaySlot's module, a bar popout's and a submenu's content.
 Loader {
   id: root
