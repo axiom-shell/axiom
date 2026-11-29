@@ -19,6 +19,10 @@ import qs.services.core
 // `entries` is the location report: one plain object per registered
 // popout, { id, kind, screen, edge, barId, parentId, pinned, resident,
 // phase ("open" | "yielded"), footprint }.
+//
+// A second claim under a key takes the entry over (a popped-out edge menu's
+// free host taking over from its edge host); update then ignores the first
+// one, as release does.
 QtObject {
   id: root
 

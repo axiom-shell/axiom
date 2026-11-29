@@ -4,10 +4,10 @@ import QtQuick
 import qs.config
 import qs.components.methods
 
-// How a Workspaces widget's cells draw on its bar, worked out once for a
-// switcher (WorkspaceStrip, WorkspaceGridStrip) or a popout
-// (WorkspacePopoutPanel) and handed to its rows, strips and cells (the
-// cell's counterpart of WidgetLook): from the bar's look and the widget's
+// One cell look worked out once for a switcher (WorkspaceStrip,
+// WorkspaceGridStrip) or a popout (WorkspacePopoutPanel) and handed to its
+// rows, strips and cells (the cell's counterpart of WidgetLook): how a
+// Workspaces widget's cells draw on its bar, from the bar's look and the widget's
 // options (`properties`), on the bar or not (`onBar`), and its place in
 // the bar's run where its cells are segments of it (`run`). Its rules are
 // BarCells' (cellLook, cellLength, cellShape, cellRoom); a popout's

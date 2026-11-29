@@ -12,7 +12,10 @@ import qs.components.reusable
 // as it's thick, a circle (a pill round a lead graphic) under capsule,
 // else a square rounded by the widget radius scaled to its size. Parts
 // after the first (`inner`) each start in the cap that follows a divider
-// and end in their own. In
+// and end in their own: each joined inner part runs from its `from` to its
+// own divider, starting in the cap that follows a divider
+// (BarShapes.followingCap: an arrow's point notched), or is a badge of its
+// own, and each takes its own gradient slice. Drawn in
 // `color`, or its own slice of the bar's gradient (`sliceOf`).
 Item {
   id: root

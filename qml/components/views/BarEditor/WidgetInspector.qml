@@ -13,7 +13,10 @@ import qs.components.views.base
 // widget types to drag onto the bar (an EditorLibrary), side by side
 // (inspector about 55%), or one over the other when the room is taller than
 // wide. With no widget selected the inspector is hidden (the board's status
-// line says what to do) and the library has the room.
+// line says what to do) and the library has the room. The options come as
+// three cards widgetCards splits (SchemaLayout: options, popout, Sizing); their
+// x-showIf reads the selected bar's look as `$bar.<key>` and the widget's own
+// `$widget.opensOwnPopout` as context.
 Item {
   id: root
 

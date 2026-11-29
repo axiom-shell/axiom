@@ -5,7 +5,14 @@ import QtQuick
 // marks go, and the room each widget keeps, from its runs (BarLayout.runs,
 // runPlaces) and the bar's look: what WidgetGroup and WidgetDecorations
 // place. A section's `ctx` (context) is what of the bar they read. No file
-// access, processes or services.
+// access, processes or services. Across a joined section boundary
+// (BarLayout.sectionJoins) the run carries on where both widgets facing it
+// have backgrounds: a merged background has no cap there and runs on over
+// the gap, its outline open at that end and at the next section's run's
+// start, so the two sections' runs read as one with no divider at the join
+// in any stroke; a powerline segment ends in its join cap and the next
+// section's first segment reaches back under it. Sections stack left over
+// center over right, so the earlier segment draws on top.
 QtObject {
   id: root
 

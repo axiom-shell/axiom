@@ -16,7 +16,11 @@ import qs.components.bar.look
 // when given, in that order (CellContents picks one). An urgent one pulses
 // from its `look` toward its `mutedLook` by `pulse` (the core's cell()
 // pulse, composed here), with a dot at its corner where an app icon would
-// otherwise hide it. A row with a sliding ActiveCellIndicator draws its
+// otherwise hide it. The pulse is a colour pulse (content too, no opacity):
+// its row works out the look at rest and the muted one once, and the cell
+// only steps along the ladder between them, every urgent cell of a row or
+// popout in step (UrgentPulse, running only while one is urgent and
+// Appearance.animations). A row with a sliding ActiveCellIndicator draws its
 // cells twice, the boxes (`part: "background"`) under the indicator and
 // the labels (`"content"`) over it. As a segment of the bar's run (the
 // widget's Background off) its box takes the bar's widget shape (`shape`)

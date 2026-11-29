@@ -16,7 +16,9 @@ import qs.components.views.Settings
 // definition, and its style (the Bar style block, BarStyle's groups, each
 // shared or its own). Only the shown tab's groups are built. Save and
 // Discard are the Widgets board's (they cover the bar's settings and its
-// widgets).
+// widgets). The tab is BarManager.panelTab, kept while the page is rebuilt.
+// The form reads lookOf so x-showIf sees what the bar draws (BarsConfig.lookOf),
+// even from a group it doesn't override.
 Item {
   id: root
 

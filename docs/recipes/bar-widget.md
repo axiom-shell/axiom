@@ -24,7 +24,7 @@ A bar widget is a type users add to a bar from the bar editor's library. You wri
    | interaction | `clickable`/`onClicked(button)`, `acceptedButtons`, `scrollable` |
 
    A widget names colour fields and never resolves a colour.
-3. **`scripts/dev/verify.sh`:** the `bar_widget_template` guard and `tst_Config` catch colour and field mistakes. Add an exception (`scripts/bar-widget-exceptions.json`, with a reason) only when the widget really isn't icon plus label: [widget-style › The widget template](../dev/bar/widget-style.md#the-widget-template).
+3. **`scripts/dev/verify.sh`:** the `bar_widget_template` guard holds each widget folder to it (the template; it names the rule per file and line), and `tst_Config` catches colour and field mistakes. Fix the widget; add an exception only when it really isn't icon plus label: `"<Type>": { "reason": "<what it draws instead>", "rules": [<the rules it breaks>] }` under `types` in `scripts/bar-widget-exceptions.json`, plus `fieldsReadIn` (files) when another file reads colour fields the widget's own files don't. A widget that merely needs data the base lacks gets that property in `BarWidget`, not an exception ([widget-style › The widget template](../dev/bar/widget-style.md#the-widget-template)).
 4. One nested screenshot of the widget on a bar (`docs/dev/testing.md`).
 5. `docs/features.md`, if it lists bar widgets.
 

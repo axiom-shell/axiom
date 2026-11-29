@@ -18,6 +18,9 @@ import QtQuick
 // Powerline segments
 // overlap: each after the first reaches back under the one before it (or,
 // when fills don't hide what's under them, meets its cap edge to edge).
+// The content's extent across the bar is declared from config
+// (`contentAcross`), never measured from the live item, so it can't feed
+// back into the layout.
 QtObject {
   id: root
 
@@ -63,7 +66,8 @@ QtObject {
   }
 
   // Whether an icon-and-label widget shows an icon part and a label part
-  // apart: it has a `splitRoom` (>= 0, -1 for none) and both parts. The
+  // apart. Only a widget showing an icon part and a label splits (one with
+  // no icon doesn't): it has a `splitRoom` (>= 0, -1 for none) and both parts. The
   // icon part is the icon, or a lead graphic drawn before it; the label part
   // is the text, or a lead graphic drawn after the icon (`leadAfterIcon`:
   // ticker and stacked text). `leadRoom` is the lead graphic's room (0 for

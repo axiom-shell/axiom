@@ -25,6 +25,10 @@ import qs.components.bar.look
 // handle clicked(button); a clickable widget shows a pointer and a press
 // shows in its colors, and it does nothing while `hidden`. Set `scrollable`
 // to get scrolled(steps), +1 per wheel notch up.
+//
+// News for an auto-hiding bar: `attention()` fires when it rises past the
+// last known `attentionLevel`, never at startup (`attentionMuted` records a
+// rise without firing).
 Item {
   id: root
 

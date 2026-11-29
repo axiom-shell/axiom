@@ -14,7 +14,9 @@ import qs.components.reusable
 // own, so a low level stays inside the background's ends instead of
 // squeezing its corners square. The window overhangs the start (and, full,
 // the far end unless that's flat), so only its leading edge rounds and
-// never by less than its radius.
+// never by less than its radius. In a merged run the caps are the ones the
+// widget has alone (not the run's flat middle), so a pill looks the same
+// merged as separate.
 Item {
   id: root
 

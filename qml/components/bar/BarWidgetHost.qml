@@ -27,6 +27,11 @@ import qs.components.hosts.popout
 // WidgetGroup; the cross axis is the bar's thickness. Modules must fit
 // their content to whatever size they're given and report their natural
 // size through implicitWidth/implicitHeight, independent of that size.
+//
+// A live copy in the bar editor (WidgetGroup.preview) is a host with
+// preview: true opens no menu popout; under an
+// `Item { enabled: false }` it takes no input, with a barConfig from
+// BarsConfig.enrichBarConfig (its `ends` stubbed) and `panel: null`.
 Item {
   id: root
 

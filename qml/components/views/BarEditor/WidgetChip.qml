@@ -12,7 +12,11 @@ import qs.components.reusable
 // after the board); a widget showing nothing (a spacer, no updates) and a chip
 // with no widget (the drag's ghost) show its type's icon and label, the
 // first greyed. A right click asks for its menu (DragChip's
-// `menuRequested`).
+// `menuRequested`). The chip is its widget, live: the host is a preview (never
+// outlined for the editor) under an `enabled: false` item, so its background
+// takes the bar's look as a lone widget's in a section does, drawn on
+// BarManager.previewConfig (the draft bar at a fixed Widget.px(26) thickness,
+// along a top edge whatever its own, with stub ends).
 DragChip {
   id: root
 

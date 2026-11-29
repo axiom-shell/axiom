@@ -8,7 +8,10 @@ import qs.components.forms
 
 // An edge menu's Opening section: try it on screen, what opens
 // it besides hovering its edge (links to each, SettingsLink), and buttons that
-// add a bar button or a keybind for it
+// add a bar button or a keybind for it. What else opens the menu comes from
+// OverlayManager.menus.references: bar Buttons and widgets opening it as their
+// menu popout, in the bar editor's draft or saved bars, and binds in the
+// keybind editor's draft or KeybindsConfig.binds.
 ColumnLayout {
   id: root
 

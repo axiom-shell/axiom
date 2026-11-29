@@ -5,7 +5,10 @@ import qs.config
 // A divider, centred where it's placed: a line across the bar (or box), a
 // dot, a slash or a chevron pointing along it. Drawn by the Separator
 // widget, between every pair of widgets by WidgetGroup
-// (Bars[].separatorStyle), and by a custom widget's Separator element.
+// (Bars[].separatorStyle), and by a custom widget's Separator element. With
+// marks on, the gap between a section's widgets is the mark's room along the
+// bar plus `separatorGap` either side (BarLayout.dividerGap) instead of the
+// bar's `spacing`.
 Item {
   id: root
 

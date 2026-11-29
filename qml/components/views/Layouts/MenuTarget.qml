@@ -6,7 +6,10 @@ import qs.components.methods
 
 // The layouts editor on a menu (OverlayManager.menus' selected menu):
 // its modules against its screen, where the menu really sits on it, with
-// the band along its edge and, on request, the other menus.
+// the band along its edge and, on request, the other menus. The nudge
+// fields step the menu's offset a cell at a time within
+// GridPlacement.offsetRange; the grid stepper moves the lattice up to half a
+// cell either way.
 EditTarget {
   id: root
 

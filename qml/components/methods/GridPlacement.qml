@@ -925,7 +925,14 @@ QtObject {
 
   // Where a menu's modules start along its edge, `edgeLength` px long: on
   // its lattice, `menu.offset` cells from centred (alongStart), or at
-  // `startPad` when it takes the whole edge (menuFillsEdge)
+  // `startPad` when it takes the whole edge (menuFillsEdge).
+  // Modules sit on a lattice fixed to the screen: as many whole cells at `unit` as
+  // fit between `startPad` and `endPad`, centred there and moved
+  // `menu.gridOffset` px; the modules start `menu.offset` cells from
+  // centred on it (negative: towards the start), kept on it, and an offset
+  // past it is flush with that end's cell. A menu longer than its lattice
+  // starts at `startPad` and scrolls, as does one taking its whole edge
+  // (it has no `cell` on the lattice).
   function menuAlong(menu, edgeLength, unit, startPad, endPad, gap) {
     if (root.menuFillsEdge(menu))
       return startPad;

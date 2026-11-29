@@ -18,6 +18,11 @@ import qs.services.ui
 //   opaque or not (the bar and the surface are separate windows, whose
 //   stacking isn't the bar's), on whole pixels (SurfaceContext.opening)
 // Anything else ("pillBar": PillBarJoin, null) publishes nothing.
+//
+// A surface joined to a perpendicular edge (a pill, a bar popout, an edge
+// popout or dock running the whole edge) opens that edge's stroke down to
+// its join's fillet (`EdgeAttach.joinOpening`), and RoundedBorders' strokeHoles
+// take the corner piece's box there (`FrameOutline.cornerCovered`).
 QtObject {
   id: root
 

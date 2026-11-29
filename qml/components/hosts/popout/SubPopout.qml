@@ -29,6 +29,20 @@ import qs.components.reusable
 // (it left, or an entry was picked) takes the parent with it at once.
 // Open/close/queue state and dismiss timing come from PopoutWrapperBase —
 // this file only adds submenu-specific positioning and animation.
+//
+// Its anchor is measured inside the parent's box (the slot's
+// `anchorOffsetOf(item)`), so one opened while the parent still slides out
+// lands where the parent comes to rest. Across a horizontal edge its
+// window keeps the stretch's room from the start (BarPopouts.wholeDepth,
+// an edge popout's `roomForSubmenus`): a window growing while it shows is
+// drawn for a frame with its old contents squeezed into the new size.
+// Every close that must not race an open (the parent closing or switching
+// content, a popout over it, a tray menu's hover on an item with no
+// submenu) goes through `hide()`, so a submenu queued while it was
+// closing doesn't open after. It opens after the row's `openDelay` and
+// closes on leave after its menu's own Close delay (`dismissDelay`), other
+// contents on Popouts' close delay; an edge popout's focus grab takes its
+// window too (`popupWindow`), so a click in it isn't outside.
 Item {
   id: outer
 
@@ -272,8 +286,8 @@ Item {
       anchor {
         window: root.currentAnchor
         // Placed here, so the compositor mustn't move it: its window
-        // reaches past the parent's for room, and pushed back onto the
-        // screen it would leave its blur and the parent's opening behind
+        // reaches past the parent's for room, and a nudge left its blur
+        // and the parent's opening behind
         adjustment: PopupAdjustment.None
         rect {
           x: submenuPopup.attachX

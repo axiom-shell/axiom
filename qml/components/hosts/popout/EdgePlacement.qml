@@ -21,6 +21,12 @@ import qs.components.methods
 // 0 lies `alongStart` px along the screen edge (an edge popout's past
 // what's reserved at its start, a bar popout's at its bar window's start).
 // Across it, in px from the screen edge.
+//
+// Given `held`, `distance` and `heldDepth`, the room a box keeps at an
+// unjoined end (insetStart/insetEnd) is its gaps when held, else
+// SurfaceContext.endRoom: its fillet's room past the corner into the
+// perpendicular edge. Without that room the fillet's run along the stroke
+// would draw a straight stub beside the corner's arc.
 QtObject {
   id: root
 

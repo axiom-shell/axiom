@@ -16,6 +16,14 @@ import qs.components.reusable
 // own half instead); then elastic widgets shrink, and if even their minimum sizes don't fit,
 // the lowest-priority widgets anywhere on the bar are hidden (see
 // WidgetGroup for how a section fits itself into what it's given).
+//
+// In pill mode the bar window is `borderRadius` thicker than `extent`, for
+// the join fillet, and masked to the bar itself. Each pill's box starts half
+// a connector gap out (`boxStart`) but never past the pill's own depth
+// (`pillDepth - stripCover`), and its copies (the backing window's fill, the
+// bar's shadow) take its `attachFilletRadius` with the rest of its shape.
+// Floating bars take `-borderWidth` margins on both ends too, so bar-window
+// 0 along the bar is the perpendicular stroke's outer edge.
 Rectangle {
   id: root
 

@@ -18,6 +18,9 @@ import qs.components.hosts.popout
 // A free menu opened as a bar widget's popout (`openerRect`) is this
 // host's too: out of that widget's bar edge, centred on the widget as a
 // bar popout is, always sliding, its own place settings ignored.
+// Its window sits inside what's reserved on each screen edge
+// (ScreenEdgeManager.reservedWithMenusOn: barReservedOn plus integrated
+// menus' zones), not docks, which it reaches past.
 EdgePopout {
   id: root
 

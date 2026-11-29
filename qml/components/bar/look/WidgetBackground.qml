@@ -11,7 +11,9 @@ import qs.components.methods
 // caps give (BarShapes). A tab (the look's shape tab) is set
 // reaching out to the edge it hangs from by WidgetDecorations, which hands
 // it what bounds its ends (`tabLimits`). WidgetDecorations draws one under
-// each widget with a background, and one under each merged run.
+// each widget with a background, and one under each merged run. It follows
+// a widget's dim, not its press fade, which would show a powerline
+// neighbour's square start through it.
 Item {
   id: root
 

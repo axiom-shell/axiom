@@ -41,6 +41,11 @@ import QtQuick
 //   it a fillet short of where windows start, so the box is in line with
 //   them, or clear of the frame's corner), and it never joins that edge.
 //   Short of room there, the box moves in: radii never shrink.
+// - With no radius a fillet and corner take no room, so a side reaching
+//   the pill's end exactly runs flush into it, whether or not the pill can
+//   grow, its wall continuing the pill's edge. Standing on the pill's
+//   corner instead, its backfill cut the end of that edge's stroke away: a
+//   notch where a submenu met its parent's square corner.
 QtObject {
   id: root
 
@@ -138,7 +143,10 @@ QtObject {
   //     its side lands just short of, rather than the box growing empty to
   //     that end; see above)
   //   nudge (without pillGrows: out of a pill or island, the content may
-  //     move a little rather than the box growing empty to the pill's end)
+  //     move a little rather than the box growing empty to the pill's end:
+  //     the content moves whichever way is shorter, up to that end or
+  //     back far enough for the fillet, growing nothing; either is less
+  //     than a fillet's room)
   //   gap (connector gap), stroke, radius
   //   wallFrom, wallTo (optional: at an end with nothing to join, where
   //     the surface stops, its fillet included; replaces lo/hi there, and

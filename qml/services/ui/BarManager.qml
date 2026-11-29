@@ -22,7 +22,11 @@ import qs.services.compositor
 // before each edit; edits to one field in a row are one step). The widget
 // hovered on the page's board is outlined on the running bars
 // (`hoveredWidget`), and the one hovered on a running bar is reported
-// back (`barHover`).
+// back (`barHover`). Field edits join by key (`bar:<bar>:<key>`, `style:...`,
+// `widget:<bar>:<zone>:<index>:<field>`, the field the dotted path of the one
+// setting an edit changed), so typing or a stepper is one step; an edit that
+// changes nothing records nothing, and loading or discarding the draft clears
+// the history.
 QtObject {
   id: root
 

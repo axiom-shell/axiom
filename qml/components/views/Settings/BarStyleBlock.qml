@@ -24,7 +24,9 @@ import qs.components.reusable
 // editor (`owned`) each section is the bar's own or shared: shared, it
 // shows only its heading and a link to where it's set; owned with some
 // keys still shared (`partlyOwned`), a line saying so and a button to own
-// them all.
+// them all. The look tiles' samples get a copy of the values
+// (`_sampleValues`), since the settings draft changes its own object in
+// place and the same object would never compare different.
 ColumnLayout {
   id: root
 

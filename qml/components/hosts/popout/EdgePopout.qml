@@ -83,7 +83,9 @@ PopoutWrapperBase {
   // doesn't grow out of) slides in from off the screen
   // (EdgePlacement.slidesFromEdge), over the bars, its window on
   // the Overlay layer. Whether it slides from the edge follows only while
-  // closed, and as it jumps over a fullscreen window or back (`_snapping`).
+  // closed, and as it jumps over a fullscreen window or back (`_snapping`),
+  // so an open popout keeps its window when the overlay opens or its
+  // edge's bar changes or goes away.
   // One that fades (`fade`, a detached box only) fades in where it sits.
   property ClosedLatch _fromEdge: ClosedLatch {
     source: placement.slidesFromEdge && !root.fades

@@ -98,7 +98,9 @@ Item {
     };
 
     // The popout's Size, from the bar widget it opens for (none from an
-    // anchor outside one: a submenu hands every key to its content)
+    // anchor outside one: a submenu hands every key to its content). The
+    // payload is a snapshot: an edit in the bar editor reaches a popout on
+    // its next open.
     const host = root._widgetHost();
     if (host) {
       payload.sizing = host.popoutSizing;

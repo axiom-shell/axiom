@@ -178,9 +178,9 @@ Item {
     const dv = h + R - hidden;
     return Math.min(margin, Math.max(0, margin + h - R + Math.sqrt(R * R - dv * dv)));
   }
-  // The fillets are taken a stroke's width ahead of the slide: the opening
-  // is drawn in another window (the bar's, the border's), which commits a
-  // frame or so after this one, so a stub of stroke showed under each
+  // A fillet's part of an opening leads the slide by a stroke's width: the
+  // opening is drawn in another window (the bar's, the border's), which
+  // commits a frame or so after this one, so a stub of stroke showed under each
   // fillet as it landed. Within a stroke of the edge the fillet's own
   // stroke lies over the one it opens, so opening it early shows nothing.
   readonly property real _filletHidden: Math.max(0, root.hiddenNow - root.strokeWidth)
