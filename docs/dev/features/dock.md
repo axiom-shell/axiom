@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/ui/DockManager.qml`, `qml/config/DockConfig.qml`, `qml/shell/Dock.qml`, `qml/components/surfaces/dock/`, `qml/components/methods/DockLayout.qml`, `qml/components/views/Settings/DockListCard.qml`
 > **Config:** `Dock.*` (reader `DockConfig`); entries are `definitions/DockEntry`; `Apps.pinned` (reader `Apps`)
-> **Related:** [Held off an edge](../popouts/held-off-edge.md), [Edge attach](../popouts/edge-attach.md), [Popout registry](../popouts/registry.md), [Layering and corners](../bar/layering-and-corners.md), [OSD](osd.md)
+> **Related:** [Popouts](../popouts.md), [Bar](../bar.md), [OSD](osd.md)
 
 App docks on screen edges: pinned and running apps, magnification, hover and intellihide, placement against bars and the border, and the settings preview.
 
@@ -43,7 +43,7 @@ App docks on screen edges: pinned and running apps, magnification, hover and int
 - **Fullscreen:** a fullscreen window covers it, and its hover trigger is off then (by the strips' `LayerStack` row, as every edge strip).
 - **Put away** (`away`):
   - while the overlay is open on its screen, unless the dock reserves its strip;
-  - while any popout covers it, or a notification stack does (whatever its visibility or `reserveSpace`; see [Popout registry](../popouts/registry.md) › Ranks). Its `PopoutClaim`, a resident, has yielded (see [Popout registry](../popouts/registry.md)).
+  - while any popout covers it, or a notification stack does (whatever its visibility or `reserveSpace`; see [Popouts](../popouts.md) › Model). Its `PopoutClaim`, a resident, has yielded (see [Popouts](../popouts.md)).
   - A reserving dock keeps its zone while put away.
   - Its `EdgeTrigger` stays mapped, with no input (`takesInput: false`: an empty mask, its MouseArea disabled and `containsMouse` false), so an overlay opening or a popout over the dock doesn't delete the trigger's window and make it again.
 
@@ -51,9 +51,9 @@ App docks on screen edges: pinned and running apps, magnification, hover and int
 **Held** (`detached`, the default):
 - A plain box at its automatic gaps from the frame lines at its ends, and `distance` (0–50%) across the free screen from its edge (`EdgePlacement.heldDepth` its thickness); it slides in from off the screen, over the bars, or fades in (`animation`, `fades`); its window's edge is the screen edge while it slides (`slideDistance`), and the box rests where a detached popout's does.
 - Uses `boxOffset` and `startInset` / `endInset`.
-- See [Held off an edge](../popouts/held-off-edge.md).
+- See [Popouts](../popouts.md).
 
-**Attached:** it meets its edge exactly as an `EdgePopout` does (`EdgeAttach`, see [Edge attach](../popouts/edge-attach.md)). That means one of:
+**Attached:** it meets its edge exactly as an `EdgePopout` does (`EdgeAttach`, see [Popouts](../popouts.md)). That means one of:
 - an `AttachedSurface` growing out of the border's or a solid bar's stroke (`edgeMargin` from `attachAt`);
 - straight off a bare edge;
 - joining a perpendicular stroke at an end;

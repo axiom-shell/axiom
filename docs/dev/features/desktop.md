@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/ui/DesktopManager.qml`, `qml/config/DesktopConfig.qml`, `qml/shell/Desktop.qml`, `qml/components/surfaces/desktop/DesktopWindow.qml`, `qml/components/surfaces/screenlayout/ScreenLayoutView.qml`, `qml/components/reusable/BackdropScrim.qml`, `qml/services/ui/ScreenLayoutEditor.qml`, `qml/components/views/Layouts/DesktopTarget.qml`
 > **Config:** `Desktop.all`, `Desktop.primary`, `Desktop.monitors[]` (reader `DesktopConfig`)
-> **Related:** [Lockscreen](lockscreen.md), [Layouts editor](../overlay/layouts-editor.md), [Clock and time zones](clock-timezones.md), [Config](../config.md), [Menu hosts](../menus/hosts.md), [Dock](dock.md)
+> **Related:** [Lockscreen](lockscreen.md), [Layouts editor](../overlay/layouts-editor.md), [Clock and time zones](clock-timezones.md), [Config](../config.md), [Popouts](../popouts.md), [Dock](dock.md)
 
 Overlay modules drawn on the desktop, under the windows. Read this doc for desktop layouts, the desktop window, which modules may go on it, and how the Layouts page edits it.
 
@@ -10,7 +10,7 @@ Overlay modules drawn on the desktop, under the windows. Read this doc for deskt
 - `Desktop.all`, `Desktop.primary` and `Desktop.monitors[]` are each a `DesktopLayout` with these fields:
   - `enabled`
   - `monitor` (in `monitors` only)
-  - `sizing` (Card size, whether content grows with the cards, Content size: `Sizing`, see [Menu hosts](../menus/hosts.md)), `grid.fine`
+  - `sizing` (Card size, whether content grows with the cards, Content size: `Sizing`, see [Popouts](../popouts.md)), `grid.fine`
   - `columns`, `rows` (hidden: the grid the modules were last placed on, written by the editor; each monitor fits its own, see [Lockscreen › Layout](lockscreen.md#layout))
   - `moduleBorders` (off by default: modules sit straight on the wallpaper)
   - `modules`.

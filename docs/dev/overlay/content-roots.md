@@ -2,7 +2,7 @@
 
 > **Files:** `qml/components/content/base/Card.qml`, `qml/components/content/base/Panel.qml`, `qml/components/content/base/TitledCard.qml`, `qml/components/content/base/SlotContext.qml`, `qml/components/hosts/overlay/OverlaySlot.qml`, `qml/components/hosts/popout/BarPopouts.qml`
 > **Config:** `Overlay.items[].layout.modules`, `Menus.items[].layout.modules` (module `type`), bar widget `popoutName`
-> **Related:** [Writing modules](writing-modules.md), [Pages and grid](pages-and-grid.md), [Popout hosts](../popouts/hosts-and-switching.md), [Submenus](../popouts/submenus.md)
+> **Related:** [Writing modules](writing-modules.md), [Pages and grid](pages-and-grid.md), [Popouts](../popouts.md)
 
 `qml/components/content/<Name>/<Name>.qml` holds every loadable panel: overlay modules and bar popouts. This doc covers the two root types (`Card`, `Panel`), what each host passes in, and when one file serves both roles.
 
@@ -26,7 +26,7 @@
 - All of them expose `properties`, `slotRect`, `cols`/`rows`, `shape`, `compact`, `pad` and `innerWidth`/`innerHeight` (the room inside `pad`). They take what they derive from their place from `base/SlotContext`.
 - A popout with a text field sets `wantsKeyboardFocus`: BarPopouts then takes a focus grab and the bar takes keyboard focus on demand; a click outside emits `focusLost`.
 - Content that grows in a popout reads which way it grows as `growth` (`growsUp`; always `down` in a card) and sets `flips` to show its column in reverse while it grows up, so its controls stay by the bar (`reusable/LayoutOrder`).
-- How a bar popout's window is sized around its content (`spareAcross`, `maxImplicitHeight`/`maxImplicitWidth`, the shown-box animation, growing while open): see [Popout hosts and switching](../popouts/hosts-and-switching.md).
+- How a bar popout's window is sized around its content (`spareAcross`, `maxImplicitHeight`/`maxImplicitWidth`, the shown-box animation, growing while open): see [Popouts](../popouts.md).
 
 ### Content can be both
 - A `Panel`-rooted file is a bar popout and a card at once.
@@ -36,8 +36,8 @@
 - **`hosts/overlay/OverlaySlot`** (card): passes `properties`, `slotRect`, `embedded: true`. Also used by edge menus, the lock screen, the greeter and the desktop.
 - **`hosts/popout/BarPopouts`** (popout): passes `wrapper` and, for a module, its `properties` (`moduleProperties` of the payload's `properties`: the widget's `popout.properties` overlaid with the anchor's `fromWidget`), then, once loaded, copies the other payload keys (popout-only content's `extraData`) onto matching properties. Popouts declare what they take rather than reading `wrapper.currentData`.
 - The tray's menu (`content/SystemTray`) is the one popout-only content rooted in a plain Item. It opens its submenus (`content/parts/TraySubmenu`) in `wrapper.submenu`.
-- `content/parts/MenuSubmenu` (an edge menu's modules, opened by a `Submenu` module) is the other submenu content: see [Menu submenus](../menus/editing-submenus.md).
-- Modules learn where they're shown from `host` (see [Menus overview](../menus/overview.md)).
+- `content/parts/MenuSubmenu` (an edge menu's modules, opened by a `Submenu` module) is the other submenu content: see `qml/components/content/Submenu/Submenu.qml`.
+- Modules learn where they're shown from `host` (see `qml/components/content/base/Card.qml`).
 
 ### Paired files
 Pairs that look different by design stay separate files:

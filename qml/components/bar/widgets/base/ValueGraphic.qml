@@ -6,7 +6,7 @@ import qs.components.methods
 import qs.components.reusable
 import qs.components.content.parts
 
-// The graphic of a bar widget's display style (docs/dev/bar/display-styles.md):
+// The graphic of a bar widget's display style (methods/ValueGraphics):
 // ring, fill, segments, sparkline, ticker or stacked, the length along the
 // bar it wants in `length`. Placed by BarWidget in its lead slot, or
 // by a widget drawing several values (SystemStats) once per value. Sizes

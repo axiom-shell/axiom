@@ -3,7 +3,7 @@
 A bar popout is the panel that opens when you hover a bar widget: the weather forecast, the package list, the Bluetooth devices. It is a content file named after the popout, opened by a `PopoutAnchor` in the widget. At the end you have a `Panel` and the anchor that opens it.
 
 **Copy from:** `qml/components/content/WeatherForecast/WeatherForecast.qml` (a `Panel` fed by a service), `qml/components/content/Caffeine/Caffeine.qml` (a module panel reading `properties`, also an overlay card), `qml/components/bar/widgets/IdleInhibitor/IdleInhibitor.qml` (the anchor; its schema.yaml declares `popoutModule`), `qml/components/content/MarketsPopout/MarketsPopout.qml` with `qml/components/bar/widgets/Markets/Markets.qml` (popout-only content filled by `extraData`), `qml/components/hosts/popout/PopoutAnchor.qml` (the anchor's API).
-**Background:** [overlay/content-roots](../dev/overlay/content-roots.md), [popouts/hosts-and-switching](../dev/popouts/hosts-and-switching.md)
+**Background:** [overlay/content-roots](../dev/overlay/content-roots.md), [popouts](../dev/popouts.md)
 
 ## Files
 1. `qml/components/content/<Name>/<Name>.qml`: the panel, with a purpose comment above the root. `<Name>` is the `popoutName`.
@@ -27,7 +27,7 @@ A popout-only panel needs no schema entry. If the same file should also be an ov
 
 ## Watch out for
 - **Read `extraData` through your own properties** (popout-only content), never the wrapper's `currentData`.
-- **Text fields and growth.** A text field inside needs `wantsKeyboardFocus: true`. A panel that grows needs `maxImplicitHeight` (and `maxImplicitWidth` if it widens), and should keep its controls still: it sizes to what it shows and sets `flips` so they stay beside the bar when it grows upwards ([Bar popout window sizing](../dev/popouts/hosts-and-switching.md#bar-popout-window-sizing)).
+- **Text fields and growth.** A text field inside needs `wantsKeyboardFocus: true`. A panel that grows needs `maxImplicitHeight` (and `maxImplicitWidth` if it widens), and should keep its controls still: it sizes to what it shows and sets `flips` so they stay beside the bar when it grows upwards ([popouts](../dev/popouts.md)).
 - **Submenus.** A popout opened from inside popout or menu content becomes that popout's submenu (one level deep). It is the same `PopoutAnchor`, with no extra code.
 - **Computed names are unchecked.** `check_structure` only checks literal `popoutName` values.
 - **Unused content is reported.** A content file used by no module and no popout fails the check.

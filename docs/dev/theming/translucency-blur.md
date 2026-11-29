@@ -2,9 +2,9 @@
 
 > **Files:** `qml/config/Appearance.qml`, `qml/services/ui/WallpaperToneManager.qml`, `qml/services/ui/BlurManager.qml`, `qml/components/reusable/BlurRegion.qml`, `qml/components/reusable/BoxBlurRegion.qml`, `backend/internal/compositor/render/niri.go`, `qml/services/compositor/CompositorConfigManager.qml`, `backend/internal/compositor/manager/hypr.go`, `qml/components/views/Settings/TranslucencyStatus.qml`, `qml/components/surfaces/screenlayout/ScreenLayoutView.qml`
 > **Config:** `Appearance.surface.opacity`, `Appearance.surface.blur` (`enabled`, `throughWindows`, `backdrops`, `pauseFullscreen`)
-> **Related:** [Blur window and openings](blur-window-openings.md), [Window look](../compositor/window-look.md), [Popout registry](../popouts/registry.md)
+> **Related:** [Window look](../compositor/window-look.md), [Popouts](../popouts.md)
 
-The translucency setting, how fills apply it, the Hyprland layer rules axiom writes for blur, and per-screen and fullscreen behaviour. How chrome surfaces share one blurred backing window is in [Blur window and openings](blur-window-openings.md).
+The translucency setting, how fills apply it, the Hyprland layer rules axiom writes for blur, and per-screen and fullscreen behaviour. How chrome surfaces share one blurred backing window is in [Popouts](../popouts.md) › Decisions.
 
 ### The setting
 - Look & Feel → Translucency, `Appearance.surface.opacity`: 60–100%. 100 is solid and blurs nothing.
@@ -23,7 +23,7 @@ The translucency setting, how fills apply it, the Hyprland layer rules axiom wri
 - Accent colors and hover tints are left alone.
 
 ### The edge floor from the wallpaper
-Below 100 % `Style._edgeAlpha` is `max(Appearance.surfaceAlpha, Appearance.wallpaperEdgeFloor)`: the least alpha at which the bars' text colour reads (4.5 plus the readability margin) over the wallpapers under every non-transparent bar, taken once for every screen and the whole edge family, so surfaces that join never differ. `WallpaperToneManager` computes it from config geometry (`BarsConfig.expandBars`, the band each bar covers: `Backdrop.band`), never from the drawn bars, which read it back (a binding loop), and hands it to `Appearance` through a `Binding`. It is 0 until the daemon's grid arrives (`theme.backdrop`, [Themes](themes.md)), and it glides (`Appearance.animSlow`) when it changes, so a new wallpaper never steps every edge surface at once (bars compute their content colours for the settled floor, so the glide re-enriches no bar). A bar with no surface gets a shade or an adapting ink instead (`BarEnrich.backdropOf`, [Bar widget style](../bar/widget-style.md)). The floor applies to bars over a compositor that blurs, as the opacity setting does. `Appearance.wallpaperEdgeTarget` is the same floor unglided (`Style.edgeAlphaSettled`): what the bars judge their content colours against, so the glide never re-enriches a bar each frame.
+Below 100 % `Style._edgeAlpha` is `max(Appearance.surfaceAlpha, Appearance.wallpaperEdgeFloor)`: the least alpha at which the bars' text colour reads (4.5 plus the readability margin) over the wallpapers under every non-transparent bar, taken once for every screen and the whole edge family, so surfaces that join never differ. `WallpaperToneManager` computes it from config geometry (`BarsConfig.expandBars`, the band each bar covers: `Backdrop.band`), never from the drawn bars, which read it back (a binding loop), and hands it to `Appearance` through a `Binding`. It is 0 until the daemon's grid arrives (`theme.backdrop`, [Themes](themes.md)), and it glides (`Appearance.animSlow`) when it changes, so a new wallpaper never steps every edge surface at once (bars compute their content colours for the settled floor, so the glide re-enriches no bar). A bar with no surface gets a shade or an adapting ink instead (`BarEnrich.backdropOf`, [ui.md](../ui.md)). The floor applies to bars over a compositor that blurs, as the opacity setting does. `Appearance.wallpaperEdgeTarget` is the same floor unglided (`Style.edgeAlphaSettled`): what the bars judge their content colours against, so the glide never re-enriches a bar each frame.
 
 ### Style's floor
 `Style.surfaceAlpha` is `Appearance.surfaceAlpha` raised to the theme's readability floor (the least alpha at which `text` on the page and on a card, over the opposite pole of the wallpaper, reaches 3.0; none at 100 %), and `Style.fill*` are the roles at it ([UI](../ui.md) › Model). The edge family has its own floor from the wallpaper (above).
@@ -72,7 +72,7 @@ Every mode is backed: `BlurManager.backingOn(screen)` follows the backing window
 - A detached box slides in from off the screen, over the bars and border on its edge, so its part there lies over them while the backing window (under the bars, on Top) draws and blurs the rest. The split is in space, never in time, so no frame has both fills or neither:
   - the surface fills and strokes its part between the screen edge and the line itself, unblurred (`AttachedSurface.ownFillRect`, its fill `_ownFill`: the same `Style.edgeFill` the backing window's copies use);
   - the backing window draws and blurs the part past the line (`BlurShape.fillClip`, `clipRect` less the part over the bars, derived from `BlurShape.overBars`: `Copies` cuts the chrome copies by it and `BlurBackingWindow`'s blur region reads it), and casts the shadow from the whole box (the outline copies are cut by `clipRect`, so it runs on unbroken).
-- The split line is `SurfaceContext.overBars`' ([surface context](../popouts/surface-context.md)).
+- The split line is `SurfaceContext.overBars`' ([popouts](../popouts.md)).
 - `ownFillRect` and `fillClip` read the window's `LayerOrigin` origin, the one the copy's place and `clipRect` read, so the part over the bars and the cut move together as the box slides. A window moving while shown (a dock appearing on the slide edge under a held OSD) moves the box's own part over the bars with the window at its commit and the copy at the backing window's next frame, so one frame can show them apart, as every backed box's fill does.
 - A surface that blurs itself (the dock's preview) is unbacked: it takes the slide, not the split.
 
@@ -89,7 +89,7 @@ Every mode is backed: `BlurManager.backingOn(screen)` follows the backing window
 ### Stacking
 - The chrome's fills all live in the one backing window (Top, order 9), under every chrome window.
 - A chrome surface that stood over another one in a higher layer (the attached launcher, an Overlay-layer edge popout, over a dock) no longer hides it with its fill: what's in between shows through.
-- So popouts never overlap: what one covers gives way (see [Popout registry](../popouts/registry.md)).
+- So popouts never overlap: what one covers gives way (see [Popouts](../popouts.md)).
 - While the backing window backs surfaces, an edge popout or a free menu slides out only once its window's origin is known (`LayerOrigin.settled`), so its first frames never fill and shadow themselves beside backed ones. The integrated edge menu takes no such wait: its window is placed before its first frame is drawn (`origin !== null` in its `backed`).
 
 ### Lock screen and greeter

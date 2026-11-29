@@ -360,8 +360,8 @@ def qml_blocks(text, type_name):
 
 
 def bar_widget_template(schema, sources, errors):
-    """Every bar widget is data on BarWidget (docs/dev/bar/widget-style.md ›
-    The widget template): the WIDGET_RULES, but for the listed exceptions."""
+    """Every bar widget is data on BarWidget (qml/components/bar/widgets/base/BarWidget.qml):
+    the WIDGET_RULES, but for the listed exceptions."""
     root = ROOT / WIDGETS_DIR
     exceptions, shape = qml_modules.load_exceptions(WIDGET_EXCEPTIONS, WIDGET_RULES, section="types")
     errors.extend(shape)
@@ -874,7 +874,7 @@ def main():
             continue
         for n, line in enumerate(text.split("\n"), 1):
             if CHROME_GONE.search(line):
-                errors.append(f"{path}:{n}: HoledItem or shadowHoles: deleted, the one chrome path draws the shape: see docs/dev/theming/blur-window-openings.md")
+                errors.append(f"{path}:{n}: HoledItem or shadowHoles: deleted, the one chrome path draws the shape: see docs/dev/popouts.md › Decisions")
         code = re.sub(r"//[^\n]*", "", text)
         for kind, pattern in CHROME_KINDS.items():
             if pattern.search(code):
@@ -1323,7 +1323,7 @@ def main():
                 errors.append(f"{path}:{n}: {m.group(0)[:-1]}: run the action through ActionsManager.run(id, {{fromScreen: true}}) (or mark a use that must stay `// allowed: <reason>`)")
 
     # What a bar widget style is lives in BarLook's trait table alone
-    # (.claude/rules/bar.md, docs/dev/bar/widget-style.md): nothing
+    # (.claude/rules/bar.md, docs/dev/bar.md › Model): nothing
     # else reads the style's name, the saved `widgetStyle` or the resolved
     # look's `style`, to compare it; it reads the look's traits. (Comparing
     # a name like "outline" can't be told from other uses of the word, so
