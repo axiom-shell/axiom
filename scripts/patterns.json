@@ -294,7 +294,7 @@
       "qml/components/content/",
       "qml/components/content/parts/custom/elements/"
     ],
-    "doc": "docs/dev/overlay/writing-modules.md",
+    "doc": "docs/dev/overlay.md",
     "recipe": ".claude/skills/overlay-module/SKILL.md",
     "rules": [],
     "editPoints": {
@@ -312,7 +312,7 @@
       "qml/services/apps/CalendarPageState.qml",
       "qml/services/compositor/KeybindsPageState.qml"
     ],
-    "doc": "docs/dev/overlay/pages-and-grid.md",
+    "doc": "docs/dev/overlay.md",
     "recipe": ".claude/skills/overlay-view/SKILL.md",
     "rules": [],
     "editPoints": {
@@ -356,7 +356,7 @@
       "qml/components/content/parts/custom/CustomElement.qml",
       "qml/components/views/CustomWidgets/BarTab.qml"
     ],
-    "doc": "docs/dev/overlay/content-roots.md",
+    "doc": "docs/dev/overlay.md",
     "recipe": ".claude/skills/overlay-module/SKILL.md",
     "rules": [],
     "editPoints": {
@@ -376,7 +376,7 @@
       "qml/services/apps/ScreenshotPickState.qml",
       "qml/services/compositor/FocusLeave.qml"
     ],
-    "doc": "docs/dev/core/shell-manager-targeting.md",
+    "doc": "docs/dev/surfaces.md",
     "recipe": "",
     "rules": [],
     "editPoints": {
