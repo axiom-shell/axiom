@@ -6,7 +6,7 @@ The standalone windows (desktop, dock, lock screen, greeter, launcher, notificat
 ## Model
 
 ### Screen layouts
-- The desktop, the lock screen and the greeter are one view, `ScreenLayoutView`, in three hosts. It draws only the modules whose `x-hosts` list the host's `kind`; validation accepts any module in a `ScreenLayout`, so the filter is the security boundary of the greeter's bundle (its folder is writable by any of the user's programs, and the filter stops a hand-made bundle).
+- The desktop, the lock screen and the greeter are one view, `ScreenLayoutView`, in three hosts. It draws only the modules whose `x-hosts` list the host's `kind`.
 - A module gets a `host` saying where it is. The desktop's is `{ kind: "desktop", screen, bare }` (the code also sets `preview: false`); the lock screen's is `{ kind: "lockscreen", target, preview, key, bare, passwordBorder, greetingBorder }`; the greeter's are the lock screen's with `kind: "greeter"`.
 - `bare` is `!moduleBorders`: no card box. Unlike a bare menu module it keeps its padding (`SlotContext.pad`), since nothing else pads it. `Password` and `Greeting` ignore `bare`: their boxes follow the layout's own `passwordBorder` and `greetingBorder`.
 - Every surface is opaque and nothing frosts in greeter mode: `Appearance.compositorBlurs` is false there, and `GreeterSurface` sets `frost: false` so the layouts editor's preview isn't frosted either. Its cards keep the session's translucency (`Style.fillPage` is global). The wallpaper still follows the layout's backdrop `blur` and `blurStrength`, Qt's own blur, which needs nothing of the compositor.

@@ -8,9 +8,9 @@ import qs.components.surfaces.osd.engine
 // file manager too, never a drive there at login) is its card, the
 // drive's name and what happened; its card takes a click (`clickable`,
 // DrivesWatch's activate), which opens the drive, asks for its passphrase
-// or shows the Drives module (DrivesManager.activate). The
-// tile is lit and unusual while a drive is plugged in, hidden with none
-// (or no udisks2), so a drive ejected and gone shows only as it changes
+// or shows the Drives module (DrivesManager.activate). The tile is lit and
+// unusual while a drive is plugged in, hidden with none (or no udisks2),
+// so a drive ejected and gone shows only as it changes
 OSDSystem {
   model: "event"
   onAdd: "card"

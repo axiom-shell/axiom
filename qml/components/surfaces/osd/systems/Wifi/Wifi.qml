@@ -9,9 +9,9 @@ import qs.components.surfaces.osd.engine
 // the scanned list can drop the network joined for a moment). Leaving a
 // network shows nothing, and turning Wi-Fi off loses the network and its
 // look at once, the icon showing; another network is reached through
-// disconnected, so it's a card too. Its card folds back as Wi-Fi turns off, and Wi-Fi
-// switching just after airplane mode is its knock-on. WifiWatch reads
-// NetworkingManager; nothing is judged with no Wi-Fi device
+// disconnected, so it's a card too. Its card folds back as Wi-Fi turns
+// off, and Wi-Fi switching just after airplane mode is its knock-on.
+// WifiWatch reads NetworkingManager; nothing is judged with no Wi-Fi device
 OSDSystem {
   // Joined: its card; left: nothing; the radio on or off: its icon (off
   // while joined is both, and the icon shows)

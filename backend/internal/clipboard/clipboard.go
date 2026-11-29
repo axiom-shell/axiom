@@ -5,8 +5,7 @@
 // written to disk: an image is kept as a file in the runtime directory
 // (tmpfs) for the shell to show, within a byte budget. Clips a password
 // manager marks secret (x-kde-passwordManagerHint: secret) are never
-// recorded. Docs:
-// qml/services/system/ClipboardManager.qml.
+// recorded. Docs: `qml/services/system/ClipboardManager.qml`.
 package clipboard
 
 import (

@@ -1002,9 +1002,10 @@ def main():
             errors.append(f"OverlayModule {const}: has a text field but no x-keyboard (true so the desktop hands it the keyboard, false to keep it read-only there)")
 
     # What a lock screen module may do (.claude/rules/content.md): every
-    # `XManager.method(` call in a type hosted there, or in a part it uses, is a read, one of the methods
-    # its `x-lockActions` cover, or marked `// lock-inert: <reason>` on its
-    # line or the one above (a call that gates itself off there)
+    # `XManager.method(` call in a type hosted there, or in a part it uses,
+    # is a read, one of the methods its `x-lockActions` cover, or marked
+    # `// lock-inert: <reason>` on its line or the one above (a call that
+    # gates itself off there)
     lock_actions = {
         "session": {"SessionManager.sessionAction"},
         "media": {f"MediaManager.{m}" for m in ("togglePlayPause", "next", "previous", "setPositionByRatio", "selectPlayer")},

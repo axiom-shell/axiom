@@ -30,7 +30,7 @@ Notes are shared documents behind modules; their own doc says how.
 | Module (on any surface) | its grid's w × h | factor 50-200 | — | ModuleBase `contentSize` |
 
 - The Layouts page isn't in config: it follows the global sizes alone. A page's factors top out at 100: the two-cards-high cap shrinks its cards, not the zoom.
-- The global percentages are already inside `OverlayConfig.cardUnitOn` (the card) and `Widget` / `Appearance` / `Style` (the content). A host applies only its surface's factors, `Sizing.factors(sizing)` → `{ card, content }`. With a `linked` (a Custom page, a menu) the card is `cardSize`'s factor and the content follows it while `linked`, else is `contentSize`'s. Without one (a tool page) the whole page zooms, card and content the one `contentSize` factor.
+- `Sizing.factors(sizing)` gives a surface's `{ card, content }`. With a `linked` (a Custom page, a menu) the card is `cardSize`'s factor and the content follows it while `linked`, else is `contentSize`'s. Without one (a tool page) the whole page zooms, card and content the one `contentSize` factor.
 - A `null` size follows the level above. Turning a size's switch on stores 100, so nothing moves. Unlinking writes `contentSize` the cards' size in the same edit and linking again drops it (`Sizing.edited` / `editedIn`, called at each edit point: `OverlayManager.updateViewField` for a page, `BarManager.updateWidgetProperty` for a widget's popout).
 - A module's own `contentSize` (beside `place`) multiplies onto its surface's zoom for that slot alone: `ModuleGrid` hands `OverlaySlot` `Sizing.moduleZoom(grid zoom, contentSize)`, the one place the factors meet. An expanded module draws at the surface's zoom times the opener's `contentSize` (`ModuleGrid.expand` puts it in the request; `ExpandedModule` applies `Sizing.moduleZoom`), whatever type it shows.
 - Cards follow the screen; text and controls don't. A monitor's cards are its card size (`OverlayConfig.cardUnitOn`: two cards fill its short side less `GridPlacement.screenMargin` each side, times `Widget.cardSize`%). Content lays out at the card's real size, so text is the Content size's on every monitor and only a surface's Content size factor zooms it.
@@ -58,7 +58,7 @@ Notes are shared documents behind modules; their own doc says how.
 - The bar editor's New menu… (`OverlayManager.newMenuFor(zone, index, path)`) saves a new `popout` menu at once (`addSavedMenu` → `_commitNew`), the menu draft takes it as saved (`ConfigDraft.adopt`), and only then does it set the field in the bar draft and open the menu in Layouts. So the bar draft never points at an unsaved menu.
 
 ### Page windows
-- A view type with `window: true` (`x-window`) can leave the overlay for a window of its own (`PageWindowManager`, `qml/shell/PageWindows.qml`, `hosts/window/PageWindow`). The page is driven by singletons, so it builds in one host at a time: while it is out, its overlay page loads `PoppedOutCard` instead of its view, and unsaved drafts survive either move.
+- A view type with `window: true` (`x-window`) can leave the overlay for a window of its own (`PageWindowManager`, `qml/shell/PageWindows.qml`, `hosts/window/PageWindow`)..
 - `opened(key)` (a view type or a Custom page's name) focuses the window and answers true when that page is out. `OverlayPanel.openPage` asks it first, so everything that opens a page by name (launcher commands, keybinds, `openSetting`, `axiom ipc overlay page`, a link) goes to the window instead. A navigator tab click doesn't, so it shows the card.
 - A link followed from a window (`ShellManager.followLink` notes it as `linkFromWindow`) to a page that is itself out focuses that window; any other opens the overlay, and `OverlayPages` sets the way back to `window:<type>`, so the back chip names that page and `followLinkBack` closes the overlay and focuses the window.
 
@@ -71,7 +71,7 @@ Notes are shared documents behind modules; their own doc says how.
 - An edge menu's units aren't square, so a choice that must match the slot's real proportions reads `innerWidth` / `innerHeight`; `shape` is derived from the cells and says nothing about a menu's drawn ones.
 
 ### Growing
-- Growth is runtime only: the config keeps `place`, so a grown size is never stored for a different screen or content.
+- Growth is runtime only, so a grown size is never stored for a different screen or content.
 - Growth is not on a bounded grid (the lock screen, the greeter): `ModuleGrid.growable` is false there.
 - A module's `growHeight` doesn't depend on its own height once laid out, so growing settles instead of chasing its own result.
 - Only height grows, never width: a page or top menu grows down, a bottom one up, and a side menu along its edge: `GridPlacement.grown` adds to a module's `h` and moves `y`, never `w`.
@@ -79,11 +79,11 @@ Notes are shared documents behind modules; their own doc says how.
 
 ### Pixels and zoom
 - `GridPlacement.rectPx` has each edge rounded to a whole px, not the size, so neighbours keep their gap and a clip never lands on a fractional edge.
-- `Sizing.factors` is what a host applies; it never multiplies by hand, because the global percentages are already inside the card and the content and a second multiply would count them twice.
+- `Sizing.factors` is what a host applies; it never multiplies by hand, because the global percentages are already inside the card (`OverlayConfig.cardUnitOn`) and the content (`Widget`, `Appearance`, `Style`), and a second multiply would count them twice.
 - `PageBox` is the one piece that scales a page. The overlay's box is sized in drawn px beside it, so its border and radius stay crisp.
 
 ### Page windows and the canvas
-- A page out in a window and in the overlay at once would be two views driving one editor, so while it is out its overlay page loads `PoppedOutCard`.
+- A page builds in one host at a time: out in a window and in the overlay at once it would be two views driving one editor, so while it is out its overlay page loads `PoppedOutCard`. Unsaved edits are drafts, so they survive either move.
 - Edits never move modules on the screen: the canvas edits a menu's grid, and the menu's `offset` follows what `normalize` shifts (`MenuEditor`), so what you drop is where it lands.
 
 ## Decisions

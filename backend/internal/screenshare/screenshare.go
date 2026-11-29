@@ -6,12 +6,12 @@
 // answers.
 //
 // Apps such as Discord ask several times for one share (Electron's
-// desktopCapturer asks up to three times). A request that comes within Reuse (the config's reuseFor, 10 s
-// by default; 0 always asks) of the last answer, from the same backend and
-// app (or one that didn't say: xdph and xdpw never pass it), gets that answer
-// again without the picker, if it still offers it; a cancel is never reused.
-// Requests wait their turn, so repeats sent at once are answered by the
-// first.
+// desktopCapturer asks up to three times). A request that comes within
+// Reuse (the config's reuseFor, 10 s by default; 0 always asks) of the
+// last answer, from the same backend and app (or one that didn't say: xdph
+// and xdpw never pass it), gets that answer again without the picker, if
+// it still offers it; a cancel is never reused. Requests wait their turn,
+// so repeats sent at once are answered by the first.
 package screenshare
 
 import (

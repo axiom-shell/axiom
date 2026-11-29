@@ -4,10 +4,10 @@
 // lock screen is up on every output (its session lock secure, the
 // compositor having acknowledged it, with a lock surface on each), else
 // tries harder (a shell started locked), then fails loudly: there is no
-// other locker to fall back on. With the user's own locker ("none") it runs their lock
-// command. A shell that dies while locked is started again at once,
-// locking before anything else. Nothing here unlocks: only PAM, in the
-// shell, does (docs/dev/surfaces.md › Invariants).
+// other locker to fall back on. With the user's own locker ("none") it
+// runs their lock command. A shell that dies while locked is started again
+// at once, locking before anything else. Nothing here unlocks: only PAM,
+// in the shell, does (docs/dev/surfaces.md › Invariants).
 package lockscreen
 
 import (
