@@ -2,11 +2,11 @@ pragma Singleton
 import QtQuick
 
 // Which screens a surface uses, from its ScreenTarget: one rule for every
-// host. screensFor answers with three fields: `screens` (the screens it is
-// built on), `screensShowing` (the screens it shows on now) and
-// `targetScreenName` (the one screen that answers shortcuts and IPC), plus
-// `mode` (the resolved mode) and `rules` (the id of the rule that decided
-// mode, screens and targetScreenName). Screens are names, never objects.
+// host. screensFor answers with `screens` (the screens it is built on),
+// `screensShowing` (the screens it shows on now), `targetScreenName` (the
+// one screen that answers shortcuts and IPC), `mode` (the resolved mode)
+// and `rules` (the id of the rule that decided mode, screens and
+// targetScreenName). Screens are names, never objects.
 // Pure: callers pass the target, General's own target, the connected
 // screen names, the primary and the focused screen
 // (tests/tst_ScreenTargeting.qml).

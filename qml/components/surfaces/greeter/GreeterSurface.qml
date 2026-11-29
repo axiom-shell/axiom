@@ -13,12 +13,11 @@ import qs.services.ui
 // greeter.qml), or the layouts editor's preview of it: the layout's
 // background and modules (ScreenLayoutView).
 //
-// The login box lives on the target screen (`Greeter.screen`: the primary,
-// the monitor in focus when the greeter starts, or the first chosen one
-// connected; a Login module, else a box of its own, so no layout can keep
-// anyone out); other screens show the modules without it, or the
-// background only (`otherScreens`). Greeter modules are the ones whose
-// x-hosts list "greeter".
+// The login box lives on the target screen (`GreeterConfig.screen`; a Login
+// module, else a box of its own, so no layout can keep anyone out); other
+// screens show the modules without it, or the background only
+// (`otherScreens`). Greeter modules are the ones whose x-hosts list
+// "greeter".
 ScreenLayoutView {
   id: root
 

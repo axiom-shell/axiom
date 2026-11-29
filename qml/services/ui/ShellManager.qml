@@ -203,7 +203,7 @@ QtObject {
   // falls back for want of it
   function _targeting(target) {
     const unfocused = General.targetingFor(target, "");
-    return unfocused.rules.targetScreenName === "focusedFallsBackToPrimary" ? General.targetingFor(target, CompositorManager.focusedOutput) : unfocused;
+    return unfocused.rules.targetScreenName === ScreenTargeting.focusedFallsBackToPrimary() ? General.targetingFor(target, CompositorManager.focusedOutput) : unfocused;
   }
 
   // A surface's ScreenTarget mode with "inherit" resolved: "primary" |
