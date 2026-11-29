@@ -9,11 +9,12 @@ import qs.config
 import qs.components.methods
 import qs.services.core
 
-// CompositorManager's backend on sway (CompositorManager.qml): sway's state as the
-// compositor-neutral shapes (SwayState), and the primitives CompositorManager
-// builds on. Outputs and workspaces come live from Quickshell.I3; the windows
-// from sway's tree (get_tree), read again on its events. The only reader of
-// Quickshell.I3's state (SwayIpcManager only dispatches).
+// CompositorManager's backend on sway (CompositorManager.qml): sway's state
+// as the compositor-neutral shapes (SwayState), and the primitives
+// CompositorManager builds on. Outputs and workspaces come live from
+// Quickshell.I3; the windows from sway's tree (get_tree), read again on its
+// events. The only reader of Quickshell.I3's state (SwayIpcManager only
+// dispatches).
 Singleton {
   id: root
 
@@ -296,9 +297,10 @@ Singleton {
   }
 
   // The window look as set now (the daemon's, render.Look, through
-  // CompositorConfigManager): gapsOut and blur follow its gaps and blur until sway
-  // reloads its config, and what sway sets a window at a time (opacity;
-  // SwayFX's blur, shadows, dim) is kept up as windows open and focus moves
+  // CompositorConfigManager): gapsOut and blur follow its gaps and blur
+  // until sway reloads its config, and what sway sets a window at a time
+  // (opacity; SwayFX's blur, shadows, dim) is kept up as windows open and
+  // focus moves
   function setLiveLook(look) {
     const edge = Number(look?.gaps?.outer) || 0;
     root._liveGaps = look?.gaps ? {

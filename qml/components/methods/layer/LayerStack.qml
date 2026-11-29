@@ -5,11 +5,12 @@ import QtQuick
 // the table is where each window's place is stated, one row per namespace.
 // Within a layer, a compositor arranges and draws its surfaces in the order
 // they mapped: the first reserves its space nearest the screen edge, takes
-// a shared corner and is drawn underneath (docs/dev/compositor.md). `order` is
-// axiom's map sequence: LayerManager maps the windows in it on every compositor, and Hyprland's `order` rules are
-// written from it (the daemon writes them from this table). The daemon
-// parses this file's plain JSON (backend/internal/compositor/render/
-// tables.go, ParseTables, from the constant LayerStackFile): the property
+// a shared corner and is drawn underneath (docs/dev/compositor.md). `order`
+// is axiom's map sequence: LayerManager maps the windows in it on every
+// compositor, and Hyprland's `order` rules are written from it (the daemon
+// writes them from this table). The daemon parses this file's plain JSON
+// (backend/internal/compositor/render/tables.go, ParseTables, from the
+// constant LayerStackFile): the property
 // names `layers`, `blurSurfaces`, `blurBackdrops`, `blurReduced` and
 // `blurChrome` are its contract.
 QtObject {

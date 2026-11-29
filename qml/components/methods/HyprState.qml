@@ -110,7 +110,7 @@ QtObject {
     };
   }
 
-  // The special workspaces (CompositorManager.qml, Shapes) among
+  // The special workspaces (CompositorManager.specials) among
   // `workspaces` (workspace() shapes), with `outputs` (output() shapes) and
   // `windows` (the contract's). Matched by name, never id: named workspaces
   // have negative ids too, and Hyprland 0.57 gives a special workspace no id

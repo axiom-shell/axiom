@@ -353,8 +353,8 @@ QtObject {
     };
   }
 
-  // A get_outputs reply as output details (CompositorManager.qml, Outputs): every
-  // output, disabled ones too
+  // A get_outputs reply as output details (CompositorManager.outputs):
+  // every output, disabled ones too
   function outputDetails(outputs) {
     return (outputs ?? []).map(o => {
       const mode = o.current_mode ?? {};
@@ -400,7 +400,7 @@ QtObject {
     };
   }
 
-  // The special groups (CompositorManager.qml, Shapes) from tree() (`info`),
+  // The special groups (CompositorManager.specials) from tree() (`info`),
   // marks() (`marks`) and the outputs: every group a mark names, with the
   // windows carrying one (the scratchpad's and the ones shown from it).
   // The unnamed group "" holds the scratchpad windows no group's mark claims,

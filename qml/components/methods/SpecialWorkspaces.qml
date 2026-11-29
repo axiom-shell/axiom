@@ -26,11 +26,12 @@ QtObject {
   // never among them: the configured `entries` ([{ id, icon, text }]) in
   // their order, then the ids settings refer to (`refs`, as references()
   // gives them) in the order met, then the live `specials`
-  // (CompositorManager.qml, Shapes) by id. A row: { id, label, icon, configured, special,
-  // windowCount, refs, editable }: `label` the entry's text, `icon` its
-  // icon, `configured` whether it has an entry, `special` the live special
-  // or null, `refs` the references to it, `editable` whether its id is
-  // valid (an invalid live or referenced id shows as it is and is left alone).
+  // (CompositorManager.specials) by id. A row: { id, label, icon,
+  // configured, special, windowCount, refs, editable }: `label` the entry's
+  // text, `icon` its icon, `configured` whether it has an entry, `special`
+  // the live special or null, `refs` the references to it, `editable`
+  // whether its id is valid (an invalid live or referenced id shows as it
+  // is and is left alone).
   function list(entries, specials, refs) {
     const ids = [];
     const add = id => {
@@ -79,8 +80,8 @@ QtObject {
     return row?.configured === true && root.blockers(row).length === 0;
   }
 
-  // The specials (CompositorManager.qml, Shapes) to show as cells for `mode` ("off",
-  // "occupied" or "all"), from `list` (list()'s rows), as the shape of
+  // The specials (CompositorManager.specials) to show as cells for `mode`
+  // ("off", "occupied" or "all"), from `list` (list()'s rows), as the shape of
   // `specials` (name is the id): occupied are those with windows or open;
   // all adds every row of the list, as an empty closed one where no special
   // is live. The list's order, then the unnamed one (name ""), which shows

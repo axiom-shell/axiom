@@ -16,11 +16,12 @@ import (
 	"github.com/axiom-shell/axiom/backend/internal/session"
 )
 
-// niriWriter is niri's config writer: axiom's layer as niri's KDL. niri takes nothing at runtime: its
-// files carry the look and the input (liveByFile), and the detached mode is
-// a wrapper niri loads in place of the user's config (load-config-file),
-// including it and then axiom's module. Binds on keys the user's own config
-// binds are left out of every file, so theirs win.
+// niriWriter is niri's config writer: axiom's layer as niri's KDL. niri
+// takes nothing at runtime: its files carry the look and the input
+// (liveByFile), and the detached mode is a wrapper niri loads in place of
+// the user's config (load-config-file), including it and then axiom's
+// module. Binds on keys the user's own config binds are left out of every
+// file, so theirs win.
 //
 // Detached is $XDG_STATE_HOME/axiom/niri-detached-module.kdl (the module)
 // and niri-detached.kdl, a wrapper including the user's config and then the
