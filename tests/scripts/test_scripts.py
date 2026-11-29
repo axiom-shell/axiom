@@ -337,6 +337,14 @@ class ConfigUsage(unittest.TestCase):
         cls.readers = load_readers()
         cls.ref = ConfigReference({}, cls.readers, Usage())
 
+    def test_naming_matches_of(self):
+        usage = self.ref.usage
+        for word in ("StyledText", "Sparkline", "Pressable"):
+            self.assertTrue(usage.naming(word), word)
+            self.assertEqual(usage.naming(word), usage.of(rf"\b{word}\b"), word)
+        own = ("qml/components/reusable/Pressable.qml",)
+        self.assertEqual(usage.naming("Pressable", exclude=own), usage.of(r"\bPressable\b", exclude=own))
+
     def test_reader_member_found(self):
         self.assertEqual(self.ref.members_for("WorkspaceOverlay.showHint"),
                          [("WorkspaceOverlayConfig", "showHint", "exact")])
@@ -1119,6 +1127,62 @@ class Ratchet(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.qm.new_rules(base, path, {"a"}, root=self.root)
 
+    def test_cycle_edges(self):
+        self.assertEqual(self.qm.cycle_edges({}), [])
+        self.assertEqual(self.qm.cycle_edges({"a": ["b"], "b": []}), [])
+        self.assertEqual(self.qm.cycle_edges({"a": ["b"], "b": ["a"]}), [("a", "b"), ("b", "a")])
+        graph = {"a": ["b", "d"], "b": ["c"], "c": ["a", "e"], "d": ["e"], "e": ["f"], "f": ["e"], "g": ["g"]}
+        self.assertEqual(self.qm.cycle_edges(graph),
+                         [("a", "b"), ("b", "c"), ("c", "a"), ("e", "f"), ("f", "e"), ("g", "g")])
+
+    def test_expand(self):
+        tree = Path(self.tmp.name) / "tree"
+        for rel in ("a/x.go", "a/b/y.go", "a/z.txt", "c/check_1.py", "c/d/check_2.py", "c/other.py"):
+            write(tree, rel, "x\n")
+        self.qm.ROOT, root = tree, self.qm.ROOT
+        self.addCleanup(setattr, self.qm, "ROOT", root)
+        self.assertEqual(self.qm.expand(["a/x.go", "nope"]), ["a/x.go"])
+        self.assertEqual(self.qm.expand(["a", "c/d/"]), ["a/b/y.go", "a/x.go", "a/z.txt", "c/d/check_2.py"])
+        self.assertEqual(self.qm.expand(["a"], ".go"), ["a/b/y.go", "a/x.go"])
+        self.assertEqual(self.qm.expand(["a/*.go"]), ["a/b/y.go", "a/x.go"])
+        self.assertEqual(self.qm.expand(["c/check_*.py", "a/z.txt"]), ["a/z.txt", "c/check_1.py"])
+        self.assertEqual(self.qm.expand(["*.go"], ".go"), ["a/b/y.go", "a/x.go"])
+        self.assertEqual(self.qm.expand(["nope/*", "a/b/y.go"]), ["a/b/y.go"])
+
+    def test_module_name(self):
+        self.assertEqual(self.qm.module_name(Path(".")), "qs")
+        self.assertEqual(self.qm.module_name(Path("services")), "qs.services")
+        self.assertEqual(self.qm.module_name(Path("components/content/parts")), "qs.components.content.parts")
+
+    def test_new_listed(self):
+        path = "scripts/demo.json"
+        self.qm.ROOT, root, file_at = self.root, self.qm.ROOT, self.qm.file_at
+        self.qm.file_at = lambda base, path: file_at(base, path, root=self.root)
+        self.addCleanup(setattr, self.qm, "ROOT", root)
+        self.addCleanup(setattr, self.qm, "file_at", file_at)
+        for rel in ("d/a.qml", "d/b.txt", "e.qml"):
+            write(self.root, rel, "x\n")
+        write(self.root, path, "{}")
+        git(self.root, self.tmp.name, "add", "-A")
+        git(self.root, self.tmp.name, "commit", "-q", "-m", "empty manifest")
+        base = git(self.root, self.tmp.name, "rev-parse", "HEAD")
+
+        def read(text=None):
+            entries = json.loads(text if text is not None else (self.root / path).read_text())
+            return entries, []
+        paths = lambda entry: entry["paths"]  # noqa: E731
+        write(self.root, path, json.dumps({"old": {"paths": ["e.qml"]}}))
+        git(self.root, self.tmp.name, "commit", "-q", "-am", "old")
+        old = git(self.root, self.tmp.name, "rev-parse", "HEAD")
+        write(self.root, path, json.dumps({"old": {"paths": ["e.qml"]}, "new": {"paths": ["d", "nope"]}}))
+        self.assertEqual(self.qm.new_listed(old, path, read, paths), {"d", "nope", "d/a.qml", "d/b.txt"})
+        self.assertEqual(self.qm.new_listed(base, path, read, paths), {"e.qml", "d", "nope", "d/a.qml", "d/b.txt"})
+        self.assertEqual(self.qm.new_listed(self.bare, path, read, paths), {"e.qml", "d", "nope", "d/a.qml", "d/b.txt"})
+        write(self.root, path, json.dumps({"old": {"paths": ["e.qml"]}}))
+        self.assertEqual(self.qm.new_listed(old, path, read, paths), set())
+        with self.assertRaises(ValueError):
+            self.qm.new_listed("nosuchref", path, read, paths)
+
     def test_waive(self):
         def found():
             return {"qml/Foo.qml": {"short-params": ["outline:o", "other:o"], "spelling": ["x:centre"]},
@@ -1312,6 +1376,88 @@ class Manifests(unittest.TestCase):
             self.assertEqual(self.m.tests_for([path], text=text), names, path)
         self.assertEqual(self.m.tests_for(["qml/components/methods/Other.qml", "qml/components/methods/demox/A.qml"], text=text), [])
         self.assertEqual(self.m.tests_for(["qml/components/methods/Other.qml"], text=manifest_text()), [])
+
+    def pattern_entry(self, **over):
+        return {**self.m.PATTERN_KEYS, **over}
+
+    def test_patterns(self):
+        text = json.dumps({"a": self.pattern_entry(prefix="A", members=["x/"], editPoints={"k": "v", "l": ["w"]}), "$roots": ["qml/x"],
+                           "$contentRules": {"pressable": "qml/**"}, "injections": {}})
+        got = self.m.patterns(text=text)
+        self.assertEqual(got, ({"a": self.pattern_entry(prefix="A", members=["x/"], editPoints={"k": "v", "l": ["w"]})}, []))
+        self.assertEqual((self.m.roots(text=text), self.m.content_rules(text=text)), (["qml/x"], {"pressable": "qml/**"}))
+        self.assertEqual((self.m.patterns(text="{}"), self.m.roots(text="{}"), self.m.content_rules(text="{}")), (({}, []), [], {}))
+        self.assertEqual(self.m.patterns(text=json.dumps({"a": {"prefix": "A"}}))[0]["a"], self.pattern_entry(prefix="A"))
+
+    def test_refused_patterns(self):
+        gone = self.pattern_entry()
+        del gone["doc"]
+        cases = [
+            ("[]", "not an object"), ("{", "not JSON"),
+            ({"$other": []}, "unknown section $other"),
+            ({"a": "x"}, "a is not an object"),
+            ({"a": self.pattern_entry(phase="x")}, "a: unknown key phase"),
+            ({"a": gone}, "a: missing key doc"),
+            ({"a": self.pattern_entry(prefix=5)}, "a.prefix is not a string"),
+            ({"a": self.pattern_entry(doc=[])}, "a.doc is not a string"),
+            ({"a": self.pattern_entry(recipe=None)}, "a.recipe is not a string"),
+            ({"a": self.pattern_entry(members="x/")}, "a.members is not a list of strings"),
+            ({"a": self.pattern_entry(rules=[1])}, "a.rules is not a list of strings"),
+            ({"a": self.pattern_entry(tests={})}, "a.tests is not a list of strings"),
+            ({"a": self.pattern_entry(editPoints=[])}, "a.editPoints is not an object of strings or lists of strings"),
+            ({"a": self.pattern_entry(editPoints={"k": 1})}, "a.editPoints is not an object of strings or lists of strings"),
+            ({"a": self.pattern_entry(editPoints={"k": [1]})}, "a.editPoints is not an object of strings or lists of strings"),
+            ({"a": self.pattern_entry(prefix="P"), "b": self.pattern_entry(prefix="P")}, "prefix P is used by a and b"),
+            ({"$roots": "qml"}, "$roots is not a list of strings"),
+            ({"$roots": [1]}, "$roots is not a list of strings"),
+            ({"$contentRules": []}, "$contentRules is not an object of strings"),
+            ({"$contentRules": {"pressable": 1}}, "$contentRules is not an object of strings"),
+            ({"injections": []}, "injections is not an object"),
+        ]
+        for data, message in cases:
+            errors = self.m.patterns(text=data if isinstance(data, str) else json.dumps(data))[1]
+            self.assertEqual([e for e in errors if message in e], errors, (message, errors))
+            self.assertEqual(len(errors), 1, (message, errors))
+            self.assertTrue(errors[0].startswith("scripts/patterns.json: "), errors)
+        two = self.m.patterns(text=json.dumps({"a": self.pattern_entry(prefix="P"), "b": self.pattern_entry(prefix="P"), "c": self.pattern_entry(), "d": self.pattern_entry()}))
+        self.assertEqual((list(two[0]), len(two[1])), (["a", "b", "c", "d"], 1))
+        bad = self.m.patterns(text=json.dumps({"a": self.pattern_entry(members="x/", editPoints=[]), "b": "x"}))
+        self.assertEqual(list(bad[0]), ["a"])
+        self.assertEqual((bad[0]["a"]["members"], bad[0]["a"]["editPoints"]), ([], {}))
+        self.assertEqual(self.m.patterns(text="{")[0], {})
+        self.assertEqual((self.m.roots(text="{"), self.m.content_rules(text="{")), ([], {}))
+
+    def test_pattern_of(self):
+        def pats(**members):
+            return {n: self.pattern_entry(members=m) for n, m in members.items()}
+        got = lambda path, p: self.m.pattern_of(path, p)  # noqa: E731
+        p = pats(file=["c/views/base/BaseView.qml"], folder=["c/views/base/"], wide=["c/views/"])
+        self.assertEqual(got("c/views/base/BaseView.qml", p), ["file"])
+        self.assertEqual(got("c/views/base/Other.qml", p), ["folder"])
+        self.assertEqual(got("c/views/Settings/A.qml", p), ["wide"])
+        self.assertEqual(got("c/other/A.qml", p), [])
+        deep = pats(a=["c/content/"], b=["c/content/parts/"])
+        self.assertEqual(got("c/content/parts/X.qml", deep), ["b"])
+        self.assertEqual(got("c/content/Y.qml", deep), ["a"])
+        self.assertEqual(got("c/content/parts/X.qml", pats(b=["c/content/"], a=["c/content/"])), ["a", "b"])
+        glob = pats(g=["backend/internal/daemon/*.go"], h=["backend/"], i=["scripts/check_*.py"])
+        self.assertEqual(got("backend/internal/daemon/sub/idle.go", glob), ["g"])
+        self.assertEqual(got("backend/internal/daemon/idle.txt", glob), ["h"])
+        self.assertEqual(got("scripts/check_a.py", glob), ["i"])
+        self.assertEqual(got("scripts/dev/check_a.py", glob), [])
+        self.assertEqual(got("c/views/A.qml", pats(f=["c/views"])), [])
+        self.assertEqual(got("c/views", pats(f=["c/views"])), ["f"])
+        self.assertEqual(got("c/viewsX/A.qml", pats(f=["c/views/"])), [])
+
+    def test_pattern_members_parity(self):
+        """`expand` (member -> files) and `pattern_of` (file -> pattern) agree on every member of the real manifest."""
+        import qml_modules
+        every = qml_modules.expand(["qml", "scripts", "backend"])
+        for pattern, entry in self.m.patterns()[0].items():
+            for member in entry["members"]:
+                only = {"x": self.pattern_entry(members=[member])}
+                self.assertEqual(set(qml_modules.expand([member])),
+                                 {f for f in every if self.m.pattern_of(f, only) == ["x"]}, (pattern, member))
 
     def test_golden_and_pixel(self):
         text = manifest_text(demo_entry())
@@ -1836,6 +1982,262 @@ class CheckNames(unittest.TestCase):
             for name in ("generate_x.py", "dev/a-b.sh", "My_Exceptions.json", "ok_name.sh", "ok-name.json"):
                 (scripts / name).write_text("")
             self.assertEqual(self.misnamed_scripts(scripts), ["My_Exceptions.json", "dev/a-b.sh", "generate_x.py"])
+
+
+class CheckPatterns(unittest.TestCase):
+    """scripts/check_patterns.py on a git copy of the tree (the real manifest's paths copied, its committed baseline
+    with it): each manifest rule fails on what a case plants, a patterns-exceptions.json entry silences what it names,
+    and the baseline only shrinks."""
+
+    PATHS = ("docs/dev", "docs/recipes", "tests", "tests-layout", "backend/internal/daemon", "backend/internal/rpc", ".claude/skills")
+    FOO = "qml/services/ui/FooManager.qml"
+
+    def run_patterns(self, plant=None, files=()):
+        """The check run on a fixture (`plant(root)` after the commit); (exit code, output, the base commit)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root, base = fixture_repo(tmp, *self.PATHS)
+            if plant:
+                plant(root)
+            code, out = run_check(root, "check_patterns.py", "--base", base, files=files)
+            return code, out, base
+
+    def test_live_tree_passes(self):
+        code, out, _ = self.run_patterns()
+        self.assertEqual((code, out), (0, "patterns ok\n"))
+
+    def test_placed(self):
+        def plant(root):
+            write(root, "qml/shell/Dup.qml", qml())
+            edit_json(root / "scripts/patterns.json", lambda d: (d["reader"]["members"].append("qml/shell/Dup.qml"),
+                                                d["form"]["members"].append("qml/shell/Dup.qml"),
+                                                d["topic-service"]["members"].append("qml/services/ui/Nope.qml"),
+                                                d["reader"]["members"].append("qml/config")))
+        code, out, _ = self.run_patterns(plant=plant, files=[(self.FOO, qml())])
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, [
+            f"{self.FOO}: placed FooManager:no pattern",
+            "qml/shell/Dup.qml: placed Dup:form,reader",
+            "scripts/patterns.json: placed topic-service.members:qml/services/ui/Nope.qml",
+            "scripts/patterns.json: placed reader.members:qml/config",
+            "placed: a `.qml` file under a `$roots` folder"]), [], out)
+        self.assertNotIn("qml/shell.qml: placed", out)
+
+    def test_layering(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, base = fixture_repo(tmp, *self.PATHS)
+            cfg = [("qml/config/X.qml", "import QtQuick\nimport qs.services.ui\n// A fixture.\nQtObject {}\n")]
+            code, out = run_check(root, "check_patterns.py", "--base", base, files=cfg)
+            self.assertEqual(code, 1)
+            self.assertEqual([l for l in out.splitlines() if "layering" in l and l.startswith("qml/")],
+                             ["qml/config/X.qml: layering X:qs.services.ui: not in the baseline (fix it, or add an exception with its reason to patterns-exceptions.json)",
+                              "qml/config/X.qml: layering cycle:qs.services.ui: not in the baseline (fix it, or add an exception with its reason to patterns-exceptions.json)"], out)
+            (root / "qml/config/X.qml").unlink()
+            code, out = run_check(root, "check_patterns.py", "--base", base, files=[
+                ("qml/config/X.qml", qml("property var c: ConfigManager.config", "import qs.services.core")),
+                ("qml/services/apps/Y.qml", qml("property int n: 1", "import qs.services.session"))])
+            self.assertNotIn("layering", out)
+            for path in ("qml/config/X.qml", "qml/services/apps/Y.qml"):
+                (root / path).unlink()
+            cycle = [("qml/components/xa/A.qml", qml("B {}", "import qs.components.xb")),
+                     ("qml/components/xb/B.qml", qml("A {}", "import qs.components.xa")),
+                     ("qml/components/xa/C.qml", qml("property int n: 1", "import qs.components.xb"))]
+            code, out = run_check(root, "check_patterns.py", "--base", base, files=cycle)
+            self.assertEqual(code, 1)
+            self.assertEqual(missed(out, ["qml/components/xa/A.qml: layering cycle:B: ", "qml/components/xb/B.qml: layering cycle:A: ",
+                                          "qml/components/xa/C.qml: layering cycle:qs.components.xb: "]), [], out)
+            self.assertNotIn("A.qml: layering cycle:qs", out)
+
+    def test_layering_move(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def plant(root):
+                write(root, "qml/components/xa/A.qml", qml("B {}", "import qs.components.xb"))
+                write(root, "qml/components/xb/B.qml", qml("A {}", "import qs.components.xa"))
+                edit_json(root / "scripts/patterns-baseline.json", lambda d: d.update({
+                    "qml/components/xa/A.qml": {"layering": ["cycle:B"]}, "qml/components/xb/B.qml": {"layering": ["cycle:A"]}}))
+            root, base = fixture_repo(tmp, *self.PATHS, plant=plant)
+            git(root, tmp, "mv", "qml/components/xb", "qml/components/xc")
+            write(root, "qml/components/xa/A.qml", qml("B {}", "import qs.components.xc"))
+            write(root, "qml/components/xc/B.qml", qml("A {}", "import qs.components.xa"))
+            code, out = run_check(root, "check_patterns.py", "--base", base, "--update-baseline")
+            self.assertEqual(code, 0, out)
+            code, out = run_check(root, "check_patterns.py", "--base", base)
+            data = json.loads((root / "scripts/patterns-baseline.json").read_text())
+        self.assertEqual((code, out), (0, "patterns ok\n"))
+        self.assertEqual(data["qml/components/xc/B.qml"], {"layering": ["cycle:A"]})
+        self.assertEqual(data["qml/components/xa/A.qml"], {"layering": ["cycle:B"]})
+        self.assertNotIn("qml/components/xb/B.qml", data)
+
+    def test_engine_trace(self):
+        owned, traced = "qml/services/ui/OwnedManager.qml", "qml/services/ui/TracedManager.qml"
+
+        def plant(root):
+            edit_json(root / "scripts/patterns.json", lambda d: d["topic-service"]["members"].extend([owned, traced]))
+            edit_json(root / "scripts/engines.json", lambda d: d.update(demo=demo_entry(owners=[owned])))
+        code, out, _ = self.run_patterns(plant=plant, files=[(path, qml("Component.onCompleted: EngineTrace.record(1)")) for path in (owned, traced)])
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, [f"{traced}: engine-trace TracedManager:EngineTrace.record"]), [], out)
+        self.assertNotIn(owned, out)
+
+    def test_piece_home(self):
+        def users(*pieces):
+            return [(f"{folder}/{name}User.qml", f"import QtQuick\n// A fixture.\nItem {{\n  {name} {{}}\n}}\n")
+                    for name, folders in pieces for folder in folders]
+        piece = qml()
+        views, content = "qml/components/views/X", "qml/components/content/A"
+        files = [(f"qml/components/{kind}.qml", piece) for kind in (
+            "reusable/OnePiece", "reusable/TwoPiece", "reusable/StyledThing", "content/parts/FixRow", "content/parts/FixRows")]
+        files += users(("OnePiece", [views]), ("TwoPiece", [views, content]), ("StyledThing", [views]), ("FixRow", [content]))
+        files += [("qml/components/content/B/B.qml", "import QtQuick\n// A fixture.\nItem {\n  FixRows {}\n}\n"),
+                  ("qml/components/content/C/C.qml", "import QtQuick\n// A fixture.\nItem {\n  FixRows {}\n}\n")]
+        code, out, _ = self.run_patterns(files=files)
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, ["qml/components/reusable/OnePiece.qml: piece-home OnePiece:views",
+                                      "qml/components/content/parts/FixRow.qml: piece-home FixRow:content/A",
+                                      "piece-home: a piece in reusable/"]), [], out)
+        for name in ("TwoPiece", "StyledThing", "FixRows"):
+            self.assertNotIn(f"piece-home {name}", out)
+
+        def plant(root):
+            edit_json(root / "scripts/patterns-exceptions.json", lambda d: d.update({
+                "qml/components/reusable/OnePiece.*": {"rules": ["piece-home"], "reason": "fixture"},
+                "qml/components/reusable/Nowhere*": {"rules": ["piece-home"], "reason": "fixture"}}))
+        code, out, _ = self.run_patterns(plant=plant, files=files)
+        self.assertEqual(missed(out, ["scripts/patterns-exceptions.json: qml/components/reusable/Nowhere* lists piece-home, which no file under it hits"]), [], out)
+        self.assertNotIn("piece-home OnePiece", out)
+
+    def test_pressable(self):
+        def area(inside, above=""):
+            return f"import QtQuick\n// A fixture.\nItem {{\n{above}  MouseArea {{\n{inside}  }}\n}}\n"
+        files = [("qml/components/x/Button.qml", area("    onClicked: go()\n")),
+                 ("qml/components/x/Tagged.qml", area("    onClicked: go()\n", "  // not Pressable: drag surface\n\n")),
+                 ("qml/components/x/Bare.qml", area("    onClicked: go()\n", "  // not Pressable:\n")),
+                 ("qml/components/x/Nested.qml", area("    Item {\n      onPressed: go()\n    }\n")),
+                 ("qml/components/x/Press.qml", "import QtQuick\n// A fixture.\nItem {\n  Pressable {\n    onClicked: go()\n  }\n}\n"),
+                 ("qml/services/ui/Outside.qml", area("    onClicked: go()\n"))]
+        code, out, _ = self.run_patterns(files=files)
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, ["qml/components/x/Button.qml: pressable Button:MouseArea",
+                                      "qml/components/x/Bare.qml: pressable Bare:MouseArea",
+                                      "pressable: a MouseArea with its own onClicked"]), [], out)
+        for name in ("Tagged", "Nested", "Press", "Outside"):
+            self.assertNotIn(f"{name}.qml: pressable", out)
+
+    def test_drag_threshold(self):
+        def view(body):
+            return f"import QtQuick\n// A fixture.\nItem {{\n{body}}}\n"
+        def plant(root):
+            widget = root / "qml/config/Widget.qml"
+            widget.write_text(widget.read_text().rstrip()[:-1] + "  property real threshold: 6\n}\n")
+        files = [("qml/components/views/X/Drag.qml", view("  function press(mouse) {\n    if (Math.abs(dx) > 6)\n      return;\n  }\n")),
+                 ("qml/components/views/X/Hyp.qml", view("  function press(mouse) {\n    return Math.hypot(mouse.x - start.x, mouse.y - start.y) <= 4;\n  }\n")),
+                 ("qml/components/views/X/Named.qml", view("  function press(mouse) {\n    if (Math.abs(dx) > Widget.dragThreshold)\n      return;\n  }\n")),
+                 ("qml/components/views/X/Other.qml", view("  function fits(a) {\n    return Math.abs(a.width - 1) < 1;\n  }\n")),
+                 ("qml/components/views/X/Prop.qml", view("  property real threshold: 6\n"))]
+        code, out, _ = self.run_patterns(plant=plant, files=files)
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, ["qml/components/views/X/Drag.qml: drag-threshold press:6",
+                                      "qml/components/views/X/Hyp.qml: drag-threshold press:4",
+                                      "qml/components/views/X/Prop.qml: drag-threshold threshold:6",
+                                      "drag-threshold: a pointer delta compared"]), [], out)
+        for name in ("Named", "Other"):
+            self.assertNotIn(f"{name}.qml: drag-threshold", out)
+        self.assertNotIn("Widget.qml: drag-threshold", out)
+
+    def test_doc(self):
+        code, out, _ = self.run_patterns(plant=lambda root: edit_json(
+            root / "scripts/patterns.json", lambda d: d["topic-service"].update(doc="docs/dev/nowhere.md")))
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, ["scripts/patterns.json: doc topic-service.doc:docs/dev/nowhere.md"]), [], out)
+        self.assertEqual(out.count("placed"), 0, out)
+
+    def test_edit_points(self):
+        def plant(root):
+            for stem, member in (("a", "onlyInFirst"), ("b", "onlyInSecond")):
+                write(root, f"qml/components/x{stem}/Same.qml", f"import QtQuick\n// A fixture.\nItem {{\n  property int {member}: 1\n}}\n")
+            def change(d):
+                d["topic-service"]["editPoints"].update(good="Same.onlyInSecond", bad="Same.nothing", gone="Nobody", path="docs/recipes/nope.md")
+                d["registry"].update(recipe=".claude/skills/nope/SKILL.md", tests=["tests/nope.qml"])
+                d["editor"]["rules"].append("acquire-shape")
+                d["go-seam"]["prefix"] = "LY"
+            edit_json(root / "scripts/patterns.json", change)
+        code, out, _ = self.run_patterns(plant=plant)
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, [
+            "scripts/patterns.json: edit-points topic-service.editPoints.bad:Same.nothing",
+            "scripts/patterns.json: edit-points topic-service.editPoints.gone:Nobody",
+            "scripts/patterns.json: edit-points topic-service.editPoints.path:docs/recipes/nope.md",
+            "scripts/patterns.json: edit-points registry.recipe:.claude/skills/nope/SKILL.md",
+            "scripts/patterns.json: edit-points registry.tests:tests/nope.qml",
+            "scripts/patterns.json: editor.rules names acquire-shape, not a family rule",
+            "scripts/patterns.json: prefix LY is used by go-seam and scripts/engines.json layer"]), [], out)
+        self.assertNotIn("editPoints.good", out)
+
+    def test_exceptions(self):
+        def plant(root):
+            edit_json(root / "scripts/patterns-exceptions.json", lambda d: d.update({
+                "qml/services/ui/Foo*.qml": {"rules": ["placed"], "reason": "fixture"},
+                "qml/nowhere/*.qml": {"rules": ["placed"], "reason": "fixture"}}))
+        code, out, _ = self.run_patterns(plant=plant, files=[(self.FOO, qml())])
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, ["scripts/patterns-exceptions.json: qml/nowhere/*.qml lists placed, which no file under it hits"]), [], out)
+        self.assertNotIn("FooManager", out)
+
+    def test_baseline_only_shrinks(self):
+        def plant(root):
+            edit_json(root / "scripts/patterns-baseline.json", lambda d: d.update(
+                {"qml/shell/Dup.qml": {"placed": ["Dup:form,reader"]}}))
+            write(root, "qml/shell/Dup.qml", qml())
+            edit_json(root / "scripts/patterns.json", lambda d: (d["reader"]["members"].append("qml/shell/Dup.qml"),
+                                                d["form"]["members"].append("qml/shell/Dup.qml")))
+        code, out, base = self.run_patterns(plant=plant)
+        self.assertEqual(code, 1)
+        self.assertIn(f"qml/shell/Dup.qml: placed Dup:form,reader: added to the baseline since {base}", out)
+
+    def test_new_pattern_entries(self):
+        def plant(root):
+            edit_json(root / "scripts/patterns-baseline.json", lambda d: d.update(
+                {"qml/shell/Dup.qml": {"placed": ["Dup:fresh,reader"]}}))
+            write(root, "qml/shell/Dup.qml", qml())
+            def change(d):
+                d["fresh"] = dict(d["reader"], prefix="FR", members=["qml/shell/Dup.qml"])
+                d["reader"]["members"].append("qml/shell/Dup.qml")
+            edit_json(root / "scripts/patterns.json", change)
+        with tempfile.TemporaryDirectory() as tmp:
+            root, _ = fixture_repo(tmp, *self.PATHS)
+            edit_json(root / "scripts/patterns.json", lambda d: d.pop("go-seam"))
+            git(root, tmp, "commit", "-qam", "without go-seam")
+            base = git(root, tmp, "rev-parse", "HEAD")
+            shutil.copy2(ROOT / "scripts/patterns.json", root / "scripts/patterns.json")
+            plant(root)
+            code, out = run_check(root, "check_patterns.py", "--base", base)
+            edit_json(root / "scripts/patterns-baseline.json", lambda d: d.pop("qml/shell/Dup.qml"))
+            code2, _ = run_check(root, "check_patterns.py", "--base", base, "--update-baseline")
+            data = json.loads((root / "scripts/patterns-baseline.json").read_text())
+        self.assertEqual((code, out), (0, "patterns ok\n"))
+        self.assertEqual(code2, 0)
+        self.assertEqual(data["qml/shell/Dup.qml"], {"placed": ["Dup:fresh,reader"]})
+
+    def test_update_baseline(self):
+        foo = [(self.FOO, qml())]
+        with tempfile.TemporaryDirectory() as tmp:
+            root, _ = fixture_repo(tmp, *self.PATHS)
+            script = root / "scripts/check_patterns.py"
+            script.write_text("".join(l for l in script.read_text().splitlines(keepends=True) if not l.startswith('    "doc": "')))
+            git(root, tmp, "commit", "-qam", "without doc")
+            base = git(root, tmp, "rev-parse", "HEAD")
+            shutil.copy2(ROOT / "scripts/check_patterns.py", script)
+            edit_json(root / "scripts/patterns-baseline.json", lambda d: d.update({"qml/services/ui/Ghost.qml": {"placed": ["Ghost:no pattern"]}}))
+            edit_json(root / "scripts/patterns.json", lambda d: d["topic-service"].update(doc="docs/dev/nowhere.md"))
+            code, out = run_check(root, "check_patterns.py", "--base", base, "--update-baseline", files=foo)
+            data = json.loads((root / "scripts/patterns-baseline.json").read_text())
+            (root / self.FOO).unlink()
+            code2, out2 = run_check(root, "check_patterns.py", "--base", base)
+        self.assertEqual(code, 0, out)
+        self.assertEqual((code2, out2), (0, "patterns ok\n"))
+        self.assertEqual(data["scripts/patterns.json"], {"doc": ["topic-service.doc:docs/dev/nowhere.md"]})
+        self.assertNotIn(self.FOO, data)
+        self.assertNotIn("qml/services/ui/Ghost.qml", data)
+        self.assertTrue(all(isinstance(s, list) and all(isinstance(x, str) for x in s) for r in data.values() for s in r.values()), data)
 
 
 class GenDocsEngines(unittest.TestCase):

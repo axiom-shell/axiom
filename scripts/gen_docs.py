@@ -208,6 +208,13 @@ class Usage:
         regex = re.compile(pattern)
         return sorted(f for f, text in self.files.items() if f not in exclude and regex.search(text))
 
+    def naming(self, word, exclude=()):
+        """Files whose code names `word` as a whole word: `of(rf"\\b{word}\\b", exclude)` from one pass (a word is `\\w+`)."""
+        if not hasattr(self, "_words"):
+            # One pass over every file instead of a search per word
+            self._words = {f: set(re.findall(r"\w+", text)) for f, text in self.files.items()}
+        return sorted(f for f, words in self._words.items() if f not in exclude and word in words)
+
     def member(self, reader, name, own):
         """Files reading `Reader.name` (not `x.Reader.name`), but `own`."""
         if not hasattr(self, "_refs"):

@@ -20,6 +20,7 @@ A service is a singleton that owns one domain's state and every side effect that
 2. Its consumers: widgets, modules, other services.
 3. `qml/shell.qml` → `_services`, only if nothing else references it (it exists for IPC or a background job); otherwise it is never created.
 4. `docs/usage.md` → the IPC targets table, if it has an `IpcTarget`.
+5. `scripts/patterns.json`: the service's path in its family's `members` (`topic-service` polled, `push-service` daemon pushes, `registry`, `timed-unit`, `action-runner`; `check_patterns` › `placed` fails a service in none).
 
 ## Skeleton
 ```qml

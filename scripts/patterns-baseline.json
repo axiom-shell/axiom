@@ -1,0 +1,1523 @@
+{
+  "qml/components/bar/BarContainer.qml": {
+    "layering": [
+      "cycle:AttachedSurface",
+      "cycle:BlurShape",
+      "cycle:BorderOpening",
+      "cycle:PillStretch"
+    ]
+  },
+  "qml/components/bar/BarPanel.qml": {
+    "layering": [
+      "cycle:BarPopouts",
+      "cycle:LayerOrigin",
+      "cycle:LayerSlot"
+    ]
+  },
+  "qml/components/bar/BarWidgetHost.qml": {
+    "layering": [
+      "cycle:BarWidget",
+      "cycle:PopoutAnchor",
+      "cycle:Workspaces"
+    ]
+  },
+  "qml/components/bar/CornerMerge.qml": {
+    "layering": [
+      "cycle:PillStretch"
+    ]
+  },
+  "qml/components/bar/widgets/Workspaces/WorkspaceGridStrip.qml": {
+    "layering": [
+      "cycle:PopoutAnchor"
+    ]
+  },
+  "qml/components/bar/widgets/Workspaces/WorkspaceStrip.qml": {
+    "layering": [
+      "cycle:PopoutAnchor"
+    ]
+  },
+  "qml/components/bar/widgets/Workspaces/Workspaces.qml": {
+    "layering": [
+      "cycle:BarWidget",
+      "cycle:WidgetHead"
+    ]
+  },
+  "qml/components/bar/widgets/base/AudioLevelWidget.qml": {
+    "layering": [
+      "cycle:PopoutAnchor"
+    ]
+  },
+  "qml/components/bar/widgets/base/BarWidget.qml": {
+    "pressable": [
+      "BarWidget:MouseArea"
+    ]
+  },
+  "qml/components/content/AudioMixer/AudioMixer.qml": {
+    "pressable": [
+      "AudioMixer:MouseArea"
+    ]
+  },
+  "qml/components/content/Brightness/Brightness.qml": {
+    "pressable": [
+      "Brightness:MouseArea"
+    ]
+  },
+  "qml/components/content/Calculator/Calculator.qml": {
+    "pressable": [
+      "Calculator:MouseArea"
+    ]
+  },
+  "qml/components/content/Chat/Chat.qml": {
+    "pressable": [
+      "Chat:MouseArea"
+    ]
+  },
+  "qml/components/content/Favourites/Favourites.qml": {
+    "pressable": [
+      "Favourites:MouseArea"
+    ]
+  },
+  "qml/components/content/KeyboardLayout/KeyboardLayout.qml": {
+    "pressable": [
+      "KeyboardLayout:MouseArea"
+    ]
+  },
+  "qml/components/content/Notes/Notes.qml": {
+    "pressable": [
+      "Notes:MouseArea"
+    ]
+  },
+  "qml/components/content/NowPlaying/NowPlaying.qml": {
+    "pressable": [
+      "NowPlaying:MouseArea"
+    ]
+  },
+  "qml/components/content/Submenu/MenuSubmenu.qml": {
+    "layering": [
+      "cycle:MenuBody"
+    ]
+  },
+  "qml/components/content/Submenu/Submenu.qml": {
+    "layering": [
+      "cycle:PopoutAnchor"
+    ],
+    "pressable": [
+      "Submenu:MouseArea"
+    ]
+  },
+  "qml/components/content/Tailscale/Tailscale.qml": {
+    "pressable": [
+      "Tailscale:MouseArea"
+    ]
+  },
+  "qml/components/content/ThemePicker/ThemePicker.qml": {
+    "pressable": [
+      "ThemePicker:MouseArea"
+    ]
+  },
+  "qml/components/content/VolumeDials/VolumeDials.qml": {
+    "pressable": [
+      "VolumeDials:MouseArea"
+    ]
+  },
+  "qml/components/content/WallpaperPicker/WallpaperPicker.qml": {
+    "pressable": [
+      "WallpaperPicker:MouseArea",
+      "WallpaperPicker:MouseArea#2"
+    ]
+  },
+  "qml/components/content/WorkspacesMap/WorkspacesMap.qml": {
+    "pressable": [
+      "WorkspacesMap:MouseArea"
+    ]
+  },
+  "qml/components/content/parts/ActionTiles.qml": {
+    "layering": [
+      "cycle:ActionPill",
+      "cycle:ActionTile"
+    ]
+  },
+  "qml/components/content/parts/AudioRow.qml": {
+    "layering": [
+      "cycle:StyledIcon",
+      "cycle:StyledIconButton",
+      "cycle:StyledLabel",
+      "cycle:StyledSlider"
+    ]
+  },
+  "qml/components/content/parts/CodeLine.qml": {
+    "layering": [
+      "cycle:StyledText",
+      "cycle:StyledTextButton",
+      "cycle:Surface"
+    ]
+  },
+  "qml/components/content/parts/CompactFigure.qml": {
+    "layering": [
+      "cycle:Pressable",
+      "cycle:StyledIcon",
+      "cycle:StyledText"
+    ]
+  },
+  "qml/components/content/parts/ConnectionDetails.qml": {
+    "layering": [
+      "cycle:FlatIconButton",
+      "cycle:StyledLabel",
+      "cycle:StyledText"
+    ],
+    "piece-home": [
+      "ConnectionDetails:content/WifiNetworks"
+    ]
+  },
+  "qml/components/content/parts/CountdownTimer.qml": {
+    "layering": [
+      "cycle:StyledIcon",
+      "cycle:StyledText",
+      "cycle:StyledTextButton",
+      "cycle:StyledTextEntry"
+    ]
+  },
+  "qml/components/content/parts/DefaultAppPickers.qml": {
+    "layering": [
+      "cycle:FormRow",
+      "cycle:StyledComboEntry",
+      "cycle:StyledIcon",
+      "cycle:StyledLabel",
+      "cycle:StyledText",
+      "cycle:StyledTextButton",
+      "cycle:StyledTextEntry",
+      "cycle:TipIcon"
+    ]
+  },
+  "qml/components/content/parts/DeviceList.qml": {
+    "layering": [
+      "cycle:CountModel",
+      "cycle:MotionListView",
+      "cycle:StyledScrollView",
+      "cycle:StyledText",
+      "cycle:StyledTextButton"
+    ]
+  },
+  "qml/components/content/parts/DeviceRow.qml": {
+    "layering": [
+      "cycle:Glide",
+      "cycle:StateLayer",
+      "cycle:StyledIcon",
+      "cycle:StyledIconButton",
+      "cycle:StyledLabel"
+    ],
+    "pressable": [
+      "DeviceRow:MouseArea"
+    ]
+  },
+  "qml/components/content/parts/DialControls.qml": {
+    "layering": [
+      "cycle:FlatIconButton",
+      "cycle:StyledIconButton",
+      "cycle:StyledTextButton"
+    ]
+  },
+  "qml/components/content/parts/DriveRow.qml": {
+    "layering": [
+      "cycle:FlatIconButton",
+      "cycle:StyledLabel",
+      "cycle:StyledText",
+      "cycle:SubmitEntry"
+    ],
+    "piece-home": [
+      "DriveRow:content/Drives"
+    ]
+  },
+  "qml/components/content/parts/EmptyState.qml": {
+    "layering": [
+      "cycle:StyledIcon",
+      "cycle:StyledText",
+      "cycle:StyledTextButton"
+    ]
+  },
+  "qml/components/content/parts/ExpandButton.qml": {
+    "layering": [
+      "cycle:FlatIconButton"
+    ]
+  },
+  "qml/components/content/parts/FigureValue.qml": {
+    "layering": [
+      "cycle:StyledText"
+    ]
+  },
+  "qml/components/content/parts/ItemRow.qml": {
+    "layering": [
+      "cycle:Glide",
+      "cycle:StateLayer",
+      "cycle:StyledIcon",
+      "cycle:StyledLabel",
+      "cycle:Thumbnail",
+      "cycle:TruncationTip"
+    ],
+    "pressable": [
+      "ItemRow:MouseArea"
+    ]
+  },
+  "qml/components/content/parts/KeyCap.qml": {
+    "layering": [
+      "cycle:StyledLabel",
+      "cycle:Surface"
+    ]
+  },
+  "qml/components/content/parts/KeybindRow.qml": {
+    "layering": [
+      "cycle:IssueIcon",
+      "cycle:StateLayer",
+      "cycle:StyledIcon",
+      "cycle:StyledLabel"
+    ],
+    "pressable": [
+      "KeybindRow:MouseArea"
+    ]
+  },
+  "qml/components/content/parts/KeybindSection.qml": {
+    "layering": [
+      "cycle:FoldChevron",
+      "cycle:StateLayer",
+      "cycle:StyledIcon",
+      "cycle:StyledLabel",
+      "cycle:StyledText",
+      "cycle:Surface"
+    ],
+    "pressable": [
+      "KeybindSection:MouseArea"
+    ]
+  },
+  "qml/components/content/parts/KeyboardMap.qml": {
+    "layering": [
+      "cycle:StateLayer",
+      "cycle:StreamedLoader",
+      "cycle:StyledIcon",
+      "cycle:StyledLabel",
+      "cycle:StyledScrollIndicator",
+      "cycle:StyledText",
+      "cycle:StyledToolTip",
+      "cycle:Surface",
+      "cycle:ToggleChip"
+    ],
+    "pressable": [
+      "KeyboardMap:MouseArea"
+    ]
+  },
+  "qml/components/content/parts/LoginField.qml": {
+    "layering": [
+      "cycle:PasswordEntry",
+      "cycle:StyledComboEntry",
+      "cycle:Thumbnail"
+    ]
+  },
+  "qml/components/content/parts/ModifierCap.qml": {
+    "layering": [
+      "cycle:StyledIcon",
+      "cycle:StyledLabel",
+      "cycle:Surface"
+    ]
+  },
+  "qml/components/content/parts/ModuleHeader.qml": {
+    "layering": [
+      "cycle:StyledIcon",
+      "cycle:StyledLabel"
+    ]
+  },
+  "qml/components/content/parts/PasswordField.qml": {
+    "layering": [
+      "cycle:PasswordEntry"
+    ]
+  },
+  "qml/components/content/parts/PomodoroDial.qml": {
+    "layering": [
+      "cycle:SegmentMeter",
+      "cycle:StyledComboEntry"
+    ]
+  },
+  "qml/components/content/parts/PriceChart.qml": {
+    "layering": [
+      "cycle:StyledLabel",
+      "cycle:Surface"
+    ]
+  },
+  "qml/components/content/parts/PublicIpRow.qml": {
+    "layering": [
+      "cycle:FlatIconButton",
+      "cycle:StyledLabel"
+    ]
+  },
+  "qml/components/content/parts/QuoteDetail.qml": {
+    "layering": [
+      "cycle:SegmentButton",
+      "cycle:SegmentRow",
+      "cycle:StyledLabel",
+      "cycle:StyledText"
+    ]
+  },
+  "qml/components/content/parts/QuoteRow.qml": {
+    "layering": [
+      "cycle:StateLayer",
+      "cycle:StyledIcon",
+      "cycle:StyledLabel",
+      "cycle:Surface"
+    ],
+    "pressable": [
+      "QuoteRow:MouseArea"
+    ]
+  },
+  "qml/components/content/parts/QuoteTile.qml": {
+    "layering": [
+      "cycle:StateLayer",
+      "cycle:StyledText"
+    ],
+    "piece-home": [
+      "QuoteTile:content/Markets"
+    ],
+    "pressable": [
+      "QuoteTile:MouseArea"
+    ]
+  },
+  "qml/components/content/parts/RadioHeader.qml": {
+    "layering": [
+      "cycle:Glide",
+      "cycle:SpinningIcon",
+      "cycle:StyledSwitch"
+    ]
+  },
+  "qml/components/content/parts/RateLabel.qml": {
+    "layering": [
+      "cycle:StyledIcon",
+      "cycle:StyledLabel"
+    ]
+  },
+  "qml/components/content/parts/StatFigure.qml": {
+    "layering": [
+      "cycle:StyledText"
+    ],
+    "piece-home": [
+      "StatFigure:content/SystemGraphs"
+    ]
+  },
+  "qml/components/content/parts/TimeRing.qml": {
+    "layering": [
+      "cycle:ColorGlide",
+      "cycle:PercentageCircle",
+      "cycle:StyledText"
+    ]
+  },
+  "qml/components/content/parts/TodoList.qml": {
+    "layering": [
+      "cycle:CountModel",
+      "cycle:FlatIconButton",
+      "cycle:LayoutOrder",
+      "cycle:MotionListView",
+      "cycle:StyledScrollIndicator",
+      "cycle:StyledTextEntry"
+    ]
+  },
+  "qml/components/content/parts/ToolChecks.qml": {
+    "layering": [
+      "cycle:StyledIcon",
+      "cycle:StyledLabel",
+      "cycle:StyledText"
+    ]
+  },
+  "qml/components/content/parts/TrayMenuItem.qml": {
+    "layering": [
+      "cycle:MenuRow",
+      "cycle:StyledIcon",
+      "cycle:StyledSeparator"
+    ],
+    "piece-home": [
+      "TrayMenuItem:content/SystemTray"
+    ]
+  },
+  "qml/components/content/parts/TrayMenuList.qml": {
+    "layering": [
+      "cycle:Skeleton",
+      "cycle:StyledScrollIndicator",
+      "cycle:StyledText"
+    ],
+    "piece-home": [
+      "TrayMenuList:content/SystemTray"
+    ]
+  },
+  "qml/components/content/parts/TraySubmenu.qml": {
+    "piece-home": [
+      "TraySubmenu:content/SystemTray"
+    ]
+  },
+  "qml/components/content/parts/WeatherCurrent.qml": {
+    "layering": [
+      "cycle:CrossFade",
+      "cycle:StyledIcon",
+      "cycle:StyledText"
+    ]
+  },
+  "qml/components/content/parts/WifiJoinForm.qml": {
+    "layering": [
+      "cycle:FlatIconButton",
+      "cycle:FoldRow",
+      "cycle:SegmentButton",
+      "cycle:SegmentRow",
+      "cycle:StyledIconButton",
+      "cycle:StyledLabel",
+      "cycle:StyledText",
+      "cycle:StyledTextEntry",
+      "cycle:SubmitEntry"
+    ],
+    "piece-home": [
+      "WifiJoinForm:content/WifiNetworks"
+    ]
+  },
+  "qml/components/content/parts/calendar/EventRow.qml": {
+    "pressable": [
+      "EventRow:MouseArea"
+    ]
+  },
+  "qml/components/content/parts/calendar/MonthGrid.qml": {
+    "pressable": [
+      "MonthGrid:MouseArea",
+      "MonthGrid:MouseArea#2"
+    ]
+  },
+  "qml/components/content/parts/chat/AttachmentChip.qml": {
+    "piece-home": [
+      "AttachmentChip:content/Chat"
+    ]
+  },
+  "qml/components/content/parts/chat/ChatCodeBlock.qml": {
+    "piece-home": [
+      "ChatCodeBlock:content/Chat"
+    ]
+  },
+  "qml/components/content/parts/chat/ChatComposer.qml": {
+    "piece-home": [
+      "ChatComposer:content/Chat"
+    ]
+  },
+  "qml/components/content/parts/chat/ChatHeader.qml": {
+    "piece-home": [
+      "ChatHeader:content/Chat"
+    ]
+  },
+  "qml/components/content/parts/chat/ChatMarkdownText.qml": {
+    "piece-home": [
+      "ChatMarkdownText:content/Chat"
+    ]
+  },
+  "qml/components/content/parts/chat/ChatMessage.qml": {
+    "piece-home": [
+      "ChatMessage:content/Chat"
+    ]
+  },
+  "qml/components/content/parts/chat/ChatMessageList.qml": {
+    "piece-home": [
+      "ChatMessageList:content/Chat"
+    ]
+  },
+  "qml/components/content/parts/chat/ChatThinking.qml": {
+    "piece-home": [
+      "ChatThinking:content/Chat"
+    ]
+  },
+  "qml/components/content/parts/chat/ConversationList.qml": {
+    "piece-home": [
+      "ConversationList:content/Chat"
+    ]
+  },
+  "qml/components/content/parts/chat/ModelPicker.qml": {
+    "piece-home": [
+      "ModelPicker:content/Chat"
+    ]
+  },
+  "qml/components/content/parts/custom/CustomElement.qml": {
+    "layering": [
+      "cycle:qs.components.content.parts.custom.elements.List"
+    ]
+  },
+  "qml/components/content/parts/custom/elements/List/CustomList.qml": {
+    "layering": [
+      "cycle:CustomElementBase"
+    ]
+  },
+  "qml/components/content/parts/custom/elements/List/CustomListTile.qml": {
+    "pressable": [
+      "CustomListTile:MouseArea"
+    ]
+  },
+  "qml/components/content/parts/notes/NoteBlock.qml": {
+    "piece-home": [
+      "NoteBlock:content/Notes"
+    ],
+    "pressable": [
+      "NoteBlock:MouseArea",
+      "NoteBlock:MouseArea#2"
+    ]
+  },
+  "qml/components/content/parts/notes/NoteBrowser.qml": {
+    "piece-home": [
+      "NoteBrowser:content/Notes"
+    ]
+  },
+  "qml/components/content/parts/notes/NoteEditor.qml": {
+    "piece-home": [
+      "NoteEditor:content/Notes"
+    ],
+    "pressable": [
+      "NoteEditor:MouseArea"
+    ]
+  },
+  "qml/components/content/parts/notifications/NotificationActions.qml": {
+    "pressable": [
+      "NotificationActions:MouseArea"
+    ]
+  },
+  "qml/components/content/parts/notifications/NotificationGroupDelegate.qml": {
+    "piece-home": [
+      "NotificationGroupDelegate:content/Notifications"
+    ]
+  },
+  "qml/components/content/parts/notifications/NotificationHeader.qml": {
+    "piece-home": [
+      "NotificationHeader:content/Notifications"
+    ]
+  },
+  "qml/components/content/parts/notifications/NotificationItemDelegate.qml": {
+    "piece-home": [
+      "NotificationItemDelegate:content/Notifications"
+    ]
+  },
+  "qml/components/content/parts/notifications/NotificationQuietHeader.qml": {
+    "piece-home": [
+      "NotificationQuietHeader:content/Notifications"
+    ]
+  },
+  "qml/components/content/parts/notifications/NotificationSwipe.qml": {
+    "piece-home": [
+      "NotificationSwipe:content/Notifications"
+    ]
+  },
+  "qml/components/forms/CommitEntry.qml": {
+    "layering": [
+      "cycle:StyledTextEntry"
+    ]
+  },
+  "qml/components/forms/ConfirmLine.qml": {
+    "layering": [
+      "cycle:StyledText",
+      "cycle:StyledTextButton"
+    ]
+  },
+  "qml/components/forms/FieldChangeMarks.qml": {
+    "layering": [
+      "cycle:SquareIconButton",
+      "cycle:StyledToolTip",
+      "cycle:UnsavedDot"
+    ],
+    "pressable": [
+      "FieldChangeMarks:MouseArea"
+    ]
+  },
+  "qml/components/forms/FieldHeader.qml": {
+    "layering": [
+      "cycle:ClampedText",
+      "cycle:StyledText"
+    ]
+  },
+  "qml/components/forms/FieldProblem.qml": {
+    "layering": [
+      "cycle:StyledText"
+    ]
+  },
+  "qml/components/forms/FoldFormRow.qml": {
+    "layering": [
+      "cycle:FoldHeader"
+    ]
+  },
+  "qml/components/forms/FormRow.qml": {
+    "layering": [
+      "cycle:StateLayer",
+      "cycle:StyledSeparator"
+    ],
+    "pressable": [
+      "FormRow:MouseArea"
+    ]
+  },
+  "qml/components/forms/GreeterSetup.qml": {
+    "layering": [
+      "cycle:CodeLine",
+      "cycle:StyledLabel",
+      "cycle:StyledText",
+      "cycle:StyledTextButton"
+    ]
+  },
+  "qml/components/forms/IconEntry.qml": {
+    "layering": [
+      "cycle:StyledComboEntry"
+    ]
+  },
+  "qml/components/forms/IntegrationHookup.qml": {
+    "layering": [
+      "cycle:FlatIconButton",
+      "cycle:SquareIconButton",
+      "cycle:StatusChip",
+      "cycle:StyledText",
+      "cycle:StyledTextArea",
+      "cycle:StyledTextButton",
+      "cycle:Surface"
+    ]
+  },
+  "qml/components/forms/OptionsGroup.qml": {
+    "layering": [
+      "cycle:FieldGroup",
+      "cycle:StyledText"
+    ]
+  },
+  "qml/components/forms/PickedChips.qml": {
+    "layering": [
+      "cycle:AddEntryButton",
+      "cycle:DragChip",
+      "cycle:FlowDropTarget",
+      "cycle:InlineDragLayer",
+      "cycle:StyledIcon",
+      "cycle:StyledText",
+      "cycle:StyledTextButton",
+      "cycle:TypePickerPopup"
+    ]
+  },
+  "qml/components/forms/RecommendedSetupList.qml": {
+    "layering": [
+      "cycle:StatusChip",
+      "cycle:StyledLabel",
+      "cycle:StyledSwitch",
+      "cycle:StyledText",
+      "cycle:StyledTextButton"
+    ]
+  },
+  "qml/components/forms/RefEntry.qml": {
+    "layering": [
+      "cycle:StyledComboEntry"
+    ]
+  },
+  "qml/components/forms/SchemaComboBox.qml": {
+    "layering": [
+      "cycle:StyledComboEntry"
+    ]
+  },
+  "qml/components/forms/SchemaField.qml": {
+    "layering": [
+      "cycle:ChoiceTiles",
+      "cycle:SquareIconButton",
+      "cycle:StyledComboEntry",
+      "cycle:StyledLabel",
+      "cycle:StyledText",
+      "cycle:StyledToggle",
+      "cycle:StyledToolTip",
+      "cycle:ToggleChip"
+    ]
+  },
+  "qml/components/forms/SchemaFormRow.qml": {
+    "layering": [
+      "cycle:StreamedLoader",
+      "cycle:StyledText"
+    ]
+  },
+  "qml/components/forms/SchemaNumberField.qml": {
+    "layering": [
+      "cycle:StyledIconButton",
+      "cycle:StyledSlider",
+      "cycle:StyledText",
+      "cycle:Surface",
+      "cycle:TextCursor"
+    ]
+  },
+  "qml/components/forms/SchemaObjectArray.qml": {
+    "layering": [
+      "cycle:ClampedText",
+      "cycle:StyledIconButton",
+      "cycle:StyledLabel",
+      "cycle:StyledSeparator",
+      "cycle:Surface"
+    ]
+  },
+  "qml/components/forms/SchemaSwitch.qml": {
+    "layering": [
+      "cycle:StyledSwitch"
+    ]
+  },
+  "qml/components/forms/SchemaTextField.qml": {
+    "layering": [
+      "cycle:StyledIconButton",
+      "cycle:StyledTextArea",
+      "cycle:StyledTextButton"
+    ]
+  },
+  "qml/components/forms/SchemaToggle.qml": {
+    "layering": [
+      "cycle:StyledToggle"
+    ]
+  },
+  "qml/components/forms/ScreenSharingSetup.qml": {
+    "layering": [
+      "cycle:StyledText",
+      "cycle:StyledTextButton"
+    ]
+  },
+  "qml/components/forms/SecretStatusChip.qml": {
+    "layering": [
+      "cycle:StatusChip"
+    ]
+  },
+  "qml/components/forms/SettingsLink.qml": {
+    "layering": [
+      "cycle:StyledIcon",
+      "cycle:StyledLabel"
+    ],
+    "pressable": [
+      "SettingsLink:MouseArea"
+    ]
+  },
+  "qml/components/forms/SetupLines.qml": {
+    "layering": [
+      "cycle:StyledText",
+      "cycle:StyledTextButton",
+      "cycle:Surface"
+    ]
+  },
+  "qml/components/forms/StatusLine.qml": {
+    "layering": [
+      "cycle:StatusChip",
+      "cycle:StyledText"
+    ]
+  },
+  "qml/components/hosts/overlay/ExpandedModule.qml": {
+    "pressable": [
+      "ExpandedModule:MouseArea"
+    ]
+  },
+  "qml/components/hosts/overlay/ModuleGrid.qml": {
+    "placed": [
+      "ModuleGrid:no pattern"
+    ]
+  },
+  "qml/components/hosts/overlay/OverlayGrid.qml": {
+    "placed": [
+      "OverlayGrid:no pattern"
+    ]
+  },
+  "qml/components/hosts/overlay/OverlayPage.qml": {
+    "placed": [
+      "OverlayPage:no pattern"
+    ]
+  },
+  "qml/components/hosts/overlay/OverlayPageNavigator.qml": {
+    "placed": [
+      "OverlayPageNavigator:no pattern"
+    ],
+    "pressable": [
+      "OverlayPageNavigator:MouseArea",
+      "OverlayPageNavigator:MouseArea#2"
+    ]
+  },
+  "qml/components/hosts/overlay/OverlayPages.qml": {
+    "layering": [
+      "cycle:Layouts",
+      "cycle:ShapeShadow"
+    ]
+  },
+  "qml/components/hosts/overlay/OverlayPanel.qml": {
+    "layering": [
+      "cycle:BarEditor",
+      "cycle:ClosedLatch",
+      "cycle:CustomWidgets",
+      "cycle:Keybinds",
+      "cycle:Settings",
+      "cycle:WindowRules"
+    ],
+    "placed": [
+      "OverlayPanel:no pattern"
+    ],
+    "pressable": [
+      "OverlayPanel:MouseArea"
+    ]
+  },
+  "qml/components/hosts/overlay/PageBox.qml": {
+    "placed": [
+      "PageBox:no pattern"
+    ]
+  },
+  "qml/components/hosts/overlay/PoppedOutCard.qml": {
+    "placed": [
+      "PoppedOutCard:no pattern"
+    ]
+  },
+  "qml/components/hosts/overlay/ReservedAreaWindow.qml": {
+    "layering": [
+      "cycle:LayerOrigin",
+      "cycle:LayerSlot"
+    ]
+  },
+  "qml/components/hosts/popout/AttachedSurface.qml": {
+    "placed": [
+      "AttachedSurface:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/AttachedSurfaceCopy.qml": {
+    "placed": [
+      "AttachedSurfaceCopy:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/BarPopouts.qml": {
+    "layering": [
+      "cycle:LayerSlot",
+      "cycle:Submenu"
+    ]
+  },
+  "qml/components/hosts/popout/BlurShape.qml": {
+    "placed": [
+      "BlurShape:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/BorderOpening.qml": {
+    "placed": [
+      "BorderOpening:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/ChromeComposite.qml": {
+    "placed": [
+      "ChromeComposite:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/ClosedLatch.qml": {
+    "placed": [
+      "ClosedLatch:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/Copies.qml": {
+    "placed": [
+      "Copies:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/EdgePlacement.qml": {
+    "placed": [
+      "EdgePlacement:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/EdgePopout.qml": {
+    "layering": [
+      "cycle:LayerOrigin",
+      "cycle:LayerSlot"
+    ],
+    "placed": [
+      "EdgePopout:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/EdgeSurface.qml": {
+    "placed": [
+      "EdgeSurface:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/EdgeTrigger.qml": {
+    "layering": [
+      "cycle:LayerSlot"
+    ],
+    "placed": [
+      "EdgeTrigger:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/KeyedModel.qml": {
+    "placed": [
+      "KeyedModel:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/OutsideShadow.qml": {
+    "placed": [
+      "OutsideShadow:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/PillBarJoin.qml": {
+    "placed": [
+      "PillBarJoin:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/PillStretch.qml": {
+    "placed": [
+      "PillStretch:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/PopoutAnchor.qml": {
+    "placed": [
+      "PopoutAnchor:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/PopoutClaim.qml": {
+    "placed": [
+      "PopoutClaim:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/PopoutWrapperBase.qml": {
+    "placed": [
+      "PopoutWrapperBase:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/ShapeShadow.qml": {
+    "placed": [
+      "ShapeShadow:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/SlideAnimation.qml": {
+    "placed": [
+      "SlideAnimation:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/StrokeOpening.qml": {
+    "placed": [
+      "StrokeOpening:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/SubmenuHost.qml": {
+    "placed": [
+      "SubmenuHost:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/SubmenuSide.qml": {
+    "placed": [
+      "SubmenuSide:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/SurfaceShadow.qml": {
+    "placed": [
+      "SurfaceShadow:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/SwitchStill.qml": {
+    "placed": [
+      "SwitchStill:no pattern"
+    ]
+  },
+  "qml/components/hosts/window/PageWindow.qml": {
+    "layering": [
+      "cycle:OverlayGrid",
+      "cycle:OverlayView",
+      "cycle:PageBox"
+    ]
+  },
+  "qml/components/reusable/ActionPill.qml": {
+    "piece-home": [
+      "ActionPill:content"
+    ],
+    "pressable": [
+      "ActionPill:MouseArea",
+      "ActionPill:MouseArea#2"
+    ]
+  },
+  "qml/components/reusable/ActionTile.qml": {
+    "pressable": [
+      "ActionTile:MouseArea"
+    ]
+  },
+  "qml/components/reusable/BackdropScrim.qml": {
+    "piece-home": [
+      "BackdropScrim:surfaces"
+    ]
+  },
+  "qml/components/reusable/ClampedText.qml": {
+    "pressable": [
+      "ClampedText:MouseArea"
+    ]
+  },
+  "qml/components/reusable/DragArea.qml": {
+    "drag-threshold": [
+      "threshold:6"
+    ],
+    "pressable": [
+      "DragArea:MouseArea"
+    ]
+  },
+  "qml/components/reusable/DragChip.qml": {
+    "pressable": [
+      "DragChip:MouseArea"
+    ]
+  },
+  "qml/components/reusable/FactGrid.qml": {
+    "piece-home": [
+      "FactGrid:views"
+    ]
+  },
+  "qml/components/reusable/FlashOutline.qml": {
+    "piece-home": [
+      "FlashOutline:views"
+    ]
+  },
+  "qml/components/reusable/FlowDropTarget.qml": {
+    "piece-home": [
+      "FlowDropTarget:forms"
+    ]
+  },
+  "qml/components/reusable/FoldRow.qml": {
+    "piece-home": [
+      "FoldRow:content"
+    ]
+  },
+  "qml/components/reusable/FoldingColumn.qml": {
+    "layering": [
+      "cycle:FormColumn"
+    ]
+  },
+  "qml/components/reusable/HoledCopy.qml": {
+    "piece-home": [
+      "HoledCopy:hosts"
+    ]
+  },
+  "qml/components/reusable/InspectorHeader.qml": {
+    "piece-home": [
+      "InspectorHeader:views"
+    ]
+  },
+  "qml/components/reusable/IssueList.qml": {
+    "piece-home": [
+      "IssueList:views"
+    ]
+  },
+  "qml/components/reusable/ItemBox.qml": {
+    "piece-home": [
+      "ItemBox:views"
+    ]
+  },
+  "qml/components/reusable/LayoutOrder.qml": {
+    "piece-home": [
+      "LayoutOrder:content"
+    ]
+  },
+  "qml/components/reusable/ListEntryRow.qml": {
+    "piece-home": [
+      "ListEntryRow:views"
+    ]
+  },
+  "qml/components/reusable/MarginClip.qml": {
+    "piece-home": [
+      "MarginClip:bar"
+    ]
+  },
+  "qml/components/reusable/MenuRow.qml": {
+    "pressable": [
+      "MenuRow:MouseArea"
+    ]
+  },
+  "qml/components/reusable/ModalFooter.qml": {
+    "piece-home": [
+      "ModalFooter:surfaces"
+    ]
+  },
+  "qml/components/reusable/ModalHeader.qml": {
+    "piece-home": [
+      "ModalHeader:surfaces"
+    ]
+  },
+  "qml/components/reusable/MonitorMap.qml": {
+    "piece-home": [
+      "MonitorMap:surfaces"
+    ]
+  },
+  "qml/components/reusable/MotionListView.qml": {
+    "piece-home": [
+      "MotionListView:content"
+    ]
+  },
+  "qml/components/reusable/PinnedList.qml": {
+    "piece-home": [
+      "PinnedList:views"
+    ]
+  },
+  "qml/components/reusable/RingOutline.qml": {
+    "piece-home": [
+      "RingOutline:surfaces"
+    ]
+  },
+  "qml/components/reusable/RowAction.qml": {
+    "piece-home": [
+      "RowAction:views"
+    ]
+  },
+  "qml/components/reusable/SettledColumns.qml": {
+    "piece-home": [
+      "SettledColumns:views"
+    ]
+  },
+  "qml/components/reusable/Skeleton.qml": {
+    "piece-home": [
+      "Skeleton:content"
+    ]
+  },
+  "qml/components/reusable/SlashedIcon.qml": {
+    "piece-home": [
+      "SlashedIcon:surfaces"
+    ]
+  },
+  "qml/components/reusable/SplitColumns.qml": {
+    "piece-home": [
+      "SplitColumns:views"
+    ]
+  },
+  "qml/components/reusable/StyledComboEntry.qml": {
+    "pressable": [
+      "StyledComboEntry:MouseArea",
+      "StyledComboEntry:MouseArea#2"
+    ]
+  },
+  "qml/components/reusable/StyledSlider.qml": {
+    "pressable": [
+      "StyledSlider:MouseArea"
+    ]
+  },
+  "qml/components/reusable/StyledVolumeBar.qml": {
+    "pressable": [
+      "StyledVolumeBar:MouseArea",
+      "StyledVolumeBar:MouseArea#2"
+    ]
+  },
+  "qml/components/reusable/TrashTarget.qml": {
+    "piece-home": [
+      "TrashTarget:views"
+    ]
+  },
+  "qml/components/reusable/TypeLibrary.qml": {
+    "piece-home": [
+      "TypeLibrary:views"
+    ]
+  },
+  "qml/components/reusable/UndoRedoButtons.qml": {
+    "piece-home": [
+      "UndoRedoButtons:views"
+    ]
+  },
+  "qml/components/reusable/ZoomFrame.qml": {
+    "piece-home": [
+      "ZoomFrame:views"
+    ]
+  },
+  "qml/components/reusable/ZoomLoader.qml": {
+    "piece-home": [
+      "ZoomLoader:hosts"
+    ]
+  },
+  "qml/components/surfaces/backdrop/ScreenBackdrop.qml": {
+    "pressable": [
+      "ScreenBackdrop:MouseArea"
+    ]
+  },
+  "qml/components/surfaces/greeter/GreeterPreviewWindow.qml": {
+    "pressable": [
+      "GreeterPreviewWindow:MouseArea"
+    ]
+  },
+  "qml/components/surfaces/launcher/LauncherRow.qml": {
+    "pressable": [
+      "LauncherRow:MouseArea"
+    ]
+  },
+  "qml/components/surfaces/lockscreen/LockPreviewWindow.qml": {
+    "pressable": [
+      "LockPreviewWindow:MouseArea"
+    ]
+  },
+  "qml/components/surfaces/menu/FloatingEdgeMenu.qml": {
+    "layering": [
+      "cycle:EdgePopout"
+    ]
+  },
+  "qml/components/surfaces/menu/FreeMenu.qml": {
+    "layering": [
+      "cycle:ClosedLatch",
+      "cycle:EdgeSurface",
+      "cycle:LayerOrigin",
+      "cycle:LayerSlot",
+      "cycle:PopoutClaim",
+      "cycle:PopoutWrapperBase",
+      "cycle:SubmenuHost"
+    ],
+    "pressable": [
+      "FreeMenu:MouseArea"
+    ]
+  },
+  "qml/components/surfaces/menu/IntegratedEdgeMenu.qml": {
+    "layering": [
+      "cycle:BlurShape",
+      "cycle:EdgeTrigger",
+      "cycle:LayerOrigin",
+      "cycle:LayerSlot",
+      "cycle:PopoutWrapperBase",
+      "cycle:SlideAnimation"
+    ]
+  },
+  "qml/components/surfaces/menu/MenuBody.qml": {
+    "layering": [
+      "cycle:ModuleGrid",
+      "cycle:OverlayGrid"
+    ]
+  },
+  "qml/components/surfaces/menu/MenuHosts.qml": {
+    "layering": [
+      "cycle:ClosedLatch"
+    ]
+  },
+  "qml/components/surfaces/menu/MenuSync.qml": {
+    "layering": [
+      "cycle:PopoutWrapperBase"
+    ]
+  },
+  "qml/components/surfaces/menu/MenuTile.qml": {
+    "layering": [
+      "cycle:BlurShape"
+    ]
+  },
+  "qml/components/surfaces/osd/design/OSDCard.qml": {
+    "pressable": [
+      "OSDCard:MouseArea"
+    ]
+  },
+  "qml/components/surfaces/osd/design/OSDTile.qml": {
+    "pressable": [
+      "OSDTile:MouseArea"
+    ]
+  },
+  "qml/components/surfaces/powermenu/PowerMenuWindow.qml": {
+    "pressable": [
+      "PowerMenuWindow:MouseArea"
+    ]
+  },
+  "qml/components/surfaces/prompt/PromptWindow.qml": {
+    "pressable": [
+      "PromptWindow:MouseArea"
+    ]
+  },
+  "qml/components/surfaces/screenshare/ScreenSharePickerWindow.qml": {
+    "pressable": [
+      "ScreenSharePickerWindow:MouseArea",
+      "ScreenSharePickerWindow:MouseArea#2"
+    ]
+  },
+  "qml/components/surfaces/screenshot/ScreenshotPickerWindow.qml": {
+    "pressable": [
+      "ScreenshotPickerWindow:MouseArea"
+    ]
+  },
+  "qml/components/surfaces/switcher/SwitcherTile.qml": {
+    "pressable": [
+      "SwitcherTile:MouseArea"
+    ]
+  },
+  "qml/components/surfaces/workspaces/OverviewInput.qml": {
+    "drag-threshold": [
+      "threshold:6"
+    ],
+    "pressable": [
+      "OverviewInput:MouseArea"
+    ]
+  },
+  "qml/components/views/BarEditor/BarEditor.qml": {
+    "layering": [
+      "cycle:BaseView"
+    ]
+  },
+  "qml/components/views/BarEditor/BarsPanel.qml": {
+    "layering": [
+      "cycle:BarStyleBlock",
+      "cycle:Settings",
+      "cycle:ToolPane"
+    ]
+  },
+  "qml/components/views/BarEditor/SectionsBoard.qml": {
+    "layering": [
+      "cycle:WorkArea"
+    ]
+  },
+  "qml/components/views/BarEditor/WidgetChip.qml": {
+    "layering": [
+      "cycle:WidgetGroup"
+    ]
+  },
+  "qml/components/views/BarEditor/WidgetInspector.qml": {
+    "layering": [
+      "cycle:EditorLibrary",
+      "cycle:InspectorCard"
+    ]
+  },
+  "qml/components/views/CustomWidgets/BarTab.qml": {
+    "layering": [
+      "cycle:GroupColumns"
+    ]
+  },
+  "qml/components/views/CustomWidgets/CustomWidgets.qml": {
+    "layering": [
+      "cycle:BaseView",
+      "cycle:ToolPane"
+    ]
+  },
+  "qml/components/views/CustomWidgets/DataTab.qml": {
+    "layering": [
+      "cycle:GroupColumns"
+    ]
+  },
+  "qml/components/views/CustomWidgets/DefinitionsPanel.qml": {
+    "layering": [
+      "cycle:ToolPane"
+    ]
+  },
+  "qml/components/views/CustomWidgets/ElementEditorLayout.qml": {
+    "layering": [
+      "cycle:GridCanvas",
+      "cycle:GridDragLayer",
+      "cycle:InspectorCard",
+      "cycle:Layouts"
+    ]
+  },
+  "qml/components/views/CustomWidgets/ElementInspector.qml": {
+    "layering": [
+      "cycle:EditorLibrary",
+      "cycle:Layouts",
+      "cycle:ModuleChip"
+    ]
+  },
+  "qml/components/views/CustomWidgets/ScreenForm.qml": {
+    "layering": [
+      "cycle:GroupColumns"
+    ]
+  },
+  "qml/components/views/Keybinds/BindSection.qml": {
+    "layering": [
+      "cycle:ListSection"
+    ]
+  },
+  "qml/components/views/Keybinds/Keybinds.qml": {
+    "layering": [
+      "cycle:BaseView",
+      "cycle:ToolBar",
+      "cycle:ToolPane"
+    ]
+  },
+  "qml/components/views/Layouts/CanvasModule.qml": {
+    "pressable": [
+      "CanvasModule:MouseArea"
+    ]
+  },
+  "qml/components/views/Layouts/EditorInspector.qml": {
+    "layering": [
+      "cycle:InspectorCard"
+    ]
+  },
+  "qml/components/views/Layouts/GridCanvas.qml": {
+    "drag-threshold": [
+      "GridCanvas:6"
+    ],
+    "layering": [
+      "cycle:WorkArea"
+    ],
+    "pressable": [
+      "GridCanvas:MouseArea"
+    ]
+  },
+  "qml/components/views/Layouts/Layouts.qml": {
+    "layering": [
+      "cycle:BaseView"
+    ]
+  },
+  "qml/components/views/Layouts/LayoutsEditorLayout.qml": {
+    "layering": [
+      "cycle:BaseView",
+      "cycle:OverlayGrid"
+    ]
+  },
+  "qml/components/views/Layouts/LayoutsPanel.qml": {
+    "layering": [
+      "cycle:ListSection"
+    ]
+  },
+  "qml/components/views/Layouts/MenusSection.qml": {
+    "layering": [
+      "cycle:ListSection"
+    ]
+  },
+  "qml/components/views/Layouts/ModuleLibrary.qml": {
+    "layering": [
+      "cycle:EditorLibrary"
+    ]
+  },
+  "qml/components/views/Layouts/PagesSection.qml": {
+    "layering": [
+      "cycle:ListSection"
+    ]
+  },
+  "qml/components/views/Monitors/MonitorCanvas.qml": {
+    "pressable": [
+      "MonitorCanvas:MouseArea"
+    ]
+  },
+  "qml/components/views/Settings/OSDBarsEditor.qml": {
+    "layering": [
+      "cycle:EntryListRow",
+      "cycle:EntryListTarget",
+      "cycle:Layouts"
+    ]
+  },
+  "qml/components/views/Settings/OSDSystemsEditor.qml": {
+    "layering": [
+      "cycle:EntryListRow",
+      "cycle:EntryListTarget",
+      "cycle:Layouts"
+    ]
+  },
+  "qml/components/views/Settings/OutsideChangesCard.qml": {
+    "layering": [
+      "cycle:ListSection"
+    ]
+  },
+  "qml/components/views/Settings/RemoveAxiomPanel.qml": {
+    "layering": [
+      "cycle:ListSection"
+    ]
+  },
+  "qml/components/views/Settings/ScreenSpotPicker.qml": {
+    "pressable": [
+      "ScreenSpotPicker:MouseArea",
+      "ScreenSpotPicker:MouseArea#2"
+    ]
+  },
+  "qml/components/views/Settings/Settings.qml": {
+    "layering": [
+      "cycle:BaseView"
+    ]
+  },
+  "qml/components/views/WindowRules/RuleInspector.qml": {
+    "layering": [
+      "cycle:GroupColumns"
+    ]
+  },
+  "qml/components/views/WindowRules/RulesPanel.qml": {
+    "layering": [
+      "cycle:EntryListRow",
+      "cycle:EntryListTarget",
+      "cycle:Layouts",
+      "cycle:ListSection",
+      "cycle:ToolPane"
+    ]
+  },
+  "qml/components/views/WindowRules/WindowRules.qml": {
+    "layering": [
+      "cycle:BaseView",
+      "cycle:ToolPane"
+    ]
+  },
+  "qml/components/views/base/BaseView.qml": {
+    "layering": [
+      "cycle:OverlayGrid"
+    ]
+  },
+  "qml/services/apps/ScreenshotPickState.qml": {
+    "drag-threshold": [
+      "dragTo:6"
+    ]
+  }
+}
