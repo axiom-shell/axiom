@@ -1373,12 +1373,26 @@ class Manifests(unittest.TestCase):
                      "qml/services/DemoOwner.qml", "qml/components/DemoAdapter.qml", "qml/components/DemoItem.qml",
                      "qml/components/DemoPlugin.qml", "qml/components/methods/demo/DemoHelper.qml", "tests/demo/Rows.js",
                      "tests/demo/Fixtures.js"):
-            self.assertEqual(self.m.tests_for([path], text=text), names, path)
-        self.assertEqual(self.m.tests_for(["qml/components/methods/Other.qml", "qml/components/methods/demox/A.qml"], text=text), [])
-        self.assertEqual(self.m.tests_for(["qml/components/methods/Other.qml"], text=manifest_text()), [])
+            self.assertEqual(self.m.tests_for([path], text=text, pattern_text="{}"), names, path)
+        self.assertEqual(self.m.tests_for(["qml/components/methods/Other.qml", "qml/components/methods/demox/A.qml"], text=text, pattern_text="{}"), [])
+        self.assertEqual(self.m.tests_for(["qml/components/methods/Other.qml"], text=manifest_text(), pattern_text="{}"), [])
 
     def pattern_entry(self, **over):
         return {**self.m.PATTERN_KEYS, **over}
+
+    def test_pattern_tests(self):
+        owner = "qml/services/DemoOwner.qml"
+        text = json.dumps({"a": self.pattern_entry(prefix="A", members=[owner, "qml/a/"], tests=["tests/tst_AOne.qml", "tests-layout/tst_ATwo.qml"]),
+                           "b": self.pattern_entry(prefix="B", members=["qml/b/"], tests=["tests/tst_BOne.qml"])})
+        engine = manifest_text(demo_entry())
+        engine_names = ["DemoEngine", "DemoGolden", "DemoPixels", "DemoSweep"]
+        self.assertEqual(self.m.tests_for(["qml/a/X.qml"], text=engine, pattern_text=text), ["AOne", "ATwo"])
+        self.assertEqual(self.m.tests_for(["qml/a/X.qml", "qml/b/Y.qml"], text=engine, pattern_text=text), ["AOne", "ATwo", "BOne"])
+        self.assertEqual(self.m.tests_for([owner], text=engine, pattern_text=text), sorted([*engine_names, "AOne", "ATwo"]))
+        self.assertEqual(self.m.tests_for(["qml/c/Z.qml"], text=engine, pattern_text=text), [])
+        self.assertEqual(self.m.tests_for(["tests/demo/Rows.js"], text=engine, pattern_text=text), engine_names)
+        for bad in ("{", json.dumps({"a": self.pattern_entry(prefix="A", members=["qml/a/"], tests="tests/tst_X.qml")})):
+            self.assertEqual(self.m.tests_for(["qml/a/X.qml", owner], text=engine, pattern_text=bad), engine_names, bad)
 
     def test_patterns(self):
         text = json.dumps({"a": self.pattern_entry(prefix="A", members=["x/"], editPoints={"k": "v", "l": ["w"]}), "$roots": ["qml/x"],
@@ -1495,7 +1509,7 @@ class Manifests(unittest.TestCase):
         self.assertEqual(self.m.engines(text=text)[1], [])
         self.assertEqual(self.m.seams(text=text), {"demoFeed": row})
         self.assertEqual(self.m.seams(text=manifest_text()), {})
-        self.assertEqual(self.m.tests_for(["tests/demo/Rows.js"], text=text), ["DemoEngine", "DemoGolden", "DemoPixels", "DemoSweep"])
+        self.assertEqual(self.m.tests_for(["tests/demo/Rows.js"], text=text, pattern_text="{}"), ["DemoEngine", "DemoGolden", "DemoPixels", "DemoSweep"])
         gone = {k: v for k, v in row.items() if k != "ruleOwner"}
         cases = [
             ({"a": gone}, "$seams.a: missing key ruleOwner"),
@@ -1555,14 +1569,20 @@ class Manifests(unittest.TestCase):
         self.assertEqual(self.m.engines(text="{")[0], {})
         self.assertEqual(self.m.flat(text="{"), {})
         self.assertEqual(self.m.domains(text="{"), {})
-        self.assertEqual(self.m.tests_for(["qml/x.qml"], text="{"), [])
+        self.assertEqual(self.m.tests_for(["qml/x.qml"], text="{", pattern_text="{}"), [])
 
     def test_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = fixture_root(tmp)
             (root / "scripts" / "engines.json").write_text(manifest_text(demo_entry()))
+            (root / "scripts" / "patterns.json").write_text("{}")
             code, out = run_check(root, "manifests.py", "--tests-for", "tests/demo/Rows.js", "qml/x.qml")
             self.assertEqual((code, out.split()), (0, ["DemoEngine", "DemoGolden", "DemoPixels", "DemoSweep"]))
+            (root / "scripts" / "patterns.json").write_text(json.dumps(
+                {"a": self.pattern_entry(prefix="A", members=["qml/a/"], tests=["tests/tst_AOne.qml", "tests-layout/tst_ATwo.qml"])}))
+            code, out = run_check(root, "manifests.py", "--tests-for", "qml/a/X.qml")
+            self.assertEqual((code, out.split()), (0, ["AOne", "ATwo"]))
+            (root / "scripts" / "patterns.json").write_text("{}")
             code, out = run_check(root, "manifests.py", "--tests-for", "qml/x.qml")
             self.assertEqual((code, out), (0, ""))
             code, out = run_check(root, "manifests.py", "--other")
