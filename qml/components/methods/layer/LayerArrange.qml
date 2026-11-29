@@ -9,6 +9,10 @@ import QtQuick
 // which only Hyprland can answer. Each decision is a named rule function
 // and its answer carries the rule's name (`rule`); LayerManager alone calls
 // `arrange`, `match`, `correctionsOf` and `sequence`, each with one object.
+// The arrangement was measured in nested sway and niri (2026-10-16), which
+// agree. A mismatch with Hyprland's own result: capture its input as another
+// fixture (tests/fixtures/layers/, tst_LayerArrange's test_hyprland_fixture)
+// and fix `arrange`.
 QtObject {
   id: root
 

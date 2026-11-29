@@ -132,6 +132,10 @@ type writer interface {
 	// screenPower turns every output's screen off or back on (the Idle
 	// settings' screen-off step)
 	screenPower(ctx context.Context, on bool) error
+	// reloads is the event stream's ipc.Reload: a reload, or ModeChanged
+	// with the bind mode now in force ("" the default: Hyprland's submap,
+	// sway's mode events), which Manager.bindModeChanged answers by putting
+	// an all-except pause back
 	reloads(ctx context.Context, out chan<- ipc.Reload) error
 	// configReloaded: what the writer reads again after a reload; true when
 	// what the layer is made of changed (niri's user binds)

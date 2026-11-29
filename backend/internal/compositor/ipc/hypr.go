@@ -30,7 +30,8 @@ func HyprFromEnv(getenv func(string) string) *Hypr {
 }
 
 // Request sends one request ("reload", "j/binds", "eval …") and returns the
-// reply.
+// reply. Don't batch evals ("[[BATCH]]a;b", HyprReply.batch): their Lua may
+// hold ";".
 func (h *Hypr) Request(ctx context.Context, command string) (string, error) {
 	reply, err := h.request(ctx, command)
 	return reply, ctxErr(ctx, err)

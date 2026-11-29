@@ -378,7 +378,8 @@ QtObject {
   }
 
   // The special group a window's mark puts it in (axiom-special-<name>-<id>:
-  // the name is everything up to the last "-"), or "" for another mark
+  // the name is everything up to the last "-", so `a` and `a-b` are separate
+  // groups), or "" for another mark
   function specialGroup(mark) {
     const found = /^axiom-special-(.+)-[^-]+$/.exec(String(mark ?? ""));
     return found ? found[1] : "";

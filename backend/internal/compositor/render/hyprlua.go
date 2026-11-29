@@ -71,6 +71,8 @@ func setPath(table *jsonx.Object, path string, v any) {
 // ConfigTable is HyprLua.configTable: the nested option table for values
 // (objectSchema's fields with x-compositor.hyprland). resolveHex gives a
 // theme color's "rrggbb"; overrides map option paths to values that win.
+// A field is written only when it differs from its default (Hyprland's own),
+// so a new option is just a schema entry.
 func ConfigTable(objectSchema, values, resolveHex, overrides any) *jsonx.Object {
 	table, _ := configTables(objectSchema, values, resolveHex, overrides)
 	return table
@@ -123,7 +125,11 @@ var deviceNames = map[string][]string{"touchpad": {"touchpad", "trackpad", "clic
 // deviceLua is one hl.device() per pointer Hyprland lists whose name says
 // the kind, for each kind in devices (configTables'), each in a pcall so a
 // refused one leaves the rest; a device connected later gets none until
-// the next apply
+// the next apply. Hyprland's first load at its start lists no devices yet
+// (nested 0.57.1: hl.get_devices() empty there, full on a reload and in an
+// eval), so the blocks come from the daemon's live eval once it has written
+// or found its file (Manager.applyLive). A touchpad named otherwise follows
+// the Mouse part's global input.* options.
 func deviceLua(devices *jsonx.Object) []string {
 	var out []string
 	for _, kind := range devices.Keys() {
@@ -197,7 +203,10 @@ func hlConfig(table *jsonx.Object) string {
 }
 
 // softShadow is HyprLua.softShadow: Hyprland's shadow standing in for
-// axiom's own (a soft one), as { range, power, alpha }.
+// axiom's own (a soft one), as { range, power, alpha }. Hyprland's falls off
+// otherwise and shows a light color over a dark background several times
+// stronger than its alpha, so the three are fitted on screen to look like
+// axiom's.
 func softShadow(shadow any) (rng, power, alpha float64) {
 	lum := Luminance(get(shadow, "rgb"))
 	factor := math.Max(0.01, 0.3*pow(0.018/0.3, lum/0.45))
@@ -402,7 +411,11 @@ func stripDirection(d any) any {
 }
 
 // StripsLua is HyprLua.stripsLua: the strips (Hyprland's scrolling layout),
-// [{ monitor, direction }] with monitors resolved ("*" = every monitor).
+// [{ monitor, direction }] with monitors resolved ("*" = every monitor). A
+// named monitor's workspace rule wins over the "*" strip. The module's
+// M.strips() comes after the managed hl.config, so it wins over
+// general.layout (which only offers dwindle and master: scrolling belongs
+// to the strips).
 func StripsLua(strips, workspacesSchema, values any) []string {
 	list := items(strips)
 	if len(list) == 0 {
@@ -430,7 +443,12 @@ func StripsLua(strips, workspacesSchema, values any) []string {
 }
 
 // StripsRuntimeLua is HyprLua.stripsRuntimeLua: stripsLua's lines applied
-// once per Hyprland config load (key names them in AXIOM_STRIPS).
+// once per Hyprland config load (key names them in AXIOM_STRIPS), since
+// workspace rules add up rather than replace. AXIOM_STRIPS lives in
+// Hyprland's Lua state, so a Hyprland reload resets it and a shell reload
+// keeps it; different strips can't be taken back, so a change reloads
+// Hyprland's config, and its configreloaded applies the new strips over the
+// user's config alone.
 func StripsRuntimeLua(lines []string, key string) []string {
 	out := []string{"if AXIOM_STRIPS == nil then"}
 	for _, l := range lines {
@@ -671,7 +689,14 @@ func SwitcherBindLua(step any) string {
 }
 
 // SwitcherLua is HyprLua.switcherLua: the switcher's submap and its key
-// listener, for entries ([{ mods, key, step }]).
+// listener, for entries ([{ mods, key, step }]). The release is no bind:
+// Hyprland fires a release bind on a modifier only when no other key came
+// between (as with a tapped SUPER), and Tab always comes between, so the
+// listener (axiom_switcher_watch, which the switcher bind starts) picks
+// instead. Picking, cancelling and the listener all leave the submap inside
+// Hyprland itself, so it can't stick while qs is down. Redefining a submap
+// adds to its binds, so the chunk first unbinds the keys its last run bound
+// (AXIOM_SWITCHER_KEYS).
 func SwitcherLua(entries any) []string {
 	var binds, ks, held []string
 	bind := func(key, body, options string) {

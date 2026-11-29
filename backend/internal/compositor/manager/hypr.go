@@ -24,6 +24,15 @@ import (
 //	included  the module at $XDG_STATE_HOME/axiom/hyprland.lua, which the
 //	          user's hyprland.lua loads
 //	managed   ~/.config/hypr/hyprland.lua itself, loading user/*.lua after it
+//
+// It needs Hyprland's Lua config (0.55+): axiom's own evals and dispatches
+// are all Lua (hl.*). One Lua layer covers the binds, the required
+// settings (allow_session_lock_restore, a named rule suppressing maximize
+// requests, a workspaces animation), the window look and blur, the monitor
+// profiles, the strips and the user's window rules. The rules are last in
+// setup() and in the module, one hl.window_rule per kind, the lowest
+// priority first, so a rule in the user's config after it wins; managed
+// runs axiom.setup() before user/*.lua, so the user's files win too.
 type hyprWriter struct {
 	env
 	ipc     *ipc.Hypr
@@ -193,13 +202,17 @@ func (w *hyprWriter) runLive(ctx context.Context, lines []string) bool {
 
 func (w *hyprWriter) setCursor(ctx context.Context, cursor any) { w.ipc.SetCursor(ctx, cursor) }
 
-// The keys the runtime layer bound live in Hyprland's Lua state, which a
-// reload resets along with the binds and which outlives the daemon; they're
-// unbound before the binds are read, so they don't look like the user's
+// The keys the runtime layer bound live in Hyprland's Lua state
+// (AXIOM_RUNTIME_KEYS): a reload resets them along with the binds, a qs
+// reload and a daemon restart outlive them; they're unbound before the
+// binds are read, so they don't look like the user's
 const hyprUnbindLua = "for _, key in ipairs(AXIOM_RUNTIME_KEYS or {}) do hl.unbind(key) end\nAXIOM_RUNTIME_KEYS = nil"
 
 // hyprRulesOffLua turns off the window rules the runtime layer added
-// (AXIOM_RULES, their handles), which a reload drops along with the global
+// (AXIOM_RULES, their handles: hl.window_rule returns one with
+// set_enabled), which a reload drops along with the global. A rule that's
+// gone ends up disabled, a kept one is redefined by its name. Rules act on
+// windows as they open: nothing moves a window already open
 const hyprRulesOffLua = "for _, r in ipairs(AXIOM_RULES or {}) do pcall(function() r:set_enabled(false) end) end\nAXIOM_RULES = nil"
 
 // hyprRuntimeRules are the window rules (HyprRuleLines) as the runtime
@@ -232,9 +245,12 @@ func (w *hyprWriter) runtimeApply(ctx context.Context, in Inputs, live func() []
 	for i, b := range binds {
 		keys[i] = render.LuaString(render.BindKey(getAny(b, "key")))
 	}
-	// The keys recorded right after the binds: a Lua error later in the
-	// chunk (an hl function this version lacks) would leave them unrecorded.
-	// A refused value isn't one: Hyprland reports it and runs on
+	// The keys recorded right after the binds, ahead of the look and strips:
+	// a Lua error there stops the rest of the eval (an hl function this
+	// version lacks) and would leave them unrecorded. A refused
+	// value isn't one (an option Hyprland doesn't know, a bad hl.monitor
+	// field): it reports it and runs on, so the monitor rules go as one eval
+	// too
 	lines := append(w.tables.HyprBindLinesByID(jsonx.Arr(binds...), in.get("ctx")), "AXIOM_RUNTIME_KEYS = { "+strings.Join(keys, ", ")+" }")
 	if in.flag("requiredSettings") {
 		overridden := false
@@ -260,7 +276,10 @@ func (w *hyprWriter) pause(ctx context.Context, in Inputs) bool {
 }
 
 // pauseLua is render.HyprPauseLua for what in pauses: the paused binds'
-// handles switched off, or the kept binds in a submap
+// handles switched off (the binds are recorded by id, AXIOM_BINDS, with
+// AXIOM_PAUSED holding the ids paused), or the kept binds in the submap
+// axiom_paused (AXIOM_PAUSE_KEYS), an eval that first switches the last
+// pause back on
 func (w *hyprWriter) pauseLua(in Inputs) string {
 	p := in.pause()
 	var lines, keys []string
@@ -336,6 +355,10 @@ func strs(list []string) *jsonx.Array {
 	return a
 }
 
+// seenReload counts the reloads the event stream reports, so the runtime
+// layer starts over when Hyprland reloads while it reads the binds: a plan
+// from another config would record that config's keys in AXIOM_RUNTIME_KEYS,
+// and clear() would then unbind them
 func (w *hyprWriter) seenReload() { w.runtime.reloads.Add(1) }
 
 // teardownSteps: a reload takes the binds, the look and the input out, and

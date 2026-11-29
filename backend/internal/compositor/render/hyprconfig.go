@@ -405,7 +405,10 @@ func AnimationsOff(m, motion any) bool {
 }
 
 // animationSet is HyprConfigLua.animationSet: the preset (or custom list) of
-// m as { curves, leaves }, or nil for Hyprland's own animations.
+// m as { curves, leaves }, or nil for Hyprland's own animations. A set giving
+// `global` but not `workspaces` gets a `workspaces` leaf like it: M.required()'s
+// explicit one, set before, would otherwise keep sliding, as an explicit leaf
+// ignores its parent.
 func animationSet(m, motion any) *jsonx.Object {
 	set := presetSet(m, motion)
 	if set == nil {

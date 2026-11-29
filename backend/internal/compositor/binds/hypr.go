@@ -29,8 +29,9 @@ var (
 	// theirs would take one of axiom's defaults (SUPER + J is focus down,
 	// SUPER + S and SUPER + SHIFT + S WASD's workspace and window down):
 	// key id and action → key. Its float leaves SUPER + V for the special
-	// workspace, onto axiom's. Only for binds in an adopted file: elsewhere
-	// a key was the user's own choice.
+	// workspace, onto axiom's. Only for binds in an adopted file: a key in
+	// the user's other files was their own choice, so it isn't moved. The
+	// ones moved are reported in remapped.
 	exampleKeys = map[[2]string]string{
 		{"64:j", "toggleSplit"}:   "SUPER + X",
 		{"64:s", "toggleSpecial"}: "SUPER + V",
@@ -345,6 +346,21 @@ func sortedSites[T any](groups map[siteKey][]T) []siteKey {
 // aren't seen, since those functions never run here: a call in a function
 // (a helper) may make some, so it stays. A site carries its statement's
 // text, so remove leaves one that changed since.
+//
+// Each file is required as user.<name> against a stand-in hl that records
+// hl.bind and hl.unbind with their file and line, so variables, string
+// building and loops work. A file with a dot in its name is one of the
+// errors: require reads the dot as a folder, so Hyprland never loads it
+// either. Limits: a stand-in value lists as empty, print goes nowhere,
+// submap and hl.on handlers aren't seen, io.popen reads empty and
+// io.open only reads, os.execute, os.remove and os.rename do nothing,
+// there's no debug library, and the run stops after Options.Timeout (a
+// file that never ends), with nothing moved. A file using Lua 5.4's
+// syntax (//, goto, <const>, bitwise operators) doesn't parse under 5.1:
+// it's one of the errors and its binds stay; table.unpack, table.pack and
+// math.type are there. A dispatcher no action maps is the raw action
+// (compositor: hyprland), as written, its arguments rebuilt as Lua source
+// (a keyword key bracketed, nan and inf as (0/0) and math.huge).
 func extractHypr(ctx context.Context, o Options) (*jsonx.Object, error) {
 	files := hyprFiles(o.Dir, o.Only)
 	result := emptyResult()

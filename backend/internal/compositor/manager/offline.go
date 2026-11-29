@@ -18,10 +18,12 @@ import (
 // (Paths.startPattern): `axiom run`, however the binary is spelled.
 const StartPattern = `(^|[\s'"/])axiom['"]? +run\b`
 
-// Offline is one compositor's writer without the compositor: what its
-// files and the lines axiom adds to the user's config are, read from the
-// files only (the uninstall's, which runs with no compositor to ask). It
-// has no tables or schema, so only what the paths and lines need.
+// Offline is one compositor's writer without the compositor (a writer with
+// no compositor): its files, its include and autostart targets and the
+// released fallback without a start line, read from the files only (the
+// uninstall's, which runs with no compositor to ask: it releases a managed
+// config and finds the lines install.sh added through it). It has no
+// tables or schema, so only what the paths and lines need.
 type Offline struct {
 	kind   string
 	w      writer

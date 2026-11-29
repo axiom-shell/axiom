@@ -160,6 +160,28 @@ func profileRules(hyprland bool, profiles any, outputs []render.Output) []any {
 // profileSwitch keeps the saved monitor profile (Monitors.items) for
 // what's connected applied: read again on each hotplug, applied once per
 // set of outputs and rules.
+//
+// Hyprland, by mode. Included and managed: the module (or the managed
+// config) holds only the profile's calls (buildInputs' monitorCalls, which
+// an output only turned off leaves alone), rewritten on each switch, so a
+// Hyprland reload keeps the profile; a reload after which the file isn't
+// loaded (the include line taken out) evaluates it as in detached mode.
+// Until the daemon has read the outputs, the file keeps the calls it has
+// (render.HyprFileMonitorCalls). Included, the user's own hl.monitor lines
+// after the module win over its rules. Detached: nothing is written; the
+// switch still runs on every hotplug and its eval is the only copy, which
+// Hyprland keeps, the agreed rules for monitors the match leaves out too,
+// until a reload drops them, after which the switch evaluates them again,
+// so detached modesets once where the profiles agree as well. Without axiom
+// running, Hyprland keeps the layout last written and switches no more. The
+// greeter's axiom runs the same watch for the greeter's lifetime
+// (ProfileWatch). The daemon switches profiles itself, the shell not
+// needed: the Manager hears each change of its outputs, reads them once
+// they've settled (hotplugDelay), applies the saved profile's rules for
+// them (render.SavedRules, Outputs.Apply; once per set of outputs and
+// rules, again on the next change after a failed apply), and writes them
+// into the files (buildInputs' outputRules), where sway's reload would
+// otherwise drop what was set at runtime.
 type profileSwitch struct {
 	io       outputsIO
 	hyprland bool

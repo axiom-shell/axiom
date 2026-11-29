@@ -28,6 +28,33 @@
 // files), syntax (the result doesn't parse: detail), io (it couldn't be
 // read, backed up or written: detail), paired (Hyprland: a moved key's
 // hl.unbind and binds stay together, and another of them stays).
+//
+// What can move (Hyprland): a call moves only whole. Every bind it makes
+// maps (a loop makes several), it uses no option axiom's binds lack
+// (non_consuming, …), it's its own statement in a user/*.lua file, not in
+// a user/lib/ module, and it runs in the file's main chunk (a top-level
+// loop too), not in a function the file defines (inFunction): a helper's
+// hl.bind also makes the binds a submap or hl.on handler, or a branch not
+// taken, would, which extract never sees. A variable it's kept in must be
+// unused.
+//
+// Remove comments each line of a moved call out with a mark (Hyprland's
+// `-- (moved into axiom) `, sway's `# (moved into axiom) `, niri's
+// `/* (moved into axiom) */ /-`), plus any hl.unbind of a moved key (its
+// modifiers compared as render.KeyID, so WIN is SUPER: it would unbind the
+// moved bind too). The marks are what UnmarkMoved takes out when the
+// takeover is released; the space after -- keeps a line from opening a
+// long comment, and a marked call is never extracted again. A moved key's
+// hl.unbind and its binds go together or stay together, in whichever files
+// they are (paired): each site carries its keys, and every file is planned
+// before any is written, so only a failed write can still split them. Each
+// file is first copied to a dated <file>.axiom-backup-<date> with its
+// mode. A site carries its statement's text as extract read it: a call on
+// that line now that differs (the file changed in between) is left
+// (changed). A file is left alone if the result doesn't parse (luacheck:
+// `luac -p` where it's installed, else gopher-lua); a file it can't read,
+// back up or write is failed (io) and the others go on, so what was
+// commented out is always known.
 package binds
 
 import (

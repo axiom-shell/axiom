@@ -15,7 +15,8 @@ import qs.components.content.parts
 // KeybindEditor holds Hyprland or sway in an empty submap or mode. A wheel
 // turn over it records a scroll (SUPER + mouse_down), and a modifier let go
 // with no other key between records a tap (Super_L) where the compositor
-// binds one. Esc cancels.
+// binds one. Esc cancels. It doesn't tell keypad keys apart (KeyNames.keyName
+// gives the main row's name) and maps no AltGr.
 FieldFrame {
   id: root
 

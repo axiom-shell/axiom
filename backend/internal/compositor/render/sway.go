@@ -19,7 +19,9 @@ func SwayIncludePath(dir, rest string) string { return SwayQuote(dir+"/") + rest
 
 // SwayQuote is SwayConf.quote: a string as one argument of a sway command,
 // bare when it's plain word characters, else each run without a `"` in
-// double quotes and each `"` in single ones.
+// double quotes and each `"` in single ones: sway takes unescaped quotes out
+// and keeps a backslash before one, so a `"` can't be escaped (checked
+// against sway 1.12's parser).
 func SwayQuote(text any) string {
 	value := str(or(text, ""))
 	if swayPlain.MatchString(value) {
@@ -43,7 +45,10 @@ var (
 )
 
 // SwayBindCommand is SwayConf.bindCommand: a command as a bind's command,
-// for a config file or (runtime) to send now.
+// for a config file or (runtime) to send now. At runtime sway
+// splits the command list at `;` and `,` before bindsym sees it (an unquoted
+// `a, b` runs `b` at once) and strips the quotes, so a command holding any of
+// them is sent quoted whole.
 func SwayBindCommand(command string, runtime bool) string {
 	if !runtime {
 		return swayFileEscapes.Replace(command)
@@ -82,7 +87,10 @@ func (k *SwayKey) json() any {
 }
 
 // SwayKeyOf is SwayConf.key: a combo as sway binds it, or nil when a
-// modifier or the key can't be written.
+// modifier or the key can't be written. A modifier tapped on its own is its
+// keysym alone with `--release` (`bindsym --release Super_L`): sway fires it
+// only when no other key came between, and not at all with `Mod4+` before it
+// (checked in a headless sway 1.12).
 func SwayKeyOf(combo any) *SwayKey {
 	c := SplitKey(combo)
 	if c.Key == "" {
@@ -133,7 +141,9 @@ func swayExec(text string) string {
 
 var (
 	swayDirections = []string{"left", "right", "up", "down"}
-	swayOneWord    = regexp.MustCompile(`^[^\s;,"']+$`)
+	// A special group's name as a bind's argument: one with a space, quote,
+	// `,` or `;` gets no bind, as sway would split the nop command there
+	swayOneWord = regexp.MustCompile(`^[^\s;,"']+$`)
 )
 
 // SwayActionCommand is SwayConf.actionCommand: the sway command of a
@@ -228,7 +238,9 @@ func (t *Tables) SwayCommand(bind, ctx any) string {
 }
 
 // SwayBindLine is SwayConf.bindLine: a configured bind's bindsym (or
-// bindcode) line, or "", for a file or (runtime) to send now.
+// bindcode) line, or "", for a file or (runtime) to send now. Sway repeats a
+// held bind unless told, Hyprland doesn't, so every bind without `repeating`
+// gets `--no-repeat`.
 func (t *Tables) SwayBindLine(bind, ctx any, runtime bool) string {
 	cmd := t.SwayCommand(bind, ctx)
 	k := SwayKeyOf(get(bind, "key"))
@@ -284,7 +296,12 @@ func swayFloating(bind any) (string, bool) {
 	return mod, !right
 }
 
-// SwayFloatingModifier is SwayConf.floatingModifier.
+// SwayFloatingModifier is SwayConf.floatingModifier: mouseDrag and
+// mouseResize are sway's `floating_modifier <mod> normal|inverse`, one
+// modifier with the left or right button, from the drag bind (else the resize
+// bind): a resize bind on a different modifier from the drag's can't be had
+// too, and a mouse bind on several modifiers or another button isn't complete
+// on sway (SwayIsComplete).
 func SwayFloatingModifier(binds any) string {
 	var mouse []any
 	for _, b := range items(binds) {
@@ -320,8 +337,12 @@ func swayPress(bind any, k *SwayKey) string {
 }
 
 // swayKeptPresses are the release binds' presses bound to nothing, so sway
-// keeps them (an input method's virtual keyboard would fire the release
-// once per keyboard otherwise)
+// keeps them: an input method (fcitx5) sends back the keys sway passes it
+// through a virtual keyboard of its own, which sway matches binds on too, so
+// without it the release fired once per keyboard: the tap after every combo
+// (Super+Tab) and twice after a tap (seen on sway 1.12 with fcitx5), and
+// likely the restart bind that started several axioms. The release still
+// fires (checked in a headless sway 1.12 for a tap and a combo).
 func (t *Tables) swayKeptPresses(binds, ctx any) []string {
 	var out []string
 	for _, p := range t.swayKeptPressesOf(binds, ctx) {
@@ -517,7 +538,17 @@ func toggle(on any) string {
 }
 
 // SwayFxLines is SwayConf.fxLines: SwayFX's part of the look and the blur
-// behind axiom's surfaces, as commands to send now.
+// behind axiom's surfaces, as commands to send now. They set SwayFX's
+// globals; a reload drops them, and the file modes evaluate them again
+// after it. Sent without criteria, `blur`, `shadows` and
+// `dim_inactive` reach only the focused window
+// (config->handler_context.container; checked in SwayFX 0.6's source), and
+// `default_dim_inactive` and `corner_radius` only windows opened later, so a
+// window's blur, shadows and dim are set a window at a time instead
+// (SwayState.windowCommands). The radius has no per-window command, so a
+// changed rounding reaches only windows opened later: accepted, not reloaded
+// for (a reload would take back the rest of the runtime look), and the
+// rounding setting's description says so.
 func (t *Tables) SwayFxLines(look, surfaces any) []string {
 	out := []string{}
 	if s := get(look, "shape"); truthy(s) {
@@ -542,7 +573,9 @@ func (t *Tables) SwayFxLines(look, surfaces any) []string {
 }
 
 // SwaySurfaceBlurLines are the rules whose layers blur themselves: the part
-// of SwayFxLines that follows whether axiom's surfaces blur.
+// of SwayFxLines that follows whether axiom's surfaces blur. Namespaces match
+// exactly and each effect merges into the layer's; layer popups (tooltips,
+// menus) aren't blurred by `layer_effects`.
 func (t *Tables) SwaySurfaceBlurLines(surfaces any) []string {
 	out := []string{}
 	for _, rule := range t.SurfaceBlur(surfaces) {

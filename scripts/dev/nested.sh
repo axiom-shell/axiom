@@ -33,6 +33,12 @@
 # with qs log -p <repo>/qml (the nested instance is the newest). IPC and the
 # CLI: <scratch>/axiom --socket $XDG_RUNTIME_DIR/axiom/<display>/axiom.sock
 # ipc <target> <fn> …. Closing the nested window ends it all.
+#
+# AXIOM_COMPOSITOR=none in the nested launch (the environment of this script)
+# runs the nested axiom on no backend: the "unknown compositor" case, which
+# has to keep working. A nested niri's socket is
+# $XDG_RUNTIME_DIR/niri.wayland-N.PID.sock (NIRI_SOCKET=… niri msg …), a
+# nested Hyprland's instance is one of `hyprctl instances`.
 
 set -euo pipefail
 

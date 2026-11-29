@@ -246,6 +246,9 @@ Singleton {
   // focused output, so each window's monitor is focused before it moves;
   // a workspace that already was elsewhere moves over; a returning monitor
   // shows its workspace; then the output that had the focus has it again
+  // (checked on a nested sway 1.12, the records pointed at the recreated
+  // output by hand: sway names a recreated headless output anew, with no
+  // description to match by)
   function returnWorkspaces(plan) {
     const focus = name => `focus output ${SwayState.quote(name)}`;
     const monitors = plan.moves.map(m => m.monitor).filter((name, i, all) => all.indexOf(name) === i);
@@ -256,6 +259,9 @@ Singleton {
   }
 
   // -- Special workspaces: groups of marked scratchpad windows --
+  // Windows left on an `axiom-special-<name>` workspace (the removed
+  // "workspace of their own" mode) aren't adopted: sway keeps them on an
+  // ordinary named workspace
 
   // Shows the windows of special group `name` on the focused output, or
   // hides them when any is shown there (SwayState.specialToggle). "" is the

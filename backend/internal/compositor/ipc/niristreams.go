@@ -32,7 +32,9 @@ type NiriStreamsOptions struct {
 // NiriStreams hands niri's event stream to each subscriber watching it
 // (niri.watch): a connection to niri of its own per subscriber, so each
 // starts with niri's full state, connected again Retry after it drops or
-// fails to connect, until Forget.
+// fails to connect, until Forget (the connection closing: there is no
+// unwatch). Each event is one niri.event as niri wrote it, one message
+// each, never latest-wins: they're deltas.
 type NiriStreams struct {
 	niri *Niri
 	o    NiriStreamsOptions
