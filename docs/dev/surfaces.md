@@ -28,6 +28,7 @@ The prompts, the power menu, the monitor prompt and the screen-share picker are 
 In managed mode niri's own corner is always off, so a corner exists only where axiom sets one.
 
 ### The surface registry
+- Which monitors a surface is built on (`General.screensFor`) and which instance answers a shortcut or IPC call (`ShellManager.isTarget`): [services.md](services.md) › Targeting and › Invariants.
 - A surface on `"all"` monitors acts as one: a `SurfaceGroup` per instance opens and closes the others with it (`SurfaceManager.surfaceShown`), and the launcher's instances share `LauncherManager.text`.
 - `SurfaceManager` holds what the shown surfaces report (the members are in its purpose comment). Grab partners are the bars and their popouts, which a full-screen surface's focus grab lets input through to. Border openings are surfaces joined to the border's inner stroke, which leaves it open under them.
 - A surface stepping aside is for a prompt axiom doesn't draw (another polkit agent's window, a file picker, which opens under the Overlay layer). While one is out, the overlay and the onboarder stay mapped, so their pages and state survive, and hide their content, take no input or keys and drop their backdrop. The overlay's grab is off until the last owner ends it.
