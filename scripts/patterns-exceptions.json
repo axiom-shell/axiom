@@ -1,0 +1,3 @@
+{
+  "_comment": "Files and names allowed to break a pattern rule, each with its reason; scripts/check_patterns.py fails an entry that waives nothing."
+}

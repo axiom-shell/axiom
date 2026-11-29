@@ -57,6 +57,7 @@ for job in "${jobs[@]}"; do
     step "structure" python3 scripts/check_structure.py
     step "names" python3 scripts/check_names.py
     step "engines" python3 scripts/check_engines.py
+    step "patterns" python3 scripts/check_patterns.py
     step "sizes" python3 scripts/check_sizes.py
     step "style" python3 scripts/check_style.py
     step "icons" python3 scripts/check_icons.py

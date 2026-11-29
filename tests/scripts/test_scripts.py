@@ -1968,6 +1968,141 @@ class CheckNames(unittest.TestCase):
             self.assertEqual(self.misnamed_scripts(scripts), ["My_Exceptions.json", "dev/a-b.sh", "generate_x.py"])
 
 
+class CheckPatterns(unittest.TestCase):
+    """scripts/check_patterns.py on a git copy of the tree (the real manifest's paths copied, its committed baseline
+    with it): each manifest rule fails on what a case plants, a patterns-exceptions.json entry silences what it names,
+    and the baseline only shrinks."""
+
+    PATHS = ("docs/dev", "docs/recipes", "tests", "tests-layout", "backend/internal/daemon", "backend/internal/rpc", ".claude/skills")
+    FOO = "qml/services/ui/FooManager.qml"
+
+    def run_patterns(self, plant=None, files=()):
+        """The check run on a fixture (`plant(root)` after the commit); (exit code, output, the base commit)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root, base = fixture_repo(tmp, *self.PATHS)
+            if plant:
+                plant(root)
+            code, out = run_check(root, "check_patterns.py", "--base", base, files=files)
+            return code, out, base
+
+    def test_live_tree_passes(self):
+        code, out, _ = self.run_patterns()
+        self.assertEqual((code, out), (0, "patterns ok\n"))
+
+    def test_placed(self):
+        def plant(root):
+            write(root, "qml/shell/Dup.qml", qml())
+            edit_json(root / "scripts/patterns.json", lambda d: (d["reader"]["members"].append("qml/shell/Dup.qml"),
+                                                d["form"]["members"].append("qml/shell/Dup.qml"),
+                                                d["topic-service"]["members"].append("qml/services/ui/Nope.qml"),
+                                                d["reader"]["members"].append("qml/config")))
+        code, out, _ = self.run_patterns(plant=plant, files=[(self.FOO, qml())])
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, [
+            f"{self.FOO}: placed FooManager:no pattern",
+            "qml/shell/Dup.qml: placed Dup:form,reader",
+            "scripts/patterns.json: placed topic-service.members:qml/services/ui/Nope.qml",
+            "scripts/patterns.json: placed reader.members:qml/config",
+            "placed: a `.qml` file under a `$roots` folder"]), [], out)
+        self.assertNotIn("qml/shell.qml: placed", out)
+
+    def test_doc(self):
+        code, out, _ = self.run_patterns(plant=lambda root: edit_json(
+            root / "scripts/patterns.json", lambda d: d["topic-service"].update(doc="docs/dev/nowhere.md")))
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, ["scripts/patterns.json: doc topic-service.doc:docs/dev/nowhere.md"]), [], out)
+        self.assertEqual(out.count("placed"), 0, out)
+
+    def test_edit_points(self):
+        def plant(root):
+            for stem, member in (("a", "onlyInFirst"), ("b", "onlyInSecond")):
+                write(root, f"qml/components/x{stem}/Same.qml", f"import QtQuick\n// A fixture.\nItem {{\n  property int {member}: 1\n}}\n")
+            def change(d):
+                d["topic-service"]["editPoints"].update(good="Same.onlyInSecond", bad="Same.nothing", gone="Nobody", path="docs/recipes/nope.md")
+                d["registry"].update(recipe=".claude/skills/nope/SKILL.md", tests=["tests/nope.qml"])
+                d["editor"]["rules"].append("acquire-shape")
+                d["go-seam"]["prefix"] = "LY"
+            edit_json(root / "scripts/patterns.json", change)
+        code, out, _ = self.run_patterns(plant=plant)
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, [
+            "scripts/patterns.json: edit-points topic-service.editPoints.bad:Same.nothing",
+            "scripts/patterns.json: edit-points topic-service.editPoints.gone:Nobody",
+            "scripts/patterns.json: edit-points topic-service.editPoints.path:docs/recipes/nope.md",
+            "scripts/patterns.json: edit-points registry.recipe:.claude/skills/nope/SKILL.md",
+            "scripts/patterns.json: edit-points registry.tests:tests/nope.qml",
+            "scripts/patterns.json: editor.rules names acquire-shape, not a family rule",
+            "scripts/patterns.json: prefix LY is used by go-seam and scripts/engines.json layer"]), [], out)
+        self.assertNotIn("editPoints.good", out)
+
+    def test_exceptions(self):
+        def plant(root):
+            edit_json(root / "scripts/patterns-exceptions.json", lambda d: d.update({
+                "qml/services/ui/Foo*.qml": {"rules": ["placed"], "reason": "fixture"},
+                "qml/nowhere/*.qml": {"rules": ["placed"], "reason": "fixture"}}))
+        code, out, _ = self.run_patterns(plant=plant, files=[(self.FOO, qml())])
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, ["scripts/patterns-exceptions.json: qml/nowhere/*.qml lists placed, which no file under it hits"]), [], out)
+        self.assertNotIn("FooManager", out)
+
+    def test_baseline_only_shrinks(self):
+        def plant(root):
+            edit_json(root / "scripts/patterns-baseline.json", lambda d: d.update(
+                {"qml/shell/Dup.qml": {"placed": ["Dup:form,reader"]}}))
+            write(root, "qml/shell/Dup.qml", qml())
+            edit_json(root / "scripts/patterns.json", lambda d: (d["reader"]["members"].append("qml/shell/Dup.qml"),
+                                                d["form"]["members"].append("qml/shell/Dup.qml")))
+        code, out, base = self.run_patterns(plant=plant)
+        self.assertEqual(code, 1)
+        self.assertIn(f"qml/shell/Dup.qml: placed Dup:form,reader: added to the baseline since {base}", out)
+
+    def test_new_pattern_entries(self):
+        def plant(root):
+            edit_json(root / "scripts/patterns-baseline.json", lambda d: d.update(
+                {"qml/shell/Dup.qml": {"placed": ["Dup:fresh,reader"]}}))
+            write(root, "qml/shell/Dup.qml", qml())
+            def change(d):
+                d["fresh"] = dict(d["reader"], prefix="FR", members=["qml/shell/Dup.qml"])
+                d["reader"]["members"].append("qml/shell/Dup.qml")
+            edit_json(root / "scripts/patterns.json", change)
+        with tempfile.TemporaryDirectory() as tmp:
+            root, _ = fixture_repo(tmp, *self.PATHS)
+            edit_json(root / "scripts/patterns.json", lambda d: d.pop("go-seam"))
+            git(root, tmp, "commit", "-qam", "without go-seam")
+            base = git(root, tmp, "rev-parse", "HEAD")
+            shutil.copy2(ROOT / "scripts/patterns.json", root / "scripts/patterns.json")
+            plant(root)
+            code, out = run_check(root, "check_patterns.py", "--base", base)
+            edit_json(root / "scripts/patterns-baseline.json", lambda d: d.pop("qml/shell/Dup.qml"))
+            code2, _ = run_check(root, "check_patterns.py", "--base", base, "--update-baseline")
+            data = json.loads((root / "scripts/patterns-baseline.json").read_text())
+        self.assertEqual((code, out), (0, "patterns ok\n"))
+        self.assertEqual(code2, 0)
+        self.assertEqual(data["qml/shell/Dup.qml"], {"placed": ["Dup:fresh,reader"]})
+
+    def test_update_baseline(self):
+        foo = [(self.FOO, qml())]
+        with tempfile.TemporaryDirectory() as tmp:
+            root, _ = fixture_repo(tmp, *self.PATHS)
+            script = root / "scripts/check_patterns.py"
+            script.write_text("".join(l for l in script.read_text().splitlines(keepends=True) if not l.startswith('    "doc": "')))
+            git(root, tmp, "commit", "-qam", "without doc")
+            base = git(root, tmp, "rev-parse", "HEAD")
+            shutil.copy2(ROOT / "scripts/check_patterns.py", script)
+            edit_json(root / "scripts/patterns-baseline.json", lambda d: d.update({"qml/services/ui/Ghost.qml": {"placed": ["Ghost:no pattern"]}}))
+            edit_json(root / "scripts/patterns.json", lambda d: d["topic-service"].update(doc="docs/dev/nowhere.md"))
+            code, out = run_check(root, "check_patterns.py", "--base", base, "--update-baseline", files=foo)
+            data = json.loads((root / "scripts/patterns-baseline.json").read_text())
+            (root / self.FOO).unlink()
+            code2, out2 = run_check(root, "check_patterns.py", "--base", base)
+        self.assertEqual(code, 0, out)
+        self.assertEqual((code2, out2), (0, "patterns ok\n"))
+        self.assertEqual(data["scripts/patterns.json"], {"doc": ["topic-service.doc:docs/dev/nowhere.md"]})
+        self.assertNotIn(self.FOO, data)
+        self.assertNotIn("qml/services/ui/Ghost.qml", data)
+        self.assertTrue(all(isinstance(s, list) and all(isinstance(x, str) for x in s) for r in data.values() for s in r.values()), data)
+
+
 class GenDocsEngines(unittest.TestCase):
     """scripts/gen_docs.py renders the engine page from the manifest: the fixture engines' manifest page and an
     empty manifest's."""

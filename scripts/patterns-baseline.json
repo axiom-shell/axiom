@@ -1,0 +1,162 @@
+{
+  "qml/components/hosts/overlay/ModuleGrid.qml": {
+    "placed": [
+      "ModuleGrid:no pattern"
+    ]
+  },
+  "qml/components/hosts/overlay/OverlayGrid.qml": {
+    "placed": [
+      "OverlayGrid:no pattern"
+    ]
+  },
+  "qml/components/hosts/overlay/OverlayPage.qml": {
+    "placed": [
+      "OverlayPage:no pattern"
+    ]
+  },
+  "qml/components/hosts/overlay/OverlayPageNavigator.qml": {
+    "placed": [
+      "OverlayPageNavigator:no pattern"
+    ]
+  },
+  "qml/components/hosts/overlay/OverlayPanel.qml": {
+    "placed": [
+      "OverlayPanel:no pattern"
+    ]
+  },
+  "qml/components/hosts/overlay/PageBox.qml": {
+    "placed": [
+      "PageBox:no pattern"
+    ]
+  },
+  "qml/components/hosts/overlay/PoppedOutCard.qml": {
+    "placed": [
+      "PoppedOutCard:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/AttachedSurface.qml": {
+    "placed": [
+      "AttachedSurface:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/AttachedSurfaceCopy.qml": {
+    "placed": [
+      "AttachedSurfaceCopy:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/BlurShape.qml": {
+    "placed": [
+      "BlurShape:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/BorderOpening.qml": {
+    "placed": [
+      "BorderOpening:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/ChromeComposite.qml": {
+    "placed": [
+      "ChromeComposite:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/ClosedLatch.qml": {
+    "placed": [
+      "ClosedLatch:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/Copies.qml": {
+    "placed": [
+      "Copies:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/EdgePlacement.qml": {
+    "placed": [
+      "EdgePlacement:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/EdgePopout.qml": {
+    "placed": [
+      "EdgePopout:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/EdgeSurface.qml": {
+    "placed": [
+      "EdgeSurface:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/EdgeTrigger.qml": {
+    "placed": [
+      "EdgeTrigger:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/KeyedModel.qml": {
+    "placed": [
+      "KeyedModel:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/OutsideShadow.qml": {
+    "placed": [
+      "OutsideShadow:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/PillBarJoin.qml": {
+    "placed": [
+      "PillBarJoin:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/PillStretch.qml": {
+    "placed": [
+      "PillStretch:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/PopoutAnchor.qml": {
+    "placed": [
+      "PopoutAnchor:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/PopoutClaim.qml": {
+    "placed": [
+      "PopoutClaim:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/PopoutWrapperBase.qml": {
+    "placed": [
+      "PopoutWrapperBase:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/ShapeShadow.qml": {
+    "placed": [
+      "ShapeShadow:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/SlideAnimation.qml": {
+    "placed": [
+      "SlideAnimation:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/StrokeOpening.qml": {
+    "placed": [
+      "StrokeOpening:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/SubmenuHost.qml": {
+    "placed": [
+      "SubmenuHost:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/SubmenuSide.qml": {
+    "placed": [
+      "SubmenuSide:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/SurfaceShadow.qml": {
+    "placed": [
+      "SurfaceShadow:no pattern"
+    ]
+  },
+  "qml/components/hosts/popout/SwitchStill.qml": {
+    "placed": [
+      "SwitchStill:no pattern"
+    ]
+  }
+}
