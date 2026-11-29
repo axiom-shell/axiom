@@ -11,13 +11,14 @@ A helper is a singleton in `qml/components/methods/` holding pure functions: geo
 3. The callers, which `import qs.components.methods`.
 
 ## Steps
-1. Is the helper inside an engine's `folder` or `files` (`scripts/engines.json`)? Then it's an engine edit: `/engine-change`.
-2. Which domain owns it? A helper of one domain goes in `qml/components/methods/<domain>/` with its `$domains` entry in `scripts/engines.json` (`uses`, `tables`, `prefix` for rows), added when the folder is new; only a generic helper two or more domains use goes in the root.
-3. Look for an existing helper first (`files.md`).
-4. Write the helper. Other helpers of the folder need no import. Put a comment on every function saying what goes in and what comes out, and a purpose comment above the root object.
-5. Write the test. `name` matches the helper, and there is one `test_*` function per behaviour, with a message on any `compare` whose point isn't obvious. Repo files such as the built schema come through `RepoFiles { id: files }` (`files.json("path")`, `files.text("path")`), which lives in `tests/`.
-6. Run `scripts/run_tests.sh <Name>`.
-7. Change the callers to use it.
+1. Where does the decision go (the first that holds decides)? It answers a question an engine already answers, or reads a quantity an engine owns: it goes into that engine (`/engine-change`), never a copy here. It is a pure function of plain inputs with two or more call sites, two or more rules (a table, or a number with no name) or an output the user sees decide: a helper here, an existing one extended first. One rule, one consumer, at most one ternary: it stays inline as a named property or function.
+2. Is the helper inside an engine's `folder` or `files` (`scripts/engines.json`)? Then it's an engine edit: `/engine-change`.
+3. Which domain owns it? A helper of one domain goes in `qml/components/methods/<domain>/` with its `$domains` entry in `scripts/engines.json` (`uses`, `tables`, `prefix` for rows), added when the folder is new; only a generic helper two or more domains use goes in the root.
+4. Look for an existing helper first (`files.md`).
+5. Write the helper. Other helpers of the folder need no import. Put a comment on every function saying what goes in and what comes out, and a purpose comment above the root object.
+6. Write the test. `name` matches the helper, and there is one `test_*` function per behaviour, with a message on any `compare` whose point isn't obvious. Repo files such as the built schema come through `RepoFiles { id: files }` (`files.json("path")`, `files.text("path")`), which lives in `tests/`.
+7. Run `scripts/run_tests.sh <Name>`.
+8. Change the callers to use it.
 
 ## Watch out for
 - **No Quickshell.** `run_tests.sh` builds a `--pure` module tree (`scripts/qml_modules.py --pure`) that leaves out every file importing Quickshell, so a helper importing it is left out and its test fails at import. A helper importing anything outside that list (`qs.services.*`, `qs.config`) fails `check_engines` › `purity`. Pass values in as arguments.
