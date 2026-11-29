@@ -3,15 +3,16 @@
 scripts/engines.json call each other (docs/dev/engines.md). Rules: `RULES` below, one statement each; a
 failing rule's statement prints under the failures.
 
-A hit is `<file>: <rule> <symbol>`, the symbol `<member>:<token>` (the root member enclosing it, else
-the file's name) with a repeat numbered `#2`... Every hit is held to scripts/engines-baseline.json, which
-only shrinks: a hit not in it fails, a baselined hit that's gone fails (delete the entry), an entry
-added since the base fails unless its rule or its file is new there (the rule absent from the base's
-RULES, a file of an engine absent from the base's manifest) or it moved: the same rule and symbol was
-listed at the base under a file where it no longer is, and their count doesn't grow. --update-baseline
-writes entries only in those cases (a move re-keys the entry) and otherwise only removes entries whose hit
-is gone; nobody writes the file by hand. The base is read on every run. A hit is waived by an entry in scripts/engines-exceptions.json (rules and reason; an
-entry that waives nothing fails).
+A hit is `<file>: <rule> <symbol>`, the symbol `<member>:<token>` (the root member enclosing it,
+else the file's name) with a repeat numbered `#2`... Every hit is held to
+scripts/engines-baseline.json, which only shrinks: a hit not in it fails, a baselined hit that's
+gone fails (delete the entry), an entry added since the base fails unless its rule or its file is
+new there (the rule absent from the base's RULES, a file of an engine absent from the base's
+manifest) or it moved: the same rule and symbol was listed at the base under a file where it no
+longer is, and their count doesn't grow. --update-baseline writes entries only in those cases (a
+move re-keys the entry) and otherwise only removes entries whose hit is gone; nobody writes the file
+by hand. The base is read on every run. A hit is waived by an entry in
+scripts/engines-exceptions.json (rules and reason; an entry that waives nothing fails).
 
   scripts/check_engines.py                    every hit past the baseline; exit 1 on any
   scripts/check_engines.py --base REF         read the base from REF (default: HEAD^1 in GitHub

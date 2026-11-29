@@ -34,7 +34,7 @@ This doc holds what spans services: the one catalogue of actions, which monitor 
 ## Engines and patterns
 
 ### Polled data
-A service with a poll keeps no Timer of its own: consumers call `acquire(owner, request)` in `Component.onCompleted` and `release(owner)` in `onDestruction`, reference-counted through an `OwnerRegistry` (identical re-registrations are no-ops). A service whose side effect moved to the daemon hands the merged request to `BackendManager.acquire(topic, request)` while it has consumers and fills its properties from the topic's push.
+A service with a poll keeps no Timer of its own: consumers acquire and release it, reference-counted through an `OwnerRegistry` (identical re-registrations are no-ops). A service whose side effect moved to the daemon hands the merged request to `BackendManager.acquire(topic, request)` while it has consumers and fills its properties from the topic's push.
 
 ## Testing
 Seeing a service's behaviour live, its log and its reloads: [testing.md](testing.md) › Reloads and logs.

@@ -4,12 +4,12 @@ import qs.services.core
 import qs.components.methods
 
 // The only place UI reads a colour, text role, icon size, radius or hairline
-// from (docs/dev/ui.md, tokens.md). Colours are derived once per
+// from (docs/dev/ui.md). Colours are derived once per
 // theme change from ThemeManager.currentTheme (`_roles`, one binding:
 // StyleTokens.derive), everything else is an alias of Appearance and Widget
 // shaped as roles. It reads nothing beyond Appearance, Widget, ThemeManager,
 // StyleTokens and Tone, so it stays cheap on the lock screen and in the
-// greeter (tokens.md > Performance 9).
+// greeter (docs/dev/ui.md › Performance).
 // A new role is a formula in StyleTokens.derive (its constants at the top,
 // each with a comment), a row in tst_StyleTokens (a pair, if the role is drawn
 // on a fill), a property here, a reader in the same change (the role check

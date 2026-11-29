@@ -157,7 +157,7 @@ Engines never throw or log. An inconsistent input gives a safe result plus `prob
 A row calls exactly what one owner or adapter calls. A test that sequences calls with logic between them is a missing facade function. The one allowed sequence is a **declared feed**: an extra whose `api` entry says `"feeds": "<stage>"` returns `events`, and the owner hands each event unchanged to that stage. A feed is read from `api`; the runner does the same.
 
 ## Engines and patterns
-The engines are listed in `docs/dev/generated/engine-manifest.md` (built from `scripts/engines.json`; with none listed it says so). An engine's role, stages (why the split) and known gaps go in its facade's purpose comment, plus one paragraph under its area doc's Engines and patterns; its manifest `doc` is that area doc.
+The engines are listed in `docs/dev/generated/engine-manifest.md` (built from `scripts/engines.json`; with none listed it says so). Where an engine's role, stages and known gaps go: `docs/recipes/new-engine.md` › Steps.
 
 `EngineTrace` (`qml/services/core/EngineTrace.qml`) records the last input and output of each stage per id while tracing is on, so an adapter can explain a decision; `axiom ipc engines explain <engine> <id>` reads it.
 

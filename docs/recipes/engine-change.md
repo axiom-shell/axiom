@@ -8,7 +8,7 @@ An engine is a facade, its internal files and its rules tables under `qml/compon
 ## Files
 1. The edit point the kind names (the rules table, the stage's internal file, the facade's `api` or `tuning`, the feeder, the host).
 2. The engine's rows file (`tests.rows`), the contract row for the edit.
-3. The engine's facade's purpose comment (role, stages with why the split, known gaps) and its area doc's Engines and patterns paragraph (the manifest `doc`), when the kind's Comment column names them.
+3. The facade's purpose comment and the area doc's Engines and patterns paragraph ([new-engine](new-engine.md) › Steps 6), when the kind's Comment column names them.
 
 ## Steps
 1. Find the kind in › Kinds below. A kind whose route there isn't `/engine-change` stops here: report its route and change nothing. The five `/orchestrate` kinds (seam change, new intake rule, moving a stage run to another owner, moving a rule between engines, new stage or extra) go to `/orchestrate` with an architect; a plug-in goes to its kind's recipe, a helper to `/methods-helper`, an exception to an architect.
@@ -44,14 +44,10 @@ Every edit to an engine is one kind below: where it goes, who does it, what the 
 | rule rename | never: a new id, the old removed with its rows | — | — | `contract` |
 | rule removal | the table row or function and its rows, in one change | `/engine-change` | none | `contract` |
 
-A facade opens with `api`, then `tuning`, the stages in order, the extras; an internal file opens with its tables.
-
 ## Watch out for
 - A rule id is never renamed: add a new one and remove the old with its rows.
 - A removed rule removes its rows in the same change.
-- A row id is never reused: a new rule or case takes the next `<prefix>-<nn>`, and a removed one's id stays retired. An edit that adds a case, a rule or an output adds its row in the same change, written first.
-- A row for a product answer states the user's answer in its `why`.
-- An engine's edit points are read on its section of `docs/dev/generated/engine-manifest.md` › Edit points, built from the entry's `editPoints`: that page is generated, so an edit goes to the manifest or the table.
+- A row id is never reused: a new rule or case takes the next `<prefix>-<nn>`, and a removed one's id stays retired.
 - Exactly one table row per cell: `check_engines` › `tables` fails an uncovered cell and a cell with two rows.
 - A number in a decision is a `tuning` field or a table cell, never a literal in a function.
 

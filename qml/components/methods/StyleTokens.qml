@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 
 // Every colour role of the Style layer, derived from a theme in one pass
-// (tokens.md; Style reads `derive`'s object once per theme change), the pure
+// (docs/dev/ui.md; Style reads `derive`'s object once per theme change), the pure
 // shape rules beside it (concentric radii, the text size floor) and the
 // resolution of a theme's semantic map. The inner math runs on plain
 // [r, g, b] arrays (Tone's *Rgb functions); colors are built only for the
@@ -27,7 +27,7 @@ import QtQuick
 QtObject {
   id: root
 
-  // -- constants (tokens.md names each; the reference is tokens_reference.py) --
+  // -- constants (the reference is tokens_reference.py) --
 
   // targets are derived at min + margin (steps at min + margin / 2), so
   // rounding a colour to 8 bits never drops a pair under its minimum
@@ -225,7 +225,7 @@ QtObject {
 
   // -- derivation --
 
-  // Every colour of tokens.md for `theme` (theme()'s result): one flat
+  // Every colour for `theme` (theme()'s result): one flat
   // object of the roles as colors, the alpha numbers, `alphaFloor`, `series`
   // (8 colors), `ink` ({ <tone>: { text, muted, faint, accent, icon,
   // graphic, divider } }), `segmentTrack` (a tone name),
@@ -301,7 +301,7 @@ QtObject {
     set("rail", Tone.mixRgb(s.surface, g("accent"), root.railMix));
     // the theme's raw foreground: the screen frame and what joins it keep it
     set("frameStroke", g("foreground"));
-    // inks (tokens.md > Contexts): what reads on each tone
+    // inks: what reads on each tone
     const dividerMix = dark ? root.dividerMixDark : root.dividerMixLight;
     const divider = (fill, inkText) => apart(fill, Tone.mixRgb(fill, inkText, dividerMix), root.dividerContrast, Tone.lumRgb(inkText) > Tone.lumRgb(fill) ? [1, 1, 1] : black);
     const makeInk = (text, muted, faint, accent, icon, graphic, fill) => ({
@@ -380,7 +380,7 @@ QtObject {
     return out;
   }
 
-  // The nine roles a theme tile previews (tokens.md > Previews): the same
+  // The nine roles a theme tile previews: the same
   // formulas as derive, without the status families and inks beyond the
   // card's divider
   function preview(theme) {
@@ -457,7 +457,7 @@ QtObject {
     return [preferred].concat(alternates, [[0, 0, 0], [1, 1, 1]]).reduce((best, c) => ratio(c) > ratio(best) ? c : best);
   }
 
-  // The translucency floor (tokens.md > Translucency): the least surface
+  // The translucency floor (docs/dev/ui.md › Translucency): the least surface
   // alpha at which `text` on each of the page and the card, over the
   // variant's opposite pole, reaches 3.0 (with half the margin); 0 when it
   // already reads on the pole. The larger, rounded up to 0.01.
