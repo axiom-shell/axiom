@@ -50,9 +50,9 @@ One row per area doc and the folders it covers. A row without a link names an ar
 | [services.md](services.md) | `qml/services/` |
 | [ui.md](ui.md) | `qml/components/reusable/`, `qml/components/forms/`, `qml/components/views/Settings/`, `qml/config/i18n/`, `qml/assets/` |
 | [engines.md](engines.md) | `qml/components/methods/`, `tests/enginerows/` |
-| bar.md | `qml/components/bar/`; today `docs/dev/bar/` |
-| popouts.md | `qml/components/hosts/popout/`, `qml/components/surfaces/menu/`; today `docs/dev/popouts/`, `docs/dev/menus/` |
-| overlay.md | `qml/components/hosts/overlay/`, `qml/components/content/`, `qml/components/views/` except `Settings/`; today `docs/dev/overlay/` |
+| [bar.md](bar.md) | `qml/components/bar/`, `qml/components/views/BarEditor/` |
+| [popouts.md](popouts.md) | `qml/components/hosts/popout/`, `qml/components/surfaces/menu/` |
+| overlay.md | `qml/components/hosts/overlay/`, `qml/components/content/`, `qml/components/views/` except `Settings/` and `BarEditor/`; today `docs/dev/overlay/`, `docs/dev/menus/editing-submenus.md` |
 | osd.md | `qml/components/surfaces/osd/`; today `docs/dev/features/osd.md` |
 | surfaces.md | `qml/components/surfaces/`, `qml/shell/`; today `docs/dev/features/`, `docs/dev/core/shell-manager-targeting.md` |
 | compositor.md | `qml/services/compositor/`, `qml/components/hosts/window/`, `backend/internal/compositor/`; today `docs/dev/compositor/`, `docs/dev/hyprland/` |
