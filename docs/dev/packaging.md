@@ -14,6 +14,7 @@ How axiom gets onto a machine: the installer (a clone of the latest release in `
   - a key in `REQUIRED` or `FEATURES` isn't in `PACKAGES`, or a key of `Packages.packages` has no `PACKAGES` row;
   - a PKGBUILD's `depends` aren't `REQUIRED`'s Arch packages (less `git`, which only fetches it: `makedepends` with `go`), or its `optdepends` aren't exactly the compositors' and `FEATURES`' Arch packages.
 - Adding an optional feature: its keys in `Packages.packages` (if new), a `PACKAGES` row, a `FEATURES` row, and an `optdepends` line in both PKGBUILDs, in the same words.
+- Adding a distribution: one column in every `Packages.packages` entry (`tst_Packages` fails on a missing one), one `Packages.distros` entry (with `updates`, and a format in `backend/internal/updates` if its output is new), test rows, and install.sh's column for it.
 
 ### install.sh
 - One self-contained file, wrapped in `main` so `curl | bash` reads all of it first. Questions and the package manager read `/dev/tty`.

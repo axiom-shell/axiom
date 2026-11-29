@@ -18,6 +18,12 @@ This doc holds what spans services: the one catalogue of actions, which monitor 
 - Every surface placed on monitors has a `screen`: a `ScreenTarget`, `{ mode, names }`. `General.screen` is the default the others inherit, and `ShellManager.modeFor(target)` resolves `inherit`. Surfaces are built on `General.screensFor(target)`.
 - `General.primaryMonitor` is the configured monitor while it is connected, else (unset or unplugged) the first screen: surfaces, targets, the lock screen's wallpaper and a strip on the primary monitor use it, and the daemon falls back the same way. `General.configuredPrimary` is the configured one even while unplugged (unset: the first screen): what the Monitors page marks, what orders the workspace blocks (so an unplug doesn't move a block) and what decides whether a wallpaper set is also the fallback one.
 
+### Notifications
+- A notification's `key` is held by one entry at a time: a newer one with it replaces the entry (and closes its toast) instead of piling up.
+- The shell's own notifications go through `NotificationManager.sendNotification`, which asks the daemon (`notify.send`) to send them over the session bus, so the shell's own server shows them like any other; `axiom notify` sends through the same call. A silent one is filed by the shell, never sent over D-Bus.
+- An event an OSD may show goes through `announce(system, key, notify, summary, body, opts)`, which routes it to the OSD's card (filed silently), a notification or nothing.
+- Do not disturb is on when the user's own switch (`manual`) is, or a window rule holds it and the user hasn't turned it off since. The schedule sets only `manual`.
+
 ## Invariants
 - A UI file never calls an action's service toggle or setter, or `ShellManager.runAction`, directly: `check_structure` fails it. A call that must stay marks its line `// allowed: <reason>`; the bar widgets that also run on the lock screen do, because there `x-lockActions` cover their service calls and not `ActionsManager`.
 - No secret is ever read back into QML. axiom keeps and reads them (package `secrets`); the only secret QML holds is what the user types into a key or password field, sent once to `secrets.set`.
@@ -25,10 +31,12 @@ This doc holds what spans services: the one catalogue of actions, which monitor 
 - A service polled by the daemon builds its request in one binding, with the interval inside it, read from config or the consumers' requests only there: never an interval of its own beside it, since a half-evaluated binding subscribed with `interval: 0` just before the right request.
 - Only the instance on `targetFor(target)` answers a shortcut, IPC call or OSD event (`isTarget(screen, target)`), and its IPC handlers are `enabled` on that instance only, since a target name can have one handler.
 - In "focused" and "all" the target is the focused monitor, or the primary one while the compositor still names a monitor that's gone: `CompositorManager.focusedOrPrimary`, which everything opening "on the focused monitor" reads. A target is always a connected monitor, so an unplug never leaves a lock screen without its password field, nor the window switcher nowhere.
+- Every text copy goes through `ClipboardManager.copyText` (a screenshot through `copyFile`), so it works with the history off.
 
 ## Decisions
 - Axiom draws no picker of its own: a file or folder is asked of the desktop's (the portal's FileChooser, else zenity or kdialog), through `FilePickerManager`, one at a time.
 - Apps the shell starts go through `CommandManager.runDetached`, never `DesktopEntry.execute()`, which would make them qs's children and so keep them off transparent huge pages, which the shell runs without.
+- The split of notifications: status that nobody waits on is silent, what needs attention alerts, and answers to what was just done are OSD cards or toasts that aren't kept (`ShellManager.confirm` / `refuse`).
 - The platform boundary: Quickshell APIs are for Wayland (windows, screens, layers, focus, the session lock, capture, blur) and for running the QML; system data, compositor IPC, files and processes are the daemon's. `scripts/quickshell-exceptions.json` lists each file that may use one with its reason, and `check_structure` `quickshell-use` refuses any other use; the baselined ones shrink as side effects move to the daemon. `CommandManager`, `FileManager` and `StateManager` are the funnels that let each switch to the daemon in one place.
 
 ## Engines and patterns

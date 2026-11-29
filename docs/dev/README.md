@@ -52,9 +52,9 @@ One row per area doc and the folders it covers. A row without a link names an ar
 | [engines.md](engines.md) | `qml/components/methods/`, `tests/enginerows/` |
 | [bar.md](bar.md) | `qml/components/bar/`, `qml/components/views/BarEditor/` |
 | [popouts.md](popouts.md) | `qml/components/hosts/popout/`, `qml/components/surfaces/menu/` |
-| overlay.md | `qml/components/hosts/overlay/`, `qml/components/content/`, `qml/components/views/` except `Settings/` and `BarEditor/`; today `docs/dev/overlay/`, `docs/dev/menus/editing-submenus.md` |
-| osd.md | `qml/components/surfaces/osd/`; today `docs/dev/features/osd.md` |
-| surfaces.md | `qml/components/surfaces/`, `qml/shell/`; today `docs/dev/features/`, `docs/dev/core/shell-manager-targeting.md` |
+| [overlay.md](overlay.md) | `qml/components/hosts/overlay/`, `qml/components/content/`, `qml/components/views/` except `Settings/` and `BarEditor/`, `qml/components/hosts/window/PageWindow.qml` |
+| [osd.md](osd.md) | `qml/components/surfaces/osd/`, `tests/osd/` |
+| [surfaces.md](surfaces.md) | `qml/components/surfaces/` except `osd/` and `menu/`, `qml/shell/`, `qml/greeter.qml` |
 | compositor.md | `qml/services/compositor/`, `qml/components/hosts/window/`, `backend/internal/compositor/`; today `docs/dev/compositor/`, `docs/dev/hyprland/` |
 | theming.md | `qml/config/themes/`, `data/templates/`; today `docs/dev/theming/` |
 | backend.md | `backend/`; today `docs/dev/backend/` |
