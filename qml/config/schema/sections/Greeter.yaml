@@ -19,9 +19,9 @@ properties:
         type: string
         title: Monitors
         x-control: toggle
-        enum: [primary, named]
+        enum: [primary, focused, named]
         default: primary
-        x-enumLabels: {primary: Primary, named: Chosen}
+        x-enumLabels: {primary: Primary, focused: Focused, named: Chosen}
   rememberUser:
     type: boolean
     title: Remember user
