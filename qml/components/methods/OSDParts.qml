@@ -4,7 +4,7 @@ import QtQuick
 // The OSD's parts (the bars, the status icons, a card; surfaces/osd):
 // the bars' keys and order, which tiles the row shows, the parts' order
 // out from the edge, their shared deadlines and which close together
-// (docs/dev/features/osd.md › Engine).
+// (docs/dev/osd.md › Engines and patterns).
 QtObject {
   id: root
 

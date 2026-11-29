@@ -7,7 +7,7 @@
 // other locker to fall back on. With the user's own locker ("none") it runs their lock
 // command. A shell that dies while locked is started again at once,
 // locking before anything else. Nothing here unlocks: only PAM, in the
-// shell, does (docs/dev/features/lockscreen.md).
+// shell, does (docs/dev/surfaces.md › Invariants).
 package lockscreen
 
 import (

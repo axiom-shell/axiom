@@ -51,7 +51,7 @@ sway fires a release bind only when no other key came between, and niri has no r
 
 ### Drawing
 - It draws only once held for `showDelay` (`shown`), so a tap swaps windows invisibly.
-- `qml/shell/WindowSwitcher` builds one `EdgePopout` per screen, with no hover trigger, and shows it on the monitor the switcher opened on. It is placed as the launcher is ([Launcher](../features/launcher.md) › Placement): `edge`, `position` along it, and `detached`.
+- `qml/shell/WindowSwitcher` builds one `EdgePopout` per screen, with no hover trigger, and shows it on the monitor the switcher opened on. It is placed as the launcher is ([Popouts](../popouts.md) › Model): `edge`, `position` along it, and `detached`.
   - **Detached** (the default, centred: `distance` 50%): held off its edge `distance` across the free screen, sliding in or fading in (`animation`).
   - **Attached:** growing out of the border or bar on its edge.
   - It claims `switcher:<screen>` (ranked `launcher`), so it closes the popouts it covers ([Popouts](../popouts.md)). It closes when the switcher does, not on hover loss (`autoDismiss` off).

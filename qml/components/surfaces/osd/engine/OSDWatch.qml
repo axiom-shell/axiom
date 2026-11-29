@@ -11,7 +11,7 @@ import qs.services.ui
 // (the LEDs' first reading, PipeWire binding, UPower and D-Bus answering):
 // those only set the state the next change is judged from, but for an
 // event model's events, never a first reading, and a key declaring
-// `countsWithin` (it gates itself) (docs/dev/features/osd.md › Engine). A QtObject (an Item's `state` is
+// `countsWithin` (it gates itself) (docs/dev/osd.md › Engines and patterns). A QtObject (an Item's `state` is
 // taken): what it declares inside (Connections, Timers) goes in `data`.
 QtObject {
   id: root

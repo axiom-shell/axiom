@@ -21,7 +21,7 @@ import qs.components.surfaces.osd.design
 // OSDSystemHost.opens says (paused on its screen by a window rule, and
 // everywhere while an instant action surface is up: only an alert opens
 // it). No system is named here
-// (docs/dev/features/osd.md › Engine). The parts stack out from the edge
+// (docs/dev/osd.md › Engines and patterns). The parts stack out from the edge
 // in one box, the bars nearest it, then the icons (`iconsPlace` inside:
 // the other way round), the card last (OSDParts.partOrder; with
 // `holdStill` and the pointer on it, a part coming in goes after the

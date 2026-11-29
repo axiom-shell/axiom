@@ -22,8 +22,7 @@
 // OSDEngine.tileOf and cardOf; card null: none) and `host` (the simulated
 // host's decision: a card "open", "replace" or "keep"; a tile "ring",
 // "keep", "beside", "suppress" or "retract"; a bar "open", "beside" or
-// "suppress"). A subset is EngineRows' compare. The row format is
-// docs/dev/features/osd.md › Engine › Timelines.
+// "suppress"). A subset is EngineRows' compare.
 .import "Audio.js" as Audio
 .import "Brightness.js" as Brightness
 .import "LockKeys.js" as LockKeys

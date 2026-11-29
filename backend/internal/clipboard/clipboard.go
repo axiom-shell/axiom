@@ -6,7 +6,7 @@
 // (tmpfs) for the shell to show, within a byte budget. Clips a password
 // manager marks secret (x-kde-passwordManagerHint: secret) are never
 // recorded. Docs:
-// docs/dev/features/launcher-providers.md.
+// qml/services/system/ClipboardManager.qml.
 package clipboard
 
 import (

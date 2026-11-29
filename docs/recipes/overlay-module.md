@@ -3,7 +3,7 @@
 A module is a card you can place on an overlay page, in a menu and on the desktop, and on the lock screen or login screen when it opts in. Users add it from the library in the layouts editor. At the end you have a QML file and a small `schema.yaml` that makes it show up there, in any size.
 
 **Copy from:** `qml/components/content/Battery/Battery.qml` (a `Card` with `fullMinWidth`/`fullMinHeight`, `compactContent: CompactFigure`, a layout that follows `shape`) and its `schema.yaml` (which adds lock screen and greeter `hosts`); `qml/components/content/Calculator/schema.yaml` (a module with `settings` and a text field, so `keyboard: true`); `qml/components/content/ColorSwatch/ColorSwatch.qml` (for how `properties` drive a module only: its colours are data, not roles to copy); `qml/components/content/Disks/Disks.qml` (acquiring a polled service).
-**Background:** [writing modules](../dev/overlay/writing-modules.md), [content roots](../dev/overlay/content-roots.md), [growing and expanding](../dev/overlay/grow-expand.md), [shared UI pieces](../dev/generated/shared-ui-pieces.md), [config](../dev/config.md); the type's `schema.yaml`
+**Background:** [overlay](../dev/overlay.md), [shared UI pieces](../dev/generated/shared-ui-pieces.md), [config](../dev/config.md); the type's `schema.yaml`
 
 ## Files
 1. `qml/components/content/<Type>/<Type>.qml`: the module. The file name is the type.
@@ -26,7 +26,7 @@ Translation files need nothing: the pre-commit hook adds new strings to every la
 - `lockscreen` in `hosts` is only for a module that shows nothing private. What it may do there is its `lockActions`, and `check_structure` fails any other service call in it or its parts except a read (or one marked `// lock-inert: <reason>`). Greeter modules do nothing unless `host.kind === "greeter" && !host.preview && Paths.greeter`.
 - An inline `component` can't use another inline component of the same file; the file is loaded by URL and fails with "is not a type".
 - Look in `qml/components/content/parts/` (`ModuleHeader`, `CompactFigure`, `StatFigure`, `Sparkline`, `EmptyState`, `TileGrid`, …) and in shared UI pieces before drawing your own.
-- A module that wants more rows (`properties.grow`) or a detail view (`expand()`) follows [growing and expanding](../dev/overlay/grow-expand.md).
+- A module that wants more rows (`properties.grow`) or a detail view (`expand()`) follows [overlay](../dev/overlay.md).
 
 ## Check it
 - `scripts/dev/verify.sh`, and `scripts/run_tests.sh Config` for the schema defaults.

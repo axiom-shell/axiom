@@ -5,7 +5,7 @@ paths:
 
 # Content (`qml/components/content/`)
 
-Every loadable panel, by name: overlay modules (`<Type>/<Type>.qml` + `schema.yaml`; also used by menus, the desktop, the lock screen and the greeter) and bar popouts (by `popoutName`). `base/` holds the roots, `parts/` shared parts. Docs: `docs/dev/overlay/content-roots.md`, `writing-modules.md`, `grow-expand.md`. Recipes: `/overlay-module`, `/bar-popout`.
+Every loadable panel, by name: overlay modules (`<Type>/<Type>.qml` + `schema.yaml`; also used by menus, the desktop, the lock screen and the greeter) and bar popouts (by `popoutName`). `base/` holds the roots, `parts/` shared parts. Docs: `docs/dev/overlay.md`. Recipes: `/overlay-module`, `/bar-popout`.
 
 - **Root is `Card`** (free-form) **or `Panel`** (a column; usable as a bar popout and a card, `embedded` in a card). Both expose `properties`, `slotRect`, `cols`/`rows`, `shape`, `compact`, `pad`, `host`.
 - **The schema** is expanded over `definitions/kinds/ModuleBase.yaml`, which supplies `place`, `properties` and the default hosts (overlay, menu, desktop): write no `$ref` or `oneOf` for the type itself (a setting may `$ref` a shared `x-inline` definition such as `HourFormat` or `TextAlignment`, with sibling overrides). It needs `label`, `icon`, `group`; `defaultSize: [w, h]` (grid units, four to a card) if the default is wrong; `keyboard: true` for a text field (`false` only to stay read-only on the desktop).

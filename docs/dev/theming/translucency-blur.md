@@ -84,7 +84,7 @@ Every mode is backed: `BlurManager.backingOn(screen)` follows the backing window
   - the backing window keeps drawing the chrome (`backingOn`), and the compositor blurs nothing there.
 - On the screens showing one, surfaces fill solid (`opaqueOn`): the backing window draws them with the solid fill (`BlurManager.fillOn`, `Style.edgeFill`); `AttachedSurface.opaque` is the unbacked fallback's.
 - Elsewhere they stay translucent.
-- `Overlay.reduceFullscreen` leaves the overlay unblurred over a fullscreen window the way the pause does, as a second subject of it: `BlurManager.reduced` (compositor-wide where the rules are: the `axiom-blur-reduced` rule's `on`, via the `blur` fact's `reduced`, live only: the file keeps the setting as saved) and `reducedOn(screen)` (per screen where each window asks: the overlay's niri region), live with the fullscreen window, no namespace change. Its look (motion, shadow) stays the overlay's own ([pages and grid](../overlay/pages-and-grid.md)); the blur windows, toasts and OSD keep their blur.
+- `Overlay.reduceFullscreen` leaves the overlay unblurred over a fullscreen window the way the pause does, as a second subject of it: `BlurManager.reduced` (compositor-wide where the rules are: the `axiom-blur-reduced` rule's `on`, via the `blur` fact's `reduced`, live only: the file keeps the setting as saved) and `reducedOn(screen)` (per screen where each window asks: the overlay's niri region), live with the fullscreen window, no namespace change. Its look (motion, shadow) stays the overlay's own ([Overlay](../overlay.md)); the blur windows, toasts and OSD keep their blur.
 
 ### Stacking
 - The chrome's fills all live in the one backing window (Top, order 9), under every chrome window.
@@ -93,7 +93,7 @@ Every mode is backed: `BlurManager.backingOn(screen)` follows the backing window
 - While the backing window backs surfaces, an edge popout or a free menu slides out only once its window's origin is known (`LayerOrigin.settled`), so its first frames never fill and shadow themselves beside backed ones. The integrated edge menu takes no such wait: its window is placed before its first frame is drawn (`origin !== null` in its `backed`).
 
 ### Lock screen and greeter
-- The greeter is never translucent: in greeter mode `Appearance.compositorBlurs` is false, so its surfaces are solid and nothing frosts ([greeter runtime](../features/greeter-runtime.md)).
+- The greeter is never translucent: in greeter mode `Appearance.compositorBlurs` is false, so its surfaces are solid and nothing frosts ([Surfaces](../surfaces.md) › Model).
 - No compositor blur reaches a session-lock surface, so `ScreenLayoutView` frosts its own background under the modules while the shell blurs (`frosted`):
   - the backdrop is blurred at about Hyprland's strength (`hyprBlur`);
   - the lock surface reads it from `CompositorManager.blur`;

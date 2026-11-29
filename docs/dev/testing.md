@@ -53,7 +53,7 @@ All run in CI; `scripts/dev/verify.sh --all` (= `scripts/check_all.sh`) runs eve
 - **qs watches files by inode.** `sed -i`, `/usr/lib/qt6/bin/qmlformat -i`, `git checkout <file>` and `git stash push/pop` all replace the inode. Later edits to that file may then not reload, and the shell silently keeps old code.
   - To force a reload, make a real in-place content change to a file that's still watched (append `// x` with Python's `open(p, 'w')`, then remove it). Rewriting identical content doesn't count.
   - Count `Reloading` lines in `scripts/log.sh --all` before and after to confirm.
-  - Nothing reloads while the built-in lock screen is up (`Quickshell.watchFiles` is off, [lockscreen](features/lockscreen.md) › No reload under the lock): edits made meanwhile load at the first save after unlocking.
+  - Nothing reloads while the built-in lock screen is up (`Quickshell.watchFiles` is off, [surfaces](surfaces.md) › Decisions): edits made meanwhile load at the first save after unlocking.
   - Revert temporary edits in place, not with `git checkout`, for the same reason.
 - A failed reload leaves the old generation running. Force a clean reload before editing config.json.
 - To wait for a reload: `timeout 8 bash -c 'until scripts/log.sh | grep -q "Configuration Loaded"; do :; done'`.
@@ -108,10 +108,7 @@ Wait about 20 s after `Configuration Loaded` before the first reading, take one 
 - A temporary `IpcTarget` (for a settings category, calling `SettingsManager.openCategory(name)`; a lockscreen preview; a screenshot hook) goes in `qml/shell.qml`, called with `axiom ipc`. Revert it in place afterwards.
 - Simulated cursor movement is unreliable for checking UI (hover, drags and popouts depend on real pointer events): read the logs and reason through the bindings, and look at anything interactive yourself.
 - Per-feature recipes:
-  - Launcher: [launcher.md › Testing](features/launcher.md) (`appLauncher search`, focus stealing).
-  - Lock screen: [lockscreen.md › Testing](features/lockscreen.md) (`LockManager.editor.startPreview()`, draft-only demo layouts).
-  - Greeter: [greeter-runtime.md › Testing](features/greeter-runtime.md) (windowed greeter) and [greeter-install.md › Testing](features/greeter-install.md) (scratch root).
-  - Onboarding: [onboarding.md › Testing](features/onboarding.md) (`axiom ipc onboarding goTo <n>`).
+  - Surfaces (launcher, lock screen preview, windowed greeter, onboarding, a polkit prompt, the screen-share picker): [surfaces.md](surfaces.md) › Testing; the greeter's scratch root: [greeter-install.md › Testing](features/greeter-install.md).
   - Another compositor: [sway-backend.md › Running it](compositor/sway-backend.md) (`scripts/dev/nested.sh <sway|niri|hyprland>`: a nested compositor with a second axiom on scratch folders and its own D-Bus; kill only the nested compositor you started, never the live one). Nested niri: [niri-backend.md › Running it](compositor/niri-backend.md). Keep its window visible: hidden (another workspace), niri's winit backend stops, and the axiom in it, and any `axiom ipc` call into it, hangs until it's shown again.
 
 ### Unsafe against your live session
@@ -119,17 +116,17 @@ These act on the session you are using, or on the machine, and a reload doesn't 
 
 | Don't, on the live session | Why | Instead |
 |---|---|---|
-| Lock the built-in lock screen | only you can type the password to get back in | test `LockSurface` in a hidden window ([lockscreen](features/lockscreen.md) › Testing) |
+| Lock the built-in lock screen | only you can type the password to get back in | test `LockSurface` in a hidden window ([surfaces](surfaces.md) › Testing) |
 | Switch `Compositor.mode` into or out of `managed`, or out of `included`; press a takeover card's Allow; `axiom compositor claim|release` or `binds remove`; pass `--takeover` to a daemon on the live config | it takes over or releases your compositor config | a nested session (`scripts/dev/nested.sh <compositor> [--managed]`) or scratch folders ([config modes](compositor/config-modes.md)) |
 | Keep a monitor layout, or enable `Idle` | Keep confirms it on real monitors; `Idle` replaces your own idle daemon (hypridle) | a nested session; make the choice yourself |
 | Quit the live compositor (`niri msg action quit`, `hyprctl dispatch 'hl.dsp.exit()'` or `exit`, `hyprshutdown`, `swaymsg exit`), or reload another config or change outputs on the live niri (`load-config-file`, `output`) | it ends or rewires your session | the nested compositor's own `NIRI_SOCKET`, `HYPRLAND_INSTANCE_SIGNATURE` or `SWAYSOCK` ([niri backend](compositor/niri-backend.md)) |
 | Write config.json by hand (an agent's Edit/Write, `cp`, `dd of=`, `perl -i`, `rsync`, `sed -i`, a redirect); delete it | it skips the `x-takeover` hold (a hand edit can release a managed compositor config), or loses your settings | `axiom config set <path> <value>` (it refuses `x-takeover` settings without `--takeover`: store.go:305), restore from `~/.config/axiom/saved/` (`SavedConfigsManager.restore`, never a raw copy), or use `axiom ipc onboarding goTo <n>` to see the onboarding |
 | Write the live input method's settings (fcitx5's `Controller1` `Set*`/`Save`/`Restart`/`Exit`, `gsettings set org.freedesktop.ibus.*`, the daemon's `inputMethod.push|options|framework`) | it rewrites your profile | a scratch bus (`dbus-run-session`) or daemon |
 | Apply a theme integration's hookup (`hookup.apply`) | it edits your real app configs | a scratch daemon, or the Go tests' scratch home |
-| Restart or stop `xdg-desktop-portal` or its backends, or write the screen-share portal configs | it ends running shares | the Screen sharing card's Apply and Restart, on your click ([screen-sharing](features/screen-sharing.md) › Testing) |
+| Restart or stop `xdg-desktop-portal` or its backends, or write the screen-share portal configs | it ends running shares | the Screen sharing card's Apply and Restart, on your click ([surfaces](surfaces.md) › Testing) |
 | Change the clock, time zone, hostname, password, picture, real name or default apps | system-wide and permanent | [Machine settings](#machine-settings) below |
 | Forget, unpair, block or disconnect a real Bluetooth device; turn the live adapter off (`bluetoothctl`, `rfkill`, `axiom bluetooth off|toggle`, `axiom ipc airplane enable|toggle`, BlueZ's `RemoveDevice`/`Disconnect`/`Pair`/`RegisterAgent`/`Powered`/`Blocked`); register a second Bluetooth agent | your mouse or keyboard could drop out | the fake BlueZ (`go test ./internal/bluez`), or a scratch daemon on a scratch system bus (`DBUS_SYSTEM_BUS_ADDRESS`, `AXIOM_BLUETOOTH_AGENT=off`) |
-| Install, update or remove the greeter, or restart greetd | it is root-owned, and restarting greetd ends the session | `axiom greeter-install` with a scratch `AXIOM_GREETER_ROOT`, the greeter only windowed on scratch folders ([greeter-runtime](features/greeter-runtime.md) › Testing) |
+| Install, update or remove the greeter, or restart greetd | it is root-owned, and restarting greetd ends the session | `axiom greeter-install` with a scratch `AXIOM_GREETER_ROOT`, the greeter only windowed on scratch folders ([surfaces](surfaces.md) › Testing) |
 | Run, quit, restart or re-exec the live daemon (`axiom run|quit|restart`, `axiom daemon stop|restart|reexec`, `pkill` or `killall` of `qs`, `quickshell` or `axiom`), switch its dev mode or tree, `axiom lock`, `axiom ipc lockscreen …` | it runs your shell and owns the config | a scratch instance: start it with `XDG_RUNTIME_DIR=<scratch> axiom run --no-shell`, reach it with `--socket <scratch>/axiom/<display>/axiom.sock` or `AXIOM_SOCKET=<that>` (a session started from the shell inherits `$AXIOM_SOCKET`, which beats `XDG_RUNTIME_DIR`, so the runtime dir alone reaches the live daemon); a test lock screen's fallback is never `loginctl lock-session` |
 | Update the live repo (`selfupdate.apply`) | it rewrites your clone | the Go tests' scratch clones ([self-update](features/self-update.md) › Testing) |
 
@@ -140,7 +137,7 @@ These act on the session you are using, or on the machine, and a reload doesn't 
 
 ### Config and schema
 - Renaming or reshaping a config key is the schema change first (or both in one edit), then its format-2 step ([migration recipe](../recipes/migration.md)).
-- Adding a module to a live config: [writing-modules.md › Testing](overlay/writing-modules.md). Make sure the running daemon has the new schema first (see "A schema change and the live shell" above), keep a copy of config.json to restore, add one module at a time and watch qs's RSS.
+- Adding a module to a live config: make sure the running daemon has the new schema first (see "A schema change and the live shell" above), keep a copy of config.json to restore, add one module at a time and watch qs's RSS.
 
 ### Machine settings
 Settings › General's Account and Default apps and System's System info and Date & time change the machine itself: its clock, time zone and hostname (timedated, hostnamed), the user's password, picture and real name (AccountsService, `passwd`) and their default apps (`mimeapps.list`, `xdg-terminals.list`). None of it is undone by a reload, so it is only exercised away from the live system:
@@ -179,6 +176,6 @@ Settings › General's Account and Default apps and System's System info and Dat
 ### Feature testing sections
 - Hyprland: [config-modes](hyprland/config-modes.md), [managed-takeover](hyprland/managed-takeover.md), [monitors](hyprland/monitors.md)
 - Theming: [theme-integrations](theming/theme-integrations.md) (hookups: Go tests in a scratch home, never `hookup.apply` on the live daemon)
-- Services: [self-update](features/self-update.md) (Go tests on scratch clones, never `selfupdate.apply` on the live daemon), [polkit](features/polkit.md), [calendar](features/calendar.md), [idle](features/idle.md)
-- Surfaces: [launcher](features/launcher.md), [lockscreen](features/lockscreen.md), [greeter-install](features/greeter-install.md), [greeter-runtime](features/greeter-runtime.md), [onboarding](features/onboarding.md)
-- Layout: [popouts](popouts.md), [writing-modules](overlay/writing-modules.md)
+- Services: [self-update](features/self-update.md) (Go tests on scratch clones, never `selfupdate.apply` on the live daemon), [calendar](features/calendar.md), [idle](features/idle.md)
+- Surfaces: [surfaces](surfaces.md), [greeter-install](features/greeter-install.md)
+- Layout: [popouts](popouts.md), [overlay](overlay.md)

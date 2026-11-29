@@ -54,7 +54,7 @@ const greeterSocket = "axiom.sock"
 // topic (its password field's Caps Lock warning) and the compositor's
 // socket (hypr.request, niri.*), and only to that quickshell. Greeter
 // mode reads its config once and writes nothing
-// (docs/dev/features/greeter-runtime.md).
+// (docs/dev/surfaces.md).
 func RunGreeter(ctx context.Context, o GreeterOptions) error {
 	if o.Log == nil {
 		o.Log = slog.New(slog.DiscardHandler)

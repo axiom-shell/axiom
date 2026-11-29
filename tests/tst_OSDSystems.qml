@@ -7,7 +7,7 @@ import "osd/index.js" as Timelines
 // system's definition (systems/<Name>/<Name>.qml, loaded by its path) and
 // OSDEngine, step by step, and checks what each step shows and what a host
 // does with it. The timeline format (its own, not the runner's rows; only
-// the compare is shared): docs/dev/features/osd.md › Engine › Timelines. A
+// the compare is shared): tests/osd/index.js (its header). A
 // row of a system with no folder fails
 TestCase {
   id: root

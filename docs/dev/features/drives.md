@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/system/DrivesManager.qml`, `qml/components/methods/DriveInfo.qml`, `qml/components/content/Drives/Drives.qml`, `qml/components/content/parts/DriveRow.qml`, `qml/components/bar/widgets/Drives/Drives.qml`, `qml/components/surfaces/osd/systems/Drives/`, `qml/services/ui/LauncherCommands.qml`, `qml/config/DrivesConfig.qml`
 > **Config:** `Drives` (`DrivesConfig`: `notify`, `onInsert`, `warnUnplugged`, `ignore`), `Apps.commands.fileManager`; the OSD's Drives system
-> **Related:** [OSD](osd.md), [Notifications](notifications.md), [Prompts](prompts.md), [VPN](vpn.md), [Protocol](../backend/protocol.md), [D-Bus](../backend/dbus.md)
+> **Related:** [OSD](../osd.md), [Services](../services.md), [Surfaces](../surfaces.md), [VPN](vpn.md), [Protocol](../backend/protocol.md), [D-Bus](../backend/dbus.md)
 
 USB sticks, memory cards and discs: an OSD card or a notification as one is plugged in, mounting, opening, unmounting, unlocking a LUKS volume and ejecting, from the bar, an overlay card, the launcher and IPC. udisks2 does the work, reached on the system bus by the axiom daemon; Quickshell has no udisks service.
 
@@ -21,7 +21,7 @@ Package `udisks` (`backend/internal/udisks/`, wired in `daemon/drives.go`) reads
 - **Open:** mounts first if needed (or asks for the passphrase, and opens once unlocked), then opens it in the file manager (`DefaultAppsManager.open("fileManager", [folder])`: `Apps.commands.fileManager` with the folder appended, else the default file manager; `docs/dev/features/default-apps.md`).
 - **Unlock:** two ways in, one call (`_unlock`, `drives.unlock`); a right passphrase mounts the cleartext volume when the unlock's answer says there's a filesystem in it (`mountable`: not LVM).
   - **In its row:** a row's Unlock, or opening a locked drive from the row or the Drives widget (`open`), sets `unlockRequest`, the volume whose passphrase field shows in its `DriveRow`. A wrong passphrase keeps the field with `unlockError`.
-  - **In the prompt:** a Locked card's click or a notification's Unlock (`activate`) asks in the shared prompt ([Prompts](prompts.md)): `promptUnlock`, the drive's name, one passphrase field, Unlock / Cancel, `waits` set. A failure is its `error` (`errorText`: "Wrong passphrase") and it asks again; unlocked, it's withdrawn, then the volume mounts. Ejecting the drive or its leaving withdraws it.
+  - **In the prompt:** a Locked card's click or a notification's Unlock (`activate`) asks in the shared prompt ([Surfaces](../surfaces.md)): `promptUnlock`, the drive's name, one passphrase field, Unlock / Cancel, `waits` set. A failure is its `error` (`errorText`: "Wrong passphrase") and it asks again; unlocked, it's withdrawn, then the volume mounts. Ejecting the drive or its leaving withdraws it.
 - **Eject:** unmounts, locks and powers off (the daemon's `drives.eject`), then says "Safe to remove" (see Who says what); `busy` warns that it's in use.
 - **Created from** `qml/shell.qml`'s `_services`, so plug-ins are noticed and IPC answers with no Drives widget or module shown.
 - **Inert** on the login screen (`Paths.greeter`): nothing is fetched or listened to.
@@ -34,9 +34,9 @@ Only a real `drives.event` `added` (never a drive there at login, or udisks2 res
 - An encrypted drive under `mount` or `nothing` is Locked (`locked`): a click on it asks for the passphrase.
 
 ### Who says what
-Every event but `ask`'s question is said once (`_say`), through `NotificationManager.announce("Drives", "drive", Drives.notify, …)`, which routes it by `OSDConfig.routeOf` ([OSD](osd.md) › Where events go):
+Every event but `ask`'s question is said once (`_say`), through `NotificationManager.announce("Drives", "drive", Drives.notify, …)`, which routes it by `OSDConfig.routeOf` ([OSD](../osd.md) › Model):
 - **An OSD opens `drive`'s card** (enabled, listing it, not `quiet`, detail cards on: `OSDEngine.cardRoute`): the OSD's card (`lastEvent`, set only then), whatever `Drives.notify` says; also filed in the notification history without a popup with `OSD.cardsToHistory`.
-- **Else, with `Drives.notify`** (the default): a notification (`_eventNotice`), with buttons where they help: Mounted has Open / Eject, Locked has Unlock. Each drive has one entry (key `drive:<id>`), its last event. Its comings and goings (plugged in, mounted, unmounted, disconnected: `_quietKinds`) are silent, in the notifications' Quiet section, their buttons run by the desktop entry's handler (`_pick`, from the entry's `data`); the rest alert ([Notifications](notifications.md) › Levels).
+- **Else, with `Drives.notify`** (the default): a notification (`_eventNotice`), with buttons where they help: Mounted has Open / Eject, Locked has Unlock. Each drive has one entry (key `drive:<id>`), its last event. Its comings and goings (plugged in, mounted, unmounted, disconnected: `_quietKinds`) are silent, in the notifications' Quiet section, their buttons run by the desktop entry's handler (`_pick`, from the entry's `data`); the rest alert (`qml/components/methods/NotificationLevel.qml`).
 - **Else** nothing; the widget and module show it. `ask` still notifies.
 - Until config v90 this was `Drives.announce` (`osd` | `notification` | `off`); v90 made `osd` and `notification` `notify` true, `off` false.
 - **A click** on the card (`OSDCard`'s `clicked`, only when the card's `clickable`) or on a notification runs `activate(event)`, which does what `DriveInfo.clickAction` says: Mounted opens the folder, Locked asks for the passphrase in the prompt, anything else shows the Drives module.
@@ -53,7 +53,7 @@ Every drive notification has the desktop entry `axiom-drives`: a click on one wi
 - **Drives module and popout** (`qml/components/content/Drives/`): a `Panel` with a `DeviceList` of `DriveRow`s, Eject all in its header; compact, the count and how many are mounted. Its keyboard is held while a passphrase field shows.
 - **`DriveRow`:** a `DeviceRow` whose end button ejects (`actionIcon`). Clicking opens; on hover, unmount and lock. A drive of several volumes lists them under it, each with its own action; the passphrase field is a `SubmitEntry` with `secret`.
 - **Drives bar widget:** an icon and the count, hidden with none (`hideWhenEmpty`); hovering opens the Drives popout, a left click opens the first drive, a middle click ejects them all.
-- **OSD:** the `drive` status (`DrivesManager.lastEvent`) with its card, which takes a click ([OSD](osd.md) › Systems › Drives). In the default systems.
+- **OSD:** the `drive` status (`DrivesManager.lastEvent`) with its card, which takes a click (`qml/components/surfaces/osd/systems/Drives/Drives.qml`). In the default systems.
 - **Launcher:** `/eject [drive]` lists the drives and ejects the one picked. **IPC:** `axiom ipc drives list | mount <id> | eject <id> | ejectAll`.
 
 ### Testing

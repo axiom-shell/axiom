@@ -3,7 +3,7 @@
 A bar popout is the panel that opens when you hover a bar widget: the weather forecast, the package list, the Bluetooth devices. It is a content file named after the popout, opened by a `PopoutAnchor` in the widget. At the end you have a `Panel` and the anchor that opens it.
 
 **Copy from:** `qml/components/content/WeatherForecast/WeatherForecast.qml` (a `Panel` fed by a service), `qml/components/content/Caffeine/Caffeine.qml` (a module panel reading `properties`, also an overlay card), `qml/components/bar/widgets/IdleInhibitor/IdleInhibitor.qml` (the anchor; its schema.yaml declares `popoutModule`), `qml/components/content/MarketsPopout/MarketsPopout.qml` with `qml/components/bar/widgets/Markets/Markets.qml` (popout-only content filled by `extraData`), `qml/components/hosts/popout/PopoutAnchor.qml` (the anchor's API).
-**Background:** [overlay/content-roots](../dev/overlay/content-roots.md), [popouts](../dev/popouts.md)
+**Background:** [overlay](../dev/overlay.md), [popouts](../dev/popouts.md)
 
 ## Files
 1. `qml/components/content/<Name>/<Name>.qml`: the panel, with a purpose comment above the root. `<Name>` is the `popoutName`.
