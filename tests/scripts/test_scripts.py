@@ -337,6 +337,13 @@ class ConfigUsage(unittest.TestCase):
         cls.readers = load_readers()
         cls.ref = ConfigReference({}, cls.readers, Usage())
 
+    def test_naming_matches_of(self):
+        usage = self.ref.usage
+        for word in ("StyledText", "Sparkline", "Pressable"):
+            self.assertEqual(usage.naming(word), usage.of(rf"\b{word}\b"), word)
+        own = ("qml/components/reusable/Pressable.qml",)
+        self.assertEqual(usage.naming("Pressable", exclude=own), usage.of(r"\bPressable\b", exclude=own))
+
     def test_reader_member_found(self):
         self.assertEqual(self.ref.members_for("WorkspaceOverlay.showHint"),
                          [("WorkspaceOverlayConfig", "showHint", "exact")])
@@ -2069,6 +2076,71 @@ class CheckPatterns(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(missed(out, [f"{traced}: engine-trace TracedManager:EngineTrace.record"]), [], out)
         self.assertNotIn(owned, out)
+
+    def test_piece_home(self):
+        def users(*pieces):
+            return [(f"{folder}/{name}User.qml", f"import QtQuick\n// A fixture.\nItem {{\n  {name} {{}}\n}}\n")
+                    for name, folders in pieces for folder in folders]
+        piece = qml()
+        views, content = "qml/components/views/X", "qml/components/content/A"
+        files = [(f"qml/components/{kind}.qml", piece) for kind in (
+            "reusable/OnePiece", "reusable/TwoPiece", "reusable/StyledThing", "content/parts/FixRow", "content/parts/FixRows")]
+        files += users(("OnePiece", [views]), ("TwoPiece", [views, content]), ("StyledThing", [views]), ("FixRow", [content]))
+        files += [("qml/components/content/B/B.qml", "import QtQuick\n// A fixture.\nItem {\n  FixRows {}\n}\n"),
+                  ("qml/components/content/C/C.qml", "import QtQuick\n// A fixture.\nItem {\n  FixRows {}\n}\n")]
+        code, out, _ = self.run_patterns(files=files)
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, ["qml/components/reusable/OnePiece.qml: piece-home OnePiece:views",
+                                      "qml/components/content/parts/FixRow.qml: piece-home FixRow:content/A",
+                                      "piece-home: a piece in reusable/"]), [], out)
+        for name in ("TwoPiece", "StyledThing", "FixRows"):
+            self.assertNotIn(f"piece-home {name}", out)
+
+        def plant(root):
+            edit_json(root / "scripts/patterns-exceptions.json", lambda d: d.update({
+                "qml/components/reusable/OnePiece.*": {"rules": ["piece-home"], "reason": "fixture"},
+                "qml/components/reusable/Nowhere*": {"rules": ["piece-home"], "reason": "fixture"}}))
+        code, out, _ = self.run_patterns(plant=plant, files=files)
+        self.assertEqual(missed(out, ["scripts/patterns-exceptions.json: qml/components/reusable/Nowhere* lists piece-home, which no file under it hits"]), [], out)
+        self.assertNotIn("piece-home OnePiece", out)
+
+    def test_pressable(self):
+        def area(inside, above=""):
+            return f"import QtQuick\n// A fixture.\nItem {{\n{above}  MouseArea {{\n{inside}  }}\n}}\n"
+        files = [("qml/components/x/Button.qml", area("    onClicked: go()\n")),
+                 ("qml/components/x/Tagged.qml", area("    onClicked: go()\n", "  // not Pressable: drag surface\n\n")),
+                 ("qml/components/x/Bare.qml", area("    onClicked: go()\n", "  // not Pressable:\n")),
+                 ("qml/components/x/Nested.qml", area("    Item {\n      onPressed: go()\n    }\n")),
+                 ("qml/components/x/Press.qml", "import QtQuick\n// A fixture.\nItem {\n  Pressable {\n    onClicked: go()\n  }\n}\n"),
+                 ("qml/services/ui/Outside.qml", area("    onClicked: go()\n"))]
+        code, out, _ = self.run_patterns(files=files)
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, ["qml/components/x/Button.qml: pressable Button:MouseArea",
+                                      "qml/components/x/Bare.qml: pressable Bare:MouseArea",
+                                      "pressable: a MouseArea with its own onClicked"]), [], out)
+        for name in ("Tagged", "Nested", "Press", "Outside"):
+            self.assertNotIn(f"{name}.qml: pressable", out)
+
+    def test_drag_threshold(self):
+        def view(body):
+            return f"import QtQuick\n// A fixture.\nItem {{\n{body}}}\n"
+        def plant(root):
+            widget = root / "qml/config/Widget.qml"
+            widget.write_text(widget.read_text().rstrip()[:-1] + "  property real threshold: 6\n}\n")
+        files = [("qml/components/views/X/Drag.qml", view("  function press(mouse) {\n    if (Math.abs(dx) > 6)\n      return;\n  }\n")),
+                 ("qml/components/views/X/Hyp.qml", view("  function press(mouse) {\n    return Math.hypot(mouse.x - start.x, mouse.y - start.y) <= 4;\n  }\n")),
+                 ("qml/components/views/X/Named.qml", view("  function press(mouse) {\n    if (Math.abs(dx) > Widget.dragThreshold)\n      return;\n  }\n")),
+                 ("qml/components/views/X/Other.qml", view("  function fits(a) {\n    return Math.abs(a.width - 1) < 1;\n  }\n")),
+                 ("qml/components/views/X/Prop.qml", view("  property real threshold: 6\n"))]
+        code, out, _ = self.run_patterns(plant=plant, files=files)
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, ["qml/components/views/X/Drag.qml: drag-threshold press:6",
+                                      "qml/components/views/X/Hyp.qml: drag-threshold press:4",
+                                      "qml/components/views/X/Prop.qml: drag-threshold threshold:6",
+                                      "drag-threshold: a pointer delta compared"]), [], out)
+        for name in ("Named", "Other"):
+            self.assertNotIn(f"{name}.qml: drag-threshold", out)
+        self.assertNotIn("Widget.qml: drag-threshold", out)
 
     def test_doc(self):
         code, out, _ = self.run_patterns(plant=lambda root: edit_json(

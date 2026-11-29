@@ -317,5 +317,11 @@
       "layering"
     ],
     "reason": "the services read the config readers, which read the data owners in services/core: a lasting cycle by design"
+  },
+  "qml/components/content/parts/custom/*": {
+    "rules": [
+      "piece-home"
+    ],
+    "reason": "the custom-widget family's own parts: CustomElement loads them for every custom widget"
   }
 }

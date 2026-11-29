@@ -19,6 +19,7 @@ new there, or it moved to another file.
                                                 lists, re-key a moved entry, drop the fixed ones
 """
 import argparse
+import fnmatch
 import re
 import sys
 from pathlib import Path
@@ -37,6 +38,14 @@ BASELINE = "scripts/patterns-baseline.json"
 PRESSABLE_FILE = "qml/components/reusable/Pressable.qml"
 THRESHOLD_FILE = "qml/config/Widget.qml"
 FAMILY_RULES = {"piece-home", "pressable", "drag-threshold"}
+PIECE_HOME_FOLDERS = ("qml/components/reusable", "qml/components/content/parts")
+# A MouseArea's own handler (depth 1), a `// not Pressable: <why>` line, and a drag test: a pointer delta in a Math.hypot or
+# Math.abs compared with an integer, or a `threshold` property set to one
+PRESS_HANDLER = re.compile(r"(?<![\w.])on(?:Clicked|Pressed)\s*:")
+NOT_PRESSABLE = re.compile(r"\s*// not Pressable:\s*\S")
+DRAG_TEST = re.compile(r"Math\.(?:hypot|abs)\(((?:[^()]|\([^()]*\))*)\)\s*(?:<=?|>=?)\s*(\d+)(?![\w.])")
+POINTER_DELTA = re.compile(r"mouse|point|press|[sS]tart|\bfrom\.|\bd[xy]\b|drag|delta")
+THRESHOLD_PROP = re.compile(r"\bproperty\s+(?:real|int)\s+threshold\s*:\s*(\d+)\s*$", re.M)
 
 RULES = {
     "placed": "a `.qml` file under a `$roots` folder that no pattern lists, or two list alike, and no engine holds; a pattern `members` entry that matches no file or names a folder without its `/`",
@@ -143,6 +152,82 @@ def _engine_trace(hits, patterns):
                                                for m in check_engines.TRACE.finditer(qml_modules.blank_comments(text))])
 
 
+def _area(user, piece):
+    """The area of a user of a piece: content/<Type> for a content module's file using a content/parts piece, else the
+    folder under qml/components, services, config or shell."""
+    parts = Path(user).parts[1:]
+    if parts[0] != "components":
+        return parts[0]
+    if parts[1] == "content" and len(parts) > 3 and manifests.within(piece, "qml/components/content/parts"):
+        return f"content/{parts[2]}"
+    return parts[1]
+
+
+def _piece_users(piece, direct, seen):
+    """The files using a piece (`direct`: each piece's users), a user that is itself a piece replaced by its own users
+    (seen: the pieces resolved already)."""
+    users = set()
+    for user in direct[piece]:
+        if user not in direct:
+            users.add(user)
+        elif user not in seen:
+            seen.add(user)
+            users |= _piece_users(user, direct, seen)
+    return users
+
+
+def _piece_home(hits, patterns, usage):
+    """A piece of reusable/ or content/parts/ (a member of a pattern listing piece-home) used from fewer than two areas."""
+    pieces = {f for entry in patterns.values() if "piece-home" in entry["rules"]
+              for f in qml_modules.expand(entry["members"], ".qml") if any(manifests.within(f, d) for d in PIECE_HOME_FOLDERS)}
+    direct = {p: usage.naming(Path(p).stem, exclude=(p,)) for p in pieces}
+    for piece in sorted(pieces):
+        if Path(piece).stem.startswith("Styled"):
+            continue
+        areas = {_area(u, piece) for u in _piece_users(piece, direct, {piece})}
+        if len(areas) < 2:
+            hits.add(piece, "piece-home", f"{Path(piece).stem}:{next(iter(areas), 'no users')}")
+
+
+def _pressable(hits):
+    """A MouseArea with its own onClicked or onPressed and no `// not Pressable: <why>` line above it, outside Pressable.qml."""
+    glob = manifests.content_rules()["pressable"]
+    for f in qml_modules.qml_files():
+        rel = f.relative_to(ROOT).as_posix()
+        if not fnmatch.fnmatch(rel, glob) or rel == PRESSABLE_FILE:
+            continue
+        text = f.read_text()
+        code = qml_modules.blank_comments(text)
+        lines = text.split("\n")
+        found = []
+        for m in re.finditer(r"\bMouseArea\s*\{", code):
+            depth = 0
+            for t in re.finditer(r"[{}]|" + PRESS_HANDLER.pattern, qml_modules.blank_strings(code[m.start():])):
+                depth += (t.group() == "{") - (t.group() == "}")
+                if depth == 1 and t.group() not in "{}":
+                    above = [l for l in lines[:code.count("\n", 0, m.start())] if l.strip()]
+                    if not (above and NOT_PRESSABLE.match(above[-1])):
+                        found.append((m.start(), "MouseArea"))
+                    break
+                if not depth:
+                    break
+        hits.add_at(rel, "pressable", text, found)
+
+
+def _drag_threshold(hits):
+    """A pointer delta compared with an integer, or a threshold property set to one, outside Widget.qml."""
+    glob = manifests.content_rules()["drag-threshold"]
+    for f in qml_modules.qml_files():
+        rel = f.relative_to(ROOT).as_posix()
+        if not fnmatch.fnmatch(rel, glob) or rel == THRESHOLD_FILE:
+            continue
+        text = f.read_text()
+        code = qml_modules.blank_comments(text)
+        found = [(m.start(), m.group(2)) for m in DRAG_TEST.finditer(code) if POINTER_DELTA.search(m.group(1))]
+        found += [(m.start(1), m.group(1)) for m in THRESHOLD_PROP.finditer(code)]
+        hits.add_at(rel, "drag-threshold", text, found)
+
+
 def _manifest_errors(patterns):
     """The manifest's own errors past the reader's: a rule id that isn't a family rule, a prefix the engine manifest uses."""
     errors = [f"{MANIFEST}: {name}.rules names {rule}, not a family rule"
@@ -163,8 +248,12 @@ def survey():
     _placed(hits, patterns)
     _doc(hits, patterns)
     _edit_points(hits, patterns)
-    _layering(hits, gen_docs.Usage())
+    usage = gen_docs.Usage()
+    _layering(hits, usage)
     _engine_trace(hits, patterns)
+    _piece_home(hits, patterns, usage)
+    _pressable(hits)
+    _drag_threshold(hits)
     found = hits.found()
     exceptions, more = qml_modules.load_exceptions(EXCEPTIONS, set(RULES))
     return found, errors + _manifest_errors(patterns) + more + qml_modules.waive(found, exceptions, "scripts/patterns-exceptions.json")
