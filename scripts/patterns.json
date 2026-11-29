@@ -24,7 +24,9 @@
       "member": "docs/recipes/service.md",
       "request": "TopicRequest"
     },
-    "tests": []
+    "tests": [
+      "tests/tst_TopicRequest.qml"
+    ]
   },
   "push-service": {
     "prefix": "PUSH",
@@ -115,7 +117,9 @@
       "member": "docs/recipes/service.md",
       "registry": "OwnerRegistry"
     },
-    "tests": []
+    "tests": [
+      "tests/tst_OwnerRegistry.qml"
+    ]
   },
   "editor": {
     "prefix": "ED",
@@ -144,7 +148,11 @@
       "write": "ConfigOps.apply",
       "new entry": "ConfigManager.withDefaults"
     },
-    "tests": []
+    "tests": [
+      "tests/tst_ConfigOps.qml",
+      "tests/tst_Utils.qml",
+      "tests/tst_EditHistory.qml"
+    ]
   },
   "compositor-backend": {
     "prefix": "CB",
@@ -165,7 +173,11 @@
       "contract": "CompositorManager",
       "capability": "CompositorManager.supports"
     },
-    "tests": []
+    "tests": [
+      "tests/tst_HyprState.qml",
+      "tests/tst_SwayState.qml",
+      "tests/tst_NiriState.qml"
+    ]
   },
   "timed-unit": {
     "prefix": "TU",
@@ -182,7 +194,9 @@
       "deadline": "DueTimer.next",
       "schedule": "Schedules"
     },
-    "tests": []
+    "tests": [
+      "tests/tst_Schedules.qml"
+    ]
   },
   "action-runner": {
     "prefix": "ACT",
@@ -226,7 +240,13 @@
       "registry": "OwnerRegistry.set",
       "equality": "Utils.deepEqual"
     },
-    "tests": []
+    "tests": [
+      "tests/tst_OwnerRegistry.qml",
+      "tests/tst_KeptList.qml",
+      "tests/tst_ConfirmGate.qml",
+      "tests/tst_DueTimer.qml",
+      "tests-layout/tst_EngineTrace.qml"
+    ]
   },
   "reader": {
     "prefix": "RD",
@@ -241,7 +261,11 @@
       "key": "docs/recipes/setting.md",
       "colour": "Style.resolve"
     },
-    "tests": []
+    "tests": [
+      "tests/tst_Config.qml",
+      "tests/tst_SchemaLayout.qml",
+      "tests/tst_StyleTokens.qml"
+    ]
   },
   "form": {
     "prefix": "FM",
@@ -257,7 +281,12 @@
       "card": "docs/recipes/settings-card.md",
       "fold default": "SectionFolds"
     },
-    "tests": []
+    "tests": [
+      "tests/tst_SectionFolds.qml",
+      "tests-layout/tst_SchemaFormRow.qml",
+      "tests-layout/tst_FieldRow.qml",
+      "tests-layout/tst_IntroRows.qml"
+    ]
   },
   "module": {
     "prefix": "MOD",
@@ -290,7 +319,10 @@
       "member": "docs/recipes/overlay-view.md",
       "toolPage": "docs/recipes/tool-page.md"
     },
-    "tests": []
+    "tests": [
+      "tests-layout/tst_ToolBar.qml",
+      "tests-layout/tst_InspectorCard.qml"
+    ]
   },
   "shared-piece": {
     "prefix": "SP",
@@ -308,7 +340,9 @@
       "helper": "Utils",
       "text": "I18n"
     },
-    "tests": []
+    "tests": [
+      "tests-layout/tst_Pieces.qml"
+    ]
   },
   "content-host": {
     "prefix": "HO",
@@ -350,7 +384,12 @@
       "close": "SurfaceManager",
       "lifecycle": "scripts/patterns-exceptions.json"
     },
-    "tests": []
+    "tests": [
+      "tests/tst_ScreenRegion.qml",
+      "tests/tst_WallpaperTransitions.qml",
+      "tests/tst_WindowOrder.qml",
+      "tests/tst_MonitorLayout.qml"
+    ]
   },
   "tooling": {
     "prefix": "",
@@ -387,7 +426,9 @@
       "rpc": "backend/internal/rpc",
       "sharedRule": "scripts/dev/fixtures.py"
     },
-    "tests": []
+    "tests": [
+      "tests/tst_Shared.qml"
+    ]
   },
   "$roots": [
     "qml/services",

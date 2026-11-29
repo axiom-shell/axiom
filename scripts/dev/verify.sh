@@ -101,7 +101,7 @@ for f in "${changed[@]}"; do
   # Files tst_EngineTrace loads besides its own
   qml/services/core/IpcTarget.qml | tests-layout/stubs/qs/services/core/BackendManager.qml) tests+=(EngineTrace) ;;&
   # (`*` crosses `/`: a domain helper under methods/<domain>/ matches too)
-  qml/components/methods/*.qml | qml/services/core/*.qml)
+  qml/components/methods/*.qml)
     name="$(basename "$f" .qml)"
     [[ -f "tests/tst_$name.qml" || -f "tests-layout/tst_$name.qml" ]] && tests+=("$name")
     ;;
@@ -152,7 +152,7 @@ for f in "${changed[@]}"; do
   esac
 done
 [[ $schema -eq 1 ]] && tests+=(Config) i18n=1
-# The engine manifest's own mapping (scripts/manifests.py --tests-for): appended
+# The engine and pattern manifests' mapping (scripts/manifests.py --tests-for): appended
 # through a separate array, so the loop's names stay
 mapfile -t mapped < <(python3 scripts/manifests.py --tests-for "${changed[@]}")
 tests+=("${mapped[@]}")

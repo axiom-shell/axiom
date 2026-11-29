@@ -5,8 +5,8 @@ Every check and tool reads a manifest through these functions, each taking
 `text` (a manifest's JSON text; None = the tree's file) so a test or a base
 revision's copy goes through the same parse and validation.
 
-  scripts/manifests.py --tests-for PATH...   the tests of the engines holding these
-                                             paths, one name per line
+  scripts/manifests.py --tests-for PATH...   the tests of the engines and patterns holding
+                                             these paths, one name per line
 """
 import copy
 import fnmatch
@@ -311,15 +311,22 @@ def edit_point_rows(entry):
     return [(k, symbol) for k in keys for symbol in (points[k] if isinstance(points[k], list) else [points[k]])]
 
 
-def tests_for(paths, text=None):
-    """The test names (sorted, unique) of every engine holding one of `paths`: its facade, sweep
-    and golden names, and its pixel tests' names."""
+def tests_for(paths, text=None, pattern_text=None):
+    """The test names (sorted, unique) of every engine holding one of `paths` (its facade, sweep and golden
+    names and the pixel tests of its pixel list) and of the `tests` of every pattern one of `paths` is a
+    member of."""
     names = set()
+    test_paths = []
     for entry in engines(text)[0].values():
         if any(within(p, h) for h in held_paths(entry) for p in paths):
             tests = entry["tests"]
-            names.update([entry["facade"], *tests["sweep"], *tests["golden"],
-                          *(posixpath.basename(p).removesuffix(".qml").removeprefix("tst_") for p in tests["pixel"])])
+            names.update([entry["facade"], *tests["sweep"], *tests["golden"]])
+            test_paths += tests["pixel"]
+    listed = patterns(pattern_text)[0]
+    for path in paths:
+        for pattern in pattern_of(path, listed):
+            test_paths += listed[pattern]["tests"]
+    names.update(posixpath.basename(p).removesuffix(".qml").removeprefix("tst_") for p in test_paths)
     names.discard("")
     return sorted(names)
 
