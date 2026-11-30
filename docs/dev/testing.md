@@ -170,7 +170,7 @@ Settings › General's Account and Default apps and System's System info and Dat
 
 ### Feature testing sections
 - Compositor: [compositor](compositor.md)
-- Theming: [theme-integrations](theming/theme-integrations.md) (hookups: Go tests in a scratch home, never `hookup.apply` on the live daemon)
+- Theming: [theming](theming.md)
 - Services: [self-update](features/self-update.md) (Go tests on scratch clones, never `selfupdate.apply` on the live daemon), [calendar](features/calendar.md), [idle](features/idle.md)
 - Surfaces: [surfaces](surfaces.md), [greeter-install](features/greeter-install.md)
 - Layout: [popouts](popouts.md), [overlay](overlay.md)

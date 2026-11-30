@@ -2,7 +2,7 @@
 
 > **Files:** `qml/components/forms/ScreenSharingSetup.qml`, `backend/internal/screenshare/` (`screenshare.go` the broker, `xdph.go`, `xdpw.go`, `portal.go`), `backend/internal/daemon/screenshare.go`, `backend/internal/cli/screensharepick.go`, `backend/internal/cli/portalwait.go`, `data/portal/`, `qml/services/apps/ScreenShareManager.qml`, `qml/components/methods/ScreenShareSources.qml`, `qml/shell/ScreenSharePicker.qml`, `qml/components/surfaces/screenshare/ScreenSharePickerWindow.qml`, `qml/components/views/Settings/ScreenSharingStatus.qml`
 > **Config:** `ScreenSharing.*` (reader `ScreenSharingConfig`; the daemon reads `enabled`, `reuseFor` and `remember` itself)
-> **Related:** [Surfaces](../surfaces.md) (the region drag; the modal it's drawn like), [Theme integrations](../theming/theme-integrations.md) (the hookup), [Privacy](../../usage.md) (the OSD's screen-sharing status, from PipeWire)
+> **Related:** [Surfaces](../surfaces.md) (the region drag; the modal it's drawn like), [Theming](../theming.md) (the hookup), [Privacy](../../usage.md) (the OSD's screen-sharing status, from PipeWire)
 
 axiom's picker for what an app shares (a call, a stream), on every compositor, in place of the portal backend's own: hyprland-share-picker, xdg-desktop-portal-wlr's menu, xdg-desktop-portal-gnome's dialog.
 
