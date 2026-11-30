@@ -5,7 +5,7 @@ import qs.components.methods
 // compares every group's cases with the recorded golden, or, while
 // scripts/dev/fixtures.py records one, logs them as @@MATRIX lines and skips.
 // The golden's name is the test case's name, which fixtures.py ties to
-// tst_<name>. tst_BarStyleMatrix uses it; tst_GoldenMatrix tests it.
+// tst_<name>. tst_BarStyleMatrix and tst_BarMatrix use it; tst_GoldenMatrix tests it.
 QtObject {
   id: root
 

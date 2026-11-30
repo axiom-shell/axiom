@@ -783,10 +783,11 @@ TestCase {
       "borderWidth": env.borderWidth,
       "radius": env.radius
     }));
+    const envTransparent = Fixtures.env(Fixtures.topTransparentBorder().env);
     out["topTransparentBorder/top/chain"] = JSON.stringify(BarEnds.tabBounds(root.barOf("topTransparentBorder", "top"), Fixtures.chainLengths()["topTransparentBorder/top"], [], {
-      "border": env.screenBorder,
-      "borderWidth": env.borderWidth,
-      "radius": env.radius
+      "border": envTransparent.screenBorder,
+      "borderWidth": envTransparent.borderWidth,
+      "radius": envTransparent.radius
     }));
     return out;
   }

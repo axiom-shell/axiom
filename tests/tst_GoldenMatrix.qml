@@ -1,8 +1,8 @@
 import QtQuick
 import QtTest
 
-// GoldenMatrix's three paths over a stand-in test case: no golden recorded
-// yet, a group missing from the golden, and a differing value; equal data
+// GoldenMatrix's four paths over a stand-in test case: no golden recorded
+// yet, a group missing from the golden, a stale key (case count), and a differing value; equal data
 // records no failure. The stand-in throws on a failed verify or compare as
 // QtTest does.
 TestCase {
@@ -86,6 +86,23 @@ TestCase {
     compare(out.length, 1);
     verify(out[0].startsWith("1 cases differ:"), out[0]);
     verify(out[0].includes("g k"), out[0]);
+  }
+
+  // The recording path (GoldenMatrix's @@MATRIX logging) isn't reachable from
+  // the stand-in: it reads RepoFiles.recording
+  function test_case_count() {
+    const out = root.failuresOf({
+      "g": {
+        "k": "1"
+      }
+    }, {
+      "g": {
+        "k": "1",
+        "j": "2"
+      }
+    });
+    compare(out.length, 1);
+    verify(out[0].includes("g: case count"), out[0]);
   }
 
   function test_equal_values() {
