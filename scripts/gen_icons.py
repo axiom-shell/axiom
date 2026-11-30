@@ -14,7 +14,8 @@ licence) at a pinned commit of google/material-design-icons and writes:
   name's own and the few that tag most icons ("icon", "symbol", ...)
 
 The results are committed: nothing downloads at runtime. Needs fonttools
-(`pip install fonttools` / python-fonttools), only to run this.
+(`pip install fonttools` / python-fonttools), only to run this. After a bump,
+run scripts/check_icons.py: Google sometimes renames or drops an icon.
 
   scripts/gen_icons.py [--commit <sha>]
 """

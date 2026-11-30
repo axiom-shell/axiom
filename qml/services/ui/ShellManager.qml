@@ -158,9 +158,10 @@ QtObject {
     }
   }
 
-  // Opens the overlay page with the biggest module of the first of `types`
-  // any page has, else an edge menu with one (the first of `types` again);
-  // false with none
+  // Opens the overlay page with the biggest module of the first type any page
+  // has (`types` in order), else an edge menu with one (the first of `types`
+  // again); false with none. What a notification click or a service's "show
+  // me" uses (Chat, Pomodoro, Stopwatch)
   function openModule(types) {
     for (const type of types) {
       const page = OverlayConfig.pageWithModule(type);

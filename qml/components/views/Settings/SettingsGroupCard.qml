@@ -11,6 +11,32 @@ import qs.components.reusable
 // columns of blocks (FlowColumns; an `x-beside` pair shares a line).
 // Clicking the header folds it (remembered by SettingsManager); search
 // results are always unfolded. With unsaved edits, Discard drops just those.
+// A section with `x-card.perField` (Theme integrations) makes one card per
+// field after one with the section's description: its switch is relabelled
+// "Enabled" (`row.label`), the card carries the field's title and description,
+// and a field with `x-hookup` gives its card `hookup`, whose header chip is
+// the hookup's status (HookupStatus.of, read from IntegrationHookupManager;
+// the panel inside keeps its own chip).
+// The rows flow into one column under 840 px at defaults and two from there
+// (FlowColumns.count(w, Style.columnTarget, Style.columnMin, 2,
+// Style.space5), no rule between the columns), so no control sits far from
+// its label however wide the card is. Rows are cut into units that stay
+// together (FlowColumns.blocks): a row and the rows under it (RowTree: its
+// `x-showIf` names that row, at any depth), an `x-beside` pair (two halves of
+// one column), a row another field draws. A heading (an `x-fold` header, the
+// intro's `Settings` fold, a nested object's title) and a row marked `x-wide`
+// are units of their own that span the card and cut the runs (a dependent or
+// `x-beside` row never joins an `x-wide` one); a run of columns also starts
+// where rows leave a fold or a nested object. Schema order is kept. A row's
+// indent (FormRow.level, one rail per level) is its depth in RowTree.plan
+// over the card's rows (`tree`); a row gated by a field in another card, or
+// whose parent a search filtered out, has none. Each run splits by
+// ColumnSplit.splitN on the heights as if every fold were open
+// (SettingsField.flowHeight), through SettledColumns, so opening or shutting
+// a fold, or an `x-showIf` flipping, never moves a row across columns; a run
+// with fewer units than columns keeps the column width. The top row of each
+// column in the first run has no divider (FormRow.first); the `Settings` fold
+// under an intro keeps its own.
 FoldingCard {
   id: root
 

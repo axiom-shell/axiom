@@ -1659,7 +1659,7 @@ TestCase {
   }
 
   // Style holds each role as its derivation made it: a property named on<X>
-  // beside <x> never takes its value (qml-pitfalls.md), reading black
+  // beside <x> never takes its value (docs/dev/qml-pitfalls.md), reading black
   function test_style_colours_match_roles() {
     harness.configure({
       theme: "rose-pine"

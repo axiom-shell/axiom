@@ -20,4 +20,4 @@ Tier: T<n> (<proposed> → confirmed | raised: why) · Tree, branch, base
 
 - Keep it short; the ledger holds the names.
 - Name a real file to copy from, and the recipe in `docs/recipes/` for a known kind of change.
-- Risks: the traps in `.claude/rules/` for the area and `docs/dev/core/qml-pitfalls.md`.
+- Risks: the traps in `.claude/rules/` for the area and `docs/dev/qml-pitfalls.md`.

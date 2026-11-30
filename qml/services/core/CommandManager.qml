@@ -60,7 +60,7 @@ QtObject {
   // middle-click command, run by sh -c) or an argv array, run as is,
   // started in `cwd` when given. An empty command does nothing. Apps start
   // here too, never as qs's children, which inherit its huge pages opt-out
-  // (docs/dev/core/memory.md).
+  // (docs/dev/services.md › Decisions).
   function runDetached(command, cwd) {
     if (!command?.length)
       return;

@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/ui/LauncherManager.qml`, `qml/services/ui/LauncherCommands.qml`, `qml/services/ui/LauncherConfigBrowser.qml`, `qml/services/ui/LauncherFiles.qml`, `qml/components/surfaces/launcher/Launcher.qml`, `qml/components/surfaces/launcher/LauncherPanel.qml`, `qml/components/surfaces/launcher/LauncherRow.qml`, `qml/components/views/Settings/LauncherPlace.qml`
 > **Config:** `Launcher.*` (reader `LauncherConfig`)
-> **Related:** [Launcher providers](launcher-providers.md), [File search](file-search.md), [Saved configs](../core/saved-configs-sharing.md), [Edge attach](../popouts/edge-attach.md), [Dock](dock.md), [OSD](osd.md)
+> **Related:** [Launcher providers](launcher-providers.md), [File search](file-search.md), [Config](../config.md), [Edge attach](../popouts/edge-attach.md), [Dock](dock.md), [OSD](osd.md)
 
 This doc covers the app launcher: how search text becomes rows, how the window is placed, how input is routed to providers, and how `/` commands and `/config` work. The providers (calculator, clipboard, emoji) are in [launcher-providers.md](launcher-providers.md), the files (`~`) in [file-search.md](file-search.md).
 
@@ -63,14 +63,14 @@ The first character picks the provider:
 ### Commands
 - Commands live in `qml/services/ui/LauncherCommands.qml`, a plain list of entries:
   `{ name, aliases, glyph, description(), usage, needsArg, confirm, available(), status(), options(arg), run(arg, value) }`
-- A new shell feature gets a command by adding an entry that calls its service. A command that runs one of the shell's actions (a toggle, a session action, opening a surface) is built by `_action(name, id, aliases, description, call)` or, with `[on | off]` (the action's open / close call), `_switch`: its glyph, status, availability and confirm are the action's, and it runs through `ActionsManager.run` ([Actions](../core/actions.md)).
+- A new shell feature gets a command by adding an entry that calls its service. A command that runs one of the shell's actions (a toggle, a session action, opening a surface) is built by `_action(name, id, aliases, description, call)` or, with `[on | off]` (the action's open / close call), `_switch`: its glyph, status, availability and confirm are the action's, and it runs through `ActionsManager.run` ([Services](../services.md)).
 - `options` supplies argument completions.
 - `confirm` asks for a second Enter (`LauncherManager._gate`, a `ConfirmGate`): the destructive session actions, `/clear` and `/update` installing (a getter, true only while an update is available).
 
 ### /config
 - Its rows and what they do are `qml/services/ui/LauncherConfigBrowser.qml` (`options(arg)`, `run(value)`): not a singleton, `LauncherCommands` holds one for its `config` entry.
 - `/config` sets any setting by dotted path (`/config Appearance.font.size 14`). It saves at once through `SettingsManager.commitValue`.
-- It also holds `save` / `restore` for snapshots, `example` for the example setups, and `community <search>` for the [community setups](community-setups.md) (with their thumbnails, applied without a wallpaper), as on the settings page ([saved configs](../core/saved-configs-sharing.md)):
+- It also holds `save` / `restore` for snapshots, `example` for the example setups, and `community <search>` for the community setups ([Config](../config.md)) (with their thumbnails, applied without a wallpaper), as on the settings page ([Config](../config.md)):
   - `save` suggests only `SavedConfigsManager.active`, saying whether it is `modified`. Another snapshot is replaced only by typing its name.
   - `restore` lists the active snapshot first.
   - There is no delete, since a row runs without a confirm.

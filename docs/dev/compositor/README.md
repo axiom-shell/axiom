@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/compositor/CompositorManager.qml`, `qml/services/compositor/HyprlandManager.qml`, `qml/services/compositor/SwayManager.qml`, `qml/services/compositor/FocusGrab.qml`, `qml/components/methods/HyprState.qml`, `qml/components/methods/SchemaLayout.qml`, `qml/services/ui/SettingsManager.qml`
 > **Config:** `WindowLook.*`, `Workspaces.*`
-> **Related:** [Backend contract](contract.md), [Sway backend](sway-backend.md), [Layer arrangement](layer-arrangement.md), [Hyprland IPC](../hyprland/ipc.md), [Workspaces](../hyprland/workspaces.md), [Schema annotations](../core/schema-annotations.md)
+> **Related:** [Backend contract](contract.md), [Sway backend](sway-backend.md), [Layer arrangement](layer-arrangement.md), [Hyprland IPC](../hyprland/ipc.md), [Workspaces](../hyprland/workspaces.md), [Config](../config.md)
 
 How axiom reaches the compositor it runs under. Read this before anything that reads windows, outputs or workspaces, switches workspace, focuses a window, or does something only one compositor can.
 
@@ -31,7 +31,7 @@ How axiom reaches the compositor it runs under. Read this before anything that r
 - Nothing may write Hyprland's config unless `supports.configModes` is set: under another compositor, managed mode would otherwise rewrite `~/.config/hypr/hyprland.lua`.
 
 ### Hiding what a compositor can't do
-- **Settings.** An `x-showIf` key starting with `/$` reads the compositor, not the config ([schema-annotations](../core/schema-annotations.md)); a row it fails is hidden, and a window look row (`x-hintedIf`) greyed instead where an upgrade can ("SwayFX can."):
+- **Settings.** An `x-showIf` key starting with `/$` reads the compositor, not the config ([Config](../config.md)); a row it fails is hidden, and a window look row (`x-hintedIf`) greyed instead where an upgrade can ("SwayFX can."):
   - `"/$supports.<capability>": true`
   - `"/$compositor": "sway"`
 - A section whose own `x-showIf` fails drops out of its category (`SchemaLayout.categories`): the `Hyprland` section needs `configModes`. The `WindowLook` fields each need their part (`windowBorders`, `windowShape`, `windowGaps`, `windowBlur`, `windowOpacity`), and a field one compositor's part lacks its own key (the blur's contrast `blurContrast`, the fullscreen opacity `fullscreenOpacity`). A key the schema gates on must be one a backend's `supports` (or SwayFX's `_fxCapabilities`) declares (`check_structure`); [contract.md › Capabilities](contract.md#capabilities) says what it gates.

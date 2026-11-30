@@ -1,5 +1,5 @@
 .pragma library
-// LayerArrange's contract rows (docs/dev/core/engines.md › The row format):
+// LayerArrange's contract rows (tests/EngineRows.qml):
 // where surfaces are placed, how the compositor's list corrects them and
 // which windows may show, one row per decision.
 

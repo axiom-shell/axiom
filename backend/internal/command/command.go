@@ -6,6 +6,11 @@
 // app from the launcher, a bar button's command) outlives the daemon and
 // is never left a zombie in it across a re-exec; a run's command is
 // handed to the next image across one (Children).
+//
+// A refresh runs a poll now and only republishes a running stream's last
+// line; a restart also stops a stream's process and starts a new one at
+// once, skipping and resetting the restart backoff, publishing no exit for
+// the killed one.
 package command
 
 import (

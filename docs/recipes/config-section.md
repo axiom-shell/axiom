@@ -3,7 +3,7 @@
 A section is a top-level group in config.json (`Battery`, `Polkit`, `Notes`), with a page or card of its own in Settings. You add it as a YAML file in the schema plus a small reader singleton, so the rest of the shell reads typed values instead of raw config. At the end the section has defaults, a settings page, and a reader other code can bind to. For one more key in a section that exists, see [setting](setting.md).
 
 **Copy from:** `qml/config/schema/sections/Polkit.yaml` with `qml/config/PolkitConfig.qml` (the smallest pair), `qml/config/schema/sections/Battery.yaml` with `qml/config/BatteryConfig.qml` (several keys with units and limits), `qml/config/NotesConfig.qml` (derived values).
-**Background:** [config-readers](../dev/core/config-readers.md), [config-manager](../dev/core/config-manager.md), [schema-annotations](../dev/core/schema-annotations.md), [settings-page](../dev/core/settings-page.md)
+**Background:** [config](../dev/config.md), [ui](../dev/ui.md)
 
 ## Files
 1. `qml/config/schema/sections/<Section>.yaml`, and its name in `qml/config/schema/index.yaml`'s `sections` list (the order there is the order in the config). The section is an object with `x-category`, `title`, `description`, `additionalProperties: false` and `properties`, each property with a `default`.

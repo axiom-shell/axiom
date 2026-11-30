@@ -1,7 +1,7 @@
 # The shell ↔ daemon protocol
 
 > **Files:** `qml/services/core/BackendManager.qml`, `qml/components/methods/JsonRpc.qml`, `qml/services/core/IpcTarget.qml`, `backend/internal/rpc/`, `backend/internal/daemon/methods.go`, `backend/internal/daemon/daemon.go`, `backend/internal/daemon/contract.go`, `backend/tools/rpcshapes/`, `backend/internal/topics/`, `backend/internal/daemon/topics.go`, `backend/internal/ipcroute/`, `backend/internal/lockscreen/`, `qml/config/json/backend.json`, `qml/config/Paths.qml`
-> **Related:** [The axiom binary](README.md), [Config manager](../core/config-manager.md), [Config modes](../compositor/config-modes.md), every method and push in the code and `docs/dev/generated/rpc-shapes.json` (generated)
+> **Related:** [The axiom binary](README.md), [Config](../config.md), [Config modes](../compositor/config-modes.md), every method and push in the code and `docs/dev/generated/rpc-shapes.json` (generated)
 
 Where the QML shell and the axiom binary meet. This page says how the connection works. Every method and push, with its params and result fields, is in the code and in `docs/dev/generated/rpc-shapes.json`, which `backend/tools/rpcshapes` prints from the daemon's own registry; `scripts/gen_docs.py` checks the shell's calls against it.
 

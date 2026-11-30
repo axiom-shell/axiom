@@ -108,7 +108,7 @@ How each part works is in [docs/dev/](docs/dev/README.md), one doc per topic: re
 | Change menus, overlay pages or modules | [docs/dev/menus/](docs/dev/menus/), [docs/dev/overlay/](docs/dev/overlay/) |
 | Change a popout | [docs/dev/popouts/surface-context.md](docs/dev/popouts/surface-context.md) |
 | Change a feature (launcher, lock screen, dock, notifications, …) | `docs/dev/features/<feature>.md` |
-| Change something about settings or the config | [config-manager](docs/dev/core/config-manager.md), [schema-annotations](docs/dev/core/schema-annotations.md) |
+| Change something about settings or the config | [config](docs/dev/config.md) |
 | Build UI | [shared-ui-pieces](docs/dev/generated/shared-ui-pieces.md): reuse what's there before drawing a new card or row |
 | Work on compositor support, or add a compositor | [docs/dev/compositor/](docs/dev/compositor/README.md) |
 | Work on themes or theming other apps | [docs/dev/theming/](docs/dev/theming/) |

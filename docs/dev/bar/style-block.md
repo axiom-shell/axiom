@@ -2,12 +2,12 @@
 
 > **Files:** `qml/components/views/Settings/BarStyleBlock.qml`, `qml/components/views/Settings/BarLookSample.qml`, `qml/components/reusable/ChoiceTiles.qml`, `qml/components/reusable/PreviewTile.qml`, `qml/config/schema/definitions/widgets/BarStyle.yaml`, `qml/components/views/BarEditor/BarsPanel.qml`, `backend/internal/schema/yamlsrc/check.go`
 > **Config:** `Bars.style` (a `BarStyle`), and each bar's own `style` (`Bars.items[].style`)
-> **Related:** [Settings page](../core/settings-page.md), [Schema annotations](../core/schema-annotations.md), [Bar editor](bar-editor.md), [Shared UI pieces](../generated/shared-ui-pieces.md)
+> **Related:** [UI](../ui.md), [Config](../config.md), [Bar editor](bar-editor.md), [Shared UI pieces](../generated/shared-ui-pieces.md)
 
 Every BarStyle setting in one block: the settings page's wide Bar style card, and the bar editor's Style tab for the selected bar's style.
 
 ### Where it's used
-- **Settings page:** `Bars.style` has `x-row: BarStyleBlock`, so the whole object is one row on a card of its own, in the page's columns like any other ([schema annotations](../core/schema-annotations.md) › `x-row`). Edits go through the page's form (`SettingsManager`), as the page's own rows' do.
+- **Settings page:** `Bars.style` has `x-row: BarStyleBlock`, so the whole object is one row on a card of its own, in the page's columns like any other (`x-row`: `qml/config/schema/annotations.yaml`). Edits go through the page's form (`SettingsManager`), as the page's own rows' do.
 - **Bar editor:** `BarsPanel` puts the block on the Style tab (the tab's `styles` in `BarsConfig.editorTabs` are the sections it shows), over the selected bar's look, each section shared or the bar's own ([bar editor](bar-editor.md)). A shared section collapses to its heading and a link to the settings page's card. An owned section where some keys are still null (a bar saved when the sections were grouped otherwise, `BarManager.ownsAllStyle` false) says "Some of these follow the shared style." beside a "Make all this bar's own" button: `setStyleOwned(keys, true)`, one undo step, keys already set keeping their values.
 
 ### What it holds

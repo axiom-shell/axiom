@@ -13,7 +13,12 @@ import qs.components.methods
 // The greeter runs on the snapshot `axiom greeter` made from the exported
 // bundle, and writes nothing. Without axiom (qs started by hand) there is
 // no config: the shell shows only a notice (shell.qml, `available`).
-// docs/dev/core/config-manager.md
+// It owns `config` (as axiom has it, plus saves applied but not yet answered;
+// never an unsaved edit) and live: config with the previews laid over it, what
+// readers read. A first run (no config.json, defaults written) is said in
+// axiom's hello, and firstRun is acknowledged (config.ackFirstRun) so a QML
+// reload doesn't start the onboarding again.
+// docs/dev/config.md › Model
 QtObject {
   id: root
 
@@ -86,7 +91,11 @@ QtObject {
   }
 
   // `value` with the defaults of a schema definition (e.g. "Bar",
-  // "OverlayModule") filled in: a new entry for an editor to add
+  // "OverlayModule") filled in: a new entry for an editor to add.
+  // Editors create new entries with withDefaults(value, "Bar" | "BarWidget" |
+  // "Menu" | "OverlayView" | "OverlayModule"); a module shown outside a config
+  // entry (ModuleGrid.expand, a bar popout) gets its properties the same way,
+  // through OverlayConfig.moduleProperties(type, properties)
   function withDefaults(value, definition) {
     return SchemaValidation.applyDefaults(value, {
       "$ref": "#/definitions/" + definition

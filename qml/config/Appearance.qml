@@ -82,7 +82,8 @@ QtObject {
   // (assets/fonts, built by scripts/gen_icons.py), renamed so a system
   // copy is never drawn in its place. Loaded here, not by a service: every
   // icon reads this, in the shell and the greeter alike, so the font is
-  // there wherever one is drawn
+  // there wherever one is drawn. If the file can't be loaded, it warns once
+  // and icons show as their names
   readonly property string iconFamily: _iconFont.name || "Axiom Material Symbols"
   readonly property FontLoader _iconFont: FontLoader {
     source: Qt.resolvedUrl("../assets/fonts/MaterialSymbolsRounded.ttf")

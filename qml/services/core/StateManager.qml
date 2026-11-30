@@ -19,8 +19,9 @@ import qs.components.methods
 // the fallback too (StateShape).
 //
 // save/update write at once. saveLater is for frequent changes: it writes
-// within 500 ms of the first unsaved call, and a change in that window is
-// lost if the shell reloads (a singleton's onDestruction doesn't run at a reload).
+// within 500 ms of the first unsaved call, so a saveLater change in the last
+// 500 ms before a reload is lost (a singleton's onDestruction doesn't run at a
+// reload): anything that must survive uses save.
 QtObject {
   id: root
 

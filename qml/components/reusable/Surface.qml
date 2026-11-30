@@ -7,7 +7,7 @@ import qs.components.methods
 // The one way to draw a box: a Style surface tone, its translucent fill, its
 // hairline, and `ink`, the colours that read on it; text and icons inside
 // take it by default. Put content inside the Surface it sits on: a sibling
-// fill is not inherited. docs/dev/core/style.md.
+// fill is not inherited. docs/dev/ui.md.
 Rectangle {
   id: root
 

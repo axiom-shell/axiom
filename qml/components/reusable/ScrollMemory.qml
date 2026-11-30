@@ -7,7 +7,7 @@ import qs.services.ui
 // content usually grows for a moment after it's built (cards loading,
 // columns settling), so the spot is applied as soon as the content is long
 // enough, until it settles. An empty key keeps nothing, starting at the
-// top.
+// top. A jump cancels a restore still waiting for the page to grow.
 QtObject {
   id: root
 

@@ -2,7 +2,7 @@
 
 > **Files:** `backend/internal/timedate/`, `backend/internal/daemon/machine.go`, `qml/services/system/DateTimeManager.qml`, `qml/components/views/Settings/DateTimeStatus.qml`, `qml/config/DateTimeConfig.qml`, `qml/config/I18n.qml`, `qml/components/methods/DateFormats.qml`
 > **Config:** `DateTime.*` (reader `DateTimeConfig`); the machine's time zone, network time and clock are timedated's, not config
-> **Related:** [Clocks and time zones](clock-timezones.md), [i18n](../core/i18n.md), [System info](system-info.md), [Polkit](polkit.md), [Testing](../testing.md) › Machine settings
+> **Related:** [Clocks and time zones](clock-timezones.md), [UI](../ui.md), [System info](system-info.md), [Polkit](polkit.md), [Testing](../testing.md) › Machine settings
 
 Settings › System › Date & time: the machine's clock (`DateTimeStatus`, the top of the one Date & time card, its status in the header) and how every time and date in the shell reads (the section's fields). Tests: `tst_DateFormats`, `backend/internal/timedate`'s Go tests.
 

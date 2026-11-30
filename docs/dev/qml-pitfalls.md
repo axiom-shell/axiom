@@ -1,9 +1,5 @@
 # QML pitfalls
 
-> **Files:** `qml/components/reusable/StyledTextEntry.qml`, `qml/components/bar/BarWidgetHost.qml`, `qml/components/hosts/popout/BarPopouts.qml`, `qml/components/hosts/overlay/OverlaySlot.qml`, `qml/components/hosts/overlay/OverlayPanel.qml`
-> **Config:** none
-> **Related:** [Shared UI pieces](../generated/shared-ui-pieces.md), [Editors pattern](editors-pattern.md), [Shadows](../popouts/shadows.md), [Testing](../testing.md)
-
 Traps of QML, Qt's JS engine and Quickshell that have each cost a debugging session in axiom. Read it before writing QML; add one when a new trap bites.
 
 ### The JS engine

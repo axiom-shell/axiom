@@ -9,6 +9,12 @@
 // unquoted YAML 1.1 booleans (on, off, yes, no, y, n, which are enum values
 // here) or bare nulls, no duplicate or non-string keys, no NaN, Inf or
 // integers JSON can't hold exactly, one document per file.
+//
+// The assembler finds every type's schema.yaml under the three type roots
+// itself (index.yaml lists no type definitions) and expands it over its
+// kind's base, which adds the object shape, the type const, `id` and the
+// kind's common keys; a schema.yaml writes only what is particular to its
+// type.
 package yamlsrc
 
 import (

@@ -2,7 +2,7 @@
 
 > **Files:** `backend/internal/windowrules/`, `backend/internal/windowrules/fromwindow.go`, `backend/internal/windowrules/builtin.go`, `backend/internal/windowrules/engine/`, `backend/internal/powerprofiles/`, `backend/internal/daemon/windowrules.go`, `backend/internal/daemon/powerprofiles.go`, `backend/internal/procinfo/`, `backend/internal/compositor/windows/`, `backend/internal/compositor/place/`, `backend/internal/compositor/render/windowrules.go`, `qml/config/schema/sections/WindowRules.yaml`, `qml/config/schema/definitions/common/WindowRule.yaml`, `qml/config/schema/definitions/common/WindowRuleCondition.yaml`, `qml/config/schema/definitions/shared/WindowRuleWhen.yaml`, `tests/fixtures/windowrules/regex.json`, `qml/components/views/WindowRules/{WindowRules,RulesPanel,RuleInspector,KindBlock,SwitchesGroup}.qml`, `qml/components/forms/PickedChips.qml`, `qml/services/compositor/{WindowRulesManager,WindowRulesEditor}.qml`, `qml/components/methods/WindowRuleIssues.qml`, `qml/components/methods/DndHold.qml`, `qml/components/methods/HideFromHold.qml`, `qml/services/system/NotificationDnd.qml`
 > **Config:** `WindowRules.*` (no reader: the page edits a `ConfigDraft`; the daemon reads the rest)
-> **Related:** [Config modes](../compositor/config-modes.md), [Keybinds](../hyprland/keybinds.md), [Schema annotations](../core/schema-annotations.md), [Saved configs and sharing](../core/saved-configs-sharing.md)
+> **Related:** [Config modes](../compositor/config-modes.md), [Keybinds](../hyprland/keybinds.md), [Config](../config.md)
 
 The user's window rules: the model, its validation, the renderers that compile it, the writers that put the rules in each compositor's config, and the Window rules page that edits them.
 

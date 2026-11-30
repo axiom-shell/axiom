@@ -5,8 +5,14 @@ import QtQuick
 // rows) into newspaper columns, N of them: contiguous groups from the
 // units' heights, so the tallest column is as short as it can be. Wide
 // units span every column and cut the list into runs, as do units marked
-// as starting a run; each run is split on its own. No file access,
-// processes or services.
+// as starting a run; each run is split on its own. A wide card starts below
+// the tallest column of the run before it; wide cards ahead of every narrow
+// card stay at the top, any later one goes to the bottom
+// (SchemaLayout.categoryGroups), so it never cuts the columns partway down; a
+// run with fewer cards than columns widens to as many columns as it has cards
+// (`placeN` with `fill`). A card not built yet is split by `estimateHeight`
+// instead of 0, so cards arriving one per frame don't re-split the ones
+// already on screen. No file access, processes or services.
 QtObject {
   id: root
 

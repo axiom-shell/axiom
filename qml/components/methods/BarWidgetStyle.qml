@@ -60,7 +60,7 @@ import QtQuick
 // strokes and lines are never nudged.
 //
 // The math (mixing, compositing, contrast, nudging, readableOn) is
-// methods/Tone's, the shell's one copy (docs/dev/core/style.md); the
+// methods/Tone's, the shell's one copy (docs/dev/ui.md); the
 // functions here of those names call it.
 QtObject {
   id: root

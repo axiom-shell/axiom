@@ -14,6 +14,20 @@
 // another replaces it, as that file applies it again. Nothing loaded
 // changes a takeover setting (x-takeover): the store keeps them. Any format
 // axiom reads is taken (an older file is converted on the way).
+//
+// An applied file is saved as its own snapshot (example-<name>,
+// import-<title>, community-<id>, defaults). A name taken by one that isn't
+// a copy takes the next free one, example-a 2, so applying an example again
+// never replaces what was made of it, nor climbs to example-a 3. Restoring
+// keeps the running config first and drops the untouched copy it replaces,
+// except when restoring the active snapshot itself (Revert: its edits are
+// discarded).
+//
+// An example setup is built in the shell, exported with both switches off
+// unless it needs a command (an export holds only the look, minus defaults;
+// wallpapers, accounts and paths are machine scope and monitors go only by
+// place, so none is added by hand). Move it to data/examples/<name>.json
+// and fill in its `meta`: { "title": "…", "description": "…" }.
 package saved
 
 import (

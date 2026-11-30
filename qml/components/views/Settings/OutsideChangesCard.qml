@@ -17,7 +17,11 @@ import qs.components.methods
 // Its chip says how many, in the warning color while the compositor mode is
 // detached (axiom stopping leaves them). At the bottom, "Remove axiom from
 // this system…" opens the uninstall's confirm step (RemoveAxiomPanel,
-// docs/dev/backend/uninstall.md).
+// docs/dev/backend/uninstall.md). Each row has Undo (an inferred one
+// confirms first) and chips for Inferred, Changed since, Gone and System.
+// RemoveAxiomPanel is built only while open: the uninstall plan by step, the questions as
+// switches with their defaults, and the login-screen step first while it is
+// installed.
 FoldingCard {
   id: root
 

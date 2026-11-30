@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/apps/CalendarManager.qml`, `qml/services/apps/CalendarPageState.qml`, `qml/services/apps/EventDraft.qml`, `backend/internal/calendar/`, `backend/internal/calendar/ical/`, `backend/internal/daemon/calendar.go`, `qml/config/CalendarConfig.qml`, `qml/components/views/Settings/CalendarAccountsCard.qml`, `qml/components/methods/CalendarEvents.qml`, `qml/components/content/Calendar/Calendar.qml`, `qml/components/content/Agenda/Agenda.qml`, `qml/components/content/ClockCalendar/ClockCalendar.qml`, `qml/components/content/parts/calendar/`, `qml/components/views/CalendarPage/CalendarPage.qml`
 > **Config:** `Calendar.*` (reader `CalendarConfig`)
-> **Related:** [Secrets](../core/secrets.md), [Services pattern](../core/services-pattern.md), [Notifications](notifications.md), [Lockscreen](lockscreen.md), [Greeter runtime](greeter-runtime.md)
+> **Related:** [Services](../services.md), [Notifications](notifications.md), [Lockscreen](lockscreen.md), [Greeter runtime](greeter-runtime.md)
 
 CalDAV accounts, read-only .ics feeds and local calendars: synced and edited through the axiom daemon, editing events, reminders, and the calendar UI parts.
 
@@ -32,7 +32,7 @@ CalDAV accounts, read-only .ics feeds and local calendars: synced and edited thr
 
 ### Calls
 - `calendar.discover`, `calendar.sync`, `calendar.save`, `calendar.delete` through `BackendManager.call`; the sync, save and delete take the `range` and every account with its shown calendars (`_accounts`).
-  - Passwords never pass through QML: the calls send each account's id, and package calendar looks its password up itself (`backend/internal/secrets`: the keyring, then secrets.json under `calendar:<id>`; [Secrets](../core/secrets.md)), never logging or writing it. A CalDAV account with no password saved fails as `no_password`, before any request.
+  - Passwords never pass through QML: the calls send each account's id, and package calendar looks its password up itself (`backend/internal/secrets`: the keyring, then secrets.json under `calendar:<id>`; [Services](../services.md)), never logging or writing it. A CalDAV account with no password saved fails as `no_password`, before any request.
   - Removing an account in the Accounts card leaves its password: CalendarManager clears it once a save drops the id from the saved config (`CalendarConfig.savedPasswordIds`), so a reset draft keeps it. A new account's id skips the saved ones, so it never takes a removed account's password before that save.
 - A failure is an RPC error with an `axerr` kind; `_failure` turns it into the result callers get, `{ ok: false, kind, message }`. The shell adds one kind of its own, `no_calendars`; a read-only calendar's edit is `refused` before any call.
 - `errorText(result)` turns these into words by kind (`unauthorized`, `unavailable`, `not_found`, `no_calendars`, `conflict`, `refused`, `no_password`, `bad_reply`); any other kind shows its message.
@@ -100,7 +100,7 @@ CalDAV accounts, read-only .ics feeds and local calendars: synced and edited thr
 - Fired ids are kept for two days in `~/.local/state/axiom/ui/calendar.json`.
 
 ### Opening the page
-- The month's 42 day cells (`MonthGrid`, also the Clock/Calendar module's) are streamed in (`StreamedLoader`, [streamed building](../core/streamed-building.md)), each keeping its place in the grid. Paging a month updates them in place.
+- The month's 42 day cells (`MonthGrid`, also the Clock/Calendar module's) are streamed in (`StreamedLoader`, [UI](../ui.md)), each keeping its place in the grid. Paging a month updates them in place.
 - `request` (`{ kind: "new" | "day", key, page }`) is what `openPage(request)` asked for, with the page it opens:
   - the CalendarPage view;
   - else the page with a Calendar module;

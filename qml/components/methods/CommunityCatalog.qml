@@ -7,6 +7,16 @@ import QtQuick
 // it is checked before use: ids and file paths by pattern (a path never
 // leaves its setup's folder), hashes by shape. No files, processes or
 // services: CommunitySetupsManager downloads and applies.
+// `parse` gives the setups newest first, or null for another `format`; an
+// entry's id is checked by pattern, each file's `path` inside setups/<id>/
+// (no `..`, no absolute path), each `sha256` as 64 hex digits; a malformed
+// entry is dropped, a repeated id kept once. `compatible` means its config
+// version is one this axiom migrates (format-1 versions are converted).
+// `about` is made inert Markdown (raw HTML escaped, images links), so
+// showing it loads nothing; everything else from the catalog is shown as
+// plain text, and only http(s) links open. `search` needs every word (by
+// `Search.score` over title, author, description, theme and tags) and every
+// tag.
 QtObject {
   id: root
 

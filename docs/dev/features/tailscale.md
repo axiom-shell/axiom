@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/apps/TailscaleManager.qml`, `qml/config/TailscaleConfig.qml`, `qml/components/bar/widgets/Tailscale/Tailscale.qml`, `qml/components/content/Tailscale/Tailscale.qml`, `backend/internal/tailscale/tailscale.go`, `backend/internal/daemon/topics.go`
 > **Config:** `Tailscale.*` (reader `TailscaleConfig`); the bar widget's own settings are only about the bar
-> **Related:** [Services pattern](../core/services-pattern.md) (polled topics), [Protocol](../backend/protocol.md), [Networking and Bluetooth](networking-bluetooth.md) (the Network card's Tailscale line)
+> **Related:** [Services](../services.md) (polled topics), [Protocol](../backend/protocol.md), [Networking and Bluetooth](networking-bluetooth.md) (the Network card's Tailscale line)
 
 Tailscale's state for the bar widget, its popout and the overlay module, shaped like Claude usage: the `Tailscale` section (Modules category) holds what every widget shares, the widget only its look and click command.
 

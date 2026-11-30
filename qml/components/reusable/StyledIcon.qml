@@ -5,7 +5,9 @@ import qs.components.methods
 
 // A Material Symbols icon: `text` is its name ("wifi"), or several names
 // separated by spaces or newlines. Anything else (a glyph or text a user
-// typed into an icon field) is drawn in the text font instead.
+// typed into an icon field) is drawn in the text font instead. The font is
+// Appearance.iconFamily; if it can't be loaded, it warns once and icons show
+// as their names.
 StyledText {
   id: root
 

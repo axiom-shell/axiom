@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/system/TimeZoneManager.qml`, `qml/components/methods/TimeZones.qml`, `backend/internal/tz/`, `backend/internal/daemon/tools.go`, `qml/components/content/Clock/Clock.qml`, `qml/components/content/WorldClocks/WorldClocks.qml`, `qml/components/bar/widgets/Time/Time.qml`
 > **Config:** module/widget `timezone` properties (no section of its own)
-> **Related:** [Services pattern](../core/services-pattern.md), [Schema annotations](../core/schema-annotations.md), [Desktop](desktop.md), [Utility modules](../overlay/utility-modules.md)
+> **Related:** [Services](../services.md), [Config](../config.md), [Desktop](desktop.md), [Utility modules](../overlay/utility-modules.md)
 
 How clocks show another time zone (the JS engine has no Intl), plus the Clock module's styles.
 
@@ -46,4 +46,4 @@ How clocks show another time zone (the JS engine has no Intl), plus the Clock mo
 ### Picking a zone
 - Long option lists use `x-control: "search"`; the time zones are one.
 - In `SchemaField` that is a typed `StyledComboEntry`, which takes only listed values.
-- See [Schema annotations](../core/schema-annotations.md).
+- See [Config](../config.md).

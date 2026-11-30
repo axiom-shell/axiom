@@ -15,6 +15,9 @@ import qs.services.core
 // "community-<id>", the active one. Every
 // download goes through the daemon (community.fetch) and is checked
 // against the catalog's sha256. Nothing here runs in the greeter.
+// Nothing touches the network until shown: the gallery card, `/config
+// community` and the IPC list / apply call open(), which reads the cached
+// index.json and refreshes it once per session.
 QtObject {
   id: root
 
@@ -251,7 +254,8 @@ QtObject {
 
   // Downloads `files` (_file's), then calls done({ ok: { dest: true },
   // failures: ["dest: reason"] }); a call that failed as a whole fails
-  // every file
+  // every file. Sent repeatable after re-exec: it goes again once the
+  // daemon is back
   function _fetch(files, done) {
     BackendManager.call("community.fetch", {
       "files": files

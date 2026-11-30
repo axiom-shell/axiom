@@ -43,7 +43,9 @@ QtObject {
   // name (the query's spaces read as underscores), else every query word
   // starting one of its search words or name parts, which ranks with a name
   // matched inside a word;
-  // the catalog's order breaks ties. No query: the most popular
+  // the catalog's order breaks ties. No query: the most popular. That word
+  // test is a plain substring check, not `score`: its fuzzy pass over every
+  // icon's search words took 55-140 ms a keystroke, the check ~10 ms
   function rankIcons(entries, query, limit) {
     const q = String(query ?? "").trim().toLowerCase();
     if (q === "")

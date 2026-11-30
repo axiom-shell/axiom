@@ -2,7 +2,7 @@
 
 > **Files:** `qml/components/bar/widgets/base/BarWidget.qml`, `qml/components/bar/widgets/base/WidgetSegments.qml`, `qml/components/bar/widgets/base/ValueGraphic.qml`, `qml/components/methods/ValueGraphics.qml`, `qml/config/schema/definitions/widgets/BarDisplay.yaml`, `qml/config/schema/definitions/kinds/WidgetBase.yaml`, `qml/components/bar/widgets/SystemStats/SystemStats.qml`, `qml/components/bar/widgets/CustomWidget/CustomWidget.qml`
 > **Config:** a bar widget's `properties.appearance` (`style`, `segments`, `width`); a custom widget's `bar`
-> **Related:** [The widget template](widget-style.md), [Custom widgets](../features/custom-widgets.md) › The bar widget, [Config manager](../core/config-manager.md#the-shape-of-configjson-format-2)
+> **Related:** [The widget template](widget-style.md), [Custom widgets](../features/custom-widgets.md) › The bar widget, [Config](../config.md) › Invariants
 
 How a bar widget with a value, a time or a long text draws it: one set of styles shared by the built-in widgets and custom widgets, drawn by the same code.
 

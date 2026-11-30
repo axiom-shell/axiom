@@ -3,7 +3,7 @@
 An OSD system is one feature's contribution to the on-screen display: a status icon (tile), a level bar, a card saying what changed, or a mix. Users add it to an OSD from the Add picker in Settings. At the end you have a folder with a pure definition of what each change shows, a watcher that feeds it from services, and timeline tests that pin the behaviour down.
 
 **Copy from:** `qml/components/surfaces/osd/systems/Caffeine/` (a toggle: one tile and a four-line watcher) with its rows in `tests/osd/Caffeine.js`; `systems/Privacy/` (a set of members, its card built by the engine from `roles` and `groups`); `systems/Drives/` (events: `model: "event"`, `pulse()`, a clickable card handled in the watcher).
-**Background:** [OSD](../dev/features/osd.md) (its **Engine** section is the contract), [actions](../dev/core/actions.md); the type's `schema.yaml`
+**Background:** [OSD](../dev/features/osd.md) (its **Engine** section is the contract), [services](../dev/services.md); the type's `schema.yaml`
 
 ## Files
 1. `qml/components/surfaces/osd/systems/<Type>/<Type>.qml`: the **definition**, an `OSDSystem`. It is pure, and the folder name is the type.
@@ -11,7 +11,7 @@ An OSD system is one feature's contribution to the on-screen display: a status i
 3. `qml/components/surfaces/osd/systems/<Type>/schema.yaml`: the system's item in an OSD's `systems` list. The build expands it over `qml/config/schema/definitions/kinds/OSDSystemBase.yaml` (which adds `quiet` and the optional `tile` and `card` switches) and registers it; nothing else to list.
 4. `tests/osd/<Type>.js` and its `.import` plus `files` entry in `tests/osd/index.js`. Rows that span systems go in `tests/osd/Cross.js`.
 5. Optionally `systems/<Type>/design/<File>.qml`: a view only this system uses, named by `design` on an `exposes` entry.
-6. If clicking a tile should run something new, add the action first ([actions](../dev/core/actions.md) › Adding an action), then name it in `action` on the `exposes` entry.
+6. If clicking a tile should run something new, add the action first (`docs/recipes/service.md` › Steps), then name it in `action` on the `exposes` entry.
 
 Translation files need nothing: the pre-commit hook adds new strings to every language.
 

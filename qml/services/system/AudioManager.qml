@@ -210,7 +210,8 @@ QtObject {
   // contains one of `apps` (case-insensitive),
   // by app in the listed order, so the first listed app's stream comes
   // first. With `other`, the first stream no `excluded` entry matches
-  // instead (by binary or application name).
+  // instead (by binary or application name). Recording streams are left out:
+  // an app's mic capture shares its name.
   function matchStreams(apps, other, excluded) {
     const lower = list => (list ?? []).map(a => String(a).toLowerCase()).filter(a => a !== "");
     const wanted = lower(apps);

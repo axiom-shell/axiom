@@ -5,11 +5,12 @@ paths:
 
 # Services (`qml/services/`)
 
-Docs: `docs/dev/core/services-pattern.md` and the feature's doc. Public API per service: the file itself. Recipes: `/service`, `/launcher-command`.
+Docs: `docs/dev/services.md` and the feature's doc. Public API per service: the file itself. Recipes: `/service`, `/launcher-command`.
 
 - **Folders** are QML modules (`import qs.services.<folder>`): `core/` (config, theme, the daemon bridge and its funnels, secrets), `compositor/`, `session/` (lock, auth, greeter, idle, polkit), `system/` (desktop basics every user has), `ui/` (the shell's own surfaces and editors), `apps/` (optional features and integrations). A new service goes in the folder its domain fits, never directly in `qml/services/`.
 - **Non-singletons** a service builds (`ConfigDraft`, `OwnerRegistry`, `IpcTarget`, `GridEditor`, …) live beside their owner, are named for what they are (never `*Manager`), and their file comment names the owner.
 - Expose readonly properties, signals and functions; private members start with `_`.
+- **Config reads** go through a reader property (`BarsConfig.liveBars`), never inline `ConfigManager.live.<Section>.<key>` in a binding: the reader property re-evaluates on every commit but notifies only when its value object changed.
 - **Polled data**: wrap a private `OwnerRegistry`. Prefer polling in the daemon (a `topics.Source`, `docs/dev/backend/protocol.md` › Polled topics): pass the merged request to `BackendManager.acquire(topic, …)` while `_consumers.active` (copy `TailscaleManager.qml`). Polled in QML: the shortest interval asked (with a floor), the Timer running only while `_consumers.active`, the command through `CommandManager.run`.
 - **IPC**: `property IpcTarget _ipc: IpcTarget { target: "…"; function x(): void {…} }` with typed parameters (copy `IdleManager.qml`); never `IpcHandler`. Document the target in the `docs/usage.md` IPC table. A service reached only by IPC is listed in `qml/shell.qml`'s `_services`.
 - **Editors** own a `ConfigDraft` and their selection (`select*()`); pages never assign them.

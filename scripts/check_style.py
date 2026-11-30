@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """The style lint: keep colours, text sizes, weights and text rendering on the Style roles.
 
-Every hit fails (docs/dev/core/style.md; the checks are listed in
+Every hit fails (docs/dev/ui.md; the checks are listed in
 docs/dev/testing.md > The checks). The rules are `RULES`: each id and what it fails.
 
 A line is waived with `// style-exempt: <reason>`, a file with an
 entry in scripts/style-exceptions.json (rules and reason; an entry no longer needed
-fails). A public `Style` member nothing reads fails too.
+fails). The role check fails a public `Style` member (a property or function not starting with `_`) that
+no .qml under qml/ outside Style, StyleInk and StyleTextRole reads as `Style.<member>`, as `unused role`.
+The pieces count as readers (Surface, StateLayer, FocusRing, Skeleton, StyledScrollIndicator and
+BarColors read the `fill*`, `ink*`, `state*` and `focus*` roles), and a role returned by `toneColor`,
+`textRole`, `iconSize` or `inkOf` counts as read when that function is read (`StyledText.tone: "success"`
+reaches `successText` through `toneColor`).
 
   scripts/check_style.py                  every hit, then the role check; exit 1 on any
   scripts/check_style.py --files F...     the hits of these files only; exit 1 on any

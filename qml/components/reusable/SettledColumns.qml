@@ -3,6 +3,12 @@ import QtQuick
 import qs.components.methods
 
 // Columns that settle: units placed by ColumnSplit, their splits followed while settling (after a build, a resize or relayout()) and fixed once no split height has changed for a quiet spell, so a unit folding later never moves across columns.
+// Units follow their heights live (a folding card moves the ones below it),
+// but the splits only change while settling: after a build (a new category or
+// search), a resize (the column count counts again) or Fold all. They are
+// fixed once no height has changed for 150 ms (a literal: animNormal is 0
+// with motion off, which would fix them before cards load). A unit built
+// after the block settled makes it settle again.
 QtObject {
   id: root
 

@@ -6,7 +6,7 @@ import qs.components.methods
 
 // A single-line text field in a FieldFrame (a caller makes it
 // frameless with `color: "transparent"; outlined: false`). It writes every keystroke
-// back to `text`: push values in and act on textEdited (see docs/dev/core/qml-pitfalls.md).
+// back to `text`: push values in and act on textEdited (see docs/dev/qml-pitfalls.md).
 // `clearable` (search boxes) adds an X at the right while it holds text,
 // which empties it as a typed edit and keeps the focus in it; with
 // `escapeClears`, Escape does too (passed on when it's already empty).

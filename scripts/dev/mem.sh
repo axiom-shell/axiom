@@ -6,7 +6,7 @@
 # with the render threads (one QSGRenderThread per window that has drawn)
 # counted apart, and gpu: the window buffers, layers and captures the PID
 # holds in VRAM/GTT, which RSS doesn't see (a cost is rss + gpu). Baseline
-# and how to run it: docs/dev/core/memory.md.
+# and how to run it: docs/dev/testing.md › Memory and timing.
 #
 # The JS heap is only known when the shell logs its collections: start it
 # with QT_LOGGING_RULES=qt.qml.gc.allocatorStats.debug=true in its

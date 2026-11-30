@@ -9,6 +9,14 @@
 // clears them (secrets.set, secrets.clear) and asks where they are.
 // Secrets reach secret-tool through stdin, never argv, and are never
 // logged.
+//
+// The scopes are provider: chat API keys, and calendar: calendar account
+// passwords. A lookup tries a provider's `keyEnv` environment variable
+// first (chat only), then the keyring, then secrets.json. A provider's key
+// sits under its bare id (as before scopes existed); any other under
+// <scope>:<id>. The uninstall counts axiom's Secret Service items by
+// object paths only, never a value (Count), and clears them with
+// `secret-tool clear service axiom` (ClearAll).
 package secrets
 
 import (
