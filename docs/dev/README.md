@@ -38,7 +38,7 @@ Rules and their statements: `scripts/check_names.py` `RULES`, not restated here.
 - Services `*Manager` (`EngineTrace`, a registry that owns no domain, is the one singleton service without the suffix), the non-singleton parts beside them named for what they are (`ConfigDraft`, `OwnerRegistry`, `DeadlineTicker`); readers per section, `Config`-suffixed where the name is a type (`OSDConfig`), and one exposing the saved config says so (`BarsConfig.savedBars`); hosts say what they host (`BarWidgetHost`, `OverlaySlot`); content by module type or popout name; Qt control stand-ins `Styled*`; composites named for what they are.
 - A surface window gets a `Window` suffix when its shell entry shares the name (`qml/shell/PowerMenu` → `PowerMenuWindow`). Root ids are `root`. Bar widget and content names may overlap, but no file may see both.
 - Tests: `tests/tst_<Stem>.qml` tests that stem. Scripts: `check_<what>.py|sh`, `gen_<what>.py`.
-- Docs: kebab-case file names; an area doc is a flat file under `docs/dev/` named for its area, and an area without one is still in the folder docs › Areas names.
+- Docs: kebab-case file names; a hand doc is one of 4 root docs or 12 area docs, flat under `docs/dev/`, each named for its area (› Areas).
 
 ## Areas
 

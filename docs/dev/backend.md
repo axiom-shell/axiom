@@ -36,6 +36,7 @@ The `axiom` binary (`backend/`): the parent process of the shell (`axiom run`) a
 - Each security rule is its home's comment: a connection's peer must be the same user (`rpc.SamePeerUser`), and a hello as the shell must come from the shell axiom runs (`Daemon.isShell`); the runtime folder (`xdg.PrivateDir`, `xdg.RuntimeRoot`), the lock before a stale socket goes (`rpc.Listen`), writes (`fsx`), received descriptors (`unixmsg`), a command's environment and secrets (`command`), other processes (`procinfo`), and the lock screen's one way out ([surfaces](surfaces.md) › Invariants).
 - A call meets one of three guards: shell only, writable, lock only. Shell only (`fromShell`) guards each method that reads or changes what is the user's: the clipboard, files, devices, clock and account, the session's processes, the compositor's config, IPC targets and the lock's state. Writable (`Daemon.writable`) is config writes, the `share.*` and `saved.restore` applies and the binds' commit, refused `incompatible`. Lock only is `ipc.call`'s `lockscreen` target (the lock screen's one way out, above).
 - Bump `protocol` (`qml/config/json/backend.json`, whose comment says when) before saving the QML that speaks the new one: the shell reads the file for each hello (`BackendManager._protocol`), so QML saved first reloads into a shell the old daemon still accepts. A new method, push or topic needs no bump: an older peer never calls or hears it. A client newer than the daemon is `Daemon.upgradeTarget`'s.
+- Machine setters are shell-only: setters `fromShell`, interactive authorization on the AccountsService ones (polkit asks through axiom's agent when the rules want it); a refusal is `refused`.
 - Window rule problems come from Go only (`windowrules.Validate`), and there is no preview: `WindowRules` is not in `CompositorConfigManager._layerSections`. The rest is `WindowRulesEditor`'s comment.
 
 ## Decisions
@@ -46,6 +47,7 @@ The `axiom` binary (`backend/`): the parent process of the shell (`axiom run`) a
 ## Engines and patterns
 - A new piece of the daemon is a `part` (`daemon/tasks.go`; copy-from `daemon/idle.go`, the `go-seam` family's `part` in `scripts/patterns.json`): it goes in `Run`'s parts and its methods in `methodSets` (`daemon/contract.go`); its goroutines go through `tasks.Go`, and work that mustn't overlap itself is a `kicker`.
 - The window rules engine (`windowrules/engine/engine.go`) decides the shell effects for every compositor alike: its package comment says what it sees, its stages are the file's comments.
+- A D-Bus follower (`udisks`, `bluez`, `nmvpn`) reads `GetManagedObjects` once, one subscription for every signal after it, so they arrive in order, and resyncs when the service restarts or the bus reconnects (`NameOwnerChanged`).
 - A polled topic is a `topics.Source` (listed in `daemon/topics.go`), a push an `rpc.Push` declared in `daemon/methods.go`: [the service recipe](../recipes/service.md).
 
 ## Testing
