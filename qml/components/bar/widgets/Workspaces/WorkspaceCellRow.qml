@@ -61,7 +61,7 @@ Item {
   readonly property var _lengths: WorkspaceCells.roomed(_contents.map(c => c.length), _rooms)
   readonly property var _layout: WorkspaceCells.layout(_lengths, spacing, _activeIndex, properties.wideActive ? cellLook.length : 0)
   // Measured from the cells' lengths to be, never their gliding ones
-  // (composition.md › Bar motion), and clipped to it: a cell that left the
+  // (docs/dev/bar.md › Invariants), and clipped to it: a cell that left the
   // active state still shrinking, the active box wrapping past an end
   readonly property real _measured: _layout.total
   implicitWidth: isVertical ? cells.implicitWidth : _measured

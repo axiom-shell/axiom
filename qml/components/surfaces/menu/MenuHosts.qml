@@ -24,6 +24,15 @@ import qs.components.hosts.popout
 // screen (`_openerRect`); the free host's box goes first when it was open
 // there, and it moves to another widget the same way (the box out at the
 // first, in at the next).
+//
+// A menu already open in its own window that a widget's hover opens here:
+// the edge host waits until the free host has finished closing
+// (`_freeKept`, one tick after the free hosts' `occupied`). Closing, the
+// edge host stays loaded until the pill has drawn back (`_edgeOccupied`).
+// `_openerAnchor` follows the widget that asks only while the box is
+// closed; a widget gone while the menu is open there (`_openerGone`)
+// closes it, and one whose position is unknown (`openerRect` null) opens
+// it in its own window instead.
 Scope {
   id: root
 

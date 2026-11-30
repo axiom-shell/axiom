@@ -1,5 +1,5 @@
 {
-  "_comment": "Bar widgets allowed to break a rule of check_structure's bar widget template (docs/dev/bar/widget-style.md › The widget template). Each says why; an entry no longer needed fails the check.",
+  "_comment": "Bar widgets allowed to break a rule of check_structure's bar widget template (docs/recipes/bar-widget.md › Steps: how to add an entry). Each says why; an entry no longer needed fails the check.",
   "types": {
     "Workspaces": {
       "reason": "segmented cells: interactive cells with their own state, hover, click and run shape, window strips and a gliding indicator, not icon-plus-label parts; colours still come from the core through CellLook",

@@ -2,7 +2,7 @@
 
 > **Files:** `qml/shell/Overlay.qml`, `qml/components/hosts/overlay/OverlayPanel.qml`, `qml/components/hosts/overlay/OverlayPages.qml`, `qml/components/hosts/overlay/OverlayGrid.qml`, `qml/components/hosts/overlay/PageBox.qml`, `qml/components/hosts/overlay/OverlayPage.qml`, `qml/components/hosts/overlay/ModuleGrid.qml`, `qml/components/hosts/overlay/OverlaySlot.qml`, `qml/components/hosts/overlay/OverlayPageNavigator.qml`, `qml/components/views/base/BaseView.qml`, `qml/components/views/Custom/Custom.qml`, `qml/components/methods/GridPlacement.qml`, `qml/components/methods/Sizing.qml`, `qml/config/OverlayConfig.qml`
 > **Config:** `Overlay.items`, `Widget.cardSize`, `Widget.contentSize`, `Overlay.navigator`, `Overlay.navigatorLabels`, `Overlay.animation`, `Overlay.showBackdrop`, `Overlay.backdrop`
-> **Related:** [UI](../ui.md), [Content roots](content-roots.md), [Writing modules](writing-modules.md), [Layouts editor](layouts-editor.md), [Menus](../menus/overview.md)
+> **Related:** [UI](../ui.md), [Content roots](content-roots.md), [Writing modules](writing-modules.md), [Layouts editor](layouts-editor.md), [Popouts](../popouts.md)
 
 How the overlay turns `Overlay.items` into pages, and a page's modules into a grid of slots: views, the pure grid maths in `GridPlacement`, per-screen card sizing and what is loaded when. Read this before touching a view, the grid or overlay loading.
 
@@ -41,7 +41,7 @@ Pure, tested by `tst_GridPlacement`.
 - `rectPx(place, sizes)`: places a module, each edge rounded to a whole px (not its size, so neighbours keep their gap). Each slot clips its module, and a clip on a fractional edge shaves the pixel a module draws its stroke in (a borderless Chat's composer in an edge menu).
 - `fitScale`: how much an area's room shrinks modules reaching some bounds.
 - `overlayLayout(height, card, zoom)`: a page's drawn card, unit and zoom, and whether the height capped the cards (see [Sizing](#sizing)).
-- Edge menu geometry (see [Menu hosts](../menus/hosts.md)):
+- Edge menu geometry (see [Popouts](../popouts.md)):
   - `menuLattice` / `latticeOf`: the cells a menu sits on along its edge. As many as fit between the frame's pads, centred there, moved `gridOffset` px.
   - `menuCell` / `alongStart` / `menuAlong`: where its modules start (centred on the lattice, `offset` cells on, kept on it).
   - `offsetFor` / `offsetRange`: the offset for a cell, and those that keep it on the lattice.
@@ -73,9 +73,9 @@ Two sizes everywhere: **Card size** (how big module cards are) and **Content siz
 | Global (`Interface`) | `cardSize` % | `contentSize` % | — | personal |
 | Custom page | factor 50-100 | factor 50-100 | yes | `PageSizing` |
 | Tool page | follows Content | factor 50-100, zooms the whole page | — | `ToolSizing` |
-| Edge menu, desktop item, lock screen, login screen | factor 50-200 | factor 50-200 | yes | `Sizing` ([menus](../menus/hosts.md)) |
-| Built-in bar popout (popout on, no menu) | follows Content | factor 50-200, zooms the whole popout | — | `ContentSizing` (`PopoutSizing`) ([popouts](../popouts/hosts-and-switching.md#sizing)) |
-| Custom widget popout | factor 50-200 | factor 50-200 | yes | `Sizing`, personal like the widget ([popouts](../popouts/hosts-and-switching.md#sizing)) |
+| Edge menu, desktop item, lock screen, login screen | factor 50-200 | factor 50-200 | yes | `Sizing` ([popouts](../popouts.md)) |
+| Built-in bar popout (popout on, no menu) | follows Content | factor 50-200, zooms the whole popout | — | `ContentSizing` (`PopoutSizing`) ([popouts](../popouts.md)) |
+| Custom widget popout | factor 50-200 | factor 50-200 | yes | `Sizing`, personal like the widget ([popouts](../popouts.md)) |
 | Module (on any surface) | its grid's w × h | factor 50-200 | — | ModuleBase `contentSize` |
 
 - The Layouts page isn't in config: it follows the global sizes alone.
@@ -96,7 +96,7 @@ Cards follow the screen; text and controls don't. A monitor's cards are its card
 - Views receive it as `grid` (`BaseView`) and size everything from `grid.unit` / `grid.span(n)` / `grid.sizes(bounds, stretch)`, passing plain numbers down to content. Text and widget sizes stay the shell's px tokens; the zoom scales them with the cards.
 - Each `OverlayPage` draws its page in a `PageBox` at `contentZoom` (`zoom × fitScale`, Item.scale on the box); the overlay's box (a `page` Surface with the `borderSubtle` hairline) is sized in drawn px to the current page's (`OverlayPage.drawnWidth` / `drawnHeight`), so its border and radius stay crisp. It casts a soft shadow (`Style.shadowSoft`, an `OutsideShadow` of a plain copy of the box's shape) while the shell's shadow switch is on, except where the compositor's blur would frost it (`Appearance.blur && BlurManager.shadowsApart`). `PageBox` is the one piece that scales a page: the overlay's pages, `PageWindow` and the onboarder all use it, with the room (`roomWidth` / `roomHeight`), `fitHeight` (off for a window, which fills its height) and `fitCap` (the onboarder's) they differ in.
   - The box scales from its top left, placed on a whole px, and the grid knows what it's drawn at (`OverlayGrid.drawnZoom`, which each host binds to its `PageBox.contentZoom`), so `GridPlacement.rectPx` puts every slot's edges on whole drawn px: each card's border falls on the screen's pixels alike, never smeared over two at some zooms.
-  - Menus, the desktop, the lock screen and the greeter zoom each module's content instead (`ModuleGrid.zoom`), keeping their grid in drawn px with its gaps scaled to its cards (`OverlayGrid.gap`, `GridPlacement.gapOf`), so the grid is the overlay's scaled: see [Menu hosts](../menus/hosts.md).
+  - Menus, the desktop, the lock screen and the greeter zoom each module's content instead (`ModuleGrid.zoom`), keeping their grid in drawn px with its gaps scaled to its cards (`OverlayGrid.gap`, `GridPlacement.gapOf`), so the grid is the overlay's scaled: see [Popouts](../popouts.md).
   - `StyledIcon` finds the `contentZoom`s up its parents (multiplied) and, scaled, draws unfilled symbols with the distance-field renderer (a native glyph blurs when scaled; a filled one stays native, as distance fields blot its contours).
 - A page that still doesn't fit (wider than the screen, higher than two cards) is shrunk as a whole by its `PageBox.fitScale` (the room over what the page draws, width and height; at most 1, or `fitCap`).
 - A page slides in `OverlayPage`, which moves its own `PageBox`: during a slide between pages of different sizes the box resizes, as it does for pages of different widths. Tool pages (`BaseView.pageWidth`) are the same width at the same Content size, so switching between them never resizes the box; two tool pages at different Content sizes differ in width.

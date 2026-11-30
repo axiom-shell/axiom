@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/apps/NotesManager.qml`, `qml/config/NotesConfig.qml`, `qml/components/content/Notes/Notes.qml`, `qml/components/content/parts/notes/NoteEditor.qml`, `qml/components/content/parts/notes/NoteBlock.qml`, `qml/components/content/parts/notes/NoteBrowser.qml`, `qml/components/methods/NoteMarkdown.qml`
 > **Config:** `Notes.*` (reader `NotesConfig`)
-> **Related:** [Launcher](launcher.md), [Menus](../menus/overview.md), [Writing modules](../overlay/writing-modules.md)
+> **Related:** [Launcher](launcher.md), [Popouts](../popouts.md), [Writing modules](../overlay/writing-modules.md)
 
 Notes are Markdown files edited in place by the Notes overlay / menu module, with shared documents, a block editor, a file browser and search.
 

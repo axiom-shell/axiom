@@ -9,7 +9,10 @@ import qs.components.methods
 // along the bar for the bar's gradient, and from those `colors` (muted and
 // pressed as set), `drawnColors` (and a pulse between it and its muted
 // self) and `paint`, the colors its parts draw in. BarWidget's, which
-// passes its inputs through as its own.
+// passes its inputs through as its own. Fill on hover is one output: every
+// part with nothing to draw (fill, stroke, indicator of a widget or cell)
+// rests on the colour it fades to at alpha 0, never on bare transparent, so
+// the fill fades in from nothing rather than through black.
 QtObject {
   id: root
 

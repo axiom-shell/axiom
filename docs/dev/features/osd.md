@@ -2,7 +2,7 @@
 
 > **Files:** `qml/config/OSDConfig.qml`, `qml/shell/OSD.qml`, `qml/components/surfaces/osd/OSDHost.qml`, `qml/components/surfaces/osd/OSDTriggers.qml`, `qml/components/surfaces/osd/design/`, `qml/components/surfaces/osd/engine/OSDSystem.qml`, `qml/components/surfaces/osd/engine/OSDWatch.qml`, `qml/components/surfaces/osd/engine/OSDSystemHost.qml`, `qml/components/surfaces/osd/systems/`, `qml/components/methods/OSDEngine.qml`, `qml/components/methods/OSDParts.qml`, `qml/components/views/Settings/OSDListCard.qml`, `qml/components/views/Settings/OSDSystemsEditor.qml`, `qml/components/views/Settings/OSDBarsEditor.qml`, `qml/config/schema/definitions/kinds/OSDSystemBase.yaml`, `tests/tst_OSDSystems.qml`, `tests/tst_OSDEngine.qml`, `tests/tst_OSDParts.qml`, `tests/osd/`
 > **Config:** `OSD.*` (reader `OSDConfig`); entries are `definitions/OSDEntry`, their `systems` items the `OSDSystem` kind (each system's `schema.yaml`)
-> **Related:** [Recipe: a new OSD system](../../recipes/osd-system.md), [Services](../services.md), [Brightness](brightness.md), [Screenshots and recording](screenshots-recording.md), [Lock keys](lock-keys.md), [Drives](drives.md), [Held off an edge](../popouts/held-off-edge.md), [Edge attach](../popouts/edge-attach.md), [Popout registry](../popouts/registry.md), [Dock](dock.md)
+> **Related:** [Recipe: a new OSD system](../../recipes/osd-system.md), [Services](../services.md), [Brightness](brightness.md), [Screenshots and recording](screenshots-recording.md), [Lock keys](lock-keys.md), [Drives](drives.md), [Popouts](../popouts.md), [Dock](dock.md)
 
 The on-screen displays: levels (volumes, the microphone, brightness) as bars, the state of the machine as status icons (lock keys, the keyboard layout, the audio devices, toggles, connections, a recording, the camera and a screen share), and cards saying what just happened (a device switched, a VPN up, a drive mounted, a screenshot taken, a message, the track playing). Each OSD is a configurable `EdgePopout` showing an ordered list of **systems**, one per feature (Audio, Privacy, Vpn, …), each a folder of its own; one engine judges every system's changes alike, and the OSD shows whichever changed last.
 
@@ -162,8 +162,8 @@ Each system's bar keys (`OSDLevelBar`, or the key's `design`: Audio's `VolumeBar
 ### Surface (`qml/shell/OSD`)
 - One `EdgePopout` per enabled OSD (`OSDConfig.shownIds`), on each screen its `screen` puts it on (`General.screensFor`).
 - It is keyed by id, so editing an OSD's settings updates it in place instead of rebuilding every OSD.
-- Placed at its `edge` / `position`. With `detached` it is held off the edge, `distance` across the free screen, sliding or fading in (`animation`), as a dock is (see [Held off an edge](../popouts/held-off-edge.md)).
-- **Popout claim:** it uses `layerNamespace: "axiom-osd"` and claims as kind `osd` (`claimKey` `osd:<id>:<screen>`), so it closes under a higher popout and won't open under one (see [Popout registry](../popouts/registry.md)).
+- Placed at its `edge` / `position`. With `detached` it is held off the edge, `distance` across the free screen, sliding or fading in (`animation`), as a dock is (see [Popouts](../popouts.md)).
+- **Popout claim:** it uses `layerNamespace: "axiom-osd"` and claims as kind `osd` (`claimKey` `osd:<id>:<screen>`), so it closes under a higher popout and won't open under one (see [Popouts](../popouts.md)).
 - `keepLoaded: true`: the systems report their own changes, so their watchers must exist while the OSD is closed.
 - Hiding: the parts' own times (`OSDHost`'s `collapse` → `hide()`, see What shows › Times); the host's own countdown (`timeout`) only runs while nothing is out (opened from its hover strip with nothing to show).
 

@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/ui/LauncherManager.qml`, `qml/services/ui/LauncherCommands.qml`, `qml/services/ui/LauncherConfigBrowser.qml`, `qml/services/ui/LauncherFiles.qml`, `qml/components/surfaces/launcher/Launcher.qml`, `qml/components/surfaces/launcher/LauncherPanel.qml`, `qml/components/surfaces/launcher/LauncherRow.qml`, `qml/components/views/Settings/LauncherPlace.qml`
 > **Config:** `Launcher.*` (reader `LauncherConfig`)
-> **Related:** [Launcher providers](launcher-providers.md), [File search](file-search.md), [Config](../config.md), [Edge attach](../popouts/edge-attach.md), [Dock](dock.md), [OSD](osd.md)
+> **Related:** [Launcher providers](launcher-providers.md), [File search](file-search.md), [Config](../config.md), [Popouts](../popouts.md), [Dock](dock.md), [OSD](osd.md)
 
 This doc covers the app launcher: how search text becomes rows, how the window is placed, how input is routed to providers, and how `/` commands and `/config` work. The providers (calculator, clipboard, emoji) are in [launcher-providers.md](launcher-providers.md), the files (`~`) in [file-search.md](file-search.md).
 
@@ -13,11 +13,11 @@ This doc covers the app launcher: how search text becomes rows, how the window i
 - `reverse` puts the field at the bottom and lays the list out bottom to top.
 
 ### Placement
-`Launcher.qml` places the panel in one `EdgePopout`, the way every detached surface is placed (an OSD, a dock, a floating edge menu, the window switcher): `edge`, `position` along it, `detached`, and when detached a `distance` (0–50%) across the free screen and an `animation` ([Held off an edge](../popouts/held-off-edge.md)).
+`Launcher.qml` places the panel in one `EdgePopout`, the way every detached surface is placed (an OSD, a dock, a floating edge menu, the window switcher): `edge`, `position` along it, `detached`, and when detached a `distance` (0–50%) across the free screen and an `animation` ([Popouts](../popouts.md)).
 - **Detached** (`held`): its gaps are `ScreenEdgeManager.heldGaps`, the automatic gaps with the one across its edge pushed in by `distance` of the room left. 0% lines it up with the window border, 50% centres it. Its depth across is the panel's tallest (`maxContentDepth`), so it doesn't move as results come and go.
   - `animation` Slide slides it in from off the screen, over the bars; Fade fades it in where it sits.
 - **Attached:** it grows out of the border or bar at `position` on its edge.
-- **Both:** it claims `launcher:<screen>`, so it closes the popouts it covers ([Registry](../popouts/registry.md)). On a side edge its height runs along the edge, so the panel holds its tallest (`LauncherPanel.holdHeight`, the blocks against the field) instead of the window keeping room across (`maxContentDepth`); on the top or bottom edge the box grows from that edge, so it holds it too when the field is at its other end (reversed under the top edge, not reversed over the bottom one), and the field stays put.
+- **Both:** it claims `launcher:<screen>`, so it closes the popouts it covers ([Popouts](../popouts.md)). On a side edge its height runs along the edge, so the panel holds its tallest (`LauncherPanel.holdHeight`, the blocks against the field) instead of the window keeping room across (`maxContentDepth`); on the top or bottom edge the box grows from that edge, so it holds it too when the field is at its other end (reversed under the top edge, not reversed over the bottom one), and the field stays put.
 - **Settings card:** its top is `LauncherPlace` (the section's `x-intro`, a `PlaceIntro`): the `ScreenSpotPicker` every placed surface has, its nine spots (the centre, each edge's middle, the corners) and a drag (at an edge it attaches, elsewhere it detaches at that distance), over the place fields.
 
 ### Motion

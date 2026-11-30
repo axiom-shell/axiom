@@ -12,7 +12,10 @@ import qs.services.compositor
 // show live on the running menus (ConfigManager.previews) until saved or
 // reset, and `previewing` holds one menu open to try them on
 // (MenuManager opens and closes it). The selected menu's modules are
-// edited through `layout` (GridEditor).
+// edited through `layout` (GridEditor). "Show on screen" on a free menu
+// opens the first enabled edge menu with a Submenu module opening it
+// (submenuParentOf, previewParent, held as the preview is), else the free
+// menu on its own at its freeAnchor.
 QtObject {
   id: root
 
@@ -372,7 +375,10 @@ QtObject {
   }
 
   // One of the selected menu's own fields (not its columns), by key or
-  // dotted path into its groups ("open.onHover", "layout.grid.fine")
+  // dotted path into its groups ("open.onHover", "layout.grid.fine").
+  // grid.fine has each unit split in two each way: it rescales the places
+  // (GridPlacement.scalePlace) and `offset` so modules stay put, as the lock
+  // screen's does; sizing edits go through Sizing.editedIn.
   function updateMenuField(key, value) {
     const menu = root.selectedMenu();
     if (key === "fineGrid")

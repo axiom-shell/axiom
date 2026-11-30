@@ -440,8 +440,9 @@ QtObject {
     // How deep the plain fill it joins runs, from the screen edge to its
     // attach edge: the border's margin, or a floating or pill bar's empty
     // depth it grows over (merged, between). A host takes it off its
-    // padding on the attach side, so its content is as far from the
-    // screen edge as from its other sides. None where it stands on
+    // padding on the attach side (never the stroke), so its content is as
+    // far from the screen edge as from its other sides, where the padding
+    // alone used to sit on top of the margin. None where it stands on
     // something with content of its own (a pill or island, a solid bar,
     // an integrated menu), nor held or detached (a box of its own)
     const plainJoin = !p.held && !detached && !onPill && (bar ? fromOuter : !ownBar) && !((p.menuZone ?? 0) > 0);

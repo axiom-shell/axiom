@@ -1,10 +1,9 @@
 pragma Singleton
 import QtQuick
 
-// A bar widget's display-style graphic (ValueGraphic,
-// docs/dev/bar/display-styles.md): the style it draws as, and its extent
-// across the bar, from config, for the room at a run's end
-// (BarWidget.contentAcross)
+// A bar widget's display-style graphic (ValueGraphic): the style it
+// draws as, and its extent across the bar, from config, for the room at a
+// run's end (BarWidget.contentAcross)
 QtObject {
   id: root
 

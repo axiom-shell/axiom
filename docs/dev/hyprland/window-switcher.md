@@ -54,7 +54,7 @@ sway fires a release bind only when no other key came between, and niri has no r
 - `qml/shell/WindowSwitcher` builds one `EdgePopout` per screen, with no hover trigger, and shows it on the monitor the switcher opened on. It is placed as the launcher is ([Launcher](../features/launcher.md) › Placement): `edge`, `position` along it, and `detached`.
   - **Detached** (the default, centred: `distance` 50%): held off its edge `distance` across the free screen, sliding in or fading in (`animation`).
   - **Attached:** growing out of the border or bar on its edge.
-  - It claims `switcher:<screen>` (ranked `launcher`), so it closes the popouts it covers ([Registry](../popouts/registry.md)). It closes when the switcher does, not on hover loss (`autoDismiss` off).
+  - It claims `switcher:<screen>` (ranked `launcher`), so it closes the popouts it covers ([Popouts](../popouts.md)). It closes when the switcher does, not on hover loss (`autoDismiss` off).
 - **Settings card:** its top is `WindowSwitcherPlace` (the section's `x-intro`, a `PlaceIntro`), as the launcher's.
 - It holds `surfaces/switcher/SwitcherStrip`: `SwitcherTile`s by count, placed by `WindowOrder.tileGrid` in `order` (left to right, right to left, top to bottom or bottom to top). A line holds as many as fit in 80% of the screen that way; they wrap to another row (below) or column (to the right) only past that.
 - Each tile shows the overview's `WindowPreview` (live while selected), or the app icon when `previews` is off, over the title.

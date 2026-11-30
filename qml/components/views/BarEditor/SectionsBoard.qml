@@ -18,7 +18,11 @@ import qs.components.views.base
 // between the title and the first section. A chip's right
 // click opens its menu; while the board has focus (a chip clicked) it
 // takes Delete, Ctrl+D, Alt+arrows, Escape and Ctrl+Z / Ctrl+Shift+Z /
-// Ctrl+Y.
+// Ctrl+Y. The fit line is built from the live reports: a selected widget
+// with no room somewhere (selectedCrowdedOn, the narrowest such screen)
+// gets Raise priority (Raise priority drops last: one above every other widget's),
+// and, for an elastic one, Set max length (fittingMax, from the report's
+// sections and the selected measure; not offered when no cap would do).
 FocusScope {
   id: root
 

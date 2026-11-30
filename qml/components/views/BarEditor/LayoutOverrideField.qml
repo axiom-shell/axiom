@@ -7,7 +7,9 @@ import qs.components.forms
 // switch for setting it by hand, then the stepper (the AutoNumberField both
 // share). Unset leaves the widget's own sizing, so no number shows that would
 // read as a real value. A null and an undefined `value` both mean unset;
-// unsetting emits undefined.
+// unsetting emits undefined. A fixed key list never rebuilds (the inspector's
+// Repeater model), so an edit, which rebuilds the selected widget's config,
+// leaves a field alone mid-step; a committed null is edited(undefined).
 FormRow {
   id: root
 

@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/ui/ShellManager.qml`, `qml/services/ui/SurfaceManager.qml`, `qml/config/General.qml`, `qml/components/reusable/SurfaceGroup.qml`, `qml/components/hosts/overlay/ReservedAreaWindow.qml`
 > **Config:** `General.screen`, `General.primaryMonitor`; each surface's own `screen` (a `ScreenTarget`: OSD, overlay, launcher, notifications, power menu, docks, bars, menus)
-> **Related:** [Popout registry](../popouts/registry.md), [Lockscreen](../features/lockscreen.md), [Greeter runtime](../features/greeter-runtime.md), [Polkit](../features/polkit.md), [Screenshots and recording](../features/screenshots-recording.md)
+> **Related:** [Popouts](../popouts.md), [Lockscreen](../features/lockscreen.md), [Greeter runtime](../features/greeter-runtime.md), [Polkit](../features/polkit.md), [Screenshots and recording](../features/screenshots-recording.md)
 
 `ShellManager` holds the shell's signals (power menu, launcher, overlays, the OSD's Show and messages, with the `osd` IPC target that sends them) that modules connect to instead of calling each other directly, link navigation, and which screen answers a shortcut. Which surfaces are up, and which windows focus grabs let through, is `SurfaceManager`: [The surface registry](#the-surface-registry).
 

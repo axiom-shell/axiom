@@ -100,10 +100,10 @@ Item {
   // a popout notes the cursor when its anchor loses hover, and before
   // dismissing checks it: if it hasn't moved, hover was lost under it, not
   // by leaving, and the popout stays until the next hover change (or the
-  // cursor moving, checked every parkCheckInterval). Only the anchor's: any
-  // other hover lost (the content's, a submenu closing, `keepAlive`) is
-  // nothing mapping under the pointer, and a pointer still since leaving
-  // would otherwise hold the popout open. Hovering anything again forgets it.
+  // cursor moving, checked every parkCheckInterval). It arms only when the
+  // anchor loses hover: any other hover lost (the content's, a submenu
+  // closing, `keepAlive`) is nothing mapping under the pointer, and a
+  // pointer still since leaving would otherwise hold the popout open. Hovering anything again forgets it.
   property var _lostCursor: null
   readonly property int parkCheckInterval: 1000
 

@@ -24,8 +24,9 @@ Item {
   default property alias content: contentArea.children
 
   // Room past its bounds where its content may still draw (a shadow), on
-  // every side but the one it slides in from: only that side
-  // is cut, hiding the content until it has slid out
+  // every side except the one it slides in from: only that side
+  // is cut, hiding the content until it has slid out, which also keeps
+  // the shadow off the bar the surface grows from
   property real overflow: 0
   // At least this much room past its start or end side beside its slide
   // (left and right when it slides up or down, top and bottom when it

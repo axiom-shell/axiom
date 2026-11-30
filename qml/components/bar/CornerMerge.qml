@@ -10,7 +10,10 @@ import qs.components.hosts.popout
 // (grown if the bar has none there, BarContainer.setRequest) runs on past
 // this pill's join fillet, straight off its own end, its far stroke left
 // open where this pill joins it, so the two read as one with a single
-// concave corner, as against a solid bar.
+// concave corner, as against a solid bar. The far stroke opens where the
+// fillet's stroke ends (`_filletTip`: its centre line, half a stroke in from
+// the pill's far edge, on whole pixels): open any further and a row of the
+// corner shows through.
 PillStretch {
   id: root
   // A BarContainer (typed var: its own members are read)

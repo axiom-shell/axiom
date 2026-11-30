@@ -104,9 +104,9 @@ How each part works is in [docs/dev/](docs/dev/README.md), one doc per topic: re
 | I want to… | Start at |
 | --- | --- |
 | Add a bar widget, overlay module, setting, launcher command, theme integration, … | Its recipe in [docs/recipes/](docs/recipes/): files to touch and one to copy |
-| Change a bar widget or the bar's look | [docs/dev/bar/](docs/dev/bar/) |
-| Change menus, overlay pages or modules | [docs/dev/menus/](docs/dev/menus/), [docs/dev/overlay/](docs/dev/overlay/) |
-| Change a popout | [docs/dev/popouts/surface-context.md](docs/dev/popouts/surface-context.md) |
+| Change a bar widget or the bar's look | [docs/dev/bar.md](docs/dev/bar.md) |
+| Change menus, overlay pages or modules | [docs/dev/popouts.md](docs/dev/popouts.md), [docs/dev/overlay/](docs/dev/overlay/) |
+| Change a popout | [docs/dev/popouts.md](docs/dev/popouts.md) |
 | Change a feature (launcher, lock screen, dock, notifications, …) | `docs/dev/features/<feature>.md` |
 | Change something about settings or the config | [config](docs/dev/config.md) |
 | Build UI | [shared-ui-pieces](docs/dev/generated/shared-ui-pieces.md): reuse what's there before drawing a new card or row |

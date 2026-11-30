@@ -2,7 +2,7 @@
 
 > **Files:** `qml/components/hosts/overlay/ModuleGrid.qml`, `qml/components/hosts/overlay/ExpandedModule.qml`, `qml/components/hosts/overlay/OverlaySlot.qml`, `qml/components/content/base/Card.qml`, `qml/components/content/base/Panel.qml`, `qml/components/content/parts/ExpandButton.qml`, `qml/components/methods/GridPlacement.qml`
 > **Config:** module `properties.grow` (every module whose schema has `grow:`)
-> **Related:** [Writing modules](writing-modules.md), [Pages and grid](pages-and-grid.md), [Grid canvas](grid-canvas.md), [Menu hosts](../menus/hosts.md), [Popout edge attach](../popouts/edge-attach.md)
+> **Related:** [Writing modules](writing-modules.md), [Pages and grid](pages-and-grid.md), [Grid canvas](grid-canvas.md), [Popouts](../popouts.md)
 
 Two runtime ways a module gets more room than its `place`: **growing** (taking extra rows while its content wants them) and **expanding** (a detail view over the whole grid, like Android's quick settings). Neither changes the config.
 

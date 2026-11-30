@@ -27,6 +27,11 @@ import qs.components.hosts.window
 // An integrated edge menu holds no popout claim: it takes no part in
 // resolving which popouts give way to which (PopoutManager's); its exclusive
 // zone pushes the others inwards instead.
+// It reports its zone by its id (ScreenEdgeManager.setZone: one that moves
+// edge or screen leaves nothing behind, and menus on one edge add up).
+// It has no SubPopout, so Submenu rows are inert here. Its framed box
+// keeps its fill and stroke in the menu window in every mode, the one
+// exception to a backed chrome drawing its content only.
 PopoutWrapperBase {
   id: root
 

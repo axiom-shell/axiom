@@ -9,7 +9,7 @@ import qs.components.bar.widgets.base
 
 // CPU / memory / temperature / GPU / disk readouts from SystemManager, one
 // segment per metric switched on (`items`, WidgetSegments) in the display
-// style (docs/dev/bar/display-styles.md). The box takes the worst state and
+// style (methods/ValueGraphics). The box takes the worst state and
 // only a hot metric is in the warning colour; a metric the machine can't
 // report (no GPU, no CPU sensor) is hidden. One box, each metric a
 // segment (its own icon part on a split bar).

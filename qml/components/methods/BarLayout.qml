@@ -8,7 +8,13 @@ import QtQuick
 // widget (a Spacer) takes the free room on its side of the bar, shared
 // with the other spacers there, and keeps at least its `pref` (its
 // minimum gap) when crowded; in the center it pushes the groups outside
-// the one kept centered out to the sides (centerSplit).
+// the one kept centered out to the sides (centerSplit). A joined boundary
+// (sectionJoins) keeps the gap between a section's widgets (`groupSpacing`:
+// none in a powerline, a separator mark's room with marks on) instead of
+// the gap between sections (boundaryGaps), so the two sections' runs read
+// as one. A join is decided from the config's shape and what each widget
+// shows, never from where things land, and never moves the center's
+// centered group under `lockCenter`.
 QtObject {
   id: root
 

@@ -14,7 +14,9 @@ import qs.components.methods
 // from `picked`.
 // Previews are made once from the build queue (a StreamedLoader with `always`)
 // and kept up to date in place: a new option value or property is set only
-// where it differs, so handing equal ones again redraws nothing.
+// where it differs, so handing equal ones again redraws nothing. An owner
+// whose values change in place (the settings draft) hands a copy: the same
+// object would never compare different.
 TileFlow {
   id: root
 
