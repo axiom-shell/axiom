@@ -418,7 +418,7 @@
     "members": [
       "backend/internal/daemon/*.go"
     ],
-    "doc": "docs/dev/backend/README.md",
+    "doc": "docs/dev/backend.md",
     "recipe": "",
     "rules": [],
     "editPoints": {

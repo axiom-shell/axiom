@@ -23,7 +23,7 @@ import (
 )
 
 // uninstallPart: what the Settings button "Remove axiom from this system"
-// asks (docs/dev/backend/uninstall.md): the plan an uninstall would carry
+// asks (`backend/internal/uninstall/uninstall.go`): the plan an uninstall would carry
 // out, and starting it, detached, so it outlives this daemon (which it
 // quits first).
 func (d *Daemon) uninstallPart() part {

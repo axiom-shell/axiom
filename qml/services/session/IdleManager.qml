@@ -7,7 +7,7 @@ import qs.services.core
 import qs.services.apps
 
 // Idle: what happens when you step away (the Idle section), run by the
-// axiom daemon (idle.state: docs/dev/features/idle.md), and the caffeine
+// axiom daemon (idle.state), and the caffeine
 // switch that keeps the session awake. Caffeine is the daemon's to apply
 // (`idle.caffeine`, sent whether Idle is on or not): it holds axiom's own
 // idle off and a logind idle inhibitor, which a user's own hypridle

@@ -4,7 +4,7 @@ How every service and surface of axiom works. Read the area's doc (› Areas) be
 
 ## Layering
 
-Dependencies point one way: pure helpers (`qml/components/methods/`) at the bottom, then the data owners (`ConfigManager`, `ThemeManager`, `I18n`), the config readers, the services (which own every side effect: processes, dispatches, file writes, polling), and the UI on top. A lower layer never reads a higher one; [services.md](services.md) and [config.md](config.md) have the detail. Side effects are moving into the Go daemon: the shell's services run commands, read files and keep state through `CommandManager`, `FileManager` and `StateManager`, which ask the `axiom` binary ([backend](backend/README.md)).
+Dependencies point one way: pure helpers (`qml/components/methods/`) at the bottom, then the data owners (`ConfigManager`, `ThemeManager`, `I18n`), the config readers, the services (which own every side effect: processes, dispatches, file writes, polling), and the UI on top. A lower layer never reads a higher one; [services.md](services.md) and [config.md](config.md) have the detail. Side effects are moving into the Go daemon: the shell's services run commands, read files and keep state through `CommandManager`, `FileManager` and `StateManager`, which ask the `axiom` binary ([backend](backend.md)).
 
 ## Layout
 

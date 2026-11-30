@@ -7,7 +7,6 @@
 // General › Default apps: the browser, file manager, terminal, …), writes
 // a change into the user's own list, and turns what's to be opened (a
 // role, a URL, a path) into the command that opens it (`axiom open`).
-// Docs: docs/dev/features/default-apps.md.
 //
 // A type's default (Default): the first installed entry a Default
 // Applications line lists, unless a more important list's Removed

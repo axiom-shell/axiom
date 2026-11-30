@@ -8,7 +8,7 @@
 // or logind's idle inhibitors (systemd-inhibit), and always for axiom's
 // caffeine and the window rules' keep awake, which also hold a logind
 // idle inhibitor of their own (Idle on or off) for a user's own idle
-// daemon. Docs: docs/dev/features/idle.md.
+// daemon.
 //
 // There is no Wayland inhibitor for caffeine: one needs a surface, and
 // Hyprland (0.57) decides whether an inhibitor counts when it's made,

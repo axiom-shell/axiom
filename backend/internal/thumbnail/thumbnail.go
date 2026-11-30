@@ -8,7 +8,7 @@
 // priority: a 50 MP image decodes into ~200 MB that must not land in the
 // daemon), at most two at once, one per file however often it's asked; a
 // file that fails is recorded under fail/axiom-1 and not tried again
-// until it changes. Docs: docs/dev/features/file-search.md.
+// until it changes.
 //
 // The child has a 512 MiB Go memory limit. A file over 50 MP or 64 MiB is
 // refused and recorded as failed; an SVG under 1 MiB is its own thumbnail.

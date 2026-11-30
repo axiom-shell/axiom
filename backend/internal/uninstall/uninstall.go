@@ -1,5 +1,5 @@
 // Package uninstall takes axiom's footprint out of the user's home and
-// session (docs/dev/backend/uninstall.md): the compositor configs given
+// session: the compositor configs given
 // back, the ledger's changes undone, the lines install.sh added taken out,
 // what a crash left, the installed files, the portal restarted, the
 // keyring and the folders, each as the user answered. Build says what that

@@ -94,7 +94,7 @@ for f in "${changed[@]}"; do
   backend/* | qml/config/json/backend.json | qml/config/json/theme-defaults.json) go=1 ;;
   # The contrast pairs the Go side (palette) and tst_Tone both read
   tests/fixtures/style/contrast.json) go=1 ;;
-  # The shared fixtures: both sides replay them (docs/dev/backend/README.md)
+  # The shared fixtures: both sides replay them (docs/dev/testing.md › Shared fixtures)
   tests/Shared.qml | tests/RepoFiles.qml | scripts/dev/fixtures.py | scripts/generate.sh) go=1 fixtures=1 tests+=(Shared) ;;
   esac
   case "$f" in

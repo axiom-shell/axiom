@@ -17,7 +17,7 @@ import (
 var update = flag.Bool("update", false, "rewrite testdata/<kind>.want.json from what the watcher makes now")
 
 // recording is testdata/<kind>.json: a session in nested Hyprland, sway or
-// niri (docs/dev/features/window-rules.md › Watching windows). To record
+// niri (`backend/internal/compositor/windows/windows.go`). To record
 // again, run the same script nested in each: open window A, then open B (its
 // title changes), float it, tile it again, fullscreen it and leave, move it to
 // workspace 2, open an X11 window, focus A, close the X11 window then B,

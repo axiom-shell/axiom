@@ -1,5 +1,5 @@
 // Package fsx is how axiom touches files it owns: atomic replacement and
-// lock files. Rules (docs/dev/backend/README.md › Security): a write never
+// lock files. Rules (docs/dev/backend.md › Invariants): a write never
 // leaves a half-written file and never follows a symlink planted where its
 // temp file goes; a lock is held on a file of its own, never on the file it
 // guards (a rename replaces that file's inode).

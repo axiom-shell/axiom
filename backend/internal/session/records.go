@@ -1,6 +1,5 @@
 // Package session is what axiom leaves in the user's session while it runs
-// and takes out again when it stops, however it stops (docs/dev/backend/
-// session-teardown.md): the compositor's runtime layer, the polkit agents
+// and takes out again when it stops, however it stops: the compositor's runtime layer, the polkit agents
 // and units it stopped, a user's wlsunset, the niri portal line. Two
 // versioned records say what to undo (a runtime one in the display's
 // runtime folder, a state one beside the other state), Teardown undoes it,

@@ -13,7 +13,7 @@ import (
 )
 
 // `axiom footprint`: what axiom changed outside its own folders, and taking
-// it out again (docs/dev/backend/footprint.md). It works on the ledger
+// it out again (docs/dev/backend.md › Model). It works on the ledger
 // itself, so it runs without a daemon (the uninstall uses it); a daemon
 // that answers is told afterwards, and Settings' card refreshes.
 func footprintCommand() *Command {

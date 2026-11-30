@@ -808,7 +808,7 @@ def qml_marked_calls(text, unreadable):
             what = f"{method}'s params" if method else "a call naming its method at runtime"
             problems.append((line, f"the contract check can't read {what} ({' '.join(src.split())[:60] or 'no params'}): "
                                    "write the method as a string literal and the params as an object literal, "
-                                   "or mark the line `// rpc: unchecked (<reason>)` (docs/dev/backend/protocol.md › Changing the protocol)"))
+                                   "or mark the line `// rpc: unchecked (<reason>)` (`.claude/rules/services.md`)"))
     for m in QML_RPC_UNCHECKED.finditer(text):
         line = text.count("\n", 0, m.start()) + 1
         if line not in used:

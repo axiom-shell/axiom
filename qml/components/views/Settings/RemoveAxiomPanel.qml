@@ -11,7 +11,7 @@ import qs.components.views.base
 import qs.components.methods
 
 // The confirm step of Settings › General's "Remove axiom from this system"
-// (docs/dev/backend/uninstall.md), opened by OutsideChangesCard: what the
+// (`backend/internal/uninstall/uninstall.go`), opened by OutsideChangesCard: what the
 // daemon says an uninstall would do (grouped by step), the lines it leaves
 // for you and the backups it keeps, the same questions `axiom uninstall`
 // asks as switches (each with its default), and, while the login screen is

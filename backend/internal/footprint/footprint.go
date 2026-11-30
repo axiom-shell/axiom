@@ -1,5 +1,5 @@
 // Package footprint is the ledger of what axiom changes outside its own
-// folders (docs/dev/backend/footprint.md): a file of a theme integration, a
+// folders: a file of a theme integration, a
 // line in an app's config, a gsettings key, a default app, an input method
 // setting. Every change is recorded before it happens, with what was there
 // (Prior) and what axiom wrote (Wrote), so it can be listed and undone

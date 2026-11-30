@@ -4,7 +4,7 @@ import QtTest
 // Replays the shared fixtures (tests/fixtures/shared/, listed in its
 // index.json) through the JS helpers: each case's output must be its
 // expected file byte for byte. The axiom binary's tests replay the same
-// cases (docs/dev/backend/README.md › Shared fixtures).
+// cases (docs/dev/testing.md › Shared fixtures).
 TestCase {
   id: test
   name: "Shared"

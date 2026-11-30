@@ -5,7 +5,7 @@
 // held for microseconds; inotify watches folders up to a budget, and a
 // stat pass in the same child checks the rest; the index is cached on
 // disk and loaded at start. It also answers searches, folder listings and
-// the recent files. Docs: docs/dev/features/file-search.md.
+// the recent files.
 //
 // One rule shapes it: building and keeping the index never slows anything
 // down. The crawl is a process and not an idle thread because the

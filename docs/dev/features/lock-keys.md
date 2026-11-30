@@ -2,7 +2,7 @@
 
 > **Files:** `backend/internal/lockkeys/lockkeys.go`, `backend/internal/daemon/topics.go`, `backend/internal/daemon/greeter.go`, `qml/services/system/LockKeysManager.qml`, `qml/components/reusable/CapsLockHint.qml`, `qml/components/reusable/StyledTextEntry.qml`, `qml/components/reusable/PasswordEntry.qml`, `qml/components/bar/widgets/LockKeys/LockKeys.qml`, `qml/components/surfaces/osd/systems/LockKeys/`
 > **Config:** none of its own; the LockKeys widget's settings (`shows`, `hideWhenOff`, its colors)
-> **Related:** [Services](../services.md) (polled topics), [Protocol](../backend/protocol.md), [Shared UI pieces](../generated/shared-ui-pieces.md) (`StyledTextEntry`, `PasswordEntry`), [Surfaces](../surfaces.md)
+> **Related:** [Services](../services.md) (polled topics), [Backend](../backend.md), [Shared UI pieces](../generated/shared-ui-pieces.md) (`StyledTextEntry`, `PasswordEntry`), [Surfaces](../surfaces.md)
 
 Whether Caps Lock, Num Lock and Scroll Lock are on: every password field warns about Caps Lock by itself, the LockKeys bar widget shows the keys that are on, and the OSD shows a key toggling.
 

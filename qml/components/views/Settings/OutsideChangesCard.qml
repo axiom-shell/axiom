@@ -11,13 +11,13 @@ import qs.components.methods
 
 // Settings page, General (a category card, wide): what axiom changed
 // outside its own folders (the footprint ledger,
-// docs/dev/backend/footprint.md), grouped by the setting that caused it,
+// docs/dev/backend.md › Model), grouped by the setting that caused it,
 // each with its status and an Undo that takes out only axiom's own change,
 // and Undo all (not the system's own choices, not what axiom only inferred).
 // Its chip says how many, in the warning color while the compositor mode is
 // detached (axiom stopping leaves them). At the bottom, "Remove axiom from
 // this system…" opens the uninstall's confirm step (RemoveAxiomPanel,
-// docs/dev/backend/uninstall.md). Each row has Undo (an inferred one
+// `backend/internal/uninstall/uninstall.go`). Each row has Undo (an inferred one
 // confirms first) and chips for Inferred, Changed since, Gone and System.
 // RemoveAxiomPanel is built only while open: the uninstall plan by step, the questions as
 // switches with their defaults, and the login-screen step first while it is

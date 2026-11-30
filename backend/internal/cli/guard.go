@@ -22,7 +22,7 @@ func guardCommand() *Command {
 		Summary: "Undo axiom's session effects if the daemon dies (started by axiom run)",
 		Hidden:  true,
 		Help: `What the daemon starts so that a crash or a kill leaves nothing behind
-(docs/dev/backend/session-teardown.md): it waits, with the daemon's
+(docs/dev/backend.md › Model): it waits, with the daemon's
 pidfd as descriptor 3, for the daemon or the compositor to end, then runs
 the teardown the daemon didn't. --stage1 starts it in a session of its own
 and returns; never run it by hand.`,

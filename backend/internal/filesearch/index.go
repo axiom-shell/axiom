@@ -6,7 +6,7 @@
 // segments), the ranking (Search.score's tiers, recency and use), the
 // on-disk cache's format, the excludes, and the recent files' xbel.
 // fileindex fills and watches it; the daemon's filesearch part answers
-// from it. Docs: docs/dev/features/file-search.md.
+// from it.
 //
 // A search matches every space-separated token, the first 8: each costs a
 // search two tables the index's size. Smart case: an upper-case letter

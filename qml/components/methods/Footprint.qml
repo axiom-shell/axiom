@@ -1,7 +1,7 @@
 pragma Singleton
 import QtQuick
 
-// What the footprint ledger (docs/dev/backend/footprint.md) shows of the
+// What the footprint ledger (docs/dev/backend.md › Model) shows of the
 // settings: which fields write outside axiom's folders (`x-footprint`), the
 // value that turns one off, and the ledger's rows grouped and named for the
 // General card. No file access, processes or services.

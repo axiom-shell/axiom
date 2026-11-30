@@ -1,4 +1,4 @@
-// Package engine is the window rules engine: it follows the compositor's windows (compositor/windows), matches them against the usable window rules with their process facts (procinfo), and holds each rule's while-effects as their triggers say (windowrules.Hold), for the daemon to publish (docs/dev/features/window-rules.md › The engine).
+// Package engine is the window rules engine: it follows the compositor's windows (compositor/windows), matches them against the usable window rules with their process facts (procinfo), and holds each rule's while-effects as their triggers say (windowrules.Hold), for the daemon to publish.
 //
 // It sees only windows.Window, the process facts procinfo gives and the
 // shell's supports, never which compositor: windowrules' match.go and

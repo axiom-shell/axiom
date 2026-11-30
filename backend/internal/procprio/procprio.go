@@ -3,7 +3,7 @@
 // disk priority (it gets the CPU and the disk only when nothing else
 // wants them), the thumbnail child at nice 10 with the lowest best-effort
 // disk priority. Threads made later inherit both from the thread that
-// makes them. Docs: docs/dev/features/file-search.md.
+// makes them. Docs: `backend/internal/fileindex/service.go`.
 package procprio
 
 import (

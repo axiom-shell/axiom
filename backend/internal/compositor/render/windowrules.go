@@ -133,7 +133,7 @@ func opacityText(pct int) string { return fmtNum(float64(pct) / 100) }
 
 // HyprRuleLines are the rules as Hyprland Lua `hl.window_rule` lines. A rule
 // with a live kind also gets a tag rule for the look effects the daemon gives
-// a window it matches itself (Placement in docs/dev/features/window-rules.md);
+// a window it matches itself (Placement in `backend/internal/windowrules/place.go`);
 // place.hypr tags the window.
 func HyprRuleLines(set RuleSet) ([]string, []Unwritten) {
 	rules, left := compile(set, rulePrinter{placed: func(string, windowrules.WindowEffects) bool { return false }})

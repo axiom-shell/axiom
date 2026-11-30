@@ -20,7 +20,7 @@ import (
 	"github.com/axiom-shell/axiom/backend/internal/testkit"
 )
 
-// The uninstall's round trip (docs/dev/backend/uninstall.md): install.sh as a
+// The uninstall's round trip (`backend/internal/uninstall/uninstall.go`): install.sh as a
 // user would run it (the clone, the binary built from it, desktop entries,
 // the portal's files, the autostart lines), axiom run from that install with
 // everything applied, then `install.sh --uninstall --yes --purge-all

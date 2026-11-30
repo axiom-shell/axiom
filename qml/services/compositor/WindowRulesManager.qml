@@ -8,7 +8,7 @@ import qs.services.core
 import qs.services.system
 import qs.services.ui
 
-// The user's window rules (docs/dev/features/window-rules.md): the Window
+// The user's window rules (docs/dev/backend.md › Model): the Window
 // rules page's editor, the report on the saved rules, and the engine's
 // state (windowRules.state: which open windows each rule matches, the
 // while-effects in force and what the sway look leaves to the rules).

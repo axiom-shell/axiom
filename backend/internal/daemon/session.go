@@ -18,7 +18,7 @@ import (
 )
 
 // What the session effects of the daemon are, in one place
-// (docs/dev/backend/session-teardown.md): the records, the guard process,
+// (docs/dev/backend.md › Model): the records, the guard process,
 // the polkit and wlsunset stops that need undoing, the portal restart, and
 // the teardown at the end of Run.
 
