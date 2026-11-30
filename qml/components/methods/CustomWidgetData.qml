@@ -1,10 +1,10 @@
 pragma Singleton
 import QtQuick
 
-// The custom widgets' data: a script's
-// output read as Waybar does (return-type json, or text lines), the fields a
-// definition binds, Waybar's format and format-icons, class → theme colour,
-// Pango markup → Qt rich text, and the module's element lattice.
+// The custom widgets' data: a script's output read as Waybar does
+// (return-type json, or text lines), the fields a definition binds,
+// Waybar's format and format-icons, class → theme colour, Pango markup → Qt
+// rich text, and the module's element lattice.
 QtObject {
   id: root
 

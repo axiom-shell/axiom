@@ -5,7 +5,7 @@ paths:
 
 # Services (`qml/services/`)
 
-Docs: `docs/dev/services.md` and the feature's doc. Public API per service: the file itself. Recipes: `/service`, `/launcher-command`.
+Docs: `docs/dev/services.md` and the service's purpose comment. Public API per service: the file itself. Recipes: `/service`, `/launcher-command`.
 
 - **Folders** are QML modules (`import qs.services.<folder>`): `core/` (config, theme, the daemon bridge and its funnels, secrets), `compositor/`, `session/` (lock, auth, greeter, idle, polkit), `system/` (desktop basics every user has), `ui/` (the shell's own surfaces and editors), `apps/` (optional features and integrations). A new service goes in the folder its domain fits, never directly in `qml/services/`.
 - **Non-singletons** a service builds (`ConfigDraft`, `OwnerRegistry`, `IpcTarget`, `GridEditor`, …) live beside their owner, are named for what they are (never `*Manager`), and their file comment names the owner.

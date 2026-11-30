@@ -9,8 +9,9 @@ import qs.services.session
 // The input sources (Input.keyboard.sources: xkb layouts and input method engines)
 // and which one is in use, for every surface that shows or switches them:
 // the KeyboardLayout widget and its popout, the module, the OSD's
-// keyboardLayout status, keybinds and IPC (`docs/dev/services.md` › Model). It joins the compositor's xkb state (withKeyboard,
-// again on every keyboardLayoutChanged or config reload, no polling) and
+// keyboardLayout status, keybinds and IPC (docs/dev/services.md › Model).
+// It joins the compositor's xkb state (withKeyboard, again on every
+// keyboardLayoutChanged or config reload, no polling) and
 // the daemon's input method framework (the inputMethod topic: fcitx5 or
 // ibus), through methods/InputSources. Switching sets the compositor's
 // layout first, then the framework's input method. While axiom manages

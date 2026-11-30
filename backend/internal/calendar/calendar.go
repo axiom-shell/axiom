@@ -2,10 +2,8 @@
 // CalDAV accounts (discovery from any URL on the server, then getctag and
 // calendar-multiget for what changed, PUT and DELETE with If-Match),
 // read-only .ics feeds (by ETag) and local calendars (a folder of
-// <uid>.ics files under $XDG_DATA_HOME/axiom/calendars/, named
-// <account id>-<base36 time>; a file's etag is mtime and size, and a
-// write whose etag no longer matches is a conflict; a .ics dropped in by
-// hand is picked up by the next sync). Discovery goes
+// <uid>.ics files under $XDG_DATA_HOME/axiom/calendars/; a .ics dropped in
+// by hand is picked up by the next sync). Discovery goes
 // current-user-principal then calendar-home-set, following redirects for
 // every method, and tries /.well-known/caldav second. A sync keeps
 // each calendar's raw objects in $XDG_STATE_HOME/axiom/calendar/

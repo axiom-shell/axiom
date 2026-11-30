@@ -25,7 +25,7 @@ This doc holds what spans services: the one catalogue of actions, which monitor 
 - Do not disturb is on when the user's own switch (`manual`) is, or a window rule holds it and the user hasn't turned it off since. The schedule sets only `manual`.
 
 ### Input sources
-- One list, input sources, holds the keyboard layouts and the input method engines (fcitx5's, ibus's); axiom owns it, and every surface (bar, popout, OSD, module, keybinds, IPC, settings) reads it through `InputSourceManager`, so no surface can disagree with another. The engines count only while `Input.keyboard.method.enabled` is on; its pushes follow the saved switch (`InputConfig.saved*`). The member comments of `InputSourceManager` and `InputConfig` hold the rest.
+- One list, input sources, holds the keyboard layouts and the input method engines (fcitx5's, ibus's); axiom owns it, and every surface reads it through `InputSourceManager`, so no surface can disagree with another.
 
 ## Invariants
 - A UI file never calls an action's service toggle or setter, or `ShellManager.runAction`, directly: `check_structure` fails it. A call that must stay marks its line `// allowed: <reason>`; the bar widgets that also run on the lock screen do, because there `x-lockActions` cover their service calls and not `ActionsManager`.
@@ -37,8 +37,6 @@ This doc holds what spans services: the one catalogue of actions, which monitor 
 - One opener: `DefaultAppsManager.open` opens what the shell shows the user (a notification's link, a screenshot, the wallpaper and config folders, a drive, a found file) in their default app, never `xdg-open` (the keybinds fall back to it only when the installed binary predates `axiom open`).
 - Every text copy goes through `ClipboardManager.copyText` (a screenshot through `copyFile`), so it works with the history off.
 - Calendar event titles are plain text, never styled: they are anyone's (a subscribed feed's), so styled text could load a remote image; and nothing calendar runs in the greeter (Calendar and Agenda leave `lockscreen` and `greeter` out of `x-hosts`).
-- `{tree}` filled at run time in a custom widget's command (`CustomWidgetsManager._expand`, `CustomWidgetData.fillCommand`), so config never holds an install path and a dev or nested tree runs its own copy.
-- Nothing imports `Quickshell.Bluetooth` (`check_structure`): the daemon is the one BlueZ client, and `BluetoothManager` reads its `bluetooth` topic.
 - The todo list is user content, not config: never exported, imported or snapshotted, kept under XDG data (`TodoManager.path`).
 
 ## Decisions
@@ -50,14 +48,10 @@ This doc holds what spans services: the one catalogue of actions, which monitor 
 - A todo's fields are a CalDAV VTODO's (`TodoItems`), so a later sync maps them one to one; two-way task sync (servers differ, offline edits, subtasks, repeating tasks) is not done and is its own job, since the calendar sync reads only VEVENTs.
 
 ## Engines and patterns
-- A daemon-state service (`DrivesManager`, `BluetoothManager`) does get after each hello, then state: `X.get` after each hello, then `X.state` on every change.
-- A feature whose widgets share settings (Weather, Markets, Tailscale, ClaudeUsage) holds them in its top-level section: the section holds what every widget shares, a widget or module only which of its symbols it shows and how.
+- A service that mirrors a daemon part's state (copy `DrivesManager.qml`) reads `X.get` after each hello (`BackendManager.greeted`, or at once when already `ready`), then `X.state` on every change.
 
 ### Polled data
 A service with a poll keeps no Timer of its own: consumers acquire and release it, reference-counted through an `OwnerRegistry` (identical re-registrations are no-ops). A service whose side effect moved to the daemon hands the merged request to `BackendManager.acquire(topic, request)` while it has consumers and fills its properties from the topic's push.
-
-### Custom widgets
-A custom widget is a script drawn as a bar widget, its popout and a module: one definition, script runs once for all of them, in `CustomWidgets.items` (`CustomWidgetsManager`). [config](config.md) › Schema holds the element kinds.
 
 ## Testing
 Seeing a service's behaviour live, its log and its reloads: [testing.md](testing.md) › Reloads and logs.
