@@ -280,7 +280,7 @@ same_dir() { [[ "$(readlink -f "$1" 2>/dev/null)" == "$(readlink -f "$2" 2>/dev/
 # ─── Uninstall ───────────────────────────────────────────────────────────────
 
 # --uninstall: `axiom uninstall` takes axiom's footprint out of your home and
-# session (asking what to keep, unless --yes; docs/dev/backend/uninstall.md);
+# session (asking what to keep, unless --yes; backend/internal/uninstall/uninstall.go);
 # then, unless axiom is a package, this takes away what only this script
 # put there: the binary and the install. Nothing here needs a package
 # manager, and nothing runs as root

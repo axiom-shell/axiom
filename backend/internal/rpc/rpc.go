@@ -8,7 +8,7 @@
 // queue and carries the newest state when it's written, so a peer that
 // reads slowly gets fewer states rather than a queue that fills.
 //
-// Security (docs/dev/backend/README.md › Security): a server only accepts
+// Security (docs/dev/backend.md › Invariants): a server only accepts
 // peers of its own user (SO_PEERCRED), and bounds line length, nesting,
 // connections and requests in flight.
 package rpc
@@ -86,8 +86,7 @@ func Handle[P, R any](r *Registry, method string, fn func(ctx context.Context, c
 // DecodeStrict decodes params into v, failing on a key v has no field
 // for, at any depth: a typo or a renamed field is an error the caller
 // sees, never a method run on its zero value. Every caller (the shell,
-// the CLI) sends only the keys the method takes (docs/dev/backend/
-// protocol.md › Changing the protocol); params typed json.RawMessage, a
+// the CLI) sends only the keys the method takes; params typed json.RawMessage, a
 // map or any take every key.
 func DecodeStrict(raw json.RawMessage, v any) error {
 	dec := json.NewDecoder(bytes.NewReader(raw))

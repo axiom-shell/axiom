@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/apps/MarketsManager.qml`, `qml/config/MarketsConfig.qml`, `qml/components/methods/MarketMath.qml`, `qml/components/bar/widgets/Markets/Markets.qml`, `qml/components/content/MarketsPopout/MarketsPopout.qml`, `qml/components/content/Markets/Markets.qml`, `qml/components/content/parts/PriceChart.qml`, `qml/components/content/parts/QuoteRow.qml`, `qml/components/content/parts/QuoteTile.qml`, `qml/components/content/parts/QuoteDetail.qml`, `qml/components/views/Settings/MarketsWatchlistCard.qml`, `backend/internal/markets/markets.go`, `backend/internal/markets/yahoo.go`, `backend/internal/markets/coingecko.go`, `backend/internal/markets/lookup.go`, `backend/internal/markets/watchlist.go`, `backend/internal/daemon/topics.go`, `backend/internal/cli/markets.go`
 > **Config:** `Markets.*` (reader `MarketsConfig`); the bar widget's and the module's own settings are only which symbols and how they look
-> **Related:** [Services](../services.md) (polled topics), [Protocol](../backend/protocol.md), `qml/components/methods/ValueGraphics.qml`
+> **Related:** [Services](../services.md) (polled topics), [Backend](../backend.md), `qml/components/methods/ValueGraphics.qml`
 
 Stock, ETF, index, currency and crypto prices for the bar widget, its popout and the module, shaped like Weather: the `Markets` section (Modules category) holds the watchlist and everything every widget shares, a widget or module only which of its symbols it shows and how.
 

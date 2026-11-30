@@ -29,7 +29,7 @@ import (
 )
 
 // `axiom uninstall`: takes axiom out of the user's home and session
-// (docs/dev/backend/uninstall.md). It works on the files itself, so it runs
+// (`backend/internal/uninstall/uninstall.go`). It works on the files itself, so it runs
 // without a daemon (install.sh --uninstall uses it), and with --stop quits
 // the one that runs first.
 func uninstallCommand() *Command {

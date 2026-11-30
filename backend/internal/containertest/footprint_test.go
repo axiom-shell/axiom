@@ -23,7 +23,7 @@ import (
 	"github.com/axiom-shell/axiom/backend/internal/theme/integrations"
 )
 
-// The footprint ledger's round trip (docs/dev/backend/footprint.md): a
+// The footprint ledger's round trip (docs/dev/backend.md › Model): a
 // seeded home, every integration and hookup applied, then everything undone
 // and the home compared byte for byte. gsettings runs on glib's keyfile
 // backend, in the scratch home, never a dconf.

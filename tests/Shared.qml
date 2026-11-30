@@ -3,7 +3,7 @@ import qs.components.methods
 import qs.components.methods.layer
 
 // The cases the JS helpers and the axiom binary (Go) must agree on
-// (tests/fixtures/shared/, docs/dev/backend/README.md › Shared fixtures):
+// (tests/fixtures/shared/, docs/dev/testing.md › Shared fixtures):
 // SchemaValidation, which the shell still fills defaults from, against the
 // binary's config pipeline, SchemaLayout.showIfHolds against its condition
 // grammar (schema.Holds), and ConfigOps, the ops the shell's saves send

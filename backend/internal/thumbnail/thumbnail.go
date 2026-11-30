@@ -7,8 +7,16 @@
 // (`axiom thumbnail`, at nice 10 and the lowest best-effort disk
 // priority: a 50 MP image decodes into ~200 MB that must not land in the
 // daemon), at most two at once, one per file however often it's asked; a
-// file that fails is recorded under fail/axiom-1/ and not tried again
-// until it changes. Docs: docs/dev/features/file-search.md.
+// file that fails is recorded under fail/axiom-1 and not tried again
+// until it changes.
+//
+// The child has a 512 MiB Go memory limit. A file over 50 MP or 64 MiB is
+// refused and recorded as failed; an SVG under 1 MiB is its own thumbnail.
+// Any other failure (a timeout, a write) is a Failed error, which the
+// shell doesn't ask again. Files are written atomically and never
+// fsynced (fsx.WriteCache: a cache), 0600 (folders made 0700 when new).
+// The URI is escaped as g_filename_to_uri escapes it (filesearch.FileURI,
+// `;` too), so the md5 names match a file manager's.
 package thumbnail
 
 import (

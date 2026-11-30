@@ -4,7 +4,7 @@ How every service and surface of axiom works. Read the area's doc (› Areas) be
 
 ## Layering
 
-Dependencies point one way: pure helpers (`qml/components/methods/`) at the bottom, then the data owners (`ConfigManager`, `ThemeManager`, `I18n`), the config readers, the services (which own every side effect: processes, dispatches, file writes, polling), and the UI on top. A lower layer never reads a higher one; [services.md](services.md) and [config.md](config.md) have the detail. Side effects are moving into the Go daemon: the shell's services run commands, read files and keep state through `CommandManager`, `FileManager` and `StateManager`, which ask the `axiom` binary ([backend](backend/README.md)).
+Dependencies point one way: pure helpers (`qml/components/methods/`) at the bottom, then the data owners (`ConfigManager`, `ThemeManager`, `I18n`), the config readers, the services (which own every side effect: processes, dispatches, file writes, polling), and the UI on top. A lower layer never reads a higher one; [services.md](services.md) and [config.md](config.md) have the detail. Side effects are moving into the Go daemon: the shell's services run commands, read files and keep state through `CommandManager`, `FileManager` and `StateManager`, which ask the `axiom` binary ([backend](backend.md)).
 
 ## Layout
 
@@ -42,7 +42,7 @@ Rules and their statements: `scripts/check_names.py` `RULES`, not restated here.
 
 ## Areas
 
-One row per area doc and the folders it covers. A row without a link names an area doc not written yet; the folder docs listed under "today" still hold it.
+One row per area doc and the folders it covers.
 
 | Area doc | Folders |
 |---|---|
@@ -57,7 +57,7 @@ One row per area doc and the folders it covers. A row without a link names an ar
 | [surfaces.md](surfaces.md) | `qml/components/surfaces/` except `osd/` and `menu/`, `qml/shell/`, `qml/greeter.qml` |
 | [compositor.md](compositor.md) | `qml/services/compositor/`, `qml/components/hosts/window/`, `backend/internal/compositor/` |
 | [theming.md](theming.md) | `qml/config/themes/`, `data/templates/` |
-| backend.md | `backend/`; today `docs/dev/backend/` |
+| [backend.md](backend.md) | `backend/` |
 
 ## Generated
 

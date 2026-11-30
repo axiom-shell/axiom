@@ -2,7 +2,7 @@
 
 > **Files:** `backend/internal/nmvpn/`, `backend/internal/daemon/vpn.go`, `qml/services/system/VpnManager.qml`, `qml/components/content/parts/VpnRow.qml`, `qml/components/content/VpnConnections/VpnConnections.qml`, `qml/components/bar/widgets/Vpn/Vpn.qml`, `qml/components/bar/widgets/Network/Network.qml`, `qml/components/content/WifiNetworks/WifiNetworks.qml`, `scripts/dev/vpn_fixtures.sh`, `qml/config/VpnConfig.qml`
 > **Config:** `Vpn` (`VpnConfig`), `Apps.networkEditor`; the Network widget's `showVpnLock` / `vpnColor`
-> **Related:** [Networking and Bluetooth](networking-bluetooth.md), [Surfaces](../surfaces.md), [Protocol](../backend/protocol.md), [D-Bus](../backend/dbus.md)
+> **Related:** [Networking and Bluetooth](networking-bluetooth.md), [Surfaces](../surfaces.md), [Backend](../backend.md), `backend/internal/dbus/conn.go`
 
 NetworkManager's VPNs (WireGuard, OpenVPN and every other plugin), with Tailscale beside them, as one list to switch from the bar, the Wi-Fi menu, an overlay card or the launcher.
 

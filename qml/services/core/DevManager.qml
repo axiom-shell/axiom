@@ -7,7 +7,7 @@ import qs.services.system
 import qs.services.ui
 
 // Dev mode, which axiom switches while it runs (`axiom dev`,
-// docs/dev/backend/README.md): turned on, axiom runs a dev tree (any
+// docs/dev/backend.md): turned on, axiom runs a dev tree (any
 // clone, `setTree`) with its own build and its own config, rebuilt as its
 // Go source is edited; off, the installed tree on the live config. The
 // developer options (`options`, kept by axiom, not in config) or dev mode

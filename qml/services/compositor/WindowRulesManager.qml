@@ -8,7 +8,7 @@ import qs.services.core
 import qs.services.system
 import qs.services.ui
 
-// The user's window rules (docs/dev/features/window-rules.md): the Window
+// The user's window rules (docs/dev/backend.md › Model): the Window
 // rules page's editor, the report on the saved rules, and the engine's
 // state (windowRules.state: which open windows each rule matches, the
 // while-effects in force and what the sway look leaves to the rules).
@@ -27,8 +27,10 @@ QtObject {
   readonly property var state: root._state
   // The while-effects in force, for their owners; `state.overrides` the ones the user overrode
   readonly property var holds: root._state ? root._state.holds : null
-  // The outputs a rule pauses OSDs on / hides the bars on (holds.pauseOsd /
-  // hideBar), the same array while they are; [] until known
+  // The outputs a rule pauses OSDs on / hides the bars on: the only readers
+  // of holds.pauseOsd / hideBar, and the same array while they are, so a
+  // hold push for another effect re-enriches no bar and re-runs no OSD
+  // binding; [] until known
   readonly property var pauseOsdOn: root._outputs(root._pauseOsdKey)
   readonly property var hideBarOn: root._outputs(root._hideBarKey)
   readonly property string _pauseOsdKey: (root.holds?.pauseOsd ?? []).join("\n")

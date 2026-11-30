@@ -5,7 +5,7 @@ paths:
 
 # The axiom binary (`backend/`)
 
-Go source of `axiom`: parent of the shell and greeter, owner of config.json, the command line. How it works: `docs/dev/backend/README.md`. `cmd/axiom/` only hands `os.Args` to `cli.Main`; every package is under `internal/`; `go generate` programs under `tools/`.
+Go source of `axiom`: parent of the shell and greeter, owner of config.json, the command line. How it works: `docs/dev/backend.md`. `cmd/axiom/` only hands `os.Args` to `cli.Main`; every package is under `internal/`; `go generate` programs under `tools/`.
 
 ## Rules
 - **Pure core, effects at the edge.** Pure packages (`axerr`, `jsonx`, `schema`, `config`, `migrate/…`, `share`, `compositor/kdl|actions|render`, `theme/palette|integrations`, `hookup`, `xkb`, `filesearch`, …: the list is `internal/archtest`) say `Pure:` in their doc comment (only they), do no I/O and import none of `os`, `os/exec`, `os/signal`, `net`, `syscall`, `golang.org/x/sys`, `io/ioutil`, `plugin`, `unsafe` (their tests may). Imports point down the tiers pure → edge → `daemon` → `cli` → `cmd/`, `tools/`. Every package is placed in a tier in archtest, which fails on one it doesn't know. Archtest doesn't order edge packages among themselves: keep their imports pointing at lower-level ones (`fsx`, `xdg`, `rpc`) by review.
@@ -15,11 +15,12 @@ Go source of `axiom`: parent of the shell and greeter, owner of config.json, the
 - **The schema is the source of truth**: never hand-copy a key list, default or annotation into Go; read it through `schema` or generate from it.
 - **Embedded files are generated copies** (`internal/assets/data/`, by `tools/syncassets`): edit the originals. A fresh clone needs `scripts/generate.sh` before it compiles.
 - **CLI commands are entries in the command table** (`internal/cli`): help, completions and docs come from it. A command parses, calls a library package or the daemon, and prints through `Env.Output` (text, or one JSON value with `--json`).
-- **Security-relevant code** (sockets, locks, runtime dirs, atomic writes, the child's environment, the lock screen path) follows `docs/dev/backend/README.md` › Security, and every check there has a test.
+- **Never uninstall on the host**: `axiom uninstall` and `install.sh --uninstall` run in the container tests (the unit tests on a scratch `HOME`).
+- **Security-relevant code** (sockets, locks, runtime dirs, atomic writes, the child's environment, the lock screen path) follows the comments `docs/dev/backend.md` › Invariants names, and every rule they state has a test.
 
 ## Style
 - Every package has a doc comment (it feeds `docs/dev/generated/files.md`); exported names are documented; comments say why.
-- Tests are table-driven with `t.Parallel()`, hand-written fakes, files in `t.TempDir()`. Wait with `testkit.Eventually` or a `select` bounded by `testkit.Bound(d)`, never a bound of your own (CI stretches them via `AXIOM_TEST_WAIT_FACTOR`). Behaviour shared with QML is tested through the shared fixtures (`docs/dev/backend/README.md` › Shared fixtures), never restated inline.
+- Tests are table-driven with `t.Parallel()`, hand-written fakes, files in `t.TempDir()`. Wait with `testkit.Eventually` or a `select` bounded by `testkit.Bound(d)`, never a bound of your own (CI stretches them via `AXIOM_TEST_WAIT_FACTOR`). Behaviour shared with QML is tested through the shared fixtures (`docs/dev/testing.md` › Shared fixtures), never restated inline.
 - Generated Go files are `zz_generated_*.go` with the standard `// Code generated … DO NOT EDIT.` line.
 
 ## Dependencies

@@ -117,7 +117,8 @@ type Listener struct {
 // Plan is what the settings arm: the dim, lock (unless NoLocker),
 // screen-off and suspend steps whose timeout isn't 0, in timeout order (steps on the same
 // timeout keep that order), then the user's own enabled listeners that
-// run something.
+// run something. The service runs their actions one at a time, in order,
+// so dim always comes before lock.
 func Plan(s Settings) []Listener {
 	dimPercent := s.DimLevel
 	if s.DimMode == "by" {

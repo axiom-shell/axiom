@@ -22,7 +22,7 @@ import (
 )
 
 // footprintPart: the ledger of what axiom changed outside its own folders
-// (docs/dev/backend/footprint.md): listing it, undoing it, and the backfill
+// (docs/dev/backend.md › Model): listing it, undoing it, and the backfill
 // of what an earlier axiom left. The recording points (themes, hookups,
 // cursor, input method, default apps) get the ledger from d.footprint.
 func (d *Daemon) footprintPart() part {

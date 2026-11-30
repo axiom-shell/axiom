@@ -6,7 +6,7 @@ import Quickshell.Io
 import qs.components.methods
 
 // The shell's connection to the axiom binary, its parent (`axiom run`,
-// docs/dev/backend/README.md): JSON-RPC over the socket the binary names
+// docs/dev/backend.md): JSON-RPC over the socket the binary names
 // in $AXIOM_SOCKET. It says hello (the protocol and the schema read),
 // relays what the binary pushes (notified), sends calls (queued until the
 // hello is answered) and answers the binary's own calls (_handlers). It

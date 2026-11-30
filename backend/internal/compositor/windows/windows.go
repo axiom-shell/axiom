@@ -1,6 +1,10 @@
 // Package windows reports the running compositor's windows as they open,
-// change and close (Hyprland, sway, niri), for the window rules engine
-// (docs/dev/features/window-rules.md › Watching windows).
+// change and close (Hyprland, sway, niri), for the window rules engine.
+//
+// A burst costs one refetch, and a window that opens and closes inside one
+// batch emits nothing. niri is asked for Outputs again only at a
+// WorkspacesChanged after the first, so an output's scale or mode change
+// reaches the fullscreen rule at the next workspace change or reconnect.
 package windows
 
 import (

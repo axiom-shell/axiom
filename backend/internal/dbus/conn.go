@@ -4,7 +4,7 @@
 // and properties, with descriptor passing (logind's inhibitor is one).
 // What it doesn't do: anything but unix sockets and EXTERNAL auth (a
 // local bus needs nothing else), and exported properties (the first
-// service exporting them adds them). Docs: docs/dev/backend/dbus.md.
+// service exporting them adds them).
 package dbus
 
 import (

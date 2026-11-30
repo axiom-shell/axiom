@@ -8,7 +8,17 @@
 // or logind's idle inhibitors (systemd-inhibit), and always for axiom's
 // caffeine and the window rules' keep awake, which also hold a logind
 // idle inhibitor of their own (Idle on or off) for a user's own idle
-// daemon. Docs: docs/dev/features/idle.md.
+// daemon.
+//
+// There is no Wayland inhibitor for caffeine: one needs a surface, and
+// Hyprland (0.57) decides whether an inhibitor counts when it's made,
+// before a layer surface maps, and doesn't look again until a window's
+// focus changes, so a window holding one held nothing after each
+// caffeine-on or reload. The last shell going turns only caffeine off
+// (Daemon.lastShellGone): the window rules' holds are the daemon's own, so
+// a shell that quit leaves only the rules' inhibitor, if one holds.
+// logind's lock request locks only while Idle is on: a user's own
+// hypridle would also answer it.
 package idle
 
 import (

@@ -6,7 +6,7 @@ import qs.services.compositor
 import qs.components.reusable
 import qs.components.views.base
 
-// The Window rules page (docs/dev/features/window-rules.md): the rules as a
+// The Window rules page (docs/dev/backend.md › Model): the rules as a
 // list, dragged to order (the higher one wins), and beside it the selected
 // rule: what it's for, which windows, and what happens when one opens. Edits
 // go through WindowRulesManager.editor's draft and reach the compositor when

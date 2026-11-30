@@ -1,4 +1,6 @@
-// Package place gives the running compositor's windows a window rule's placement steps (windowrules.Step), turning each batch into that compositor's commands by window id (docs/dev/features/window-rules.md › Placement).
+// Package place gives the running compositor's windows a window rule's placement steps (windowrules.Step), turning each batch into that compositor's commands by window id (`backend/internal/windowrules/place.go`).
+//
+// A workspace move never follows: following is its own StepFocus.
 package place
 
 import (

@@ -3,7 +3,7 @@
 A theme integration makes another app follow axiom's theme. The daemon writes the app's own `axiom.*` file on every theme change, and a hookup (one click on Apply in Settings → Theme integrations) adds the line to the user's app config that loads it. At the end you have a table entry, usually a template, a schema switch, a reader property and golden test files.
 
 **Copy from:** `alacritty` in `backend/internal/theme/integrations/table.go` with `templates/alacritty.toml` (a rendered template); `zathura` in `backend/internal/theme/effects.go` (telling a running app to reload); `ThemeIntegrations.alacritty` in `qml/config/schema/sections/ThemeIntegrations.yaml` (the switch, its `x-hookup` and `x-hookupNote`).
-**Background:** [theming](../dev/theming.md), [backend](../dev/backend/README.md)
+**Background:** [theming](../dev/theming.md), [backend](../dev/backend.md)
 
 ## Files
 1. `backend/internal/theme/integrations/templates/<key>.<ext>`: the app's file with `${NAME}` placeholders, if the integration renders one.

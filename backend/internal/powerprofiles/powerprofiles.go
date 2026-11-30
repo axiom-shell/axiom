@@ -1,4 +1,7 @@
-// Package powerprofiles holds a power profile in power-profiles-daemon for the window rules (docs/dev/features/window-rules.md › The effects): one hold at a time, taken again when the daemon restarts, given up when the user picks a profile.
+// Package powerprofiles holds a power profile in power-profiles-daemon for the window rules: one hold at a time, taken again when the daemon restarts, given up when the user picks a profile.
+//
+// PPD restores the profile active before the first hold when the hold
+// ends.
 package powerprofiles
 
 import (

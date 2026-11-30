@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Records and checks the shared fixtures (tests/fixtures/shared/): the
 cases the JS helpers and the axiom binary (Go) must agree on, byte for
-byte (docs/dev/backend/README.md › Shared fixtures).
+byte (docs/dev/testing.md › Shared fixtures).
 
   scripts/dev/fixtures.py record     re-record the JS suites: runs tst_Config,
                                      tst_SchemaValidation, tst_SchemaLayout,
@@ -328,7 +328,7 @@ def cases_on_disk():
 
 def write_index():
     (SHARED / "index.json").write_text(dump({
-        "_comment": "Every shared case, written by scripts/dev/fixtures.py (and by the axiom binary's tests for the suites Go owns). See docs/dev/backend/README.md.",
+        "_comment": "Every shared case, written by scripts/dev/fixtures.py (and by the axiom binary's tests for the suites Go owns). See docs/dev/testing.md › Shared fixtures.",
         "cases": cases_on_disk(),
     }), encoding="utf-8")
 

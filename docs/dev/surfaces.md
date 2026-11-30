@@ -89,4 +89,4 @@ In managed mode niri's own corner is always off, so a corner exists only where a
 - Polkit: trigger a prompt with `sh -c 'pkexec true' &`, because pkexec refuses when its parent has exited.
 - Polkit: cancel it with `pkill -x pkexec`.
 - Screen share: `axiom ipc screenshare test` shows the picker live (nothing is shared); end to end in a nested shell, run its `axiom` with `AXIOM_SOCKET=<nested socket>` and `XDPH_OUTPUT_SHARING_LIST='<len>:<name>:0:0:<w>:<h>;'`, and answer with `axiom --socket <nested socket> ipc screenshare share`.
-- Screen share: only the Screen sharing card's Apply and Restart touch the real portal, on a click; test the hookup on scratch folders. The portal half is in `features/screen-sharing.md`.
+- Screen share: only the Screen sharing card's Apply and Restart touch the real portal, on a click; test the hookup on scratch folders. The portal half is in [backend](backend.md) › Model.

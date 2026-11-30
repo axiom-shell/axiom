@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 
 // JSON-RPC 2.0, one message per line (NDJSON): how the shell talks to the
-// axiom binary (BackendManager; docs/dev/backend/README.md). Frames
+// axiom binary (BackendManager; docs/dev/backend.md). Frames
 // requests and replies, and tells an incoming line apart.
 QtObject {
   id: root

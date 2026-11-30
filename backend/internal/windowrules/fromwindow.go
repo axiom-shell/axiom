@@ -4,7 +4,10 @@ import "strings"
 
 // KindFor is the kind a rule made from a window with facts f starts with
 // (Q1): its app id, a Steam game id for steam_app_N, else its process,
-// else its title; one condition, op "is". Empty facts: appId is "".
+// else its title; one condition, op "is". Empty facts: appId is "". What a
+// window gives a rule is decided once, in Go: the daemon's
+// windowRules.fromWindow calls it, and the picker, /rule and
+// `axiom ipc windowRules fromFocused` all go through that.
 func KindFor(f Facts) Kind {
 	c := Condition{Field: FieldAppID, Op: OpIs, Value: f.AppID}
 	switch {

@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 
 // What the uninstall dialog (Settings › General's "Remove axiom from this
-// system", docs/dev/backend/uninstall.md) shows of the daemon's plan: the
+// system", `backend/internal/uninstall/uninstall.go`) shows of the daemon's plan: the
 // actions grouped by step in the order they run, the questions that apply to
 // it (a switch is shown only when there is something to decide) with their
 // defaults, and the answers the dialog sends. No file access, processes or

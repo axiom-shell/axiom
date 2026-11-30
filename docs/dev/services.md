@@ -31,6 +31,7 @@ This doc holds what spans services: the one catalogue of actions, which monitor 
 - A service polled by the daemon builds its request in one binding, with the interval inside it, read from config or the consumers' requests only there: never an interval of its own beside it, since a half-evaluated binding subscribed with `interval: 0` just before the right request.
 - Only the instance on `targetFor(target)` answers a shortcut, IPC call or OSD event (`isTarget(screen, target)`), and its IPC handlers are `enabled` on that instance only, since a target name can have one handler.
 - In "focused" and "all" the target is the focused monitor, or the primary one while the compositor still names a monitor that's gone: `CompositorManager.focusedOrPrimary`, which everything opening "on the focused monitor" reads. A target is always a connected monitor, so an unplug never leaves a lock screen without its password field, nor the window switcher nowhere.
+- One opener: `DefaultAppsManager.open` opens what the shell shows the user (a notification's link, a screenshot, the wallpaper and config folders, a drive, a found file) in their default app, never `xdg-open` (the keybinds fall back to it only when the installed binary predates `axiom open`).
 - Every text copy goes through `ClipboardManager.copyText` (a screenshot through `copyFile`), so it works with the history off.
 
 ## Decisions

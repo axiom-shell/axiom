@@ -44,6 +44,10 @@ func (v Variant) String() string { return fmt.Sprintf("<%s %v>", v.Sig, v.Value)
 // SignatureOf is the signature of a Go value as this package encodes it:
 // the basic types, ObjectPath, Signature, UnixFD, Variant, slices
 // (arrays), maps (dicts) and []any is refused (its elements could differ).
+//
+// Values are encoded from a signature, never guessed (Marshal takes one):
+// only a variant needs one inferred (MakeVariant). Encoding itself takes
+// any slice for an array and any map for a dict.
 func SignatureOf(v any) (Signature, error) {
 	s, err := sigOf(reflect.TypeOf(v))
 	return Signature(s), err
