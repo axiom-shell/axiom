@@ -107,7 +107,7 @@ How each part works is in [docs/dev/](docs/dev/README.md), one doc per topic: re
 | Change a bar widget or the bar's look | [docs/dev/bar.md](docs/dev/bar.md) |
 | Change menus, overlay pages or modules | [docs/dev/popouts.md](docs/dev/popouts.md), [docs/dev/overlay.md](docs/dev/overlay.md) |
 | Change a popout | [docs/dev/popouts.md](docs/dev/popouts.md) |
-| Change a surface or a feature (launcher, lock screen, dock, notifications, …) | [docs/dev/surfaces.md](docs/dev/surfaces.md) (the OSD: [docs/dev/osd.md](docs/dev/osd.md)); a service's feature: `docs/dev/features/<feature>.md` |
+| Change a surface or a feature (launcher, lock screen, dock, notifications, …) | [docs/dev/surfaces.md](docs/dev/surfaces.md) (the OSD: [docs/dev/osd.md](docs/dev/osd.md)); a service's feature: [docs/dev/services.md](docs/dev/services.md) and the service's purpose comment |
 | Change something about settings or the config | [config](docs/dev/config.md) |
 | Build UI | [shared-ui-pieces](docs/dev/generated/shared-ui-pieces.md): reuse what's there before drawing a new card or row |
 | Work on compositor support, or add a compositor | [docs/dev/compositor.md](docs/dev/compositor.md) |

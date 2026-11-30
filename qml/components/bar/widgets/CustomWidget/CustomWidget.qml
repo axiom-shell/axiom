@@ -7,7 +7,7 @@ import qs.components.methods
 import qs.components.hosts.popout
 import qs.components.bar.widgets.base
 
-// A custom widget on the bar (docs/dev/features/custom-widgets.md): its
+// A custom widget on the bar (`qml/components/methods/CustomWidgetData.qml`): its
 // script's output (CustomWidgetsManager) in the definition's bar style
 // (BarWidget's display styles: label is Waybar's look). Clicks and scrolls run the
 // actions bar.run picks; hovering opens its module, else shows the output's tooltip

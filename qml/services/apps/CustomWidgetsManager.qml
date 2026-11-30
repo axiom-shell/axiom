@@ -8,7 +8,7 @@ import qs.services.core
 import qs.services.session
 import qs.services.ui
 
-// Runs the custom JSON widgets (docs/dev/features/custom-widgets.md): each
+// Runs the custom JSON widgets (`qml/components/methods/CustomWidgetData.qml`): each
 // definition's script is watched through CommandManager while a bar widget,
 // popout or module shows it (acquire/release by id, so the script runs once
 // for all of them), and its output is read into fields

@@ -1,7 +1,7 @@
 # The CustomColorStates definition (#/definitions/CustomColorStates): "Color by
 # state" for one colour of a custom widget element or the bar (a colour key's
 # rules are `<key>States`): the first rule that holds picks the colour
-# (docs/dev/features/custom-widgets.md).
+# (`qml/components/methods/CustomWidgetData.qml`).
 
 type: object
 additionalProperties: false

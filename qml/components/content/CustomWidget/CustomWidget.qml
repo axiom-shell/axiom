@@ -9,7 +9,7 @@ import qs.components.content.base
 import qs.components.content.parts
 import qs.components.content.parts.custom
 
-// A custom widget's module (docs/dev/features/custom-widgets.md): its
+// A custom widget's module (`qml/components/methods/CustomWidgetData.qml`): its
 // elements laid out proportionally over the card (CustomLayout), the screen
 // its output picks (module.views) over the base ones, from the
 // definition's script (CustomWidgetsManager). A failing script with no

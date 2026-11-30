@@ -1,7 +1,7 @@
 pragma Singleton
 import QtQuick
 
-// The custom widgets' data (docs/dev/features/custom-widgets.md): a script's
+// The custom widgets' data: a script's
 // output read as Waybar does (return-type json, or text lines), the fields a
 // definition binds, Waybar's format and format-icons, class → theme colour,
 // Pango markup → Qt rich text, and the module's element lattice.
@@ -2251,7 +2251,7 @@ QtObject {
     return liveFields && root.pickView(definition?.module, liveFields).index === index ? liveFields.sample : null;
   }
 
-  // -- The editor's pure parts (docs/dev/features/custom-widgets.md › The page) --
+  // -- The editor's pure parts --
 
   // `list` with the item at `from` moved to `to` (a new list; the same
   // when either is out of range or they are equal)

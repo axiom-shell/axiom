@@ -1,6 +1,6 @@
 # The CustomWidget definition (#/definitions/CustomWidget): one custom JSON
 # widget, a script drawn as a bar widget, its popout and a module
-# (docs/dev/features/custom-widgets.md).
+# (`qml/components/methods/CustomWidgetData.qml`).
 
 type: object
 additionalProperties: false
