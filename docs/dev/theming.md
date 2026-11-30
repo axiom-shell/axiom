@@ -14,14 +14,15 @@ How axiom gets its colours and themes other apps: the active theme and its famil
 ## Invariants
 
 ### Exceptions to "only Apply edits a user's config"
-- Two files are edited on every theme change with no Apply click, once the user has opted in (the rule is `IntegrationHookupManager`'s comment): ncspot's `config.toml`, between the two marker lines its hookup put there (`integrations.SpliceNcspot`), and `kdeglobals`, a file KDE's tools write too, once its `[General] ColorScheme` names Axiom (`effects.go`'s `kde`).
+- Two files are edited on every theme change with no Apply click, once the user has opted in (the rule is `IntegrationHookupManager`'s comment): ncspot's `config.toml`, between the two marker lines its hookup put there (`integrations.SpliceNcspot`), and `kdeglobals`, a file KDE's tools write too, once its `[General] ColorScheme` names Axiom (`effects.go`'s `kde`). They may because neither app can load a file of axiom's (`integrations.NcspotBegin`'s and `kde`'s comments say why), and the line that turns the edits on (the markers, `ColorScheme=Axiom`) is one an Apply or the user put there.
 
 ### Theme files
 - Static themes keep the hue slots fixed, read by slot (`base08` red … `0E` magenta), even where an upstream base16 port reorders them, since the semantic names and the terminal's ANSI colours (`integrations.go`'s `ansiDark`, `ansiLight`) look a hue up by its slot. A scheme without a hue fills the slot with its nearest colour.
 
 ## Decisions
 - An integration writes its file whether or not the app is installed (but a file with `Requires`, and an `Each` or `Profiles` integration with nowhere to write: `integrations.Integration`, `File`): an app installed later finds it, and only the reload needs the app.
-- The Qt hookup's fourth target sets `[UiSettings] ColorScheme` to Axiom in `kdeglobals`, since an app with a colour scheme menu takes the scheme from there, else from the platform theme (only `kde`, or the portal under `XDG_CURRENT_DESKTOP=KDE`, has one; qt5ct and qt6ct don't), else Breeze, hard-coded (KF 6.31): set there, it is in effect for every app whose own menu is left at Default. Neither `kdeglobals` target has an `accept`: one matches anywhere in the file (`hookup.Target.Accept`), so it would count the other group's line as done. The warning for an app that picked its own scheme is `effects.go`'s `kde`.
+- The Qt hookup's fourth target sets `[UiSettings] ColorScheme` to Axiom in `kdeglobals`: an app whose colour scheme menu is left at Default takes its scheme from there, else from the platform theme (only `kde`, or the portal under `XDG_CURRENT_DESKTOP=KDE`, has one), else hard-coded Breeze (KF 6.31); one that picked its own is warned of by `effects.go`'s `kde`.
+- Neither `kdeglobals` target has an `accept`: one matches anywhere in the file (`hookup.Target.Accept`), so it would count the other group's line as done.
 - Nothing watches the wallpaper folders; when the list is fetched is `WallpaperManager.images`' comment.
 
 ## Engines and patterns

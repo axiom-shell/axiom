@@ -111,13 +111,12 @@ var Table = map[string]Integration{
 	"foot":    one("{config}/foot/axiom.ini", tmpl{name: "foot.ini", format: hex}),
 	"fzf":     one("{state}/axiom/fzf-colors", tmpl{name: "fzf", text: true}),
 	"ghostty": one("{config}/ghostty/themes/axiom", tmpl{name: "ghostty"}),
-	// ibus's candidate window has no CSS names of its own (a GTK3 popup drawn
-	// by the GTK theme with the `theme_*_color` named colours, which adw-gtk3
-	// defines from the `window_*` and `accent_*` that axiom.css sets), so
-	// this integration themes it. axiom.css doesn't define the `theme_*`
-	// names: they'd matter only under another GTK3 theme, which draws the
-	// window itself, so the text would follow axiom over that theme's
-	// background.
+	// gtk also themes ibus's candidate window: it has no CSS names of its own
+	// (a GTK3 popup drawn by the GTK theme with the `theme_*_color` named
+	// colours, which adw-gtk3 defines from the `window_*` and `accent_*` that
+	// axiom.css sets). axiom.css doesn't define the `theme_*` names: they'd
+	// matter only under another GTK3 theme, which draws the window itself, so
+	// the text would follow axiom over that theme's background.
 	"gtk": {Files: []File{
 		{Path: "{config}/gtk-3.0/axiom.css", render: tmpl{name: "gtk.css"}},
 		{Path: "{config}/gtk-3.0/gtk.css", IfMissing: true, render: text(gtkCSS)},
