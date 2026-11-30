@@ -2,7 +2,7 @@
 
 > **Files:** `backend/internal/nightlight/`, `backend/internal/wayland/ctm/`, `backend/internal/wayland/gamma/`, `qml/services/system/NightLightManager.qml`, `qml/config/NightLight.qml`, `qml/components/views/Settings/NightLightStatus.qml`, `qml/components/content/NightLightControls/NightLightControls.qml`, `qml/services/core/DailySchedule.qml`
 > **Config:** `NightLight.*`
-> **Related:** [Wallpaper and schedules](wallpaper-and-schedules.md), [Utility modules](../overlay/utility-modules.md), [Wayland protocols](../backend/wayland.md)
+> **Related:** [Wallpaper and schedules](wallpaper-and-schedules.md), [Overlay](../overlay.md), [Wayland protocols](../backend/wayland.md)
 
 The night light: a screen color temperature, set by the axiom daemon (wlsunset where the compositor can't), on a daily schedule.
 

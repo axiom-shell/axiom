@@ -2,7 +2,7 @@
 
 > **Files:** `backend/internal/account/`, `backend/internal/daemon/machine.go`, `qml/services/session/AccountManager.qml`, `qml/components/views/Settings/AccountCard.qml`, `qml/components/content/Greeting/Greeting.qml`, `qml/components/content/parts/LoginField.qml`
 > **Config:** `General.displayName` (axiom's own name for the user); the picture, real name and password are the system's
-> **Related:** [Greeter runtime](greeter-runtime.md), [Lockscreen](lockscreen.md), [Polkit](polkit.md), [Testing](../testing.md) › Machine settings
+> **Related:** [Surfaces](../surfaces.md), [Testing](../testing.md) › Machine settings
 
 Settings › General opens on the user's account: their picture, names and kind of account, and the changes a user makes to their own. Tests: `backend/internal/account`'s Go tests (a fake AccountsService on a `dbustest` bus, a scripted fake passwd in a pty).
 

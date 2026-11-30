@@ -2,20 +2,20 @@
 
 > **Files:** `qml/services/session/RecommendedSetupManager.qml`, `qml/services/session/GreeterManager.qml`, `qml/config/GreeterConfig.qml`, `backend/internal/greeterinstall/`, `backend/internal/release/`, `backend/internal/daemon/greeterinstall.go`, `data/greeter/greeter_install.sh`, `data/greeter/org.axiom.greeter.policy`, `qml/components/views/Settings/GreeterStatus.qml`, `qml/components/forms/GreeterSetup.qml`
 > **Config:** `Greeter.enabled`, `Greeter.source`, `SelfUpdate.channel` (reader `GreeterConfig`)
-> **Related:** [Greeter runtime](greeter-runtime.md), [Lockscreen](lockscreen.md), [Self-update](self-update.md), [Polkit](polkit.md), [Shell targeting](../core/shell-manager-targeting.md)
+> **Related:** [Surfaces](../surfaces.md), [Self-update](self-update.md)
 
-Axiom as greetd's login screen, laid out like the lock screen. This doc covers the user-side half: installing, updating and removing the root-owned copy, and the status the card shows. For what runs at the login screen (the bundle, the session script, greeter mode, GreetdManager, modules), see [greeter-runtime.md](greeter-runtime.md).
+Axiom as greetd's login screen, laid out like the lock screen. This doc covers the user-side half: installing, updating and removing the root-owned copy, and the status the card shows. For what runs at the login screen (the bundle, the session script, greeter mode, GreetdManager, modules), see [Surfaces](../surfaces.md).
 
 ### Overview
 - Off by default.
 - Set up from Settings → Screen & Power → Login screen (`views/Settings/GreeterStatus`) or from the onboarder's System page. Both go through `forms/GreeterSetup`.
-- The greeter runs as greetd's user, who can't read the user's home, so it runs from a copy and reads an export (the [bundle](greeter-runtime.md#the-bundle)).
+- The greeter runs as greetd's user, who can't read the user's home, so it runs from a copy and reads an export (the bundle, `qml/components/methods/GreeterBundle.qml`).
 - `GreeterManager` is created from `qml/shell.qml`'s `_services`.
 
 ### Install / update / uninstall
 - **Removing axiom itself** ([Uninstall](../backend/uninstall.md)) never touches this system-wide install: its plan carries a note, and the Settings dialog calls `GreeterManager.uninstall()` as its first step before it starts.
 - **Calls:** `GreeterManager.install` / `update` / `uninstall`, through the daemon's `greeter.apply` (`{ action, source, channel, staged }`, only from the shell; `backend/internal/daemon/greeterinstall.go`). Each needs one polkit prompt. The reply is the installer's `{ ok, changed, backup, error }`, plus `dismissed` when the prompt was dismissed.
-- **The Recommended setup list** runs `install` as its last step, after Polkit has registered when it turned Polkit on, and shows `GreeterSetup` under it afterwards for the finish commands and the error ([Onboarding](onboarding.md#recommended-setup)).
+- **The Recommended setup list** runs `install` as its last step, after Polkit has registered when it turned Polkit on, and shows `GreeterSetup` under it afterwards for the finish commands and the error (`qml/services/session/RecommendedSetupManager.qml`).
 - **The installer** is `axiom greeter-install install|update|uninstall <repo> <user> [<staged bundle> [<source> [<channel> [<binary>]]]]` (`backend/internal/greeterinstall`, the pure `greeterinstall/rules` deciding), printing one JSON object, `{ ok, changed, backup, error }`. `cli.Main` hands it over before anything else, so nothing of the user's (XDG folders, a log file, the daemon's socket) is opened as root. `data/greeter/greeter_install.sh` is only its shim: it stays at the path polkit and greetd's setup name and runs the binary installed beside it (`../../bin/axiom`), else `/usr/bin/axiom` (the package source's install folder has no `bin/`), never one found through `PATH` or `$AXIOM_BIN`.
 - **How it is run** (the daemon runs pkexec, `greeterinstall.Elevate`):
   - Until the greeter is installed, only a binary root owns or one checked against its release (`greeterinstall.firstProgram`), `pkexec <binary> greeter-install <action> <repo> <user> …`: for `package`, the package's `/usr/bin/axiom` (refused unless root's and writable by no one else); for `git`, the channel's official build (the newest release's prebuilt binary, or for `main` the [edge prerelease](../packaging.md)'s), downloaded by the daemon and checked against that release's `SHA256SUMS`, then handed to root on stdin: pkexec runs `/bin/sh` (`greeterinstall.verifyAndRun`), which writes it into a new folder only root can use, under `/var/lib/axiom-greeter` (not `/tmp`, which may be mounted noexec; refused when that folder is a link or not root's; removed afterwards), and checks it there against the official release's `SHA256SUMS` root fetches itself (`curl`) before running it: the user supplies the bytes, never the sum they're checked against, and nothing of theirs can swap the file after the check. A channel with no build for this machine (a release without one, no edge build) is refused before any prompt. That `curl` runs in pkexec's cleared environment, so proxy settings are ignored; for `local`, the installed binary (`Request.Binary`), unchecked.
@@ -30,7 +30,7 @@ Axiom as greetd's login screen, laid out like the lock screen. This doc covers t
 #### What gets copied
 - The code: `qml/` and `data/` (`rules.Ships`), never the tests, docs, `scripts/` (dev tooling only), the packaging, the repo's hooks, `backend/`, `install.sh` or `*.md`.
 - **From** the install tree (`AXIOM_INSTALL_TREE`; never a dev tree, even while dev mode runs one): `Greeter.source` (`GreeterConfig.source`), passed as the installer's `<source> <channel> <binary>` arguments. The channel is `SelfUpdate.channel`; `<binary>` is the installed axiom binary, the install tree's (below).
-- **The binary** the greeter runs (`axiom greeter`, [greeter-runtime.md](greeter-runtime.md)) goes in the copy's `bin/axiom`, by source (below); a package's is its own, on `PATH`.
+- **The binary** the greeter runs (`axiom greeter`, [Surfaces](../surfaces.md)) goes in the copy's `bin/axiom`, by source (below); a package's is its own, on `PATH`.
 - **To:** `/usr/share/axiom-greeter`, owned by root.
   - `.greeter-source` says where the copy came from: `"git <channel> <url>"`, `"local"` or `"package <dir>"`.
   - `.greeter-hash` names the version.
@@ -72,7 +72,7 @@ Axiom as greetd's login screen, laid out like the lock screen. This doc covers t
 - **Uninstall** puts the original config back (only while greetd still runs axiom's greeter: one pointed elsewhere by hand is left as it is) and deletes `.axiom-original` either way, so a later install backs up the config as it is then.
 
 #### Around the prompt
-- While pkexec waits, the overlay and the onboarder step aside, unless axiom's own polkit agent is running ([SurfaceManager](../core/shell-manager-targeting.md#stepping-aside)).
+- While pkexec waits, the overlay and the onboarder step aside, unless axiom's own polkit agent is running ([Surfaces](../surfaces.md) › Model).
 - **Progress:** `GreeterManager.phase` is `password` while the prompt is up, `running` once the password was given, then `done` or `failed` (`lastError`); `GreeterSetup` says so ("Waiting for your password...", "Installing now...", then the error, or a done line once the check after it agrees). pkexec execs its program only once the password was given, so `Elevate` watches the process's `/proc/<pid>/comm` (`watchAuthorized`) and, when it's no longer pkexec's, the daemon pushes `greeter.authorized` to the connection that asked. It works whatever helper runs, so an old install's update shows it too.
 - `finishCommands` are what the user runs to make greetd the display manager (`readlink display-manager.service`). The card shows them as `CodeLine`s.
 

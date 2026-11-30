@@ -2,7 +2,7 @@
 
 > **Files:** `backend/internal/mimeapps/`, `backend/internal/daemon/machine.go`, `backend/internal/cli/open.go`, `qml/services/system/DefaultAppsManager.qml`, `qml/components/views/Settings/DefaultAppsCard.qml`, `qml/components/content/parts/DefaultAppPickers.qml`, `qml/config/Apps.qml`, `qml/components/surfaces/onboarding/pages/AppsPage.qml`
 > **Config:** `Apps.commands` (a custom command per role, keyed by role id, in place of the default app; empty by default); the defaults themselves are the user's mimeapps.list and xdg-terminals.list
-> **Related:** [Launcher](launcher.md), [Onboarding](onboarding.md), [Testing](../testing.md) › Machine settings
+> **Related:** [Surfaces](../surfaces.md), [Testing](../testing.md) › Machine settings
 
 Which app opens each kind of link and file, and which terminal starts, kept the freedesktop way so every app agrees with axiom. Tests: `backend/internal/mimeapps`'s Go tests (scratch XDG folders).
 

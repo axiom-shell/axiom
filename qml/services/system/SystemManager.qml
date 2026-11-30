@@ -18,9 +18,9 @@ import qs.services.ui
 // "cpuTemp", "gpu", "disk", "net" (throughput from /proc/net/dev; the
 // connection itself is NetworkingManager's) and "processes" (/proc/<pid>/
 // stat, %CPU since the last sample).
-// Request `history: true` to also get the last `historyLength` samples,
-// one a second, of the graphed metrics requested (cpu, mem, gpu, cpuTemp,
-// net). axiom keeps them: those of any configured graph (SystemGraphs
+// Request `history: true` to also get the last `historyLength` samples (a
+// minute: one sample a second, kept by axiom) of the graphed metrics
+// requested (cpu, mem, gpu, cpuTemp, net). Those of any configured graph (SystemGraphs
 // modules, SystemStats popouts) from launch (`system.keep`, sampled in the
 // daemon, nothing pushed), so a graph opens with a minute already drawn;
 // any other while it's requested.

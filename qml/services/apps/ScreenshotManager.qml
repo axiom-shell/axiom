@@ -17,10 +17,12 @@ import qs.services.ui
 // each screen, where a region is dragged or a window clicked (`region`), or a
 // window clicked (`window`), and crops it at the screen's own resolution.
 // `screen` captures the focused monitor at once. The picture is saved in
-// `folder` (the Screenshots section), or only to a scratch file
+// `folder` (the Screenshots section: a global setting, not the cards', so
+// every entry point saves to the same place), or only to a scratch file
 // with `copyOnly`, copied to the clipboard (ClipboardManager.copyFile:
-// Quickshell's clipboard is text only) and either notified (click opens
-// it) or opened in an annotator (satty or swappy; its notification also has an "Edit in …"
+// Quickshell's clipboard is text only; the newest capture's picture stays
+// on it whatever order the saves finish in, `_copiedSerial`) and either
+// notified (click opens it) or opened in an annotator (satty or swappy; its notification also has an "Edit in …"
 // button). Recording (IPC `screenRecord`, the
 // `screenRecord` bind, launcher `/record`, or R / the Record switch in an
 // open picker) picks its area in the same picker (kind `record`), or takes
@@ -55,8 +57,9 @@ QtObject {
   // Its name as shown ("Satty")
   readonly property string annotatorName: root.annotator === "" ? "" : root.annotator[0].toUpperCase() + root.annotator.slice(1)
   readonly property bool hasRecorder: DependencyManager.found["wf-recorder"] === true
-  // Whether the system's sound can be recorded: pactl finds the default
-  // output's monitor. Undefined until checked (by a ScreenRecord card)
+  // Whether the system's sound can be recorded: pactl (optional) finds the
+  // default output's monitor. Undefined until checked (by a ScreenRecord
+  // card, which dims System without it)
   readonly property var hasSystemAudio: DependencyManager.found.pactl
   property bool recording: false
   // When the running recording started (ms), 0 when unknown (started
@@ -483,7 +486,9 @@ QtObject {
     CommandManager.runDetached(root.annotator === "satty" ? ["satty", "--filename", path, "--output-filename", path] : ["swappy", "-f", path, "-o", path]);
   }
 
-  // Switches an open picker between taking a screenshot and recording
+  // Switches an open picker between taking a screenshot and recording (R, or
+  // the picker's Screenshot / Record switch); a recording has no save or
+  // annotate controls
   function setRecordMode(on) {
     if (!root.picking || root.forCaller || !root.request || root.request.kind === "screen" || (on && !root.hasRecorder))
       return;
@@ -514,10 +519,11 @@ QtObject {
   }
 
   // Recording: an area picked in the picker (kind `record`), recorded by
-  // wf-recorder until stopRecording(). Kept here, since the card that
-  // starts it is gone `keptFor` after the overlay closes.
+  // wf-recorder until stopRecording(). Kept here, not in a card: the overlay
+  // destroys the card when it closes (it is gone `keptFor` after).
   // options: { mode: "pick" (the picker, the default) | "screen" (the
-  // focused screen, at once), audio: "none" | "system" | "mic" }
+  // focused screen, at once, after the overlay or launcher has gone),
+  // audio: "none" | "system" | "mic" }
   function startRecording(options) {
     if (root.recording || root.busy || !root.hasRecorder)
       return;
@@ -534,8 +540,9 @@ QtObject {
   }
 
   // SIGINT (wf-recorder finishes the file on it) to the wf-recorder axiom
-  // runs for the shell (its parent is the one running pkill's sh), not any
-  // other. One started before a reload isn't ours to see exit: it's
+  // runs for the shell (its parent is the one running pkill's sh: `pkill -P
+  // "$PPID"`), never another one. One started before a reload (found the same
+  // way), or whose answer an axiom re-exec lost, isn't ours to see exit: it's
   // marked stopped at once.
   function stopRecording() {
     CommandManager.run(["sh", "-c", 'pkill -INT -P "$PPID" -x wf-recorder; true']);
@@ -552,8 +559,13 @@ QtObject {
       root.startRecording();
   }
 
-  // Called by the picker with the area to record: global logical pixels,
-  // or a whole screen by name
+  // Called by the picker with the area to record: global logical pixels
+  // (`-g`), or a whole screen by name (`-o`). A region is always on one
+  // screen: wf-recorder picks the one output that wholly contains it
+  // (detect_output_from_region) and captures only on it, so a region over two
+  // fails with "Failed to detect output based on geometry (is your geometry
+  // overlapping outputs?)". The picker keeps a recording's selection to the
+  // screen where the drag started (picker.oneScreen)
   function record(area, screenName) {
     root.picking = false;
     root.request = null;
@@ -681,8 +693,10 @@ QtObject {
 
   // A stitch that never answers (axiom hung with the socket open; a dropped
   // connection already fails the call) gives up after 30 s, so the queue
-  // moves on (if it lands later the file is kept and copied as usual, but
-  // not said or annotated: it was reported failed, `reported`); its pieces
+  // moves on (if it lands later the file is kept, and copied only when no
+  // newer capture is on the clipboard (`_copiedSerial` against the stitch's
+  // `serial`), but not said or annotated: it was reported failed,
+  // `reported`); its pieces
   // go (axiom has them open, or never will)
   property Timer _stitchWatchdog: Timer {
     interval: 30000
@@ -732,7 +746,11 @@ QtObject {
     }, null, true);
   }
 
-  // Lists the newest recordings in recordingFolder into `recordings`
+  // Lists the newest recordings in recordingFolder into `recordings`. One
+  // find at a time: asked again meanwhile, it lists once more after; the list
+  // of a folder since changed is dropped. Once a card has asked (`_listed`),
+  // they're listed again whenever a recording is saved or recordingFolder
+  // changes
   function refreshRecordings() {
     root._listed = true;
     if (root._listing) {

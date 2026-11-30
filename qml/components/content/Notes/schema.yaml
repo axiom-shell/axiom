@@ -11,6 +11,8 @@ settings:
     default: ''
     x-options: notes
     description: 'Path in the notes folder, e.g. work/ideas.md. Empty: the last one shown.'
+  # Scopes the module to a folder: its browser never goes above it and its
+  # search stays within it (Notes.qml's purpose comment has the rest)
   folder:
     x-scope: machine
     type: string
@@ -19,6 +21,7 @@ settings:
     x-options: noteFolders
     x-emptyLabel: The whole folder
     description: Path in the notes folder.
+  # Pins the module to its `note`: with a note set it only ever shows that one
   lockNote:
     type: boolean
     title: Only this note

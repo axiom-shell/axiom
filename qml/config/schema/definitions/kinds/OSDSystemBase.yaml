@@ -1,6 +1,6 @@
 # The base every OSD system's schema.yaml is expanded into (index.yaml's
-# kinds): an item of an OSD's systems list (docs/dev/features/osd.md ›
-# Engine). A system's own settings sit beside `type` and `quiet`; it picks
+# kinds): an item of an OSD's systems list (docs/dev/osd.md ›
+# Model). A system's own settings sit beside `type` and `quiet`; it picks
 # the parts it has: `tile: standard` (its status icons) and `card:
 # standard` (its cards), each a switch on the item.
 

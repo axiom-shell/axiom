@@ -7,7 +7,7 @@ import qs.components.reusable
 // A titled, scrolling panel card (settings, theme, bar editor panels):
 // header with optional Save/Discard, divider, optional fixed extras (e.g. a
 // tab strip), then the scrolling body that children go into, then an
-// optional fixed `footer`.
+// optional `footer`: a fixed row under the body.
 Card {
   id: root
 
@@ -24,8 +24,8 @@ Card {
   property alias headerTools: header.trailingTools
   // Fixed content between the divider and the scrolling body
   property alias headerExtras: extras.data
-  // Fixed content under the scrolling body (a ToolPane's footer): nothing
-  // here and it takes no room
+  // The footer is a fixed row under the scrolling body (a ToolPane's): nothing
+  // in it and it takes no room
   property alias footer: footerColumn.data
   // The scrolling body's height (set by the layout, not by what's in it):
   // a body holding one tall work surface sizes it from this

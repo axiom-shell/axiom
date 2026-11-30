@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 
 // The OSD's judgement, for every system alike (surfaces/osd/systems/,
-// docs/dev/features/osd.md › Engine): what one state changing to the next
+// docs/dev/osd.md › Engines and patterns): what one state changing to the next
 // shows by a system's declared model and policies (judge), its tile and
 // card filled out (tileOf, cardOf), which change gives way to which across
 // systems (arbitrate), and where an event goes (opensCard, cardRoute).

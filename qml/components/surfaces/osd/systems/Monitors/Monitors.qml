@@ -3,7 +3,9 @@ import QtQuick
 import qs.components.surfaces.osd.engine
 
 // Monitors on the OSD: a monitor connected or removed (MonitorManager's
-// lastEvent, never one there at the start; read only where the
+// lastEvent, from comparing its reads of the outputs by connector,
+// disabled ones included, so turning one off isn't unplugging it; never
+// one there at the start; read only where the
 // compositor gives monitors, supports.monitors), only ever its card: its
 // description (else its connector), Connected or Disconnected, and the
 // connector and resolution

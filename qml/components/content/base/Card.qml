@@ -6,7 +6,9 @@ import qs.components.reusable
 // Base for overlay modules (what BarWidget is for bar modules): the card
 // box (a Style surface) filling its slot. Modules set only what differs,
 // e.g. `color`, and pick their internal layout from `shape` / `compact`
-// (see OverlaySlot, which sets `slotRect`).
+// (see OverlaySlot, which sets `slotRect`). Where the host has no module
+// borders (an overlay page, an edge menu, the lock screen, the greeter or the
+// desktop) a card is bare: no box, transparent and unoutlined.
 Surface {
   id: root
 

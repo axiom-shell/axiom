@@ -40,6 +40,7 @@ Bar widgets, content and views are loaded by URL.
 - They see sibling types only because some loaded file imports their directory by name (`BarWidgetHost` → `qs.components.bar.widgets`, `BarPopouts`/`OverlaySlot` → `qs.components.content`, `OverlayPanel` → `qs.components.views`).
 - A new directory imported only from URL-loaded files isn't scanned until qs restarts (`module "qs.…" is not installed`): ask the user to restart. New singletons are picked up by a hot reload (qs 0.3.1).
 - An inline `component A` using another inline `component B` of the same file fails with "A is not a type": inline B's body.
+- `FolderListModel` reads a `#` or `?` in a folder's name as a URL's fragment or query, and no escaping reaches every name: list a folder through the daemon instead.
 
 ### Canvas
 - `onPaint` doesn't follow bindings: put every colour and value it reads in the repaint key (`paintKey`, `GridCanvas`), Style colours through `Style.revision`.
@@ -53,6 +54,7 @@ Bar widgets, content and views are loaded by URL.
 - A visibility or size that feeds back into the size a Layout gives a Text, decided from that Text's `truncated` (or a wrap/elide-dependent metric), can re-polish forever (Qt's polish guard is INT_MAX iterations; the shell freezes). Decide it from a hidden `Text` whose width is bound to the visible one (`ClampedText`).
 - A binding that walks visual parents adds a guard per ancestor for every instance; stop it at a publisher (InkHost/TextRender stop rules) rather than at the root.
 - A hover source must be an ancestor of the controls it should survive: a `HoverHandler` on a sibling painted under them loses the hover to any child that takes it, and one on a sibling over them takes it from them (Qt 6.12), so put it on the row, not beside the body; and a `HoverHandler` moved in after it's made isn't reliably hovered.
+- A clickable part inside a `Flickable` is a `MouseArea`: an exclusive-grab `TapHandler` gets cancelled there, and a passive one lets the press through to whatever is behind it.
 - A `ScrollView`'s contentItem (its Flickable) clips at the view's padding, so anything drawn into the padding (a row's tint, a focus ring) is cut. `StyledScrollView.bleed` switches that clip off and clips the view itself; test with the nearest clipping ancestor (`tst_ScrollBleed`), not the view's rect.
 - A property named `on<X>` in an object that has a property `<x>` (own or inherited) never takes its value: it reads the type's default (Qt 6.12: the style's onAccent colour read black for months, the battery service's onBattery was always false, a bar's onScreen never held; `check_structure.py` catches a clash in the file and with a few Qt names). Name it otherwise (`inkAccent.text`, `runningOnBattery`).
 - A colour glide to or from `"transparent"` passes through black (a ColorAnimation lerps r, g, b and a apart, and `"transparent"` is #00000000): a deselected row flashes grey on a light theme. Rest on the fill at alpha 0 (`Qt.alpha(Style.accentContainer, 0)` with a `// style-exempt:` reason); `check_style.py` `transparent-glide` fails the bare literal beside a glide.

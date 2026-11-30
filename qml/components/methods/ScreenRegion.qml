@@ -4,7 +4,10 @@ import QtQuick
 // Rectangles across monitors, for the screenshot picker: a selection
 // kept in global logical pixels (the compositor's layout) and each
 // screen's part of it. Rects and screens are { x, y, width, height }
-// (a screen may carry a name); every result is a new plain object.
+// (a screen may carry a name); every result is a new plain object. A
+// selection is one rect for every screen, so a drag goes on into the next
+// monitor and a window across two monitors highlights and captures whole
+// (boxAt).
 QtObject {
   id: root
 

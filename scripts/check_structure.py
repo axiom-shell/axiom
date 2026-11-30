@@ -146,7 +146,7 @@ LOADERS = [
     ("CustomElement", "qml/components/content/parts/custom/elements", "Custom"),
     ("OSDSystem", "qml/components/surfaces/osd/systems", ""),
 ]
-# An OSD system's folder (docs/dev/features/osd.md › Engine): its pure
+# An OSD system's folder (docs/dev/osd.md › Invariants): its pure
 # definition <Type>.qml, its watcher <Type>Watch.qml (the only file that
 # reads services, with design/ for its visuals) and schema.yaml. Every file
 # in it is loaded by URL (Paths.osdSystemUrl) and none names another, so
@@ -1001,11 +1001,11 @@ def main():
         if "desktop" in hosts and "x-keyboard" not in target and source.exists() and typing.search(with_parts(source.read_text(), set())):
             errors.append(f"OverlayModule {const}: has a text field but no x-keyboard (true so the desktop hands it the keyboard, false to keep it read-only there)")
 
-    # What a lock screen module may do (docs/dev/features/lockscreen.md ›
-    # Which modules may go here): every `XManager.method(` call in a type
-    # hosted there, or in a part it uses, is a read, one of the methods
-    # its `x-lockActions` cover, or marked `// lock-inert: <reason>` on its
-    # line or the one above (a call that gates itself off there)
+    # What a lock screen module may do (.claude/rules/content.md): every
+    # `XManager.method(` call in a type hosted there, or in a part it uses,
+    # is a read, one of the methods its `x-lockActions` cover, or marked
+    # `// lock-inert: <reason>` on its line or the one above (a call that
+    # gates itself off there)
     lock_actions = {
         "session": {"SessionManager.sessionAction"},
         "media": {f"MediaManager.{m}" for m in ("togglePlayPause", "next", "previous", "setPositionByRatio", "selectPlayer")},

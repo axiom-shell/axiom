@@ -5,7 +5,7 @@ import QtQuick
 // login box): whenever focus leaves it, `reclaim` fires on the next tick.
 // A control clicked meanwhile (a calendar arrow, a power button) keeps
 // focus until it's released, since a button that loses focus while
-// pressed drops the click.
+// pressed drops its click.
 Item {
   id: root
 

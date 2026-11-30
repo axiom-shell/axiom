@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/system/TimeZoneManager.qml`, `qml/components/methods/TimeZones.qml`, `backend/internal/tz/`, `backend/internal/daemon/tools.go`, `qml/components/content/Clock/Clock.qml`, `qml/components/content/WorldClocks/WorldClocks.qml`, `qml/components/bar/widgets/Time/Time.qml`
 > **Config:** module/widget `timezone` properties (no section of its own)
-> **Related:** [Services](../services.md), [Config](../config.md), [Desktop](desktop.md), [Utility modules](../overlay/utility-modules.md)
+> **Related:** [Services](../services.md), [Config](../config.md), [Surfaces](../surfaces.md), [Overlay](../overlay.md)
 
 How clocks show another time zone (the JS engine has no Intl), plus the Clock module's styles.
 

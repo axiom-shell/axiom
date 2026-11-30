@@ -50,7 +50,7 @@ A nested or headless compositor has no real outputs, so protocols tied to output
 
 ### What it means for branch 2
 - **Idle** (done): `ext_idle_notifier_v1` everywhere, so the daemon replaced hypridle on all three, with inhibitors (`zwp_idle_inhibit_manager_v1`) respected by the compositor.
-- **Clipboard** (done): `ext_data_control_manager_v1` everywhere, with `zwlr_data_control` as the fallback (`wayland/datacontrol`): the daemon's in-memory history replaced `wl-paste --watch` and cliphist, and its own selections replaced wl-copy ([launcher providers](../features/launcher-providers.md)).
+- **Clipboard** (done): `ext_data_control_manager_v1` everywhere, with `zwlr_data_control` as the fallback (`wayland/datacontrol`): the daemon's in-memory history replaced `wl-paste --watch` and cliphist, and its own selections replaced wl-copy (`qml/services/system/ClipboardManager.qml`).
 - **Typing** (done): `zwp_virtual_keyboard_manager_v1` everywhere, so `wtype` went (`wayland/vkbd`).
 - **Night light** (done): Hyprland's CTM (`wayland/ctm`), else `zwlr_gamma_control` (`wayland/gamma`, sway), picked by the globals bound ([night light](../theming/night-light.md)).
   - niri (nested) shows neither, so niri keeps wlsunset. The choice follows the globals, not the compositor: a TTY niri session offering gamma control gets it with no change.

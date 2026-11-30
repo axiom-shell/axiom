@@ -2,7 +2,7 @@
 
 > **Files:** `backend/internal/nmvpn/`, `backend/internal/daemon/vpn.go`, `qml/services/system/VpnManager.qml`, `qml/components/content/parts/VpnRow.qml`, `qml/components/content/VpnConnections/VpnConnections.qml`, `qml/components/bar/widgets/Vpn/Vpn.qml`, `qml/components/bar/widgets/Network/Network.qml`, `qml/components/content/WifiNetworks/WifiNetworks.qml`, `scripts/dev/vpn_fixtures.sh`, `qml/config/VpnConfig.qml`
 > **Config:** `Vpn` (`VpnConfig`), `Apps.networkEditor`; the Network widget's `showVpnLock` / `vpnColor`
-> **Related:** [Networking and Bluetooth](networking-bluetooth.md), [Prompts](prompts.md), [Protocol](../backend/protocol.md), [D-Bus](../backend/dbus.md)
+> **Related:** [Networking and Bluetooth](networking-bluetooth.md), [Surfaces](../surfaces.md), [Protocol](../backend/protocol.md), [D-Bus](../backend/dbus.md)
 
 NetworkManager's VPNs (WireGuard, OpenVPN and every other plugin), with Tailscale beside them, as one list to switch from the bar, the Wi-Fi menu, an overlay card or the launcher.
 
@@ -25,7 +25,7 @@ Quickshell's `Networking` has no VPN or active-connection types (`DeviceType` is
 - Anything else, no interaction, or no shell connected gets `NoSecrets` at once, so NetworkManager goes on to another agent (nm-applet) if there is one.
 - `CancelGetSecrets` or NetworkManager leaving ends the request and pushes `vpn.secretDone`.
 - Secrets aren't stored: `SaveSecrets` and `DeleteSecrets` do nothing.
-- The shell asks in the shared prompt ([Prompts](prompts.md)), wherever the VPN was started from (a row, `/vpn`, the keybind, nmcli, autoconnect): the VPN's name, NetworkManager's message (else "Signing in as {user}"), a field per secret (`fieldLabel`), Connect / Cancel. Connect answers `vpn.secret {id, secrets}`; Cancel, Escape or a click outside `vpn.secret {id, cancel}`, so NetworkManager goes on to nm-applet if it runs. `vpn.secretDone` withdraws it, as does taking the VPN down or a hello (a new daemon). A wrong password is NetworkManager's `login-failed` on the row; it asks again with a new request if it retries.
+- The shell asks in the shared prompt ([Surfaces](../surfaces.md)), wherever the VPN was started from (a row, `/vpn`, the keybind, nmcli, autoconnect): the VPN's name, NetworkManager's message (else "Signing in as {user}"), a field per secret (`fieldLabel`), Connect / Cancel. Connect answers `vpn.secret {id, secrets}`; Cancel, Escape or a click outside `vpn.secret {id, cancel}`, so NetworkManager goes on to nm-applet if it runs. `vpn.secretDone` withdraws it, as does taking the VPN down or a hello (a new daemon). A wrong password is NetworkManager's `login-failed` on the row; it asks again with a new request if it retries.
 
 ### Shell
 - **VpnManager:**
@@ -43,7 +43,7 @@ Quickshell's `Networking` has no VPN or active-connection types (`DeviceType` is
   - The Network widget (`showVpnLock`): a lock on its icon, and the VPN's name in ticker and stacked styles; its Wi-Fi menu's VPN section unless the popout's `showVpn` is off (`popout.properties.showVpn`, the `WifiNetworks` card's own key).
   - The Wi-Fi menu: a VPN section folded to one row (`VpnManager.folded`, remembered): what's up, or "Off · N saved", and a connect / disconnect button for the VPN up or the last used. Unfolded (a click on the row), every VPN and the public IP check. Hidden with no VPNs; its header's Import VPN button calls `pickImport`.
   - The VPN card's `showPublicIp` adds the same public IP check (`PublicIpRow`) under its header; off by default.
-  - The Network card's "VPN ·" line (its `showVpn`; `showChart` and `showIp` leave out the graphs and the address, [lock screen](lockscreen.md)).
+  - The Network card's "VPN ·" line (its `showVpn`; `showChart` and `showIp` leave out the graphs and the address, [Surfaces](../surfaces.md)).
   - `/vpn [name]` in the launcher.
 
 ### Testing

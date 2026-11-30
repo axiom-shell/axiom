@@ -10,8 +10,11 @@ import qs.components.views.base
 
 // Layouts editor, below the canvas: the selected module's options, with
 // its size beside them; a group selected together, its count and Remove;
-// with nothing selected, the library of modules to add. An InspectorCard that
-// doesn't scroll: its two panes scroll inside themselves.
+// with nothing selected, the library of modules to add (under the title
+// Library; the canvas's status line says what to do): ModuleChips to drag, or
+// click to add at `firstFree`. A group selected shows its count in the title
+// (the header's Remove and Close act on the group) and no library. An
+// InspectorCard that doesn't scroll: its two panes scroll inside themselves.
 Item {
   id: root
 

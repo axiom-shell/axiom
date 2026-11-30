@@ -3,7 +3,7 @@
 An overlay page type is a whole page of the overlay (the full-screen layer with the navigator at the bottom). A *tool page* is the hand-built kind (Settings, Themes, the bar editor, Keybinds, Calendar): it is always in the config and shows as an icon after the user's own pages. At the end you have a page that opens from the overlay, and for a tool page from the launcher, and that streams in without a hitch.
 
 **Copy from:** `qml/components/views/Themes/Themes.qml` + `schema.yaml` and `qml/components/views/CalendarPage/CalendarPage.qml` show the style pattern (Themes: a tool page made of streamed panels; CalendarPage: one that pops out into a window and keeps its state in a manager); [tool-page](tool-page.md) is the recipe for an editor page; the migration step `Version: 80` in `backend/internal/migrate/steps/steps.go` (it appends a tool page to existing configs), with `TestV80AddsTheCustomWidgetsPage` in `steps_test.go`.
-**Background:** [pages and grid](../dev/overlay/pages-and-grid.md), [ui](../dev/ui.md), [config](../dev/config.md) (for an editor page), [page windows](../dev/overlay/page-windows.md), [migration recipe](migration.md); the type's `schema.yaml`
+**Background:** [overlay](../dev/overlay.md), [ui](../dev/ui.md), [config](../dev/config.md) (for an editor page), [migration recipe](migration.md); the type's `schema.yaml`
 
 ## Files
 1. `qml/components/views/<Type>/<Type>.qml`: the page, on `BaseView`, with its pieces beside it. The type is the file name.
@@ -22,7 +22,7 @@ Translation files need nothing: the pre-commit hook adds new strings to every la
 2. Choose a type name that is the file name and doesn't collide with a module type (`CalendarPage`, not `Calendar`).
 3. Write the page on `BaseView`. Size everything from it: `pageHeight`, `sideWidth`, `editorWidth`, `cardPageWidth` and `grid`; `viewConfig` is the page's entry in `Overlay.items`. Put each panel in a `StreamedLoader` with a size from the start, as `Themes.qml` does, so the page appears at once and fills in over the next frames.
 4. Add the launcher command: `root._page("<name>", [aliases], "<Type>", "<Description>")` in the list in `LauncherCommands.qml`, and the description in the `I18n.tr("…")` comment inside `_page` (the translation check reads that comment). A page that needs something chosen first passes a `before` function. A page with its own opener service gets its own command instead, as `/calendar` does with `CalendarManager.openPage()`.
-5. If the page pops out, keep its state in its manager and not in the page: only one host builds the page at a time, and the window and the overlay swap ([page windows](../dev/overlay/page-windows.md)).
+5. If the page pops out, keep its state in its manager and not in the page: only one host builds the page at a time, and the window and the overlay swap ([overlay](../dev/overlay.md) › Invariants).
 6. `docs/features.md` (Built-in pages).
 
 ## Watch out for

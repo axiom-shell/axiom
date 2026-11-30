@@ -9,11 +9,15 @@ import qs.components.reusable
 import qs.components.surfaces.dock
 
 // The docks (DockConfig), one per enabled entry, each on the screens its
-// `monitors` puts it on: on the focused monitor only, it's rebuilt on the
-// one focus moves to. Keyed by id, so editing a dock's settings updates it
+// `monitors` puts it on: on the focused monitor only, it's rebuilt on
+// whichever monitor focus moves to. Keyed by id, so editing a dock's settings updates it
 // in place instead of rebuilding it. The settings card's Show is a
 // preview copy over the overlay (DockManager.preview), on the screen it
-// would show on.
+// would show on: the dock itself is put away under the overlay, so the copy
+// is a second DockWindow on the Overlay layer. An always-shown dock that
+// reserves its strip is visible beside the overlay, so its copy isn't slid
+// out: it's dropped at once when the hold ends, and the dock shows again
+// (DockManager._landsInPlace).
 Scope {
   Variants {
     // Once the layer rules are in (CompositorManager.surfacesReady)

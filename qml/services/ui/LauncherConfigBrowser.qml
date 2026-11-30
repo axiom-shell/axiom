@@ -8,7 +8,9 @@ import qs.services.apps
 // The launcher's /config entry: its completion rows (`options`) for
 // settings, saving and restoring the config, examples and community
 // setups, and what picking one does (`run`). Not a singleton:
-// LauncherCommands holds one for its `config` entry.
+// LauncherCommands holds one for its `config` entry. A takeover setting is
+// `openOnly`: it offers only Show in settings, and SettingsManager.commitValue
+// refuses it. There is no delete, since a row runs without a confirm.
 QtObject {
   id: root
 

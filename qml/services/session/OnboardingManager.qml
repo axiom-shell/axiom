@@ -29,7 +29,9 @@ import qs.services.ui
 Singleton {
   id: root
 
-  // Bump when the onboarding gains a page worth showing to existing users
+  // Bump version when a page is worth showing to existing users: anyone who
+  // finished an older version sees the onboarder once more. It is 2: the
+  // Welcome page's Use recommended
   readonly property int version: 2
 
   // The pages, in order: { id, title, icon }

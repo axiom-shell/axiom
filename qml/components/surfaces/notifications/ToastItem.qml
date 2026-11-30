@@ -120,8 +120,8 @@ Item {
   }
 
   // Closed by the user; `remove` also takes it out of the history, even
-  // once it's leaving: running an action closes a non-resident one
-  // synchronously, which starts the leave before this runs
+  // once it's leaving: Quickshell closes a non-resident notification
+  // inside invoke(), so running an action starts the leave before this runs
   function close(remove) {
     if (remove && root.uid)
       NotificationManager.dismiss(root.uid);

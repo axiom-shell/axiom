@@ -76,6 +76,11 @@ QtObject {
     root._saveState();
   }
 
+  // Whether foldable section `id` is open (SectionFolds.isOpen): UI state,
+  // not config, kept in `state/editors.json` as `sectionFolds`, an object
+  // of section id to boolean of only the sections the user toggled (an old
+  // `layoutsFolds` or `keybindsFolded` is read back), so it survives
+  // restarts; a section never toggled is open, except Tools
   function layoutSectionOpen(id) {
     return SectionFolds.isOpen(root._sectionFolds, id);
   }

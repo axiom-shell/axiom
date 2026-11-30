@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/apps/CalendarManager.qml`, `qml/services/apps/CalendarPageState.qml`, `qml/services/apps/EventDraft.qml`, `backend/internal/calendar/`, `backend/internal/calendar/ical/`, `backend/internal/daemon/calendar.go`, `qml/config/CalendarConfig.qml`, `qml/components/views/Settings/CalendarAccountsCard.qml`, `qml/components/methods/CalendarEvents.qml`, `qml/components/content/Calendar/Calendar.qml`, `qml/components/content/Agenda/Agenda.qml`, `qml/components/content/ClockCalendar/ClockCalendar.qml`, `qml/components/content/parts/calendar/`, `qml/components/views/CalendarPage/CalendarPage.qml`
 > **Config:** `Calendar.*` (reader `CalendarConfig`)
-> **Related:** [Services](../services.md), [Notifications](notifications.md), [Lockscreen](lockscreen.md), [Greeter runtime](greeter-runtime.md)
+> **Related:** [Services](../services.md), [Surfaces](../surfaces.md)
 
 CalDAV accounts, read-only .ics feeds and local calendars: synced and edited through the axiom daemon, editing events, reminders, and the calendar UI parts.
 
@@ -108,7 +108,7 @@ CalDAV accounts, read-only .ics feeds and local calendars: synced and edited thr
 - The request is taken once (`takeRequest`) by the CalendarPage view when `page` is `"CalendarPage"`, else by a Calendar module on that Custom page (its `host.page`), never by one on the desktop or in a menu.
 
 ### The page's state (`CalendarManager.page`)
-- The Calendar page pops out into a window of its own ([page windows](../overlay/page-windows.md)), and a move builds a new view, so the page keeps nothing itself: `CalendarPageState` holds the selected day (`selectedKey`), the month shown (`year`, `month`, which the page's `MonthGrid` binds) and the open event (`draft`, an `EventDraft` its `DayPane` edits).
+- The Calendar page pops out into a window of its own ([Overlay](../overlay.md) › Invariants), and a move builds a new view, so the page keeps nothing itself: `CalendarPageState` holds the selected day (`selectedKey`), the month shown (`year`, `month`, which the page's `MonthGrid` binds) and the open event (`draft`, an `EventDraft` its `DayPane` edits).
 - So a half-written event, a save in flight and the month paged to carry over a move, and over the overlay closing. A selected today follows the date past midnight, unless an event is open.
 - The editor's draft isn't a config edit, so it has no unsaved dot and isn't in Save all / Discard all.
 

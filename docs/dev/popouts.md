@@ -24,6 +24,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
   - a filleted join
   - straight join otherwise: the end runs into a pill or stub that goes only as far as the wall and squares there.
 - The wall is where the surface's far wall rests (its layout's `attachAt`), never where it is drawn: the decision resizes the surface and its window a frame apart and the surface slides in, so a measured wall moved and flipped the decision back.
+- A dock reports what it reserves (`setZone` / `zoneOn`, per screen edge). What it would otherwise push in reaches past it instead: an `EdgePopout` (`EdgePopout.dockZone`: the OSD and floating edge menus, on the dock's own edge and at both ends) and the border's corner pieces (`RoundedBorders.cornerMargin`).
 
 ### Held off an edge and detached
 - Floating edge menus, docks, OSDs, the launcher and the window switcher with `detached` set are held off their edge as islands, all placed and drawn one way. Edge popouts are also held over a fullscreen window. A new surface held off an edge gets `EdgePlacement` `held`/`distance` and uses these rules rather than distances of its own.
@@ -46,6 +47,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 ### Registry
 - A claim registers once its popout `wants` to show and has a footprint: the rects it covers, in screen px, with fillets and backfill included, offset by where its window is. An edge popout waits until its window has an origin (`LayerOrigin.settled`; Decisions says why).
 - A menu opened on hover ranks bar when it is a widget's popout (its `PopoutAnchor`, a `Button`'s `popout.menu` too), so a neighbour's popout replaces it. Opened by a click, a keybind or its edge it ranks `menu`. An engaged `EdgePopout` (opening, asked for again, hovered) ranks as its kind; once let go it drops back to `pinned`.
+- A toast stack holds a resident claim (kind `toast`) ranked under every popout (`PopoutGeometry.rankOf`: -1), but over a dock (`rankAgainst`): the dock gives way to the toasts, since seeing the notification comes first.
 
 ### Submenus
 - Every popout host owns one `SubPopout`, one level deep. A `PopoutAnchor` in the host's content opens content in it beside the parent's box, level with what opened it; an anchor inside the submenu replaces it in place.

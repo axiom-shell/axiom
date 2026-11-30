@@ -74,7 +74,7 @@ Four facade verbs plus two impure steps. Every engine's stages follow this table
 - Checks that aren't a facade call (pixel checks, harness items) are not rows.
 
 ### The manifest
-`scripts/engines.json` is the one place tooling learns an engine. It lists only engines whose facade exists and only the domain folders that exist: an engine enters when its facade is built, a domain folder when it is created. There is no lifecycle key; an entry describes the files as they are. `scripts/manifests.py` is its only reader.
+`scripts/engines.json` is the one place tooling learns an engine. `scripts/manifests.py` is its only reader.
 
 ### The engine graph
 Nodes are `<engine>.<stage>`. The edges are:

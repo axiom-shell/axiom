@@ -8,7 +8,8 @@ import qs.components.reusable
 // A live notification's inline reply (when its app offers one): a field
 // with the app's placeholder and a send button; Enter or the button sends
 // the text through the notification and emits sent. Its host gives the
-// window the keyboard while `typing`.
+// window the keyboard while `typing`. It shows under an entry or toast
+// whose live notification has an inline reply, built only then (a Loader).
 RowLayout {
   id: root
 

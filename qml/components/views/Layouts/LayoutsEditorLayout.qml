@@ -8,7 +8,9 @@ import qs.components.views.base
 // item's children, placed by the caller at `sideWidth` × `pageHeight`),
 // and on the right the modules being edited drawn on a GridCanvas above
 // the EditorInspector. Sized from the page's card grid; the drag layer
-// covers all of it.
+// covers all of it. The side panel is two separate outlined boxes
+// `OverlayConfig.cardSpacing` apart (the gap the bar editor's inspector and
+// library keep): the lists on top, the selection's cards below.
 GridDragLayer {
   id: root
 

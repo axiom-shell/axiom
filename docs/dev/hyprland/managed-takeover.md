@@ -2,7 +2,7 @@
 
 > **Files:** `backend/internal/compositor/takeover/`, `backend/internal/compositor/luacheck/`, `backend/internal/daemon/compositor.go`, `backend/internal/compositor/manager/hypr.go`, `qml/services/compositor/CompositorConfigManager.qml`, `backend/internal/compositor/render/hyprconfig.go`
 > **Config:** `Compositor.mode` (`managed`), `Compositor.hyprland`
-> **Related:** [Config modes](config-modes.md), [Bind merge](bind-merge.md), [Onboarding](../features/onboarding.md)
+> **Related:** [Config modes](config-modes.md), [Bind merge](bind-merge.md), [Surfaces](../surfaces.md)
 
 How `managed` mode takes `~/.config/hypr/hyprland.lua` over (`claim`), and how leaving it gives the file back (`release`).
 

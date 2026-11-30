@@ -1,10 +1,11 @@
 // Package camera is the `camera` topic: the processes holding a camera's
 // V4L2 device (/dev/video*) open. Chromium and Electron apps (Vesktop,
 // Discord) open the device themselves rather than through PipeWire, so
-// the shell's PipeWire links never show them using it. The devices are
-// watched with inotify (an open or a close by any process, and /dev for
-// devices coming and going or their access changing; no polling), and
-// after each burst of events /proc is read for who holds one open.
+// the shell's PipeWire links never show them using it: PipeWire never sees
+// V4L2. The devices are watched with inotify (an open or a close by any
+// process, and /dev for devices coming and going or their access changing;
+// no polling), and after each burst of events /proc is read for who holds
+// one open.
 // PipeWire and WirePlumber are left out: an app reading the camera
 // through them shows as a link already.
 package camera

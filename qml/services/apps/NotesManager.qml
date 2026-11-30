@@ -13,6 +13,12 @@ import qs.services.ui
 // saves what's pending. Edits save 600 ms after the last change. A change
 // on disk (another editor, a sync) reloads a document unless it has edits
 // of its own waiting, which then win.
+//
+// A linked folder is never created. While it's missing (`directoryMissing`,
+// from refreshList's `find`, run again when a Notes module loads while it's
+// missing) a module shows "The notes folder doesn't exist" in place of its
+// editor and a document's `edit` is refused, since a save would make the
+// folder.
 QtObject {
   id: root
 
@@ -181,7 +187,7 @@ QtObject {
   // A note (and 0-based line, or -1) to show in the Notes module at a
   // place ("overlay", "menu:<id>" or "desktop:<screen>", a module's
   // placeKey): one loaded there shows it at once (openRequested); one
-  // loaded in the next few seconds takes it with takeReveal(place)
+  // loaded there later takes it, once, by takeReveal within 5 s
   signal openRequested(string path, int line, string place)
   property var _pendingReveal: null
 
@@ -289,7 +295,8 @@ QtObject {
     });
   }
 
-  // To the trash (gio), or deleted when there is none
+  // To the trash: `gio trash`, `rm` behind confirm when there is no gio
+  // (NoteBrowser always asks then, whatever NotesConfig.confirmDelete says)
   function trash(path) {
     const rel = root.clean(path);
     if (rel === "")

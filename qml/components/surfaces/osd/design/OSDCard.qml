@@ -7,14 +7,21 @@ import Quickshell.Widgets
 import qs.config
 import qs.components.reusable
 
-// An OSD's card: a square picture on the left, a title and a faint line
-// under it, and optionally an icon at the end saying what it's doing.
+// An OSD's card: a square picture, title, faint line (the picture on the
+// left, the title and the faint line under it), and optionally an icon at
+// the end saying what it's doing.
 // Shows a system's card (`card`, OSDEngine.cardOf's: its icon in a picture
 // well, the accent or warning container with `tone` "warning", or its
 // `image` cropped in its place; the title; its role, translated, and its
 // detail as the faint line), and takes a click when it's `clickable`. A system's
 // own card design (systems/<Type>/design/, Now playing's) is one of these
 // setting its `title`, `subtitle`, `status` and `picture` itself.
+// Sized to its text: the longer line's width, at least 160, at most 400
+// px (scaled); past it the title (one line) ends in "…" and the faint line
+// wraps to three lines at most, the card growing taller as it does. Its
+// slot and the box read its height as it is, and the window keeps room for
+// it at its largest (`maxShown`: its widest beside a side edge, else three
+// faint lines).
 Item {
   id: root
 

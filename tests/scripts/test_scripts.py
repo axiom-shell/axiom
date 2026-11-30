@@ -2963,7 +2963,7 @@ def unlock_problems(files):
 
 class OnlyPamUnlocks(unittest.TestCase):
     """The built-in lock screen unlocks only on PAM's success, never by
-    IPC (docs/dev/features/lockscreen.md). PAM itself can't run here, so
+    IPC (docs/dev/surfaces.md › Invariants). PAM itself can't run here, so
     the shell's QML is read: each way around it is tried on a copy and
     must be caught."""
 

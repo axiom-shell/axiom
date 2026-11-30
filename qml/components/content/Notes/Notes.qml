@@ -14,6 +14,11 @@ import qs.components.content.base
 // Ctrl+F (or the toolbar) finds in the note.
 // with `lockNote` the module only ever shows its `note`, and the header and
 // toolbar can go, for a bare scratchpad (e.g. in an edge menu).
+// With `folder` the module works within it: its NoteBrowser (`rootFolder`)
+// starts there and never goes above it, its search keeps the notes within
+// it, the header's New note is made in the open note's folder within it,
+// and the note shown when none is set is the last one opened within it,
+// else its first, else NotesManager.defaultNote in it.
 // properties: { note, folder, lockNote, showHeader, showToolbar, showCompleted }
 Card {
   id: root

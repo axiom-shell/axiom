@@ -13,7 +13,11 @@ import qs.components.hosts.window
 // the overlay's page (its `hot-corner` row; hidden under a fullscreen window,
 // so it's quiet there) (LayerSlot), running its action (ShellManager.runAction) once the pointer
 // has rested there for its delay, and again only after it left. Keyed by
-// id, so editing one corner rebuilds only it.
+// id, so editing one corner rebuilds only it. The corner's pixel takes the
+// click too: a window's input region can't take hover and pass clicks.
+// Where map order decides (sway, niri, Hyprland with a layer rule refused),
+// a corner that maps while a modal shows (a fullscreen window closing under a
+// prompt) lands over that modal.
 Scope {
   Variants {
     // Once the layer rules are in (CompositorManager.surfacesReady), so

@@ -13,15 +13,19 @@ import qs.services.ui
 // axiom as the session's polkit agent (the Polkit section): while
 // PolkitConfig.enabled, a PolkitAgent answers apps' requests for
 // administrator rights, and each one goes through the shared prompt's
-// queue (PromptManager), which draws its card (prompt/PolkitCard). A session has one agent, so registering fails while another holds
-// it: axiom then stops the known ones (methods/polkit/PolkitAgents), their
-// systemd user units included, and registers again. The daemon does the
+// queue (PromptManager), which draws its card (prompt/PolkitCard). A session
+// has one agent, so registering fails while another holds it, and Quickshell
+// never retries a failed registration: axiom then stops the known ones
+// (methods/polkit/PolkitAgents), their systemd user units included, and
+// remakes its agent. The daemon does the
 // looking and the stopping (polkit.probe, polkit.stopOthers), only in
 // this session, and records what it stopped: it starts them again when the
 // Polkit switch goes off (polkit.handBack), when axiom quits, and after a
 // crash. 15 s after it starts it looks once more, for an agent a user's own
 // autostart launched after qs. Requests queue in Quickshell, one flow at a
-// time; a reload keeps the registration and the open flow.
+// time; a reload keeps the registration and the open flow, as Quickshell
+// hands the new generation the old listener as it is: one that never
+// registered stays unregistered, so the 2 s check remakes it there too.
 //
 // Nothing is polled. Created from shell.qml's `_services`.
 Singleton {
@@ -144,7 +148,8 @@ Singleton {
   // -- Other agents --
 
   // Registering takes a D-Bus round trip; still not registered by now, it
-  // failed
+  // failed. It remakes the agent, after stopping the agents it found, at most
+  // 3 times; still unregistered, the status is blocked and it warns
   property Timer _registerCheck: Timer {
     interval: 2000
     onTriggered: {
@@ -181,6 +186,8 @@ Singleton {
     }
   }
 
+  // The pause before a remake, even when no agent was found to stop: an
+  // agent just stopped can hold the session for a moment after its kill
   property Timer _resume: Timer {
     interval: 300
     onTriggered: root._paused = false

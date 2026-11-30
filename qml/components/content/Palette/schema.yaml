@@ -5,4 +5,5 @@ group: Look & layout
 defaultSize: [8, 4]
 hosts: [lockscreen, greeter]
 settings:
+  # No Auto: the card has no fit rule.
   labels: {$ref: '#/definitions/ItemNames', enum: [show, hide], default: show}

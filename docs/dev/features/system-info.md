@@ -2,7 +2,7 @@
 
 > **Files:** `backend/internal/sysinfo/`, `backend/internal/buginfo/buginfo.go`, `backend/internal/daemon/machine.go`, `qml/services/system/SystemInfoManager.qml`, `qml/components/views/Settings/SystemInfoCard.qml`, `qml/components/views/Settings/DependenciesCard.qml`, `qml/components/content/parts/ToolChecks.qml`
 > **Config:** none (the System category's own cards, `x-categories` in `qml/config/schema/index.yaml`)
-> **Related:** [UI](../ui.md), [Self-update](self-update.md), [Polkit](polkit.md), [Testing](../testing.md) › Machine settings
+> **Related:** [UI](../ui.md), [Self-update](self-update.md), [Surfaces](../surfaces.md), [Testing](../testing.md) › Machine settings
 
 Settings › System opens on this machine and this axiom: what a user (or a bug report) asks first. Tests: `backend/internal/sysinfo`'s Go tests.
 

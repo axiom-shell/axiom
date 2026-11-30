@@ -10,4 +10,5 @@ settings:
     items: {type: string, enum: [builtin, imported, generated]}
     x-enumLabels: {builtin: Built-in, imported: Imported, generated: Generated}
     default: [builtin, imported, generated]
+  # Off hides the Dark/Light switch, Auto and the schedule rows.
   showControls: {type: boolean, title: Controls, default: true}

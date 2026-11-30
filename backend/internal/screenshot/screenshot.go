@@ -4,7 +4,8 @@
 // lays the pieces out by their global logical position, at the largest scale
 // among them (lower-scale pieces are scaled up), and writes the PNG. One
 // piece that is the whole area is written as it is. What no piece covers
-// (a gap between monitors of different sizes or offsets) stays transparent.
+// (a gap between monitors of different sizes or offsets) stays transparent,
+// not black: nothing was there to capture.
 package screenshot
 
 import (

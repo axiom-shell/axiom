@@ -10,8 +10,10 @@ import qs.components.forms
 
 // How workspaces are laid out (the Workspaces section), with a small
 // picture of two monitors in the chosen layout. Windows tile here: strips
-// are set up in Settings. Not shown where the compositor makes its
-// workspaces itself (OnboardingManager.pages).
+// are set up in Settings. It isn't shown where the compositor makes its
+// workspaces itself (CompositorManager.dynamicWorkspaces, not
+// dynamicByLayout: niri), as nothing there would apply
+// (OnboardingManager.pages).
 OnboardingPage {
   id: root
 

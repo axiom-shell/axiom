@@ -9,7 +9,13 @@ card: standard
 # them): each by its apps, else its kind; added there with no Audio in the
 # list, it starts with no icons and no cards; one bar per kind but App.
 # A bar's key (exposes, an OSD's barOrder) is its kind, the microphone's
-# micLevel (its tile keeps microphone), an App bar's app:<its id>
+# micLevel (its tile keeps microphone), an App bar's app:<its id>.
+# Master is the default output's volume, its icon the device's kind and
+# never its muted form; other is the first playing stream no App bar
+# matches; an app bar the streams its apps match, by name; micLevel the
+# default input's volume. Every bar but the microphone's is marked audio.
+# showOsd off is `opens: false`: it never opens a shut OSD, but shows on
+# and keeps open an open one; an empty icon follows what it shows
 barNames: {from: bars, by: type, named: apps, repeats: [app], keys: {microphone: micLevel}, barOnly: {shows: [], card: false}}
 order: [tile, bars, card, shows, quiet]
 settings:

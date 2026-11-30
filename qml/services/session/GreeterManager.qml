@@ -314,7 +314,10 @@ QtObject {
   // one) and, `withWallpapers`, the wallpapers' copies (copied when new or
   // changed; copies no longer used removed) and the cursor theme's
   // companion (its links followed). Everything is made readable to
-  // greetd's user whatever the umask. then(ok)
+  // greetd's user whatever the umask. then(ok). Without `withWallpapers`
+  // it writes the JSON only (the staging folder, before an install or
+  // update). Run as the user, so changing the login screen needs no root:
+  // only code changes need Update
   function _writeBundle(dir, withWallpapers, then) {
     CommandManager.run(["sh", "-c", `dir=$1; bundle=$2; theme=$3; shift 3
 mkdir -p "$dir" || exit 1

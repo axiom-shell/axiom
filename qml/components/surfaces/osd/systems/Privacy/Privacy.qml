@@ -9,8 +9,12 @@ import qs.components.surfaces.osd.engine
 // naming those left; a call app dropping the camera or the microphone but
 // keeping the other a "still" card of the one kept; the last one
 // stopping the unlit icon. One app on the camera and the microphone is
-// one card, and a card stays naming the apps it came with once they stop
-// (a picker's preview stream)
+// one card. A capture that stops while its card shows (a picker's preview:
+// Electron apps such as Vesktop open the portal and stream a thumbnail
+// before their own picker, then stop it) keeps naming the apps (the
+// change's members, the card's memory) with "Stopped sharing the screen"
+// (or the camera's, the microphone's), not an empty title; a capture
+// stopping as it starts is its card's knock-on. Never hidden, no click
 OSDSystem {
   id: root
 

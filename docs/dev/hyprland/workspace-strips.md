@@ -2,7 +2,7 @@
 
 > **Files:** `qml/config/WorkspacesConfig.qml`, `qml/components/methods/DynamicWorkspaces.qml`, `backend/internal/compositor/render/hyprlua.go` (`StripsLua`, `StripsRuntimeLua`), `qml/services/compositor/HyprlandManager.qml` (`stripWindows`, `stepStrip`), `qml/components/methods/WorkspaceGeometry.qml`, `qml/components/bar/widgets/Workspaces/ActiveStrip.qml`, `qml/components/bar/widgets/Workspaces/StripWindows.qml`, `qml/components/bar/widgets/Workspaces/StripWindowsBox.qml`
 > **Config:** `Workspaces.strips`, `Workspaces.stripColumnWidth`, `Workspaces.stripFollowFocus`
-> **Related:** [Workspaces](workspaces.md), [Config modes](config-modes.md), [Keybinds](keybinds.md), [Onboarding](../features/onboarding.md)
+> **Related:** [Workspaces](workspaces.md), [Config modes](config-modes.md), [Keybinds](keybinds.md), [Surfaces](../surfaces.md)
 
 Monitors on Hyprland's `scrolling` layout: how they're configured, how the Lua reaches Hyprland in each mode, and how the bar, overview and binds follow them. On niri every output is a strip (`supports.stripsAlways`): the strip list is hidden, `stripColumnWidth` is niri's `default-column-width`, and the rest below (order, bar, overview, binds) holds as it does here ([niri backend](../compositor/niri-backend.md)).
 

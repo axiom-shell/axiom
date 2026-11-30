@@ -8,8 +8,11 @@ import qs.components.surfaces.osd.engine
 // after a click). One key holds both, so the card folds back as the radio
 // turns off, and the radio coming on under it is its own knock-on. A
 // headset's card takes in Audio switching to it and its level arriving
-// late (absorbs). BluetoothWatch
-// reads BluetoothManager; nothing is judged with no adapter
+// late (absorbs Audio's card for address, or a bar's: the same Bluetooth
+// address, AudioManager.bluetoothAddress, api.bluez5.address, since
+// deviceKey is the node's device.id first); the switch coming first, the
+// Bluetooth card replaces it, and its mute still shows beside the card.
+// BluetoothWatch reads BluetoothManager; nothing is judged with no adapter
 OSDSystem {
   // The radio on or off: its icon; a new event of its devices: its card
   carriesEvents: true

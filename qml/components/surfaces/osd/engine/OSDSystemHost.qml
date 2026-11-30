@@ -8,8 +8,8 @@ import qs.components.methods
 // (Paths.osdSystemUrl / osdWatchUrl), the watcher handed the definition.
 // Neither names the other as a type, so the folder is never imported by
 // name; this file's own folder (the bases) and what the watchers import
-// are imported by the host that builds it (docs/dev/features/osd.md ›
-// Engine). Draws nothing.
+// are imported by the host that builds it (docs/dev/osd.md ›
+// Engines and patterns). Draws nothing.
 Item {
   id: root
 

@@ -22,6 +22,9 @@ import qs.services.core
 // Drops, moves and resizes are worked out first as a plan (planAdd,
 // planMove, planResize), which the canvas shows while dragging and
 // applyPlan() makes: a module put onto others pushes them along `pushDir`.
+// Several modules selected together (`group`) move as one (planMoveGroup,
+// GridPlacement.pushGroup; the drag's `module-move` payload carries the
+// group), nudge with the arrows and go with removeSelection.
 // Every edit can be undone (undo/redo; the owner calls clearHistory()
 // when it reloads the modules).
 QtObject {
@@ -49,8 +52,10 @@ QtObject {
   // doubled lock screen grid): new modules' default sizes scale by it
   property int sizeScale: 1
   // Axes ({ x, y }, each optional) on which a gap before the modules
-  // stays rather than being shifted away after an edit (a whole-edge
-  // menu's, along its edge: the gap is part of where it sits)
+  // stays rather than being shifted away after an edit, only negative
+  // places being shifted back (a whole-edge menu's, along its edge: it
+  // starts at the edge's start whatever its modules reach, so the gap is
+  // part of where it sits)
   property var hold: ({})
   // Which way modules a drop lands on are pushed ({ x, y }, one of them 1
   // or -1): down on a page, along an edge menu's edge
@@ -63,8 +68,9 @@ QtObject {
   // What one undo history covers (defaults to scopeKey)
   property string historyKey: root.scopeKey
   // For a grid of something other than overlay modules (a custom widget's
-  // elements): { make(type, place) → a new entry, size(type) → [w, h] }.
-  // null: overlay modules, by their schema
+  // elements): { make(type, place) → a new entry, size(type) → [w, h] },
+  // which makes and sizes the entries. null: overlay modules, by their
+  // schema
   property var factory: null
 
   // Called in every edit, as the grid shifts back to 0, 0: with the shift

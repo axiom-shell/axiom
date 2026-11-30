@@ -21,7 +21,7 @@ import qs.components.surfaces.osd.design
 // OSDSystemHost.opens says (paused on its screen by a window rule, and
 // everywhere while an instant action surface is up: only an alert opens
 // it). No system is named here
-// (docs/dev/features/osd.md › Engine). The parts stack out from the edge
+// (docs/dev/osd.md › Engines and patterns). The parts stack out from the edge
 // in one box, the bars nearest it, then the icons (`iconsPlace` inside:
 // the other way round), the card last (OSDParts.partOrder; with
 // `holdStill` and the pointer on it, a part coming in goes after the
@@ -130,9 +130,10 @@ Item {
           "entry": e
         })))), root.osd.barOrder)
   // Their keys in that order, one string: it changes only as a bar comes,
-  // goes or moves, so the bars' Repeater builds each one anew then, never
-  // handing one bar's delegate another system's (its design and watcher
-  // would meet midway: a VolumeBar given Brightness's watcher)
+  // goes or moves, so the bars' Repeater (keyed by "<type>/<key>") builds
+  // each one anew then, never handing a delegate another system's bar (its
+  // design and watcher would meet midway: a VolumeBar given Brightness's
+  // watcher)
   readonly property string _levelKeys: root._levelEntries.map(e => e.key).join("\n")
   // The tiles it may show, in order (ids), their English names, and each
   // one now (OSDEngine.tileOf's, the watchers')

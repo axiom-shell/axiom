@@ -6,7 +6,8 @@ import qs.components.surfaces.osd.engine
 // own design (design/MediaCard: the cover, title, artist, playing or
 // paused), on a new track (`onTrackChange`) and optionally on play and
 // pause (`onPlayPause`); never with no player or no title. The card an OSD
-// with no bars or icons opens on (`preview`). Declared: the track (its
+// with no bars or icons opens on (`preview`). The lowest card, yieldsCard:
+// it never replaces another system's card out. Declared: the track (its
 // title while a player is active) is the value, so a new one is an add or
 // a change and losing it nothing; playing is its look (`on`), so play and
 // pause are an update; the artist and the cover filling in are neither

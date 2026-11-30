@@ -5,7 +5,7 @@ import QtQuick
 // it shows (its bars, tiles and cards), how its state is modelled and
 // which change shows what. Pure: a definition imports only QtQuick,
 // qs.components.methods and this folder, so the unit tests load it, and
-// OSDEngine does the judging (docs/dev/features/osd.md › Engine).
+// OSDEngine does the judging (docs/dev/osd.md › Engines and patterns).
 QtObject {
   id: root
 

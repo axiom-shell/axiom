@@ -12,6 +12,7 @@ import qs.components.methods
 // hint, without a box of its own: its host's surface is the box (an
 // EdgePopout, held off its edge or growing out of it). Reversed, the
 // search field is at the bottom and the best match sits just above it.
+// Rows are reused across keystrokes, so nothing is created per keystroke.
 FocusScope {
   id: root
 

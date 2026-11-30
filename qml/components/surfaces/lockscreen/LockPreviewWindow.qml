@@ -10,8 +10,10 @@ import qs.components.reusable
 
 // The layouts editor's "Show on screen": the lock screen draft
 // (LockManager.editor.localLayout) on the target screen, in a plain Overlay-layer
-// window. Nothing is locked and its password field is inert. Escape or a
-// click on the background closes it, back to the editor.
+// window with exclusive keyboard focus on a LockSurface { preview: true }.
+// Nothing is locked and its password field is inert (it lets Escape
+// through). Escape or a click on the background closes it, back to the
+// editor.
 PanelWindow {
   id: root
   visible: slot.shown

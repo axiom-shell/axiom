@@ -6,10 +6,14 @@ import qs.services.core
 
 // NotificationManager's files (its `_files`): the history, saved to
 // `historyPath` half a second after a change, and the image cache: an
-// entry's picture copied to `dir` as a small PNG (the UI only shows
-// thumbnails), since a notification's raw image data is gone once it is.
-// Images are rendered in `host`, an item in a window the toast host
-// lends, as grabbing an image needs one. `saved(uid, url)` points the
+// entry's picture copied to `dir` as a PNG of at most 160 px on its long
+// side (the UI only shows thumbnails), since a notification's raw image
+// data is gone once it is. Images are rendered in `host`, an item in a
+// window the toast host lends (NotificationManager's `imageHost`), as
+// grabbing an image needs a window. The source decodes asynchronously, so
+// a large screenshot doesn't stall the GUI thread; a load whose entry was
+// cached again or forgotten meanwhile (`source` no longer `_sources[uid]`)
+// is dropped unsaved. `saved(uid, url)` points the
 // entry at its copy; if caching fails the entry keeps the original, which
 // lasts as long as the notification.
 QtObject {

@@ -18,8 +18,9 @@ Item {
   property int horizontalAlignment: Text.AlignHCenter
   // PAM's prompts, failures and errors under the field
   property bool showMessages: true
-  // A slot with no room under the field: messages show in it (see
-  // PasswordEntry), and a shorter field
+  // A slot with no room under the field (one row on a doubled grid, as
+  // for the greeter's Login): the message shows as the empty field's
+  // placeholder (see PasswordEntry), and the field is shorter
   property bool inlineMessage: false
   property real fieldHeight: Widget.height + Widget.padding
   readonly property real messageRoom: field.messageRoom

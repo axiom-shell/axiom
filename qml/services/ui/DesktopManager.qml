@@ -17,6 +17,8 @@ import qs.services.compositor
 // (DesktopConfig.sourceFor).
 // A monitor without one of its own is edited by giving it one
 // (createForTarget), a copy of what it showed.
+// The draft shows on the desktop through `previewSection`, so the Desktop row
+// has no Show on screen button.
 QtObject {
   id: root
 

@@ -75,8 +75,8 @@ Rectangle {
   Glide on opacity {}
 
   // How far it may grow (`properties.grow`, see ModuleGrid): { up, down }
-  // rows (GridCanvas.growthOf), drawn as a dashed outline round its tallest,
-  // under it
+  // rows (GridCanvas.growthOf, GridPlacement.growthAround): the most it
+  // can take alone, drawn as a dashed outline round its tallest, under it
   property var growth: ({
       "up": 0,
       "down": 0

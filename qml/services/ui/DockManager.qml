@@ -98,7 +98,8 @@ QtObject {
   // -- Pinning (saved at once) --
 
   // Changes the pinned apps of a dock ([key] → [key]): its own with
-  // pinnedOwn, else the shared Apps.pinned
+  // pinnedOwn, else the shared Apps.pinned. Pinning from the dock
+  // saves at once through commitValues.
   function _editPinned(dockId, change) {
     const docks = Utils.clone(DockConfig.docks);
     const dock = docks.find(d => d.id === dockId);

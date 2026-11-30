@@ -17,7 +17,11 @@ import qs.components.views.base
 // settings in groups (from the schema's Menu definition, led by how to try
 // and open it), the desktop's (led by which monitor's layout is edited), or
 // the lock screen's (led by its preview); anything that blocks saving is the
-// pane's footer
+// pane's footer. The lists are the pages (PagesSection: your pages, then
+// the tools), the menus (MenusSection), then a "Screens" ListSection after
+// Menus holding the Desktop, Lock screen and Login screen rows (not pages,
+// not dragged); selecting a tool page from outside opens the Tools section
+// (revealTool; that open is kept like any other).
 Item {
   id: root
 

@@ -3,6 +3,8 @@ icon: travel_explore
 group: Time & weather
 defaultSize: [4, 4]
 settings:
+  # Rows with a day band when there's room, tiles side by side in a wide,
+  # short card; Auto picks by the card's size (shownStyle).
   style:
     type: string
     title: Style
@@ -11,6 +13,7 @@ settings:
     x-control: toggle
     enum: [auto, list, tiles]
     x-enumLabels: {auto: Auto, list: List, tiles: Tiles}
+  # The offsets come from TimeZoneManager.
   clocks:
     x-scope: personal
     type: array
@@ -40,6 +43,7 @@ settings:
     default: true
     description: The system's time first.
   hourFormat: {$ref: '#/definitions/HourFormat'}
+  # Adds the seconds.
   showSeconds:
     type: boolean
     title: Seconds

@@ -11,13 +11,15 @@ import qs.services.ui
 // (the compositor's layout); each picker draws its own part of
 // `selection` (ScreenRegion.local). A drag stays with the picker it
 // started on (the compositor keeps sending it the pointer past its edge),
-// which feeds it here. Not a singleton: ScreenshotManager holds one as
-// `picker`.
+// which feeds it here (press, dragTo, hover, release) with its mouse position
+// plus its screen's x and y, so a drag goes on into the next monitor. Not a
+// singleton: ScreenshotManager holds one as `picker`.
 QtObject {
   id: root
 
-  // The selection stays on one screen: a region to share (xdph shares one
-  // output's region) or to record (wf-recorder records one output's: a
+  // The selection stays on one screen, the one with the pointer (where the
+  // drag started): a region to share (xdph's region:<output>@x,y,w,h names
+  // one output) or to record (wf-recorder records one output's: a
   // region over two fails). Set by ScreenshotManager
   property bool oneScreen: false
   // The screen whose picker has the pointer (where a drag started, while

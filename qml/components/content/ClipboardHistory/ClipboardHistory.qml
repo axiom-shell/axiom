@@ -12,8 +12,9 @@ import qs.components.content.parts
 // The clipboard history (ClipboardManager, as the launcher's ":" lists it):
 // pinned clips first, then the newest, with a search field. Click a clip to
 // copy it back; on hover, pin it (kept through restarts and Clear) or
-// remove it. Images show a thumbnail. A short card is the
-// newest clip with a copy button.
+// remove it. Images show a thumbnail. In a wide card the clips sit in
+// columns, with two-line previews. A short card is the newest clip with a
+// copy button.
 // properties: { showHeader, showSearch, showImages, grow }
 Panel {
   id: root

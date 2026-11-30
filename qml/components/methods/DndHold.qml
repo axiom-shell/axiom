@@ -3,7 +3,7 @@ pragma Singleton
 import QtQuick
 
 // Do not disturb as the user's own switch and a window rule's hold decide it
-// (pure; docs/dev/features/notifications.md › Do not disturb). It is on when
+// (pure; docs/dev/services.md › Model). It is on when
 // the user turned it on (`manual`: by hand or its schedule) or a rule holds it
 // and the user hasn't turned it off since the hold began (`overridden`).
 QtObject {

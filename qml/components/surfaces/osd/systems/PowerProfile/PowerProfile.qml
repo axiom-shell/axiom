@@ -5,7 +5,7 @@ import qs.components.surfaces.osd.engine
 // The power profile on the OSD: one tile, the profile's own icon, lit and
 // unusual off balanced (PowerProfileWatch reads BatteryManager). The
 // profiles daemon answering or going away ("" to a profile and back) is
-// no change; its tooltip names it alone (on and off say nothing)
+// no change; its tooltip names it alone (nameOnly: on and off say nothing)
 OSDSystem {
   onAdd: "none"
   onRemove: "none"

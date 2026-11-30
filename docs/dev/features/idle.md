@@ -2,7 +2,7 @@
 
 > **Files:** `backend/internal/idle/`, `backend/internal/wayland/idlenotify/`, `backend/internal/logind/`, `backend/internal/screensaver/`, `backend/internal/daemon/idle.go`, `qml/services/session/IdleManager.qml`, `qml/config/Idle.qml`, `qml/components/views/Settings/IdleStatus.qml`, `qml/components/bar/widgets/IdleInhibitor/IdleInhibitor.qml`, `qml/components/content/Caffeine/Caffeine.qml`
 > **Config:** `Idle.*` (reader `Idle`; the daemon reads the section itself)
-> **Related:** [Lockscreen](lockscreen.md), [Brightness](brightness.md), [D-Bus](../backend/dbus.md), [Wayland protocols](../backend/wayland.md)
+> **Related:** [Surfaces](../surfaces.md), [Brightness](brightness.md), [D-Bus](../backend/dbus.md), [Wayland protocols](../backend/wayland.md)
 
 What happens when you step away is the axiom daemon's (`internal/idle`), in place of hypridle, which isn't a dependency anymore. The shell keeps the caffeine switch and shows the state; the daemon applies caffeine, and the window rules' keep awake beside it.
 
@@ -59,6 +59,6 @@ With Idle off, for the lock screen's `quickshell` mode, a user's own hypridle sh
 - `lock_cmd = axiom lock`
 - `before_sleep_cmd = loginctl lock-session`
 
-Any other idle daemon (swayidle, …) locks with `axiom lock`, before sleep too; the onboarder says only that, naming no daemon. For `none` mode it should have no axiom references. See [Lockscreen](lockscreen.md).
+Any other idle daemon (swayidle, …) locks with `axiom lock`, before sleep too; the onboarder says only that, naming no daemon. For `none` mode it should have no axiom references. See [Surfaces](../surfaces.md).
 
 Caffeine reaches a user's own idle daemon only through logind's idle inhibitor: hypridle honours it (unless its `ignore_systemd_inhibit` is set); swayidle and other daemons that don't read logind's idle inhibitors don't, so caffeine doesn't keep them off.

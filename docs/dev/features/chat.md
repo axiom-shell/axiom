@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/apps/ChatManager.qml`, `backend/internal/chat/`, `backend/internal/daemon/chat.go`, `qml/components/methods/ChatMarkdown.qml`, `qml/components/content/Chat/Chat.qml`, `qml/components/content/parts/chat/`, `qml/config/ChatConfig.qml`
 > **Config:** `Chat.*` (reader `ChatConfig`)
-> **Related:** [Services](../services.md), [Screenshots and recording](screenshots-recording.md), [Launcher](launcher.md)
+> **Related:** [Services](../services.md), [Surfaces](../surfaces.md)
 
 The LLM chat: conversations, streaming replies from Anthropic, OpenAI-style and Gemini servers, attachments, and the panel that shows them. Read this before touching the chat service, its requests (in axiom) or the Chat panel.
 

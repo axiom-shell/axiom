@@ -2,7 +2,7 @@
 
 > **Files:** `qml/services/apps/TodoManager.qml`, `qml/services/apps/PomodoroManager.qml`, `qml/components/methods/TodoItems.qml`, `qml/components/methods/PomodoroCycle.qml`, `qml/services/apps/StopwatchManager.qml`, `qml/services/apps/DeadlineTicker.qml`, `qml/components/methods/StopwatchClock.qml`, `qml/config/StopwatchConfig.qml`, `qml/components/bar/widgets/Stopwatch/Stopwatch.qml`, `qml/components/content/Stopwatch/Stopwatch.qml`, `qml/config/TodoConfig.qml`, `qml/config/PomodoroConfig.qml`, `qml/components/bar/widgets/Todo/Todo.qml`, `qml/components/bar/widgets/Pomodoro/Pomodoro.qml`, `qml/components/content/Todo/Todo.qml`, `qml/components/content/Pomodoro/Pomodoro.qml`, `qml/components/content/Focus/Focus.qml`, `qml/components/content/parts/TodoList.qml`, `qml/components/content/parts/PomodoroDial.qml`, `qml/components/content/parts/TimeRing.qml`, `qml/components/content/parts/CountdownTimer.qml`, `qml/components/content/parts/DialControls.qml`, `qml/components/methods/ChipRows.qml`
 > **Config:** `Todo.*` (reader `TodoConfig`), `Pomodoro.*` (reader `PomodoroConfig`), `Stopwatch.*` (reader `StopwatchConfig`)
-> **Related:** [Calendar](calendar.md), [Notifications](notifications.md), [Launcher](launcher.md), [Writing modules](../overlay/writing-modules.md)
+> **Related:** [Calendar](calendar.md), [Services](../services.md), [Surfaces](../surfaces.md), [Overlay](../overlay.md)
 
 One todo list, one pomodoro timer and one one-off timer + stopwatch, each shown by a bar widget, its popout and an overlay module, plus the Focus module holding the first two and today's events.
 

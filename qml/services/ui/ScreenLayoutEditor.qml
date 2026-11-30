@@ -81,6 +81,8 @@ QtObject {
   readonly property var _latticeKey: root.lattice ? [root.scope, root.lattice.cols, root.lattice.rows, root.grid.cols, root.grid.rows].join(":") : ""
   on_LatticeKeyChanged: Qt.callLater(root.rebase)
 
+  // A draft of the layout's own path only, so it never fights the settings
+  // page's draft over the section's other keys (Lockscreen's `mode`)
   property ConfigDraft _draft: ConfigDraft {
     id: draft
     path: root.path
@@ -121,8 +123,8 @@ QtObject {
 
   // Moves the edited layout's places onto the screen's grid, each kept to
   // its nearest edge (OverlayConfig.screenArrangement, shrunk as far as
-  // that needs), in the draft and in what it's compared with alike, so it
-  // stays unchanged until edited
+  // that needs), in the draft and in what it's compared with alike, so the
+  // draft isn't marked changed: it stays unchanged until edited
   function rebase(keepHistory) {
     if (!root.screen || !draft.local)
       return;

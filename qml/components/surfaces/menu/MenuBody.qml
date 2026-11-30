@@ -82,6 +82,7 @@ Item {
   readonly property var _natural: overlayGrid.sizes(moduleGrid.bounds, null)
   // Its height with every growing module at its most, so a floating top
   // or bottom menu's window has room for it from the start
+  // (FloatingEdgeMenu passes it to EdgePopout.maxContentDepth)
   readonly property real maxGrownHeight: {
     const places = root.modules.map(module => module?.place ?? null);
     const most = GridPlacement.grown(places, root.modules.map(module => module?.properties?.grow ?? 0), moduleGrid.growTowards);
