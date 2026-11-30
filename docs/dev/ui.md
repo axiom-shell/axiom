@@ -36,6 +36,7 @@ Two families, one opacity setting:
 - **Free-standing surfaces** (cards, prompts, pickers' boxes, lock and greeter cards; `Surface { tone: "page" }`): `Style.surfaceAlpha` is `Appearance.surfaceAlpha` raised to the theme's readability floor (`Tone.alphaFloor`: the least alpha at which `text` on the page and on the card, over the variant's opposite pole, still reaches 3.0); `fillPage`, `fill`, `fillSunken`, `fillRaised`, `fillHighest` are the roles at that alpha. At 100 % opacity there is no floor.
 - **The edge family** (whatever joins the screen frame or a bar: bars, `AttachedSurface` and what is built on it, docks, edge menus, `RoundedBorders`): fill `surfacePage`, outline `frameStroke` (bit-equal to the raw background and foreground the bar draws, so one colour runs where they join), at `Style._edgeAlpha` (the user's opacity raised to the wallpaper's edge floor, `Appearance.wallpaperEdgeFloor`) through `Style.edgeFill(color, opaque)`. Toasts take its fill but join nothing: their outline is `borderSubtle`.
 
+Accent colours and hover tints are left alone.
 Only `text` is guaranteed over the translucent fill, the veil and the shade (at the Strong preset); muted and accent lines are guaranteed opaque.
 
 ### Over the wallpaper

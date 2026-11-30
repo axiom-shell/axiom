@@ -61,6 +61,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 - Every exposed surface casts `BarStyle`'s shadow, spreading evenly, so it never slides onto a stroke the surface joins.
 - A surface casts what it grows out of casts (`SurfaceContext.shadow`): its bar's look out of a bar, `BarStyle`'s out of the border, off a bare edge or detached, its parent's for a submenu.
 - The shadows are grouped by look and each group casts one shadow cut by every shape, so it runs unbroken round joined surfaces and none falls on a surface joined to the one casting it. They stay under the blur threshold, so they aren't blurred.
+- Over a fullscreen window the backing window rises to the Overlay layer so what shows there still blurs. Its fullscreen reads are the layer pass's (`LayerManager.hasFullscreen`), so a surface's handover to it and its move happen in one turn.
 - Where the blur has no threshold (SwayFX frosts every pixel that isn't clear), the backing windows draw only the fills and a window beside each, in a namespace nothing blurs, casts the shadows.
 
 ### Menus
@@ -89,6 +90,8 @@ This doc holds what spans them: how each end meets what is there, where a box go
 - An open menu never moves to another screen. Asked for again while open it stays, and the screen is forgotten once it closes. One on its `screen` setting follows that setting when it changes; a drag stays clamped to its screen.
 - An opening in a stroke spans only what's drawn over it: the box while it slides, and its fillets once it's out (until then they're behind the edge it slides from, where an opening would show as a dark gap at each corner).
 - Every opening is published on whole pixels (`SurfaceContext.opening`: ceil start, floor end), so the thresholded mask cuts no pixel the wall covers less than half, and one is re-sent once per pixel, not every frame.
+- A detached box sliding in over the bars is split in space, never in time: no frame has both fills or neither (the mechanism is `AttachedSurface.ownFillRect` and `BlurShape.fillClip`).
+- A surface on a higher layer over another one (the attached launcher, an Overlay-layer edge popout over a dock) no longer hides one below it with its fill: the fills all live in the backing window, so what is in between shows through.
 
 ## Decisions
 - A popout opened by hover that takes the keyboard (Todo, Calculator, Stopwatch), another surface's grab starting or a polkit prompt closing must leave an outside-click popout open, so it closes on its `FocusGrab`'s `dismissed`, a real click only, never its `cleared`. A click on a bar closes it too; on sway and niri the bar reports it on release, after the click's own action, so the launcher's button closes the launcher rather than closing and reopening it.
