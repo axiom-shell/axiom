@@ -4,14 +4,14 @@
 // test's. QML_XHR_ALLOW_FILE_READ (scripts/run_tests.sh) lets it read the
 // built schema, as RepoFiles does.
 //
-//   Bars.bar(rawOver, envOver)
+//   Fixtures.bar(rawOver, envOver)
 //     rawOver  a bar entry's keys (thickness, edge, surface, …); its
 //              BarStyle keys (textScale, widgetStyle, …, shadow as
 //              { enabled, color, size }) are the Bars section's style, the
 //              bar's own `style` left to inherit it
 //     envOver  keys of BarEnrich's env to replace
-//   Bars.env(over)   that env: Theme and Appearance stand-ins
-//   Bars.defaults(name)   a schema definition's defaults
+//   Fixtures.env(over)   that env: Theme and Appearance stand-ins
+//   Fixtures.defaults(name)   a schema definition's defaults
 
 var _schema = null;
 

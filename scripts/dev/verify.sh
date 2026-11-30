@@ -108,6 +108,8 @@ for f in "${changed[@]}"; do
   # The row runner: its own test, and OSDSystems, which uses its compare
   tests/EngineRows.qml) tests+=(EngineRows OSDSystems) ;;
   tests/enginerows/*) tests+=(EngineRows) ;;
+  # The golden check: its own test and the goldens that use it
+  tests/GoldenMatrix.qml) tests+=(GoldenMatrix BarStyleMatrix) ;;
   tests/*/*.js)
     name="$(basename "$f" .js)"
     [[ -f "tests/tst_$name.qml" ]] && tests+=("$name")

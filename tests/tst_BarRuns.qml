@@ -1,7 +1,7 @@
 import QtQuick
 import QtTest
 import qs.components.methods
-import "barstyle/Bars.js" as Bars
+import "bar/Fixtures.js" as Fixtures
 
 // Where a bar section's backgrounds and marks go, and the room its widgets
 // keep (BarRuns)
@@ -11,7 +11,7 @@ TestCase {
   // A bar's context: its look's shape, grouping and opaque trait, its
   // sizes, the loose gap of a powerline
   function ctx(name, grouping, opaque, thickness) {
-    return BarRuns.context(Bars.bar({
+    return BarRuns.context(Fixtures.bar({
       "widgetShape": name,
       "widgetGrouping": grouping,
       "widgetStyle": opaque ? "filled" : "tinted",

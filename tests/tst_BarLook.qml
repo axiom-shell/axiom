@@ -40,7 +40,7 @@ TestCase {
     })
 
   // BarLook.resolve itself is what's tested here, so its geometry is given
-  // by hand, not through Bars.bar
+  // by hand, not through Fixtures.bar
   function look(own, bar) {
     return BarLook.resolve(root.section(), own, bar === undefined ? root.geometry : bar);
   }
