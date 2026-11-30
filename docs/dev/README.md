@@ -42,7 +42,7 @@ Rules and their statements: `scripts/check_names.py` `RULES`, not restated here.
 
 ## Areas
 
-One row per area doc and the folders it covers. A row without a link names an area doc not written yet; the folder docs listed under "today" still hold it.
+One row per area doc and the folders it covers.
 
 | Area doc | Folders |
 |---|---|
@@ -57,7 +57,7 @@ One row per area doc and the folders it covers. A row without a link names an ar
 | [surfaces.md](surfaces.md) | `qml/components/surfaces/` except `osd/` and `menu/`, `qml/shell/`, `qml/greeter.qml` |
 | [compositor.md](compositor.md) | `qml/services/compositor/`, `qml/components/hosts/window/`, `backend/internal/compositor/` |
 | [theming.md](theming.md) | `qml/config/themes/`, `data/templates/` |
-| backend.md | `backend/`; today `docs/dev/backend/` |
+| [backend.md](backend.md) | `backend/` |
 
 ## Generated
 
