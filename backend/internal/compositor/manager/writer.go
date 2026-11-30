@@ -79,8 +79,7 @@ func nilObj(o *jsonx.Object) any {
 
 // writer is one compositor's config writer: axiom's layer as its own text,
 // the files and lines of each mode, and the runtime layer standing in while
-// no file of axiom's is loaded (docs/dev/compositor/config-modes.md › The
-// writer).
+// no file of axiom's is loaded (docs/dev/compositor.md › Model).
 type writer interface {
 	files(in Inputs) files
 	// The texts, from a spec ({ look, surfaces, input })
@@ -132,6 +131,10 @@ type writer interface {
 	// screenPower turns every output's screen off or back on (the Idle
 	// settings' screen-off step)
 	screenPower(ctx context.Context, on bool) error
+	// reloads is the event stream's ipc.Reload: a reload, or ModeChanged
+	// with the bind mode now in force ("" the default: Hyprland's submap,
+	// sway's mode events), which Manager.bindModeChanged answers by putting
+	// an all-except pause back
 	reloads(ctx context.Context, out chan<- ipc.Reload) error
 	// configReloaded: what the writer reads again after a reload; true when
 	// what the layer is made of changed (niri's user binds)

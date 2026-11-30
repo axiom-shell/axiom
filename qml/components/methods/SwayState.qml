@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 
 // Sway's IPC replies (SwayManager) as the shapes the rest of the shell reads,
-// which don't depend on the compositor (docs/dev/compositor/contract.md), as
+// which don't depend on the compositor (CompositorManager.qml), as
 // HyprState is for Hyprland; and quoting the commands SwayManager sends back.
 QtObject {
   id: root
@@ -353,8 +353,8 @@ QtObject {
     };
   }
 
-  // A get_outputs reply as output details (contract.md › Outputs): every
-  // output, disabled ones too
+  // A get_outputs reply as output details (CompositorManager.outputs):
+  // every output, disabled ones too
   function outputDetails(outputs) {
     return (outputs ?? []).map(o => {
       const mode = o.current_mode ?? {};
@@ -378,7 +378,8 @@ QtObject {
   }
 
   // The special group a window's mark puts it in (axiom-special-<name>-<id>:
-  // the name is everything up to the last "-"), or "" for another mark
+  // the name is everything up to the last "-", so `a` and `a-b` are separate
+  // groups), or "" for another mark
   function specialGroup(mark) {
     const found = /^axiom-special-(.+)-[^-]+$/.exec(String(mark ?? ""));
     return found ? found[1] : "";
@@ -399,7 +400,7 @@ QtObject {
     };
   }
 
-  // The special groups (contract.md › Shapes, Special) from tree() (`info`),
+  // The special groups (CompositorManager.specials) from tree() (`info`),
   // marks() (`marks`) and the outputs: every group a mark names, with the
   // windows carrying one (the scratchpad's and the ones shown from it).
   // The unnamed group "" holds the scratchpad windows no group's mark claims,

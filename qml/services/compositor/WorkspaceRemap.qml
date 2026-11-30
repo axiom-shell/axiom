@@ -11,8 +11,7 @@ import qs.services.core
 // (Workspaces.startCell) when a grid is turned on or a run of the
 // compositor starts in a grid or perMonitor layout, re-homes an
 // unplugged monitor's windows and returns them when it's back
-// (docs/dev/hyprland/workspaces.md › Layout changes, Hotplugs, The start
-// workspace).
+// (docs/dev/compositor.md › Workspaces).
 // Not a singleton: CompositorManager holds one as `_remap` and calls
 // begin() once it's built.
 QtObject {

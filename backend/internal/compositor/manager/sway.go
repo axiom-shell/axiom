@@ -17,8 +17,7 @@ import (
 	"github.com/axiom-shell/axiom/backend/internal/session"
 )
 
-// swayWriter is sway's config writer: axiom's layer as sway's commands
-// (docs/dev/compositor/sway-backend.md):
+// swayWriter is sway's config writer: axiom's layer as sway's commands:
 //
 //	detached  sent at runtime; binds on keys the user's config already
 //	          binds are skipped
@@ -28,6 +27,40 @@ import (
 //
 // SwayFX's part of the look only ever goes at runtime, never into a file,
 // so the config still loads in plain sway.
+//
+// Detached: sway can't list its binds, so the user's are read from their
+// config files (userconf.SwayText: the config sway runs, its includes put
+// in and axiom's own file left out; render.SwayConfigBinds reads its
+// bindsym and bindcode lines, a top-level floating_modifier as that mod's
+// left and right buttons: sway has one floating modifier, so axiom's drag
+// and resize binds on them are skipped). A key the user binds is skipped
+// (skippedKeys). With no config found, or a file of it that can't be
+// opened (unread), axiom's binds still go on (the overlay stays reachable)
+// and problems().Runtime says so, shown in detached mode too. The binds go
+// as one command list, which sway ends at a bind it refuses (an unknown
+// key); when one fails, each line is sent again alone, before the next list
+// goes (else unbinds sent again would take out the binds just made), so one
+// bad key costs only its own bind. What it bound is kept as the commands
+// unbinding it (state.SwayUnbinds, each with the render.KeyID it frees, ""
+// for the floating modifier's restore), sent first on the next apply,
+// recorded before anything is sent with the old list kept beside it until a
+// send reaches sway; it counts for the reload count it was recorded at only
+// (unbindAt): once sway reloads, which dropped those binds, it's never sent
+// and configReloaded forgets it. A list in the old format (swayUnbind,
+// plain commands) isn't read: it's untrusted, so the binds an older image
+// made stay until sway reloads (bindsym overwrites them anyway). Quitting
+// reloads sway (teardownSteps); when the user's config starts axiom at
+// every reload (reloadStartsAxiom) only the recorded unbinds are sent and
+// the log says so once. A daemon that isn't carried over from a running
+// image (Options.Carried) trusts none of the saved list: on its first apply
+// or clear (dropTaken) it drops the unbinds of keys the user's config binds
+// and rebuilds the floating modifier's line from it; while that config
+// isn't wholly readable the daemon stays fresh, sending none of the saved
+// unbinds and keeping the list. Window rules go through sendEach after the
+// binds and before the look, apart from them (a refused criterion mustn't
+// stop the binds); sway keeps a for_window until its config reloads and
+// can't remove one, so the lines sent since the last reload are kept
+// (state.SwayRules) and an apply sends only the new ones.
 type swayWriter struct {
 	env
 	ipc       *ipc.Sway
@@ -83,6 +116,10 @@ func (w *swayWriter) userMain() string {
 func (w *swayWriter) files(in Inputs) files {
 	managed, main := w.dir()+"config", w.userMain()
 	autostart := "exec " + startCommand(in)
+	// When sway runs another config of the user's (-c, ~/.sway/config or an
+	// i3 config), managed is blocked (blocked:elsewhere): the smaller option
+	// than adopting it, as nothing is adopted without the user's Allow, and
+	// the runtime layer stands in
 	elsewhere := ""
 	if main != filepath.Clean(managed) {
 		elsewhere = main
@@ -297,7 +334,14 @@ func notFloating(lines []string) []string {
 
 // pausePlan is what a pause of in does: the commands (the binds unbound, or
 // the mode defined, entered and the kept binds bound in it) and what gives
-// it back
+// it back. *These* are unbound (SwayUnbinds, without the floating
+// modifier's entry), and bound again when it ends; *all except* defines the
+// mode axiom_paused_<8 hex of sha256 of the kept lines> with a bindsym,
+// enters it and binds the kept ones in it. Only binds sway bound are
+// touched (runtime.applied while the runtime layer is on). The pause is
+// recorded (state.SwayPaused) before it is sent, and cleared by a reload, a
+// clean stop and a fresh daemon; a runtime apply leaves the mode first so
+// its binds go in the default one
 func (w *swayWriter) pausePlan(in Inputs) (send []string, now swayPaused) {
 	p := in.pause()
 	byID := func(ids []string) *jsonx.Array {
@@ -502,7 +546,13 @@ func (w *swayWriter) dropTaken(entries any, known bool) {
 
 func (w *swayWriter) skippedKeys() []string { return w.runtime.skipped }
 
-// checkLoaded: only axiom's file defines the marker mode
+// checkLoaded: only axiom's file (the included module or the managed
+// config) defines a mode nothing else does (render.SwayLoadedMode, in
+// get_binding_modes). The included file's output lines (render.SwayOutputLines,
+// here and in the managed config) hold the monitor profile for what's
+// connected, since a sway reload sets the outputs as its config says,
+// dropping what was set at runtime; until the daemon has read the outputs
+// the file keeps the lines it has (render.SwayFileOutputLines)
 func (w *swayWriter) checkLoaded(ctx context.Context, in Inputs, mode string) (bool, bool) {
 	modes, err := w.ipc.BindingModes(ctx)
 	return err == nil && slices.Contains(modes, render.SwayLoadedMode), false

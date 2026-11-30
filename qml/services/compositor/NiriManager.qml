@@ -8,8 +8,8 @@ import qs.config
 import qs.components.methods
 import qs.services.core
 
-// CompositorManager's backend on niri (docs/dev/compositor/contract.md,
-// docs/dev/compositor/niri-backend.md): niri's state as the
+// CompositorManager's backend on niri, checked against niri 26.04
+// (CompositorManager.qml): niri's state as the
 // compositor-neutral shapes (NiriState), and the primitives CompositorManager
 // builds on. The state comes from niri's event stream, kept up event by
 // event (NiriState.reduce); the outputs, which the stream doesn't hold,
@@ -17,7 +17,7 @@ import qs.services.core
 Singleton {
   id: root
 
-  // -- Backend state (docs/dev/compositor/contract.md) --
+  // -- Backend state (CompositorManager.qml) --
 
   // Whether the wallpaper stays put as workspaces slide: niri draws the
   // background layer inside each workspace unless axiom's module puts it
@@ -91,6 +91,12 @@ Singleton {
   // window switcher its config binds (compositorSwitcher). No release
   // binds, fullscreen opacity, blur contrast or focus-on-activate switch.
   // Window rules can't match XWayland or allow tearing.
+  // X11 apps run through xwayland-satellite, which niri starts on demand,
+  // setting DISPLAY for what it spawns (axiom too, so the apps axiom
+  // launches get it): without it no X11 app opens its display, and
+  // Compositor.niri.xwayland only turns it off.
+  // A Super tap can still reach niri as a spare key remapped outside it
+  // (keyd's `leftmeta = overload(meta, f13)`, then a bind on F13).
   readonly property var supports: ({
       "configModes": true,
       "keybinds": true,

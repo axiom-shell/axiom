@@ -18,7 +18,7 @@ import qs.services.core
 // to what XCursor readers get. CompositorConfigManager hands that name on
 // (compositor.inputs' `xcursor`); Hyprland's setcursor keeps the theme's
 // own. GreeterManager copies the companion into the greeter's bundle, for
-// the greeter's sway (docs/dev/compositor/config-modes.md).
+// the greeter's sway (docs/dev/compositor.md).
 Singleton {
   id: root
 

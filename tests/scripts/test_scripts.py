@@ -641,8 +641,8 @@ class CheckStructure(unittest.TestCase):
             code, out = run_check(root, "check_structure.py", files=[self.LAYER_GOOD])
             self.assertEqual([line for line in out.splitlines() if "layer-" in line], [], out)
 
-    # What a fixture of the naming rules copies: the layer contract the older rules read, and the tests the baseline lists
-    NAMING_PATHS = ("docs/dev/compositor/contract.md", "tests", "tests-layout")
+    # What a fixture of the naming rules copies: the tests the baseline lists
+    NAMING_PATHS = ("tests", "tests-layout")
 
     @staticmethod
     def plain(body, head="pragma ComponentBehavior: Bound\nimport QtQuick"):
@@ -849,7 +849,7 @@ class CheckStructure(unittest.TestCase):
         # The ids the template rules had before they were named; built here so none is written out
         old = [f"T{n}" for n in range(1, 9)]
         with tempfile.TemporaryDirectory() as tmp:
-            root = fixture_root(tmp, "qml", "docs/dev/compositor/contract.md")
+            root = fixture_root(tmp, "qml")
             edit_json(root / "scripts/bar-widget-exceptions.json", lambda a: a["types"].update({"Button": {"reason": "planted", "rules": old}}))
             code, out = run_check(root, "check_structure.py")
         self.assertEqual(code, 1)

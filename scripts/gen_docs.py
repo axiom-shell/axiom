@@ -963,7 +963,7 @@ def json_property(path, name, default=_ABSENT):
 def layers_page():
     out = [NOTICE, "# Layer stacking", "",
            "Every axiom layer namespace, from `LayerStack.layers`: Hyprland's layer rules (`render.LayerRules`), "
-           "and the order axiom maps its surfaces in elsewhere ([layer arrangement](../compositor/layer-arrangement.md)). "
+           "and the order axiom maps its surfaces in elsewhere ([compositor](../compositor.md)). "
            "Higher `order` is arranged (and drawn) first: closer to the screen edge, and it takes a shared corner. "
            "`layer` is the window's layer, `overFullscreen` how it stands over a fullscreen window, `modal` an instant action surface. "
            "Hyprland reads `order` only as a surface maps. "

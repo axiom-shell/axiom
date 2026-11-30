@@ -3,7 +3,7 @@ import QtQuick
 
 // niri's IPC replies and events (NiriManager) as the shapes the rest of the
 // shell reads, which don't depend on the compositor
-// (docs/dev/compositor/contract.md), as SwayState is for sway.
+// (CompositorManager.qml), as SwayState is for sway.
 //
 // niri's state is kept as its own objects, updated event by event
 // (reduce), and turned into the shapes from there. Its workspaces belong
@@ -258,12 +258,17 @@ QtObject {
       const oy = output?.y ?? 0;
       let x = ox;
       let y = oy;
+      // A floating window's tile_pos_in_workspace_view equals its top pixel
+      // row (measured in nested niri), so it is from the output's full
+      // origin: `reserved` isn't added
       if (shown) {
         x += shown[0];
         y += shown[1];
       } else if (place) {
         // niri lays tiles out in its working area, inside the exclusive
         // zones (`reserved`), so the contract's global coordinates include them
+        // (measured in nested niri under an axiom top bar: a tiled window's
+        // top pixel row is `reserved.top` + gap)
         x += (lefts[`${w.workspace_id}:${place[0]}`] ?? gap) + (output?.reserved?.left ?? 0);
         y += root._tileTop(raw, w, gap) + (output?.reserved?.top ?? 0);
       }

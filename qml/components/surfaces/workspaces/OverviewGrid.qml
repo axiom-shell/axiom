@@ -496,7 +496,9 @@ Item {
       }
     }
 
-    // Workspace numbers, above the windows
+    // Workspace numbers (WorkspaceCells.badgeText), above the windows. Never
+    // the bar widget's `workspaceLabels`: they're set per widget, so the
+    // overview would have to pick one
     Repeater {
       model: WorkspaceOverlayConfig.showNumbers ? root.ids.length : 0
 

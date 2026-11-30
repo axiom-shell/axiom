@@ -45,7 +45,7 @@ func takeoverCommand(verb, summary string, run func(context.Context, takeover.Op
 		Args:    "DIR HEADER [FALLBACK]",
 		Help: "DIR is the compositor's config dir, HEADER the first-line prefix of a file axiom wrote, " +
 			"FALLBACK what release writes when nothing was set aside (release needs it). " +
-			"Prints one word (docs/dev/hyprland/managed-takeover.md); never touches a symlinked or git-tracked dir.",
+			"Prints one word (internal/compositor/takeover); never touches a symlinked or git-tracked dir.",
 		Setup: func(fs *flag.FlagSet) Runner {
 			kind := fs.String("kind", "", "hyprland, sway or niri")
 			return func(ctx context.Context, e *Env, args []string) error {
@@ -77,7 +77,7 @@ func bindsCommand(verb, summary, synopsis string) *Command {
 		Summary: summary,
 		Args:    synopsis,
 		Help: "DIR is the compositor's config dir; SITES the `sites` extract printed, as JSON. " +
-			"Prints JSON (internal/compositor/binds, docs/dev/hyprland/bind-merge.md).",
+			"Prints JSON (internal/compositor/binds, docs/dev/compositor.md).",
 		Setup: func(fs *flag.FlagSet) Runner {
 			kind := fs.String("kind", "", "hyprland, sway or niri")
 			only := fs.String("only", "", "extract: just this file of user/ (the one a takeover adopted)")

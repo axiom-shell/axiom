@@ -1,6 +1,6 @@
 // Package takeover makes a compositor's config axiom's for the managed mode,
-// says what that would do, or gives it back when axiom leaves the mode
-// (docs/dev/hyprland/managed-takeover.md). Every verb answers one word, the
+// says what that would do, or gives it back when axiom leaves the mode.
+// Every verb answers one word, the
 // compositor manager reads:
 //
 //	ours                the file is already axiom's (its first line starts with the header)
@@ -24,6 +24,8 @@
 //	                lines that start axiom or load its module are commented out
 //	created         there was no config
 //	replaced        the example config is kept only as the dated backup
+//	                (adopting it would put its binds and monitor rule in user/
+//	                to fight axiom's)
 //
 // release:
 //
@@ -374,7 +376,9 @@ func (c *call) adopt(ctx context.Context, path string) error {
 		return err
 	}
 	text := string(data)
-	// Lua's lines starting inside a long string or comment are left alone
+	// Lua's lines starting inside a long string or comment are left alone (a
+	// long string's line runs through `sh -c`, where a Lua comment breaks the
+	// script)
 	var inCode []bool
 	if c.Kind.parses {
 		inCode = luacheck.InCode(text)
@@ -536,6 +540,9 @@ func (c *call) logf(format string, args ...any) {
 
 // --- What was set aside ---
 
+// recordName is the file beside the config that notes what a claim set
+// aside, so release gives back that, never an older claim's dated backup
+// still lying there.
 const recordName = ".axiom-claimed"
 
 func (c *call) setAside(previous, backup string) error {

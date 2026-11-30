@@ -9,8 +9,9 @@ import (
 
 // runtimeState is what the layer applied to the running compositor, kept
 // across re-execs of the daemon (dev builds) in its runtime folder, as the
-// shell kept it across its reloads (PersistentProperties): for the
-// compositor instance it was written for only (a new session starts over).
+// shell kept it across its reloads (PersistentProperties): in the runtime
+// folder's compositor.json, for the compositor instance it was written for
+// only (a new session starts over).
 type runtimeState struct {
 	path string
 	logf func(string, ...any)

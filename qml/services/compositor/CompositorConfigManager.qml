@@ -13,7 +13,7 @@ import qs.services.ui
 
 // The compositor set up for axiom (the Compositor section's mode,
 // CompositorConfig.mode): the axiom daemon does it (backend/internal/
-// compositor/manager, docs/dev/compositor/config-modes.md), writing the
+// compositor/manager, docs/dev/compositor.md), writing the
 // compositor's config, taking it over and giving it back, moving the
 // user's binds in and applying the runtime layer, made of the config and
 // what only the shell knows, which this sends it (compositor.inputs: the

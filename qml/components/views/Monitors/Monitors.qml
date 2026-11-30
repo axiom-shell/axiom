@@ -12,7 +12,8 @@ import qs.components.views.base
 // what's connected), each a layout to drag monitors around in and the
 // selected monitor's settings. Apply tries the profile at once and asks to
 // keep it (MonitorManager); a profile for monitors that aren't connected
-// is only saved.
+// is only saved. The inspector's Primary switch sets General.primaryMonitor
+// at once, without waiting for Save.
 BaseView {
   id: root
 

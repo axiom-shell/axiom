@@ -1,7 +1,7 @@
 // Package render is the text of axiom's layer in each compositor's own
 // config language: Hyprland's Lua, sway's commands and niri's KDL, the
 // window look and input, binds, outputs and the files the config writers
-// write (docs/dev/compositor/config-modes.md). Pure: no I/O.
+// write (docs/dev/compositor.md). Pure: no I/O.
 //
 // It began as a port of the shell's JS helpers (HyprLua, HyprConfigLua,
 // SwayConf, NiriConf and CompositorLayer, gone from the shell now and

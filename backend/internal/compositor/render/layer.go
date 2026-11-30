@@ -218,6 +218,9 @@ func (t *Tables) SurfaceBlur(surfaces any) []*jsonx.Object {
 
 // GaussianShadow is CompositorLayer.gaussianShadow: a compositor shadow
 // that's a gaussian standing in for axiom's own, as { radius, alpha }.
+// SwayFX's and niri's gaussians reach about twice as far as axiom's at the
+// same size, so the two are fitted to axiom's (scenefx's box_shadow.frag
+// against MultiEffect, sizes 8–64).
 func GaussianShadow(shadow any) (radius, alpha float64) {
 	size := math.Max(2, num(get(shadow, "size")))
 	return round(size * 0.7),

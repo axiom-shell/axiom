@@ -1,7 +1,7 @@
 # Session teardown
 
 > **Files:** `backend/internal/session/`, `backend/internal/daemon/session.go`, `backend/internal/daemon/polkit.go`, `backend/internal/daemon/wlsunset.go`, `backend/internal/daemon/screenshare.go`, `backend/internal/cli/guard.go`, `backend/internal/compositor/manager/manager.go`
-> **Related:** [Config modes](../compositor/config-modes.md), [The axiom binary](README.md), [Surfaces](../surfaces.md), [Night light](../theming/night-light.md), [Screen sharing](../features/screen-sharing.md), [Testing](../testing.md)
+> **Related:** [Compositor](../compositor.md), [The axiom binary](README.md), [Surfaces](../surfaces.md), [Night light](../theming/night-light.md), [Screen sharing](../features/screen-sharing.md), [Testing](../testing.md)
 
 When axiom stops, however it stops, it leaves no session effect behind: the compositor's runtime layer, the polkit agents and units it stopped, a user's wlsunset, axiom's own wlsunset, the niri portal line. A nested or scratch daemon never reaches the live session's processes, units or portal.
 

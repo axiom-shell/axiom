@@ -14,7 +14,10 @@ import (
 )
 
 // Niri is a niri instance's socket ($NIRI_SOCKET): one JSON request per
-// line, one reply ({"Ok": …} or {"Err": …}) per request.
+// line, one reply ({"Ok": …} or {"Err": …}) per request. niri answers one
+// request per connection, so each call opens its own. Requests are JSON
+// objects ({"Action":{"FocusWorkspace":{"reference":{"Index":3}}}}), so
+// names and indexes can't be confused.
 type Niri struct {
 	Path string
 }

@@ -504,7 +504,7 @@ def bar_widget_template(schema, sources, errors):
 
 
 def layer_service(sources, errors):
-    """The layer service's structure (docs/dev/compositor/layer-arrangement.md):
+    """The layer service's structure (docs/dev/compositor.md):
     layer-namespace-row: every "axiom-<x>" a window is given has one
     LayerStack.layers row with a layer; layer-slot-binding: windows bind
     the slot's layer and their own namespace, and the layer facts and
@@ -1173,7 +1173,7 @@ def main():
 
     # Likewise only a backend's own services talk to its compositor: run its
     # CLI, use its socket or its services directly
-    # (docs/dev/compositor/README.md): (prefix, the compositor, what talks to it)
+    # (docs/dev/compositor.md › Model): (prefix, the compositor, what talks to it)
     backends = [
         ("Sway", "sway", r"\bSwayManager\.|\bSwayIpcManager\.|\"swaymsg\""),
         ("Niri", "niri", r"\bNiriManager\.|\"NIRI_SOCKET\"|\[\"niri\","),  # its CLI: ["niri", "msg", …]
@@ -1188,7 +1188,7 @@ def main():
                 errors.append(f"{path}: talks to {name} directly (only the {prefix}* services may; use CompositorManager)")
 
     # The rest of the shell reaches the compositor through CompositorManager
-    # (docs/dev/compositor/README.md). HyprlandManager is its Hyprland
+    # (.claude/rules/services.md). HyprlandManager is its Hyprland
     # backend: besides the Hyprland* services, only CompositorManager uses it.
     facade = "qml/services/compositor/CompositorManager.qml"
     for path, text in sources.items():
@@ -1199,7 +1199,7 @@ def main():
     # A backend's state helpers are its own (HyprState, SwayState,
     # NiriState): outside its services and helpers, the rest of the shell
     # goes through CompositorManager and CompositorConfigManager
-    # (docs/dev/compositor/config-modes.md)
+    # (docs/dev/compositor.md › Model)
     for path, text in sources.items():
         code = "\n".join(line.split("//", 1)[0] for line in re.sub(r"/\*.*?\*/", "", text, flags=re.S).splitlines())
         if not path.startswith(("qml/services/", "qml/components/", "qml/shell/", "qml/config/")):

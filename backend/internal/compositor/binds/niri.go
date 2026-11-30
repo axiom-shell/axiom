@@ -16,7 +16,8 @@ import (
 
 var (
 	// Options a moved bind can keep (as axiom's flags or its label);
-	// anything else keeps the bind in its file
+	// anything else keeps the bind in its file: a bind with options axiom's
+	// lack (allow-inhibiting) stays
 	niriHarmless = map[string]bool{"repeat": true, "cooldown-ms": true, "hotkey-overlay-title": true, "allow-when-locked": true}
 	// niri's actions that are an axiom action of their own
 	niriSimple = map[string]string{"close-window": "closeWindow", "fullscreen-window": "fullscreen", "toggle-window-floating": "toggleFloat",

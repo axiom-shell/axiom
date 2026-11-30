@@ -336,6 +336,9 @@ func extractSway(ctx context.Context, o Options) *jsonx.Object {
 					extra.Set(f[1], true)
 				}
 			}
+			// A moved bind repeats only where axiom's action does or as a raw
+			// command without --no-repeat: sway's implicit repeat isn't
+			// carried over, since the binds are shared with Hyprland
 			entry := movedBind(key, swayAction(command), extra, !slices.Contains(flags, "--no-repeat"))
 			push(result, "binds", entry)
 			push(result, "sites", jsonx.Obj("file", path, "line", float64(number), "binds", jsonx.Arr(entry), "text", raw))

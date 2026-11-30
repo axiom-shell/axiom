@@ -119,9 +119,9 @@ func TestContainerSwayFreshDaemonKeepsAUsersNewBind(t *testing.T) {
 	}
 }
 
-// What niri does with load-config-file (docs/dev/compositor/niri-backend.md
+// What niri does with load-config-file (backend/internal/compositor/manager/niri.go
 // records it; the writer's choices rest on it). The output's scale tells
-// which config niri runs.
+// which config niri runs (niri 26.04, nested in a headless sway).
 func TestContainerNiriLoadConfigProbe(t *testing.T) {
 	s := NewSession(t)
 	s.StartSway("")
@@ -174,21 +174,24 @@ func TestContainerNiriLoadConfigProbe(t *testing.T) {
 	becomes("started on A", "1")
 
 	// E1: a load with no path reloads the config loaded last, not the
-	// default path (A)
+	// default path (A), so the writer's reload (included mode's, no path)
+	// leaves the wrapper loaded and needs no flag change
 	load("--path", pathB)
 	becomes("E1: loaded B", "2")
 	load()
 	stays("E1: load with no path", "2")
 
 	// E3: an IPC output change survives a load of a config whose output is
-	// unchanged
+	// unchanged: niri applies the difference between the configs, so only an
+	// output the new config sets differently is reverted
 	s.NiriMsg("output", output, "scale", "1.5")
 	becomes("E3: IPC scale change", "1.5")
 	load("--path", pathB)
 	stays("E3: load of B again", "1.5")
 
 	// E2: a refused config leaves niri running the old one (the load is
-	// still answered Ok), and its watcher moves to the refused file
+	// still answered Ok over IPC; the failure is the ConfigLoaded event's
+	// `failed`), and its watcher moves to the refused file
 	load("--path", pathC)
 	stays("E2: load of invalid C", "1.5")
 	s.WriteFile("b.kdl", conf("probe-b", "3"))

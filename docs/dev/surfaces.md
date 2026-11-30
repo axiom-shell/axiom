@@ -33,6 +33,12 @@ In managed mode niri's own corner is always off, so a corner exists only where a
 - `SurfaceManager` holds what the shown surfaces report (the members are in its purpose comment). Grab partners are the bars and their popouts, which a full-screen surface's focus grab lets input through to. Border openings are surfaces joined to the border's inner stroke, which leaves it open under them.
 - A surface stepping aside is for a prompt axiom doesn't draw (another polkit agent's window, a file picker, which opens under the Overlay layer). While one is out, the overlay and the onboarder stay mapped, so their pages and state survive, and hide their content, take no input or keys and drop their backdrop. The overlay's grab is off until the last owner ends it.
 
+### The workspace overview
+- `surfaces/workspaces/`, laid out by the pure `WorkspaceGeometry` (what a board shows: its and `OverviewGrid`'s purpose comments). Every backend's windows come in global coordinates past `reserved` (niri's too, `NiriState.windows`), so it has one rule and no compositor branch.
+
+### The window switcher
+- Alt+Tab: `WindowSwitcher` shows `SwitcherStrip` in an `EdgePopout`. Who holds its keys is `WindowSwitcherManager`'s purpose comment (Hyprland's submap, `render.SwitcherLua`; sway and niri, the daemon's `keyhold`); niri's own switcher is `niriWriter.parts`'s.
+
 ## Invariants
 
 ### Screen layouts

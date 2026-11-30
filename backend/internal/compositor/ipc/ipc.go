@@ -2,7 +2,7 @@
 // event sockets, sway's i3 IPC and niri's JSON socket. Each is a small
 // client: requests with a reply, and an event stream telling axiom's config
 // layer when the compositor reloaded its config
-// (docs/dev/compositor/config-modes.md). The shell's Hyprland and niri
+// (docs/dev/compositor.md). The shell's Hyprland and niri
 // backends send their requests through it too (hypr.request, niri.request),
 // and niri's backend reads niri's event stream from it (niri.watch).
 package ipc

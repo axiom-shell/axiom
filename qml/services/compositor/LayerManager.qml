@@ -8,7 +8,7 @@ import qs.config
 import qs.services.core
 
 // The layer service: where axiom's layer-shell windows stand, on every
-// compositor (docs/dev/compositor/layer-arrangement.md). A window states
+// compositor (docs/dev/compositor.md). A window states
 // its place as intents: its row in LayerStack (layer, order, overFullscreen,
 // modal) and its LayerSlot (wanted, held); this service answers each slot
 // with whether it shows and which layer it is on now (`slotOf`), and each

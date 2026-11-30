@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 #
 # Runs a compositor nested (a window in this session) with a second
-# axiom inside it, for working on a compositor backend
-# (docs/dev/compositor/sway-backend.md). The live shell, its config and its
+# axiom inside it, for working on a compositor backend. The live shell, its config and its
 # D-Bus names are left alone:
 #   - config, state, data and cache are scratch folders (AXIOM_NESTED_DIR,
 #     default $XDG_RUNTIME_DIR/axiom-nested-<compositor>)
@@ -33,6 +32,12 @@
 # with qs log -p <repo>/qml (the nested instance is the newest). IPC and the
 # CLI: <scratch>/axiom --socket $XDG_RUNTIME_DIR/axiom/<display>/axiom.sock
 # ipc <target> <fn> …. Closing the nested window ends it all.
+#
+# AXIOM_COMPOSITOR=none in the nested launch (the environment of this script)
+# runs the nested axiom on no backend: the "unknown compositor" case, which
+# has to keep working. A nested niri's socket is
+# $XDG_RUNTIME_DIR/niri.wayland-N.PID.sock (NIRI_SOCKET=… niri msg …), a
+# nested Hyprland's instance is one of `hyprctl instances`.
 
 set -euo pipefail
 

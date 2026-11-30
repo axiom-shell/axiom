@@ -4,7 +4,7 @@ import QtQuick
 // Pure helpers for the dock: which apps it shows (pinned ones, then running
 // ones), which window a click goes to, how big each icon is under the
 // pointer, and whether a window covers it. Windows are the compositor's
-// (docs/dev/compositor/contract.md: id, appId, workspaceId, output,
+// (CompositorManager.qml: id, appId, workspaceId, output,
 // focusRank, x, y, w, h, hidden). No file access, processes or services.
 QtObject {
   id: root

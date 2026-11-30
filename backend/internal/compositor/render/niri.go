@@ -31,7 +31,8 @@ var kdlEscapes = strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\r", `\r
 // KdlString is NiriConf.kdlString.
 func KdlString(text any) string { return `"` + kdlEscapes.Replace(jsCat(text)) + `"` }
 
-// real is NiriConf.real: a number niri reads as a float
+// real is NiriConf.real: a number niri reads as a float (written with a
+// point: niri refuses `opacity 1`)
 func real(v any) *jsonx.Object { return jsonx.Obj("real", num(v)) }
 
 // KdlValue is NiriConf.kdlValue.
@@ -62,6 +63,10 @@ func kdlName(name any) string {
 }
 
 // KdlSerialize is NiriConf.serialize: nodes as KDL text, depth levels in.
+// Files are written as nodes and serialized last (KdlMerged joins the
+// sections of one name first), since niri refuses a file with two `layout`
+// or `binds` nodes, or one key bound twice (compared without case: see
+// NiriBindsNode).
 func KdlSerialize(nodes any, depth int) string {
 	pad := strings.Repeat("    ", depth)
 	var out []string
@@ -373,7 +378,8 @@ func (t *Tables) NiriBindNode(bind, ctx any) *jsonx.Object {
 // switcher's (`recent-windows { binds { … } }`, which replaces niri's
 // default ones): the rest, and that node (nil with none). A key without a
 // modifier, or a mouse button or wheel, stays in the rest, niri's switcher
-// refusing it.
+// refusing it. niri's switcher opens only from a bind (next-window is no
+// `niri msg action`).
 func (t *Tables) NiriRecentWindows(binds any) (*jsonx.Array, *jsonx.Object) {
 	rest := jsonx.Arr()
 	var own []any
@@ -449,7 +455,11 @@ func (t *Tables) NiriBindEntries(binds, ctx any) *jsonx.Array {
 // --- The window look ---
 
 // NiriLookNodes is NiriConf.lookNodes: the look's parts that are on as
-// niri's nodes.
+// niri's nodes. The gaps are niri's gaps plus struts of outer less inner
+// (negative where the inner gap is wider, which niri draws narrower), so the
+// edge comes out at the outer gap. Window blur is written both as a window
+// rule's `background-effect` and as the global `blur`, as `niri info` reads
+// the last of the two.
 func NiriLookNodes(look any) *jsonx.Array {
 	nodes := jsonx.Arr()
 	layout := func(path string, args ...any) { KdlSetPath(nodes, "layout."+path, jsonx.Arr(args...), nil) }
@@ -544,10 +554,12 @@ func NiriWallpaperNodes() *jsonx.Array {
 
 // NiriMaximizeRule turns down every app's request to open maximized to the
 // screen's edges, as Hyprland's axiom-suppress-maximize does: an app that
-// saved itself maximized asks again at every start (checked in niri 26.04:
-// it overrides the app's own request, and it opens as an ordinary column,
-// not a maximized one). No setting: a later rule of the user's matching an
-// app wins, so each file puts it ahead of the user's config where it can.
+// saved itself maximized (one left open in a Hyprland session) asks again at
+// every start (checked in niri 26.04: it overrides the app's own request,
+// and it opens as an ordinary column, not a maximized one; `open-maximized`
+// needs no rule, since a request doesn't make a maximized column). No
+// setting: a later rule of the user's matching an app wins, so each file puts
+// it ahead of the user's config where it can.
 func NiriMaximizeRule() *jsonx.Object {
 	return block("window-rule", node("open-maximized-to-edges", false))
 }
@@ -558,7 +570,9 @@ func NiriMaximizeRule() *jsonx.Object {
 // false to leave it out. A boolean is written both ways (`prefer-no-csd
 // false`, `animations { on }`), so axiom's off wins over the user's own
 // on. A flag with no off form (`tap`) is written bare when on and left
-// out when off (`flag`; `offFlag` the other way round).
+// out when off (`flag`; `offFlag` the other way round), so in included mode,
+// where the module ends the user's config, an off flag can't override their
+// own on.
 func niriNode(spec, value any) (string, *jsonx.Array, bool) {
 	key := str(get(spec, "key"))
 	if skip, ok := prop(spec, "skip"); ok && jsonx.StrictEqual(value, skip) {

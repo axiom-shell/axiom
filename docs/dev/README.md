@@ -55,7 +55,7 @@ One row per area doc and the folders it covers. A row without a link names an ar
 | [overlay.md](overlay.md) | `qml/components/hosts/overlay/`, `qml/components/content/`, `qml/components/views/` except `Settings/` and `BarEditor/`, `qml/components/hosts/window/PageWindow.qml` |
 | [osd.md](osd.md) | `qml/components/surfaces/osd/`, `tests/osd/` |
 | [surfaces.md](surfaces.md) | `qml/components/surfaces/` except `osd/` and `menu/`, `qml/shell/`, `qml/greeter.qml` |
-| compositor.md | `qml/services/compositor/`, `qml/components/hosts/window/`, `backend/internal/compositor/`; today `docs/dev/compositor/`, `docs/dev/hyprland/` |
+| [compositor.md](compositor.md) | `qml/services/compositor/`, `qml/components/hosts/window/`, `backend/internal/compositor/` |
 | theming.md | `qml/config/themes/`, `data/templates/`; today `docs/dev/theming/` |
 | backend.md | `backend/`; today `docs/dev/backend/` |
 

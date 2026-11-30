@@ -1,6 +1,6 @@
 // Package manager sets the compositor up for axiom: the Compositor section's
 // mode, through the running compositor's config writer
-// (docs/dev/compositor/config-modes.md). One layer (binds, required
+// (docs/dev/compositor.md). One layer (binds, required
 // settings, the window look, input, blur, monitor profiles, strips) reaches
 // the compositor in one of three ways:
 //
@@ -21,6 +21,18 @@
 // strips, the look's and input's settings, the session, the options), with
 // what only the shell knows (Facts: compositor.inputs); the mode is the
 // config's too. Everything runs on one goroutine, in order.
+//
+// The shell sends only what it alone knows (Facts), as compositor.inputs,
+// again whenever it changes. The rest is read from the config the daemon
+// owns, with the shell's previews laid over it, on every config change and
+// every send (buildInputs), with keys of its own: layerKey (a change
+// re-applies the layer), liveKey (a change is only evaluated at runtime) and
+// liveRestKey (liveKey but for the blur now). It reads the mode itself and
+// renders the text (compositor/render), and does nothing until the shell's
+// facts come for its compositor: what it would write depends on them, and
+// the window rules' report in compositor.state stays null until then. That
+// state carries the look as set now (the live spec's), which a backend
+// setting it a window at a time (sway's setLiveLook) reads.
 package manager
 
 import (

@@ -16,7 +16,7 @@ import (
 
 // Window is one mapped window as the rules see it.
 type Window struct {
-	ID         string `json:"id"`    // contract.md's: Hyprland "0x…", sway and niri decimal
+	ID         string `json:"id"`    // CompositorManager.qml's: Hyprland "0x…", sway and niri decimal
 	AppID      string `json:"appId"` // the Wayland app id, or an X11 window's class
 	Class      string `json:"class"` // an X11 window's WM_CLASS class, else ""
 	Title      string `json:"title"`

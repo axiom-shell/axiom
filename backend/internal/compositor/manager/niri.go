@@ -16,12 +16,45 @@ import (
 	"github.com/axiom-shell/axiom/backend/internal/session"
 )
 
-// niriWriter is niri's config writer: axiom's layer as niri's KDL
-// (docs/dev/compositor/niri-backend.md). niri takes nothing at runtime: its
-// files carry the look and the input (liveByFile), and the detached mode is
-// a wrapper niri loads in place of the user's config (load-config-file),
-// including it and then axiom's module. Binds on keys the user's own config
-// binds are left out of every file, so theirs win.
+// niriWriter is niri's config writer: axiom's layer as niri's KDL. niri
+// takes nothing at runtime: its files carry the look and the input
+// (liveByFile), and the detached mode is a wrapper niri loads in place of
+// the user's config (load-config-file), including it and then axiom's
+// module. Binds on keys the user's own config binds are left out of every
+// file, so theirs win.
+//
+// Detached is $XDG_STATE_HOME/axiom/niri-detached-module.kdl (the module)
+// and niri-detached.kdl, a wrapper including the user's config and then the
+// module, which axiom has niri load in place of the user's config. niri
+// watches the wrapper and what it includes, the user's files too, until it
+// loads another config. Whether it's loaded is kept in the runtime state
+// (NiriWrapper, keyed by niri's socket: a new niri starts with its own
+// config); it's also the fallback of the file modes while their file isn't
+// loaded. A fresh daemon (an earlier one stopped or crashed, or a
+// session-start exec) loads the wrapper once on its first apply
+// (wrapperChecked), whatever the saved flag says: only a daemon re-exec'd
+// from a running image (Options.Carried) trusts it. loadConfig notes what
+// it sent (pending) and niri's ConfigLoaded event answers it (loadResult);
+// a failed wrapper load clears wrapperChecked, so the next apply loads it
+// again. The flag stays: after a failed load niri keeps its old config's
+// content but watches the failed file's path, so it loads the wrapper
+// itself once that's fixed. A failed load of the user's config changes
+// nothing. Quitting loads the user's config again (teardownSteps), taking
+// the wrapper and its module's binds with it; load-config-file doesn't
+// re-run spawn-at-startup, so there is no partial teardown on niri.
+//
+// Included: the module $XDG_STATE_HOME/axiom/niri.kdl is included at the end
+// of the user's config (includeTarget place "end"), so axiom's look wins;
+// the user's binds still win, being left out of it. checkLoaded: the config
+// niri started with reaches the module. After writing, the writer has niri
+// reload (LoadConfigFile without a path): niri only notices a file it
+// loads. Managed: ~/.config/niri/config.kdl holds axiom's binds, then one
+// `include optional=true` per .kdl file in user/ in name order (niri takes
+// no globs; listed by the writer, again when the folder changes), then the
+// rest of axiom's layer and the session. The user's binds win over axiom's,
+// axiom's look and settings over the user's. The takeover and the merge of
+// the adopted file's binds are the binary's (takeover kind niri, binds kind
+// niri).
 type niriWriter struct {
 	env
 	ipc        *ipc.Niri
@@ -112,6 +145,11 @@ func (w *niriWriter) plan(in Inputs) *jsonx.Array {
 	return jsonx.Arr(w.runtime.plan(in, func(b any) bool { return w.complete(in, b) }, w.userEntries)...)
 }
 
+// outputs is the files' output nodes: the monitor profile for what's
+// connected (render.NiriOutputNodes), since a niri reload keeps the outputs
+// set at runtime only while the config's own output for each is unchanged
+// (checked in niri 26.04); until the daemon has read the outputs, what the
+// file has (render.NiriFileOutputNodes)
 func (w *niriWriter) outputs(in Inputs, path string) any {
 	if rules := in.get("outputRules"); rules != nil {
 		return render.NiriOutputNodes(rules)
