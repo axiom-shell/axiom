@@ -109,7 +109,7 @@ for f in "${changed[@]}"; do
   tests/EngineRows.qml) tests+=(EngineRows OSDSystems) ;;
   tests/enginerows/*) tests+=(EngineRows) ;;
   # The golden check: its own test and the goldens that use it
-  tests/GoldenMatrix.qml) tests+=(GoldenMatrix BarStyleMatrix) ;;
+  tests/GoldenMatrix.qml) tests+=(GoldenMatrix BarStyleMatrix BarMatrix) ;;
   tests/*/*.js)
     name="$(basename "$f" .js)"
     [[ -f "tests/tst_$name.qml" ]] && tests+=("$name")
