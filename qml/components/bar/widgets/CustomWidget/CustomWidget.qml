@@ -7,7 +7,7 @@ import qs.components.methods
 import qs.components.hosts.popout
 import qs.components.bar.widgets.base
 
-// A custom widget on the bar (docs/dev/features/custom-widgets.md): its
+// A custom widget on the bar (`qml/components/methods/CustomWidgetData.qml`): its
 // script's output (CustomWidgetsManager) in the definition's bar style
 // (BarWidget's display styles: label is Waybar's look). Clicks and scrolls run the
 // actions bar.run picks; hovering opens its module, else shows the output's tooltip
@@ -73,7 +73,8 @@ BarWidget {
   scrollable: !!(root.run.scrollUp || root.run.scrollDown)
   onScrolled: steps => CustomWidgetsManager.act(root.widgetId, steps > 0 ? "scrollUp" : "scrollDown")
 
-  // Whether hovering opens its module; the tooltip shows only when not
+  // Whether hovering opens its module (bar.popout, off by default: a script's
+  // text usually needs none); the tooltip shows only when not
   readonly property bool popoutOpens: MenusConfig.opensOwnPopout(root.properties) && root.bar.popout && root.fields !== null
 
   PopoutAnchor {

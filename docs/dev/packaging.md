@@ -1,9 +1,5 @@
 # Packaging: install.sh and the AUR packages
 
-> **Files:** `install.sh`, `packaging/aur/axiom-shell/PKGBUILD`, `packaging/aur/axiom-shell-git/PKGBUILD`, `scripts/check_packages.py`, `scripts/release.sh`, `.github/workflows/release.yml`, `.github/workflows/edge.yml`, `scripts/build_binaries.sh`, `backend/internal/release/`, `qml/components/methods/Packages.qml`, `qml/config/Paths.qml`
-> **Config:** none
-> **Related:** [Backend](backend.md), `backend/internal/greeterinstall/greeterinstall.go`, [Surfaces](surfaces.md), [Config](config.md)
-
 How axiom gets onto a machine: the installer (a clone of the latest release in `~/.local/share/axiom-shell`) or a distribution package (root's copy in `/usr/share/axiom-shell`). Either is the **install tree**; a clone to work on is a dev tree beside it ([backend](backend.md) › Dev mode). Nothing goes in `~/.config/quickshell`, and nothing looks in an older install's place there: its user runs install.sh again and deletes `~/.config/quickshell/axiom`. The user-facing side is `docs/installation.md`. `install.sh --uninstall` runs `axiom uninstall --stop` and then removes the binary and the install folder (not for a package); the AUR packages' `pre_remove()` tells the user to run `axiom uninstall` first (`backend/internal/uninstall/uninstall.go`).
 
 ### Three package lists, kept in step

@@ -24,6 +24,9 @@ This doc holds what spans services: the one catalogue of actions, which monitor 
 - An event an OSD may show goes through `announce(system, key, notify, summary, body, opts)`, which routes it to the OSD's card (filed silently), a notification or nothing.
 - Do not disturb is on when the user's own switch (`manual`) is, or a window rule holds it and the user hasn't turned it off since. The schedule sets only `manual`.
 
+### Input sources
+- One list, input sources, holds the keyboard layouts and the input method engines (fcitx5's, ibus's); axiom owns it, and every surface reads it through `InputSourceManager`, so no surface can disagree with another.
+
 ## Invariants
 - A UI file never calls an action's service toggle or setter, or `ShellManager.runAction`, directly: `check_structure` fails it. A call that must stay marks its line `// allowed: <reason>`; the bar widgets that also run on the lock screen do, because there `x-lockActions` cover their service calls and not `ActionsManager`.
 - No secret is ever read back into QML. axiom keeps and reads them (package `secrets`); the only secret QML holds is what the user types into a key or password field, sent once to `secrets.set`.
@@ -33,14 +36,19 @@ This doc holds what spans services: the one catalogue of actions, which monitor 
 - In "focused" and "all" the target is the focused monitor, or the primary one while the compositor still names a monitor that's gone: `CompositorManager.focusedOrPrimary`, which everything opening "on the focused monitor" reads. A target is always a connected monitor, so an unplug never leaves a lock screen without its password field, nor the window switcher nowhere.
 - One opener: `DefaultAppsManager.open` opens what the shell shows the user (a notification's link, a screenshot, the wallpaper and config folders, a drive, a found file) in their default app, never `xdg-open` (the keybinds fall back to it only when the installed binary predates `axiom open`).
 - Every text copy goes through `ClipboardManager.copyText` (a screenshot through `copyFile`), so it works with the history off.
+- Calendar event titles are plain text, never styled: they are anyone's (a subscribed feed's), so styled text could load a remote image; and nothing calendar runs in the greeter (Calendar and Agenda leave `lockscreen` and `greeter` out of `x-hosts`).
+- The todo list is user content, not config: never exported, imported or snapshotted, kept under XDG data (`TodoManager.path`).
 
 ## Decisions
 - Axiom draws no picker of its own: a file or folder is asked of the desktop's (the portal's FileChooser, else zenity or kdialog), through `FilePickerManager`, one at a time.
 - Apps the shell starts go through `CommandManager.runDetached`, never `DesktopEntry.execute()`, which would make them qs's children and so keep them off transparent huge pages, which the shell runs without.
 - The split of notifications: status that nobody waits on is silent, what needs attention alerts, and answers to what was just done are OSD cards or toasts that aren't kept (`ShellManager.confirm` / `refuse`).
 - The platform boundary: Quickshell APIs are for Wayland (windows, screens, layers, focus, the session lock, capture, blur) and for running the QML; system data, compositor IPC, files and processes are the daemon's. `scripts/quickshell-exceptions.json` lists each file that may use one with its reason, and `check_structure` `quickshell-use` refuses any other use; the baselined ones shrink as side effects move to the daemon. `CommandManager`, `FileManager` and `StateManager` are the funnels that let each switch to the daemon in one place.
+- The candidate window stays the input method's: it must sit at the text cursor, which only input-method-v2's popup surface gives on all three compositors, and drawing it from axiom (kimpanel) would put a layer-shell window at a guessed spot and break per-engine features. The rest is themed by the fcitx5 and gtk theme integrations (`backend/internal/theme/integrations/table.go`).
+- A todo's fields are a CalDAV VTODO's (`TodoItems`), so a later sync maps them one to one; two-way task sync (servers differ, offline edits, subtasks, repeating tasks) is not done and is its own job, since the calendar sync reads only VEVENTs.
 
 ## Engines and patterns
+- A service that mirrors a daemon part's state (copy `DrivesManager.qml`) reads `X.get` after each hello (`BackendManager.greeted`, or at once when already `ready`), then `X.state` on every change.
 
 ### Polled data
 A service with a poll keeps no Timer of its own: consumers acquire and release it, reference-counted through an `OwnerRegistry` (identical re-registrations are no-ops). A service whose side effect moved to the daemon hands the merged request to `BackendManager.acquire(topic, request)` while it has consumers and fills its properties from the topic's push.

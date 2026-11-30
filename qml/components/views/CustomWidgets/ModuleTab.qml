@@ -16,7 +16,8 @@ import qs.components.reusable
 // dimmed under a screen being edited. The previews draw the edited screen's
 // sample (kept in the definition, else the last one seen live:
 // CustomWidgetsEditor.previewFields), so every screen can be designed before
-// the script reaches it.
+// the script reaches it. A screen's form only ever pushes the canvas down,
+// never the inspector.
 Item {
   id: root
 

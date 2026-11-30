@@ -46,6 +46,7 @@ The `axiom` binary (`backend/`): the parent process of the shell (`axiom run`) a
 ## Engines and patterns
 - A new piece of the daemon is a `part` (`daemon/tasks.go`; copy-from `daemon/idle.go`, the `go-seam` family's `part` in `scripts/patterns.json`): it goes in `Run`'s parts and its methods in `methodSets` (`daemon/contract.go`); its goroutines go through `tasks.Go`, and work that mustn't overlap itself is a `kicker`.
 - The window rules engine (`windowrules/engine/engine.go`) decides the shell effects for every compositor alike: its package comment says what it sees, its stages are the file's comments.
+- A D-Bus follower (copy-from `udisks/udisks.go`) reads `GetManagedObjects` once, one subscription for every signal after it, so they arrive in order, and resyncs when the service restarts or the bus reconnects (`NameOwnerChanged`).
 - A polled topic is a `topics.Source` (listed in `daemon/topics.go`), a push an `rpc.Push` declared in `daemon/methods.go`: [the service recipe](../recipes/service.md).
 
 ## Testing

@@ -1,6 +1,6 @@
 # One action of a custom widget (CustomWidget.actions.items): a command the
 # widget runs, or one of axiom's own actions. Elements and the bar name it by
-# its id (docs/dev/features/custom-widgets.md).
+# its id (`qml/components/methods/CustomWidgetData.qml`).
 
 type: object
 additionalProperties: false

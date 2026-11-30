@@ -8,6 +8,7 @@ How axiom runs under Hyprland, niri or sway, or under none: the contract `Compos
 ### Detection and the facade
 - Which compositor axiom runs under is the daemon's to decide (`ipc.Detect`); the shell reads the one variable it leaves (`CompositorKind`, `CompositorManager.kind`). Their comments say how.
 - State comes out of the facade as neutral shapes: plain snapshots rebuilt on events, the same from every backend. A compositor's own objects (`lastIpcObject`, `HyprlandMonitor`) stop at the backend, whose pure helper (`HyprState`, `SwayState`, `NiriState`) converts them and has a test.
+- `supports.inputMethod` comes from `wayland.state` (`WaylandManager.inputMethod`) and is false until the daemon has said (`WaylandManager.known`), so the settings gated on it appear once known instead of showing and vanishing.
 - Logic that doesn't depend on the compositor lives in `CompositorManager`, so each backend only has primitives: the workspace layout and stepping, focusing a window (switching workspace first), the strip direction.
 - The facade's defaults are what "unsupported" looks like, for a member a backend leaves out as for no backend at all, so an unknown compositor still gets the bar, launcher and notifications.
 

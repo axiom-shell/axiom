@@ -14,6 +14,8 @@ import (
 // Occurrence is one occurrence of an event, as events.json holds it for
 // the shell (CalendarEvents reads it): times in epoch ms, an all-day
 // one's at local midnight, its days in DayStart / DayEnd (end exclusive).
+// Calendar is "<account>|<calendar href>"; Rid is the original start of a
+// series' occurrence, "D:<date>" or "T:<epoch s>".
 type Occurrence struct {
 	Key      string `json:"key"`
 	Calendar string `json:"calendar"` // "<account>|<calendar href>"

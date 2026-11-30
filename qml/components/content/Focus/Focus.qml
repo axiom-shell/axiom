@@ -14,7 +14,8 @@ import qs.components.content.parts.calendar
 // card: the timer and list side by side with the day when the card is
 // wide, stacked otherwise. Each part can be turned off. Compact, the time
 // left and the open count; a click on the figure, while the timer is shown,
-// starts or pauses it.
+// starts or pauses it. The timer has no task picker: the todo list's "Work
+// on this" picks the task.
 // properties: { showTimer, showTodos, showAgenda }
 Panel {
   id: root

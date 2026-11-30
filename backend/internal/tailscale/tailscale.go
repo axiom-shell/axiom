@@ -4,6 +4,8 @@
 // the `tailscaledetails` topic the popout adds (the node's prefs and the
 // accounts logged in), and the actions its controls run (`up`, `down`,
 // `switch`, `login`, `set`, and granting operator rights through pkexec).
+// The Tailscale SSH switch is left out of `set` on purpose: one click would
+// start an SSH server.
 package tailscale
 
 import (

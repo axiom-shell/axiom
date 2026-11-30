@@ -2,9 +2,10 @@
 // read into components and written back (unknown properties kept as
 // they were), their dates, times, durations and periods, recurrences
 // expanded into occurrences (expand.go), time zones (zone.go) and the
-// edits saving an event makes (edit.go). Pure: zones come from a lookup
-// the caller passes, so a test (or the daemon) decides where they're read
-// from.
+// edits saving an event makes (edit.go). An override's RANGE of THISANDFUTURE
+// changes only its own occurrence, not the ones after it. Pure: zones
+// come from a lookup the caller passes, so a test (or the daemon) decides
+// where they're read from.
 package ical
 
 import (

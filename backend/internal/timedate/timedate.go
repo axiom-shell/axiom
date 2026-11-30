@@ -3,7 +3,7 @@
 // network time is on and synchronized, and the time itself, for Settings ›
 // System › Date & time. The setters ask polkit (the user's agent prompts),
 // and Watch reports changes made anywhere (timedatectl, another desktop's
-// settings). Docs: docs/dev/features/datetime.md.
+// settings).
 package timedate
 
 import (

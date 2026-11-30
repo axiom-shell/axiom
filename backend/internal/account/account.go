@@ -5,7 +5,6 @@
 // makes to their own account: the picture (squared and scaled into
 // ~/.face, then handed to AccountsService, which the greeter reads), the
 // real name, and the password (passwd, driven through a pty: password.go).
-// Docs: docs/dev/features/account.md.
 package account
 
 import (

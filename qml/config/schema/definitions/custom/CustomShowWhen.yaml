@@ -1,7 +1,7 @@
 # The CustomShowWhen definition (#/definitions/CustomShowWhen): when a custom
 # widget element is shown (its Visible setting) or can run its actions (its
 # Enabled setting), read from the output
-# (docs/dev/features/custom-widgets.md).
+# (`qml/components/methods/CustomWidgetData.qml`).
 
 type: object
 additionalProperties: false

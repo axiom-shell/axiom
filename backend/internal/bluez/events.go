@@ -10,7 +10,9 @@ import (
 // those within Join of each other are one event (the radio turning on
 // reconnects several), and the disconnects of the radio turning off are
 // none (its own change says it). Only BlueZ's signals make one, never a
-// sync.
+// sync. Joined within a second, three at most: a change waits Join for
+// another, each one within Join of the last joins it, up to three Joins in
+// all (joinCap); disconnects are gathered apart from connects.
 type Event struct {
 	// Kind is "connected" or "disconnected"
 	Kind    string        `json:"kind"`

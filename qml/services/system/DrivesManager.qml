@@ -334,7 +334,8 @@ QtObject {
   // driveId -> { name, mounted, mountedIds, ejected }: each drive as last
   // seen (DriveInfo.mountedIds), so its mount coming or going (by anyone:
   // the shell, a file manager) is said, and an unplug knows its name and
-  // whether it was pulled while mounted
+  // whether it was pulled while mounted. File managers send their own
+  // notifications too (Nemo's "Volume unmounted"); axiom can't stop those
   property var _seen: ({})
 
   // rpc: drives.unlock

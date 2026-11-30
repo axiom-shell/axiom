@@ -9,8 +9,7 @@ import qs.components.content.parts
 // Custom widgets page, Help tab (also the empty pane's "How custom widgets
 // work"): a guide per task (show output on the bar, a button, colours, a list,
 // screens, placing, sharing), then the reference: what a script prints and
-// how the definition reads it, mirroring docs/dev/features/custom-widgets.md
-// › Script contract. One section open at a time
+// how the definition reads it. One section open at a time
 // (CustomWidgetsEditor.helpSection, which the Data tab's "What should my
 // script print?" and an inspector's "More in Help" set): the output, text
 // fields and {paths}, actions and placeholders, example scripts, lifetime,

@@ -1,9 +1,9 @@
 // Package sysinfo describes this machine for Settings › System › System
 // info: its name, operating system, kernel, processor, graphics, memory,
-// root disk and boot time, read from /proc, /sys and /etc, and renames it
-// through systemd-hostnamed (polkit asks the user). The parts a bug report
-// shares are buginfo's; this adds the personal ones (the hostname) the
-// card shows but never copies. Docs: docs/dev/features/system-info.md.
+// root disk and boot time, read from /proc, /sys and /etc (all from files,
+// nothing run), and renames it through systemd-hostnamed (polkit asks the
+// user). The parts a bug report shares are buginfo's; this adds the
+// personal ones (the hostname) the card shows but never copies.
 package sysinfo
 
 import (

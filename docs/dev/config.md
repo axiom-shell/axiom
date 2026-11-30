@@ -41,6 +41,7 @@ The tree is read-only to the shell (a package installs it where it can't write).
 - A `pattern` is RE2, read as JS reads it: the binary widens `\s`/`\S` to JS's Unicode whitespace and refuses a `\S` inside a character class.
 - `x-inherit: "<path>"`: the setting may be `null`, and is by default, meaning the value at that dotted path. On a `$ref` the build makes an inheriting copy of the definition (every leaf `null`, inheriting from `<path>.<key>`). Validation lets the `null` through; the form shows "Follows … until set", and readers resolve it in one place.
 - Build-time keys never reach the built schema: `x-inline: true` copies a definition into each use; `x-properties` beside a `$ref` makes a copy with its properties adjusted (a schema replaces or adds one, `null` removes one).
+- A custom widget's element kinds are a schema kind like bar widgets and modules (`index.yaml`'s `kinds.CustomElement`): each `elements/<Type>/schema.yaml` expands over `CustomElementBase.yaml`, so its options have defaults filled at load and `CustomWidgetsConfig.elementKinds` reads the library from the schema.
 - A bar widget, overlay module or view type is a folder `<Type>/` holding `<Type>.qml`, `schema.yaml` and its private parts; the folder name is the type const, the one place a type's name is written. `axiom schema build` expands each `schema.yaml` over its kind's base (type, `id`, `required`, the kind's common keys), so a `schema.yaml` writes only what is particular to its type. A type folder never declares a section: a feature's shared settings stay a section under `qml/config/schema/sections/`.
 
 ### Conditions
@@ -94,6 +95,7 @@ Snapshots of the config, the shipped example setups and export/import carry only
 - `General.outputs` is `Quickshell.screens` without Qt's nameless placeholder and Hyprland's headless `FALLBACK`, which stand in while no monitor is connected: a window left on a stand-in when monitors return is moved off a screen Qt then frees, and qs crashed configuring it.
 - `KeepTakeovers` puts back the current value of every `x-takeover` setting on every whole replacement unless the write is a takeover card's (a snapshot, the defaults, an example, an import), because those settings take something over (hyprland.lua, the session's locker, hypridle, the polkit agent, greetd): only their own cards switch them.
 - The catalog holds configs of many versions: an older one is converted when it is applied, like any import, and only one newer than this axiom is refused. Migrations keep every old version working.
+- A side effect outside the shell (an input method's pushes) reads the saved config (`InputConfig.saved*`), never an editor's preview: pushes use the saved config, since they rewrite another program's own config.
 
 ## Decisions
 - A setting that serves every widget or module of a feature (accounts, a helper, a location) belongs in the feature's top-level section, not in each widget's `properties`: sections are matched by name, so it never depends on where the widget sits.

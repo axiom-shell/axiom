@@ -33,7 +33,8 @@ QtObject {
 
   // The connected Bluetooth devices reporting a battery, by name:
   // [{ address, name, glyph (BluetoothManager.deviceIcon's), percentage
-  // (0–100), level ("none" | "low" | "critical", at Bluetooth's levels) }]
+  // (0–100), level ("none" | "low" | "critical", at Bluetooth's levels) }].
+  // Only BlueZ's battery is read, so a peripheral only UPower sees isn't listed
   readonly property var peripherals: BluetoothManager.connectedDevices.filter(d => d.batteryAvailable).map(d => {
     const percentage = Math.round(d.battery * 100);
     return {

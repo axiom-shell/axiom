@@ -5,7 +5,8 @@ import qs.components.methods
 import qs.components.content.parts.custom.elements.List // qmllint disable unused-imports
 
 // One element of a custom widget's module, loaded by its kind
-// (elements/<Type>/Custom<Type>.qml, each a CustomElementBase).
+// (elements/<Type>/Custom<Type>.qml, each a CustomElementBase): prefixed,
+// so an element named after a Qt type (Text, Image, List) never shadows it.
 Loader {
   id: root
 

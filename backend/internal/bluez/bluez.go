@@ -5,6 +5,12 @@
 // pairing agent BlueZ asks for PINs, passkeys and confirmations
 // (agent.go).
 //
+// Only the default adapter, the first by its path (hci0 before hci1), is
+// followed. Its signals are gathered (Options.Settle) into one state,
+// pushed only when it changed. Discoverable never stays on for good: a
+// DiscoverableTimeout of 0 (forever) is set to BlueZ's own 180 s first,
+// so a click never leaves it visible to everyone nearby.
+//
 // Every call runs on the service's own bus connection, so BlueZ's
 // per-client state is the daemon's: a discovery session started here is
 // ended only by StopDiscovery from here, never another app's.

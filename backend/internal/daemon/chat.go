@@ -40,9 +40,9 @@ func (d *Daemon) chatMethods(reg *rpc.Registry) {
 }
 
 // gatherDeltas is chat.send's emit: a piece of the reply is pushed at once
-// while the shell keeps up, and gathered with the pieces after it while
-// the connection's queue is backlogged, so a fast reply to a shell that
-// stopped reading never fills the queue (which drops the connection).
+// while the shell keeps up; while the connection's queue is backlogged,
+// each run of pieces of one kind is gathered into one push, so a fast reply
+// to a shell that stopped reading never fills the queue (which drops the connection).
 // flush pushes what's held; it runs before chat.send answers.
 func gatherDeltas(c *rpc.Conn) (emit func(chat.Delta), flush func()) {
 	var held []chat.Delta // the last one's text is in last

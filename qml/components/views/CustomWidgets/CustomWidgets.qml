@@ -7,7 +7,7 @@ import qs.components.reusable
 import qs.components.forms
 import qs.components.views.base
 
-// The Custom widgets page (docs/dev/features/custom-widgets.md): the
+// The Custom widgets page (`qml/components/methods/CustomWidgetData.qml`): the
 // definitions on the left; on the right its data (the script, its output,
 // and which part of it each field reads), its
 // bar look, its module and Help, each a tab (or, while adding, the Import

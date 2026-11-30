@@ -1,9 +1,5 @@
 # Testing and debugging the running shell
 
-> **Files:** `scripts/dev/verify.sh`, `scripts/dev/shot.sh`, `scripts/dev/bench_overlay.sh`, `scripts/dev/mem.sh`, `scripts/dev/new_names.py`, `scripts/log.sh`, `backend/internal/buginfo/buginfo.go`, `backend/internal/cli/buginfo.go`, `scripts/check_all.sh`, `scripts/run_tests.sh`
-> **Config:** none
-> **Related:** [Developer docs](README.md), [Packaging](packaging.md)
-
 How to check a change, look at the running shell and debug it without disturbing your own session, plus where every feature's own testing notes live. Several things are unsafe to do against the session you are using (locking it, switching its compositor config, touching Bluetooth or the machine's clock, …): [Unsafe against your live session](#unsafe-against-your-live-session) lists them with the safe alternative.
 
 ### The loop
@@ -141,7 +137,7 @@ Settings › General's Account and Default apps and System's System info and Dat
 - **What only the user can check** (a real time zone change, a password change, a picture showing on the lock screen) goes in the pull request description for the reviewer to try.
 
 ### JS and QML experiments
-- Engine gaps (`flatMap`, `Object.fromEntries`, `Intl`) and the inline-component trap are in [qml-pitfalls](qml-pitfalls.md). `toLocaleString(..., { timeZone })` is ignored too: see [clock-timezones](features/clock-timezones.md).
+- Engine gaps (`flatMap`, `Object.fromEntries`, `Intl`) and the inline-component trap are in [qml-pitfalls](qml-pitfalls.md). `toLocaleString(..., { timeZone })` is ignored too: see `qml/services/system/TimeZoneManager.qml`.
 - For quick JS checks, run a scratch `tst_x.qml` with `QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input <dir>`. The dev scripts find Qt 6's tools through `scripts/lib/qt_paths.sh` (`$QT_BIN`, else `qmake6 -query`, else `/usr/lib/qt6/bin`; Fedora's are in `/usr/lib64/qt6/bin`). The plain `qml` tool prints nothing.
 
 ### CI
@@ -175,7 +171,7 @@ Behaviour the shell and the binary both implement is tested from one set of case
 ### Feature testing sections
 - Compositor: [compositor](compositor.md)
 - Theming: [theming](theming.md)
-- Services: [calendar](features/calendar.md)
+- Services: [services](services.md)
 - Backend: [backend](backend.md)
 - Surfaces: [surfaces](surfaces.md)
 - Layout: [popouts](popouts.md), [overlay](overlay.md)

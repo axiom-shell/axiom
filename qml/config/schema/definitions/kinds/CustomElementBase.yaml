@@ -1,6 +1,7 @@
 # The base every custom widget element's schema.yaml is expanded into
 # (index.yaml's kinds): one piece of a custom widget's module, on its
-# lattice of 4 sub-cells a grid unit (docs/dev/features/custom-widgets.md).
+# lattice of 4 sub-cells a grid unit
+# (`qml/components/methods/CustomWidgetData.qml`).
 
 type: object
 required: [type, id]
