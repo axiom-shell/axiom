@@ -28,6 +28,11 @@ QtObject {
   readonly property var sessions: _sessions
   property var _sessions: []
 
+  // The first monitor the greeter's compositor reported in focus, kept
+  // ("" until one is)
+  readonly property string initialFocusedOutput: _initialFocusedOutput
+  property string _initialFocusedOutput: ""
+
   // Who logs in ({ name, realName, … }, a typed name included), or null
   readonly property var selectedUser: _selectedUser
   property var _selectedUser: null
@@ -213,9 +218,19 @@ QtObject {
     CompositorManager.setUpGreeter(config.Monitors.items, config.Input, InputSourceManager.refresh);
   }
 
+  property Connections _compositorEvents: Connections {
+    target: CompositorManager
+    enabled: Paths.greeter && root._initialFocusedOutput === ""
+
+    function onFocusedOutputChanged() {
+      root._initialFocusedOutput = CompositorManager.focusedOutput;
+    }
+  }
+
   Component.onCompleted: {
     if (!Paths.greeter)
       return;
+    root._initialFocusedOutput = CompositorManager.focusedOutput;
     root._saved = root._state.load({});
     root._users = GreeterUsers.parse(FileManager.read("/etc/passwd"), GreeterUsers.uidRange(FileManager.read("/etc/login.defs")));
     if (GreeterConfig.rememberUser && root._saved.lastUser)

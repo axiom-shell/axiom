@@ -34,7 +34,7 @@ Scope {
       readonly property var dock: entry._held.value
 
       Variants {
-        model: entry._found ? DockConfig.screensOf(entry._found).filter(screen => ShellManager.showsOn(screen, entry._found.screen)) : []
+        model: entry._found ? General.screensFor(entry._found.screen).filter(screen => ShellManager.showsOn(screen, entry._found.screen)) : []
 
         delegate: DockWindow {
           required property ShellScreen modelData

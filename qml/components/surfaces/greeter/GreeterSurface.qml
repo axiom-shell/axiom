@@ -4,6 +4,7 @@ import QtQuick
 import qs.config
 import qs.components.reusable
 import qs.services.core
+import qs.services.session
 import qs.components.content.parts
 import qs.components.surfaces.screenlayout
 import qs.services.ui
@@ -12,7 +13,7 @@ import qs.services.ui
 // greeter.qml), or the layouts editor's preview of it: the layout's
 // background and modules (ScreenLayoutView).
 //
-// The login box lives on the target screen (Greeter.monitor: a Login
+// The login box lives on the target screen (`GreeterConfig.screen`; a Login
 // module, else a box of its own, so no layout can keep anyone out); other
 // screens show the modules without it, or the background only
 // (`otherScreens`). Greeter modules are the ones whose x-hosts list
@@ -24,7 +25,7 @@ ScreenLayoutView {
   property bool preview: false
 
   // The preview shows on one screen, which is its target
-  readonly property bool isTarget: root.preview || General.screensFor(GreeterConfig.screen)[0] === root.screen
+  readonly property bool isTarget: root.preview || General.targetingFor(GreeterConfig.screen, Paths.greeter ? GreetdManager.initialFocusedOutput : "").targetScreenName === root.screen.name
   readonly property var allModules: root.layout?.modules ?? []
   // Where this surface's Login module reports itself
   // (SurfaceManager.requiredFields): set once on creation

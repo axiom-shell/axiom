@@ -45,13 +45,6 @@ QtObject {
     return root.docks.find(dock => dock.id === id) ?? null;
   }
 
-  // The screens a dock may be on, by its `screen` (as an OSD's): every
-  // one for "focused" and "all" (shell/Dock shows it only where
-  // ShellManager.showsOn puts it), else those it's on
-  function screensOf(dock) {
-    return General.screensFor(dock.screen);
-  }
-
   // The name on its tab: its own, else its edge's
   function labelOf(dock) {
     if (dock.name)

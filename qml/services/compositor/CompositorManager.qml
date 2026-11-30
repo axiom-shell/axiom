@@ -333,9 +333,11 @@ Singleton {
   readonly property string focusedOutput: root.backend?.focusedOutput ?? ""
   // The focused monitor's name while it's connected (a screen surfaces are
   // built on: focusedOutput can name one just gone, for a moment), else the
-  // primary monitor's (General.screensNamed): where something opens on
+  // primary monitor's (ScreenTargeting's rule): where something opens on
   // the focused monitor
-  readonly property string focusedOrPrimary: General.screensNamed(root.focusedOutput)[0]?.name ?? ""
+  readonly property string focusedOrPrimary: General.targetingFor({
+    "mode": "focused"
+  }, root.focusedOutput).targetScreenName
   // The focused window's id, or ""
   readonly property string activeWindowId: root.backend?.activeWindowId ?? ""
   // The gaps the compositor leaves at the screen edges, after reserved

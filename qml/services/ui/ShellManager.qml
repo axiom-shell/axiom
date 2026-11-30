@@ -198,11 +198,18 @@ QtObject {
     BackendManager.callLocal(ipc.target, ipc.function, ipc.args);
   }
 
+  // What a surface's ScreenTarget resolves to (General.targetingFor), asked
+  // without the focus first: the live focus is read only when the answer
+  // falls back for want of it
+  function _targeting(target) {
+    const unfocused = General.targetingFor(target, "");
+    return unfocused.rules.targetScreenName === ScreenTargeting.focusedFallsBackToPrimary() ? General.targetingFor(target, CompositorManager.focusedOutput) : unfocused;
+  }
+
   // A surface's ScreenTarget mode with "inherit" resolved: "primary" |
   // "focused" | "all" | "named" (no target is General's)
   function modeFor(target) {
-    const mode = target?.mode ?? "inherit";
-    return mode === "inherit" ? General.screen.mode : mode;
+    return General.targetingFor(target, "").mode;
   }
 
   // The screen whose instance of a surface answers a shortcut or IPC call
@@ -210,23 +217,26 @@ QtObject {
   // everywhere (the primary while none connected is), else the first it's
   // built on
   function targetFor(target) {
-    const resolved = modeFor(target);
-    if (resolved === "focused" || resolved === "all")
-      return CompositorManager.focusedOrPrimary;
-    return General.screensFor(target)[0]?.name ?? "";
+    return root._targeting(target).targetScreenName;
   }
 
   function isTarget(screen, target) {
-    return !!screen && screen.name === targetFor(target);
+    return !!screen && screen.name === root.targetFor(target);
   }
 
   // Opens on every monitor at once (SurfaceGroup keeps the instances in step)
   function everywhere(target) {
-    return modeFor(target) === "all";
+    return root.modeFor(target) === "all";
+  }
+
+  // The names of the screens a surface opened for its target shows on now:
+  // every one it is built on, but for "focused", the focused one
+  function screensShowing(target) {
+    return root._targeting(target).screensShowing;
   }
 
   // Whether a surface opened for its target also shows on `screen`
   function showsOn(screen, target) {
-    return !!screen && (everywhere(target) || isTarget(screen, target));
+    return !!screen && root.screensShowing(target).includes(screen.name);
   }
 }

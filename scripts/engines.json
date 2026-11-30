@@ -3,6 +3,10 @@
     "SurfaceContext": {
       "prefix": "SCTX",
       "tables": {}
+    },
+    "ScreenTargeting": {
+      "prefix": "TG",
+      "tables": {}
     }
   },
   "$domains": {
