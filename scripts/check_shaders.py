@@ -10,6 +10,9 @@ of the source each .qsb was built from; this fails when a source changed
 since (or has no .qsb, or a .qsb has no source), without needing qsb
 itself.
 
+A new transition is a `.frag`, its name in `WallpaperTransitions.names` and
+the schema's `transition` enums (`Appearance.yaml`), then `--build`.
+
 Prints `error    <file>: <message>` per problem, as check_structure does.
 
   scripts/check_shaders.py           check

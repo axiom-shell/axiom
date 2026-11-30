@@ -525,6 +525,8 @@ func NiriLookNodes(look any) *jsonx.Array {
 
 // NiriSurfaceBlurNodes is NiriConf.surfaceBlurNodes: the blur behind axiom's
 // surfaces as niri's layer rules (whether each blurs the wallpaper alone).
+// Over a fullscreen window, the pause never touches niri's config: it pauses
+// per screen.
 func (t *Tables) NiriSurfaceBlurNodes(surfaces any) *jsonx.Array {
 	out := jsonx.Arr()
 	for _, rule := range t.SurfaceBlur(surfaces) {
