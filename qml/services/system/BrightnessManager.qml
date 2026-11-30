@@ -78,7 +78,9 @@ Singleton {
 
   // Idle dimming (the daemon's idle steps, through IPC): every monitor down to `fraction`
   // (darker ones stay), or with `relative` down by `fraction` of its own
-  // brightness, then back to what each was on undim()
+  // brightness, then back to what each was on undim(). A monitor with a level
+  // kept already is skipped: a daemon restarted while dimmed never sent
+  // undim(), so the next undim() puts the older level back
   function dim(fraction, relative) {
     const dimmed = Object.assign({}, root._dimmed);
     for (const name of Object.keys(displays)) {

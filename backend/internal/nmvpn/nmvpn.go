@@ -3,7 +3,9 @@
 // their state, address and last failure, kept current from NetworkManager's
 // signals (nothing polls); bringing one up or down; and a secret agent,
 // so a VPN asking for its password at connect time asks the shell, which
-// shows a field in the VPN's row.
+// shows a field in the VPN's row. It talks to NetworkManager itself because
+// Quickshell.Networking has no VPN or active-connection types (its
+// DeviceType is None/Wifi/Wired).
 package nmvpn
 
 import (

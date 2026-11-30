@@ -3,7 +3,9 @@
 // read from /sys/class/backlight and set through logind's
 // Session.SetBrightness (how a session's user may write it without
 // access to sysfs, as brightnessctl does), and external monitors over
-// DDC/CI (VCP 0x10) with ddcutil, which stays a program.
+// DDC/CI (VCP 0x10) with ddcutil, which stays a program, run from Go.
+// ddcutil stays a program, 10 s at most (ddcTimeout). Each backlight set
+// dials logind afresh.
 package brightness
 
 import (

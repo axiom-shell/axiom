@@ -18,7 +18,7 @@ import qs.components.content.parts
 // button asks polkit for them), and the tailnet's devices, online first;
 // clicking one copies its address. The Tailscale widget's popout, and an
 // overlay card (compact: devices online; a click on it connects or
-// disconnects).
+// disconnects), not on the lock screen: it shows addresses and runs actions.
 Panel {
   id: root
 

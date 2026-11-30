@@ -17,6 +17,11 @@ import (
 // registered on the service's own connection, the one Pair runs on, so
 // BlueZ asks it for the pairs the shell starts; RequestDefaultAgent makes
 // it the one asked for pairs a device starts too.
+//
+// Nobody to ask: rejected at once. With no shell to answer, a request is
+// rejected as it comes, so the pairing fails fast instead of timing out;
+// the last shell leaving rejects those held (RejectAgents), so a shell
+// that comes back isn't asked them again.
 
 const (
 	ifaceAgentMgr = "org.bluez.AgentManager1"

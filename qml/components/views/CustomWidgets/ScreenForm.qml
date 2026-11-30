@@ -77,7 +77,8 @@ ColumnLayout {
 
       width: parent?.width ?? 0
 
-      // A new screen (or Rename) takes the focus in its Name
+      // A new screen (or Rename) takes the focus in its Name: a flag, read when
+      // the form is built (a counter would reach the form that is going)
       function focusName() {
         // (root is null while the form is torn down with the page)
         if (!root || !root.editor.focusScreenName || screen.modelData !== root.formKey)

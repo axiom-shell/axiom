@@ -2,11 +2,21 @@
 // CalDAV accounts (discovery from any URL on the server, then getctag and
 // calendar-multiget for what changed, PUT and DELETE with If-Match),
 // read-only .ics feeds (by ETag) and local calendars (a folder of
-// <uid>.ics files under $XDG_DATA_HOME/axiom/calendars/). A sync keeps
+// <uid>.ics files under $XDG_DATA_HOME/axiom/calendars/, named
+// <account id>-<base36 time>; a file's etag is mtime and size, and a
+// write whose etag no longer matches is a conflict; a .ics dropped in by
+// hand is picked up by the next sync). Discovery goes
+// current-user-principal then calendar-home-set, following redirects for
+// every method, and tries /.well-known/caldav second. A sync keeps
 // each calendar's raw objects in $XDG_STATE_HOME/axiom/calendar/
 // objects.json and writes the shown calendars' occurrences in the range
 // to events.json beside it, both mode 600 and atomically, which the shell
-// reads (so events show at once, and offline). Parsing, expansion and the
+// reads (so events show at once, and offline). An unchanged getctag is
+// skipped, a calendar that fails keeps its last copy and reports in the
+// errors. Save edits the stored VCALENDAR in place, so unknown properties
+// survive, PUT with If-Match (a new event with If-None-Match: *); a 412
+// or a local file's changed etag is a conflict, and the calendars written
+// to sync again before the call answers. Parsing, expansion and the
 // edits themselves are package ical's. A CalDAV account's password is
 // looked up here by its id (package secrets), so it never passes through
 // QML, and is never logged or written.

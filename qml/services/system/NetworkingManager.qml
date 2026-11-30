@@ -52,7 +52,8 @@ QtObject {
   // 0-100, Wi-Fi only
   readonly property int primarySignal: primaryKind === "wifi" ? Math.round((activeNetwork?.signalStrength ?? 0) * 100) : 0
   // IPv4 address: Quickshell.Networking doesn't expose IP configuration, so
-  // it's looked up once with `ip` whenever the primary connection changes
+  // it's read from axiom (net.addresses: the interface's addresses read in Go)
+  // whenever the primary connection changes
   property string primaryIp: ""
   // { kind, name, device, signal, ip }
   readonly property var netInfo: ({
