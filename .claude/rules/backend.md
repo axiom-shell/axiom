@@ -16,7 +16,7 @@ Go source of `axiom`: parent of the shell and greeter, owner of config.json, the
 - **Embedded files are generated copies** (`internal/assets/data/`, by `tools/syncassets`): edit the originals. A fresh clone needs `scripts/generate.sh` before it compiles.
 - **CLI commands are entries in the command table** (`internal/cli`): help, completions and docs come from it. A command parses, calls a library package or the daemon, and prints through `Env.Output` (text, or one JSON value with `--json`).
 - **Never uninstall on the host**: `axiom uninstall` and `install.sh --uninstall` run in the container tests (the unit tests on a scratch `HOME`).
-- **Security-relevant code** (sockets, locks, runtime dirs, atomic writes, the child's environment, the lock screen path) follows `docs/dev/backend.md` › Invariants, and every check there has a test.
+- **Security-relevant code** (sockets, locks, runtime dirs, atomic writes, the child's environment, the lock screen path) follows the comments `docs/dev/backend.md` › Invariants names, and every rule they state has a test.
 
 ## Style
 - Every package has a doc comment (it feeds `docs/dev/generated/files.md`); exported names are documented; comments say why.

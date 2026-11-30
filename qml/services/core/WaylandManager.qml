@@ -3,9 +3,10 @@ import QtQuick
 import Quickshell
 
 // What the axiom daemon's own Wayland connection can do for the shell
-// (wayland.state: `backend/internal/wayland/client/client.go`): typing into the focused
-// window, the night light, the clipboard, input methods. Services gate on these, never
-// on a compositor. All off without a daemon, and until it has said.
+// (wayland.state: `backend/internal/daemon/wayland.go`): typing into the
+// focused window, the night light, the clipboard, input methods. Services
+// gate on these, never on a compositor. All off without a daemon, and until
+// it has said.
 // Created from shell.qml's `_services`.
 Singleton {
   id: root
