@@ -3,7 +3,7 @@
 A theme integration makes another app follow axiom's theme. The daemon writes the app's own `axiom.*` file on every theme change, and a hookup (one click on Apply in Settings → Theme integrations) adds the line to the user's app config that loads it. At the end you have a table entry, usually a template, a schema switch, a reader property and golden test files.
 
 **Copy from:** `alacritty` in `backend/internal/theme/integrations/table.go` with `templates/alacritty.toml` (a rendered template); `zathura` in `backend/internal/theme/effects.go` (telling a running app to reload); `ThemeIntegrations.alacritty` in `qml/config/schema/sections/ThemeIntegrations.yaml` (the switch, its `x-hookup` and `x-hookupNote`).
-**Background:** [theme integrations](../dev/theming/theme-integrations.md), [backend](../dev/backend/README.md)
+**Background:** [theming](../dev/theming.md), [backend](../dev/backend/README.md)
 
 ## Files
 1. `backend/internal/theme/integrations/templates/<key>.<ext>`: the app's file with `${NAME}` placeholders, if the integration renders one.
@@ -15,7 +15,7 @@ A theme integration makes another app follow axiom's theme. The daemon writes th
 
 ## Steps
 1. Write the template and the table entry. A template can use `${THEME_NAME}`, `${THEME_AUTHOR}`, `${THEME_VARIANT}`, `${COLOR_SCHEME}` (light or dark), `${BASE00}` to `${BASE0F}`, every semantic color in UPPER_SNAKE (`${BACKGROUND_ALT}`) and `${ANSI_0}` to `${ANSI_15}`; a name nothing sets is an error. Options on `tmpl`: `text` (the red-to-info text colors made readable, for apps that draw text in them), `format` (`hex`, `quoted`, `kdeRGB` or your own function) and `extra` (values of its own). Paths start with `{config}`, `{state}` or `{data}`; an app with several config folders uses `Each`, a browser `Profiles`.
-2. Add the schema switch with its `x-hookup`. Copy the closest existing entry for the file format; the options (`place`, `section`, `replace`, `accept`) are described in the theme integrations doc, decided in `backend/internal/hookup` and applied to files in `backend/internal/compositor/edit/hookup.go`.
+2. Add the schema switch with its `x-hookup`. Copy the closest existing entry for the file format; the options (`place`, `section`, `replace`, `accept`) are described on `hookup.Target` and decided in `backend/internal/hookup` and applied to files in `backend/internal/compositor/edit/hookup.go`.
 3. Add the reader property.
 4. If the app can reload, add an `effects` entry wrapped in `live(…)`, so only the daemon's integrator runs it and no test does.
 5. Write the goldens with `-update` and read them.

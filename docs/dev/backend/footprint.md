@@ -1,7 +1,7 @@
 # Footprint ledger
 
 > **Files:** `backend/internal/footprint/`, `backend/internal/hookup/hookup.go`, `backend/internal/compositor/edit/hookup.go`, `backend/internal/compositor/edit/hookup_undo.go`, `backend/internal/compositor/edit/hookup_backfill.go`, `backend/internal/theme/integrate.go`, `backend/internal/theme/effects.go`, `backend/internal/theme/undo.go`, `backend/internal/theme/backfill.go`, `backend/internal/theme/integrations/ini.go`, `backend/internal/cursortheme/cursortheme.go`, `backend/internal/inputmethod/undo.go`, `backend/internal/mimeapps/undo.go`, `backend/internal/daemon/footprint.go`, `backend/internal/cli/footprint.go`, `qml/services/system/FootprintManager.qml`, `qml/components/methods/Footprint.qml`, `qml/components/views/Settings/OutsideChangesCard.qml`
-> **Related:** [Session teardown](session-teardown.md), [Theme integrations](../theming/theme-integrations.md), [Input method](inputmethod.md), [Default apps](../features/default-apps.md), [UI](../ui.md), [Config](../config.md) (`x-footprint`), [Testing](../testing.md)
+> **Related:** [Session teardown](session-teardown.md), [Theming](../theming.md), [Input method](inputmethod.md), [Default apps](../features/default-apps.md), [UI](../ui.md), [Config](../config.md) (`x-footprint`), [Testing](../testing.md)
 
 Every persistent change axiom makes outside its own folders is recorded before it happens, can be listed, and can be undone exactly. An undo takes out only axiom's own change: it never puts back a whole-file backup, and a value that changed since axiom wrote it is left (`changed`).
 

@@ -377,7 +377,8 @@ func (t *Tables) LayerRulesLua() []string {
 }
 
 // BlurLua is HyprLua.blurLua: the blur behind axiom's surfaces as named
-// layer rules, always written, enabled or not.
+// layer rules, always written, enabled or not: a named rule is taken back by
+// redefining it with enabled = false, at runtime, with no reload.
 func (t *Tables) BlurLua(surfaces any) []string {
 	var out []string
 	for _, rule := range t.SurfaceBlur(surfaces) {

@@ -191,7 +191,11 @@ func jsCat(v any) string {
 // SurfaceBlur is CompositorLayer.surfaceBlur: what blurs behind axiom's
 // surfaces, by namespace, as rule groups ({ name, namespaces, on, blur,
 // popups, threshold, xray }). surfaces: { blur, reduced, throughWindows,
-// backdrops, threshold }.
+// backdrops, threshold }. Hyprland blurs a layer's popups whether or not the
+// layer blurs, at its ignore_alpha (so a bar popout drawn transparent over
+// the backing window blurs only under its content); xray is always written
+// since, left out, a layer takes decoration.blur.xray, which the window look
+// sets.
 func (t *Tables) SurfaceBlur(surfaces any) []*jsonx.Object {
 	on := isTrue(get(surfaces, "blur"))
 	xray := !isTrue(get(surfaces, "throughWindows"))

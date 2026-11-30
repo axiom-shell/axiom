@@ -91,7 +91,13 @@ var Table = map[string]Integration{
 		Missing: "no Firefox, LibreWolf, Zen, Floorp or Waterfox profile found (start the browser once)",
 		Files:   []File{{Path: "{each}/chrome/axiom.css", render: tmpl{name: "firefox.css"}}}},
 	// fcitx5's classicui theme: theme.conf and the images it names, found
-	// beside it
+	// beside it. Its hookup sets `Theme` and `DarkTheme` with no `accept`, as
+	// one line matching would count both as done (an `accept` matches
+	// anywhere in the file). fcitx5 rewrites classicui.conf from its own
+	// values whenever its settings are saved, keeping the hookup's lines and
+	// dropping the lines it commented out (fcitx5's behaviour, not checkable
+	// here). An older fcitx5 ignores the keys it lacks (the label and comment
+	// colours).
 	"fcitx5": {Files: []File{
 		{Path: "{data}/fcitx5/themes/axiom/theme.conf", render: tmpl{name: "fcitx5-theme.conf"}},
 		{Path: "{data}/fcitx5/themes/axiom/panel.svg", render: tmpl{name: "fcitx5-panel.svg"}},
@@ -105,6 +111,12 @@ var Table = map[string]Integration{
 	"foot":    one("{config}/foot/axiom.ini", tmpl{name: "foot.ini", format: hex}),
 	"fzf":     one("{state}/axiom/fzf-colors", tmpl{name: "fzf", text: true}),
 	"ghostty": one("{config}/ghostty/themes/axiom", tmpl{name: "ghostty"}),
+	// gtk also themes ibus's candidate window: it has no CSS names of its own
+	// (a GTK3 popup drawn by the GTK theme with the `theme_*_color` named
+	// colours, which adw-gtk3 defines from the `window_*` and `accent_*` that
+	// axiom.css sets). axiom.css doesn't define the `theme_*` names: they'd
+	// matter only under another GTK3 theme, which draws the window itself, so
+	// the text would follow axiom over that theme's background.
 	"gtk": {Files: []File{
 		{Path: "{config}/gtk-3.0/axiom.css", render: tmpl{name: "gtk.css"}},
 		{Path: "{config}/gtk-3.0/gtk.css", IfMissing: true, render: text(gtkCSS)},
@@ -123,6 +135,10 @@ var Table = map[string]Integration{
 		{Path: "{data}/color-schemes/Axiom.colors", render: tmpl{name: "qt.colors", format: kdeRGB}},
 	}},
 	"vesktop": {
+		// Vencord keeps its enabled themes in a JSON array, so there's no
+		// line Apply could add: its hookup is copied by hand, and Vencord
+		// reloads axiom.theme.css through its watch on the themes folder.
+		//
 		// The Flathub Vesktop keeps its config in its sandbox's own
 		// XDG_CONFIG_HOME
 		Each:    []string{"{config}/vesktop", "{config}/Vencord", "{config}/equibop", "{config}/Equicord", "{home}/.var/app/dev.vencord.Vesktop/config/vesktop"},
