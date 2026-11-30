@@ -8,6 +8,19 @@
 // fileindex fills and watches it; the daemon's filesearch part answers
 // from it. Docs: docs/dev/features/file-search.md.
 //
+// A search matches every space-separated token, the first 8: each costs a
+// search two tables the index's size. Smart case: an upper-case letter
+// anywhere makes the whole query case-sensitive.
+//
+// No pointers: one byte arena of names and fixed 32-byte entries, plus a
+// folder map by path. A million Go strings would make every collection
+// scan a million pointers; this costs the collector nothing. Removals are
+// tombstoned and compacted once they pass a quarter (built without the
+// lock, swapped under it). Score scores as Search.score does, so a match
+// reads the same in files as in apps; files are never ranked against apps
+// (the main search lists them below), so the two needn't stay equal and
+// nothing is shared between them.
+//
 // Pure: no I/O; the edge packages hand it what they read.
 package filesearch
 

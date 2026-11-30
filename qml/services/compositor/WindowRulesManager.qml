@@ -27,8 +27,10 @@ QtObject {
   readonly property var state: root._state
   // The while-effects in force, for their owners; `state.overrides` the ones the user overrode
   readonly property var holds: root._state ? root._state.holds : null
-  // The outputs a rule pauses OSDs on / hides the bars on (holds.pauseOsd /
-  // hideBar), the same array while they are; [] until known
+  // The outputs a rule pauses OSDs on / hides the bars on: the only readers
+  // of holds.pauseOsd / hideBar, and the same array while they are, so a
+  // hold push for another effect re-enriches no bar and re-runs no OSD
+  // binding; [] until known
   readonly property var pauseOsdOn: root._outputs(root._pauseOsdKey)
   readonly property var hideBarOn: root._outputs(root._hideBarKey)
   readonly property string _pauseOsdKey: (root.holds?.pauseOsd ?? []).join("\n")

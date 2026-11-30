@@ -15,6 +15,7 @@ Go source of `axiom`: parent of the shell and greeter, owner of config.json, the
 - **The schema is the source of truth**: never hand-copy a key list, default or annotation into Go; read it through `schema` or generate from it.
 - **Embedded files are generated copies** (`internal/assets/data/`, by `tools/syncassets`): edit the originals. A fresh clone needs `scripts/generate.sh` before it compiles.
 - **CLI commands are entries in the command table** (`internal/cli`): help, completions and docs come from it. A command parses, calls a library package or the daemon, and prints through `Env.Output` (text, or one JSON value with `--json`).
+- **Never uninstall on the host**: `axiom uninstall` and `install.sh --uninstall` run in the container tests (the unit tests on a scratch `HOME`).
 - **Security-relevant code** (sockets, locks, runtime dirs, atomic writes, the child's environment, the lock screen path) follows `docs/dev/backend/README.md` › Security, and every check there has a test.
 
 ## Style

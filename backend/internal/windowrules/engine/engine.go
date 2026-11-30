@@ -1,4 +1,10 @@
 // Package engine is the window rules engine: it follows the compositor's windows (compositor/windows), matches them against the usable window rules with their process facts (procinfo), and holds each rule's while-effects as their triggers say (windowrules.Hold), for the daemon to publish (docs/dev/features/window-rules.md › The engine).
+//
+// It sees only windows.Window, the process facts procinfo gives and the
+// shell's supports, never which compositor: windowrules' match.go and
+// holds.go are pure and the same for every compositor. Every kind counts,
+// written or live, because the while-effects are axiom's own, not the
+// compositor's.
 package engine
 
 import (
@@ -28,7 +34,7 @@ type Options struct {
 	Events   func(ctx context.Context, out chan<- windows.Event) error
 	Lookup   func(pid int) (procinfo.Process, bool) // default procinfo.New(procinfo.Options{}).Lookup
 	AppIDs   windowrules.AppIDs                     // an `app` condition's ids; nil: such kinds match nothing
-	Grace    time.Duration                          // focused's off delay, default 500 ms
+	Grace    time.Duration                          // focused's off delay, default 500 ms, so Alt+Tab doesn't flicker the effects
 	Now      func() time.Time                       // default time.Now
 	OnChange func(State)                            // from Run's goroutine, only when State changed
 	Log      *slog.Logger                           // nil discards

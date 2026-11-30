@@ -394,7 +394,9 @@ QtObject {
     }
   }
 
-  // A window opening or closing, or the page being taken, recounts
+  // A window opening or closing, or the page being taken, recounts: the
+  // state's `open` (the open windows' ids) changes with each, so the count
+  // follows a window that no saved rule matches
   property Connections _windows: Connections {
     target: WindowRulesManager
 

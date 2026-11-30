@@ -9,7 +9,8 @@ import (
 // custom_picker_binary) with what can be shared in its environment, and
 // reads the choice from its output: `[SELECTION]<flags>/<target>`, flag r
 // letting the app keep a restore token; no [SELECTION] line is a cancel.
-// (xdph 1.5.0, src/shared/ScreencopyShared.cpp.)
+// (xdph 1.5.0, src/shared/ScreencopyShared.cpp.) It runs the picker once
+// per SelectSources.
 
 // The environment variables xdph sets for its picker
 const (

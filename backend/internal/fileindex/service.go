@@ -6,6 +6,28 @@
 // stat pass in the same child checks the rest; the index is cached on
 // disk and loaded at start. It also answers searches, folder listings and
 // the recent files. Docs: docs/dev/features/file-search.md.
+//
+// One rule shapes it: building and keeping the index never slows anything
+// down. The crawl is a process and not an idle thread because the
+// daemon's garbage collector stops every thread, so an idle-priority
+// thread starved by a busy CPU would hold every shell RPC through the
+// collection; a child has its own runtime. The daemon applies frames at
+// normal priority, so the idle child holds nothing the daemon needs (no
+// priority inversion). Stuck, not starved: a child at SCHED_IDLE on a
+// busy CPU can make no progress for minutes, so silence alone never kills
+// it (lanes.go).
+//
+// A folder's time changes when an entry in it is added, removed or
+// renamed, which is what the stat pass checks for the folders past the
+// watch budget. Only a change of the cache's entries makes it due, not a
+// file's or folder's time: a loaded cache's stat pass reads a folder whose
+// time differs again anyway.
+//
+// Security and privacy: links are never followed out of the roots and the
+// crawl stays on each root's device; unreadable folders are skipped and
+// counted. The index, the cache and the history stay out of config.json;
+// the cache and the history are 0600 (their folders made 0700 when new).
+// Logs carry counts, never file names. The crawl's request goes on stdin.
 package fileindex
 
 import (

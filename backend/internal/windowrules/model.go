@@ -71,7 +71,10 @@ type Condition struct {
 }
 
 // WindowEffects are what the compositor's config does when a window opens;
-// the zero value of each is "unset".
+// the zero value of each is "unset": every key is always filled, never
+// null. Monitor carries x-scope: machine on its own key, because a scope
+// condition sees only an item's own keys: a shared rule travels without its
+// monitor.
 type WindowEffects struct {
 	Float                     bool
 	Width, Height             int

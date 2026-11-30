@@ -201,7 +201,7 @@ func Ships(path string) bool {
 }
 
 // Hashes says whether a local copy's hash covers a file: what it ships,
-// and the binary's source.
+// and the binary's source, so a docs-only edit is no update.
 func Hashes(path string) bool {
 	for _, dir := range []string{"tests/", ".github/", "docs/", "scripts/", "packaging/", ".githooks/", ".claude/"} {
 		if strings.HasPrefix(path, dir) {
@@ -247,7 +247,8 @@ type Request struct {
 	Source string // SourceGit (default), SourceLocal, SourcePackage
 	// The git channel (default ChannelTags)
 	Channel string
-	// The binary the user's shell runs, which a local copy takes
+	// The binary the user's shell runs, which a local copy takes,
+	// unchecked: the same trust as copying the working tree
 	Binary string
 }
 

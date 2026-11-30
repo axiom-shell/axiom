@@ -5,6 +5,12 @@
 // facts per process (pid and start time, so a reused pid reads afresh), and
 // only process names and signal names leave the package; argument and
 // environment values never do.
+//
+// The environment and command line are scanned for a fixed list of names
+// and dropped; the facts are taken at the first lookup and kept until the
+// process restarts or execs. An X11 bridge stands for many windows, so
+// its windows have no process facts: X11 games behind one are recognised
+// only by their steam_app_N app id (Detect).
 package procinfo
 
 import (

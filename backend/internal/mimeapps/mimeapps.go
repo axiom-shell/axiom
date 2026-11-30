@@ -8,6 +8,23 @@
 // a change into the user's own list, and turns what's to be opened (a
 // role, a URL, a path) into the command that opens it (`axiom open`).
 // Docs: docs/dev/features/default-apps.md.
+//
+// A type's default (Default): the first installed entry a Default
+// Applications line lists, unless a more important list's Removed
+// Associations dropped it; else defaults.list's; else the first handler.
+// Walking a type's names, shared-mime-info's aliases counting as the type
+// at each step, so a default listed under an alias beats an app declaring
+// the other name; with none of its own, the nearest parent type's
+// (Globs.Lineage, each type once so a looping file ends).
+//
+// A role's state (RoleState): its default, mixed when another of its types
+// opens elsewhere, and the apps handling any of its types, those handling
+// the most first.
+//
+// Opening (Command): a type with no app of its own follows its parents,
+// nearest first, each as if the file were of it: a script no app claims
+// is a text/plain one, so it opens in the text editor role's app or
+// Apps.commands.textEditor; a type's own default still wins.
 package mimeapps
 
 import (
@@ -368,7 +385,11 @@ func (a *Apps) Terminal() string {
 // handles (its first type always) in the user's mimeapps.list, or first
 // in their xdg-terminals.list for the terminal. It writes the most
 // important list of the user's that exists (a desktop's own before the
-// plain one), so the change isn't shadowed by it.
+// plain one), so the change isn't shadowed by it. A type is written under
+// its own name (an alias picked is written as the type it stands for,
+// which a list checks first), the app put first in a line that's there
+// and the line's other apps kept after it; the rest of the file (other
+// groups, comments, order) stays.
 func (a *Apps) SetDefault(roleID, id string) error {
 	r, ok := RoleOf(roleID)
 	if !ok {

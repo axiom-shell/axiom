@@ -7,7 +7,8 @@
 // for a framework that isn't running yet, and fcitx5's state while it
 // has no tray item and the shell asks: Poll); switches the input method;
 // pushes the list axiom owns (Input.keyboard.sources) to the framework;
-// and sets fcitx5's few options axiom has settings for.
+// and sets fcitx5's few options axiom has settings for. It never starts or
+// stops a framework.
 package inputmethod
 
 import (
@@ -194,8 +195,8 @@ func (s *Service) State() State {
 	return s.state
 }
 
-// SetFramework picks the framework to follow: none, auto (fcitx5 when it
-// runs, else ibus), fcitx5 or ibus.
+// SetFramework picks the framework to follow: none (nothing followed,
+// nothing connected), auto (fcitx5 when it runs, else ibus), fcitx5 or ibus.
 func (s *Service) SetFramework(name string) error {
 	switch name {
 	case FrameworkNone, FrameworkAuto, FrameworkFcitx, FrameworkIBus:

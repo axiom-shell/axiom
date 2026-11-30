@@ -223,6 +223,8 @@ func hyprEffect(key string, w windowrules.WindowEffects) string {
 	case "monitor":
 		return "monitor = " + LuaString(w.Monitor)
 	case "workspace":
+		// every non-numeric workspace is a name, so "-1" is a name, not
+		// Hyprland's relative selector
 		ws := "name:" + w.Workspace
 		if windowrules.AllDigits(w.Workspace) {
 			ws = w.Workspace
@@ -251,7 +253,9 @@ func hyprEffect(key string, w windowrules.WindowEffects) string {
 // NiriRuleNodes are the rules as niri `window-rule` nodes (KdlSerialize prints them).
 func NiriRuleNodes(set RuleSet) (*jsonx.Array, []Unwritten) {
 	rules, left := compile(set, rulePrinter{
-		// niri has no following form of open-on-workspace: the daemon focuses the window
+		// niri has no following form of open-on-workspace: the daemon focuses
+		// the window. It names a workspace niri's own config declares, so a
+		// numbered one is left to the daemon, which moves by index.
 		placed: func(key string, w windowrules.WindowEffects) bool {
 			return key == "follow" || key == "workspace" && windowrules.AllDigits(w.Workspace)
 		},
@@ -339,6 +343,8 @@ func niriEffects(c compiledRule) []any {
 // a config file or (runtime) to send over IPC.
 func SwayRuleLines(set RuleSet, runtime bool) ([]string, []Unwritten) {
 	rules, left := compile(set, rulePrinter{
+		// a special workspace is a mark naming the window's con id
+		// (compositor/place), which a for_window can't write
 		placed: func(key string, _ windowrules.WindowEffects) bool { return key == "special" },
 		cannot: []string{"maximize", "noScreenShare"},
 	})

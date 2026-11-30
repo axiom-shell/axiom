@@ -34,7 +34,11 @@ type Active struct {
 	Moment   Moment
 }
 
-// Holds are the while-effects in force, merged across rules.
+// Holds are the while-effects in force, merged across rules. Every hold ends
+// with its connection: the power-profile hold with its system-bus connection,
+// the logind idle inhibitor with its open descriptor, so a stop of any kind (a
+// crash or a re-exec included) gives both back. Nothing is persisted: after a
+// restart the holds are recomputed from the table the engine's Reset rebuilds.
 type Holds struct {
 	DND          []string     `json:"dnd"`       // the rules holding it, priority order
 	KeepAwake    []string     `json:"keepAwake"` // the rules holding it, priority order

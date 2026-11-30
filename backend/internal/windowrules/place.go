@@ -35,7 +35,7 @@ type Plan struct {
 }
 
 // liveLook is the capability a compositor needs for a window to be given a
-// rule's look after it opened.
+// rule's look (and maximize and pin) after it opened.
 const liveLook = "ruleLiveLook"
 
 // effectsOf is what rule m gives its window: only what the config leaves to

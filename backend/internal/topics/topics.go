@@ -31,7 +31,9 @@ type Source struct {
 	// request without an interval asks for
 	Floor, Default time.Duration
 	// Fetch returns the state for the subscribers' requests (each as it
-	// was sent); it's marshalled as JSON and pushed when it changed
+	// was sent); it's marshalled as JSON and pushed when it changed, so a
+	// state that must reach the shell after every fetch (a failure, a
+	// sample a graph shows) carries its time (`at`: updates, system)
 	Fetch func(ctx context.Context, requests []json.RawMessage) (any, error)
 	// Request is the Go type a request decodes into, besides the hub's
 	// interval; State the type Fetch returns (rpc.ShapeOf reports them)

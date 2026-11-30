@@ -259,6 +259,7 @@ func Build(ctx context.Context, o Options) (Plan, error) {
 	o = o.withDefaults()
 	p := Plan{Actions: []Action{}, Manual: []Manual{}, Backups: []string{}, Running: []string{}}
 	p.Running = append(p.Running, o.running()...)
+	// 1. the login screen
 	p.Greeter = o.greeter()
 
 	// 2. the managed configs
@@ -422,9 +423,9 @@ func (r *run) left(step, what, path, detail string) {
 	r.report.Left = append(r.report.Left, Item{Step: step, What: what, Path: path, Detail: detail})
 }
 
-// Run does the uninstall, in the order of the steps in the docs, as a has
-// answered. It refuses while axiom runs (Stop quits it first). A step goes
-// on when an item fails: the item is in Report.Left.
+// Run does the uninstall, in the order of the steps numbered 0 to 10 on their
+// functions, as a has answered. It refuses while axiom runs (Stop quits it
+// first). A step goes on when an item fails: the item is in Report.Left.
 func Run(ctx context.Context, o Options, p Plan, a Answers) (Report, error) {
 	o = o.withDefaults()
 	// 0. nothing may run (and it can't be told without a runtime folder)
@@ -436,6 +437,7 @@ func Run(ctx context.Context, o Options, p Plan, a Answers) (Report, error) {
 	}
 	r := &run{Options: o, a: a}
 	r.report = Report{Done: []Item{}, Left: []Item{}, Manual: []Manual{}, Backups: []string{}, Notes: []string{}, Greeter: p.Greeter}
+	// 1. the login screen: the plan's note, else looked for now
 	if r.report.Greeter == nil {
 		r.report.Greeter = o.greeter()
 	}

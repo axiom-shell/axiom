@@ -18,13 +18,15 @@ type builtin struct {
 
 // builtins is the table; its order is the priority, below every rule of the
 // user's. The ids start with "_", outside the pattern of a rule id the page
-// makes.
+// makes, and valid in a Hyprland rule name.
 var builtins = []builtin{
 	{
 		key: "steamFloat", name: "Float Steam's small windows",
 		on: func(s Switches) bool { return s.SteamFloat },
-		// Every Steam window but the main one and Big Picture. The positive
-		// "matches ." keeps a window with no title yet tiled.
+		// Every Steam window but the main one and Big Picture, in any Steam
+		// language: only the main window's title is the same in all. The
+		// positive "matches ." keeps a window with no title yet tiled, so the
+		// main window never floats by mistake.
 		rule: func(Switches) *jsonx.Object {
 			return jsonx.Obj(
 				"icon", "picture_in_picture",
@@ -58,7 +60,9 @@ var builtins = []builtin{
 		key: "pictureInPicture", name: "Float picture-in-picture videos",
 		on: func(s Switches) bool { return s.PictureInPicture },
 		// Title only: Firefox and Chromium name the window, no other signal
-		// tells it from the browser's. English titles; translated browsers miss.
+		// tells it from the browser's. No app id, so every Firefox and Chromium
+		// fork matches; no size, so the browser's own keeps the video's aspect.
+		// English titles; translated browsers miss.
 		rule: func(Switches) *jsonx.Object {
 			return jsonx.Obj(
 				"icon", "picture_in_picture_alt",
@@ -72,6 +76,11 @@ var builtins = []builtin{
 	{
 		key: "utilityFloat", name: "Float utility windows",
 		on: func(s Switches) bool { return s.UtilityFloat },
+		// Compositors float a window with a parent or a fixed size on their
+		// own, so a picker may open floating without the rule (floating twice
+		// is a no-op). sway also matches the app id on class, but these apps'
+		// X11 classes are capitalised, so an X11 build doesn't match. A wrong
+		// id floats nothing.
 		rule: func(Switches) *jsonx.Object {
 			quoted := make([]string, len(utilityAppIDs))
 			for i, id := range utilityAppIDs {
@@ -90,7 +99,10 @@ var builtins = []builtin{
 		key: "fullscreenAwake", name: "Keep the screen awake while fullscreen",
 		on: func(s Switches) bool { return s.FullscreenAwake },
 		// "appId matches .*" is how a rule says any window (a kind with no
-		// condition is refused). A shell-only rule is never written.
+		// condition is refused). A shell-only rule is never written. Any
+		// window on any workspace counts, so a fullscreen window on a hidden
+		// workspace holds it; on niri a maximized one as big as its output
+		// does too (compositor/windows).
 		rule: func(Switches) *jsonx.Object {
 			return jsonx.Obj(
 				"icon", "coffee",
@@ -167,7 +179,11 @@ func BuiltinIDs() []string {
 	return ids
 }
 
-// Effective are the rules to write and match: Usable, then Builtins.
+// Effective are the rules to write and match: Usable, then Builtins. It is the
+// one entry point: the compositor manager (the writers and the report rows, so
+// placement on sway and for the live kinds reads a switch like any rule) and the
+// engine's configure (matching, placement, Apply) call it. Engine.Match stays on
+// the draft's own rules, so the page counts only yours.
 func Effective(c Config, issues []Issue) []Rule {
 	return append(Usable(c, issues), Builtins(c.Switches, issues)...)
 }
