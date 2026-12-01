@@ -1171,13 +1171,6 @@
   "qml/components/methods/bar/BarOutlines.qml": {
     "object-keys": [
       "_pen:to"
-    ],
-    "short-params": [
-      "dashPath:o",
-      "fillets:o",
-      "marks:o",
-      "offsetPath:o",
-      "path:o"
     ]
   },
   "qml/components/methods/bar/BarRuns.qml": {
@@ -1204,14 +1197,6 @@
       "segment:segment",
       "splitPart:splitPart",
       "splitRoom:splitRoom"
-    ],
-    "short-params": [
-      "capPoints:d",
-      "capPoints:h",
-      "capPoints:r",
-      "contains:u",
-      "contains:v",
-      "outline:o"
     ]
   },
   "qml/components/methods/bar/BarTabs.qml": {
@@ -1221,9 +1206,6 @@
     "positional-args": [
       "tab:tab",
       "tabFillet:tabFillet"
-    ],
-    "short-params": [
-      "sides:o"
     ]
   },
   "qml/components/methods/bar/BarWidgetStyle.qml": {

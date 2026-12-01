@@ -245,10 +245,10 @@ QtObject {
 
   // A cap's points down one end, top to bottom: { x, y, arc } with x in
   // from that end and arc { r, sweep } (sweep as drawn at the far end of
-  // a horizontal bar) on the way into the point, `h` across, `d` deep
-  // (depth) and round corners of `r`. A slant is the one cap that differs
+  // a horizontal bar) on the way into the point, for a cap `across` across and `depth` deep
+  // with round corners of `radius`. A slant is the one cap that differs
   // at the start: a parallelogram leans the same way at both.
-  function capPoints(cap, atStart, h, d, r) {
+  function capPoints(cap, atStart, across, depth, radius) {
     const p = (x, y, arc) => ({
           "x": x,
           "y": y,
@@ -256,44 +256,44 @@ QtObject {
         });
     switch (cap) {
     case "round":
-      if (r <= 0)
-        return [p(0, 0), p(0, h)];
-      return [p(r, 0), p(0, r, {
-          "r": r,
+      if (radius <= 0)
+        return [p(0, 0), p(0, across)];
+      return [p(radius, 0), p(0, radius, {
+          "r": radius,
           "sweep": 1
-        }), p(0, h - r), p(r, h, {
-          "r": r,
+        }), p(0, across - radius), p(radius, across, {
+          "r": radius,
           "sweep": 1
         })];
     case "capsule":
-      return [p(h / 2, 0), p(h / 2, h, {
-          "r": h / 2,
+      return [p(across / 2, 0), p(across / 2, across, {
+          "r": across / 2,
           "sweep": 1
         })];
     case "arrowOut":
-      return [p(d, 0), p(0, h / 2), p(d, h)];
+      return [p(depth, 0), p(0, across / 2), p(depth, across)];
     case "arrowIn":
-      return [p(0, 0), p(d, h / 2), p(0, h)];
+      return [p(0, 0), p(depth, across / 2), p(0, across)];
     case "slant":
-      return atStart ? [p(d, 0), p(0, h)] : [p(0, 0), p(d, h)];
+      return atStart ? [p(depth, 0), p(0, across)] : [p(0, 0), p(depth, across)];
     case "roundOut":
-      return [p(d, 0), p(d, h, {
-          "r": h / 2,
+      return [p(depth, 0), p(depth, across, {
+          "r": across / 2,
           "sweep": 1
         })];
     case "roundIn":
-      return [p(0, 0), p(0, h, {
-          "r": h / 2,
+      return [p(0, 0), p(0, across, {
+          "r": across / 2,
           "sweep": 0
         })];
     case "curve":
-      // An arc through both corners bulging `d` out at the middle
-      return [p(d, 0), p(d, h, {
-          "r": d > 0 ? (h * h / 4 + d * d) / (2 * d) : h,
+      // An arc through both corners bulging `depth` out at the middle
+      return [p(depth, 0), p(depth, across, {
+          "r": depth > 0 ? (across * across / 4 + depth * depth) / (2 * depth) : across,
           "sweep": 1
         })];
     default:
-      return [p(0, 0), p(0, h)];
+      return [p(0, 0), p(0, across)];
     }
   }
 
@@ -303,21 +303,21 @@ QtObject {
   // `endCap`; `startSeam`/`endSeam`: that end meets a powerline
   // neighbour edge to edge (segment's); `tab`: a tab's shape (BarTabs.tab)
   // or null; `startOpen`/`endOpen`: a merged run carries on past that end
-  // into the next section's, drawn apart. What `o` leaves out is 0, false
+  // into the next section's, drawn apart. What `options` leaves out is 0, false
   // or null.
-  function outline(o) {
+  function outline(options) {
     return {
-      "length": o.length ?? 0,
-      "across": o.across ?? 0,
-      "radius": o.radius ?? 0,
-      "startCap": o.startCap ?? "flat",
-      "endCap": o.endCap ?? "flat",
-      "vertical": o.vertical === true,
-      "startSeam": o.startSeam === true,
-      "endSeam": o.endSeam === true,
-      "tab": o.tab ?? null,
-      "startOpen": o.startOpen === true,
-      "endOpen": o.endOpen === true
+      "length": options.length ?? 0,
+      "across": options.across ?? 0,
+      "radius": options.radius ?? 0,
+      "startCap": options.startCap ?? "flat",
+      "endCap": options.endCap ?? "flat",
+      "vertical": options.vertical === true,
+      "startSeam": options.startSeam === true,
+      "endSeam": options.endSeam === true,
+      "tab": options.tab ?? null,
+      "startOpen": options.startOpen === true,
+      "endOpen": options.endOpen === true
     };
   }
 
@@ -339,15 +339,15 @@ QtObject {
     };
   }
 
-  // How far in from its end a cap's edge lies at `v` across (0 to h)
-  function _reach(cap, atStart, v, h) {
-    const d = root.depth(cap, h);
-    const r = h / 2;
-    const off = Math.abs(v - r);
+  // How far in from its end a cap's edge lies at `acrossAt` across (0 to `across`)
+  function _reach(cap, atStart, acrossAt, across) {
+    const d = root.depth(cap, across);
+    const r = across / 2;
+    const off = Math.abs(acrossAt - r);
     const chord = Math.sqrt(Math.max(0, r * r - off * off));
     switch (cap) {
     case "slant":
-      return atStart ? d * (1 - v / h) : d * v / h;
+      return atStart ? d * (1 - acrossAt / across) : d * acrossAt / across;
     case "arrowOut":
       return d * off / r;
     case "arrowIn":
@@ -367,11 +367,11 @@ QtObject {
     }
   }
 
-  // Whether a point `u` along and `v` across a background `length` by
+  // Whether a point `along` along and `acrossAt` across a background `length` by
   // `across` lies inside its caps (corners of round caps count as inside)
-  function contains(u, v, length, across, startCap, endCap) {
-    if (v < 0 || v > across || u < 0 || u > length)
+  function contains(along, acrossAt, length, across, startCap, endCap) {
+    if (acrossAt < 0 || acrossAt > across || along < 0 || along > length)
       return false;
-    return u >= root._reach(startCap, true, v, across) && u <= length - root._reach(endCap, false, v, across);
+    return along >= root._reach(startCap, true, acrossAt, across) && along <= length - root._reach(endCap, false, acrossAt, across);
   }
 }

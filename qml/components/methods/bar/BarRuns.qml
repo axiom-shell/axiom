@@ -16,19 +16,19 @@ import QtQuick
 QtObject {
   id: root
 
-  // What of an enriched barConfig `bar` a section's runs read: its look's
+  // What of an enriched `barConfig` a section's runs read: its look's
   // shape and grouping, its `opaque` trait (a powerline segment may start
   // square beneath the one before), its thickness and the loose gap (a
   // widget with no background keeps it from its neighbours in a powerline:
   // the bar's widget gap, else none)
-  function context(bar) {
-    const look = bar.look;
+  function context(barConfig) {
+    const look = barConfig.look;
     return {
       "shape": look.shape,
       "grouping": look.grouping,
       "opaque": look.traits.opaque,
-      "across": bar.thickness,
-      "looseGap": look.grouping === "powerline" ? bar.widgetGap : 0
+      "across": barConfig.thickness,
+      "looseGap": look.grouping === "powerline" ? barConfig.widgetGap : 0
     };
   }
 

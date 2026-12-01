@@ -178,7 +178,7 @@ QtObject {
     return t;
   }
 
-  // Cell `cell` of `cells` on a bar `bar` (an enriched barConfig: its
+  // Cell `cell` of `cells` on a bar `barConfig` (an enriched bar config: its
   // look's shape and grouping, its thickness and radius) as a
   // segment of its widget's `run` (BarWidget.runPlace), from where the
   // widget is drawn (`run.drawn`): { segment (cellSegment), tab (cellTab,
@@ -191,10 +191,10 @@ QtObject {
   // past its bounds is what every clip holding it keeps (cellMargins)
   // and, but for the fillets, where it's hovered and clicked
   // (cellContains).
-  function cellShape(bar, run, boxed, opaque, gap, cell, cells, content) {
-    const shape = bar.look.shape;
-    const segment = root.cellSegment(shape, bar.look.grouping, boxed, run?.drawn ?? null, cell, cells, bar.thickness, opaque, content);
-    const tab = shape.name === "tab" ? root.cellTab(bar.radius, bar.thickness, shape.tabFillet, gap, !(bar.right || bar.bottom), run?.tabLimits ?? null, cell, cells) : null;
+  function cellShape(barConfig, run, boxed, opaque, gap, cell, cells, content) {
+    const shape = barConfig.look.shape;
+    const segment = root.cellSegment(shape, barConfig.look.grouping, boxed, run?.drawn ?? null, cell, cells, barConfig.thickness, opaque, content);
+    const tab = shape.name === "tab" ? root.cellTab(barConfig.radius, barConfig.thickness, shape.tabFillet, gap, !(barConfig.right || barConfig.bottom), run?.tabLimits ?? null, cell, cells) : null;
     return {
       "segment": segment,
       "tab": tab,
@@ -226,8 +226,8 @@ QtObject {
   // along the bar, at its place `run` (BarWidget.runPlace): its first
   // cell's reach back and its last's on, as one cell alone there would
   // draw them (cellShape's drawStart, drawEnd): { start, end }
-  function runDraws(bar, run) {
-    const s = root.cellShape(bar, run, false, false, 0, 0, 1);
+  function runDraws(barConfig, run) {
+    const s = root.cellShape(barConfig, run, false, false, 0, 0, 1);
     return {
       "start": s.drawStart,
       "end": s.drawEnd
@@ -254,8 +254,8 @@ QtObject {
   // (cellSegment's lead and trail), from what its widget shows (`run.sized`,
   // never the room it's given, which this helps decide), its content
   // `content` high across (WorkspaceCells.contentSize): { lead, trail }
-  function cellRoom(bar, run, boxed, cell, cells, content) {
-    const s = root.cellSegment(bar.look.shape, bar.look.grouping, boxed, run?.sized ?? null, cell, cells, bar.thickness, false, content);
+  function cellRoom(barConfig, run, boxed, cell, cells, content) {
+    const s = root.cellSegment(barConfig.look.shape, barConfig.look.grouping, boxed, run?.sized ?? null, cell, cells, barConfig.thickness, false, content);
     return {
       "lead": s.lead,
       "trail": s.trail

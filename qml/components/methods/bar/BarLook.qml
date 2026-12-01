@@ -328,7 +328,7 @@ QtObject {
   }
 
   // A bar's look (barConfig.look) from the shared style (`section`) and
-  // its own (`own`, merge), on a bar of `bar`'s geometry ({ thickness,
+  // its own (`own`, merge), on a bar of `barConfig`'s geometry ({ thickness,
   // innerPadding, innerGap (as scaled), radius (the interior radius, for a
   // look with no widget radius), far (its outer edge is at the far side:
   // a bottom or right bar) }, or null for the look alone, its geometry's
@@ -367,16 +367,16 @@ QtObject {
   //   separators  { style (as drawn: none in a powerline, where widgets
   //               touch), color, thickness, gap }
   //   accentLine  { side, color, fade, width }, or null for none
-  function resolve(section, own, bar) {
+  function resolve(section, own, barConfig) {
     const values = root.merge(section, own);
     const style = values.widgetStyle;
     const table = root.table[style] ?? root.table.filled;
-    const thickness = bar?.thickness ?? null;
+    const thickness = barConfig?.thickness ?? null;
     const splitCap = BarShapes.dividerCap(values.widgetShape, values.splitDivider);
     const look = {
       "values": values,
       "style": style,
-      "radius": values.widgetRadius ?? bar?.radius ?? null,
+      "radius": values.widgetRadius ?? barConfig?.radius ?? null,
       "textScale": values.textScale,
       "tint": values.tintOpacity / 100,
       "textColor": values.widgetTextColor,
@@ -385,8 +385,8 @@ QtObject {
         "label": values.splitIcon === "badge" ? "none" : values.splitLabelFill,
         "labelColor": values.splitLabelColor,
         "cap": splitCap,
-        "room": bar ? BarShapes.splitRoom(values.splitIcon, splitCap, thickness, bar.innerPadding, bar.iconGap, bar.innerGap) : -1,
-        "badgePad": bar?.innerGap ?? null
+        "room": barConfig ? BarShapes.splitRoom(values.splitIcon, splitCap, thickness, barConfig.innerPadding, barConfig.iconGap, barConfig.innerGap) : -1,
+        "badgePad": barConfig?.innerGap ?? null
       } : null,
       "group": {
         "color": values.groupColor,
@@ -421,7 +421,7 @@ QtObject {
     look.line = look.traits.line ? {
       "width": values.lineWidth,
       "side": values.lineSide,
-      "farSide": (values.lineSide === "inner") !== (bar?.far ?? false)
+      "farSide": (values.lineSide === "inner") !== (barConfig?.far ?? false)
     } : null;
     look.separators = {
       "style": look.grouping === "powerline" ? "none" : values.separatorStyle,

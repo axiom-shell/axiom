@@ -23,12 +23,12 @@ QtObject {
     return Math.max(0, Math.min(radius, thickness / 2, spacing / 2, endRoom));
   }
 
-  // A box's tab on `bar` (an enriched barConfig: its look's shape, its
+  // A box's tab on `barConfig` (an enriched bar config: its look's shape, its
   // radius, thickness and edge), its ends bounded by `limits` (tabLimits),
   // or null where the look's shape isn't a tab
-  function barTab(bar, limits) {
-    const shape = bar.look.shape;
-    return shape.name === "tab" ? root.tab(bar.radius, bar.thickness, shape.tabFillet, !(bar.right || bar.bottom), limits) : null;
+  function barTab(barConfig, limits) {
+    const shape = barConfig.look.shape;
+    return shape.name === "tab" ? root.tab(barConfig.radius, barConfig.thickness, shape.tabFillet, !(barConfig.right || barConfig.bottom), limits) : null;
   }
 
   // A tab (widgetShape tab) reaches from the widget out to the outer edge
@@ -107,11 +107,11 @@ QtObject {
   // A side of a tab that isn't a tab's (a merged run's flat middle,
   // split's divider), as sides' points from its outer edge in: the cap's
   // (BarShapes.capPoints),
-  // `h` deep (`d` its depth), turned over when the outer edge is at the
+  // a cap `across` across and `depth` deep, turned over when the outer edge is at the
   // far side (`flip`), each arc kept on the later point with its sweep as
   // drawn down the item (`down`)
-  function _sideCap(cap, atStart, h, d, flip) {
-    const pts = BarShapes.capPoints(cap, atStart, h, d, 0);
+  function _sideCap(cap, atStart, across, depth, flip) {
+    const pts = BarShapes.capPoints(cap, atStart, across, depth, 0);
     // capPoints' sweeps: a tail's as drawn down it, a head's as drawn up
     const arcs = pts.map(q => q.arc ? {
         "r": q.arc.r,
@@ -119,7 +119,7 @@ QtObject {
       } : null);
     const out = pts.map((q, k) => ({
           "x": q.x,
-          "y": flip ? h - q.y : q.y,
+          "y": flip ? across - q.y : q.y,
           "arc": null
         }));
     if (!flip) {
@@ -132,7 +132,7 @@ QtObject {
   }
 
   // A tab's two sides (BarOutlines.path with a `tab`), in outline spec
-  // `o`'s tab (BarShapes.outline), each from the outer edge in, as
+  // `outline`'s tab (BarShapes.outline), each from the outer edge in, as
   // { x in from its end, y down from the outer edge, arc into it }, and
   // a pen putting them in item coordinates: drawn as if the outer edge
   // were at the top, then flipped across when it's at the far side, and
@@ -142,10 +142,10 @@ QtObject {
   // the lines that far in from the shape's own while round corners keep
   // their centres (a double outline's lines, BarOutlines.offsetPath): the inner
   // corners' radius less it, a fillet's or a bound's curve's more or less.
-  function sides(o, inset, grow) {
-    const length = o.length, across = o.across, vertical = o.vertical, tab = o.tab;
+  function sides(outline, inset, grow) {
+    const length = outline.length, across = outline.across, vertical = outline.vertical, tab = outline.tab;
     const h = Math.max(0, across - inset);
-    const along0 = o.startOpen ? 0 : inset, along1 = o.endOpen ? 0 : inset;
+    const along0 = outline.startOpen ? 0 : inset, along1 = outline.endOpen ? 0 : inset;
     const room = Math.max(0, length - along0 - along1);
     const r = Math.max(0, Math.min(tab.radius - grow, room / 2, h / 2));
     const flip = !tab.outerStart;
@@ -196,12 +196,12 @@ QtObject {
     const pt = uv => vertical ? `${uv[1]} ${uv[0]}` : `${uv[0]} ${uv[1]}`;
     const fillet = (cap, end) => cap === "tab" && !end.corner && end.fillet > 0;
     return {
-      "head": side(o.startCap, tab.start, true),
-      "tail": side(o.endCap, tab.end, false),
+      "head": side(outline.startCap, tab.start, true),
+      "tail": side(outline.endCap, tab.end, false),
       // A side begins in a flared fillet (its first two points), and how
       // long the inner side is between the sides' insets
-      "headFillet": fillet(o.startCap, tab.start),
-      "tailFillet": fillet(o.endCap, tab.end),
+      "headFillet": fillet(outline.startCap, tab.start),
+      "tailFillet": fillet(outline.endCap, tab.end),
       "room": room,
       "at": (q, atEnd) => pt([atEnd ? length - along1 - q.x : along0 + q.x, flip ? across - q.y : q.y]),
       // A step to a point, along `arc` (the side's own, into it) drawn
