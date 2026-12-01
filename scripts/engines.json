@@ -23,10 +23,10 @@
       "qml/services/ui/WallpaperToneManager.qml"
     ],
     "adapters": [
-      "qml/components/bar/BarContainer.qml"
+      "qml/components/surfaces/bar/BarContainer.qml"
     ],
     "itemPaths": [
-      "qml/components/bar",
+      "qml/components/surfaces/bar",
       "qml/config/BarColors.qml",
       "qml/components/views/Settings/BarLookSample.qml",
       "qml/components/views/CustomWidgets/BarTab.qml"

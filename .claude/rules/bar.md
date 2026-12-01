@@ -1,9 +1,11 @@
 ---
 paths:
-  - "qml/components/bar/**"
+  - "qml/components/surfaces/bar/**"
+  - "qml/components/methods/bar/**"
+  - "tests/bar/**"
 ---
 
-# Bars (`qml/components/bar/`)
+# Bars (`qml/components/surfaces/bar/`)
 
 `BarPanel` (the window), `BarContainer` (sections, pills, islands, shadows, openings), the drawing kit `look/`, and widget types in `widgets/<Type>/<Type>.qml` + `<Type>/schema.yaml` (loaded by name, `Paths.widgetUrl`). Docs: `docs/dev/bar.md`. Recipes: `/bar-widget`, `/bar-popout`.
 

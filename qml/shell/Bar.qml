@@ -5,7 +5,7 @@ import QtQuick
 import qs.services.compositor
 import qs.services.ui
 import qs.config
-import qs.components.bar
+import qs.components.surfaces.bar
 
 // The bars: one BarPanel per ScreenEdgeManager.bars entry.
 Scope {

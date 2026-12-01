@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.services.compositor
-import qs.components.bar.widgets.Workspaces
+import qs.components.surfaces.bar.widgets.Workspaces
 
 // The Workspaces bar widget's popout on a strip monitor: each of the
 // monitor's workspaces with windows (and the active one) as its number

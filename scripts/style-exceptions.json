@@ -31,7 +31,7 @@
     "rules": ["color-function"],
     "reason": "draws the shell's shadow for a look it is handed: Style.shadowColor(look), memoised per look (tokens.md › Performance 6)"
   },
-  "qml/components/bar/**": {
+  "qml/components/surfaces/bar/**": {
     "rules": ["color-property"],
     "reason": "colours come from the bar palette (paint, BarColors), D-24"
   }

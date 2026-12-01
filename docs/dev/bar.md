@@ -1,7 +1,7 @@
 # Bar
 
 ## Purpose
-Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `BarPanel` each. The drawing kit is `qml/components/bar/look/`; the pure helpers (layout, ends, look, shapes, runs) are `qml/components/methods/Bar*`, each with a purpose comment.
+Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `BarPanel` each. The drawing kit is `qml/components/surfaces/bar/look/`; the pure helpers (layout, ends, look, shapes, runs) are `qml/components/methods/Bar*`, each with a purpose comment.
 
 ## Model
 ### Bars from config
@@ -38,7 +38,7 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 - **Look** (`methods/bar/BarLook`): the bar's style resolved once into `barConfig.look`: inheritance, every "as drawn" rule, the trait table.
 - **Paint** (`BarWidgetStyle`, `BarGradient`): which colour each part of a widget or cell takes, for a look and a state.
 - **Shape** (`BarShapes` and its siblings): caps, segments, tabs, outline paths, hit tests, box rects.
-- **Kit** (`bar/look/`): the QML pieces that draw a box, line, split part and level from paint and shape.
+- **Kit** (`surfaces/bar/look/`): the QML pieces that draw a box, line, split part and level from paint and shape.
 - **Placement** (`WidgetGroup`, `WidgetDecorations`, `BarWidgetHost`, `BarRuns`): where each background, mark and hit area sits.
 - The flow: `BarEngine.model` resolves `barConfig.look` and its palette; a widget's `WidgetLook` (a cell's `CellLook`) turns what its look depends on into a `state` and asks paint for its `colors`; `WidgetDecorations` places a `WidgetBackground` under it, shaped by the shape helpers.
 - Neighbouring widgets with backgrounds form runs (`BarLayout.runs`). Merged draws one background per run, the widgets' colours moving to their icons; a spacer given room splits runs.
@@ -105,7 +105,7 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 1. The enum value: `widgetStyle`'s `enum` and `x-enumLabels` in `qml/config/schema/definitions/widgets/BarStyle.yaml`, and any settings of its own there, shown by sibling conditions on `widgetStyle`. `tst_BarLook` checks each style list in those conditions is one trait's styles, so add the style to the lists its traits put it in.
 2. One trait record in `BarLook.table`, every field filled. New settings of its own become look fields in `resolve` (as `outline` and `line` are), null on other styles.
 3. A rule the traits can't state becomes a new trait field on every record, read where it's needed.
-4. Drawing code only if it draws something new: a piece in `qml/components/bar/look/`, composed into `LookBox` or `WidgetBackground`, its shapes from the shape helpers and its colours from paint.
+4. Drawing code only if it draws something new: a piece in `qml/components/surfaces/bar/look/`, composed into `LookBox` or `WidgetBackground`, its shapes from the shape helpers and its colours from paint.
 5. Widgets' colour fields follow by themselves: they ask `$bar.<trait>` (`BarLook.contextTraits`), so a boxed, underlined or label-filling style shows the right fields. A new question a widget needs is a new context trait.
 6. Tests: `tst_BarLook` rows for its traits, `tst_BarWidgetStyle` rows for what it paints, the shape tests for any new shape (`tst_BarStyleMatrix`: › Testing).
 

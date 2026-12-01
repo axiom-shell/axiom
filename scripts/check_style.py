@@ -555,11 +555,11 @@ def scope_of(rel):
         return rules
     if p.startswith("qml/components/reusable/") and name in STYLE_LAYER_PIECES:
         return rules
-    m = re.match(r"qml/components/bar/widgets/([^/]+)/", p)
+    m = re.match(r"qml/components/surfaces/bar/widgets/([^/]+)/", p)
     if m and m.group(1) != "base":
         return rules
     rules |= {"text-size", "font-weight", "color-function", "color-property", "clip-color", "palette-part", "canvas-revision", "global-text-role", "styled-text-overflow", "dead-elide", "layer-over-content", "unhosted-scale", "widget-radius", "transparent-glide", "trough-read"}
-    if p.startswith(("qml/components/bar/look/", "qml/components/bar/widgets/base/")):
+    if p.startswith(("qml/components/surfaces/bar/look/", "qml/components/surfaces/bar/widgets/base/")):
         return rules - {"color-function"}  # the bar's drawing kit draws the palette's colours (`check_style` › `color-function`)
     return rules | {"theme-read", "raw-color", "fractional-opacity", "color-function"}
 

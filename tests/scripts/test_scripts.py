@@ -108,7 +108,7 @@ def qml(body="", imports="", head="pragma ComponentBehavior: Bound", purpose="//
 
 
 def widget(body):
-    return f"pragma ComponentBehavior: Bound\nimport QtQuick\nimport qs.components.bar.widgets.base\n// A fixture.\nBarWidget {{\n  {body}\n}}\n"
+    return f"pragma ComponentBehavior: Bound\nimport QtQuick\nimport qs.components.surfaces.bar.widgets.base\n// A fixture.\nBarWidget {{\n  {body}\n}}\n"
 
 
 def planted(path, line):
@@ -413,8 +413,8 @@ class ConfigUsage(unittest.TestCase):
         self.assertEqual(usage.missing({"R": {"members": {"x": {}}}}), ["a.qml: R.gone", "a.qml: R.inTpl"])
 
 
-DEV_MODE, DEV_MODE_AT = planted("qml/components/bar/widgets/DevMode/DevMode.qml", "  property color planted: Theme.error\n")
-LOCK_KEYS, LOCK_KEYS_AT = planted("qml/components/bar/widgets/LockKeys/LockKeys.qml", "  opacity: .4\n")
+DEV_MODE, DEV_MODE_AT = planted("qml/components/surfaces/bar/widgets/DevMode/DevMode.qml", "  property color planted: Theme.error\n")
+LOCK_KEYS, LOCK_KEYS_AT = planted("qml/components/surfaces/bar/widgets/LockKeys/LockKeys.qml", "  opacity: .4\n")
 
 
 class CheckStructure(unittest.TestCase):
@@ -516,18 +516,18 @@ class CheckStructure(unittest.TestCase):
         ("qml/components/content/Local/InRow.qml", qml("SegmentRow {\n      SegmentButton {}\n    }"), None),
         # The bar widget template (check_structure.bar_widget_template): resolved-color and opacity-fade are
         # planted in copies of real widgets
-        ("qml/components/bar/widgets/WidgetRoot/WidgetRoot.qml", qml(), "WidgetRoot/WidgetRoot.qml: widget-root"),
-        ("qml/components/bar/widgets/DevMode/DevMode.qml", DEV_MODE, f"DevMode/DevMode.qml:{DEV_MODE_AT}: resolved-color"),
-        ("qml/components/bar/widgets/LockKeys/LockKeys.qml", LOCK_KEYS, f"LockKeys/LockKeys.qml:{LOCK_KEYS_AT}: opacity-fade"),
-        ("qml/components/bar/widgets/BaseOutput/BaseOutput.qml", widget("colors: ({})"), "BaseOutput/BaseOutput.qml:6: base-output"),
-        ("qml/components/bar/widgets/Button/Helper.qml", qml(), "Button/: folder-files"),
-        ("qml/components/bar/widgets/BoxRead/BoxRead.qml", widget("id: root\n  text: root.box"), "BoxRead/BoxRead.qml:7: box-read"),
-        ("qml/components/bar/widgets/ResolvedColor/ResolvedColor.qml", widget("property var c: '#fff'"), "ResolvedColor/ResolvedColor.qml:6: resolved-color"),
-        ("qml/components/bar/widgets/ResolvedColorB/ResolvedColorB.qml", widget('property var c: "red"'), "ResolvedColorB/ResolvedColorB.qml:6: resolved-color"),
-        ("qml/components/bar/widgets/ResolvedColorC/ResolvedColorC.qml", widget("property var c: Qt.rgba (1, 0, 0, 1)"), "ResolvedColorC/ResolvedColorC.qml:6: resolved-color"),
-        ("qml/components/bar/widgets/BaseOutputB/BaseOutputB.qml", widget("onClicked: pulse = 1"), "BaseOutputB/BaseOutputB.qml:6: base-output"),
-        ("qml/components/bar/widgets/BoxReadB/BoxReadB.qml", widget("text: box"), "BoxReadB/BoxReadB.qml:6: box-read"),
-        ("qml/components/bar/widgets/StateColorName/StateColorName.qml", widget('stateColorName: "error"'), "StateColorName/StateColorName.qml:6: state-color-name"),
+        ("qml/components/surfaces/bar/widgets/WidgetRoot/WidgetRoot.qml", qml(), "WidgetRoot/WidgetRoot.qml: widget-root"),
+        ("qml/components/surfaces/bar/widgets/DevMode/DevMode.qml", DEV_MODE, f"DevMode/DevMode.qml:{DEV_MODE_AT}: resolved-color"),
+        ("qml/components/surfaces/bar/widgets/LockKeys/LockKeys.qml", LOCK_KEYS, f"LockKeys/LockKeys.qml:{LOCK_KEYS_AT}: opacity-fade"),
+        ("qml/components/surfaces/bar/widgets/BaseOutput/BaseOutput.qml", widget("colors: ({})"), "BaseOutput/BaseOutput.qml:6: base-output"),
+        ("qml/components/surfaces/bar/widgets/Button/Helper.qml", qml(), "Button/: folder-files"),
+        ("qml/components/surfaces/bar/widgets/BoxRead/BoxRead.qml", widget("id: root\n  text: root.box"), "BoxRead/BoxRead.qml:7: box-read"),
+        ("qml/components/surfaces/bar/widgets/ResolvedColor/ResolvedColor.qml", widget("property var c: '#fff'"), "ResolvedColor/ResolvedColor.qml:6: resolved-color"),
+        ("qml/components/surfaces/bar/widgets/ResolvedColorB/ResolvedColorB.qml", widget('property var c: "red"'), "ResolvedColorB/ResolvedColorB.qml:6: resolved-color"),
+        ("qml/components/surfaces/bar/widgets/ResolvedColorC/ResolvedColorC.qml", widget("property var c: Qt.rgba (1, 0, 0, 1)"), "ResolvedColorC/ResolvedColorC.qml:6: resolved-color"),
+        ("qml/components/surfaces/bar/widgets/BaseOutputB/BaseOutputB.qml", widget("onClicked: pulse = 1"), "BaseOutputB/BaseOutputB.qml:6: base-output"),
+        ("qml/components/surfaces/bar/widgets/BoxReadB/BoxReadB.qml", widget("text: box"), "BoxReadB/BoxReadB.qml:6: box-read"),
+        ("qml/components/surfaces/bar/widgets/StateColorName/StateColorName.qml", widget('stateColorName: "error"'), "StateColorName/StateColorName.qml:6: state-color-name"),
     ]
     # A BarEnrich with only a layerNamespaceOf, whose body is the format argument
     BAR_ENRICH_NAMESPACE = "pragma Singleton\nimport QtQuick\n// A fixture.\nQtObject {{\n  function layerNamespaceOf(barConfig) {{\n    {}\n  }}\n}}\n"
@@ -560,7 +560,7 @@ class CheckStructure(unittest.TestCase):
     EDITS = [
         "chrome-drawing-allowlist.json: qml/services/core/Gone.qml no longer uses HoledCopy",
         "qml/components/views/Reach/: not a OverlayView type and not used anywhere",
-        "BarWidget type 'Ghost' has no qml/components/bar/widgets/Ghost/Ghost.qml",
+        "BarWidget type 'Ghost' has no qml/components/surfaces/bar/widgets/Ghost/Ghost.qml",
         "x-libraryGroup 'Nope' isn't one of the schema's x-libraryGroups",
         "OverlayModule Calculator: has a text field but no x-keyboard",
         "OverlayModule Power: x-lockActions 'ghost' isn't one of",
@@ -581,12 +581,12 @@ class CheckStructure(unittest.TestCase):
         "Time names ghost-rule, not a rule",
         "Weather lists fieldsReadIn, which supplies none of its otherwise-unused colour fields",
         # x-popoutModule: (a) names a popoutName the widget opens (Volume's is in its base file), (b) declared when the popout is a module
-        "bar/widgets/Volume: x-popoutModule.type Caffeine is not a popoutName it opens (AudioMixer)",
-        "bar/widgets/Todo: its popoutName Todo is an overlay module: declare popoutModule in its schema.yaml",
+        "surfaces/bar/widgets/Volume: x-popoutModule.type Caffeine is not a popoutName it opens (AudioMixer)",
+        "surfaces/bar/widgets/Todo: its popoutName Todo is an overlay module: declare popoutModule in its schema.yaml",
         # (c) an anchor's fromWidget keys are the widget's, a module widget's anchor has no extraData, a widget without popoutModule has no fromWidget
         "SystemStats/SystemStats.qml: a PopoutAnchor's fromWidget keys (memoryFormat, metrics, units) differ from SystemStats's popoutModule.fromWidget (memoryFormat, metrics)",
         "Weather/Weather.qml: a PopoutAnchor in a widget with popoutModule hands its values by fromWidget, not extraData",
-        "base/AudioLevelWidget.qml: a PopoutAnchor has fromWidget, but qml/components/bar/widgets/Microphone declares no popoutModule",
+        "base/AudioLevelWidget.qml: a PopoutAnchor has fromWidget, but qml/components/surfaces/bar/widgets/Microphone declares no popoutModule",
     ]
 
     def test_each_rule_fails(self):
@@ -2682,8 +2682,8 @@ class CheckStyle(unittest.TestCase):
         self.assertEqual(self.rule("  font.weight: x ? Style.weightMedium : Style.weightNormal", "font-weight"), 0)
         self.assertEqual(self.rule("  font.weight: x ? Style.weightMedium : Font.Bold", "font-weight"), 1)
         self.assertEqual(self.rule("  font.weight: Style.roleLabel.weight", "font-weight"), 0)
-        self.assertEqual(self.rule("  font.bold: true", "font-weight", path="qml/components/bar/widgets/base/X.qml"), 1)
-        self.assertEqual(self.rule("  font.bold: true", "font-weight", path="qml/components/bar/widgets/Clock/X.qml"), 0)
+        self.assertEqual(self.rule("  font.bold: true", "font-weight", path="qml/components/surfaces/bar/widgets/base/X.qml"), 1)
+        self.assertEqual(self.rule("  font.bold: true", "font-weight", path="qml/components/surfaces/bar/widgets/Clock/X.qml"), 0)
 
     def test_color_function(self):
         self.assertEqual(self.rule("  property var x: Tone.mix(a, b, 0.5)", "color-function"), 1)
@@ -2761,7 +2761,7 @@ class CheckStyle(unittest.TestCase):
         self.assertEqual(self.rule("  StyledText { font { bold: true } }", "bold-styled-text", extra=self.STYLED), 1)
         self.assertEqual(self.rule("  Text { font.bold: true }", "bold-styled-text", extra=self.STYLED), 0)
         self.assertEqual(self.rule("  FontMetrics { font.bold: true }", "bold-styled-text", extra=self.STYLED), 0)
-        self.assertEqual(self.rule("  StyledLabel { font.bold: true }", "bold-styled-text", extra=self.STYLED, path="qml/components/bar/widgets/Clock/X.qml"), 1)
+        self.assertEqual(self.rule("  StyledLabel { font.bold: true }", "bold-styled-text", extra=self.STYLED, path="qml/components/surfaces/bar/widgets/Clock/X.qml"), 1)
 
     def test_styled_text_overflow(self):
         self.assertEqual(self.rule("  StyledLabel { wrapMode: Text.WordWrap }", "styled-text-overflow", extra=self.STYLED), 1)
@@ -2783,7 +2783,7 @@ class CheckStyle(unittest.TestCase):
         self.assertEqual(self.rule("  Text {\n  }", "text-render-type"), 1)
         self.assertEqual(self.rule(f"  Text {{\n    {line}\n  }}", "text-render-type"), 0)
         self.assertEqual(self.rule("  Text {\n    renderType: Text.NativeRendering\n  }", "text-render-type"), 2)
-        self.assertEqual(self.rule("  Text {\n  }", "text-render-type", path="qml/components/bar/widgets/Clock/X.qml"), 1)
+        self.assertEqual(self.rule("  Text {\n  }", "text-render-type", path="qml/components/surfaces/bar/widgets/Clock/X.qml"), 1)
         # an inline definition counts once, its uses not at all
         self.assertEqual(self.rule("  component D: Text {\n  }\n  D {}\n  D {}", "text-render-type"), 1)
         # StyledText's own root states it from its zoom walk
@@ -2873,7 +2873,7 @@ class CheckStyle(unittest.TestCase):
 
     def test_scope(self):
         for path in ("qml/config/Style.qml", "qml/components/methods/X.qml", "qml/components/reusable/Surface.qml",
-                     "qml/components/bar/widgets/Clock/X.qml", "qml/components/bar/widgets/base/X.qml"):
+                     "qml/components/surfaces/bar/widgets/Clock/X.qml", "qml/components/surfaces/bar/widgets/base/X.qml"):
             self.assertEqual(self.rule("  property var x: Theme.accent", "theme-read", path=path), 0, path)
         self.assertEqual(self.rule("  property var x: Theme.a", "theme-read", path="qml/services/core/Y.qml"), 1)
         self.assertEqual(self.rule("  font.bold: true", "bold-styled-text", path="qml/config/Style.qml"), 0)
@@ -2961,7 +2961,7 @@ class CheckStyle(unittest.TestCase):
                 continue
             if rel.startswith("qml/components/reusable/") and path.stem in check_style.STYLE_LAYER_PIECES:
                 continue
-            m = re.match(r"qml/components/bar/widgets/([^/]+)/", rel)
+            m = re.match(r"qml/components/surfaces/bar/widgets/([^/]+)/", rel)
             if m and m.group(1) != "base":
                 continue
             expected.add(rel)

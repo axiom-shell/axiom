@@ -1,100 +1,4 @@
 {
-  "qml/components/bar/AccentLines.qml": {
-    "facade-only": [
-      "inset:BarEnds"
-    ]
-  },
-  "qml/components/bar/BarContainer.qml": {
-    "apply": [
-      "BarContainer:Qt.callLater",
-      "setRequest:setRequest"
-    ],
-    "facade-only": [
-      "BarContainer:BarLayout",
-      "_endMargin:BarEnds",
-      "_endMargin:BarEnds#2",
-      "_endReach:BarLayout",
-      "_hiddenKey:BarLayout",
-      "_islandInset:BarEnds",
-      "_joins:BarLayout",
-      "_sectionGaps:BarLayout",
-      "_sectionRooms:BarLayout",
-      "_shownStretches:BarLayout",
-      "_stretchList:BarLayout",
-      "groupPills:BarLayout",
-      "joinedGroups:BarLayout",
-      "pillRects:BarLayout",
-      "pillShapes:BarLayout",
-      "slots:BarLayout",
-      "tabBounds:BarEnds",
-      "tabEdge:BarEnds"
-    ]
-  },
-  "qml/components/bar/BarPanel.qml": {
-    "apply": [
-      "BarPanel:Qt.callLater"
-    ]
-  },
-  "qml/components/bar/BarWidgetHost.qml": {
-    "apply": [
-      "BarWidgetHost:Qt.callLater"
-    ],
-    "facade-only": [
-      "_reach:BarTabs",
-      "_tabShift:BarTabs"
-    ]
-  },
-  "qml/components/bar/WidgetDecorations.qml": {
-    "facade-only": [
-      "WidgetDecorations:BarLayout",
-      "WidgetDecorations:BarRuns",
-      "WidgetDecorations:BarRuns#2",
-      "WidgetDecorations:BarTabs"
-    ]
-  },
-  "qml/components/bar/WidgetGroup.qml": {
-    "facade-only": [
-      "WidgetGroup:BarRuns",
-      "WidgetGroup:BarRuns#2",
-      "WidgetGroup:BarRuns#3",
-      "_ctx:BarRuns",
-      "_drawPlaces:BarLayout",
-      "_drawRuns:BarLayout",
-      "_drawn:BarRuns",
-      "_drawnKey:BarRuns",
-      "_insetFlags:BarRuns",
-      "_insetKey:BarRuns",
-      "_insetPlaces:BarLayout",
-      "_reachAcross:BarTabs",
-      "_shown:BarRuns",
-      "_shownKey:BarRuns",
-      "allocation:BarLayout",
-      "centerParts:BarLayout",
-      "drawnHang:BarLayout",
-      "layoutHang:BarLayout",
-      "minimumLength:BarLayout",
-      "preferredLength:BarLayout",
-      "tabLimitsOf:BarTabs",
-      "usedLength:BarLayout",
-      "wantedLength:BarLayout"
-    ]
-  },
-  "qml/components/bar/look/WidgetBackground.qml": {
-    "facade-only": [
-      "_tab:BarTabs"
-    ]
-  },
-  "qml/components/bar/widgets/Workspaces/ActiveCellIndicator.qml": {
-    "apply": [
-      "ActiveCellIndicator:Qt.callLater",
-      "ActiveCellIndicator:Qt.callLater#2"
-    ]
-  },
-  "qml/components/bar/widgets/Workspaces/WorkspacePopoutPanel.qml": {
-    "apply": [
-      "WorkspacePopoutPanel:Qt.callLater"
-    ]
-  },
   "qml/components/hosts/popout/PillStretch.qml": {
     "facade-only": [
       "_drawn:BarLayout"
@@ -198,6 +102,102 @@
       "_widget:ternary#4",
       "_widgetGradient:ternary",
       "content:ternary"
+    ]
+  },
+  "qml/components/surfaces/bar/AccentLines.qml": {
+    "facade-only": [
+      "inset:BarEnds"
+    ]
+  },
+  "qml/components/surfaces/bar/BarContainer.qml": {
+    "apply": [
+      "BarContainer:Qt.callLater",
+      "setRequest:setRequest"
+    ],
+    "facade-only": [
+      "BarContainer:BarLayout",
+      "_endMargin:BarEnds",
+      "_endMargin:BarEnds#2",
+      "_endReach:BarLayout",
+      "_hiddenKey:BarLayout",
+      "_islandInset:BarEnds",
+      "_joins:BarLayout",
+      "_sectionGaps:BarLayout",
+      "_sectionRooms:BarLayout",
+      "_shownStretches:BarLayout",
+      "_stretchList:BarLayout",
+      "groupPills:BarLayout",
+      "joinedGroups:BarLayout",
+      "pillRects:BarLayout",
+      "pillShapes:BarLayout",
+      "slots:BarLayout",
+      "tabBounds:BarEnds",
+      "tabEdge:BarEnds"
+    ]
+  },
+  "qml/components/surfaces/bar/BarPanel.qml": {
+    "apply": [
+      "BarPanel:Qt.callLater"
+    ]
+  },
+  "qml/components/surfaces/bar/BarWidgetHost.qml": {
+    "apply": [
+      "BarWidgetHost:Qt.callLater"
+    ],
+    "facade-only": [
+      "_reach:BarTabs",
+      "_tabShift:BarTabs"
+    ]
+  },
+  "qml/components/surfaces/bar/WidgetDecorations.qml": {
+    "facade-only": [
+      "WidgetDecorations:BarLayout",
+      "WidgetDecorations:BarRuns",
+      "WidgetDecorations:BarRuns#2",
+      "WidgetDecorations:BarTabs"
+    ]
+  },
+  "qml/components/surfaces/bar/WidgetGroup.qml": {
+    "facade-only": [
+      "WidgetGroup:BarRuns",
+      "WidgetGroup:BarRuns#2",
+      "WidgetGroup:BarRuns#3",
+      "_ctx:BarRuns",
+      "_drawPlaces:BarLayout",
+      "_drawRuns:BarLayout",
+      "_drawn:BarRuns",
+      "_drawnKey:BarRuns",
+      "_insetFlags:BarRuns",
+      "_insetKey:BarRuns",
+      "_insetPlaces:BarLayout",
+      "_reachAcross:BarTabs",
+      "_shown:BarRuns",
+      "_shownKey:BarRuns",
+      "allocation:BarLayout",
+      "centerParts:BarLayout",
+      "drawnHang:BarLayout",
+      "layoutHang:BarLayout",
+      "minimumLength:BarLayout",
+      "preferredLength:BarLayout",
+      "tabLimitsOf:BarTabs",
+      "usedLength:BarLayout",
+      "wantedLength:BarLayout"
+    ]
+  },
+  "qml/components/surfaces/bar/look/WidgetBackground.qml": {
+    "facade-only": [
+      "_tab:BarTabs"
+    ]
+  },
+  "qml/components/surfaces/bar/widgets/Workspaces/ActiveCellIndicator.qml": {
+    "apply": [
+      "ActiveCellIndicator:Qt.callLater",
+      "ActiveCellIndicator:Qt.callLater#2"
+    ]
+  },
+  "qml/components/surfaces/bar/widgets/Workspaces/WorkspacePopoutPanel.qml": {
+    "apply": [
+      "WorkspacePopoutPanel:Qt.callLater"
     ]
   },
   "qml/components/views/Settings/BarLookSample.qml": {

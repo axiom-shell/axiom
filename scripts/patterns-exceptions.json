@@ -323,5 +323,11 @@
       "piece-home"
     ],
     "reason": "the custom-widget family's own parts: CustomElement loads them for every custom widget"
+  },
+  "qml/components/reusable/MarginClip.qml": {
+    "rules": [
+      "piece-home"
+    ],
+    "reason": "a bar-only piece: this branch moves it into qml/components/surfaces/bar (M5), which deletes this row; until then its users' area reads surfaces"
   }
 }

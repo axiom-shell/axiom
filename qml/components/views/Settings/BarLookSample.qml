@@ -5,7 +5,7 @@ import qs.services.ui
 import qs.components.methods
 import qs.components.methods.bar
 import qs.components.reusable
-import qs.components.bar.look
+import qs.components.surfaces.bar.look
 
 // What the Bar style block draws of bars, the one file of it that draws
 // them (so when the bar's drawing code moves, only this changes): a tile's

@@ -1,61 +1,4 @@
 {
-  "qml/components/bar/BarContainer.qml": {
-    "private-reach": [
-      "BarContainer:pill._rectFrom",
-      "BarContainer:pill._rectFrom#2",
-      "BarContainer:pill._rectFrom#3",
-      "BarContainer:pill._rectFrom#4",
-      "BarContainer:pill._rectFrom#5",
-      "BarContainer:pill._rectFrom#6"
-    ]
-  },
-  "qml/components/bar/BarPanel.qml": {
-    "suffix-rules": [
-      "BarPanel:Panel",
-      "BarPanel:Window"
-    ]
-  },
-  "qml/components/bar/WidgetDecorations.qml": {
-    "private-reach": [
-      "WidgetDecorations:host._drawnMain",
-      "WidgetDecorations:host._resizing"
-    ]
-  },
-  "qml/components/bar/WidgetGroup.qml": {
-    "private-reach": [
-      "joinMeasures:m._preferred"
-    ]
-  },
-  "qml/components/bar/look/ShapedBox.qml": {
-    "root-id": [
-      "ShapedBox:box"
-    ]
-  },
-  "qml/components/bar/widgets/SystemTray/SystemTray.qml": {
-    "quickshell-use": [
-      "system-tray"
-    ]
-  },
-  "qml/components/bar/widgets/Window/Window.qml": {
-    "quickshell-use": [
-      "foreign-toplevel"
-    ]
-  },
-  "qml/components/bar/widgets/Workspaces/SpecialCells.qml": {
-    "quickshell-use": [
-      "instances"
-    ]
-  },
-  "qml/components/bar/widgets/Workspaces/WorkspaceCell.qml": {
-    "stem-unique": [
-      "stem:WorkspaceCell"
-    ]
-  },
-  "qml/components/bar/widgets/base/BarToolTip.qml": {
-    "quickshell-use": [
-      "instances"
-    ]
-  },
   "qml/components/content/AudioMixer/AudioMixer.qml": {
     "quickshell-use": [
       "apps"
@@ -276,6 +219,63 @@
     ],
     "suffix-rules": [
       "ScreenBackdrop:Window"
+    ]
+  },
+  "qml/components/surfaces/bar/BarContainer.qml": {
+    "private-reach": [
+      "BarContainer:pill._rectFrom",
+      "BarContainer:pill._rectFrom#2",
+      "BarContainer:pill._rectFrom#3",
+      "BarContainer:pill._rectFrom#4",
+      "BarContainer:pill._rectFrom#5",
+      "BarContainer:pill._rectFrom#6"
+    ]
+  },
+  "qml/components/surfaces/bar/BarPanel.qml": {
+    "suffix-rules": [
+      "BarPanel:Panel",
+      "BarPanel:Window"
+    ]
+  },
+  "qml/components/surfaces/bar/WidgetDecorations.qml": {
+    "private-reach": [
+      "WidgetDecorations:host._drawnMain",
+      "WidgetDecorations:host._resizing"
+    ]
+  },
+  "qml/components/surfaces/bar/WidgetGroup.qml": {
+    "private-reach": [
+      "joinMeasures:m._preferred"
+    ]
+  },
+  "qml/components/surfaces/bar/look/ShapedBox.qml": {
+    "root-id": [
+      "ShapedBox:box"
+    ]
+  },
+  "qml/components/surfaces/bar/widgets/SystemTray/SystemTray.qml": {
+    "quickshell-use": [
+      "system-tray"
+    ]
+  },
+  "qml/components/surfaces/bar/widgets/Window/Window.qml": {
+    "quickshell-use": [
+      "foreign-toplevel"
+    ]
+  },
+  "qml/components/surfaces/bar/widgets/Workspaces/SpecialCells.qml": {
+    "quickshell-use": [
+      "instances"
+    ]
+  },
+  "qml/components/surfaces/bar/widgets/Workspaces/WorkspaceCell.qml": {
+    "stem-unique": [
+      "stem:WorkspaceCell"
+    ]
+  },
+  "qml/components/surfaces/bar/widgets/base/BarToolTip.qml": {
+    "quickshell-use": [
+      "instances"
     ]
   },
   "qml/components/surfaces/border/BorderPanel.qml": {

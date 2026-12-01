@@ -33,7 +33,7 @@
     }
   },
   "files": {
-    "qml/components/bar/BarPanel.qml": {
+    "qml/components/surfaces/bar/BarPanel.qml": {
       "rules": [
         "window",
         "layer-shell"

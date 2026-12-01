@@ -27,7 +27,7 @@ A domain is an engine when it:
 | **Owner** | runs `model` and `reduce` (and `solve` for inputs it gathers and for its own surfaces); keeps lists with `KeptList` and objects with `Utils.keepEqual`; holds a reducer's memory in one `_prev` property; applies `effects` one turn after the run; logs `problems` | an existing `*Manager`, a reader, an editor service, or a per-instance base |
 | **Adapter** | the one item per host kind that builds the `request`, calls `solve` and `drawn` in one binding each and maps the result to typed scalar properties; it holds `solve`'s `prev` | the host's folder |
 | **Host** | windows, items, focus, IPC targets and animations (`SlideAnimation`, `Glide`); reads adapter properties and owner outputs, applies them, and never calls a facade | `hosts/`, `surfaces/` |
-| **Plug-in** | a folder of declarations (and a watcher) found by schema `kinds`; it calls only what its folder and the facade's declared extras offer | `surfaces/<area>/systems/<Type>/`, `bar/widgets/<Type>/`, `content/<Type>/` |
+| **Plug-in** | a folder of declarations (and a watcher) found by schema `kinds`; it calls only what its folder and the facade's declared extras offer | `surfaces/<area>/systems/<Type>/`, `surfaces/bar/widgets/<Type>/`, `content/<Type>/` |
 
 ### Stages
 Four facade verbs plus two impure steps. Every engine's stages follow this table.

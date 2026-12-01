@@ -6,7 +6,7 @@ a file name, loaded by URL at runtime. A typo, a rename or a missing import
 only shows up when something tries to instantiate it. This checks, without
 running anything:
 
-  - every schema type (BarWidget → bar/widgets, OverlayView → views,
+  - every schema type (BarWidget → surfaces/bar/widgets, OverlayView → views,
     OverlayModule → content) and every PopoutAnchor popoutName (→ content)
     has its type folder <root>/<Type>/<Type>.qml, and nothing is left under
     retired directories
@@ -140,7 +140,7 @@ SCHEMA = QML_ROOT / "config" / "json" / "config.schema.json"
 # Custom widget elements are Custom<Type>.qml, so an element
 # named after a Qt type (Text, Image, List) never shadows it
 LOADERS = [
-    ("BarWidget", "qml/components/bar/widgets", ""),
+    ("BarWidget", "qml/components/surfaces/bar/widgets", ""),
     ("OverlayView", "qml/components/views", ""),
     ("OverlayModule", "qml/components/content", ""),
     ("CustomElement", "qml/components/content/parts/custom/elements", "Custom"),
@@ -171,7 +171,7 @@ TEST_DIRS = ("tests", "tests-layout")
 GROUPING_PARENTS = ("qml/components/surfaces", "qml/components/content/parts")
 WINDOW_TYPE = re.compile(r"(?<![\w.])\w+Window\s*\{")
 # Directories retired by restructuring: nothing may live or be imported there
-RETIRED = ["qml/components/widgets", "qml/components/stolen"]
+RETIRED = ["qml/components/widgets", "qml/components/stolen", "qml/components/bar"]
 # The files allowed Quickshell APIs, each with its reason (quickshell-use)
 QUICKSHELL_EXCEPTIONS = ROOT / "scripts" / "quickshell-exceptions.json"
 # The advice of a use a scripts/quickshell-exceptions.json entry grants
@@ -267,7 +267,7 @@ LOCAL_RULES = set(LOCAL_PIECE_RULES) | {"SegmentButton", "restore-text"}
 LOCAL_PIECE_SCOPES = ("qml/components/views/", "qml/components/surfaces/onboarding/")
 SEGMENT_ROW_SCOPES = ("qml/components/views/", "qml/components/content/", "qml/components/surfaces/")
 SEGMENT_HOSTS = ("SegmentRow", "SegmentTabs", "StyledToggle")
-WIDGETS_DIR = "qml/components/bar/widgets"
+WIDGETS_DIR = "qml/components/surfaces/bar/widgets"
 WIDGET_RULES = {
     "widget-root": "a root other than BarWidget or AudioLevelWidget",
     "resolved-color": "a resolved colour: name a colour field, the base resolves it",
@@ -360,7 +360,7 @@ def qml_blocks(text, type_name):
 
 
 def bar_widget_template(schema, sources, errors):
-    """Every bar widget is data on BarWidget (qml/components/bar/widgets/base/BarWidget.qml):
+    """Every bar widget is data on BarWidget (qml/components/surfaces/bar/widgets/base/BarWidget.qml):
     the WIDGET_RULES, but for the listed exceptions."""
     root = ROOT / WIDGETS_DIR
     exceptions, shape = qml_modules.load_exceptions(WIDGET_EXCEPTIONS, WIDGET_RULES, section="types")

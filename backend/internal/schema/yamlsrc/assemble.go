@@ -48,7 +48,7 @@ func Assemble(fsys fs.FS) (*jsonx.Object, error) {
 // overlay views (index.yaml's `kinds`).
 type Kind struct {
 	Name string // the definition whose oneOf lists the types (BarWidget)
-	// Root holds the type folders (components/bar/widgets); Suffix ends
+	// Root holds the type folders (components/surfaces/bar/widgets); Suffix ends
 	// each type's definition name (Weather → WeatherWidget); Base names
 	// the definition each type's schema.yaml is expanded into (kinds.go)
 	Root, Suffix, Base string
