@@ -49,19 +49,19 @@ QtObject {
   }
 
   // How far across the bar the graphic of `style` (resolved) reaches, in
-  // px, on a bar `crossSize` thick at `fontSize`, `room` of it inside the
+  // px, on a bar `thickness` thick at `fontSize`, `room` of it inside the
   // widget's box (boxRoom); 0 for one no taller than a line at the font
   // size (fill, segments, the ticker's one line) or none. The ring is
   // 0.62 of the thickness; the sparkline 0.6 of it on a horizontal bar,
   // inset 0.2 either side, and the whole thickness on a vertical one (its
   // inset is along the bar there); stacked its two lines at their fit in
   // the room.
-  function across(style, vertical, crossSize, fontSize, room) {
+  function across(style, vertical, thickness, fontSize, room) {
     switch (style) {
     case "ring":
-      return crossSize * root.ringScale;
+      return thickness * root.ringScale;
     case "sparkline":
-      return vertical ? crossSize : crossSize * (1 - 2 * root.sparklineInset);
+      return vertical ? thickness : thickness * (1 - 2 * root.sparklineInset);
     case "stacked":
       return root.lineHeight * root.stackedLines * fontSize * root.stackedFit(room, fontSize);
     }

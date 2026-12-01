@@ -39,10 +39,10 @@ Item {
   // The graphic's length along the bar; 0 picks one
   property real preferredLength: 0
   property bool vertical: false
-  property real crossSize: 0
+  property real thickness: 0
   // The room across inside the widget's box (ValueGraphics.boxRoom), which
-  // stacked's two lines fit in; the whole crossSize by default
-  property real room: crossSize
+  // stacked's two lines fit in; the whole thickness by default
+  property real room: thickness
   property int fontSize: 0
   // What it draws in ({ line, track, area, caption, subcaption }, all
   // opaque: the widget's `paint.graphic`, from BarWidgetStyle)
@@ -58,11 +58,11 @@ Item {
   // How far across the bar it reaches (px), from config and its style,
   // never measured: the ring, the sparkline and stacked's two lines; 0 for
   // one no taller than a line (ValueGraphics.across)
-  readonly property real across: ValueGraphics.across(root.style, root.vertical, root.crossSize, root.fontSize, root.room)
+  readonly property real across: ValueGraphics.across(root.style, root.vertical, root.thickness, root.fontSize, root.room)
   readonly property real length: {
     switch (root.style) {
     case "ring":
-      return root.crossSize * ValueGraphics.ringScale;
+      return root.thickness * ValueGraphics.ringScale;
     case "fill":
     case "segments":
     case "sparkline":
@@ -147,8 +147,8 @@ Item {
     Item {
       Sparkline {
         anchors.fill: parent
-        anchors.topMargin: root.crossSize * ValueGraphics.sparklineInset
-        anchors.bottomMargin: root.crossSize * ValueGraphics.sparklineInset
+        anchors.topMargin: root.thickness * ValueGraphics.sparklineInset
+        anchors.bottomMargin: root.thickness * ValueGraphics.sparklineInset
         values: root.history
         minValue: root.graphMin
         maxValue: root.graphMax

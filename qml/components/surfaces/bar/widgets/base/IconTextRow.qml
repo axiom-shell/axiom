@@ -23,7 +23,7 @@ Item {
   // thickness across the bar
   property int padding: 0
   property bool isVertical: false
-  property int crossSize: 0
+  property int thickness: 0
   // Content never draws outside it
   clip: true
 
@@ -126,8 +126,8 @@ Item {
   // elastic widget (Media, Window) is squeezed to
   readonly property real minimumSize: _iconStart + iconLength + _padding * 2
 
-  implicitWidth: isVertical ? root.crossSize : _naturalLength + _padding * 2
-  implicitHeight: isVertical ? _naturalLength + _padding * 2 : root.crossSize
+  implicitWidth: isVertical ? root.thickness : _naturalLength + _padding * 2
+  implicitHeight: isVertical ? _naturalLength + _padding * 2 : root.thickness
 
   // Centered run of icon + label, at most the space inside the padding
   Item {

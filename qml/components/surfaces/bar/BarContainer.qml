@@ -818,15 +818,15 @@ Rectangle {
             const at = o.coverStart - (root.isVertical ? pill.x : pill.y);
             const far = pill._rectFrom(0, pill.farV, 0, 0);
             const v = pill.farV + (root.barConfig.left || root.barConfig.top ? 1 : -1) * (at - (root.isVertical ? far.x : far.y));
-            const deep = pill.farV + h + 1 - v;
+            const joinDepth = pill.farV + h + 1 - v;
             const boxEnd = L - pill.endMargin;
             if (span.endSquare && end >= along + boxEnd - pill.strokeWidth - 1) {
               farEnd = end - 1;
-              joins.push(pill._rectFrom(farEnd - along, v, boxEnd + 1 - (farEnd - along), deep));
+              joins.push(pill._rectFrom(farEnd - along, v, boxEnd + 1 - (farEnd - along), joinDepth));
             }
             if (span.startSquare && start <= along + pill.startMargin + pill.strokeWidth + 1) {
               farStart = start + 1;
-              joins.push(pill._rectFrom(pill.startMargin - 1, v, farStart - along - pill.startMargin + 1, deep));
+              joins.push(pill._rectFrom(pill.startMargin - 1, v, farStart - along - pill.startMargin + 1, joinDepth));
             }
           }
           return [pill._farHole(farStart, farEnd, false)].concat(joins);

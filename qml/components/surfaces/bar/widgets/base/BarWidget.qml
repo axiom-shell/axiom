@@ -280,7 +280,7 @@ Item {
     anchors.fill: parent
     hidden: root.hidden || root._mode !== "row"
     padding: root.barConfig.innerPadding
-    crossSize: root.barConfig.thickness
+    thickness: root.barConfig.thickness
     isVertical: root.isVertical
     fontSize: root.barConfig.fontSize
     // The icon's gap to its label (6 px at the default inner spacing of 4)
@@ -322,7 +322,7 @@ Item {
     segmentCount: root.appearance?.segments ?? 5
     preferredLength: root.appearance?.width ?? 0
     vertical: root.isVertical
-    crossSize: root.barConfig.thickness
+    thickness: root.barConfig.thickness
     room: ValueGraphics.boxRoom(root.barConfig.thickness, BarShapes.boxBand(root.barConfig.look.shape))
     fontSize: root.barConfig.fontSize
     middle: row.iconMiddle

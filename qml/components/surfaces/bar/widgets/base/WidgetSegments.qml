@@ -146,7 +146,7 @@ Item {
         hidden: segment.seg.hidden
         visible: !segment.seg.hidden
         isVertical: root.isVertical
-        crossSize: root.barConfig.thickness
+        thickness: root.barConfig.thickness
         padding: 0
         fontSize: root.barConfig.fontSize
         spacing: root.isVertical && segment.seg.small ? 0 : root.barConfig.iconGap
@@ -179,7 +179,7 @@ Item {
           segmentCount: root.appearance?.segments ?? 5
           preferredLength: root.appearance?.width ?? 0
           vertical: root.isVertical
-          crossSize: root.barConfig.thickness
+          thickness: root.barConfig.thickness
           room: root._room
           fontSize: root.barConfig.fontSize
           middle: segment.iconMiddle
