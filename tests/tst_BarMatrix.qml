@@ -801,8 +801,8 @@ TestCase {
       {
         "start": -10,
         "end": 2550,
-        "startRadius": 11,
-        "endRadius": 11
+        "startCornerRadius": 11,
+        "endCornerRadius": 11
       }
     ];
     const cases = {

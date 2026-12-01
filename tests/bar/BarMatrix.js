@@ -140,12 +140,12 @@ var expected = {
     "twoTop/inner/chain": "[1194,2560,1194]"
   },
   "tabBounds": {
-    "topIsland/top/chain": "[{\"start\":12,\"end\":2550,\"startRadius\":11,\"endRadius\":11}]",
-    "topIsland/top/islands": "[{\"start\":12,\"end\":610,\"startRadius\":11,\"endRadius\":11},{\"start\":901,\"end\":2099,\"startRadius\":11,\"endRadius\":11}]",
-    "topIsland/top/oneIsland": "[{\"start\":12,\"end\":2550,\"startRadius\":11,\"endRadius\":11}]",
+    "topIsland/top/chain": "[{\"start\":12,\"end\":2550,\"startCornerRadius\":11,\"endCornerRadius\":11}]",
+    "topIsland/top/islands": "[{\"start\":12,\"end\":610,\"startCornerRadius\":11,\"endCornerRadius\":11},{\"start\":901,\"end\":2099,\"startCornerRadius\":11,\"endCornerRadius\":11}]",
+    "topIsland/top/oneIsland": "[{\"start\":12,\"end\":2550,\"startCornerRadius\":11,\"endCornerRadius\":11}]",
     "topSolid/top/noTabs": "[]",
-    "topTransparentBorder/top/borderCorners": "[{\"start\":1,\"end\":2561,\"startRadius\":11,\"endRadius\":11}]",
-    "topTransparentBorder/top/chain": "[{\"start\":1,\"end\":2561,\"startRadius\":11,\"endRadius\":11}]"
+    "topTransparentBorder/top/borderCorners": "[{\"start\":1,\"end\":2561,\"startCornerRadius\":11,\"endCornerRadius\":11}]",
+    "topTransparentBorder/top/chain": "[{\"start\":1,\"end\":2561,\"startCornerRadius\":11,\"endCornerRadius\":11}]"
   },
   "tabLimits": {
     "topTransparentBorder/top/inside": "[null,null]",

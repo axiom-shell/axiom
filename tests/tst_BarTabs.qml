@@ -8,9 +8,9 @@ TestCase {
 
   function test_tab_radius_and_flare() {
     const t = BarTabs.tab(20, 26, 5, true, [null, null]);
-    compare([t.radius, t.start.flare, t.end.flare], [13, 5, 5]);
+    compare([t.radius, t.start.fillet, t.end.fillet], [13, 5, 5]);
     const s = BarTabs.tab(6, 26, 0, false, [null, null]);
-    compare([s.radius, s.start.flare, s.outerStart], [6, 0, false]);
+    compare([s.radius, s.start.fillet, s.outerStart], [6, 0, false]);
   }
 
   // One fillet for every tab on a bar: the corner radius, within half the
@@ -41,8 +41,8 @@ TestCase {
       "radius": 10,
       "gap": 4
     });
-    compare(near.start.flare, 0);
-    compare([near.end.corner, near.end.flare], [null, 4]);
+    compare(near.start.fillet, 0);
+    compare([near.end.corner, near.end.fillet], [null, 4]);
   }
 
   function test_tab_limits_find_the_bound_holding_it() {
@@ -50,14 +50,14 @@ TestCase {
       {
         "start": 0,
         "end": 100,
-        "startRadius": 8,
-        "endRadius": 8
+        "startCornerRadius": 8,
+        "endCornerRadius": 8
       },
       {
         "start": 150,
         "end": 300,
-        "startRadius": 8,
-        "endRadius": 0
+        "startCornerRadius": 8,
+        "endCornerRadius": 0
       }
     ];
     compare(BarTabs.tabLimits(155, 200, bounds), [

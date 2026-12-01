@@ -172,9 +172,9 @@ QtObject {
     const t = BarTabs.tab(radius, thickness, fillet, outerStart, [first ? limits?.[0] ?? null : null, last ? limits?.[1] ?? null : null]);
     const inner = Math.max(0, Math.min(fillet, gap / 2));
     if (!first && !t.start.corner)
-      t.start.flare = inner;
+      t.start.fillet = inner;
     if (!last && !t.end.corner)
-      t.end.flare = inner;
+      t.end.fillet = inner;
     return t;
   }
 
@@ -200,8 +200,8 @@ QtObject {
       "tab": tab,
       "reachNear": run?.reachNear ?? 0,
       "reachFar": run?.reachFar ?? 0,
-      "drawStart": segment.back + (tab?.start.flare ?? 0),
-      "drawEnd": tab?.end.flare ?? 0
+      "drawStart": segment.back + (tab?.start.fillet ?? 0),
+      "drawEnd": tab?.end.fillet ?? 0
     };
   }
 

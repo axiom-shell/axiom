@@ -456,8 +456,8 @@ Rectangle {
     tabBounds: section.bar.tabBounds.map(b => ({
           "start": b.start - section.drawnPos,
           "end": b.end - section.drawnPos,
-          "startRadius": b.startRadius,
-          "endRadius": b.endRadius
+          "startCornerRadius": b.startCornerRadius,
+          "endCornerRadius": b.endCornerRadius
         }))
 
     // Where it's drawn along the bar, and how long: gliding to the layout's

@@ -39,7 +39,7 @@ QtObject {
   // end nearer a bound than its corner's radius takes that corner's curve
   // on its outer corner instead of a fillet. `outerStart`: the outer edge
   // is at the start of `across` (a top or left bar).
-  // -> { outerStart, radius, start: { flare, corner }, end } (corner:
+  // -> { outerStart, radius, start: { fillet, corner }, end } (corner:
   // { radius, gap } or null), an outline spec's `tab` (BarShapes.outline)
   function tab(radius, thickness, fillet, outerStart, limits) {
     const r = Math.max(0, Math.min(radius, thickness / 2));
@@ -47,14 +47,14 @@ QtObject {
       const gap = Math.max(0, limit?.gap ?? 0);
       if (limit && gap < limit.radius)
         return {
-          "flare": 0,
+          "fillet": 0,
           "corner": {
             "radius": limit.radius,
             "gap": gap
           }
         };
       return {
-        "flare": fillet,
+        "fillet": fillet,
         "corner": null
       };
     };
@@ -87,7 +87,7 @@ QtObject {
 
   // What bounds a tab running `start` to `end` along the bar at each end:
   // the inner side of the surface it hangs from, from `bounds` [{ start,
-  // end, startRadius, endRadius }] (the curves of its corners at each of
+  // end, startCornerRadius, endCornerRadius }] (the curves of its corners at each of
   // its ends: an island's, the rounded border's), as tab's `limits`:
   // [{ gap, radius }, …], or null where none holds it, an end no nearer
   // its bound than the curve's radius included (tab draws it as with
@@ -101,7 +101,7 @@ QtObject {
         "gap": gap,
         "radius": radius
       } : null;
-    return [limit(start - bound.start, bound.startRadius), limit(bound.end - end, bound.endRadius)];
+    return [limit(start - bound.start, bound.startCornerRadius), limit(bound.end - end, bound.endCornerRadius)];
   }
 
   // A side of a tab that isn't a tab's (a merged run's flat middle,
@@ -171,11 +171,11 @@ QtObject {
           "r": R,
           "convex": true
         }));
-      } else if (end.flare > 0) {
+      } else if (end.fillet > 0) {
         // A concave fillet: a quarter circle out into the outer edge, or
         // with `grow` its centre's circle that much wider, from where it
         // crosses that edge
-        const f = Math.min(end.flare, h - r);
+        const f = Math.min(end.fillet, h - r);
         const F = f + grow;
         out.push(p(-F + Math.sqrt(Math.max(0, F * F - f * f)), 0), p(0, f, {
           "r": F,
@@ -194,7 +194,7 @@ QtObject {
       return out;
     };
     const pt = uv => vertical ? `${uv[1]} ${uv[0]}` : `${uv[0]} ${uv[1]}`;
-    const fillet = (cap, end) => cap === "tab" && !end.corner && end.flare > 0;
+    const fillet = (cap, end) => cap === "tab" && !end.corner && end.fillet > 0;
     return {
       "head": side(o.startCap, tab.start, true),
       "tail": side(o.endCap, tab.end, false),

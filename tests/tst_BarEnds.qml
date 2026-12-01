@@ -977,8 +977,8 @@ TestCase {
       {
         "start": 22,
         "end": 118,
-        "startRadius": 10,
-        "endRadius": 10
+        "startCornerRadius": 10,
+        "endCornerRadius": 10
       }
     ]);
     // A transparent bar's frame: the border's corner where an end meets it
@@ -998,8 +998,8 @@ TestCase {
       {
         "start": 2,
         "end": 1000,
-        "startRadius": 10,
-        "endRadius": 0
+        "startCornerRadius": 10,
+        "endCornerRadius": 0
       }
     ]);
     // No border, or a frame bar: nothing takes their corners

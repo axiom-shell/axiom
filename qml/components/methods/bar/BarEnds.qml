@@ -236,7 +236,7 @@ QtObject {
    * border's rounded corner at an end meeting the border. Other bars'
    * ends fill the corner: nothing bounds them. `options`: { border,
    * borderWidth, radius (the surfaces' corner radius) }.
-   * -> [{ start, end, startRadius, endRadius }]
+   * -> [{ start, end, startCornerRadius, endCornerRadius }]
    */
   function tabBounds(barConfig, length, islands, options) {
     const bw = options.borderWidth;
@@ -245,8 +245,8 @@ QtObject {
       return (islands ?? []).map(island => ({
             "start": island.start + bw,
             "end": island.start + island.length - bw,
-            "startRadius": curve,
-            "endRadius": curve
+            "startCornerRadius": curve,
+            "endCornerRadius": curve
           }));
     if (barConfig.kind !== "none" || !options.border)
       return [];
@@ -257,8 +257,8 @@ QtObject {
       {
         "start": reach(ends.start),
         "end": length - reach(ends.end),
-        "startRadius": corner(ends.start),
-        "endRadius": corner(ends.end)
+        "startCornerRadius": corner(ends.start),
+        "endCornerRadius": corner(ends.end)
       }
     ];
   }

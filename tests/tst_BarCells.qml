@@ -115,9 +115,9 @@ TestCase {
   // more than half the gap, and the widget's bounds at its two ends
   function test_cell_tab() {
     const first = BarCells.cellTab(6, 30, 5, 4, true, [null, null], 0, 3);
-    compare([first.start.flare, first.end.flare], [5, 2]);
+    compare([first.start.fillet, first.end.fillet], [5, 2]);
     const middle = BarCells.cellTab(6, 30, 5, 4, true, [null, null], 1, 3);
-    compare([middle.start.flare, middle.end.flare], [2, 2]);
+    compare([middle.start.fillet, middle.end.fillet], [2, 2]);
     const bound = BarCells.cellTab(6, 30, 5, 20, true, [
       {
         "gap": 2,
@@ -130,7 +130,7 @@ TestCase {
     ], 2, 3);
     compare(bound.start.corner, null, "the bound is the widget's start, not this cell's");
     compare(bound.end.corner.radius, 10, "its end is the widget's");
-    compare(BarCells.cellTab(6, 30, 5, 0, true, null, 1, 2).start.flare, 0, "no gap: square");
+    compare(BarCells.cellTab(6, 30, 5, 0, true, null, 1, 2).start.fillet, 0, "no gap: square");
   }
 
   // An enriched bar as cellShape reads it: its look's shape and grouping,
