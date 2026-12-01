@@ -5,7 +5,8 @@ import qs.services.core
 import qs.components.methods
 
 // Reader for the Bars section and the bar look helpers: the env the bar
-// model reads (enrichEnv, envWithoutGaps), cell colors (widget colors:
+// model reads (enrichEnv, envWithoutGaps), the empty state a model run without
+// gathered state takes (emptyModelState), cell colors (widget colors:
 // BarColors), look groups and autoColor fields.
 QtObject {
   id: root

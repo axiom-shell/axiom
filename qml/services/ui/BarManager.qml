@@ -63,7 +63,8 @@ QtObject {
     root.selectPanelTab(BarsConfig.editorTabOf(key));
   }
 
-  // One bar run through the bar model alone in its config, with no gathered state: its record
+  // One bar run through the bar model alone in its config, with no gathered
+  // state: its record
   function _modelOf(barConfig, env, preview) {
     return BarEngine.model({
       "config": {
