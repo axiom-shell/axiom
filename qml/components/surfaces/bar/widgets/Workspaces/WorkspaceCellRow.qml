@@ -4,7 +4,6 @@ import QtQuick
 import qs.services.compositor
 import qs.components.methods
 import qs.components.methods.bar
-import qs.components.reusable
 import qs.components.surfaces.bar.look
 
 // A bar switcher's row (a column on a vertical bar) of WorkspaceCells for

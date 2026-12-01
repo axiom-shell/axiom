@@ -1538,6 +1538,11 @@
       "seamStart:seamStart"
     ]
   },
+  "qml/components/surfaces/bar/look/MarginClip.qml": {
+    "forward-rename": [
+      "content:content"
+    ]
+  },
   "qml/components/surfaces/bar/look/OutlineStroke.qml": {
     "forward-rename": [
       "_length:_length",

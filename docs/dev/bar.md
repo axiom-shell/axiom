@@ -38,7 +38,7 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 - **Look** (`methods/bar/BarLook`): the bar's style resolved once into `barConfig.look`: inheritance, every "as drawn" rule, the trait table.
 - **Paint** (`BarWidgetStyle`, `BarGradient`): which colour each part of a widget or cell takes, for a look and a state.
 - **Shape** (`BarShapes` and its siblings): caps, segments, tabs, outline paths, hit tests, box rects.
-- **Kit** (`surfaces/bar/look/`): the QML pieces that draw a box, line, split part and level from paint and shape.
+- **Kit** (`surfaces/bar/look/`): the QML pieces that draw a box, line, split part and level from paint and shape, and `MarginClip`, the clip a widget's parts draw past their box in.
 - **Placement** (`WidgetGroup`, `WidgetDecorations`, `BarWidgetHost`, `BarRuns`): where each background, mark and hit area sits.
 - The flow: `BarEngine.model` resolves `barConfig.look` and its palette; a widget's `WidgetLook` (a cell's `CellLook`) turns what its look depends on into a `state` and asks paint for its `colors`; `WidgetDecorations` places a `WidgetBackground` under it, shaped by the shape helpers.
 - Neighbouring widgets with backgrounds form runs (`BarLayout.runs`). Merged draws one background per run, the widgets' colours moving to their icons; a spacer given room splits runs.
