@@ -15,7 +15,8 @@
       "BarCells",
       "BarWidgetStyle",
       "BarGradient",
-      "BarAutoColors"
+      "BarAutoColors",
+      "BarTabs"
     ],
     "owners": [
       "qml/services/ui/ScreenEdgeManager.qml",
@@ -36,7 +37,7 @@
       "BarEnds.endRows": {
         "kind": "ordered"
       },
-      "BarEnds.stackRanks": {
+      "BarStacks.stackRanks": {
         "kind": "rank"
       }
     },

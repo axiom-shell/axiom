@@ -7,7 +7,7 @@ import qs.components.methods.bar
 
 // A bar's accent line (its look's accentLine: { side, color, fade, width })
 // along its inner or outer edge, in from its outer edge inside whatever
-// stroke is there (BarEnds.accentInset): along a plain bar, or along each
+// stroke is there (BarShapes.accentInset): along a plain bar, or along each
 // pill or island. Fills its bar's container (`bar`, a BarContainer), whose
 // sizes, ends and pills it reads.
 Item {
@@ -17,7 +17,7 @@ Item {
   readonly property var barConfig: root.bar.barConfig
   // The look's line, or null for none
   readonly property var accentLine: root.barConfig.look.accentLine
-  readonly property real inset: BarEnds.accentInset(root.barConfig, Appearance.borderWidth)
+  readonly property real inset: BarShapes.accentInset(root.barConfig, Appearance.borderWidth)
   readonly property bool pills: root.bar.pills
   readonly property bool islands: root.bar.islands
 

@@ -5,8 +5,9 @@ import QtQuick
 // slanted or arrow widget's or run's ends), alone or in runs (the look's
 // grouping): which cap each end of a widget gets, how much room its
 // content keeps clear of them, where a box lies past its item (boxRect),
-// and whether a point lies in it. Lengths run along the bar, `across` is
-// the widget's thickness. Tabs are BarTabs, outlines as SVG paths
+// and whether a point lies in it, and where a bar's accent line starts
+// across it (accentInset). Lengths run along the bar, `across` is the
+// widget's thickness. Tabs are BarTabs, outlines as SVG paths
 // BarOutlines, a widget's parts laid out as cells BarCells. Shape helpers
 // read the look's resolved fields (look.shape, look.grouping, its traits),
 // never its style's name.
@@ -395,5 +396,32 @@ QtObject {
       "chevron": length * 0.3
     }[style] ?? 0;
     return Math.ceil(along) + 2 * margin;
+  }
+
+  /**
+   * How far in from a bar's window's outer edge its accent line (its
+   * look's accentLine: { side, width }, or null) starts across it, inside
+   * whatever stroke is there. Along the outer edge: a floating bar's
+   * inside its island's stroke; a pill bar's past the frame it reaches
+   * back over (stripCover) and the stroke it overlaps; a bar inside the
+   * border inside the border's stroke; else at the edge. Along the inner
+   * edge, its width back from it: a pill bar's from its pills' far stroke
+   * (pillDepth), a solid or floating bar's from its own stroke there, a
+   * transparent bar's from its extent. `barConfig`: an enriched bar (with
+   * BarStacks.placeStack's stripCover).
+   */
+  function accentInset(barConfig, borderWidth) {
+    const line = barConfig.look.accentLine;
+    const width = line?.width ?? 0;
+    if (line?.side === "outer") {
+      if (barConfig.island)
+        return barConfig.islandNear + borderWidth;
+      if (barConfig.pills)
+        return barConfig.stripCover + barConfig.overlap;
+      return barConfig.insideBorder ? borderWidth : 0;
+    }
+    if (barConfig.pills)
+      return barConfig.pillDepth - borderWidth - width;
+    return barConfig.depth - width - (barConfig.solid || barConfig.island ? borderWidth : 0);
   }
 }

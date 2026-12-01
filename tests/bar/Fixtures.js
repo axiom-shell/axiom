@@ -29,6 +29,9 @@
 //     widget's measure and a spacer's, as the layout tests lay them out
 //   Fixtures.runContext(name, grouping, opaque, thickness)   a bar's
 //     BarRuns.context for a widget shape and grouping
+//   Fixtures.handBar(location, background, extra)   an enriched bar built
+//     by hand, as far as BarEnds and BarStacks read it, and
+//     Fixtures.withBorder / Fixtures.borderless, their options
 
 var _schema = null;
 
@@ -657,4 +660,62 @@ function runContext(name, grouping, opaque, thickness) {
     "thickness": thickness ?? 30,
     "widgetGap": 6
   }));
+}
+
+// BarEnds' and BarStacks' options with the screen border on
+var withBorder = {
+  "border": true,
+  "borderWidth": 2,
+  "margin": 8,
+  "gapsOut": {
+    "top": 10,
+    "bottom": 10,
+    "left": 10,
+    "right": 10
+  },
+  "islandGaps": {
+    "top": 10,
+    "bottom": 10,
+    "left": 10,
+    "right": 10
+  }
+};
+
+// ...and with it off
+var borderless = Object.assign({}, withBorder, {
+  "border": false
+});
+
+// An enriched bar, as far as BarEnds and BarStacks read it: built by hand,
+// not through Fixtures.bar, since the per-case extent and trim are their own
+// inputs and deriving them through enrich would couple every row to its
+// arithmetic
+function handBar(location, background, extra) {
+  const vertical = location === "left" || location === "right";
+  const solid = background === "solid";
+  const record = Object.assign({
+    "id": location + ":" + background,
+    "enabled": true,
+    "screenName": "DP-1",
+    "depth": 30,
+    "reserveSpace": true,
+    "kind": background,
+    "solid": solid,
+    "island": background === "island" || background === "islandPills",
+    "insideBorder": !solid,
+    "floatingGap": 0,
+    "floatingGapAuto": true,
+    "trim": background === "none" ? 10 : 0,
+    "vertical": vertical,
+    // A landscape screen: the side bars lie along its shorter edges
+    "shortEdge": vertical,
+    "top": location === "top",
+    "bottom": location === "bottom",
+    "left": location === "left",
+    "right": location === "right",
+    "edgeName": location
+  }, extra ?? {});
+  return Object.assign(record, {
+    "layerNamespace": BarEnrich.layerNamespaceOf(record)
+  });
 }

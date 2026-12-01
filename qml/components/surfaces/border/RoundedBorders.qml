@@ -31,7 +31,7 @@ Item {
   // Corners sit in the space left once every edge is reserved, so bars
   // or a dock inside the border (reserving their own space) would push
   // them in past it. Pull them back out to the border's corners: past
-  // what the bars inside the border take (BarEnds.edgeOf's insideTaken)
+  // what the bars inside the border take (BarStacks.edgeOf's insideTaken)
   // and the stroke they reach back onto.
   function _edge(edge) {
     return ScreenEdgeManager.edgeOn(root.screen, ScreenEdge.fromName(edge));
@@ -48,7 +48,7 @@ Item {
   }
 
   // A solid bar's strip lies over the innermost reserving solid bar's
-  // inner part (BarEnds.placeStack): there it draws only its stroke, past
+  // inner part (BarStacks.placeStack): there it draws only its stroke, past
   // the bar, so the bar and its widgets show through
   function frameColorFor(edge) {
     return root.backed || root._edge(edge).strip ? "transparent" : root.frameColor;

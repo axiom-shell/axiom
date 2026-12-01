@@ -6,7 +6,8 @@ import QtQuick
 // (a concave fillet), its inner ones rounded. The fillet a bar's tabs share
 // (tabFillet), a tab's shape (tab), what bounds its ends (tabLimits), how
 // far its content moves across (tabShift), and its two sides' points
-// (sides), which BarOutlines draws.
+// (sides), which BarOutlines draws, and where they reach across a bar
+// (tabEdge).
 QtObject {
   id: root
 
@@ -220,5 +221,24 @@ QtObject {
         return `A ${arc.r} ${arc.r} 0 0 ${own ^ (vertical ? 1 : 0)} ${xy} `;
       }
     };
+  }
+
+  /**
+   * Where a tab (widgetShape tab) reaches out to across a bar, in from its
+   * window's outer edge: the outer edge of what its widgets sit on, inside
+   * any stroke there. A solid bar's is its window's edge (the screen edge,
+   * or the bar outside it). A pill bar on the border reaches back over the
+   * frame, its pills one with it, so its tabs run to the screen edge too.
+   * Any other bar inside the border lies on a stroke (the border's, or a
+   * bar's outside it): its tabs stop inside it. A floating bar's reach its
+   * island's stroke. With the border off a transparent bar's run to the
+   * screen edge. `barConfig`: an enriched bar (with BarStacks.placeStack's stripCover).
+   */
+  function tabEdge(barConfig, borderWidth) {
+    if (barConfig.island)
+      return barConfig.islandNear + borderWidth;
+    if (barConfig.insideBorder && !(barConfig.stripCover > 0))
+      return borderWidth;
+    return 0;
   }
 }

@@ -89,7 +89,7 @@ QtObject {
     const islandNear = outerCover + floatingGap;
     const islandDepth = env.borderWidth + edgePadding + thickness + edgePadding + env.borderWidth;
     // An auto-hiding bar reserves nothing unless pinned (ScreenEdgeManager
-    // sets `pinned`; BarEnds zones it by `reserves`)
+    // sets `pinned`; BarStacks zones it by `reserves`)
     const hidden = barConfig.hiddenByRule === true;
     const autoHiding = hidden || barConfig.autoHide !== "never";
     const reserves = barConfig.reserveSpace && !autoHiding;

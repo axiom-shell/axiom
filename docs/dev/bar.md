@@ -27,9 +27,9 @@ Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `B
 ### Stacking and corners
 - A solid bar sits on the Top layer at the screen edge; the border's strip is arranged after it and overlaps its inner part, so the strip's stroke is the bar's inner edge.
 - Any other background with the border on sits inside the border (`insideBorder`) with a `-borderWidth` margin, so its outer edge lies on the border's stroke; `RoundedBorders.cornerMargin` pulls the corner pieces back out to the border's corners. A fullscreen window covers it, so it never hides.
-- Any number of bars share an edge; the compositor lays each out in what the ones before it left. The order, outer first, is by kind (`BarEnds.stacksOn`): the kind decides, never the list, so a floating bar is always inside a full one. `placeStack` adds each bar's place to its entry and `edgeOf` what the edge is left with.
+- Any number of bars share an edge; the compositor lays each out in what the ones before it left. The order, outer first, is by kind (`BarStacks.stacksOn`): the kind decides, never the list, so a floating bar is always inside a full one. `placeStack` adds each bar's place to its entry and `edgeOf` what the edge is left with.
 - Only a bar facing the windows (nothing reserving inside it) reserves `gaps_out` short of a transparent edge; any bar with a reserving bar inside reserves its whole extent, so the next bar never overlaps it.
-- A bar's own popouts grow out of the innermost run of reserving solid and pill bars inside it (`BarEnds.joinedFrom`, `attachId`); the run stops at a transparent or floating bar. While a bar outside a popout is covered by it, its islands, sections and accent line under the footprint fade out (`BarEnds.coveredSpans`), since the popout's fill is drawn in the backing window under every bar.
+- A bar's own popouts grow out of the innermost run of reserving solid and pill bars inside it (`BarStacks.joinedFrom`, `attachId`); the run stops at a transparent or floating bar. While a bar outside a popout is covered by it, its islands, sections and accent line under the footprint fade out (`BarStacks.coveredSpans`), since the popout's fill is drawn in the backing window under every bar.
 - Hyprland gives a shared corner to the bar it arranges first, which depends on its `LayerStack` order, never on which mapped first (the order is `docs/dev/generated/layers.md`). A transparent bar always makes way; between bars of one kind the bar on the screen's longer edge makes way (the `-long` namespace), so the shorter bar gets the corner. The record's `layerNamespace` names the window (a changed one remakes it: `.claude/rules/bar.md` › Layer order).
 - A transparent bar reserves `gaps_out` less, so windows start at the bar's invisible inner edge and the widgets' gap to the windows matches their gap to the screen edge.
 
@@ -81,7 +81,7 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 - A section boundary joins from the config's shape and what each widget shows (`WidgetGroup.joinMeasures`), never from where things land: a side with no spacer never joins however crowded it is, and widgets hidden for want of room still count. A join never moves the centered group.
 
 ### Auto-hide and motion
-- Pinning changes only a bar's exclusive zone and where windows start (`BarEnds.reserves`); stack order, corners, frames and the connected run go by `reserveSpace` alone, so pinning moves windows, never where any bar lies.
+- Pinning changes only a bar's exclusive zone and where windows start (`BarStacks.reserves`); stack order, corners, frames and the connected run go by `reserveSpace` alone, so pinning moves windows, never where any bar lies.
 - Hiding slides the `BarContainer` by geometry (`slide`), not a Translate, so its blur shapes and shadow follow it; the bar keeps its window and its slot, and nothing maps, unmaps or changes layer.
 - What sits on a bar follows its reveal: `BarWindow.inPlace` (slid fully in), `present` (revealed, what a bar beside it merges into), `inView` (any of it in view). Once it has slid out of view its border openings close and the stroke is whole again; while it isn't in place, surfaces on its edge take it as absent and a bar beside it doesn't merge into it (`BarContainer.barAt`), so a dock there stands on the frame.
 - Measured, never animated: the layout is measured from the modules' implicit sizes, so nothing re-lays out each frame of a glide. What's drawn glides to it: each `BarWidgetHost`'s geometry (off until `_settled`) and each section's `drawnPos`/`drawnLength`, which `groupSpans` and the pills read. The module sits at its target size, centred in the drawn box and clipped while the two differ, so labels never re-elide mid-glide.
@@ -110,7 +110,7 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 6. Tests: `tst_BarLook` rows for its traits, `tst_BarWidgetStyle` rows for what it paints, the shape tests for any new shape (`tst_BarStyleMatrix`: › Testing).
 
 ## Known gaps
-- A bar reserving no space is laid over what the reserving bars leave, so it ends the connected run (`BarEnds.joinedFrom`) and an outer bar's popout covers it, pills included: that layout is the user's to avoid (reserve its space).
+- A bar reserving no space is laid over what the reserving bars leave, so it ends the connected run (`BarStacks.joinedFrom`) and an outer bar's popout covers it, pills included: that layout is the user's to avoid (reserve its space).
 - A pill bar inside another pill bar grows its pills out of that bar's inner side, where only the outer bar's pills have a stroke, so between them its pills' outer side is open. Inside a solid bar it lies on the border's stroke as ever.
 
 ## Testing

@@ -18,16 +18,6 @@
       "innerEdges:ternary"
     ]
   },
-  "qml/components/methods/bar/BarEnds.qml": {
-    "shape": [
-      "BarEnds:lines",
-      "_edgeName:ternary",
-      "accentInset:ternary",
-      "coveredSpans:ternary",
-      "edgeOf:ternary",
-      "placeStack:ternary"
-    ]
-  },
   "qml/components/methods/bar/BarEnrich.qml": {
     "shape": [
       "enrich:lines",
@@ -88,11 +78,6 @@
       "content:ternary"
     ]
   },
-  "qml/components/surfaces/bar/AccentLines.qml": {
-    "facade-only": [
-      "inset:BarEnds"
-    ]
-  },
   "qml/components/surfaces/bar/BarContainer.qml": {
     "apply": [
       "BarContainer:Qt.callLater",
@@ -115,17 +100,12 @@
       "pillRects:BarPills",
       "pillShapes:BarPills",
       "slots:BarSections",
-      "tabBounds:BarEnds",
-      "tabEdge:BarEnds"
+      "tabBounds:BarEnds"
     ]
   },
   "qml/components/surfaces/bar/BarWidgetHost.qml": {
     "apply": [
       "BarWidgetHost:Qt.callLater"
-    ],
-    "facade-only": [
-      "_reach:BarTabs",
-      "_tabShift:BarTabs"
     ]
   },
   "qml/components/surfaces/bar/BarWindow.qml": {
@@ -136,8 +116,7 @@
   "qml/components/surfaces/bar/WidgetDecorations.qml": {
     "facade-only": [
       "WidgetDecorations:BarRuns",
-      "WidgetDecorations:BarRuns#2",
-      "WidgetDecorations:BarTabs"
+      "WidgetDecorations:BarRuns#2"
     ]
   },
   "qml/components/surfaces/bar/WidgetGroup.qml": {
@@ -153,7 +132,6 @@
       "_insetFlags:BarRuns",
       "_insetKey:BarRuns",
       "_insetPlaces:BarSizes",
-      "_reachAcross:BarTabs",
       "_shown:BarRuns",
       "_shownKey:BarRuns",
       "allocation:BarSizes",
@@ -162,14 +140,8 @@
       "layoutHang:BarSizes",
       "minimumLength:BarSizes",
       "preferredLength:BarSizes",
-      "tabLimitsOf:BarTabs",
       "usedLength:BarSizes",
       "wantedLength:BarSizes"
-    ]
-  },
-  "qml/components/surfaces/bar/look/WidgetBackground.qml": {
-    "facade-only": [
-      "_tab:BarTabs"
     ]
   },
   "qml/components/surfaces/bar/widgets/Workspaces/ActiveCellIndicator.qml": {
@@ -186,8 +158,7 @@
   "qml/components/views/Settings/BarLookSample.qml": {
     "facade-only": [
       "_ctx:BarRuns",
-      "_segments:BarRuns",
-      "_shift:BarTabs"
+      "_segments:BarRuns"
     ]
   },
   "qml/config/BarsConfig.qml": {
@@ -204,13 +175,13 @@
   "qml/services/ui/ScreenEdgeManager.qml": {
     "facade-only": [
       "_barEnvFor:BarEnrich",
-      "awayOn:BarEnds",
+      "awayOn:BarStacks",
       "barStartOn:BarEnds",
-      "coveredOn:BarEnds",
-      "edgeOn:BarEnds",
-      "edgesFor:BarEnds",
+      "coveredOn:BarStacks",
+      "edgeOn:BarStacks",
+      "edgesFor:BarStacks",
       "endsOptions:BarEnrich",
-      "stackOn:BarEnds"
+      "stackOn:BarStacks"
     ]
   }
 }

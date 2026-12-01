@@ -1131,15 +1131,8 @@
     ]
   },
   "qml/components/methods/bar/BarEnds.qml": {
-    "getter-pairs": [
-      "edgeOf:edgeOf",
-      "edgesOn:edgesOn"
-    ],
     "object-keys": [
       "endsOf:from"
-    ],
-    "positional-args": [
-      "coveredSpans:coveredSpans"
     ]
   },
   "qml/components/methods/bar/BarEnrich.qml": {
@@ -1207,6 +1200,15 @@
     ],
     "retired": [
       "insets:ctx"
+    ]
+  },
+  "qml/components/methods/bar/BarStacks.qml": {
+    "getter-pairs": [
+      "edgeOf:edgeOf",
+      "edgesOn:edgesOn"
+    ],
+    "positional-args": [
+      "coveredSpans:coveredSpans"
     ]
   },
   "qml/components/methods/bar/BarTabs.qml": {

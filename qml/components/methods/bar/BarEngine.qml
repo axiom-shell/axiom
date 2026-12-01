@@ -46,7 +46,7 @@ import QtQuick
 // corner:
 // - Solid bars are arranged first, then the border, then pill bars, then
 //   `island` bars, then `islandPills`, then bars with no surface (`none`)
-//   (BarEnds.stackRanks); between two of
+//   (BarStacks.stackRanks); between two of
 //   a kind the bar on the screen's shorter edge first, so the longer bar gives
 //   up its length.
 // - A bar's end meets the frame, or the stroke of the bar on the perpendicular
@@ -75,14 +75,14 @@ QtObject {
           "bars.*.look": "BarLook.resolve",
           "bars.*.palette": "BarWidgetStyle.palette",
           "bars.*.layerNamespace": "BarEnrich.layerNamespaceOf",
-          "bars.*.zone": "BarEnds.placeStack",
-          "bars.*.band": "BarEnds.placeStack",
-          "bars.*.reserves": "BarEnds.reservesOf",
-          "bars.*.rules.reserves": "BarEnds.reservesOf",
+          "bars.*.zone": "BarStacks.placeStack",
+          "bars.*.band": "BarStacks.placeStack",
+          "bars.*.reserves": "BarStacks.reservesOf",
+          "bars.*.rules.reserves": "BarStacks.reservesOf",
           "bars.*.ends": "BarEnds.endsOf",
           "bars.*.ends.*.rule": "BarEnds.endRows",
-          "bars.*.layerRank": "BarEnds.layerRankOf",
-          "bars.*.attachId": "BarEnds.joinedFrom"
+          "bars.*.layerRank": "BarStacks.layerRankOf",
+          "bars.*.attachId": "BarStacks.joinedFrom"
         }
       },
       "dropOrder": {

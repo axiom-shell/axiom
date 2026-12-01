@@ -118,4 +118,39 @@ TestCase {
       "far": 6
     });
   }
+
+  // Tabs reach the outer edge of what the widgets sit on, inside any
+  // stroke there
+  function test_tab_edge() {
+    compare(BarTabs.tabEdge({
+      "kind": "solid",
+      "insideBorder": false
+    }, 2), 0);
+    // A pill bar on the border reaches back over the frame
+    compare(BarTabs.tabEdge({
+      "kind": "pills",
+      "insideBorder": true,
+      "stripCover": 6
+    }, 2), 0);
+    // ...one stacked inside another bar lies on its stroke
+    compare(BarTabs.tabEdge({
+      "kind": "pills",
+      "insideBorder": true,
+      "stripCover": 0
+    }, 2), 2);
+    compare(BarTabs.tabEdge({
+      "kind": "none",
+      "insideBorder": true
+    }, 2), 2);
+    compare(BarTabs.tabEdge({
+      "kind": "none",
+      "insideBorder": false
+    }, 2), 0);
+    compare(BarTabs.tabEdge({
+      "kind": "island",
+      "island": true,
+      "insideBorder": true,
+      "islandNear": 12
+    }, 2), 14);
+  }
 }

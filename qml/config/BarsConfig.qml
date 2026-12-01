@@ -157,7 +157,7 @@ QtObject {
   // sits, so it starts in line with the windows: `windowsPast` is how far
   // past that edge windows start with the bar reserving its space
   // (ScreenEdgeManager.windowsPast). With bars inside it (not
-  // `facesWindows`, BarEnds.placeStack), that's past them all: the box
+  // `facesWindows`, BarStacks.placeStack), that's past them all: the box
   // clears the whole stack, never covering a bar. Negative when they
   // start nearer than half a connector gap: its attach edge moves in.
   function detachedPush(barConfig, windowsPast, connectorGap) {
@@ -166,7 +166,7 @@ QtObject {
     return windowsPast - connectorGap / 2;
   }
 
-  // (The exclusive zone a bar sets is BarEnds.placeStack's `zone`: it
+  // (The exclusive zone a bar sets is BarStacks.placeStack's `zone`: it
   // depends on the bars beside it on its edge.)
 
   // A bar's style values, flat: its `style` (a BarStyle) with every key

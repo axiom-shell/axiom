@@ -97,10 +97,10 @@ Rectangle {
 
   // Tabs (the look's shape tab) reach out to the outer edge of what the
   // widgets sit on, this far in from the window's outer edge
-  // (BarEnds.tabEdge), an end by an island's or the rounded border's
+  // (BarTabs.tabEdge), an end by an island's or the rounded border's
   // corner taking its curve (BarEnds.tabBounds)
   readonly property bool tabs: root.barConfig.look.shape.name === "tab"
-  readonly property real tabEdge: BarEnds.tabEdge(root.barConfig, Appearance.borderWidth)
+  readonly property real tabEdge: BarTabs.tabEdge(root.barConfig, Appearance.borderWidth)
   readonly property var tabBounds: root.tabs ? BarEnds.tabBounds(root.barConfig, root.length, root.islands ? root.pillShapes : [], {
     "border": Appearance.screenBorder,
     "borderWidth": Appearance.borderWidth,
@@ -256,7 +256,7 @@ Rectangle {
   // the border leaves its stroke open under the surface (the backing window's
   // copies cut it): a pill, a popout merged into the bar or on a solid
   // bar's inner edge. Null with the border off, on a bar the border's stroke
-  // isn't on (stacked inside another, BarEnds' offBorder), until the
+  // isn't on (stacked inside another, BarStacks' offBorder), until the
   // bar's place on screen is known, or once an auto-hiding bar has slid
   // out of view (BarWindow.inView), the stroke whole again. On whole
   // pixels (SurfaceContext.opening), as StrokeOpening._border.

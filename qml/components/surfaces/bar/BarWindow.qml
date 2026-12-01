@@ -33,11 +33,11 @@ PanelWindow {
   // edge's bars of their kind, so which bar takes a shared corner never
   // depends on which mapped first (BarEnds). All are on the Top layer, so a fullscreen window covers
   // them. Bars sharing an edge stack, each laid out past what the ones
-  // arranged before it reserve (BarEnds.placeStack); bars of one rule on
+  // arranged before it reserve (BarStacks.placeStack); bars of one rule on
   // an edge map in list order (`layerRank`), as the compositor breaks
   // their tie by map order.
   WlrLayershell.layer: slot.layer
-  // How far in from its outer edge it reserves (BarEnds.placeStack: a
+  // How far in from its outer edge it reserves (BarStacks.placeStack: a
   // transparent bar facing the windows less gaps_out, a solid bar under
   // the border's strip less the strip; an auto-hiding bar nothing, unless
   // pinned)
@@ -56,7 +56,7 @@ PanelWindow {
 
   // A bar inside the border reaches onto its strokes: its own edge (so
   // pills cover it; a pill bar on the border reaches back over the whole
-  // frame, so it lies as a solid bar does: BarEnds.placeStack's
+  // frame, so it lies as a solid bar does: BarStacks.placeStack's
   // outerReach) and the stroke at either end (so a pill at an end can
   // join the perpendicular edge), but not onto a bar it makes way for at a
   // corner (BarEnds' `reach`). Margins on the unanchored side are ignored.

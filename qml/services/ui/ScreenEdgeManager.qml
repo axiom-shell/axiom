@@ -118,26 +118,26 @@ QtObject {
   // left, right }, null where there is none): what surfaces arranged after
   // every bar meet
   function edgesFor(screen) {
-    return BarEnds.edgesOn(root.bars, screen?.name);
+    return BarStacks.edgesOn(root.bars, screen?.name);
   }
 
   // The enabled bars on a screen edge (a ScreenEdge), outer first
   function stackOn(screen, location) {
-    return BarEnds.stacksOn(root.bars, screen?.name)[ScreenEdge.name(location)];
+    return BarStacks.stacksOn(root.bars, screen?.name)[ScreenEdge.name(location)];
   }
 
   // The ids of the auto-hiding bars on a screen out of place (hidden, or
   // sliding): what surfaces measure past and what re-places them at once
   // as it changes
   function awayOn(screen) {
-    return [].concat(...Object.values(BarEnds.stacksOn(root.bars, screen?.name))).filter(bar => bar.autoHiding && !(root.barOn(screen, ScreenEdge.fromName(bar.edgeName), bar.id)?.inPlace ?? false)).map(bar => bar.id).sort();
+    return [].concat(...Object.values(BarStacks.stacksOn(root.bars, screen?.name))).filter(bar => bar.autoHiding && !(root.barOn(screen, ScreenEdge.fromName(bar.edgeName), bar.id)?.inPlace ?? false)).map(bar => bar.id).sort();
   }
 
-  // What a screen edge's bars and the border leave on it (BarEnds.edgeOf:
+  // What a screen edge's bars and the border leave on it (BarStacks.edgeOf:
   // reserved, frame, corner, solidZone, insideTaken, inner, facing), integrated
   // menus not counted, the bars out of place (awayOn) absent
   function edgeOn(screen, location) {
-    return BarEnds.edgeOf(root.stackOn(screen, location), Object.assign({}, root.endsOptions, {
+    return BarStacks.edgeOf(root.stackOn(screen, location), Object.assign({}, root.endsOptions, {
       "away": root.awayOn(screen)
     }));
   }
@@ -150,11 +150,11 @@ QtObject {
 
   // Where the open popouts of the bars outside a bar (a `bars` entry)
   // lie over it, as spans along its edge in screen px: what gives way on
-  // it while they're open (BarEnds.coveredSpans)
+  // it while they're open (BarStacks.coveredSpans)
   function coveredOn(screen, bar) {
     if (!screen)
       return [];
-    return BarEnds.coveredSpans(bar, root.stackOn(screen, ScreenEdge.fromName(bar.edgeName)), PopoutManager.entries, screen.name, root.zoneOn(screen.name, bar.edgeName), {
+    return BarStacks.coveredSpans(bar, root.stackOn(screen, ScreenEdge.fromName(bar.edgeName)), PopoutManager.entries, screen.name, root.zoneOn(screen.name, bar.edgeName), {
       "width": screen.width,
       "height": screen.height
     });
@@ -214,7 +214,7 @@ QtObject {
   // How far past a frame line `frame` (px from the screen edge on
   // `location`, a ScreenEdge) windows start with the bar there
   // reserving its space, whether it does or not: past what reserves the
-  // edge, gaps_out on, and at least gaps_out less `trim` (BarEnds.placeStack's:
+  // edge, gaps_out on, and at least gaps_out less `trim` (BarStacks.placeStack's:
   // where a reserving bar facing the windows puts them). Signed.
   function windowsPast(screen, location, frame, trim) {
     const gapsOut = CompositorManager.gapsOut[ScreenEdge.name(location)] ?? 0;
@@ -222,7 +222,7 @@ QtObject {
   }
 
   // The same for one bar (a `bars` entry), wherever it lies in its edge's
-  // stack (BarEnds.placeStack's `frame`), integrated menus on its edge
+  // stack (BarStacks.placeStack's `frame`), integrated menus on its edge
   // included: what its own popouts grow out of
   function barFrameLineOn(screen, bar) {
     return bar.frame + root.zoneOn(screen?.name ?? "", bar.edgeName);
