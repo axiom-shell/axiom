@@ -1,11 +1,11 @@
 # Bar
 
 ## Purpose
-Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `BarPanel` each. The drawing kit is `qml/components/surfaces/bar/look/`; the pure helpers (layout, ends, look, shapes, runs) are `qml/components/methods/Bar*`, each with a purpose comment.
+Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `BarWindow` each. The drawing kit is `qml/components/surfaces/bar/look/`; the pure helpers (layout, ends, look, shapes, runs) are `qml/components/methods/Bar*`, each with a purpose comment.
 
 ## Model
 ### Bars from config
-- `qml/shell/Bar.qml` renders one `BarPanel` per entry in `ScreenEdgeManager.bars`, so multi-monitor and multi-panel bars come from config data.
+- `qml/shell/Bar.qml` renders one `BarWindow` per entry in `ScreenEdgeManager.bars`, so multi-monitor and multi-panel bars come from config data.
 - The entries are the running bars after `BarEngine.model`; the bar editor (`BarManager`) only previews its draft into them. Enrichment adds what a reader can't read: the compositor's `gapsOut` and `islandGaps`, each bar's place among the bars stacked on its edge (`BarEnds.withEnds`) and what the bars leave on each screen edge (`edgeOn`, `barReservedOn`, `frameLine`).
 - A bar whose screen mode isn't `primary` is expanded by `BarsConfig.expandBars` into one entry per screen id (`<id>@<screen>`, even on one screen, so a hotplug leaves the other bars' windows alone); a `primary` bar keeps its plain id. Any other bar's monitor resolves to a connected screen.
 - What's inside scales with the bar's thickness from how it is set at 26 px (`BarsConfig.referenceThickness`): `fontSize` is `Appearance.baseFontSize × thickness/26 × textScale/100` (`BarEnrich.fontSize`) and `innerPadding`/`innerGap` are the bar's settings × thickness/26.
@@ -83,7 +83,7 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 ### Auto-hide and motion
 - Pinning changes only a bar's exclusive zone and where windows start (`BarEnds.reserves`); stack order, corners, frames and the connected run go by `reserveSpace` alone, so pinning moves windows, never where any bar lies.
 - Hiding slides the `BarContainer` by geometry (`slide`), not a Translate, so its blur shapes and shadow follow it; the bar keeps its window and its slot, and nothing maps, unmaps or changes layer.
-- What sits on a bar follows its reveal: `BarPanel.inPlace` (slid fully in), `present` (revealed, what a bar beside it merges into), `inView` (any of it in view). Once it has slid out of view its border openings close and the stroke is whole again; while it isn't in place, surfaces on its edge take it as absent and a bar beside it doesn't merge into it (`BarContainer.barAt`), so a dock there stands on the frame.
+- What sits on a bar follows its reveal: `BarWindow.inPlace` (slid fully in), `present` (revealed, what a bar beside it merges into), `inView` (any of it in view). Once it has slid out of view its border openings close and the stroke is whole again; while it isn't in place, surfaces on its edge take it as absent and a bar beside it doesn't merge into it (`BarContainer.barAt`), so a dock there stands on the frame.
 - Measured, never animated: the layout is measured from the modules' implicit sizes, so nothing re-lays out each frame of a glide. What's drawn glides to it: each `BarWidgetHost`'s geometry (off until `_settled`) and each section's `drawnPos`/`drawnLength`, which `groupSpans` and the pills read. The module sits at its target size, centred in the drawn box and clipped while the two differ, so labels never re-elide mid-glide.
 - Backgrounds and separator marks follow the hosts as drawn. A going widget keeps its last place and colours while its host fades or shrinks out; a host that stays drawn lets go once its size settles.
 

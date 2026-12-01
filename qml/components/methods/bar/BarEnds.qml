@@ -44,7 +44,7 @@ import QtQuick
 //   join runs straight off it (a bare screen edge) rather than curving
 //   into a stroke with a fillet
 // - reach: how far the bar's window reaches past its end onto the stroke
-//   there (BarPanel's margin), so bar-window 0 is the stroke's outer edge
+//   there (BarWindow's margin), so bar-window 0 is the stroke's outer edge
 // - held: the end keeps clear of the bar it yields to, as a surface held
 //   off an edge: `over` is how far into the window that bar's frame line
 //   (its inner edge) lies, `gap` how far past it the bar's end keeps
@@ -602,14 +602,14 @@ QtObject {
    *     with another inside the border outside it, or a solid bar with
    *     the border on that the border's strip doesn't lie over, one with
    *     another solid bar inside it),
-   *   zone (the exclusive zone it sets: BarPanel), taken (how much it
+   *   zone (the exclusive zone it sets: BarWindow), taken (how much it
    *     reserves: its zone and its -borderWidth margin inside the border),
    *   outer (where its window's outer edge is, from the screen edge),
    *   band (the span its window covers across the edge, from the screen
    *     edge: { near: outer, far: outer + extent }),
    *   outerReach (how far its window reaches back past where it's laid:
    *     onto the border's stroke for a bar inside the border, or for a
-   *     pill bar on the border itself, over the whole frame: BarPanel's
+   *     pill bar on the border itself, over the whole frame: BarWindow's
    *     outer margin), stripCover (how far in from its window's outer
    *     edge the border's stroke lies under such a pill bar, where its
    *     pills hang off; else 0),

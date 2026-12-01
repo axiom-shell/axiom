@@ -34,7 +34,7 @@ Item {
 
   // From its host (BarWidgetHost)
   property var barConfig
-  property var panel
+  property var window
   property var screen
   property var properties
   // Drawn one box per item (Boxes: One per item), the one item it draws

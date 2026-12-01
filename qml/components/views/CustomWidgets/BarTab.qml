@@ -215,7 +215,7 @@ ColumnLayout {
       Component.onCompleted: widget.setSource(Paths.widgetUrl("CustomWidget"), {
         "barConfig": Qt.binding(() => preview.barConfig),
         "properties": Qt.binding(() => root.widgetProperties),
-        "panel": null,
+        "window": null,
         "screen": null
       })
     }

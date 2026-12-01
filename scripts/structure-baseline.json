@@ -231,12 +231,6 @@
       "BarContainer:pill._rectFrom#6"
     ]
   },
-  "qml/components/surfaces/bar/BarPanel.qml": {
-    "suffix-rules": [
-      "BarPanel:Panel",
-      "BarPanel:Window"
-    ]
-  },
   "qml/components/surfaces/bar/WidgetDecorations.qml": {
     "private-reach": [
       "WidgetDecorations:host._drawnMain",

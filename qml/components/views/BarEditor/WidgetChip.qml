@@ -72,7 +72,7 @@ DragChip {
     WidgetGroup {
       id: widgetGroup
       preview: true
-      panel: null
+      window: null
       screen: null
       barConfig: root.previewConfig
       widgets: [root.widget ?? ({})]

@@ -30,9 +30,9 @@ Rectangle {
 
   required property var barConfig
   property var screen
-  property var panel
-  // Any of it in view (BarPanel.inView; a container with no panel is)
-  readonly property bool _onScreen: root.panel?.inView ?? true
+  property var window
+  // Any of it in view (BarWindow.inView; a container with no window is)
+  readonly property bool _onScreen: root.window?.inView ?? true
 
   readonly property bool isVertical: barConfig.vertical
   readonly property real length: isVertical ? height : width
@@ -258,7 +258,7 @@ Rectangle {
   // bar's inner edge. Null with the border off, on a bar the border's stroke
   // isn't on (stacked inside another, BarEnds' offBorder), until the
   // bar's place on screen is known, or once an auto-hiding bar has slid
-  // out of view (BarPanel.inView), the stroke whole again. On whole
+  // out of view (BarWindow.inView), the stroke whole again. On whole
   // pixels (SurfaceContext.opening), as StrokeOpening._border.
   function borderOpening(from, to) {
     if (!Appearance.screenBorder || root.barConfig.offBorder || !root.blurOrigin || to <= from || !root._onScreen)
@@ -289,7 +289,7 @@ Rectangle {
   // opening and a solid bar's; needs `blurOrigin`
   function _joinStretch(surface, atStart) {
     const from = root.isVertical ? root.blurOrigin.x + surface.x : root.blurOrigin.y + surface.y;
-    const span = (root.isVertical ? root.panel?.screen?.width : root.panel?.screen?.height) ?? 0;
+    const span = (root.isVertical ? root.window?.screen?.width : root.window?.screen?.height) ?? 0;
     return EdgeAttach.joinOpening(root.barConfig.edgeName, atStart, from, root.isVertical ? surface.width : surface.height, atStart ? surface.joinShown : surface.joinShownEnd, span, atStart ? surface.joinFillet : surface.joinFilletEnd);
   }
 
@@ -303,8 +303,8 @@ Rectangle {
     const end = atStart ? root.ends.start : root.ends.end;
     if (end.kind !== kind)
       return null;
-    const panel = ScreenEdgeManager.barOn(root.panel?.screen, root.isVertical ? (atStart ? ScreenEdge.Top : ScreenEdge.Bottom) : (atStart ? ScreenEdge.Left : ScreenEdge.Right), end.barId);
-    return panel?.present ? panel.container : null;
+    const barWindow = ScreenEdgeManager.barOn(root.window?.screen, root.isVertical ? (atStart ? ScreenEdge.Top : ScreenEdge.Bottom) : (atStart ? ScreenEdge.Left : ScreenEdge.Right), end.barId);
+    return barWindow?.present ? barWindow.container : null;
   }
   readonly property var solidStart: root.barAt(true, "solidBar")
   readonly property var solidEnd: root.barAt(false, "solidBar")
@@ -437,7 +437,7 @@ Rectangle {
     barLength: section.barConfig.look.gradient !== null ? section.bar.length : 0
 
     barConfig: section.bar.barConfig
-    panel: section.bar.panel
+    window: section.bar.window
     screen: section.bar.screen
     maxExtent: section.slot.extent
     hiddenIndices: section.bar.hidden[section.slotIndex]
@@ -493,14 +493,14 @@ Rectangle {
 
   // Where the blur window cuts the bar's shapes and shadow, in screen px
   // (BlurShape.clipRect): its window, for an auto-hiding bar sliding out
-  // of it (BarPanel); null for none
+  // of it (BarWindow); null for none
   property var blurClip: null
   // The blur window draws the bar's fill (BlurManager), once
   // its window is placed on screen: where its shapes are, the container's
   // top-left on screen
-  readonly property var blurOrigin: root.panel?.screenOrigin ? Qt.point(root.panel.screenOrigin.x + root.x, root.panel.screenOrigin.y + root.y) : null
-  readonly property string blurScreen: root.panel?.screen?.name ?? ""
-  readonly property bool backed: BlurManager.backsOn(root.blurScreen, root.panel?.onOverlayLayer ?? false) && root.blurOrigin !== null
+  readonly property var blurOrigin: root.window?.screenOrigin ? Qt.point(root.window.screenOrigin.x + root.x, root.window.screenOrigin.y + root.y) : null
+  readonly property string blurScreen: root.window?.screen?.name ?? ""
+  readonly property bool backed: BlurManager.backsOn(root.blurScreen, root.window?.onOverlayLayer ?? false) && root.blurOrigin !== null
 
   // Where the open popouts of the bars outside it on its edge lie over it,
   // along it in its own coordinates (ScreenEdgeManager.coveredOn): the
@@ -508,11 +508,11 @@ Rectangle {
   // a popout's fill, drawn in the blur window under every bar, can't
   // cover them
   readonly property var coveredSpans: {
-    const placed = root.panel?.screenPlaced ?? null;
+    const placed = root.window?.screenPlaced ?? null;
     if (!placed)
       return [];
     const at = (root.isVertical ? placed.y : placed.x) + (root.isVertical ? root.y : root.x);
-    return ScreenEdgeManager.coveredOn(root.panel.screen, root.barConfig).map(c => ({
+    return ScreenEdgeManager.coveredOn(root.window.screen, root.barConfig).map(c => ({
           "start": c.start - at,
           "end": c.end - at
         }));

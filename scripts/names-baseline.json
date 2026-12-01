@@ -1474,17 +1474,6 @@
       "sectionJoins:chainStart"
     ]
   },
-  "qml/components/surfaces/bar/BarPanel.qml": {
-    "forward-rename": [
-      "BarPanel:size",
-      "_popoutOpen:_popoutOpen",
-      "screenOrigin:screenOrigin",
-      "screenPlaced:screenPlaced"
-    ],
-    "handler-shaped-property": [
-      "onOverlayLayer:onOverlayLayer"
-    ]
-  },
   "qml/components/surfaces/bar/BarWidgetHost.qml": {
     "bool-is-prefix": [
       "isVertical:isVertical"
@@ -1492,6 +1481,17 @@
     "forward-rename": [
       "isVertical:isVertical",
       "pointerHovered:pointerHovered"
+    ]
+  },
+  "qml/components/surfaces/bar/BarWindow.qml": {
+    "forward-rename": [
+      "BarWindow:size",
+      "_popoutOpen:_popoutOpen",
+      "screenOrigin:screenOrigin",
+      "screenPlaced:screenPlaced"
+    ],
+    "handler-shaped-property": [
+      "onOverlayLayer:onOverlayLayer"
     ]
   },
   "qml/components/surfaces/bar/CornerMerge.qml": {

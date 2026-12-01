@@ -40,7 +40,6 @@
     "incompatible-type: Cannot assign binding of type QObject to QQuickItem": 1,
     "missing-property: Member \"contentReady\" not found on type \"QQuickItem\"": 1,
     "missing-property: Member \"focusLost\" not found on type \"QQuickItem\"": 2,
-    "missing-property: Member \"thickness\" not found on type \"QObject\"": 1,
     "missing-property: Member \"wantsKeyboardFocus\" not found on type \"QQuickItem\"": 1
   },
   "components/hosts/popout/EdgePopout.qml": {
@@ -70,7 +69,7 @@
     "missing-type: No type found for property \"edges\". This may be due to a missing import statement or incomplete qmltypes files.": 1,
     "missing-type: No type found for property \"gravity\". This may be due to a missing import statement or incomplete qmltypes files.": 1
   },
-  "components/surfaces/bar/BarPanel.qml": {
+  "components/surfaces/bar/BarWindow.qml": {
     "unqualified: unknown grouped property scope margins.": 1,
     "unresolved-type: Type margins is used but it is not resolved": 1
   },

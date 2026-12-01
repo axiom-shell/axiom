@@ -71,6 +71,10 @@
     "strokeInsetStart": {
       "new": "startStrokeInset",
       "why": "a side's attribute puts the side first"
+    },
+    "BarPanel": {
+      "new": "BarWindow",
+      "why": "the bar's layer window; a Panel is the popout content base"
     }
   }
 }

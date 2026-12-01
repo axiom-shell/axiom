@@ -7,7 +7,7 @@ paths:
 
 # Bars (`qml/components/surfaces/bar/`)
 
-`BarPanel` (the window), `BarContainer` (sections, pills, islands, shadows, openings), the drawing kit `look/`, and widget types in `widgets/<Type>/<Type>.qml` + `<Type>/schema.yaml` (loaded by name, `Paths.widgetUrl`). Docs: `docs/dev/bar.md`. Recipes: `/bar-widget`, `/bar-popout`.
+`BarWindow` (the window), `BarContainer` (sections, pills, islands, shadows, openings), the drawing kit `look/`, and widget types in `widgets/<Type>/<Type>.qml` + `<Type>/schema.yaml` (loaded by name, `Paths.widgetUrl`). Docs: `docs/dev/bar.md`. Recipes: `/bar-widget`, `/bar-popout`.
 
 ## The bar
 - **Layer order** (bars, border, popouts, dock, menus, backdrops, screenshot) is `LayerStack.layers` alone, turned into compositor rules by the daemon. Change the table and `tst_LayerStack`'s order test, never a number in a doc. Hyprland reads `order` only when a surface maps, so a window whose namespace changes is remade (keyed on the bar record's `layerNamespace`).

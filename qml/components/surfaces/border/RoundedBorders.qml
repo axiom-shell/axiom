@@ -42,7 +42,7 @@ Item {
   }
   // How far in from a screen edge the frame's inner edge lies: past the
   // solid bars reserving that edge (the strip is arranged after them, see
-  // BarPanel), else the frame's own width
+  // BarWindow), else the frame's own width
   function innerInset(edge) {
     return root._edge(edge).solidZone + root.frameWidth;
   }

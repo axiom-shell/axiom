@@ -16,7 +16,7 @@ Item {
   id: root
 
   required property var barConfig
-  property var panel
+  property var window
   property var screen
   // The section's key in the bar's `widgets`
   property string zone: ""
@@ -287,7 +287,7 @@ Item {
       // The bar editor's chip of the widget under the pointer looks hovered
       onPointerHoveredChanged: if (BarManager.editing && !root.preview)
         BarManager.setBarHover(root.barConfig.sourceId, root.zone, module.modelData.configIndex ?? -1, module.pointerHovered)
-      panel: root.panel
+      window: root.window
       screen: root.screen
 
       readonly property real _offset: root.allocation.offsets[module.index] ?? 0

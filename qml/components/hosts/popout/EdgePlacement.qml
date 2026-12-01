@@ -51,44 +51,44 @@ QtObject {
   // border and none in place there, the edge has nothing to attach to, so
   // what was attached is held, as over a fullscreen window. Not a bar
   // popout's: its own bar holds itself shown, which it follows.
-  readonly property bool edgeAway: !root.bare && root.followPanel === undefined && ScreenEdgeManager.edgeAway(root.screen, root.edge)
+  readonly property bool edgeAway: !root.bare && root.followWindow === undefined && ScreenEdgeManager.edgeAway(root.screen, root.edge)
   // Whether it is a box of its own held off the edge: the host's `held`
   // (EdgePopout's includes over a fullscreen window) or an edge away
   readonly property bool holds: root.held || root.edgeAway
   readonly property var gaps: root.holds ? ScreenEdgeManager.heldGaps(root.screen, root.edge, root.distance, root.heldDepth, root.bare) : null
   readonly property int connectorGap: Appearance.connectorGap
 
-  // The bar it follows: a bar popout's own (`followPanel`, solid
+  // The bar it follows: a bar popout's own (`followWindow`, solid
   // included), or past the connected bars inside it the innermost of them,
   // which it grows out of as an edge popout would (BarEnds.joinedFrom,
   // `attachId`); else the bar on its edge other than a solid one, while it
   // shows (a bar inside the border hides under fullscreen windows; an
-  // auto-hiding one counts while in place, BarPanel.inPlace)
-  property var followPanel: undefined
-  readonly property var barPanel: {
+  // auto-hiding one counts while in place, BarWindow.inPlace)
+  property var followWindow: undefined
+  readonly property var barWindow: {
     if (root.holds)
       return null;
-    if (root.followPanel !== undefined)
-      return root._attachPanel;
-    const panel = ScreenEdgeManager.barOn(root.screen, root.edge);
-    return panel?.inPlace && !panel.barConfig.solid ? panel : null;
+    if (root.followWindow !== undefined)
+      return root._attachWindow;
+    const barWindow = ScreenEdgeManager.barOn(root.screen, root.edge);
+    return barWindow?.inPlace && !barWindow.barConfig.solid ? barWindow : null;
   }
-  readonly property var _attachPanel: {
-    const own = root.followPanel?.barConfig;
+  readonly property var _attachWindow: {
+    const own = root.followWindow?.barConfig;
     if (!own || !own.attachId || own.attachId === own.id)
-      return root.followPanel;
-    const panel = ScreenEdgeManager.barOn(root.screen, root.edge, own.attachId);
-    return panel?.inPlace ? panel : root.followPanel;
+      return root.followWindow;
+    const barWindow = ScreenEdgeManager.barOn(root.screen, root.edge, own.attachId);
+    return barWindow?.inPlace ? barWindow : root.followWindow;
   }
   // How much further from the screen edge the followed bar's outer edge
   // lies than the host's own bar's (a bar popout grown out of a connected
   // bar inside its own): what attachFromBar, measured from the host's bar,
   // adds
-  readonly property real _attachShift: root.followPanel?.barConfig && root.barConfig ? root.barConfig.outer - root.followPanel.barConfig.outer : 0
-  readonly property var barConfig: root.barPanel?.barConfig ?? null
+  readonly property real _attachShift: root.followWindow?.barConfig && root.barConfig ? root.barConfig.outer - root.followWindow.barConfig.outer : 0
+  readonly property var barConfig: root.barWindow?.barConfig ?? null
   readonly property bool followsBar: root.barConfig !== null
   // The bar's BarContainer
-  readonly property var container: root.barPanel?.container ?? null
+  readonly property var container: root.barWindow?.container ?? null
   readonly property bool island: root.barConfig?.island ?? false
   readonly property bool pillBar: root.followsBar && ((root.barConfig?.pills ?? false) || root.island)
 
@@ -153,7 +153,7 @@ QtObject {
   readonly property var ownBar: root.barConfig ?? ScreenEdgeManager.edgeOn(root.screen, root.edge).inner
 
   // Where the followed bar's window lies along the screen edge
-  readonly property real barStart: root.barPanel ? (root.vertical ? root.barPanel.screenPlaced.y : root.barPanel.screenPlaced.x) : 0
+  readonly property real barStart: root.barWindow ? (root.vertical ? root.barWindow.screenPlaced.y : root.barWindow.screenPlaced.x) : 0
   readonly property real _barLength: root.container?.length ?? root._span
   // Host coordinates to the bar window's and the screen's, and back
   readonly property real _toBar: root.alongStart - root.barStart

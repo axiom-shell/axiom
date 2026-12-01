@@ -242,7 +242,7 @@ PanelWindow {
   BarPopouts {
     id: barPopouts
     barConfig: root.barConfig
-    panel: root
+    barWindow: root
     screen: root.screen
   }
 
@@ -270,7 +270,7 @@ PanelWindow {
       width: root.barConfig.vertical ? root.barConfig.extent : parent.width
       height: root.barConfig.vertical ? parent.height : root.barConfig.extent
       barConfig: root.barConfig
-      panel: root
+      window: root
       screen: root.screen
       blurClip: root.barConfig.autoHiding && root.screenOrigin ? Qt.rect(root.screenOrigin.x, root.screenOrigin.y, root.width, root.height) : null
     }

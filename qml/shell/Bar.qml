@@ -7,7 +7,7 @@ import qs.services.ui
 import qs.config
 import qs.components.surfaces.bar
 
-// The bars: one BarPanel per ScreenEdgeManager.bars entry.
+// The bars: one BarWindow per ScreenEdgeManager.bars entry.
 Scope {
   id: root
 
@@ -23,7 +23,7 @@ Scope {
     // kind (BarEnds). A remade bar lands correctly once the rules are in
     // (layerRulesReady).
     model: CompositorManager.surfacesReady && General.outputs.length > 0 ? ScreenEdgeManager.bars.map(b => b.id + "|" + b.layerNamespace) : []
-    delegate: BarPanel {
+    delegate: BarWindow {
       required property string modelData
       readonly property string barId: modelData.replace(/\|[^|]*$/, "")
       barConfig: ScreenEdgeManager.bars.find(b => b.id === barId) ?? barConfig

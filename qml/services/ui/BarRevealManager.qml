@@ -20,7 +20,7 @@ import qs.services.compositor
 // once as that starts (hideNow: a pin or a moment from before doesn't
 // keep it shown); its edge, holds, the IPC reveal and a pin made then
 // show it, and nothing is undone as the hold ends. The bars themselves
-// (BarPanel) report hover, holds and coverage, and slide in and out by
+// (BarWindow) report hover, holds and coverage, and slide in and out by
 // `shownOf`.
 QtObject {
   id: root
@@ -59,7 +59,7 @@ QtObject {
     return ScreenEdgeManager.bars.find(bar => bar.id === id) ?? null;
   }
 
-  // A bar was made (BarPanel), or gone
+  // A bar was made (BarWindow), or gone
   function register(id) {
     root._born = Utils.withEntry(root._born, id, Date.now());
   }

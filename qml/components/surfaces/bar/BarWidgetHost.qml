@@ -31,12 +31,12 @@ import qs.components.hosts.popout
 // A live copy in the bar editor (WidgetGroup.preview) is a host with
 // preview: true opens no menu popout; under an
 // `Item { enabled: false }` it takes no input, with a barConfig from
-// BarEngine.model (its `ends` stubbed) and `panel: null`.
+// BarEngine.model (its `ends` stubbed) and `window: null`.
 Item {
   id: root
 
   required property var barConfig
-  property var panel
+  property var window
   property var screen
 
   // The widget's config ({ type, properties, layout }; `box`: the one item
@@ -65,7 +65,7 @@ Item {
   readonly property bool pointerHovered: hitArea.hovered
   // A live copy of a widget in the bar editor (its chips): opens no menu
   // popout. Its host puts it under an `enabled: false` item, so it takes
-  // no input either; `panel` may be null (no bar window).
+  // no input either; `window` may be null (no bar window).
   property bool preview: false
 
   readonly property bool isVertical: barConfig.vertical
@@ -246,7 +246,7 @@ Item {
     root._type = root.widget.type ?? "";
     contentLoader.setSource(root._type ? Paths.widgetUrl(root._type) : "", {
       "barConfig": root.barConfig,
-      "panel": root.panel,
+      "window": root.window,
       "screen": root.screen,
       "properties": root.widget.properties ?? {},
       "autoColors": root.widget.autoColors ?? {},
@@ -362,7 +362,7 @@ Item {
           return;
         }
         w.barConfig = Qt.binding(() => root.barConfig);
-        w.panel = Qt.binding(() => root.panel);
+        w.window = Qt.binding(() => root.window);
         w.screen = Qt.binding(() => root.screen);
         // Where it sits along the bar, for the bar's gradient: its
         // module starts past its lead inset (at rest)

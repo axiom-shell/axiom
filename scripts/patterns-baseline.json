@@ -1158,18 +1158,18 @@
       "cycle:PillStretch"
     ]
   },
-  "qml/components/surfaces/bar/BarPanel.qml": {
-    "layering": [
-      "cycle:BarPopouts",
-      "cycle:LayerOrigin",
-      "cycle:LayerSlot"
-    ]
-  },
   "qml/components/surfaces/bar/BarWidgetHost.qml": {
     "layering": [
       "cycle:BarWidget",
       "cycle:PopoutAnchor",
       "cycle:Workspaces"
+    ]
+  },
+  "qml/components/surfaces/bar/BarWindow.qml": {
+    "layering": [
+      "cycle:BarPopouts",
+      "cycle:LayerOrigin",
+      "cycle:LayerSlot"
     ]
   },
   "qml/components/surfaces/bar/CornerMerge.qml": {

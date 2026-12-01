@@ -135,11 +135,6 @@
       "tabEdge:BarEnds"
     ]
   },
-  "qml/components/surfaces/bar/BarPanel.qml": {
-    "apply": [
-      "BarPanel:Qt.callLater"
-    ]
-  },
   "qml/components/surfaces/bar/BarWidgetHost.qml": {
     "apply": [
       "BarWidgetHost:Qt.callLater"
@@ -147,6 +142,11 @@
     "facade-only": [
       "_reach:BarTabs",
       "_tabShift:BarTabs"
+    ]
+  },
+  "qml/components/surfaces/bar/BarWindow.qml": {
+    "apply": [
+      "BarWindow:Qt.callLater"
     ]
   },
   "qml/components/surfaces/bar/WidgetDecorations.qml": {

@@ -342,7 +342,7 @@ QtObject {
     return Math.max(0, root.frameLineOn(screen, location) + gap - root.reservedWithMenusOn(screen, location));
   }
 
-  // The bar windows (BarPanel), for surfaces that attach to a bar without
+  // The bar windows (BarWindow), for surfaces that attach to a bar without
   // being its popouts (floating edge menus)
   property var barPanels: []
 
