@@ -101,23 +101,23 @@ QtObject {
   // overflowHidden all see it: what's centered and the room beside it.
   // The center (`center`: its preferred length) at its full size (at most
   // the room between the margins), dead center but for its dividers
-  // (`hang`), kept inside the margins; with spacers (`parts`,
-  // centerParts), its pinned group is what's centered, its outer groups
-  // (`lead`, `tail`) at full size on the halves beside it. `g` is the
+  // (`hang`), kept inside the margins; with spacers (`centerParts`),
+  // its pinned group is what's centered, its outer groups
+  // (`lead`, `trail`) at full size on the halves beside it. `g` is the
   // gaps as _gaps gives them. -> { split, start, length (what's
-  // centered), lead, tail, halves: [left, right] (from the bar's end to
+  // centered), lead, trail, halves: [left, right] (from the bar's end to
   // what's centered), gaps: [left, right] (a side's gap to the section
   // beside it) }
-  function _lockedFrame(center, length, m0, m1, g, hang, parts) {
-    const split = center > 0 && !!parts && parts.leadFills + parts.tailFills > 0;
-    const c = Math.min(split ? parts.core : center, Math.max(0, length - m0 - m1));
+  function _lockedCenter(center, length, m0, m1, g, hang, centerParts) {
+    const split = center > 0 && !!centerParts && centerParts.leadFills + centerParts.trailFills > 0;
+    const c = Math.min(split ? centerParts.core : center, Math.max(0, length - m0 - m1));
     const start = root._centerStart(c, length, m0, length - m1 - c, split ? null : hang);
     return {
       "split": split,
       "start": start,
       "length": c,
-      "lead": split ? parts.lead : 0,
-      "tail": split ? parts.tail : 0,
+      "lead": split ? centerParts.lead : 0,
+      "trail": split ? centerParts.trail : 0,
       "halves": [start - m0, length - m1 - start - c],
       "gaps": center > 0 ? [g.lc, g.cr] : [g.lr, g.lr]
     };
@@ -156,7 +156,7 @@ QtObject {
   // config alone, so it never changes as widgets change width. The
   // groups outside it are pushed out to the sides by the spacers between.
   // -> { start, end } (the pinned indices, inclusive; start > end when
-  // empty), leadFills and tailFills (the spacers before and after it)
+  // empty), leadFills and trailFills (the spacers before and after it)
   function centerSplit(measures) {
     const spacers = (measures ?? []).map((m, i) => !!m?.fill ? i : -1).filter(i => i >= 0);
     const n = (measures ?? []).length;
@@ -165,14 +165,14 @@ QtObject {
         "start": 0,
         "end": n - 1,
         "leadFills": 0,
-        "tailFills": 0
+        "trailFills": 0
       };
     if (spacers.length >= 2)
       return {
         "start": spacers[0] + 1,
         "end": spacers[spacers.length - 1] - 1,
         "leadFills": 1,
-        "tailFills": 1
+        "trailFills": 1
       };
     const s = spacers[0];
     const pinFirst = s >= n - 1 - s;
@@ -180,12 +180,12 @@ QtObject {
       "start": 0,
       "end": s - 1,
       "leadFills": 0,
-      "tailFills": 1
+      "trailFills": 1
     } : {
       "start": s + 1,
       "end": n - 1,
       "leadFills": 1,
-      "tailFills": 0
+      "trailFills": 0
     };
   }
 
@@ -193,7 +193,7 @@ QtObject {
   // "min") with its spacers at their minimum gaps (`shown` as allocate
   // takes it, `spacing` between widgets): the length before its pinned
   // group (centerSplit), the group's, and the length after it. ->
-  // { lead, core, tail, leadFills, tailFills }
+  // { lead, core, trail, leadFills, trailFills }
   function centerParts(measures, shown, spacing, key) {
     const split = root.centerSplit(measures);
     const sized = (measures ?? []).map(m => Object.assign({}, m, {
@@ -214,17 +214,17 @@ QtObject {
     return {
       "lead": start,
       "core": end - start,
-      "tail": Math.max(0, total - end),
+      "trail": Math.max(0, total - end),
       "leadFills": split.leadFills,
-      "tailFills": split.tailFills
+      "trailFills": split.trailFills
     };
   }
 
   // Per widget of a center section, its spacers' weights in allocate: the
   // room before its pinned group (`leadShare`, layoutSections) shared by
-  // the spacers there, the room after it (`tailShare`) by those after,
+  // the spacers there, the room after it (`trailShare`) by those after,
   // none to the spacers inside it
-  function centerFillWeights(measures, leadShare, tailShare) {
+  function centerFillWeights(measures, leadShare, trailShare) {
     const split = root.centerSplit(measures);
     return (measures ?? []).map((m, i) => {
       if (!m?.fill)
@@ -232,7 +232,7 @@ QtObject {
       if (i < split.start)
         return leadShare / split.leadFills;
       if (i > split.end)
-        return tailShare / split.tailFills;
+        return trailShare / split.trailFills;
       return 0;
     });
   }
@@ -262,7 +262,7 @@ QtObject {
     const packed = lockCenter === false && [0, 1, 2].some(filled);
     return {
       "leftCenter": hasCenter && (packed || filled(0) || center.leadFills > 0) && widget(last(0)) && widget(first(1)),
-      "centerRight": hasCenter && (packed || filled(2) || center.tailFills > 0) && widget(last(1)) && widget(first(2)),
+      "centerRight": hasCenter && (packed || filled(2) || center.trailFills > 0) && widget(last(1)) && widget(first(2)),
       "leftRight": !hasCenter && (filled(0) || filled(2)) && widget(last(0)) && widget(first(2))
     };
   }
@@ -282,12 +282,12 @@ QtObject {
   // spacers taking the room (allocate). They're laid out at their minimum
   // gaps first, so they never move the center.
   //
-  // A center with spacers (`parts`, centerParts) pushes its outer groups
+  // A center with spacers (`centerParts`) pushes its outer groups
   // out towards the sides and keeps its pinned group centered (dead
   // center with `lockCenter`); its section then also gets `leadShare` and
-  // `tailShare`: the room its spacers before and after the pinned group
+  // `trailShare`: the room its spacers before and after the pinned group
   // take (centerFillWeights).
-  function layoutSections(pref, min, length, margin, gap, lockCenter, centerHang, fills, parts) {
+  function layoutSections(pref, min, length, margin, gap, lockCenter, centerHang, fills, centerParts) {
     const [m0, m1] = root._margins(margin);
     const g = root._gaps(gap);
     const sum = values => values.reduce((a, b) => a + b, 0);
@@ -336,7 +336,7 @@ QtObject {
         }
       ];
     }
-    const frame = lockCenter ? root._lockedFrame(pref[1], length, m0, m1, g, centerHang, parts) : null;
+    const frame = lockCenter ? root._lockedCenter(pref[1], length, m0, m1, g, centerHang, centerParts) : null;
     // Locked, a center with spacers (centerParts): its pinned part is
     // what's centered, and each half of the bar, from its end to that
     // part, is shared out between the spacers in it, the side's and the
@@ -361,9 +361,9 @@ QtObject {
           "part": partFills * each
         };
       };
-      const left = half(0, parts.lead, parts.leadFills);
-      const right = half(1, parts.tail, parts.tailFills);
-      const centerOffset = frame.start - parts.lead - left.part;
+      const left = half(0, centerParts.lead, centerParts.leadFills);
+      const right = half(1, centerParts.trail, centerParts.trailFills);
+      const centerOffset = frame.start - centerParts.lead - left.part;
       return [
         {
           "offset": m0,
@@ -371,9 +371,9 @@ QtObject {
         },
         {
           "offset": centerOffset,
-          "length": parts.lead + left.part + frame.length + right.part + parts.tail,
+          "length": centerParts.lead + left.part + frame.length + right.part + centerParts.trail,
           "leadShare": left.part,
-          "tailShare": right.part
+          "trailShare": right.part
         },
         {
           "offset": length - m1 - right.side,
@@ -432,16 +432,16 @@ QtObject {
   // bar, the others at their preferred lengths (`pref`), as layoutSections
   // would give it (for the bar editor's fit meter): with `lockCenter`, a
   // side its half beside the full-size center (`centerHang` left out of
-  // what's centered; a center with spacers, `parts` (centerParts): its
+  // what's centered; a center with spacers, `centerParts`: its
   // pinned group centered and its outer groups beside it on the halves),
   // the center the whole bar; otherwise what the others and the gaps leave.
-  function sectionRooms(pref, length, margin, gap, lockCenter, centerHang, parts) {
+  function sectionRooms(pref, length, margin, gap, lockCenter, centerHang, centerParts) {
     const [m0, m1] = root._margins(margin);
     const g = root._gaps(gap);
     const room = Math.max(0, length - m0 - m1);
     if (lockCenter) {
-      const frame = root._lockedFrame(pref[1], length, m0, m1, g, centerHang, parts);
-      return [Math.max(0, frame.halves[0] - frame.gaps[0] - frame.lead), room, Math.max(0, frame.halves[1] - frame.gaps[1] - frame.tail)];
+      const frame = root._lockedCenter(pref[1], length, m0, m1, g, centerHang, centerParts);
+      return [Math.max(0, frame.halves[0] - frame.gaps[0] - frame.lead), room, Math.max(0, frame.halves[1] - frame.gaps[1] - frame.trail)];
     }
     const others = i => pref.reduce((sum, p, j) => sum + (j === i ? 0 : p), 0);
     const sideGap = s => pref[1] > 0 ? (s === 0 ? g.lc : g.cr) : g.lr;
@@ -491,13 +491,13 @@ QtObject {
       // A center with spacers: its pinned group is centered, its outer
       // groups take room on the halves at full size, as the center is
       // never squeezed (layoutSections)
-      const parts = root.centerParts(measures[1], shown, spacing, "pref");
+      const centerParts = root.centerParts(measures[1], shown, spacing, "pref");
       const hang = root.edgeHang(measures[1].map((m, i) => shown[i] ? m.pref : 0), measures[1].map(m => !!m.divides && !m.fill), spacing);
-      const frame = root._lockedFrame(spanOf(1, "pref"), length, m0, m1, g, hang, parts);
+      const frame = root._lockedCenter(spanOf(1, "pref"), length, m0, m1, g, hang, centerParts);
       // A side at its minimum and the center's outer group beside it
       const need = k => {
         const len = minSpan(2 * k);
-        return (len > 0 ? len + frame.gaps[k] : 0) + (k === 0 ? frame.lead : frame.tail);
+        return (len > 0 ? len + frame.gaps[k] : 0) + (k === 0 ? frame.lead : frame.trail);
       };
       if (need(0) > frame.halves[0] + 0.5)
         return frame.split ? [0, 1] : [0];
@@ -571,7 +571,7 @@ QtObject {
   // With `joinBefore` / `joinAfter` (the section's end joins the next
   // section's run, sectionJoins), a run reaching that end goes on past it:
   // it counts one more member there, so its widget takes a middle place.
-  function runPlaces(flags, joinBefore, joinAfter) {
+  function runPositions(flags, joinBefore, joinAfter) {
     const places = flags.map(() => null);
     const shown = flags.map((on, i) => on === null || on === undefined ? -1 : i).filter(i => i >= 0);
     const all = root.runs(flags);

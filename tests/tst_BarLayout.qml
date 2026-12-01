@@ -357,7 +357,7 @@ TestCase {
   }
 
   function test_run_places() {
-    const places = BarLayout.runPlaces([true, false, true, true]);
+    const places = BarLayout.runPositions([true, false, true, true]);
     compare(places[1], null);
     compare(places[0], {
       "run": 0,
@@ -372,7 +372,7 @@ TestCase {
   }
 
   function test_run_places_skip_widgets_showing_nothing() {
-    const places = BarLayout.runPlaces([true, null, true]);
+    const places = BarLayout.runPositions([true, null, true]);
     compare(places[1], null);
     compare(places[2], {
       "run": 0,
@@ -384,7 +384,7 @@ TestCase {
   // A section end joining the next section's run: the run reaching it
   // counts one more member there, so its widget takes a middle place
   function test_run_places_joined_ends() {
-    const places = BarLayout.runPlaces([null, true, true, false, true, null], true, true);
+    const places = BarLayout.runPositions([null, true, true, false, true, null], true, true);
     compare(places[1], {
       "run": 0,
       "index": 1,
@@ -398,7 +398,7 @@ TestCase {
     });
     // A run not reaching the joined end (a widget with no background
     // faces it) stays as it is
-    const loose = BarLayout.runPlaces([false, true, true, false], true, true);
+    const loose = BarLayout.runPositions([false, true, true, false], true, true);
     compare(loose[1], {
       "run": 0,
       "index": 0,
@@ -474,26 +474,26 @@ TestCase {
       "start": 0,
       "end": 1,
       "leadFills": 0,
-      "tailFills": 0
+      "trailFills": 0
     });
     compare(BarLayout.centerSplit([m(10), m(10), m(10), spacer(), m(10)]), {
       "start": 0,
       "end": 2,
       "leadFills": 0,
-      "tailFills": 1
+      "trailFills": 1
     });
     compare(BarLayout.centerSplit([m(10), spacer(), m(10), m(10)]), {
       "start": 2,
       "end": 3,
       "leadFills": 1,
-      "tailFills": 0
+      "trailFills": 0
     });
-    compare(BarLayout.centerSplit([m(10), spacer(), m(10)]).tailFills, 1);
+    compare(BarLayout.centerSplit([m(10), spacer(), m(10)]).trailFills, 1);
     compare(BarLayout.centerSplit([m(10), spacer(), m(10), spacer(), m(10)]), {
       "start": 2,
       "end": 2,
       "leadFills": 1,
-      "tailFills": 1
+      "trailFills": 1
     });
   }
 
@@ -504,9 +504,9 @@ TestCase {
     compare(BarLayout.centerParts(measures, [true, true, true, true], 5, "pref"), {
       "lead": 0,
       "core": 85,
-      "tail": 49,
+      "trail": 49,
       "leadFills": 0,
-      "tailFills": 1
+      "trailFills": 1
     });
     // Its spacers' weights: the share after the pinned group to the spacer
     // after it
@@ -516,24 +516,24 @@ TestCase {
   // A center spacer pushes the center's outer group to the side; the
   // pinned group stays dead center
   function test_layout_sections_center_spacers() {
-    const parts = {
+    const centerParts = {
       "lead": 0,
       "core": 120,
-      "tail": 40,
+      "trail": 40,
       "leadFills": 0,
-      "tailFills": 1
+      "trailFills": 1
     };
-    const s = BarLayout.layoutSections([100, 160, 100], [100, 160, 100], 1000, 0, 10, true, undefined, [0, 0, 0], parts);
+    const s = BarLayout.layoutSections([100, 160, 100], [100, 160, 100], 1000, 0, 10, true, undefined, [0, 0, 0], centerParts);
     compare(s[0].length, 100);
     compare(s[1].offset, 440);
-    compare(s[1].tailShare, 290);
+    compare(s[1].trailShare, 290);
     compare(s[1].length, 450);
     compare(s[2].offset, 900);
     // The editor's rooms: each side's half beside the pinned group and the
     // outer group pushed onto it
-    compare(BarLayout.sectionRooms([100, 160, 100], 1000, 0, 10, true, undefined, parts), [430, 1000, 390]);
+    compare(BarLayout.sectionRooms([100, 160, 100], 1000, 0, 10, true, undefined, centerParts), [430, 1000, 390]);
     // Unlocked: the center's spacer shares the bar's room with any others
-    const u = BarLayout.layoutSections([100, 160, 100], [100, 160, 100], 1000, 0, 10, false, undefined, [0, 1, 0], parts);
+    const u = BarLayout.layoutSections([100, 160, 100], [100, 160, 100], 1000, 0, 10, false, undefined, [0, 1, 0], centerParts);
     compare(u[1].offset, 110);
     compare(u[1].length, 780);
     compare(u[1].leadShare, undefined);
@@ -542,14 +542,14 @@ TestCase {
 
   // A side's spacer and the center's beside it share the half equally
   function test_layout_sections_center_and_side_spacers_share() {
-    const parts = {
+    const centerParts = {
       "lead": 0,
       "core": 100,
-      "tail": 0,
+      "trail": 0,
       "leadFills": 1,
-      "tailFills": 0
+      "trailFills": 0
     };
-    const s = BarLayout.layoutSections([100, 100, 0], [100, 100, 0], 1000, 0, 10, true, undefined, [1, 0, 0], parts);
+    const s = BarLayout.layoutSections([100, 100, 0], [100, 100, 0], 1000, 0, 10, true, undefined, [1, 0, 0], centerParts);
     compare(s[0].length, 270);
     compare(s[1].offset, 280);
     compare(s[1].leadShare, 170);

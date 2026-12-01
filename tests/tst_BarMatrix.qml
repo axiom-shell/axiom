@@ -53,12 +53,12 @@ TestCase {
       "pref": [342, 164, 156],
       "min": [222, 164, 156],
       "fills": [0, 0, 0],
-      "parts": {
+      "centerParts": {
         "lead": 0,
         "core": 164,
-        "tail": 0,
+        "trail": 0,
         "leadFills": 0,
-        "tailFills": 0
+        "trailFills": 0
       }
     },
     {
@@ -66,12 +66,12 @@ TestCase {
       "pref": [1500, 800, 1500],
       "min": [900, 500, 900],
       "fills": [0, 0, 0],
-      "parts": {
+      "centerParts": {
         "lead": 0,
         "core": 800,
-        "tail": 0,
+        "trail": 0,
         "leadFills": 0,
-        "tailFills": 0
+        "trailFills": 0
       }
     },
     {
@@ -79,12 +79,12 @@ TestCase {
       "pref": [2000, 800, 2000],
       "min": [1600, 700, 1600],
       "fills": [0, 0, 0],
-      "parts": {
+      "centerParts": {
         "lead": 0,
         "core": 800,
-        "tail": 0,
+        "trail": 0,
         "leadFills": 0,
-        "tailFills": 0
+        "trailFills": 0
       }
     },
     {
@@ -92,12 +92,12 @@ TestCase {
       "pref": [1900, 164, 156],
       "min": [1200, 164, 156],
       "fills": [0, 0, 0],
-      "parts": {
+      "centerParts": {
         "lead": 0,
         "core": 164,
-        "tail": 0,
+        "trail": 0,
         "leadFills": 0,
-        "tailFills": 0
+        "trailFills": 0
       }
     },
     {
@@ -105,12 +105,12 @@ TestCase {
       "pref": [342, 164, 156],
       "min": [222, 164, 156],
       "fills": [1, 0, 0],
-      "parts": {
+      "centerParts": {
         "lead": 0,
         "core": 164,
-        "tail": 0,
+        "trail": 0,
         "leadFills": 0,
-        "tailFills": 0
+        "trailFills": 0
       }
     },
     {
@@ -118,12 +118,12 @@ TestCase {
       "pref": [342, 284, 156],
       "min": [222, 284, 156],
       "fills": [0, 1, 0],
-      "parts": {
+      "centerParts": {
         "lead": 0,
         "core": 120,
-        "tail": 164,
+        "trail": 164,
         "leadFills": 0,
-        "tailFills": 1
+        "trailFills": 1
       }
     },
     {
@@ -131,12 +131,12 @@ TestCase {
       "pref": [342, 0, 156],
       "min": [222, 0, 156],
       "fills": [0, 0, 0],
-      "parts": {
+      "centerParts": {
         "lead": 0,
         "core": 0,
-        "tail": 0,
+        "trail": 0,
         "leadFills": 0,
-        "tailFills": 0
+        "trailFills": 0
       }
     }
   ]
@@ -197,9 +197,9 @@ TestCase {
       "centerParts": {
         "lead": 0,
         "core": 164,
-        "tail": 0,
+        "trail": 0,
         "leadFills": 0,
-        "tailFills": 0
+        "trailFills": 0
       }
     })
 
@@ -326,7 +326,7 @@ TestCase {
     // end); lockCenter: the bar's
     for (const set of ["topSolid", "topSlidingCenter"])
       for (const c of root.sectionInputs)
-        out[`${set}/top/${c.name}`] = JSON.stringify(BarLayout.layoutSections(c.pref, c.min, 2560, [8, 8], root.sectionGaps, root.barOf(set, "top").lockCenter, root.noHang, c.fills, c.parts));
+        out[`${set}/top/${c.name}`] = JSON.stringify(BarLayout.layoutSections(c.pref, c.min, 2560, [8, 8], root.sectionGaps, root.barOf(set, "top").lockCenter, root.noHang, c.fills, c.centerParts));
     // chain: Fixtures.chainWidgets() on each chain bar; the lengths, the margins and the sections' values as the host has them at rest
     for (const c of root.chainBars)
       out[`${c.key}/chain`] = JSON.stringify(BarLayout.layoutSections(root.chain.preferredLength, root.chain.minimumLength, Fixtures.chainLengths()[c.key], c.margin, root.sectionGaps, root.barOf(c.set, c.id).lockCenter, root.noHang, root.chain.fillCount, root.chain.centerParts));
@@ -338,7 +338,7 @@ TestCase {
     // as layoutSections: the same lengths, margins and sections
     for (const set of ["topSolid", "topSlidingCenter"])
       for (const c of root.sectionInputs)
-        out[`${set}/top/${c.name}`] = JSON.stringify(BarLayout.sectionRooms(c.pref, 2560, [8, 8], root.sectionGaps, root.barOf(set, "top").lockCenter, root.noHang, c.parts));
+        out[`${set}/top/${c.name}`] = JSON.stringify(BarLayout.sectionRooms(c.pref, 2560, [8, 8], root.sectionGaps, root.barOf(set, "top").lockCenter, root.noHang, c.centerParts));
     for (const c of root.chainBars)
       out[`${c.key}/chain`] = JSON.stringify(BarLayout.sectionRooms(root.chain.preferredLength, Fixtures.chainLengths()[c.key], c.margin, root.sectionGaps, root.barOf(c.set, c.id).lockCenter, root.noHang, root.chain.centerParts));
     return out;

@@ -3,7 +3,7 @@ import QtQuick
 
 // Where a bar section's widget backgrounds, run backgrounds and separator
 // marks go, and the room each widget keeps, from its runs (BarLayout.runs,
-// runPlaces) and the bar's look: what WidgetGroup and WidgetDecorations
+// runPositions) and the bar's look: what WidgetGroup and WidgetDecorations
 // place. A section's `ctx` (context) is what of the bar they read. No file
 // access, processes or services. Across a joined section boundary
 // (BarLayout.sectionJoins) the run carries on where both widgets facing it
@@ -32,7 +32,7 @@ QtObject {
     };
   }
 
-  // The caps and room at `place` in a run (BarLayout.runPlaces' { index,
+  // The caps and room at `place` in a run (BarLayout.runPositions' { index,
   // count }, null alone): BarShapes.segment's, for content `content` px
   // across the bar (its widget's contentAcross; left out, the bar's whole
   // thickness)
@@ -57,7 +57,7 @@ QtObject {
   }
 
   // A merged run's background, `run` (BarLayout.runs') at `places` (the
-  // section's runPlaces as drawn), its widgets at `offsets` and `sizes`
+  // section's runPositions as drawn), its widgets at `offsets` and `sizes`
   // along the section (as laid out): { first, last (its first and last
   // members), startCap, endCap (its first's start cap and its last's
   // end), startOpen, endOpen (carried on from the section before, and on

@@ -52,7 +52,7 @@ var expected = {
     "topSlidingCenter/top/overflowing": "[{\"offset\":8,\"length\":994.4},{\"offset\":1006.4,\"length\":547.2},{\"offset\":1557.6,\"length\":994.4000000000001}]",
     "topSlidingCenter/top/overflowingPastMinimum": "[{\"offset\":8,\"length\":1040.4102564102564},{\"offset\":1052.4102564102564,\"length\":455.1794871794872},{\"offset\":1511.5897435897436,\"length\":1040.4102564102564}]",
     "topSlidingCenter/top/spacerInStart": "[{\"offset\":8,\"length\":2216},{\"offset\":2228,\"length\":164},{\"offset\":2396,\"length\":156}]",
-    "topSolid/top/centerWithParts": "[{\"offset\":8,\"length\":342},{\"offset\":1220,\"length\":1172,\"leadShare\":0,\"tailShare\":888},{\"offset\":2396,\"length\":156}]",
+    "topSolid/top/centerWithParts": "[{\"offset\":8,\"length\":342},{\"offset\":1220,\"length\":1172,\"leadShare\":0,\"trailShare\":888},{\"offset\":2396,\"length\":156}]",
     "topSolid/top/chain": "[{\"offset\":8,\"length\":342},{\"offset\":1198,\"length\":164},{\"offset\":2396,\"length\":156}]",
     "topSolid/top/emptyCenter": "[{\"offset\":8,\"length\":342},{\"offset\":1280,\"length\":0},{\"offset\":2396,\"length\":156}]",
     "topSolid/top/fits": "[{\"offset\":8,\"length\":342},{\"offset\":1198,\"length\":164},{\"offset\":2396,\"length\":156}]",

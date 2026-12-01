@@ -21,7 +21,7 @@ QtObject {
   // Cell `cell` of `cells` a widget lays out as segments of the bar's run
   // itself (Workspaces with its Background off: its workspaces, then its
   // strip's windows), the widget at `place` in its run ({ index, count },
-  // BarLayout.runPlaces; null alone), in a look's `shape` and `grouping`
+  // BarLayout.runPositions; null alone), in a look's `shape` and `grouping`
   // (BarShapes.segment's), its content `content` high across (segment's):
   // segment's { startCap, endCap, shownStart, back, lead, trail,
   // startSeam, endSeam }.

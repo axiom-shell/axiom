@@ -135,10 +135,10 @@ Item {
   readonly property string _insetKey: BarRuns.flagsKey(root._modules.map(m => m.naturalSize > 0 ? m.hasBackground : null))
   readonly property var _insetFlags: BarRuns.flagsOf(root._insetKey)
   readonly property bool _chainInsets: root.grouping === "powerline"
-  readonly property var _insetPlaces: BarLayout.runPlaces(root._insetFlags, root._chainInsets && root.chainStart, root._chainInsets && root.chainEnd)
+  readonly property var _insetPlaces: BarLayout.runPositions(root._insetFlags, root._chainInsets && root.chainStart, root._chainInsets && root.chainEnd)
   readonly property string _drawnKey: BarRuns.flagsKey(root._modules.map((m, i) => (root.allocation.visible[i] ?? false) && (root.allocation.sizes[i] ?? 0) > 0 ? m.hasBackground : null))
   readonly property var _drawn: BarRuns.flagsOf(root._drawnKey)
-  readonly property var _drawPlaces: BarLayout.runPlaces(root._drawn, root.chainStart, root.chainEnd)
+  readonly property var _drawPlaces: BarLayout.runPositions(root._drawn, root.chainStart, root.chainEnd)
   // Whether its first and last widgets with something to show have
   // backgrounds (from content, as the insets): a joined boundary carries a
   // run on only between two such (BarContainer.sectionJoins)

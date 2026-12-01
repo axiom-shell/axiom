@@ -424,7 +424,7 @@ Rectangle {
     // A locked center's spacers take the room the layout gives them on
     // each side of its centered group; otherwise they share its room
     // equally
-    fillWeights: section.slotIndex === 1 && section.slot.leadShare !== undefined ? BarLayout.centerFillWeights(section.measures, section.slot.leadShare, section.slot.tailShare) : undefined
+    fillWeights: section.slotIndex === 1 && section.slot.leadShare !== undefined ? BarLayout.centerFillWeights(section.measures, section.slot.leadShare, section.slot.trailShare) : undefined
     startJoined: section.bar.sectionJoins[section.slotIndex].start
     endJoined: section.bar.sectionJoins[section.slotIndex].end
     chainStart: section.bar.sectionJoins[section.slotIndex].chainStart

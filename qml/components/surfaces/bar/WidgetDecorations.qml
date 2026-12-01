@@ -25,7 +25,7 @@ Item {
   required property int count
   // Its allocation (BarLayout.allocate: offsets and sizes as laid out)
   required property var allocation
-  // Its runs and run places as drawn (BarLayout.runs, runPlaces)
+  // Its runs and run places as drawn (BarLayout.runs, runPositions)
   required property var runs
   required property var places
   // Its separator marks (BarRuns.marks)
