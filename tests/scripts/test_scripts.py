@@ -484,10 +484,6 @@ class CheckStructure(unittest.TestCase):
          "qml/shell/Toggle.qml:6: NotificationManager.toggleDnd: run the action through ActionsManager.run"),
         ("qml/shell/Corner.qml", qml('function f() { ShellManager.runAction("lock", "", "toggle") }'),
          "qml/shell/Corner.qml:6: ShellManager.runAction: run the action through ActionsManager.run"),
-        ("qml/shell/StyleName.qml", qml('property bool boxed: barConfig.look.style === "filled"'),
-         "qml/shell/StyleName.qml:6: reads `look.style`: a style is BarLook's alone"),
-        ("qml/shell/SavedStyle.qml", qml('property bool boxed: BarStyle.values.widgetStyle !== "plain"'),
-         "qml/shell/SavedStyle.qml:6: reads `widgetStyle`: a style is BarLook's alone"),
         ("qml/components/content/ColorSwatch/ColorSwatch.qml", qml('Component.onCompleted: CommandManager.run(["true"])'),
          "qml/components/content/ColorSwatch/ColorSwatch.qml:6: CommandManager.run on the lock screen"),
         ("qml/components/dupa/Dup.qml", qml(), None),
@@ -1335,7 +1331,8 @@ def demo_engine(root):
                       tables={"DemoRules.rows": {"kind": "cell"}},
                       editPoints={"case": "DemoRules.rows", "rule": ["DemoRules", "DemoRules.boxOf"], "input": "DemoOwner",
                                   "output": "DemoEngine.api", "consumer": "DemoAdapter", "tuning": "DemoEngine.tuning"},
-                      alone=[{"regex": "\\bdemoKindOf\\b", "only": [f"{methods}/demo/DemoRules.qml"], "why": "the kind lookup lives in the rules file"}])
+                      alone=[{"regex": "\\bdemoKindOf\\b", "only": [f"{methods}/demo/DemoRules.qml"], "why": "the kind lookup lives in the rules file"},
+                            {"regex": "\\bwidgetStyle\\b|\\blook\\.style\\b", "only": [f"{methods}/demo/DemoRules.qml"], "why": "a style is the rules file's alone"}])
     # the copied tree has the real domain folders (qml/components/methods/layer/ …), so their entries stay
     text = json.loads(manifest_text(demo, **{"$domains": manifests.domains()}))
     text["sink"] = sink
@@ -1782,6 +1779,8 @@ class CheckEngines(unittest.TestCase):
                 ("qml/components/DemoItem.qml", "import QtQuick\n// A fixture.\nItem {\n  function size() { return DemoKit.size; }\n"
                  "  function kindOf() { return demoKindOf; }\n}\n"),
                 ("qml/components/DemoPlugin.qml", "import QtQuick\n// A fixture.\nItem {\n  function hook() { DemoEngine.pick({}); }\n}\n"),
+                ("qml/components/DemoStyleName.qml", "import QtQuick\n// A fixture.\nItem {\n  function boxed() { return barConfig.look.style === \"filled\"; }\n}\n"),
+                ("qml/components/DemoSavedStyle.qml", "import QtQuick\n// A fixture.\nItem {\n  function boxed() { return values.widgetStyle !== \"plain\"; }\n}\n"),
                 ("tests/demo/Rows.js", ".pragma library\n// The demo rows.\nvar rows = " + json.dumps(kept) + ";\n"),
                 ("tests/sink/Rows.js", "var rows = [{"),
             ]
@@ -1807,6 +1806,7 @@ class CheckEngines(unittest.TestCase):
             "scripts/engines.json: tables demo.tables:DemoInternal.idRanks", f"{m}/demo/DemoKit.qml: tables grid:axes not literal",
             f"{m}/demo/DemoEngine.qml: shape api.drawnX:['x']",
             f"{m}/DemoFlat.qml: tables ranks:a no why", "qml/components/DemoItem.qml: alone kindOf:demoKindOf",
+            "qml/components/DemoStyleName.qml: alone boxed:look.style", "qml/components/DemoSavedStyle.qml: alone boxed:widgetStyle",
             "tests/demo/Rows.js: contract api.pick:no row", "tests/demo/Rows.js: contract rule.kindB:no row",
             "tests/demo/Rows.js: contract DEMO-20:call nope", "tests/demo/Rows.js: contract DEMO-21:args",
             "tests/sink/Rows.js: contract sink.rows:unreadable",

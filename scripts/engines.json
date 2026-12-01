@@ -71,6 +71,13 @@
           "qml/components/methods/bar/"
         ],
         "why": "a bar record is made by the bar model alone: owners run BarEngine.model, never the enrichment or the set step"
+      },
+      {
+        "regex": "\\bwidgetStyle\\b|\\blook\\.style\\b",
+        "only": [
+          "qml/components/methods/bar/BarLook.qml"
+        ],
+        "why": "what a widget style is lives in BarLook's trait table alone; everything else reads the look's traits"
       }
     ]
   },
