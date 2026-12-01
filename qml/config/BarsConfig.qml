@@ -14,20 +14,25 @@ QtObject {
   // (whose keys are always filled in from the schema defaults), laid out
   // with the compositor's outer gaps (`gapsOut`: per edge name,
   // CompositorManager's) and the gaps an Automatic floating gap keeps
-  // (`floatGaps`: ScreenEdgeManager.floatGaps). BarEnrich.enrich does it.
+  // (`islandGaps`: ScreenEdgeManager.floatGaps). BarEnrich.enrich does it.
   // `backdrop`: the grey levels the wallpaper is under the bar's band
   // (WallpaperToneManager.regionOn), for a bar that needs them (no surface,
   // or translucent), else null: its palette is then exactly today's. Only
   // then are Style.edgeAlphaSettled (the wallpaper's edge floor at rest, itself
   // computed from bars enriched with no backdrop: the glide re-enriches no
   // bar) and the backdrop read.
-  function enrichBarConfig(barConfig, gapsOut, floatGaps, backdrop = null) {
+  function enrichBarConfig(barConfig, gapsOut, islandGaps, backdrop = null) {
     const env = root.enrichEnv();
     if (backdrop) {
       env.backdrop = backdrop;
       env.edgeAlpha = Style.edgeAlphaSettled;
     }
-    return BarEnrich.enrich(barConfig, gapsOut, floatGaps, env);
+    return BarEnrich.enrich({
+      "barConfig": barConfig,
+      "gapsOut": gapsOut,
+      "islandGaps": islandGaps,
+      "env": env
+    });
   }
 
   // What BarEnrich reads of the shell (its `env`)
@@ -57,21 +62,15 @@ QtObject {
     return BarEnrich.kindOf(barConfig);
   }
 
-  // A bar window's layer namespace, whose rule's `order` decides where
-  // Hyprland arranges it (render.LayerRulesLua): by its kind
-  // (solid, outside the border; pills; floating: bars and pills held off
-  // the edge; transparent) and, for a bar along its screen's longer
-  // edge, a -long one arranged after the shorter edge's bar of that kind
-  // (BarEnds)
+  // A bar window's layer namespace (BarEnrich.layerNamespaceOf)
   function layerNamespace(barConfig) {
-    const kind = barConfig.solid ? "axiom-bar" : barConfig.island ? "axiom-bar-floating" : barConfig.kind === "transparent" ? "axiom-bar-transparent" : "axiom-bar-pill";
-    return barConfig.shortEdge ? kind : kind + "-long";
+    return BarEnrich.layerNamespaceOf(barConfig);
   }
 
   // BarEnds' options, from Appearance, the compositor's gaps_out and the
   // gaps an Automatic floating gap keeps (BarEnrich.endsOptions)
-  function endsOptions(gapsOut, floatGaps) {
-    return BarEnrich.endsOptions(gapsOut, floatGaps, root.enrichEnv());
+  function endsOptions(gapsOut, islandGaps) {
+    return BarEnrich.endsOptions(gapsOut, islandGaps, root.enrichEnv());
   }
 
   // What a cell inside a widget (a workspace) draws in on its bar ({ fill,

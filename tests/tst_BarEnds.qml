@@ -15,7 +15,7 @@ TestCase {
         "left": 10,
         "right": 10
       },
-      "floatGaps": {
+      "islandGaps": {
         "top": 10,
         "bottom": 10,
         "left": 10,
@@ -32,7 +32,7 @@ TestCase {
   function bar(location, background, extra) {
     const vertical = location === "left" || location === "right";
     const solid = background === "solid";
-    return Object.assign({
+    const record = Object.assign({
       "id": location + ":" + background,
       "enabled": true,
       "monitor": "DP-1",
@@ -51,8 +51,12 @@ TestCase {
       "top": location === "top",
       "bottom": location === "bottom",
       "left": location === "left",
-      "right": location === "right"
+      "right": location === "right",
+      "edgeName": location
     }, extra ?? {});
+    return Object.assign(record, {
+      "layerNamespace": BarEnrich.layerNamespaceOf(record)
+    });
   }
 
   function ends(bars, opts) {
@@ -176,7 +180,7 @@ TestCase {
         "left": 0,
         "right": 0
       },
-      "floatGaps": {
+      "islandGaps": {
         "top": 8,
         "bottom": 8,
         "left": 8,
@@ -425,7 +429,7 @@ TestCase {
         "right": 12
       }
     });
-    uneven.floatGaps = uneven.gapsOut;
+    uneven.islandGaps = uneven.gapsOut;
     const off = Object.assign({}, uneven, {
       "border": false
     });
@@ -1016,7 +1020,7 @@ TestCase {
       "borderWidth": 1,
       "margin": 8,
       "radius": 6,
-      "floatGaps": {
+      "islandGaps": {
         "left": 10,
         "right": 12,
         "top": 3,

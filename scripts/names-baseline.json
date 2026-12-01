@@ -697,32 +697,11 @@
     ],
     "positional-args": [
       "coveredSpans:coveredSpans"
-    ],
-    "retired": [
-      "_barStroke:opts",
-      "_frame:opts",
-      "crossGeometry:opts",
-      "edgeOf:opts",
-      "endInset:opts",
-      "endOf:floatGaps",
-      "endOf:opts",
-      "endsOf:opts",
-      "placeStack:opts",
-      "tabBounds:opts",
-      "tabEndRoom:floatGaps",
-      "tabEndRoom:opts",
-      "windowInset:floatGaps",
-      "windowInset:opts",
-      "withEnds:opts"
     ]
   },
   "qml/components/methods/BarEnrich.qml": {
     "object-keys": [
       "enrich:extent"
-    ],
-    "retired": [
-      "endsOptions:floatGaps",
-      "enrich:floatGaps"
     ],
     "unit-suffix": [
       "fontSize:/ 100"
@@ -2004,12 +1983,6 @@
     "signal-shape": [
       "reset:reset",
       "save:save"
-    ]
-  },
-  "qml/config/BarsConfig.qml": {
-    "retired": [
-      "endsOptions:floatGaps",
-      "enrichBarConfig:floatGaps"
     ]
   },
   "qml/config/DesktopConfig.qml": {

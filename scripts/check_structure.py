@@ -55,7 +55,7 @@ running anything:
     anchors hand its values by `fromWidget` (the keys popoutModule lists),
     never `extraData`, and a widget without popoutModule has no `fromWidget`
   - every `axiom-<x>` window namespace in qml/ (and every
-    BarsConfig.layerNamespace value) has one LayerStack.layers row, which
+    BarEnrich.layerNamespaceOf value) has one LayerStack.layers row, which
     names its layer, and no namespace has two (layer-namespace-row); a
     window binds its layer to its LayerSlot's and its namespace to its own
     `layerNamespace`, only the layer service reads the compositor's layer
@@ -285,7 +285,7 @@ WIDGET_OUTPUTS = ("colors drawnColors paint shownItems backgroundLevel backgroun
                   "barOffset barLength runPlace segmented pinStart fillsOnHover").split()
 WIDGET_COLOR_CALLS = qml_modules.WIDGET_COLOR_CALLS
 
-BARS_CONFIG = "qml/config/BarsConfig.qml"
+BAR_ENRICH = "qml/components/methods/BarEnrich.qml"
 # The windows with no layer service running (no LayerSlot), each with its
 # reason: the greeter runs in its own shell, the notice shows where no
 # parent shell does
@@ -527,10 +527,12 @@ def layer_service(sources, errors):
             if m:
                 for lit in re.findall(r'"axiom-([\w-]+)"', m.group(1)):
                     given.setdefault(lit, f"{path}:{n}")
-    bars = re.search(r"function layerNamespace\(.*?\n  \}", sources.get(BARS_CONFIG, ""), re.S)
+    bars = re.search(r"function layerNamespaceOf\(.*?\n  \}", sources.get(BAR_ENRICH, ""), re.S)
+    if not bars:
+        errors.append(f"{BAR_ENRICH}: layer-namespace-row: BarEnrich.layerNamespaceOf not found")
     for lit in re.findall(r'"axiom-([\w-]+)"', bars.group(0) if bars else ""):
-        given.setdefault(lit, BARS_CONFIG)
-        given.setdefault(lit + "-long", BARS_CONFIG)
+        given.setdefault(lit, BAR_ENRICH)
+        given.setdefault(lit + "-long", BAR_ENRICH)
     for name, where in sorted(given.items()):
         if name not in names:
             errors.append(f"{where}: layer-namespace-row: axiom-{name} has no LayerStack.layers row ({stack_path})")

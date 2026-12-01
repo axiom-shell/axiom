@@ -529,6 +529,8 @@ class CheckStructure(unittest.TestCase):
         ("qml/components/bar/widgets/BoxReadB/BoxReadB.qml", widget("text: box"), "BoxReadB/BoxReadB.qml:6: box-read"),
         ("qml/components/bar/widgets/StateColorName/StateColorName.qml", widget('stateColorName: "error"'), "StateColorName/StateColorName.qml:6: state-color-name"),
     ]
+    # A BarEnrich with only a layerNamespaceOf, whose body is the format argument
+    BAR_ENRICH_NAMESPACE = "pragma Singleton\nimport QtQuick\n// A fixture.\nQtObject {{\n  function layerNamespaceOf(barConfig) {{\n    {}\n  }}\n}}\n"
     # The layer service's structure (check_structure.layer_service): a window with no row
     # and the ways to set a layer or namespace, read a layer fact or WlrLayer, or give backsOn a literal
     LAYER_FILES = [
@@ -546,6 +548,8 @@ class CheckStructure(unittest.TestCase):
          "qml/shell/Wlr.qml:6: layer-slot-binding: reads WlrLayer"),
         ("qml/shell/Backs.qml", qml("property bool b: BlurManager.backsOn(screen, true)"),
          "qml/shell/Backs.qml:6: layer-slot-binding: backsOn takes a literal layer"),
+        ("qml/components/methods/BarEnrich.qml", BAR_ENRICH_NAMESPACE.format('return "axiom-bar-bogus";'),
+         "qml/components/methods/BarEnrich.qml: layer-namespace-row: axiom-bar-bogus has no LayerStack.layers row"),
     ]
     # A window on its slot with a namespace that has a row breaks neither rule
     LAYER_GOOD = ("qml/shell/GoodWindow.qml", qml(
@@ -640,6 +644,15 @@ class CheckStructure(unittest.TestCase):
             root = fixture_root(tmp, "qml")
             code, out = run_check(root, "check_structure.py", files=[self.LAYER_GOOD])
             self.assertEqual([line for line in out.splitlines() if "layer-" in line], [], out)
+
+    def test_layer_namespace_row_needs_layer_namespace_of(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = fixture_root(tmp, "qml")
+            code, out = run_check(root, "check_structure.py", files=[
+                ("qml/components/methods/BarEnrich.qml", qml(head="pragma Singleton"))])
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, [
+            "qml/components/methods/BarEnrich.qml: layer-namespace-row: BarEnrich.layerNamespaceOf not found"]), [], out)
 
     # What a fixture of the naming rules copies: the tests the baseline lists
     NAMING_PATHS = ("tests", "tests-layout")

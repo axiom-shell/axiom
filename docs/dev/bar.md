@@ -6,7 +6,7 @@ Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `B
 ## Model
 ### Bars from config
 - `qml/shell/Bar.qml` renders one `BarPanel` per entry in `ScreenEdgeManager.bars`, so multi-monitor and multi-panel bars come from config data.
-- The entries are the running bars after `BarsConfig.enrichBarConfig`; the bar editor (`BarManager`) only previews its draft into them. Enrichment adds what a reader can't read: the compositor's `gapsOut` and `floatGaps`, each bar's place among the bars stacked on its edge (`BarEnds.withEnds`) and what the bars leave on each screen edge (`edgeOn`, `barReservedOn`, `frameLine`).
+- The entries are the running bars after `BarsConfig.enrichBarConfig`; the bar editor (`BarManager`) only previews its draft into them. Enrichment adds what a reader can't read: the compositor's `gapsOut` and `islandGaps`, each bar's place among the bars stacked on its edge (`BarEnds.withEnds`) and what the bars leave on each screen edge (`edgeOn`, `barReservedOn`, `frameLine`).
 - A bar whose screen mode isn't `primary` is expanded by `BarsConfig.expandBars` into one entry per screen id (`<id>@<screen>`, even on one screen, so a hotplug leaves the other bars' windows alone); a `primary` bar keeps its plain id. Any other bar's monitor resolves to a connected screen.
 - What's inside scales with the bar's thickness from how it is set at 26 px (`BarsConfig.referenceThickness`): `fontSize` is `Appearance.baseFontSize × thickness/26 × textScale/100` (`BarEnrich.fontSize`) and `innerPadding`/`innerGap` are the bar's settings × thickness/26.
 
@@ -29,7 +29,7 @@ Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `B
 - Any other background with the border on sits inside the border (`insideBorder`) with a `-borderWidth` margin, so its outer edge lies on the border's stroke; `RoundedBorders.cornerMargin` pulls the corner pieces back out to the border's corners. A fullscreen window covers it, so it never hides.
 - Any number of bars share an edge; the compositor lays each out in what the ones before it left. The order, outer first, is by kind (`BarEnds.stacksOn`): the kind decides, never the list, so a floating bar is always inside a full one. `placeStack` adds each bar's place to its entry and `edgeOf` what the edge is left with.
 - Only a bar facing the windows (nothing reserving inside it) reserves `gaps_out` short of a transparent edge; any bar with a reserving bar inside reserves its whole extent, so the next bar never overlaps it.
-- A bar's own popouts grow out of the innermost run of reserving solid and pill bars inside it (`BarEnds.connectedFrom`, `attachId`); the run stops at a transparent or floating bar. While a bar outside a popout is covered by it, its islands, sections and accent line under the footprint fade out (`BarEnds.coveredSpans`), since the popout's fill is drawn in the backing window under every bar.
+- A bar's own popouts grow out of the innermost run of reserving solid and pill bars inside it (`BarEnds.joinedFrom`, `attachId`); the run stops at a transparent or floating bar. While a bar outside a popout is covered by it, its islands, sections and accent line under the footprint fade out (`BarEnds.coveredSpans`), since the popout's fill is drawn in the backing window under every bar.
 - Hyprland gives a shared corner to the bar it arranges first, which depends on its `LayerStack` order, never on which mapped first (the order is `docs/dev/generated/layers.md`). A transparent bar always makes way; between bars of one kind the bar on the screen's longer edge makes way (the `-long` namespace), so the shorter bar gets the corner. `BarsConfig.layerNamespace` names the window (a changed one remakes it: `.claude/rules/bar.md` › Layer order).
 - A transparent bar reserves `gaps_out` less, so windows start at the bar's invisible inner edge and the widgets' gap to the windows matches their gap to the screen edge.
 
@@ -108,7 +108,7 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 6. Tests: `tst_BarLook` rows for its traits, `tst_BarWidgetStyle` rows for what it paints, the shape tests for any new shape (`tst_BarStyleMatrix`: › Testing).
 
 ## Known gaps
-- A bar reserving no space is laid over what the reserving bars leave, so it ends the connected run (`BarEnds.connectedFrom`) and an outer bar's popout covers it, pills included: that layout is the user's to avoid (reserve its space).
+- A bar reserving no space is laid over what the reserving bars leave, so it ends the connected run (`BarEnds.joinedFrom`) and an outer bar's popout covers it, pills included: that layout is the user's to avoid (reserve its space).
 - A pill bar inside another pill bar grows its pills out of that bar's inner side, where only the outer bar's pills have a stroke, so between them its pills' outer side is open. Inside a solid bar it lies on the border's stroke as ever.
 
 ## Testing

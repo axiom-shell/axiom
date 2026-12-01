@@ -1157,4 +1157,14 @@ TestCase {
     compare(BarLayout.dropOrder([[0, 0], [5, null], [0, -1]]), [[4, 3], [5, 0], [2, 1]]);
     compare(BarLayout.dropOrder([[1], [1], [1]], [0, 1, 2]), [[1], [2], [3]]);
   }
+
+  function test_lowest_priority_drops_answers_the_order_with_its_rule() {
+    const sections = [[0, 0], [5, null], [0, -1]];
+    compare(BarLayout.lowestPriorityDrops({
+      "sections": sections
+    }), {
+      "orders": BarLayout.dropOrder(sections),
+      "rule": "lowestPriorityDrops"
+    });
+  }
 }

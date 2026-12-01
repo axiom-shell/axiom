@@ -60,7 +60,7 @@ QtObject {
 
   // The bar it follows: a bar popout's own (`followPanel`, solid
   // included), or past the connected bars inside it the innermost of them,
-  // which it grows out of as an edge popout would (BarEnds.connectedFrom,
+  // which it grows out of as an edge popout would (BarEnds.joinedFrom,
   // `attachId`); else the bar on its edge other than a solid one, while it
   // shows (a bar inside the border hides under fullscreen windows; an
   // auto-hiding one counts while in place, BarPanel.inPlace)

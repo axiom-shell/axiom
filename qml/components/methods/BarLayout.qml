@@ -968,4 +968,16 @@ QtObject {
     });
     return out;
   }
+
+  // dropOrder over `sections` (each section's priorities) with the rule that
+  // says the lowest priority goes first: `{ orders, rule }`
+  function lowestPriorityDrops(input) {
+    const {
+      sections
+    } = input;
+    return {
+      "orders": root.dropOrder(sections),
+      "rule": "lowestPriorityDrops"
+    };
+  }
 }

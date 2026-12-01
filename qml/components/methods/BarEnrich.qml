@@ -22,9 +22,16 @@ QtObject {
   // (whose keys are always filled in from the schema defaults). Laid out
   // with the compositor's outer gaps (`gapsOut`: per edge name,
   // CompositorManager's) and the gaps an Automatic floating gap keeps
-  // (`floatGaps`: ScreenEdgeManager.floatGaps), which a floating bar's
-  // islands keep from the screen edges as windows do.
-  function enrich(barConfig, gapsOut, floatGaps, env) {
+  // (`islandGaps`: ScreenEdgeManager.barEnv's), which a floating bar's
+  // islands keep from the screen edges as windows do. Takes one object:
+  // { barConfig, gapsOut, islandGaps, env }.
+  function enrich(input) {
+    const {
+      barConfig,
+      gapsOut,
+      islandGaps,
+      env
+    } = input;
     const loc = ScreenEdge.fromConfig(barConfig.edge);
     // The bar is sized by its widgets, never the other way round, so no
     // setting can leave them cut off
@@ -77,7 +84,7 @@ QtObject {
     // a screen edge: gaps_in is only between windows.
     const edge = ScreenEdge.name(loc);
     const floatingGapAuto = barConfig.floatingGap === null;
-    const floatingGap = floatingGapAuto ? floatGaps[edge] ?? 0 : barConfig.floatingGap;
+    const floatingGap = floatingGapAuto ? islandGaps[edge] ?? 0 : barConfig.floatingGap;
     const islandStart = outerCover + floatingGap;
     const islandDepth = env.borderWidth + edgePadding + thickness + edgePadding + env.borderWidth;
     // An auto-hiding bar reserves nothing unless pinned (ScreenEdgeManager
@@ -185,6 +192,7 @@ QtObject {
       "revealFor": barConfig.revealFor,
       "timing": barConfig.timing,
       "location": loc,
+      "edgeName": edge,
       // As configured: never for an auto-hiding bar (what its stack slot
       // and corners go by, so hiding, showing and pinning never move them)
       "reserveSpace": reserves,
@@ -199,6 +207,7 @@ QtObject {
       "top": loc === ScreenEdge.Top,
       "bottom": loc === ScreenEdge.Bottom
     };
+    bar.layerNamespace = root.layerNamespaceOf(bar);
     if (backdrop && kind === "transparent") {
       // The shade along its edge (BarContainer), and the room its fade past
       // the bar takes in the window, reserved whether or not a shade shows,
@@ -213,10 +222,95 @@ QtObject {
     bar.trim = root.reserveTrim(bar, gapsOut[edge] ?? 0);
     // The one fillet radius its flared tabs share (BarTabs.tabFillet):
     // within the gap between widgets and the room at its ends
-    look.shape.tabFillet = BarTabs.tabFillet(bar.radius, thickness, look.shape.tabCorners, groupSpacing, BarEnds.tabEndRoom(bar, Object.assign(root.endsOptions(gapsOut, floatGaps, env), {
+    look.shape.tabFillet = BarTabs.tabFillet(bar.radius, thickness, look.shape.tabCorners, groupSpacing, BarEnds.tabEndRoom(bar, Object.assign(root.endsOptions(gapsOut, islandGaps, env), {
       "radius": env.radius
     })));
     return bar;
+  }
+
+  // `enrich` with the screen's gaps (`env`) and what the owner gathers
+  // (`state`): hidden by a window rule where `state.hiddenOn` holds its
+  // `monitor`, the wallpaper under it (`state.backdrops[id]`), `pinned`
+  function enrichWithState(input) {
+    const {
+      barConfig,
+      env,
+      state
+    } = input;
+    const hidden = state.hiddenOn.includes(barConfig.monitor);
+    const region = state.backdrops[barConfig.id];
+    const config = hidden ? Object.assign({}, barConfig, {
+      "hiddenByRule": true
+    }) : barConfig;
+    const shown = region ? Object.assign({}, env, {
+      "backdrop": region,
+      "edgeAlpha": state.edgeAlpha
+    }) : env;
+    const bar = root.enrich({
+      "barConfig": config,
+      "gapsOut": env.gapsOut,
+      "islandGaps": env.islandGaps,
+      "env": shown
+    });
+    bar.pinned = bar.autoHiding && state.pinned[bar.id] === true;
+    return bar;
+  }
+
+  // The color resolver of `env` and what is wrong with it: `env.resolve`
+  // when it is a function, else a stand-in that answers a name starting
+  // with `background` with `env.background` and any other with
+  // `env.foreground`, and a `missingResolve` problem
+  function resolverOf(env) {
+    if (typeof env.resolve === "function")
+      return {
+        "resolve": env.resolve,
+        "problems": []
+      };
+    return {
+      "resolve": name => String(name).startsWith("background") ? env.background : env.foreground,
+      "problems": [
+        {
+          "code": "missingResolve",
+          "key": "resolve",
+          "detail": "no colour resolver: colours fall back to foreground and background"
+        }
+      ]
+    };
+  }
+
+  // The gaps an Automatic floating gap keeps (per edge name): the
+  // compositor's when a backend answered them (`gapsKnown`), else the screen
+  // margin, so an island isn't flush on the border
+  function islandGapsFromMargin(input) {
+    const {
+      gapsOut,
+      gapsKnown,
+      screenMargin
+    } = input;
+    const margin = {
+      "top": screenMargin,
+      "right": screenMargin,
+      "bottom": screenMargin,
+      "left": screenMargin
+    };
+    return Object.assign({}, gapsKnown ? gapsOut : margin, {
+      "rule": "islandGapsFromMargin"
+    });
+  }
+
+  // A bar window's layer namespace, whose rule's `order` decides where
+  // Hyprland arranges it (render.LayerRulesLua): by its kind (solid; pills;
+  // floating: bars and pills held off the edge; transparent) and, along its
+  // screen's longer edge, a -long one arranged after the shorter edge's (BarEnds)
+  function layerNamespaceOf(barConfig) {
+    const key = ["solid", "island"].find(flag => barConfig[flag]) ?? (barConfig.kind === "transparent" ? "transparent" : "pill");
+    const namespace = {
+      "solid": "axiom-bar",
+      "island": "axiom-bar-floating",
+      "transparent": "axiom-bar-transparent",
+      "pill": "axiom-bar-pill"
+    }[key];
+    return barConfig.shortEdge ? namespace : namespace + "-long";
   }
 
   // What a bar's colors are read on over the wallpaper (`env.backdrop`: the
@@ -270,13 +364,13 @@ QtObject {
   // BarEnds' options, from the screen border and margin (`env`), the
   // compositor's gaps_out and the gaps an Automatic floating gap keeps
   // (enrich)
-  function endsOptions(gapsOut, floatGaps, env) {
+  function endsOptions(gapsOut, islandGaps, env) {
     return {
       "border": env.screenBorder,
       "borderWidth": env.borderWidth,
       "margin": env.screenMargin,
       "gapsOut": gapsOut,
-      "floatGaps": floatGaps
+      "islandGaps": islandGaps
     };
   }
 
@@ -384,6 +478,19 @@ QtObject {
   // bar is than the reference, then by its text scale (a %)
   function fontSize(baseFontSize, thickness, textScale) {
     return Math.round(baseFontSize * (thickness / root.referenceThickness) * textScale / 100);
+  }
+
+  // A bar's text size and the rule that says how it scales: `{ size, rule }`
+  function fontScalesWithThickness(input) {
+    const {
+      baseFontSize,
+      thickness,
+      textScale
+    } = input;
+    return {
+      "size": root.fontSize(baseFontSize, thickness, textScale),
+      "rule": "fontScalesWithThickness"
+    };
   }
 
   // The bar's sections, start to end
