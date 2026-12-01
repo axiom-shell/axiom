@@ -70,12 +70,12 @@ Item {
     if (!root.occupied || !(root.contentReady || still.switching))
       return null;
     const stretch = root.place.stretch;
-    const joined = root.place.joinStart || root.place.joinEnd;
+    const joined = root.place.startJoined || root.place.endJoined;
     return {
       "top": stretch ? Math.max(0, root.attachRect.y - stretch.start) : 0,
       "bottom": stretch ? Math.max(0, stretch.end - root.attachEnd) : 0,
-      "squareTop": stretch?.squareStart ?? false,
-      "squareBottom": stretch?.squareEnd ?? false,
+      "squareTop": stretch?.startSquare ?? false,
+      "squareBottom": stretch?.endSquare ?? false,
       "joined": joined,
       "wall": joined ? root.outerWall : null
     };
@@ -352,7 +352,7 @@ Item {
         // joins that its end covers there (x in the parent's window): its
         // fill runs along it to the join's fillet (joinCover), from the
         // parent's side stroke
-        readonly property var joinSpan: submenuPopup.visible && (surface.joinStart || surface.joinEnd) ? (outer.openToLeft ? {
+        readonly property var joinSpan: submenuPopup.visible && (surface.startJoined || surface.endJoined) ? (outer.openToLeft ? {
             "start": surface.inParentX + surface.width - surface.joinCover,
             "end": surface.inParentX + surface.width
           } : {
@@ -379,11 +379,11 @@ Item {
         boxHeight: root.shownBoxHeight
         // A side with no room for its fillet before a free end of the
         // parent's side runs straight on to it
-        flushStart: root.place.flushStart
-        flushEnd: root.place.flushEnd
+        startFlush: root.place.startFlush
+        endFlush: root.place.endFlush
         // At the parent's bar side, on the stroke it grows from
-        joinStart: root.place.joinStart
-        joinEnd: root.place.joinEnd
+        startJoined: root.place.startJoined
+        endJoined: root.place.endJoined
         straightJoins: (outer.slot?.side?.straight ?? false) || !root.joinFillets
         // The parent's side stroke leaves an anti-aliased fringe on its
         // inner side: cover it (see AttachedSurface.backfill)

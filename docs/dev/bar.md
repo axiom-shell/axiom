@@ -19,7 +19,7 @@ Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `B
 ### Ends, pills and islands
 - Each bar gets `ends` (`BarEnds.withEnds`): each end says what it meets, as a `kind` (the kinds and an end's fields: `BarEnds.qml`'s header).
 - Two pill bars merge at a corner: the bar that makes way (on the screen's longer edge) is `pillBar`, and it asks the other for a straight end (`CornerMerge`'s `endReach`) so the result is one stroke and one concave corner, as solid bars make.
-- A group is a run of widgets between a section's ends and its spacers; neighbouring groups at most `joinGap` apart join. That is one rule for pills and islands. One pill per joined group; pills too close for the fillets between them draw as one.
+- A group is a run of widgets between a section's ends and its spacers; neighbouring groups at most `mergeGap` apart join. That is one rule for pills and islands. One pill per joined group; pills too close for the fillets between them draw as one.
 - A surface joining from the perpendicular edge asks for an end pill with an `endReach` in `BarContainer.setRequest`, keyed by owner: the end pill stretches there, or a stub up to `pillConnector` long is added, never past the reach asked.
 - Floating bars (`floating: true`, `surface` `bar` or `pills`) are islands laid out like tiled windows: across, held their float gap from the border's stroke; along, ending where windows start (`BarEnds.windowInset`). Automatic float gap is the compositor's `gaps_out` on the bar's edge, so islands line up with windows.
 - `BarContainer.pillRects` holds the islands shaped as pills, so the popout code reads them as pills. Nothing joins a floating bar: its edge is a wall to the surfaces beside it.

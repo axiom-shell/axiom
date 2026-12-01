@@ -16,10 +16,10 @@ TestCase {
       "filletRadius": 28,
       "cornerRadius": 27,
       "connectorGap": 56,
-      "joinStart": false,
-      "joinEnd": false,
-      "flushStart": false,
-      "flushEnd": false,
+      "startJoined": false,
+      "endJoined": false,
+      "startFlush": false,
+      "endFlush": false,
       "detached": false,
       "detachedOffset": 0,
       "backfill": 0,
@@ -165,7 +165,7 @@ TestCase {
 
   function test_metrics_joined_and_sharp() {
     const joined = SurfaceOutline.metrics(spec({
-      "joinStart": true
+      "startJoined": true
     }));
     compare(joined.startMargin, 0);
     verify(joined.joinFillet);
@@ -182,15 +182,15 @@ TestCase {
     // A pill on a bare edge: straight off the screen edge at its start,
     // a fillet into a solid bar's stroke at its end
     const s = spec({
-      "joinStart": true,
-      "joinEnd": true,
+      "startJoined": true,
+      "endJoined": true,
       "straight": true,
       "straightJoins": true,
-      "straightJoinEnd": false
+      "endStraightJoin": false
     });
     const m = SurfaceOutline.metrics(s);
-    verify(m.straightJoinStart);
-    verify(!m.straightJoinEnd);
+    verify(m.startStraightJoin);
+    verify(!m.endStraightJoin);
     verify(!m.straightJoins);
     verify(m.joinFillet, "the end's fillet deepens the surface");
     const fp = SurfaceOutline.footprint(s, m, m.depth, m.alongLength);
@@ -198,8 +198,8 @@ TestCase {
     compare(fp.length, 2);
     // Both ends straight: no fillet anywhere
     const both = SurfaceOutline.metrics(spec({
-      "joinStart": true,
-      "joinEnd": true,
+      "startJoined": true,
+      "endJoined": true,
       "straightJoins": true
     }));
     verify(!both.joinFillet);
@@ -210,8 +210,8 @@ TestCase {
     // runs on through the row it covers past that end (joinBackfill), into
     // the squared pill it meets, rather than stopping a pixel short of it
     const s = spec({
-      "joinStart": true,
-      "joinEnd": true,
+      "startJoined": true,
+      "endJoined": true,
       "straightJoins": true,
       "joinBackfill": 1
     });
@@ -220,7 +220,7 @@ TestCase {
     compare(m.joinThroughEnd, 1);
     // Filleted joins and unjoined ends take none
     const filleted = SurfaceOutline.metrics(spec({
-      "joinStart": true,
+      "startJoined": true,
       "joinBackfill": 1
     }));
     compare(filleted.joinThroughStart, 0);
@@ -300,7 +300,7 @@ TestCase {
     const joined = spec({
       "boxDepth": 7,
       "attachFilletRadius": fit.fillet,
-      "joinStart": true
+      "startJoined": true
     });
     const j = SurfaceOutline.withBoxStart(joined, SurfaceOutline.metrics(joined), 28);
     compare(j.depth, 28 + 7 + 28 + 28, "the join's fillet at the full radius");
@@ -397,7 +397,7 @@ TestCase {
 
   function test_footprint_join_and_backfill() {
     const s = spec({
-      "joinEnd": true,
+      "endJoined": true,
       "backfill": 1
     });
     const m = SurfaceOutline.metrics(s);
@@ -443,8 +443,8 @@ TestCase {
     // running down beside it to the cap), so it can't show through the
     // cap's soft edge
     const s = spec({
-      "joinStart": true,
-      "joinEnd": true
+      "startJoined": true,
+      "endJoined": true
     });
     const m = SurfaceOutline.metrics(s);
     const w = m.alongLength, h = m.depth, v = m.farV + 28;
@@ -505,7 +505,7 @@ TestCase {
 
   function test_blur_region_joined_and_detached() {
     const joined = spec({
-      "joinStart": true,
+      "startJoined": true,
       "backfill": 3
     });
     const jm = SurfaceOutline.metrics(joined);

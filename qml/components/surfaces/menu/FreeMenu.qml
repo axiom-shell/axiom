@@ -284,8 +284,8 @@ PopoutWrapperBase {
     readonly property bool detached: root._free.detached
     readonly property bool straight: root._free.straight
     readonly property var place: root._free.place
-    readonly property bool straightJoinStart: false
-    readonly property bool straightJoinEnd: false
+    readonly property bool startStraightJoin: false
+    readonly property bool endStraightJoin: false
     readonly property int backfill: root._free.backfill
     readonly property bool onOverlayLayer: root.onOverlayLayer
     readonly property var origin: placeOnScreen.origin

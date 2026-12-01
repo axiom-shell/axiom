@@ -302,10 +302,10 @@ TestCase {
     verify(!f.straight);
     compare(f.backfill, 0);
     compare(f.place, {
-      "joinStart": false,
-      "joinEnd": false,
-      "flushStart": false,
-      "flushEnd": false
+      "startJoined": false,
+      "endJoined": false,
+      "startFlush": false,
+      "endFlush": false
     });
   }
 
@@ -371,8 +371,8 @@ TestCase {
       "bar": null,
       "barStart": 0,
       "barLength": 1000,
-      "islandFrom": 0,
-      "islandTo": 1000,
+      "islandStart": 0,
+      "islandEnd": 1000,
       "start": side(null),
       "end": side(null)
     }, extra ?? {});
@@ -384,10 +384,10 @@ TestCase {
     compare(f.lo, 20 + room);
     compare(f.hi, 1000 - 20 - room);
     // Joined ends sit on the strokes' outer edges
-    compare(f.joinFrom, 18);
-    compare(f.joinTo, 982);
+    compare(f.joinStart, 18);
+    compare(f.joinEnd, 982);
     verify(f.startEnd.joins && f.endEnd.joins);
-    compare(f.wallFrom, undefined);
+    compare(f.wallStart, undefined);
   }
 
   function test_frame_bare_edges_join_flush() {
@@ -402,8 +402,8 @@ TestCase {
       "start": bare(),
       "end": bare()
     }));
-    compare(f.joinFrom, 20);
-    compare(f.joinTo, 980);
+    compare(f.joinStart, 20);
+    compare(f.joinEnd, 980);
     verify(f.startEnd.straight);
   }
 
@@ -420,7 +420,7 @@ TestCase {
     // The box in line with the windows, its fillet past them
     const fm = SurfaceContext.filletMargin(false, 2, 12);
     compare(f.lo, 44);
-    compare(f.wallFrom, 44 - fm);
+    compare(f.wallStart, 44 - fm);
     // Its window reaches back over the reserved space to hold that fillet
     compare(f.startEnd.strokeInset, Math.ceil(34 - (44 - fm)));
     compare(f.endEnd.strokeInset, 2);
@@ -439,7 +439,7 @@ TestCase {
       })
     }));
     compare(f.lo, 66);
-    compare(f.wallFrom, 66 - fm);
+    compare(f.wallStart, 66 - fm);
     compare(f.startEnd.strokeInset, 60 - (66 - fm));
   }
 
@@ -458,8 +458,8 @@ TestCase {
     }));
     compare(f.lo, 14 + room);
     compare(f.hi, 1000 - 14 - room);
-    compare(f.wallFrom, 14 + 12);
-    compare(f.wallTo, 1000 - 14 - 12);
+    compare(f.wallStart, 14 + 12);
+    compare(f.wallEnd, 1000 - 14 - 12);
     // Its fillet starts past where windows start: no reach back
     compare(f.startEnd.strokeInset, 0);
     compare(f.endEnd.strokeInset, 0);
@@ -472,7 +472,7 @@ TestCase {
     // windows at either end (reserved plus gaps_out, no nearer than the
     // frame line), not the frame's corner room a fillet needs
     const transparent = Object.assign(bar("none"), {
-      "extent": 30
+      "depth": 30
     });
     const f = SurfaceContext.frame(params({
       "bar": transparent,
@@ -489,7 +489,7 @@ TestCase {
     verify(!f.startEnd.joins && !f.endEnd.joins);
     compare(f.lo, 20);
     compare(f.hi, 1000 - 44);
-    compare(f.wallTo, undefined);
+    compare(f.wallEnd, undefined);
     // No fillet to hold: its window reaches back no further
     compare(f.startEnd.strokeInset, 0);
     compare(f.endEnd.strokeInset, 0);
@@ -514,13 +514,13 @@ TestCase {
 
   function test_frame_island_bar() {
     const floating = Object.assign(bar("island"), {
-      "extent": 40,
+      "depth": 40,
       "pillDepth": 30
     });
     const f = SurfaceContext.frame(params({
       "bar": floating,
-      "islandFrom": 30,
-      "islandTo": 970,
+      "islandStart": 30,
+      "islandEnd": 970,
       // Its end held clear of a bar there: its islands already keep to
       // the windows, so no wall
       "start": side("none", {
@@ -528,7 +528,7 @@ TestCase {
       })
     }));
     verify(!f.startEnd.joins && !f.endEnd.joins);
-    compare(f.wallFrom, undefined);
+    compare(f.wallStart, undefined);
     const fm = SurfaceContext.filletMargin(false, 2, 12);
     compare(f.lo, 30 + fm);
     compare(f.hi, 970 - fm);
@@ -537,7 +537,7 @@ TestCase {
 
   function test_layout_attach_across() {
     const solid = Object.assign(bar("solid"), {
-      "extent": 40,
+      "depth": 40,
       "innerStroke": true
     });
     const base = params();
@@ -546,8 +546,8 @@ TestCase {
         "centre": 500,
         "aligned": 450,
         "length": 100,
-        "joinStart": false,
-        "joinEnd": false,
+        "startJoined": false,
+        "endJoined": false,
         "frameLine": 40,
         "reserved": 40
       }, extra));
@@ -586,7 +586,7 @@ TestCase {
     // its attach edge) in line with the windows, even where they start
     // nearer than that half gap past the bar
     const clear = Object.assign(bar("none"), {
-      "extent": 40,
+      "depth": 40,
       "innerStroke": false
     });
     const past = at({
@@ -612,7 +612,7 @@ TestCase {
     // (offBorder): its popout grows from its own inner edge, wherever it
     // lies in the stack (frameLine), and opens no stroke there
     const outerSolid = Object.assign(bar("solid"), {
-      "extent": 40,
+      "depth": 40,
       "innerStroke": false,
       "offBorder": true
     });
@@ -639,16 +639,16 @@ TestCase {
     const f = SurfaceContext.frame(base);
     const at = (kind, pills, extra) => SurfaceContext.layout(f, Object.assign({}, base, {
         "bar": Object.assign(bar(kind), {
-          "extent": 40,
+          "depth": 40,
           "pillDepth": 30,
-          "joinGap": 12
+          "mergeGap": 12
         }),
         "pills": pills,
         "centre": 500,
         "aligned": 450,
         "length": 100,
-        "joinStart": false,
-        "joinEnd": false,
+        "startJoined": false,
+        "endJoined": false,
         "frameLine": 40,
         "reserved": 40
       }, extra ?? {}));
@@ -679,9 +679,9 @@ TestCase {
     // border stroke there to open
     compare(at("pills", apart, {
       "bar": Object.assign(bar("pills"), {
-        "extent": 40,
+        "depth": 40,
         "pillDepth": 30,
-        "joinGap": 12,
+        "mergeGap": 12,
         "offBorder": true
       })
     }).ownSink, null);
@@ -689,9 +689,9 @@ TestCase {
     // a box between its pills still grows out of the border's stroke,
     // and one on a pill bar showing none clears the pills' depth past it
     const onFrame = Object.assign(bar("pills"), {
-      "extent": 40,
+      "depth": 40,
       "pillDepth": 40,
-      "joinGap": 12,
+      "mergeGap": 12,
       "stripCover": 7
     });
     const framed = at("pills", apart, {
@@ -725,9 +725,9 @@ TestCase {
     const base = params();
     const f = SurfaceContext.frame(base);
     const pillBar = Object.assign(bar("pills"), {
-      "extent": 40,
+      "depth": 40,
       "pillDepth": 30,
-      "joinGap": 12
+      "mergeGap": 12
     });
     const at = (barSpec, pills, extra) => Object.assign({}, base, {
         "bar": barSpec,
@@ -735,8 +735,8 @@ TestCase {
         "centre": 500,
         "aligned": 450,
         "length": 100,
-        "joinStart": false,
-        "joinEnd": false,
+        "startJoined": false,
+        "endJoined": false,
         "frameLine": 40,
         "reserved": 40
       }, extra ?? {});
@@ -775,9 +775,9 @@ TestCase {
     compare(SurfaceContext.contentFrom(at(onFrame, [])), 7 + (40 - base.stroke - 7));
     for (const kind of ["pills", "islandPills"]) {
       const barSpec = Object.assign(bar(kind), {
-        "extent": 40,
+        "depth": 40,
         "pillDepth": 30,
-        "joinGap": 12
+        "mergeGap": 12
       });
       compare(SurfaceContext.contentFrom(at(barSpec, [
         {
@@ -787,7 +787,7 @@ TestCase {
       ])), kind === "pills" ? 28 : 38, kind);
     }
     const clear = Object.assign(bar("none"), {
-      "extent": 40,
+      "depth": 40,
       "innerStroke": false
     });
     const past = at(clear, [], {
@@ -805,9 +805,9 @@ TestCase {
     const f = SurfaceContext.frame(base);
     for (const kind of ["pills", "islandPills"]) {
       const pillBar = Object.assign(bar(kind), {
-        "extent": 40,
+        "depth": 40,
         "pillDepth": 30,
-        "joinGap": 12
+        "mergeGap": 12
       });
       const l = SurfaceContext.layout(f, Object.assign({}, base, {
         "bar": pillBar,
@@ -821,8 +821,8 @@ TestCase {
         "centre": 500,
         "aligned": 450,
         "length": 100,
-        "joinStart": false,
-        "joinEnd": false,
+        "startJoined": false,
+        "endJoined": false,
         "frameLine": 40,
         "reserved": 40
       }));
@@ -842,16 +842,16 @@ TestCase {
     const f = SurfaceContext.frame(base);
     const at = extra => SurfaceContext.layout(f, Object.assign({}, base, {
         "bar": Object.assign(bar("pills"), {
-          "extent": 40,
+          "depth": 40,
           "pillDepth": 30,
-          "joinGap": 12
+          "mergeGap": 12
         }),
         "pills": [],
         "centre": 500,
         "aligned": 450,
         "length": 100,
-        "joinStart": false,
-        "joinEnd": false,
+        "startJoined": false,
+        "endJoined": false,
         "frameLine": 40,
         "reserved": 40
       }, extra));
@@ -878,8 +878,8 @@ TestCase {
         "centre": 500,
         "aligned": 450,
         "length": 100,
-        "joinStart": false,
-        "joinEnd": false,
+        "startJoined": false,
+        "endJoined": false,
         "frameLine": 0,
         "reserved": 0
       }, extra));
@@ -892,7 +892,7 @@ TestCase {
     verify(bare.straight);
     compare(at({
       "bar": Object.assign(bar("none"), {
-        "extent": 40
+        "depth": 40
       }),
       "frameLine": 40,
       "reserved": 40
@@ -910,8 +910,8 @@ TestCase {
         "centre": 500,
         "aligned": 450,
         "length": 100,
-        "joinStart": false,
-        "joinEnd": false,
+        "startJoined": false,
+        "endJoined": false,
         "frameLine": 14,
         "reserved": 14
       }, extra));
@@ -937,9 +937,9 @@ TestCase {
       "across": 10
     }).attachFill, 0, "held");
     const pills = kind => Object.assign(bar(kind), {
-        "extent": 40,
+        "depth": 40,
         "pillDepth": 30,
-        "joinGap": 12
+        "mergeGap": 12
       });
     const floating = {
       "frameLine": 54,
@@ -982,7 +982,7 @@ TestCase {
     verify(onPill.onPill);
     compare(onPill.attachFill, 0, "on a pill");
     const clear = Object.assign(bar("none"), {
-      "extent": 40,
+      "depth": 40,
       "innerStroke": false
     });
     compare(at(Object.assign({
@@ -1000,12 +1000,12 @@ TestCase {
         "centre": 500,
         "aligned": 450,
         "length": 100,
-        "joinStart": false,
-        "joinEnd": false,
+        "startJoined": false,
+        "endJoined": false,
         "frameLine": 40,
         "reserved": 40,
         "bar": Object.assign(bar("none"), {
-          "extent": 40
+          "depth": 40
         })
       }, extra));
     verify(at({}).slidesFromEdge);
@@ -1014,7 +1014,7 @@ TestCase {
     compare(SurfaceContext.slideFrom(plain), plain.attachAt);
     const inside = at({
       "bar": Object.assign(bar("none"), {
-        "extent": 40,
+        "depth": 40,
         "insideBorder": true
       })
     });
@@ -1052,7 +1052,7 @@ TestCase {
     compare(SurfaceContext.slideFrom(close), 40 + 20 - base.gap / 2);
     // Past a floating bar showing no islands
     const plainIsland = Object.assign(bar("island"), {
-      "extent": 40,
+      "depth": 40,
       "island": true
     });
     verify(at({
@@ -1061,7 +1061,7 @@ TestCase {
     }).slidesFromEdge, "a floating bar showing no islands");
     // Not a box of its own: it grows out of what's there
     const solid = Object.assign(bar("solid"), {
-      "extent": 40,
+      "depth": 40,
       "innerStroke": true
     });
     verify(!at({
@@ -1124,12 +1124,12 @@ TestCase {
       "stretchFrom": 0,
       "stretchTo": 1000
     };
-    const row = (tag, extra, fillet, end, squareEnd) => ({
+    const row = (tag, extra, fillet, end, endSquare) => ({
           "tag": tag,
           "p": Object.assign({}, base, extra),
           "fillet": fillet,
           "end": end,
-          "squareEnd": squareEnd
+          "endSquare": endSquare
         });
     return [
       // Short of the neighbour by more than the merge: straight, squared
@@ -1188,7 +1188,7 @@ TestCase {
     const j = SurfaceContext.submenuJoin(data.p);
     compare(j.fillet, data.fillet);
     compare(j.stretch.end, data.end);
-    compare(j.stretch.squareEnd, data.squareEnd);
+    compare(j.stretch.endSquare, data.endSquare);
     compare(j.stretch.index, 1);
   }
 
@@ -1221,12 +1221,12 @@ TestCase {
       "wall": 350
     }));
     compare(straight.stretch.start, 350);
-    verify(straight.stretch.squareStart);
+    verify(straight.stretch.startSquare);
     const landed = SurfaceContext.submenuJoin(Object.assign({}, p, {
       "wall": 250
     }));
     compare(landed.stretch.start, 222);
-    verify(!landed.stretch.squareStart);
+    verify(!landed.stretch.startSquare);
   }
 
   function test_submenu_join_off_a_pill() {
@@ -1278,7 +1278,7 @@ TestCase {
       "wanted": 380
     });
     compare(cornered.end, 500 - need);
-    verify(!cornered.flushEnd);
+    verify(!cornered.endFlush);
     // Just short of a free end, nudged up to it, running flush (further
     // short, nudged back for its fillet, whichever is nearer)
     const free = at({
@@ -1286,21 +1286,21 @@ TestCase {
       "freeBottom": true
     });
     compare(free.end, 500);
-    verify(free.flushEnd);
+    verify(free.endFlush);
     compare(free.grow, 0);
     const back = at({
       "wanted": 380,
       "freeBottom": true
     });
     compare(back.end, 500 - need);
-    verify(!back.flushEnd);
+    verify(!back.endFlush);
     // Joined at the bar side, it reaches the stroke there
     const joined = at({
       "wanted": 110,
       "joinTop": true,
       "joinLine": 60
     });
-    verify(joined.joinStart);
+    verify(joined.startJoined);
     compare(joined.start, 60);
     // Kept on the screen
     compare(at({
@@ -1330,6 +1330,6 @@ TestCase {
       "radius": 0
     });
     compare(sharp.start, 100);
-    verify(sharp.flushStart);
+    verify(sharp.startFlush);
   }
 }

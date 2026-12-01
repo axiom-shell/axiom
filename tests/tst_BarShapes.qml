@@ -142,13 +142,13 @@ TestCase {
       "name": "rounded",
       "ends": "shaped"
     }, "powerline", false, 1, 3, 30, 20);
-    compare([opaque.seamStart, opaque.seamEnd], [false, false]);
-    compare([clear.seamStart, clear.seamEnd], [true, true]);
+    compare([opaque.startSeam, opaque.endSeam], [false, false]);
+    compare([clear.startSeam, clear.endSeam], [true, true]);
     const alone = BarShapes.segment({
       "name": "rounded",
       "ends": "shaped"
     }, "separate", false, 0, 1, 30, 20);
-    compare([alone.seamStart, alone.seamEnd], [false, false]);
+    compare([alone.startSeam, alone.endSeam], [false, false]);
   }
 
   function test_shown_start_follows_the_cap_before() {
@@ -293,11 +293,11 @@ TestCase {
       "startCap": "slant",
       "endCap": "flat",
       "vertical": false,
-      "seamStart": false,
-      "seamEnd": false,
+      "startSeam": false,
+      "endSeam": false,
       "tab": null,
-      "openStart": false,
-      "openEnd": false
+      "startOpen": false,
+      "endOpen": false
     });
     const t = BarTabs.tab(6, 26, 0, true, [null, null]);
     const o = BarShapes.outline({
@@ -307,13 +307,13 @@ TestCase {
       "startCap": "tab",
       "endCap": "tab",
       "vertical": true,
-      "seamStart": true,
-      "seamEnd": true,
+      "startSeam": true,
+      "endSeam": true,
       "tab": t,
-      "openStart": true,
-      "openEnd": true
+      "startOpen": true,
+      "endOpen": true
     });
-    compare([o.radius, o.vertical, o.seamStart, o.seamEnd, o.openStart, o.openEnd], [6, true, true, true, true, true]);
+    compare([o.radius, o.vertical, o.startSeam, o.endSeam, o.startOpen, o.endOpen], [6, true, true, true, true, true]);
     compare(o.tab, t);
   }
 

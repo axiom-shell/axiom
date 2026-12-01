@@ -44,7 +44,7 @@ var rows = [
     "expect": {
       "bars": [
         {
-          "extent": 34,
+          "depth": 34,
           "zone": 27,
           "kind": "solid",
           "edgeName": "top",
@@ -71,7 +71,7 @@ var rows = [
     "expect": {
       "bars": [
         {
-          "extent": 34,
+          "depth": 34,
           "zone": 27,
           "kind": "solid",
           "edgeName": "top",
@@ -364,6 +364,40 @@ var rows = [
           "layerRank": 0,
           "attachId": "inner",
           "layerNamespace": "axiom-bar-pill-long"
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-15",
+    "why": "a bar names its kind and its depth, and the depth is not called extent",
+    "call": "model",
+    "fixture": "topIslandBottomIslandPillsLeftTransparent",
+    "expect": {
+      "bars": [
+        {
+          "id": "top",
+          "kind": "island",
+          "depth": 46,
+          "extent": {
+            "$absent": true
+          }
+        },
+        {
+          "id": "bottom",
+          "kind": "islandPills",
+          "depth": 46,
+          "extent": {
+            "$absent": true
+          }
+        },
+        {
+          "id": "left",
+          "kind": "none",
+          "depth": 34,
+          "extent": {
+            "$absent": true
+          }
         }
       ]
     }

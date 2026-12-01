@@ -138,14 +138,14 @@ QtObject {
   // were at the top, then flipped across when it's at the far side, and
   // swapped on a vertical bar (each a reflection, which flips the arcs).
   // The sides lie `inset` in, but the outer edge keeps none, nor an open
-  // end (the spec's `openStart`/`openEnd`). `grow` moves
+  // end (the spec's `startOpen`/`endOpen`). `grow` moves
   // the lines that far in from the shape's own while round corners keep
   // their centres (a double outline's lines, BarOutlines.offsetPath): the inner
   // corners' radius less it, a fillet's or a bound's curve's more or less.
   function sides(o, inset, grow) {
     const length = o.length, across = o.across, vertical = o.vertical, tab = o.tab;
     const h = Math.max(0, across - inset);
-    const along0 = o.openStart ? 0 : inset, along1 = o.openEnd ? 0 : inset;
+    const along0 = o.startOpen ? 0 : inset, along1 = o.endOpen ? 0 : inset;
     const room = Math.max(0, length - along0 - along1);
     const r = Math.max(0, Math.min(tab.radius - grow, room / 2, h / 2));
     const flip = !tab.outerStart;

@@ -60,7 +60,7 @@ QtObject {
   // section's runPlaces as drawn), its widgets at `offsets` and `sizes`
   // along the section (as laid out): { first, last (its first and last
   // members), startCap, endCap (its first's start cap and its last's
-  // end), openStart, openEnd (carried on from the section before, and on
+  // end), startOpen, endOpen (carried on from the section before, and on
   // into the next: its stroke left open there, so no divider shows at the
   // join), reach (on past its end into the next section's run, reachOn),
   // from, to (along the section, for the bar's gradient: one strip of it
@@ -74,8 +74,8 @@ QtObject {
       "last": last,
       "startCap": root.segmentAt(ctx, firstPlace).startCap,
       "endCap": root.segmentAt(ctx, lastPlace).endCap,
-      "openStart": (firstPlace?.index ?? 0) > 0,
-      "openEnd": lastPlace !== null && lastPlace.index < lastPlace.count - 1,
+      "startOpen": (firstPlace?.index ?? 0) > 0,
+      "endOpen": lastPlace !== null && lastPlace.index < lastPlace.count - 1,
       "reach": reach,
       "from": offsets[first] ?? 0,
       "to": (offsets[last] ?? 0) + (sizes[last] ?? 0) + reach
@@ -84,12 +84,12 @@ QtObject {
 
   // The separator marks of a section whose widgets are `sizes` long as
   // allocated, `divides` (a divider of their own: the Separator), `fills`
-  // (spacers), its end joining the next section (`joinEnd`): one per
+  // (spacers), its end joining the next section (`endJoined`): one per
   // widget, { shown, joined }. A mark follows a shown widget, in the gap
   // to the next shown one or, after the last
   // widget (not a spacer) where the section joins the next, in the gap
   // between them (`joined`); never beside a divider.
-  function marks(sizes, divides, fills, joinEnd) {
+  function marks(sizes, divides, fills, endJoined) {
     let last = -1;
     for (let i = sizes.length - 1; i >= 0; i--) {
       if (sizes[i] > 0 && !fills[i]) {
@@ -105,7 +105,7 @@ QtObject {
           break;
         }
       }
-      const joined = next < 0 && i === last && joinEnd;
+      const joined = next < 0 && i === last && endJoined;
       const between = size > 0 && (next >= 0 || joined);
       return {
         "shown": between && !(divides[i] ?? false) && !(divides[next] ?? false),
@@ -121,8 +121,8 @@ QtObject {
   // contentAcross (its content's extent across the bar, px:
   // BarWidgetHost.contentAcross; the bar's thickness when left out) };
   // `section` { first,
-  // last (its first and last widgets with something to show), joinStart,
-  // joinEnd (its ends join the next sections) }. With a background, the
+  // last (its first and last widgets with something to show), startJoined,
+  // endJoined (its ends join the next sections) }. With a background, the
   // room its caps keep (segmentAt); without, the loose gap from a
   // neighbour (none at the section's ends, unless joined there)
   function insets(ctx, place, host, index, section) {
@@ -139,8 +139,8 @@ QtObject {
       };
     }
     return {
-      "lead": (index > section.first || section.joinStart) && !host.fills ? ctx.looseGap : 0,
-      "trail": (index < section.last || section.joinEnd) && !host.fills ? ctx.looseGap : 0
+      "lead": (index > section.first || section.startJoined) && !host.fills ? ctx.looseGap : 0,
+      "trail": (index < section.last || section.endJoined) && !host.fills ? ctx.looseGap : 0
     };
   }
 }

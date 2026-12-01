@@ -35,7 +35,7 @@ Item {
   readonly property bool _dashed: stroke === "dashed" || stroke === "dotted"
   // A line square to every edge `inset` in, the caps' at a seam on it
   function _offset(inset) {
-    return BarOutlines.offsetPath(root.outline, inset, root.outline.seamStart ? inset - root._half : inset, root.outline.seamEnd ? inset - root._half : inset);
+    return BarOutlines.offsetPath(root.outline, inset, root.outline.startSeam ? inset - root._half : inset, root.outline.endSeam ? inset - root._half : inset);
   }
 
   // The strokes, in `ink`

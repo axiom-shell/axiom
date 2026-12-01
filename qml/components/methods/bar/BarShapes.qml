@@ -197,13 +197,13 @@ QtObject {
   // there) }; a radius or outline it leaves out is none, a `capped`
   // true), `grouping` (look.grouping) and `opaque` (its `opaque` trait):
   // { startCap, endCap, shownStart, levelStartCap, levelEndCap, back,
-  // lead, trail, seamStart, seamEnd }. `back` is how far its background
+  // lead, trail, startSeam, endSeam }. `back` is how far its background
   // reaches back under the one before; `lead`/`trail` the room its
   // content keeps at each end: at the run's ends clear of its cap and
   // stroke at the content's edges (_clearOf). In a merged run only the
   // run's ends have caps (the run is one background). `opaque`: the fill hides
   // what's under it, so a powerline segment can start square beneath the
-  // one before instead of fitting against it. `seamStart`/`seamEnd`: that end meets a
+  // one before instead of fitting against it. `startSeam`/`endSeam`: that end meets a
   // neighbour's edge to edge, so an outline there is drawn on the seam
   // (see path). `shownStart`: the start as it shows, where the cap before
   // covers a square start: the shape it's outlined and hit-tested in.
@@ -238,8 +238,8 @@ QtObject {
       "back": !first && powerline ? join : 0,
       "lead": first ? clear(ends[0]) : 0,
       "trail": (last ? clear(ends[1]) : 0) + shift,
-      "seamStart": !first && powerline && !opaque,
-      "seamEnd": !last && powerline && !opaque
+      "startSeam": !first && powerline && !opaque,
+      "endSeam": !last && powerline && !opaque
     };
   }
 
@@ -300,9 +300,9 @@ QtObject {
   // An outline spec (what BarOutlines draws and BarTabs' sides lie in):
   // a background `length` along the bar and `across` it (on a vertical bar
   // the length runs down), round caps of `radius`, its `startCap` and
-  // `endCap`; `seamStart`/`seamEnd`: that end meets a powerline
+  // `endCap`; `startSeam`/`endSeam`: that end meets a powerline
   // neighbour edge to edge (segment's); `tab`: a tab's shape (BarTabs.tab)
-  // or null; `openStart`/`openEnd`: a merged run carries on past that end
+  // or null; `startOpen`/`endOpen`: a merged run carries on past that end
   // into the next section's, drawn apart. What `o` leaves out is 0, false
   // or null.
   function outline(o) {
@@ -313,11 +313,11 @@ QtObject {
       "startCap": o.startCap ?? "flat",
       "endCap": o.endCap ?? "flat",
       "vertical": o.vertical === true,
-      "seamStart": o.seamStart === true,
-      "seamEnd": o.seamEnd === true,
+      "startSeam": o.startSeam === true,
+      "endSeam": o.endSeam === true,
       "tab": o.tab ?? null,
-      "openStart": o.openStart === true,
-      "openEnd": o.openEnd === true
+      "startOpen": o.startOpen === true,
+      "endOpen": o.endOpen === true
     };
   }
 

@@ -85,7 +85,7 @@ PanelWindow {
   // bar's shade (scrimReach, held whether or not a shade shows, so the
   // window never grows when the wallpaper changes); click-through (see
   // mask), and not reserved
-  readonly property int thickness: barConfig.extent + Math.max(barConfig.pills ? Appearance.borderRadius : 0, barConfig.shadowReach, barConfig.scrimReach ?? 0)
+  readonly property int thickness: barConfig.depth + Math.max(barConfig.pills ? Appearance.borderRadius : 0, barConfig.shadowReach, barConfig.scrimReach ?? 0)
   implicitHeight: barConfig.vertical ? 0 : thickness
   implicitWidth: barConfig.vertical ? thickness : 0
 
@@ -129,7 +129,7 @@ PanelWindow {
   // from its outer edge for its extent
   function _slotRect() {
     const across = root.barConfig.outer;
-    const depth = root.barConfig.extent;
+    const depth = root.barConfig.depth;
     const w = root.screen.width, h = root.screen.height;
     if (root.barConfig.top)
       return Qt.rect(0, across, w, depth);
@@ -267,8 +267,8 @@ PanelWindow {
       id: bar
       x: root.barConfig.vertical ? (root.barConfig.right ? parent.width - width + root.slide : -root.slide) : 0
       y: root.barConfig.vertical ? 0 : (root.barConfig.bottom ? parent.height - height + root.slide : -root.slide)
-      width: root.barConfig.vertical ? root.barConfig.extent : parent.width
-      height: root.barConfig.vertical ? parent.height : root.barConfig.extent
+      width: root.barConfig.vertical ? root.barConfig.depth : parent.width
+      height: root.barConfig.vertical ? parent.height : root.barConfig.depth
       barConfig: root.barConfig
       window: root
       screen: root.screen

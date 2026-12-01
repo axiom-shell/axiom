@@ -324,7 +324,7 @@ TestCase {
     const bar = Fixtures.bar({
       "surface": "none"
     }, env);
-    compare(bar.scrimReach, Math.ceil(bar.extent / 2));
+    compare(bar.scrimReach, Math.ceil(bar.depth / 2));
     verify(bar.scrim > 0, "a checker wallpaper is shaded");
     const solid = Fixtures.bar({
       "surface": "solid"

@@ -195,8 +195,8 @@ QtObject {
       "bar": root.barConfig,
       "barStart": root.barStart,
       "barLength": root._barLength,
-      "islandFrom": root.barStart + (root.container?.islandFrom ?? 0),
-      "islandTo": root.barStart + (root.container?.islandEnd ?? root._barLength),
+      "islandStart": root.barStart + (root.container?.islandStart ?? 0),
+      "islandEnd": root.barStart + (root.container?.islandEnd ?? root._barLength),
       "start": root._side(root.startSide, root.barConfig?.ends?.start?.held ?? false),
       "end": root._side(root.endSide, root.barConfig?.ends?.end?.held ?? false)
     })
@@ -216,14 +216,14 @@ QtObject {
   readonly property real innerEnd: root._fromScreen(root._span - root._params.end.reserved)
   readonly property real lo: root._fromScreen(root.frame.lo)
   readonly property real hi: root._fromScreen(root.frame.hi)
-  readonly property real joinFrom: root._fromScreen(root.frame.joinFrom)
-  readonly property real joinTo: root._fromScreen(root.frame.joinTo)
+  readonly property real joinStart: root._fromScreen(root.frame.joinStart)
+  readonly property real joinEnd: root._fromScreen(root.frame.joinEnd)
   // The perpendicular strokes' outer edges (a floating bar's island
   // reach): what a stroke the box grows from reaches to without it
   readonly property real strokeFrom: root._fromScreen(root.frame.strokeFrom)
   readonly property real strokeTo: root._fromScreen(root.frame.strokeTo)
-  readonly property real islandFrom: root._fromScreen(root.frame.islandFrom)
-  readonly property real islandTo: root._fromScreen(root.frame.islandTo)
+  readonly property real islandStart: root._fromScreen(root.frame.islandStart)
+  readonly property real islandEnd: root._fromScreen(root.frame.islandEnd)
   // ...and as distances in from the inner sides
   readonly property real insetStart: root.lo - root.innerStart
   readonly property real insetEnd: root.innerEnd - root.hi
@@ -232,8 +232,8 @@ QtObject {
   readonly property bool atIsland: root.island && (root.container?.pillRects?.length ?? 0) > 0
   // Which ends it joins, from where it would rest
   readonly property var _joins: SurfaceContext.joinsOf(root.frame, root._toScreen(root.probeStart), root.probeLength, root.connectorGap)
-  readonly property bool joinStart: root._joins.joinStart
-  readonly property bool joinEnd: root._joins.joinEnd
+  readonly property bool startJoined: root._joins.startJoined
+  readonly property bool endJoined: root._joins.endJoined
   // The followed bar's pills or islands, in screen coordinates
   readonly property var _pills: root.pillBar ? (root.container?.pillRects ?? []).map(p => Object.assign({}, p, {
       "start": p.start + root.barStart
@@ -248,8 +248,8 @@ QtObject {
     "centre": root._toScreen(root.centre),
     "aligned": root._toScreen(root.aligned),
     "length": root.contentLength,
-    "joinStart": root.joinStart,
-    "joinEnd": root.joinEnd,
+    "startJoined": root.startJoined,
+    "endJoined": root.endJoined,
     // The followed bar's own inner side (a bar popout's, past the
     // connected bars inside its own), wherever it lies among the bars
     // stacked on the edge; else the innermost's
@@ -359,7 +359,7 @@ QtObject {
     "before": root.submenu?.openToLeft ?? false,
     "radius": Appearance.borderRadius,
     "stroke": Appearance.borderWidth,
-    "merge": root.barConfig?.joinGap ?? 0,
+    "merge": root.barConfig?.mergeGap ?? 0,
     "own": root._ownPill,
     "pills": root.onPill ? (root.container?.pillRects ?? []).map(p => Object.assign({}, p, {
         "start": p.start - root._toBar
@@ -472,27 +472,27 @@ QtObject {
     screen: root.screen
     owner: root.owner + ":joinStartStroke"
     sink: root.startEnd.sink
-    span: !root._hollow && root.attachedSurface?.joinStart ? root._joinSpan(true) : null
+    span: !root._hollow && root.attachedSurface?.startJoined ? root._joinSpan(true) : null
   }
   property StrokeOpening _endOpening: StrokeOpening {
     screen: root.screen
     owner: root.owner + ":joinEndStroke"
     sink: root.endEnd.sink
-    span: !root._hollow && root.attachedSurface?.joinEnd ? root._joinSpan(false) : null
+    span: !root._hollow && root.attachedSurface?.endJoined ? root._joinSpan(false) : null
   }
 
   // Joined ends run straight off a bare screen edge, or into a pill bar's
   // stub where its pill doesn't already run on past the wall
   // (PillBarJoin.filleted)
-  readonly property bool straightJoinStart: root.startEnd.straight || (root._startPill.joined && !root._startPill.filleted)
-  readonly property bool straightJoinEnd: root.endEnd.straight || (root._endPill.joined && !root._endPill.filleted)
+  readonly property bool startStraightJoin: root.startEnd.straight || (root._startPill.joined && !root._startPill.filleted)
+  readonly property bool endStraightJoin: root.endEnd.straight || (root._endPill.joined && !root._endPill.filleted)
   property PillBarJoin _startPill: PillBarJoin {
     screen: root.screen
     edge: root.edge
     side: root.startSide
-    owner: root.owner + ":joinStart"
+    owner: root.owner + ":startJoined"
     open: root.open
-    joined: root.place.joinStart && root.startEnd.sink === "pillBar"
+    joined: root.place.startJoined && root.startEnd.sink === "pillBar"
     showing: root.showing
     hollow: root._hollow
     joinReach: root.joinReach
@@ -503,9 +503,9 @@ QtObject {
     screen: root.screen
     edge: root.edge
     side: root.endSide
-    owner: root.owner + ":joinEnd"
+    owner: root.owner + ":endJoined"
     open: root.open
-    joined: root.place.joinEnd && root.endEnd.sink === "pillBar"
+    joined: root.place.endJoined && root.endEnd.sink === "pillBar"
     showing: root.showing
     hollow: root._hollow
     joinReach: root.joinReach

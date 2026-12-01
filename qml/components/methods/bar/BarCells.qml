@@ -24,7 +24,7 @@ QtObject {
   // BarLayout.runPlaces; null alone), in a look's `shape` and `grouping`
   // (BarShapes.segment's), its content `content` high across (segment's):
   // segment's { startCap, endCap, shownStart, back, lead, trail,
-  // seamStart, seamEnd }.
+  // startSeam, endSeam }.
   //   separate   each cell alone, in the shape's own ends
   //   powerline  the cells chain on in the bar's chain: the widget's first
   //              cell takes the cap the segment before it expects, its last
@@ -55,8 +55,8 @@ QtObject {
           "back": s.back,
           "lead": lead,
           "trail": trail,
-          "seamStart": s.seamStart,
-          "seamEnd": s.seamEnd
+          "startSeam": s.startSeam,
+          "endSeam": s.endSeam
         });
     if (grouping !== "powerline" && grouping !== "merged")
       return pick(lone, lone.startCap, lone.endCap, lone.lead, lone.trail);
@@ -139,8 +139,8 @@ QtObject {
       "outline": s ? {
         "startCap": s.startCap,
         "endCap": s.endCap,
-        "seamStart": s.seamStart,
-        "seamEnd": s.seamEnd,
+        "startSeam": s.startSeam,
+        "endSeam": s.endSeam,
         "tab": shape.tab
       } : {
         "startCap": "round",

@@ -325,18 +325,6 @@
       "OverlayPanel:keptTimer"
     ]
   },
-  "qml/components/hosts/popout/AttachedSurface.qml": {
-    "side-order": [
-      "_straightJoinEnd:_straightJoinEnd",
-      "_straightJoinStart:_straightJoinStart",
-      "flushEnd:flushEnd",
-      "flushStart:flushStart",
-      "joinEnd:joinEnd",
-      "joinStart:joinStart",
-      "straightJoinEnd:straightJoinEnd",
-      "straightJoinStart:straightJoinStart"
-    ]
-  },
   "qml/components/hosts/popout/BarPopouts.qml": {
     "handler-shaped-property": [
       "onOverlayLayer:onOverlayLayer"
@@ -352,14 +340,7 @@
     ],
     "retired": [
       "insetStart:insetStart",
-      "strokeInsetStart:strokeInsetStart",
-      "submenuJoin:joinGap"
-    ],
-    "side-order": [
-      "joinEnd:joinEnd",
-      "joinStart:joinStart",
-      "straightJoinEnd:straightJoinEnd",
-      "straightJoinStart:straightJoinStart"
+      "strokeInsetStart:strokeInsetStart"
     ],
     "spelling": [
       "centre:centre"
@@ -372,10 +353,6 @@
     "retired": [
       "startInset:insetStart",
       "startStrokeInset:strokeInsetStart"
-    ],
-    "side-order": [
-      "joinEnd:joinEnd",
-      "joinStart:joinStart"
     ],
     "spelling": [
       "triggerCentre:triggerCentre"
@@ -391,11 +368,6 @@
     ],
     "timer-name": [
       "EdgeTrigger:hoverTimer"
-    ]
-  },
-  "qml/components/hosts/popout/PillBarJoin.qml": {
-    "retired": [
-      "filleted:joinGap"
     ]
   },
   "qml/components/hosts/popout/PopoutAnchor.qml": {
@@ -425,10 +397,6 @@
     ]
   },
   "qml/components/hosts/popout/SubmenuSide.qml": {
-    "side-order": [
-      "joinEnd:joinEnd",
-      "joinStart:joinStart"
-    ],
     "spelling": [
       "boxCentreX:boxCentreX",
       "boxCentreY:boxCentreY"
@@ -591,10 +559,6 @@
       "joins:lo",
       "modesAt:s",
       "place:s"
-    ],
-    "side-order": [
-      "_offPills:flushEnd",
-      "_offPills:flushStart"
     ],
     "spelling": [
       "pillAt:centre"
@@ -930,9 +894,6 @@
       "layout:hi",
       "layout:lo"
     ],
-    "retired": [
-      "layout:joinGap"
-    ],
     "short-params": [
       "contentFrom:p",
       "end:e",
@@ -947,12 +908,6 @@
       "submenuJoin:p",
       "submenuPlace:p",
       "wallAt:fm"
-    ],
-    "side-order": [
-      "free:flushEnd",
-      "free:flushStart",
-      "free:joinEnd",
-      "free:joinStart"
     ]
   },
   "qml/components/methods/SurfaceOutline.qml": {
@@ -1181,9 +1136,6 @@
       "edgesOn:edgesOn"
     ],
     "object-keys": [
-      "crossGeometry:extent",
-      "crossGeometry:extent#2",
-      "crossGeometry:extent#3",
       "endsOf:from"
     ],
     "positional-args": [
@@ -1191,9 +1143,6 @@
     ]
   },
   "qml/components/methods/bar/BarEnrich.qml": {
-    "object-keys": [
-      "enrich:extent"
-    ],
     "unit-suffix": [
       "fontSize:/ 100"
     ]
@@ -1223,19 +1172,6 @@
       "overflowHidden:overflowHidden",
       "pillRects:pillRects",
       "sectionRooms:sectionRooms"
-    ],
-    "retired": [
-      "joinGroups:joinGap"
-    ],
-    "side-order": [
-      "endReaches:joinEnd",
-      "endReaches:joinEnd#2",
-      "endReaches:joinEnd#3",
-      "endReaches:joinStart",
-      "endReaches:joinStart#2",
-      "endReaches:joinStart#3",
-      "islandRects:joinEnd",
-      "islandRects:joinStart"
     ]
   },
   "qml/components/methods/bar/BarLook.qml": {
@@ -1458,18 +1394,7 @@
     "getter-pairs": [
       "barAt:barAt"
     ],
-    "retired": [
-      "_endReach:joinGap",
-      "joinedGroups:joinGap",
-      "pillShapes:joinGap"
-    ],
     "side-order": [
-      "BarContainer:joinEnd",
-      "BarContainer:joinStart",
-      "BarContainer:squareEnd",
-      "BarContainer:squareEnd#2",
-      "BarContainer:squareStart",
-      "BarContainer:squareStart#2",
       "sectionJoins:chainEnd",
       "sectionJoins:chainStart"
     ]
@@ -1522,20 +1447,12 @@
     ],
     "side-order": [
       "chainEnd:chainEnd",
-      "chainStart:chainStart",
-      "joinEnd:joinEnd",
-      "joinStart:joinStart"
+      "chainStart:chainStart"
     ]
   },
   "qml/components/surfaces/bar/look/CellLook.qml": {
     "handler-shaped-property": [
       "onBar:onBar"
-    ]
-  },
-  "qml/components/surfaces/bar/look/LevelFill.qml": {
-    "side-order": [
-      "seamEnd:seamEnd",
-      "seamStart:seamStart"
     ]
   },
   "qml/components/surfaces/bar/look/MarginClip.qml": {
@@ -1563,12 +1480,6 @@
   "qml/components/surfaces/bar/look/WidgetBackground.qml": {
     "forward-rename": [
       "_look:_look"
-    ],
-    "side-order": [
-      "openEnd:openEnd",
-      "openStart:openStart",
-      "seamEnd:seamEnd",
-      "seamStart:seamStart"
     ]
   },
   "qml/components/surfaces/bar/widgets/Battery/Battery.qml": {
@@ -1842,10 +1753,6 @@
     "handler-shaped-property": [
       "FreeMenu:onOverlayLayer",
       "onOverlayLayer:onOverlayLayer"
-    ],
-    "side-order": [
-      "FreeMenu:straightJoinEnd",
-      "FreeMenu:straightJoinStart"
     ],
     "timer-name": [
       "graceTimer:graceTimer"

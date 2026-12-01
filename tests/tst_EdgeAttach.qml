@@ -15,14 +15,14 @@ TestCase {
       "centre": 0,
       "aligned": 0,
       "length": 100,
-      "joinStart": false,
-      "joinEnd": false,
-      "joinFrom": -2,
-      "joinTo": 1002,
+      "startJoined": false,
+      "endJoined": false,
+      "joinStart": -2,
+      "joinEnd": 1002,
       "lo": 54,
       "hi": 946,
-      "islandFrom": 0,
-      "islandTo": 1000,
+      "islandStart": 0,
+      "islandEnd": 1000,
       "straight": false,
       "straightMerged": false,
       "gap": 56,
@@ -31,12 +31,12 @@ TestCase {
     }, extra);
   }
 
-  function pill(start, length, joinStart, joinEnd) {
+  function pill(start, length, startJoined, endJoined) {
     return {
       "start": start,
       "length": length,
-      "joinStart": joinStart ?? false,
-      "joinEnd": joinEnd ?? false
+      "startJoined": startJoined ?? false,
+      "endJoined": endJoined ?? false
     };
   }
 
@@ -254,23 +254,23 @@ TestCase {
   function test_joins() {
     // Pushed back from the start, or within a connector gap of it
     compare(EdgeAttach.joins(60, 100, 54, 946, 56, true, true), {
-      "joinStart": true,
-      "joinEnd": false
+      "startJoined": true,
+      "endJoined": false
     });
     compare(EdgeAttach.joins(200, 100, 54, 946, 56, true, true), {
-      "joinStart": false,
-      "joinEnd": false
+      "startJoined": false,
+      "endJoined": false
     });
     compare(EdgeAttach.joins(850, 100, 54, 946, 56, true, true), {
-      "joinStart": false,
-      "joinEnd": true
+      "startJoined": false,
+      "endJoined": true
     });
     // Nothing to join there
-    compare(EdgeAttach.joins(60, 100, 54, 946, 56, false, true).joinStart, false);
+    compare(EdgeAttach.joins(60, 100, 54, 946, 56, false, true).startJoined, false);
     // Content that fills any room joins both
     compare(EdgeAttach.joins(0, Infinity, 54, 946, 56, true, true), {
-      "joinStart": true,
-      "joinEnd": true
+      "startJoined": true,
+      "endJoined": true
     });
   }
 
@@ -308,15 +308,15 @@ TestCase {
     // up to where windows start, keeping their gap from what's past it
     const p = EdgeAttach.place(spec({
       "aligned": 900,
-      "wallTo": 800
+      "wallEnd": 800
     }));
-    compare([p.start, p.end, p.endMargin, p.joinEnd], [673, 773, 27, false]);
+    compare([p.start, p.end, p.endMargin, p.endJoined], [673, 773, 27, false]);
     compare(p.surfaceStart + p.surfaceLength, 800);
     const q = EdgeAttach.place(spec({
       "aligned": 0,
-      "wallFrom": 200
+      "wallStart": 200
     }));
-    compare([q.start, q.startMargin, q.joinStart, q.surfaceStart], [227, 27, false, 200]);
+    compare([q.start, q.startMargin, q.startJoined, q.surfaceStart], [227, 27, false, 200]);
   }
 
   function test_pill_stops_at_a_wall() {
@@ -328,9 +328,9 @@ TestCase {
       "centre": 900,
       "aligned": 900,
       "pillGrows": true,
-      "wallTo": 800
+      "wallEnd": 800
     }));
-    compare([p.start, p.end, p.joinEnd, p.flushEnd, p.endMargin], [673, 773, false, false, 27]);
+    compare([p.start, p.end, p.endJoined, p.endFlush, p.endMargin], [673, 773, false, false, 27]);
     compare(p.stretch, null);
     // Without one it joins the edge
     compare(EdgeAttach.place(spec({
@@ -339,7 +339,7 @@ TestCase {
       "centre": 900,
       "aligned": 900,
       "pillGrows": true
-    })).joinEnd, true);
+    })).endJoined, true);
     // A wall near what pills reach: the full fillet and the pill's full
     // corner still fit inside both, the content moving in for them
     for (const wall of [950, 990]) {
@@ -349,7 +349,7 @@ TestCase {
         "centre": 900,
         "aligned": 900,
         "pillGrows": true,
-        "wallTo": wall
+        "wallEnd": wall
       }));
       compare(q.endMargin, 27, `wall ${wall}`);
       verify(q.surfaceStart + q.surfaceLength <= wall, `wall ${wall}: surface past it`);
@@ -365,10 +365,10 @@ TestCase {
     const at = wall => EdgeAttach.place(spec({
         "island": true,
         "pills": [pill(10, 980)],
-        "islandFrom": 10,
+        "islandStart": 10,
         "centre": 50,
         "aligned": 0,
-        "wallFrom": wall
+        "wallStart": wall
       }));
     for (const wall of [30, 50, 70, 100]) {
       const p = at(wall);
@@ -388,10 +388,10 @@ TestCase {
       "centre": 600,
       "aligned": 900,
       "pillGrows": true,
-      "wallTo": 800
+      "wallEnd": 800
     }));
-    compare([p.end, p.flushEnd, p.endMargin], [773, false, 27]);
-    compare([p.stretch.end, p.stretch.squareEnd], [828, false]);
+    compare([p.end, p.endFlush, p.endMargin], [773, false, 27]);
+    compare([p.stretch.end, p.stretch.endSquare], [828, false]);
   }
 
   function test_island_stops_at_a_wall() {
@@ -400,23 +400,23 @@ TestCase {
       "pills": [pill(100, 890)],
       "centre": 900,
       "aligned": 900,
-      "wallTo": 800
+      "wallEnd": 800
     }));
-    compare([p.mode, p.end, p.flushEnd, p.endMargin], ["island", 773, false, 27]);
+    compare([p.mode, p.end, p.endFlush, p.endMargin], ["island", 773, false, 27]);
   }
 
   function test_joined_box_reaches_the_stroke() {
     const p = EdgeAttach.place(spec({
       "aligned": 60,
-      "joinStart": true
+      "startJoined": true
     }));
     compare([p.start, p.end, p.contentStart, p.contentOffset, p.grow], [-2, 160, 60, 62, 62]);
     compare([p.startMargin, p.endMargin], [0, 27]);
     // Both joined: stroke to stroke
     const both = EdgeAttach.place(spec({
       "aligned": 400,
-      "joinStart": true,
-      "joinEnd": true
+      "startJoined": true,
+      "endJoined": true
     }));
     compare([both.start, both.end, both.contentStart], [-2, 1002, 400]);
   }
@@ -432,8 +432,8 @@ TestCase {
     compare(p.pill.index, 0);
     // Its fillet won't fit before the pill's start: it runs flush into it,
     // the content staying put
-    compare([p.start, p.end, p.contentStart, p.flushStart, p.flushEnd], [100, 250, 150, true, false]);
-    compare([p.stretch.start, p.stretch.end, p.stretch.squareStart], [100, 500, true]);
+    compare([p.start, p.end, p.contentStart, p.startFlush, p.endFlush], [100, 250, 150, true, false]);
+    compare([p.stretch.start, p.stretch.end, p.stretch.startSquare], [100, 500, true]);
     // Well inside, no stretch
     compare(EdgeAttach.place(spec({
       "pills": [pill(0, 1000)],
@@ -451,9 +451,9 @@ TestCase {
       "length": 200
     }));
     compare(p.mode, "pill");
-    compare([p.start, p.end, p.flushStart, p.flushEnd], [200, 400, false, true]);
+    compare([p.start, p.end, p.startFlush, p.endFlush], [200, 400, false, true]);
     // Stretched out to the box's end, squared there
-    compare([p.stretch.index, p.stretch.start, p.stretch.end, p.stretch.squareEnd], [0, 100, 400, true]);
+    compare([p.stretch.index, p.stretch.start, p.stretch.end, p.stretch.endSquare], [0, 100, 400, true]);
     // A pill bar showing none grows from its outer edge
     compare(EdgeAttach.place(spec({
       "pillBar": true,
@@ -469,8 +469,8 @@ TestCase {
       "aligned": 50,
       "length": 200
     }));
-    compare([p.start, p.joinStart, p.flushStart, p.startMargin, p.contentStart], [-2, true, false, 0, 50]);
-    compare([p.end, p.flushEnd], [298, true]);
+    compare([p.start, p.startJoined, p.startFlush, p.startMargin, p.contentStart], [-2, true, false, 0, 50]);
+    compare([p.end, p.endFlush], [298, true]);
   }
 
   function test_pill_joins_the_edge_it_comes_within_a_gap_of() {
@@ -482,13 +482,13 @@ TestCase {
       "centre": 100,
       "aligned": 80,
       "length": 100,
-      "joinStart": true,
+      "startJoined": true,
       "pillJoins": true,
       "pillFrom": -2,
       "pillTo": 1002,
       "pillGrows": true
     }));
-    compare([p.mode, p.start, p.joinStart, p.startMargin, p.contentStart], ["pill", -2, true, 0, 80]);
+    compare([p.mode, p.start, p.startJoined, p.startMargin, p.contentStart], ["pill", -2, true, 0, 80]);
   }
 
   function test_pill_joins_the_stroke_it_runs_on_past() {
@@ -501,10 +501,10 @@ TestCase {
       "centre": 850,
       "aligned": 900,
       "length": 100,
-      "joinTo": 1002,
+      "joinEnd": 1002,
       "pillGrows": true
     }));
-    compare([p.mode, p.end, p.joinEnd, p.flushEnd, p.endMargin], ["pill", 1002, true, false, 0]);
+    compare([p.mode, p.end, p.endJoined, p.endFlush, p.endMargin], ["pill", 1002, true, false, 0]);
     compare(p.stretch, null, "the pill already reaches past it");
   }
 
@@ -519,7 +519,7 @@ TestCase {
       "centre": 850,
       "aligned": 800,
       "length": 150,
-      "joinTo": 960,
+      "joinEnd": 960,
       "pillJoins": true,
       "pillTo": 1000,
       "pillGrows": true
@@ -527,18 +527,18 @@ TestCase {
     const p = EdgeAttach.place(spec(Object.assign({}, s, {
       "joinableEnd": true
     })));
-    compare([p.end, p.joinEnd, p.flushEnd, p.endMargin], [960, true, false, 0]);
-    compare([p.stretch.end, p.stretch.joinEnd], [1000, true]);
+    compare([p.end, p.endJoined, p.endFlush, p.endMargin], [960, true, false, 0]);
+    compare([p.stretch.end, p.stretch.endJoined], [1000, true]);
     // An end that can't join still runs flush
     const q = EdgeAttach.place(spec(s));
-    compare([q.end, q.joinEnd, q.flushEnd], [990, false, true]);
+    compare([q.end, q.endJoined, q.endFlush], [990, false, true]);
     // A box keeping its fillet short of the limit is left alone
     const r = EdgeAttach.place(spec(Object.assign({}, s, {
       "joinableEnd": true,
       "aligned": 720,
       "length": 100
     })));
-    compare([r.end, r.joinEnd, r.flushEnd, r.endMargin], [820, false, false, 27]);
+    compare([r.end, r.endJoined, r.endFlush, r.endMargin], [820, false, false, 27]);
   }
 
   function test_pill_joins_the_edges_with_the_box() {
@@ -550,15 +550,15 @@ TestCase {
       "centre": 500,
       "aligned": -2,
       "length": 1004,
-      "joinStart": true,
-      "joinEnd": true,
+      "startJoined": true,
+      "endJoined": true,
       "pillJoins": true,
       "pillFrom": -3,
       "pillTo": 1003,
       "pillGrows": true
     }));
-    compare([p.mode, p.start, p.end, p.joinStart, p.joinEnd, p.flushStart, p.flushEnd], ["pill", -2, 1002, true, true, false, false]);
-    compare([p.stretch.index, p.stretch.start, p.stretch.end, p.stretch.joinStart, p.stretch.joinEnd, p.stretch.squareStart, p.stretch.squareEnd], [1, -3, 1003, true, true, false, false]);
+    compare([p.mode, p.start, p.end, p.startJoined, p.endJoined, p.startFlush, p.endFlush], ["pill", -2, 1002, true, true, false, false]);
+    compare([p.stretch.index, p.stretch.start, p.stretch.end, p.stretch.startJoined, p.stretch.endJoined, p.stretch.startSquare, p.stretch.endSquare], [1, -3, 1003, true, true, false, false]);
     // Not joining the edges, it runs flush into its pill's stretch
     const q = EdgeAttach.place(spec({
       "pills": [pill(20, 100), pill(450, 100), pill(880, 100)],
@@ -569,7 +569,7 @@ TestCase {
       "pillJoins": true,
       "pillGrows": true
     }));
-    compare([q.joinStart, q.flushStart, q.stretch.joinStart], [false, true, false]);
+    compare([q.startJoined, q.startFlush, q.stretch.startJoined], [false, true, false]);
   }
 
   function test_island_fits() {
@@ -581,7 +581,7 @@ TestCase {
       "length": 200
     }));
     compare(p.mode, "island");
-    compare([p.start, p.end, p.flushStart, p.flushEnd, p.contentOffset], [300, 500, false, false, 0]);
+    compare([p.start, p.end, p.startFlush, p.endFlush, p.contentOffset], [300, 500, false, false, 0]);
     compare(p.stretch, null);
   }
 
@@ -595,8 +595,8 @@ TestCase {
     }));
     // The content stays put; the box reaches back to the island's start
     compare([p.start, p.end, p.contentStart, p.contentOffset], [100, 320, 120, 20]);
-    compare([p.flushStart, p.flushEnd, p.startMargin, p.endMargin], [true, false, 0, 27]);
-    compare([p.stretch.start, p.stretch.end, p.stretch.squareStart, p.stretch.squareEnd], [100, 900, true, false]);
+    compare([p.startFlush, p.endFlush, p.startMargin, p.endMargin], [true, false, 0, 27]);
+    compare([p.stretch.start, p.stretch.end, p.stretch.startSquare, p.stretch.endSquare], [100, 900, true, false]);
   }
 
   function test_island_shorter_than_the_box_stretches() {
@@ -608,8 +608,8 @@ TestCase {
       "aligned": 300,
       "length": 400
     }));
-    compare([p.start, p.end, p.contentOffset, p.flushStart, p.flushEnd], [300, 700, 0, true, true]);
-    compare([p.stretch.start, p.stretch.end, p.stretch.squareStart, p.stretch.squareEnd], [300, 700, true, true]);
+    compare([p.start, p.end, p.contentOffset, p.startFlush, p.endFlush], [300, 700, 0, true, true]);
+    compare([p.stretch.start, p.stretch.end, p.stretch.startSquare, p.stretch.endSquare], [300, 700, true, true]);
   }
 
   function test_island_reaches_neighbours_within_merge() {
@@ -622,7 +622,7 @@ TestCase {
       "aligned": 150,
       "length": 200
     }));
-    compare([p.flushStart, p.flushEnd], [true, false]);
+    compare([p.startFlush, p.endFlush], [true, false]);
     compare([p.stretch.index, p.stretch.start, p.stretch.end], [0, 100, 405]);
   }
 
@@ -637,7 +637,7 @@ TestCase {
     compare(p.pill.index, 1);
     // The island stretches back under the box: its start runs flush into
     // the stretched end, its end keeps a fillet on the island
-    compare([p.start, p.end, p.contentStart, p.flushStart, p.flushEnd], [400, 600, 400, true, false]);
+    compare([p.start, p.end, p.contentStart, p.startFlush, p.endFlush], [400, 600, 400, true, false]);
     compare([p.stretch.start, p.stretch.end], [400, 800]);
   }
 
@@ -703,9 +703,9 @@ TestCase {
         "pillGrows": grows
       }));
     for (const grows of [false, true]) {
-      compare([at(100, grows).flushStart, at(100, grows).flushEnd], [true, false], "start, pillGrows " + grows);
-      compare([at(400, grows).flushStart, at(400, grows).flushEnd], [false, true], "end, pillGrows " + grows);
-      compare([at(200, grows).flushStart, at(200, grows).flushEnd], [false, false], "inside, pillGrows " + grows);
+      compare([at(100, grows).startFlush, at(100, grows).endFlush], [true, false], "start, pillGrows " + grows);
+      compare([at(400, grows).startFlush, at(400, grows).endFlush], [false, true], "end, pillGrows " + grows);
+      compare([at(200, grows).startFlush, at(200, grows).endFlush], [false, false], "inside, pillGrows " + grows);
     }
     // A radius keeps the side at the end standing on it, its fillet room
     // taken from the pill grown past it
@@ -714,7 +714,7 @@ TestCase {
       "centre": 150,
       "aligned": 100,
       "pillGrows": true
-    })).flushStart, false);
+    })).startFlush, false);
   }
 
   function test_nudge_up_to_the_pill_end() {
@@ -726,7 +726,7 @@ TestCase {
       "aligned": 120,
       "nudge": true
     }));
-    compare([p.start, p.end, p.contentStart, p.grow, p.flushStart, p.flushEnd], [100, 200, 100, 0, true, false]);
+    compare([p.start, p.end, p.contentStart, p.grow, p.startFlush, p.endFlush], [100, 200, 100, 0, true, false]);
     // The same at the end
     const q = EdgeAttach.place(spec({
       "pills": [pill(100, 400)],
@@ -734,7 +734,7 @@ TestCase {
       "aligned": 380,
       "nudge": true
     }));
-    compare([q.start, q.end, q.contentStart, q.grow, q.flushStart, q.flushEnd], [400, 500, 400, 0, false, true]);
+    compare([q.start, q.end, q.contentStart, q.grow, q.startFlush, q.endFlush], [400, 500, 400, 0, false, true]);
   }
 
   function test_nudge_back_for_the_fillet() {
@@ -745,7 +745,7 @@ TestCase {
       "aligned": 150,
       "nudge": true
     }));
-    compare([p.start, p.end, p.contentStart, p.grow, p.flushStart, p.startMargin], [155, 255, 155, 0, false, 27]);
+    compare([p.start, p.end, p.contentStart, p.grow, p.startFlush, p.startMargin], [155, 255, 155, 0, false, 27]);
     compare(p.stretch, null);
   }
 
@@ -759,7 +759,7 @@ TestCase {
       "length": 400,
       "nudge": true
     }));
-    compare([p.start, p.end, p.contentStart, p.flushStart, p.flushEnd], [300, 700, 300, true, true]);
+    compare([p.start, p.end, p.contentStart, p.startFlush, p.endFlush], [300, 700, 300, true, true]);
   }
 
   function test_pill_grows_for_a_fillet_short_of_its_start() {
@@ -772,8 +772,8 @@ TestCase {
       "aligned": 150,
       "pillGrows": true
     }));
-    compare([p.start, p.end, p.contentStart, p.grow, p.flushStart, p.startMargin], [150, 250, 150, 0, false, 27]);
-    compare([p.stretch.start, p.stretch.end, p.stretch.squareStart], [95, 500, false]);
+    compare([p.start, p.end, p.contentStart, p.grow, p.startFlush, p.startMargin], [150, 250, 150, 0, false, 27]);
+    compare([p.stretch.start, p.stretch.end, p.stretch.startSquare], [95, 500, false]);
   }
 
   function test_pill_grows_for_a_fillet_short_of_its_end() {
@@ -784,8 +784,8 @@ TestCase {
       "aligned": 380,
       "pillGrows": true
     }));
-    compare([p.start, p.end, p.grow, p.flushEnd, p.endMargin], [380, 480, 0, false, 27]);
-    compare([p.stretch.start, p.stretch.end, p.stretch.squareEnd], [100, 535, false]);
+    compare([p.start, p.end, p.grow, p.endFlush, p.endMargin], [380, 480, 0, false, 27]);
+    compare([p.stretch.start, p.stretch.end, p.stretch.endSquare], [100, 535, false]);
   }
 
   function test_island_grows_towards_a_neighbour_within_merge() {
@@ -800,7 +800,7 @@ TestCase {
       "length": 200,
       "pillGrows": true
     }));
-    compare([p.start, p.end, p.grow, p.flushStart, p.flushEnd], [150, 350, 0, false, false]);
+    compare([p.start, p.end, p.grow, p.startFlush, p.endFlush], [150, 350, 0, false, false]);
     compare([p.stretch.index, p.stretch.start, p.stretch.end], [0, 95, 405]);
   }
 
@@ -813,7 +813,7 @@ TestCase {
       "aligned": 50,
       "pillGrows": true
     }));
-    compare([p.start, p.contentStart, p.flushStart, p.startMargin], [20, 50, true, 0]);
+    compare([p.start, p.contentStart, p.startFlush, p.startMargin], [20, 50, true, 0]);
   }
 
   function test_pill_grows_still_joins_the_edge() {
@@ -825,7 +825,7 @@ TestCase {
       "length": 200,
       "pillGrows": true
     }));
-    compare([p.start, p.joinStart, p.flushStart, p.contentStart], [-2, true, false, 50]);
+    compare([p.start, p.startJoined, p.startFlush, p.contentStart], [-2, true, false, 50]);
   }
 
   function test_join_opening() {
@@ -965,7 +965,7 @@ TestCase {
       "length": 400,
       "pillGrows": true
     }));
-    compare([p.start, p.end, p.grow, p.flushStart, p.flushEnd], [300, 700, 0, true, true]);
+    compare([p.start, p.end, p.grow, p.startFlush, p.endFlush], [300, 700, 0, true, true]);
   }
 
   function test_progress_stretch() {
@@ -977,7 +977,7 @@ TestCase {
       "index": 2,
       "start": 300,
       "end": 700,
-      "squareEnd": true
+      "endSquare": true
     };
     compare(EdgeAttach.progressStretch(rest, target, 0), null);
     compare(EdgeAttach.progressStretch(rest, null, 1), null);
@@ -985,7 +985,7 @@ TestCase {
     compare(half.start, 350);
     compare(half.end, 650);
     compare(half.index, 2);
-    verify(half.squareEnd, "its flags kept");
+    verify(half.endSquare, "its flags kept");
     const full = EdgeAttach.progressStretch(rest, target, 1);
     compare(full.start, 300);
     compare(full.end, 700);

@@ -37,12 +37,12 @@ AttachedSurface {
   connectorGap: root.geometry.connectorGap
   detached: root.geometry.detached
   straight: root.geometry.straight
-  joinStart: root.geometry.place.joinStart
-  joinEnd: root.geometry.place.joinEnd
-  flushStart: root.geometry.place.flushStart
-  flushEnd: root.geometry.place.flushEnd
-  straightJoinStart: root.geometry.straightJoinStart
-  straightJoinEnd: root.geometry.straightJoinEnd
+  startJoined: root.geometry.place.startJoined
+  endJoined: root.geometry.place.endJoined
+  startFlush: root.geometry.place.startFlush
+  endFlush: root.geometry.place.endFlush
+  startStraightJoin: root.geometry.startStraightJoin
+  endStraightJoin: root.geometry.endStraightJoin
   backfill: root.geometry.backfill
 
   // Over the bars it draws its box itself, in its coordinates: the split's

@@ -86,7 +86,7 @@ QtObject {
     const edge = ScreenEdge.name(loc);
     const floatingGapAuto = barConfig.floatingGap === null;
     const floatingGap = floatingGapAuto ? islandGaps[edge] ?? 0 : barConfig.floatingGap;
-    const islandStart = outerCover + floatingGap;
+    const islandNear = outerCover + floatingGap;
     const islandDepth = env.borderWidth + edgePadding + thickness + edgePadding + env.borderWidth;
     // An auto-hiding bar reserves nothing unless pinned (ScreenEdgeManager
     // sets `pinned`; BarEnds zones it by `reserves`)
@@ -117,13 +117,13 @@ QtObject {
       "monitor": barConfig.monitor,
       // A pill bar is as thick as its pills, so the padding always fits
       // and nothing is left between them and the windows
-      "extent": island ? islandStart + islandDepth : cross.extent,
+      "depth": island ? islandNear + islandDepth : cross.depth,
       "thickness": thickness,
       "edgePadding": edgePadding,
       // How far the widgets sit in from the bar's outer edge: an island's
       // past its gap, stroke and padding, else BarEnds.crossGeometry's
       // (centred in a solid or pill bar, past the padding with no surface)
-      "crossStart": island ? islandStart + env.borderWidth + edgePadding : cross.crossStart,
+      "crossStart": island ? islandNear + env.borderWidth + edgePadding : cross.crossStart,
       // solid, pills, none (no surface), island, islandPills
       "kind": kind,
       "solid": solid,
@@ -132,7 +132,7 @@ QtObject {
       "islandPills": kind === "islandPills",
       // Where islands start, in from the bar window's outer edge and both
       // its ends, and the gap from their widgets to their ends
-      "islandStart": islandStart,
+      "islandNear": islandNear,
       "floatingGap": island ? floatingGap : 0,
       // Its floating gap is Automatic (the compositor's gaps_out)
       "floatingGapAuto": floatingGapAuto,
@@ -147,7 +147,7 @@ QtObject {
       "widgetGap": barConfig.widgetGap,
       "groupSpacing": groupSpacing,
       // Neighbouring groups closer than this share a pill (or an island)
-      "joinGap": Math.max(barConfig.widgetGap, groupSpacing),
+      "mergeGap": Math.max(barConfig.widgetGap, groupSpacing),
       // What's drawn inside the bar follows the bar, never the Widget
       // section (that's for panels, popouts and controls): its text, icons
       // and inner spacing scale with its thickness, as set at 26 px (its
@@ -213,7 +213,7 @@ QtObject {
       // the bar takes in the window, reserved whether or not a shade shows,
       // so the window never grows when the wallpaper changes
       bar.scrim = backdrop.scrim;
-      bar.scrimReach = Math.ceil(bar.extent / 2);
+      bar.scrimReach = Math.ceil(bar.depth / 2);
     }
     // How much less than its extent it reserves alone on its edge
     // (reserveTrim). Where it lies among the other bars on its edge, what

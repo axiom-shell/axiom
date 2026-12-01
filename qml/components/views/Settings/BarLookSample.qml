@@ -235,8 +235,8 @@ Item {
         colors: background.sample?.colors ?? null
         startCap: background.segment.startCap
         endCap: background.segment.endCap
-        seamStart: background.segment.seamStart
-        seamEnd: background.segment.seamEnd
+        startSeam: background.segment.startSeam
+        endSeam: background.segment.endSeam
         shownStart: background.segment.shownStart
         levelStartCap: background.segment.levelStartCap
         levelEndCap: background.segment.levelEndCap

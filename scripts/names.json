@@ -72,6 +72,30 @@
       "new": "startStrokeInset",
       "why": "a side's attribute puts the side first"
     },
+    "joinFrom": {
+      "new": "joinStart",
+      "why": "where a pill's join starts along the bar: a side's attribute puts the side first, a coordinate puts it last"
+    },
+    "joinTo": {
+      "new": "joinEnd",
+      "why": "where a pill's join ends along the bar: the end is named End, as joinStart"
+    },
+    "wallFrom": {
+      "new": "wallStart",
+      "why": "where a popout wall starts along the bar: a span runs start to end"
+    },
+    "wallTo": {
+      "new": "wallEnd",
+      "why": "where a popout wall ends along the bar: a span runs start to end"
+    },
+    "islandFrom": {
+      "new": "islandStart",
+      "why": "where islands start along the bar: a span runs start to end"
+    },
+    "islandTo": {
+      "new": "islandEnd",
+      "why": "where islands end along the bar: a span runs start to end"
+    },
     "BarPanel": {
       "new": "BarWindow",
       "why": "the bar's layer window; a Panel is the popout content base"

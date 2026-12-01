@@ -24,10 +24,10 @@ import qs.components.methods
 // starts on the attach edge (boxStart), the fillets beside it.
 //
 // Variations, all off by default:
-// - joinStart/joinEnd: that end sits flush on the perpendicular edge's
+// - startJoined/endJoined: that end sits flush on the perpendicular edge's
 //   stroke (u = 0 is its outer edge): no side wall, and the far edge meets
 //   that stroke with a concave fillet instead
-// - flushStart/flushEnd: that side wall runs straight into the attach
+// - startFlush/endFlush: that side wall runs straight into the attach
 //   edge with no fillet, continuing the end of what it attaches to (a
 //   floating bar's island, whose corner squares to meet it)
 // - detached: a plain rounded box, not joined to anything; detachedOffset
@@ -47,10 +47,10 @@ Item {
   property int connectorGap: Appearance.connectorGap
   property int animationDuration: Appearance.animNormal
 
-  property bool joinStart: false
-  property bool joinEnd: false
-  property bool flushStart: false
-  property bool flushEnd: false
+  property bool startJoined: false
+  property bool endJoined: false
+  property bool startFlush: false
+  property bool endFlush: false
   // A flush wall runs on through the backfill, over the end of the stroke
   // it continues (see SurfaceOutline._outline). Off where that stroke now carries on past
   // it (a submenu joined beside it, the pill or island stretched
@@ -92,8 +92,8 @@ Item {
   property bool straightJoins: false
   // ...for each joined end on its own, where the two differ (a pill on a
   // bare edge joining a solid bar's stroke at one end)
-  property bool straightJoinStart: straightJoins
-  property bool straightJoinEnd: straightJoins
+  property bool startStraightJoin: straightJoins
+  property bool endStraightJoin: straightJoins
 
   // Breathing room between the box edge and its content: clears the
   // stroke, plus the popout padding every popout shares (Popouts.padding,
@@ -190,8 +190,8 @@ Item {
   // How much of that is the fillet curving up into each wall from the
   // attach edge (0 at a joined, flush or straight end): what it covers
   // shows round its curve, not across its square (a solid bar's shadow)
-  readonly property real coverStartFillet: root._natural.filletStart ? Math.max(0, root.startMargin - root.coverStart) : 0
-  readonly property real coverEndFillet: root._natural.filletEnd && root.coverEnd > root.coverStart ? Math.max(0, root.endMargin - (root.alongLength - root.coverEnd)) : 0
+  readonly property real coverStartFillet: root._natural.startFilleted ? Math.max(0, root.startMargin - root.coverStart) : 0
+  readonly property real coverEndFillet: root._natural.endFilleted && root.coverEnd > root.coverStart ? Math.max(0, root.endMargin - (root.alongLength - root.coverEnd)) : 0
 
   readonly property bool vertical: edge === ScreenEdge.Left || edge === ScreenEdge.Right
   readonly property bool attachLeft: edge === ScreenEdge.Left
@@ -240,10 +240,10 @@ Item {
       "startCornerRadius": root.startCornerRadius,
       "endCornerRadius": root.endCornerRadius,
       "connectorGap": root.connectorGap,
-      "joinStart": root.joinStart,
-      "joinEnd": root.joinEnd,
-      "flushStart": root.flushStart,
-      "flushEnd": root.flushEnd,
+      "startJoined": root.startJoined,
+      "endJoined": root.endJoined,
+      "startFlush": root.startFlush,
+      "endFlush": root.endFlush,
       "detached": root.detached,
       "detachedOffset": root.detachedOffset,
       "backfill": root.backfill,
@@ -253,14 +253,14 @@ Item {
     "flushStartThrough": root.flushStartThrough,
     "flushEndThrough": root.flushEndThrough,
     "straightJoins": root.straightJoins,
-    "straightJoinStart": root.straightJoinStart,
-    "straightJoinEnd": root.straightJoinEnd,
+    "startStraightJoin": root.startStraightJoin,
+    "endStraightJoin": root.endStraightJoin,
     "joinBackfill": root.joinBackfill
   })
   readonly property var _natural: SurfaceOutline.metrics(root._baseSpec)
   readonly property var _m: SurfaceOutline.withBoxStart(root._spec, SurfaceOutline.metrics(root._spec), root.boxStart)
-  readonly property bool _straightJoinStart: _m.straightJoinStart
-  readonly property bool _straightJoinEnd: _m.straightJoinEnd
+  readonly property bool _startStraightJoin: _m.startStraightJoin
+  readonly property bool _endStraightJoin: _m.endStraightJoin
   // Room each end for its fillet: the arc's run (EdgeAttach.filletMargin)
   readonly property real startMargin: _natural.startMargin
   readonly property real endMargin: _natural.endMargin
@@ -296,8 +296,8 @@ Item {
   // How far in from its attach side (the backfill included) a joined end
   // covers the perpendicular stroke: its fill runs along it to the join's
   // fillet (SurfaceOutline.fillPath)
-  readonly property real joinCover: _m.back + (root._straightJoinStart ? root.farV : root.farV + root.filletRadius)
-  readonly property real joinCoverEnd: _m.back + (root._straightJoinEnd ? root.farV : root.farV + root.filletRadius)
+  readonly property real joinCover: _m.back + (root._startStraightJoin ? root.farV : root.farV + root.filletRadius)
+  readonly property real joinCoverEnd: _m.back + (root._endStraightJoin ? root.farV : root.farV + root.filletRadius)
   // ...to the far wall alone, fillet or not (where a host decides whether
   // it curves in from)
   // (from the metrics without the joins' straightness, which a pill bar's
@@ -305,8 +305,8 @@ Item {
   readonly property real joinSide: root._back + root.boxStart + root.boxDepth - root._natural.half
   // The fillet each joined end curves into that stroke with, at the far
   // end of its cover (0 for one running straight into it)
-  readonly property real joinFillet: root._straightJoinStart ? 0 : root.filletRadius
-  readonly property real joinFilletEnd: root._straightJoinEnd ? 0 : root.filletRadius
+  readonly property real joinFillet: root._startStraightJoin ? 0 : root.filletRadius
+  readonly property real joinFilletEnd: root._endStraightJoin ? 0 : root.filletRadius
   // ...as much of it as is out past its edge now (none while it's behind)
   readonly property real joinShown: Math.max(0, root.joinCover - root.hiddenNow)
   readonly property real joinShownEnd: Math.max(0, root.joinCoverEnd - root.hiddenNow)
@@ -402,8 +402,8 @@ Item {
     // anti-aliased fringe, which the clip cut at a fractional scale; never
     // past a filleted end, whose stroke's cap there is the lower shape's
     // pixel (HoledCopy). A host keeps its window's own clip
-    startOverflow: root.mirror && !root.detached && !root._natural.filletStart && !root.joinStart ? 1 : 0
-    endOverflow: root.mirror && !root.detached && !root._natural.filletEnd && !root.joinEnd ? 1 : 0
+    startOverflow: root.mirror && !root.detached && !root._natural.startFilleted && !root.startJoined ? 1 : 0
+    endOverflow: root.mirror && !root.detached && !root._natural.endFilleted && !root.endJoined ? 1 : 0
 
     // The outline (or detached box): a host draws it plainly; a copy hands
     // it to a HoledCopy, its fill whole and its stroke outside the holes
@@ -520,8 +520,8 @@ Item {
 
     // Past a joined end (joinBackfill), outside the shadowed outline
     Rectangle {
-      readonly property rect area: root.joinStart ? root._rectFrom(-root.joinBackfill, -root._back, root.joinBackfill, root._back + root.boxStart + root.boxDepth) : root._rectFrom(root.alongLength, -root._back, root.joinBackfill, root._back + root.boxStart + root.boxDepth)
-      visible: !root.detached && root.joinBackfill > 0 && (root.joinStart || root.joinEnd)
+      readonly property rect area: root.startJoined ? root._rectFrom(-root.joinBackfill, -root._back, root.joinBackfill, root._back + root.boxStart + root.boxDepth) : root._rectFrom(root.alongLength, -root._back, root.joinBackfill, root._back + root.boxStart + root.boxDepth)
+      visible: !root.detached && root.joinBackfill > 0 && (root.startJoined || root.endJoined)
       x: area.x
       y: area.y
       width: area.width

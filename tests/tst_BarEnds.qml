@@ -36,7 +36,7 @@ TestCase {
       "id": location + ":" + background,
       "enabled": true,
       "monitor": "DP-1",
-      "extent": 30,
+      "depth": 30,
       "reserveSpace": true,
       "kind": background,
       "solid": solid,
@@ -357,11 +357,11 @@ TestCase {
       const pillGeo = BarEnds.crossGeometry("pills", 26, 4, opts);
       const [solid] = BarEnds.withEnds([bar("top", "solid", {
           "insideBorder": false,
-          "extent": solidGeo.extent
+          "depth": solidGeo.depth
         })], opts);
       const [pills] = BarEnds.withEnds([bar("top", "pills", {
           "insideBorder": opts.border,
-          "extent": pillGeo.extent
+          "depth": pillGeo.depth
         })], opts);
       const name = opts.border ? "border on" : "border off";
       compare(BarEnds.edgeOf([solid], opts).reserved, 35, name);
@@ -369,11 +369,11 @@ TestCase {
       compare(solid.outer + solidGeo.crossStart, 4, name);
       compare(pills.outer + pillGeo.crossStart, 4, name);
       compare(solid.frame, pills.frame, name);
-      compare(pillGeo.pillDepth, pillGeo.extent, name + ": the pills reach the bar's inner edge");
+      compare(pillGeo.pillDepth, pillGeo.depth, name + ": the pills reach the bar's inner edge");
     });
     // A thin bar is still as deep as the border's strip
-    compare(BarEnds.crossGeometry("solid", 0, 0, thin).extent, 7);
-    compare(BarEnds.crossGeometry("pills", 0, 0, thin).extent, 8);
+    compare(BarEnds.crossGeometry("solid", 0, 0, thin).depth, 7);
+    compare(BarEnds.crossGeometry("pills", 0, 0, thin).depth, 8);
   }
 
   // ...and along it: its first and last widgets sit where windows start,
@@ -391,7 +391,7 @@ TestCase {
     const make = (location, kind, opts, padding) => bar(location, kind, {
         "insideBorder": kind !== "solid" && opts.border,
         "edgePadding": padding ?? 4,
-        "extent": BarEnds.crossGeometry(kind, 26, padding ?? 4, opts).extent
+        "depth": BarEnds.crossGeometry(kind, 26, padding ?? 4, opts).depth
       });
     [[thin, 8, 35], [off, 8, 43]].forEach(([opts, alone, past]) => {
       const name = opts.border ? "border on" : "border off";
@@ -446,7 +446,7 @@ TestCase {
     const lineAt = (b, opts) => [b.ends.start.from - b.ends.start.reach + BarEnds.windowInset(b, b.ends.start, true, opts), b.ends.end.from - b.ends.end.reach + BarEnds.windowInset(b, b.ends.end, false, opts)];
     const side = (location, kind, opts) => bar(location, kind, {
         "insideBorder": kind !== "solid" && opts.border,
-        "extent": BarEnds.crossGeometry(kind, 26, 4, opts).extent
+        "depth": BarEnds.crossGeometry(kind, 26, 4, opts).depth
       });
     [uneven, off].forEach(opts => {
       const name = opts.border ? "border on" : "border off";
@@ -906,7 +906,7 @@ TestCase {
       "kind": "island",
       "island": true,
       "insideBorder": true,
-      "islandStart": 12
+      "islandNear": 12
     }, 2), 14);
   }
 
@@ -927,7 +927,7 @@ TestCase {
         "insideBorder": false,
         "stripCover": 0,
         "overlap": 0,
-        "extent": 30
+        "depth": 30
       }, bar), 2);
     const solid = {
       "solid": true
@@ -952,7 +952,7 @@ TestCase {
     const floating = {
       "island": true,
       "insideBorder": true,
-      "islandStart": 12
+      "islandNear": 12
     };
     compare([inset(floating, "outer"), inset(floating, "inner")], [14, 25], "floating: inside its island's stroke at both");
     compare(inset(solid, null), 28, "no line: no width");

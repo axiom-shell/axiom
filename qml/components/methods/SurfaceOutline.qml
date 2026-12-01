@@ -13,10 +13,10 @@ import QtQuick
 // services or config: the caller passes the shape's settings in a spec:
 //   { edge, boxAlong, boxDepth, strokeWidth, filletRadius,
 //     attachFilletRadius, cornerRadius, startCornerRadius,
-//     endCornerRadius, connectorGap, joinStart, joinEnd, flushStart, flushEnd, flushStartThrough, flushEndThrough,
+//     endCornerRadius, connectorGap, startJoined, endJoined, startFlush, endFlush, flushStartThrough, flushEndThrough,
 //     detached, detachedOffset, backfill, straight, straightJoins,
-//     straightJoinStart, straightJoinEnd, joinBackfill }
-// (straightJoinStart/End: one joined end's, where the edges it meets
+//     startStraightJoin, endStraightJoin, joinBackfill }
+// (startStraightJoin/End: one joined end's, where the edges it meets
 // differ, a bare screen edge at one and a solid bar's stroke at the
 // other; each defaults to straightJoins. joinBackfill: the row a surface
 // covers past its joined ends (a submenu's, beside its parent's backfill),
@@ -59,15 +59,15 @@ QtObject {
     // run straight into what they attach to
     const sharp = R < half;
     const attachSharp = Ra < half;
-    const filletStart = !attachSharp && !s.joinStart && !s.flushStart && !s.straight;
-    const filletEnd = !attachSharp && !s.joinEnd && !s.flushEnd && !s.straight;
-    const straightJoinStart = !!(s.straightJoinStart ?? s.straightJoins) || sharp;
-    const straightJoinEnd = !!(s.straightJoinEnd ?? s.straightJoins) || sharp;
-    const joinFillet = (!!s.joinStart && !straightJoinStart) || (!!s.joinEnd && !straightJoinEnd);
+    const startFilleted = !attachSharp && !s.startJoined && !s.startFlush && !s.straight;
+    const endFilleted = !attachSharp && !s.endJoined && !s.endFlush && !s.straight;
+    const startStraightJoin = !!(s.startStraightJoin ?? s.straightJoins) || sharp;
+    const endStraightJoin = !!(s.endStraightJoin ?? s.straightJoins) || sharp;
+    const joinFillet = (!!s.startJoined && !startStraightJoin) || (!!s.endJoined && !endStraightJoin);
     // A fillet's room along the edge: its arc's run (EdgeAttach.filletMargin)
     const full = EdgeAttach.filletMargin(s.strokeWidth, Ra);
-    const startMargin = filletStart ? full : 0;
-    const endMargin = filletEnd ? full : 0;
+    const startMargin = startFilleted ? full : 0;
+    const endMargin = endFilleted ? full : 0;
     const alongLength = startMargin + s.boxAlong + endMargin;
     const cs = s.startCornerRadius ?? s.cornerRadius;
     const ce = s.endCornerRadius ?? s.cornerRadius;
@@ -75,7 +75,7 @@ QtObject {
     if (detached) {
       naturalBoxStart = lead + s.connectorGap / 2;
     } else {
-      const fillet = filletStart || filletEnd ? Ra + half : 0;
+      const fillet = startFilleted || endFilleted ? Ra + half : 0;
       naturalBoxStart = Math.max(0, Math.min(s.connectorGap / 2, Math.ceil(fillet + Math.max(cs, ce) + half - s.boxDepth)));
     }
     return withBoxStart(s, {
@@ -83,20 +83,20 @@ QtObject {
       "attachR": Ra,
       "back": back,
       "sharp": sharp,
-      "filletStart": filletStart,
-      "filletEnd": filletEnd,
-      "straightJoins": straightJoinStart && straightJoinEnd,
-      "straightJoinStart": straightJoinStart,
-      "straightJoinEnd": straightJoinEnd,
+      "startFilleted": startFilleted,
+      "endFilleted": endFilleted,
+      "straightJoins": startStraightJoin && endStraightJoin,
+      "startStraightJoin": startStraightJoin,
+      "endStraightJoin": endStraightJoin,
       "joinFillet": joinFillet,
-      "throughStart": !!s.flushStart && (s.flushStartThrough ?? true),
-      "throughEnd": !!s.flushEnd && (s.flushEndThrough ?? true),
+      "throughStart": !!s.startFlush && (s.flushStartThrough ?? true),
+      "throughEnd": !!s.endFlush && (s.flushEndThrough ?? true),
       // How far a straight joined end's far wall runs on past it, through
       // the row joinBackfill covers, into the stroke it joins (drawn beside
       // that row's fill, outside the outline): stopped at the end, it left
       // that row's pixel of wall open, a notch in the line
-      "joinThroughStart": !!s.joinStart && straightJoinStart ? (s.joinBackfill ?? 0) : 0,
-      "joinThroughEnd": !!s.joinEnd && straightJoinEnd ? (s.joinBackfill ?? 0) : 0,
+      "joinThroughStart": !!s.startJoined && startStraightJoin ? (s.joinBackfill ?? 0) : 0,
+      "joinThroughEnd": !!s.endJoined && endStraightJoin ? (s.joinBackfill ?? 0) : 0,
       "startMargin": startMargin,
       "endMargin": endMargin,
       "alongLength": alongLength,
@@ -116,8 +116,8 @@ QtObject {
     const along = Math.max(0, s.boxAlong / 2 - h);
     const room = filleted => Math.max(0, Math.min(along, boxStart + s.boxDepth - h - (filleted ? h + R : 0)));
     return Object.assign({}, m, {
-      "startCornerRadius": Math.min(s.startCornerRadius ?? s.cornerRadius, room(m.filletStart)),
-      "endCornerRadius": Math.min(s.endCornerRadius ?? s.cornerRadius, room(m.filletEnd)),
+      "startCornerRadius": Math.min(s.startCornerRadius ?? s.cornerRadius, room(m.startFilleted)),
+      "endCornerRadius": Math.min(s.endCornerRadius ?? s.cornerRadius, room(m.endFilleted)),
       "boxStart": boxStart,
       "depth": m.back + boxStart + s.boxDepth + s.connectorGap / 2 + (m.joinFillet ? s.filletRadius : 0),
       "farV": boxStart + s.boxDepth - m.half
@@ -203,12 +203,12 @@ QtObject {
     // end of the stroke it continues there, which the backfill leaves open
     const fv0 = m.throughStart ? -m.back : 0, fv1 = m.throughEnd ? -m.back : 0;
     let d = "";
-    if (s.joinStart && m.straightJoinStart) {
+    if (s.startJoined && m.startStraightJoin) {
       d += startWith(0, farV);
-    } else if (s.joinStart) {
+    } else if (s.startJoined) {
       d += startWith(ju, jv);
       d += p.arc(R, true, h + R, farV);
-    } else if (!m.filletStart) {
+    } else if (!m.startFilleted) {
       d += startWith(sideU, fv0);
       d += p.line(sideU, farV - cs);
       d += p.arc(cs, false, sideU + cs, farV);
@@ -223,12 +223,12 @@ QtObject {
       d += p.line(sideU, farV - cs);
       d += p.arc(cs, false, sideU + cs, farV);
     }
-    if (s.joinEnd && m.straightJoinEnd) {
+    if (s.endJoined && m.endStraightJoin) {
       d += p.line(L, farV);
-    } else if (s.joinEnd) {
+    } else if (s.endJoined) {
       d += p.line(L - h - R, farV);
       d += p.arc(R, true, L - ju, jv);
-    } else if (!m.filletEnd) {
+    } else if (!m.endFilleted) {
       d += p.line(farSideU - ce, farV);
       d += p.arc(ce, false, farSideU, farV - ce);
       d += p.line(farSideU, fv1);
@@ -265,19 +265,19 @@ QtObject {
     // stroke of what it attaches to carries on behind it
     const u0 = m.throughStart ? s.strokeWidth : 0, u1 = m.throughEnd ? L - s.strokeWidth : L;
     let d;
-    if (s.joinStart)
-      d = p.move(0, b) + p.line(0, m.straightJoinStart ? m.farV : joinV) + _outline(s, m, p, p.line, joinV, 1);
-    else if (s.flushStart)
+    if (s.startJoined)
+      d = p.move(0, b) + p.line(0, m.startStraightJoin ? m.farV : joinV) + _outline(s, m, p, p.line, joinV, 1);
+    else if (s.startFlush)
       d = p.move(u0, b) + (m.throughStart ? "" : p.line(0, 0)) + _outline(s, m, p, p.line, joinV, 1);
-    else if (!m.filletStart)
+    else if (!m.startFilleted)
       d = _outline(s, m, p, p.move, joinV, 1);
     else
       d = _outline(s, m, p, (u, v) => p.move(u, 0) + p.line(u, v), joinV, 1);
-    if (s.joinEnd && !m.straightJoinEnd)
+    if (s.endJoined && !m.endStraightJoin)
       d += p.line(L, joinV);
-    else if (!s.joinEnd && m.filletEnd)
+    else if (!s.endJoined && m.endFilleted)
       d += p.line(L - 1, 0);
-    else if (s.flushEnd && !m.throughEnd)
+    else if (s.endFlush && !m.throughEnd)
       d += p.line(L, 0);
     return d + p.line(u1, b) + p.line(u0, b) + "Z";
   }
@@ -305,13 +305,13 @@ QtObject {
     // Attached, the box reaches back to the attach edge
     const out = [rect(m.startMargin, 0, s.boxAlong, m.boxStart + s.boxDepth)];
     const filletDeep = m.attachR + m.half;
-    if (m.filletStart && m.startMargin > 0)
+    if (m.startFilleted && m.startMargin > 0)
       out.push(rect(0, 0, m.startMargin, filletDeep));
-    if (m.filletEnd && m.endMargin > 0)
+    if (m.endFilleted && m.endMargin > 0)
       out.push(rect(m.startMargin + s.boxAlong, 0, m.endMargin, filletDeep));
-    if (s.joinStart && !m.straightJoinStart)
+    if (s.startJoined && !m.startStraightJoin)
       out.push(rect(0, m.farV, m.half + R, R + m.half));
-    if (s.joinEnd && !m.straightJoinEnd)
+    if (s.endJoined && !m.endStraightJoin)
       out.push(rect(m.alongLength - m.half - R, m.farV, m.half + R, R + m.half));
     if (back > 0)
       out.push(rect(0, -back, m.alongLength, back));
@@ -348,14 +348,14 @@ QtObject {
       });
     } else {
       // The box, back to the backfill's far side
-      const u0 = m.filletStart ? m.startMargin : 0, u1 = m.filletEnd ? L - m.endMargin : L;
+      const u0 = m.startFilleted ? m.startMargin : 0, u1 = m.endFilleted ? L - m.endMargin : L;
       pieces.push({
         "u": u0,
         "v": -back,
         "along": u1 - u0,
         "deep": back + far,
-        "startFar": s.joinStart ? 0 : outer(m.startCornerRadius),
-        "endFar": s.joinEnd ? 0 : outer(m.endCornerRadius)
+        "startFar": s.startJoined ? 0 : outer(m.startCornerRadius),
+        "endFar": s.endJoined ? 0 : outer(m.endCornerRadius)
       });
       if (back > 0)
         pieces.push({
@@ -366,7 +366,7 @@ QtObject {
         });
       // The attach edge's fillets: their squares less the circle beyond
       // their arc (out to the stroke's outer side, towards its centre)
-      if (m.filletStart && m.startMargin > 0)
+      if (m.startFilleted && m.startMargin > 0)
         pieces.push({
           "u": 0,
           "v": 0,
@@ -380,7 +380,7 @@ QtObject {
             }
           ]
         });
-      if (m.filletEnd && m.endMargin > 0)
+      if (m.endFilleted && m.endMargin > 0)
         pieces.push({
           "u": L - m.endMargin,
           "v": 0,
@@ -395,7 +395,7 @@ QtObject {
           ]
         });
       // A joined end's fillet curving from the far wall into what it joins
-      if (s.joinStart && !m.straightJoinStart)
+      if (s.startJoined && !m.startStraightJoin)
         pieces.push({
           "u": 0,
           "v": m.farV,
@@ -409,7 +409,7 @@ QtObject {
             }
           ]
         });
-      if (s.joinEnd && !m.straightJoinEnd)
+      if (s.endJoined && !m.endStraightJoin)
         pieces.push({
           "u": L - half - R,
           "v": m.farV,

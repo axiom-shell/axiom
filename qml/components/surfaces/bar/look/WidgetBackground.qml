@@ -27,12 +27,12 @@ Item {
   // neighbour covers
   property string shownStart: startCap
   // Ends that meet a powerline neighbour edge to edge (BarShapes.segment)
-  property bool seamStart: false
-  property bool seamEnd: false
+  property bool startSeam: false
+  property bool endSeam: false
   // Ends a merged run carries on past into the next section's, drawn
   // apart (WidgetGroup): no line across them (BarOutlines.path's open ends)
-  property bool openStart: false
-  property bool openEnd: false
+  property bool startOpen: false
+  property bool endOpen: false
   // A clickable widget under the pointer (its hoverOutline)
   property bool hovered: false
   // The bar editor's selected widget
@@ -97,10 +97,10 @@ Item {
     outline: ({
         "startCap": root.levelStartCap,
         "endCap": root.levelEndCap,
-        "seamStart": root.seamStart,
-        "seamEnd": root.seamEnd,
-        "openStart": root.openStart,
-        "openEnd": root.openEnd,
+        "startSeam": root.startSeam,
+        "endSeam": root.endSeam,
+        "startOpen": root.startOpen,
+        "endOpen": root.endOpen,
         "tab": root._tab
       })
     fill: root.colors?.fill ?? "transparent"
@@ -132,8 +132,8 @@ Item {
     color: root.backgroundLevelColor
     startCap: root.levelStartCap
     endCap: root.levelEndCap
-    seamStart: root.seamStart
-    seamEnd: root.seamEnd
+    startSeam: root.startSeam
+    endSeam: root.endSeam
     tab: root._tab
   }
 

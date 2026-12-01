@@ -23,7 +23,7 @@ PillStretch {
   readonly property var _rects: root.bar.pillRects
   readonly property var _pill: root.atStart ? root._rects[0] : root._rects[root._rects.length - 1]
   // The pill bar there is BarContainer.barAt's: one this bar makes way for
-  readonly property bool _joins: !!root._pill && (root.atStart ? root._pill.joinStart : root._pill.joinEnd)
+  readonly property bool _joins: !!root._pill && (root.atStart ? root._pill.startJoined : root._pill.endJoined)
   readonly property var _origin: root.bar.blurOrigin
   readonly property var _otherOrigin: root.container?.blurOrigin ?? null
   // (the bar there may be unset rather than null, or go before this

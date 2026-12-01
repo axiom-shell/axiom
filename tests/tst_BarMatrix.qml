@@ -441,10 +441,10 @@ TestCase {
     };
     for (const [set, id] of [["twoTop", "inner"], ["topIsland", "top"]])
       for (const name in cases)
-        out[`${set}/${id}/${name}`] = JSON.stringify(BarLayout.joinGroups(cases[name], root.barOf(set, id).joinGap));
+        out[`${set}/${id}/${name}`] = JSON.stringify(BarLayout.joinGroups(cases[name], root.barOf(set, id).mergeGap));
     // chain: BarContainer.groupSpans on each chain bar
     for (const c of root.chainBars)
-      out[`${c.key}/chain`] = JSON.stringify(BarLayout.joinGroups(c.spans, root.barOf(c.set, c.id).joinGap));
+      out[`${c.key}/chain`] = JSON.stringify(BarLayout.joinGroups(c.spans, root.barOf(c.set, c.id).mergeGap));
     return out;
   }
 
@@ -532,7 +532,7 @@ TestCase {
 
   function islandRectsCases() {
     const out = {};
-    // Per bar: limitStart and limitEnd: BarContainer.islandFrom and
+    // Per bar: limitStart and limitEnd: BarContainer.islandStart and
     // islandEnd (where windows start, past the frame and the gaps); gap and
     // whole: the bar's islandGap and not islandPills
     const bars = [
@@ -610,7 +610,7 @@ TestCase {
 
   function endReachesCases() {
     const out = {};
-    // Per bar: length: BarContainer.length; merge: the bar's joinGap; stub:
+    // Per bar: length: BarContainer.length; merge: the bar's mergeGap; stub:
     // Appearance.connectorGap (the fixture's surface radius, 12, doubled);
     // the rects, a pill bar's groupPills; the requests, what a surface
     // joining from the perpendicular edge asks ({ atStart, to, straight,
@@ -634,28 +634,28 @@ TestCase {
         {
           "start": 200,
           "length": 300,
-          "joinStart": false,
-          "joinEnd": false
+          "startJoined": false,
+          "endJoined": false
         },
         {
           "start": 900,
           "length": 200,
-          "joinStart": false,
-          "joinEnd": false
+          "startJoined": false,
+          "endJoined": false
         }
       ];
       const joined = [
         {
           "start": 0,
           "length": 348,
-          "joinStart": true,
-          "joinEnd": false
+          "startJoined": true,
+          "endJoined": false
         },
         {
           "start": 900,
           "length": 200,
-          "joinStart": false,
-          "joinEnd": true
+          "startJoined": false,
+          "endJoined": true
         }
       ];
       const cases = {
@@ -703,7 +703,7 @@ TestCase {
           ]]
       };
       for (const name in cases)
-        out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarLayout.endReaches(cases[name][0], cases[name][1], b.length, root.barOf(b.set, b.id).joinGap, 24));
+        out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarLayout.endReaches(cases[name][0], cases[name][1], b.length, root.barOf(b.set, b.id).mergeGap, 24));
     }
     return out;
   }
@@ -735,10 +735,10 @@ TestCase {
     const island = (start, length) => ({
           "start": start,
           "length": length,
-          "joinStart": false,
-          "joinEnd": false,
-          "squareStart": false,
-          "squareEnd": false
+          "startJoined": false,
+          "endJoined": false,
+          "startSquare": false,
+          "endSquare": false
         });
     const bars = [
       {

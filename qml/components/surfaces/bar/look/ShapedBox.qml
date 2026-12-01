@@ -18,7 +18,7 @@ Item {
 
   // The bar's config: its `vertical` and `radius`
   required property var bar
-  // { startCap, endCap, seamStart, seamEnd, openStart, openEnd, tab,
+  // { startCap, endCap, startSeam, endSeam, startOpen, endOpen, tab,
   // radius }: what it leaves out is flat, false, null, the bar's radius
   property var outline: ({})
   // { fill, stroke, strokeWidth, strokeStyle (solid, or OutlineStroke's),
@@ -44,13 +44,13 @@ Item {
   }))
   // Its stroke is a path of its own, left open somewhere (a tab's outer
   // edge, an open end)
-  readonly property bool _openStroke: _outline.tab !== null || _outline.openStart || _outline.openEnd
+  readonly property bool _openStroke: _outline.tab !== null || _outline.startOpen || _outline.endOpen
   readonly property bool solid: _strokeStyle === "solid"
   // The fill's and a solid stroke's (one centred on the path)
   readonly property real _solidWidth: solid ? _strokeWidth : 0
   readonly property real rectRadius: {
     const o = box._outline;
-    if (o.startCap !== o.endCap || o.seamStart || o.seamEnd || box._openStroke || box._fillSlice !== null || box._strokeSlice !== null)
+    if (o.startCap !== o.endCap || o.startSeam || o.endSeam || box._openStroke || box._fillSlice !== null || box._strokeSlice !== null)
       return -1;
     switch (o.startCap) {
     case "round":

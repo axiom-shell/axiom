@@ -158,8 +158,8 @@ Item {
   readonly property var _section: ({
       "first": root._hasContent.indexOf(true),
       "last": root._hasContent.lastIndexOf(true),
-      "joinStart": root.joinStart,
-      "joinEnd": root.joinEnd
+      "startJoined": root.startJoined,
+      "endJoined": root.endJoined
     })
 
   // Its groups of widgets as drawn, [{ start, end }] along it in its own
@@ -198,8 +198,8 @@ Item {
   // in that gap, and its run carried on where both widgets facing it have
   // backgrounds (`chainStart`/`chainEnd`): one merged background, one
   // powerline chain across the sections
-  property bool joinStart: false
-  property bool joinEnd: false
+  property bool startJoined: false
+  property bool endJoined: false
   property bool chainStart: false
   property bool chainEnd: false
   property real joinEndReach: 0
@@ -217,7 +217,7 @@ Item {
     allocation: root.allocation
     runs: root._drawRuns
     places: root._drawPlaces
-    marks: BarRuns.marks(root.allocation.sizes, root._modules.map(m => m.divides), root._fills, root.joinEnd)
+    marks: BarRuns.marks(root.allocation.sizes, root._modules.map(m => m.divides), root._fills, root.endJoined)
     spacing: root.spacing
     chainEnd: root.chainEnd
     joinEndReach: root.joinEndReach

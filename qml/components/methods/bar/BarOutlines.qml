@@ -12,11 +12,11 @@ QtObject {
 
   // The outline of a background (outline spec `o`, BarShapes.outline) as
   // an SVG path in its item's coordinates. `inset` shrinks it all round,
-  // so an outline's stroke stays inside, except at a seam (`seamStart`/
-  // `seamEnd`), where it meets a powerline neighbour and both strokes lie
+  // so an outline's stroke stays inside, except at a seam (`startSeam`/
+  // `endSeam`), where it meets a powerline neighbour and both strokes lie
   // on the shared edge; caps keep their depth for the full thickness, so
   // neighbours' edges still meet. A tab's (`tab`) is its own: see
-  // _tabPath. An open end (`openStart`/`openEnd`) keeps no inset there
+  // _tabPath. An open end (`startOpen`/`endOpen`) keeps no inset there
   // either, so the two meet; `open` (a stroke's path) leaves the line
   // across it out, so no divider shows where they meet, and a tab's outer
   // edge too.
@@ -26,14 +26,14 @@ QtObject {
     const length = o.length, across = o.across;
     const h = Math.max(0, across - inset * 2);
     const r = Math.min(o.radius, h / 2);
-    const along0 = o.seamStart || o.openStart ? 0 : inset, along1 = o.seamEnd || o.openEnd ? 0 : inset;
+    const along0 = o.startSeam || o.startOpen ? 0 : inset, along1 = o.endSeam || o.endOpen ? 0 : inset;
     const shift = along => q => Object.assign({}, q, {
           "x": along + q.x,
           "y": inset + q.y
         });
     const head = BarShapes.capPoints(o.startCap, true, h, BarShapes.depth(o.startCap, across), r).map(shift(along0));
     const tail = BarShapes.capPoints(o.endCap, false, h, BarShapes.depth(o.endCap, across), r).map(shift(along1));
-    return root._outline(length, head, tail, o.vertical, open === true && o.openStart, open === true && o.openEnd);
+    return root._outline(length, head, tail, o.vertical, open === true && o.startOpen, open === true && o.endOpen);
   }
 
   // The outline of a background (path's, for outline spec `o`), its line
@@ -44,16 +44,16 @@ QtObject {
   // different amount (0 at a powerline seam, where the line lies on the
   // shared edge). Empty when the inset leaves no room.
   // A tab's (`tab`) is open along its outer edge, as its outline is, and
-  // any at an open end (`openStart`/`openEnd`), whose lines run right to
+  // any at an open end (`startOpen`/`endOpen`), whose lines run right to
   // it. The spec's seams are left to `alongStart`/`alongEnd`.
   function offsetPath(o, inset, alongStart, alongEnd) {
     if (o.tab)
       return root._tabPath(o, inset, true, inset);
     if (o.across - inset * 2 <= 0)
       return "";
-    const head = root._offsetCap(o.startCap, true, o.across, o.radius, inset, o.openStart ? 0 : alongStart);
-    const tail = root._offsetCap(o.endCap, false, o.across, o.radius, inset, o.openEnd ? 0 : alongEnd);
-    return root._outline(o.length, head, tail, o.vertical, o.openStart, o.openEnd);
+    const head = root._offsetCap(o.startCap, true, o.across, o.radius, inset, o.startOpen ? 0 : alongStart);
+    const tail = root._offsetCap(o.endCap, false, o.across, o.radius, inset, o.endOpen ? 0 : alongEnd);
+    return root._outline(o.length, head, tail, o.vertical, o.startOpen, o.endOpen);
   }
 
   // An outline for a dash pattern to run along (path's for outline spec
@@ -74,7 +74,7 @@ QtObject {
     const length = o.length, across = o.across;
     const h = Math.max(0, across - inset * 2);
     const r = Math.min(o.radius, h / 2);
-    const along0 = o.seamStart || o.openStart ? 0 : inset, along1 = o.seamEnd || o.openEnd ? 0 : inset;
+    const along0 = o.startSeam || o.startOpen ? 0 : inset, along1 = o.endSeam || o.endOpen ? 0 : inset;
     const shift = along => q => Object.assign({}, q, {
           "x": along + q.x,
           "y": inset + q.y
@@ -98,7 +98,7 @@ QtObject {
       }
       return d + pen.to(bottom);
     };
-    return (half(head, pen.atStart, true, o.openStart) + half(tail, pen.atEnd, false, o.openEnd)).trim();
+    return (half(head, pen.atStart, true, o.startOpen) + half(tail, pen.atEnd, false, o.endOpen)).trim();
   }
 
   // An outline at its ends only (outlineStroke `ends`), as open SVG paths
@@ -106,10 +106,10 @@ QtObject {
   // the thickness along the bar from its two corners, so it reads as a
   // bracket (round or flat `[ ]`, a slant's, an arrow's), but a capsule's
   // `( )` (and a powerline's half circles) alone. At a seam the cap before draws
-  // the one mark (`seamStart` leaves the start out, and puts no inset on
+  // the one mark (`startSeam` leaves the start out, and puts no inset on
   // the end there).
   // A tab's (`tab`): its two sides, open at the edge it hangs from
-  // (_tabMarks). An open end (`openStart`/`openEnd`) has no mark: the run
+  // (_tabMarks). An open end (`startOpen`/`endOpen`) has no mark: the run
   // carries on past it.
   function marks(o, inset) {
     if (o.tab)
@@ -145,7 +145,7 @@ QtObject {
         }));
       return d;
     };
-    return (o.seamStart || o.openStart ? "" : mark(o.startCap, true, false)) + (o.openEnd ? "" : mark(o.endCap, false, o.seamEnd));
+    return (o.startSeam || o.startOpen ? "" : mark(o.startCap, true, false)) + (o.endOpen ? "" : mark(o.endCap, false, o.endSeam));
   }
 
   // A flared tab's fillets alone (dashPath's other part) in outline spec
@@ -157,7 +157,7 @@ QtObject {
       return "";
     const t = BarTabs.sides(o, inset, 0);
     const fillet = (pts, atEnd) => `M ${t.at(pts[0], atEnd)} ` + t.to(pts[1], atEnd, pts[1].arc, true);
-    return ((t.headFillet && !o.openStart ? fillet(t.head, false) : "") + (t.tailFillet && !o.openEnd ? fillet(t.tail, true) : "")).trim();
+    return ((t.headFillet && !o.startOpen ? fillet(t.head, false) : "") + (t.tailFillet && !o.endOpen ? fillet(t.tail, true) : "")).trim();
   }
 
   // A tab's outline (path with a `tab`): along its start side from the
@@ -165,12 +165,12 @@ QtObject {
   // then closed along the outer edge, or left open there (`open`, an
   // outline: a tab has no line along the edge it hangs from). Its outer
   // side keeps no inset, so a stroke runs right to that edge. `grow`:
-  // BarTabs.sides'. Left open, an open end (the spec's `openStart`/
-  // `openEnd`) has no side: the line runs along the inner side to it.
+  // BarTabs.sides'. Left open, an open end (the spec's `startOpen`/
+  // `endOpen`) has no side: the line runs along the inner side to it.
   function _tabPath(o, inset, open, grow) {
     const t = BarTabs.sides(o, inset, grow);
     const head = t.head, tail = t.tail;
-    const skipHead = open && o.openStart, skipTail = open && o.openEnd;
+    const skipHead = open && o.startOpen, skipTail = open && o.endOpen;
     let d = `M ${t.at(head[skipHead ? head.length - 1 : 0], false)} `;
     for (let k = 1; k < head.length && !skipHead; k++)
       d += t.to(head[k], false, head[k].arc, true);
@@ -195,7 +195,7 @@ QtObject {
         "y": last.y
       }, atEnd, null, true);
     };
-    return (o.openStart ? "" : mark(t.head, false)) + (o.openEnd ? "" : mark(t.tail, true));
+    return (o.startOpen ? "" : mark(t.head, false)) + (o.endOpen ? "" : mark(t.tail, true));
   }
 
   // A tab's dashed outline (dashPath with a `tab`): each side from the
@@ -213,19 +213,19 @@ QtObject {
         d += t.to(pts[k], atEnd, pts[k + 1].arc, false);
       return d;
     };
-    return (half(t.head, false, o.openStart, t.headFillet) + half(t.tail, true, o.openEnd, t.tailFillet)).trim();
+    return (half(t.head, false, o.startOpen, t.headFillet) + half(t.tail, true, o.endOpen, t.tailFillet)).trim();
   }
 
   // A closed path from a start cap's and an end cap's points (capPoints', x
   // in from their own end, y across the whole thickness), or left open
-  // at its start or end (`openStart`/`openEnd`): no line across that end,
+  // at its start or end (`startOpen`/`endOpen`): no line across that end,
   // only the long sides running to it
-  function _outline(length, head, tail, vertical, openStart, openEnd) {
+  function _outline(length, head, tail, vertical, startOpen, endOpen) {
     const pen = root._pen(length, vertical);
     const first = pen.pt(pen.atStart(head[0])), last = pen.pt(pen.atStart(head[head.length - 1]));
-    if (openStart && openEnd)
+    if (startOpen && endOpen)
       return `M ${first} ` + pen.to(pen.atEnd(tail[0])) + `M ${pen.pt(pen.atEnd(tail[tail.length - 1]))} ` + pen.to(pen.atStart(head[head.length - 1])).trim();
-    if (openEnd) {
+    if (endOpen) {
       // From the end's bottom corner, back up the start, to its top corner
       let d = `M ${pen.pt(pen.atEnd(tail[tail.length - 1]))} ` + `L ${last} `;
       for (let k = head.length - 2; k >= 0; k--)
@@ -236,7 +236,7 @@ QtObject {
     for (let k = 1; k < tail.length; k++)
       d += pen.to(pen.atEnd(tail[k]), tail[k].arc);
     d += pen.to(pen.atStart(head[head.length - 1]));
-    if (openStart)
+    if (startOpen)
       return d.trim();
     // Back up the start: each step takes the arc that led into the point
     // it leaves (mirrored and reversed, so the sweep stays the same). A

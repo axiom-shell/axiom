@@ -50,8 +50,8 @@ Item {
     straight: root.geometry.straight
     attachLine: root.edge === ScreenEdge.Bottom ? root.popupSurface.y + root.popupSurface.height - root.popupSurface.backfill : root.popupSurface.y + root.popupSurface.backfill
     backfill: root.popupSurface.backfill
-    joinStart: root._place?.joinStart ?? false
-    joinEnd: root._place?.joinEnd ?? false
+    startJoined: root._place?.startJoined ?? false
+    endJoined: root._place?.endJoined ?? false
     boxCentreX: root.boxRect.x + root.boxRect.width / 2
     boxCentreY: root.boxRect.y + root.boxRect.height / 2
     windowWidth: root.wrapper.window?.width ?? 0

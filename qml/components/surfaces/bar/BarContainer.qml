@@ -18,7 +18,7 @@ import qs.components.reusable
 // the lowest-priority widgets anywhere on the bar are hidden (see
 // WidgetGroup for how a section fits itself into what it's given).
 //
-// In pill mode the bar window is `borderRadius` thicker than `extent`, for
+// In pill mode the bar window is `borderRadius` thicker than `depth`, for
 // the join fillet, and masked to the bar itself. Each pill's box starts half
 // a connector gap out (`boxStart`) but never past the pill's own depth
 // (`pillDepth - stripCover`), and its copies (the backing window's fill, the
@@ -54,7 +54,7 @@ Rectangle {
     return end.held ? end.over + end.gap : BarEnds.windowInset(root.barConfig, end, atStart, ScreenEdgeManager.endsOptions);
   }
   // Where islands may reach along the bar, from its start
-  readonly property real islandFrom: root._islandInset(root.ends.start, true)
+  readonly property real islandStart: root._islandInset(root.ends.start, true)
   readonly property real islandEnd: root.length - root._islandInset(root.ends.end, false)
   // Fillet room each side of a pill, as for popouts (AttachedSurface)
   readonly property int pillConnector: Appearance.connectorGap
@@ -107,7 +107,7 @@ Rectangle {
     "radius": Appearance.borderRadius
   }) : []
 
-  // One { start, length, joinStart, joinEnd } per pill along the bar: one
+  // One { start, length, startJoined, endJoined } per pill along the bar: one
   // per joined group (BarLayout.joinGroups, pillRects): grown by the pill
   // gap, those reaching an end stretched onto it and joining it. On a
   // floating bar, its islands (BarLayout.islandRects): one along it, or
@@ -115,10 +115,10 @@ Rectangle {
   // stub grows there for them (BarLayout.endReaches, setRequest).
   readonly property var pillRects: {
     if (islands)
-      return BarLayout.islandRects(root.joinedGroups, root.barConfig.islandGap, root.islandFrom, root.islandEnd, !root.barConfig.islandPills);
+      return BarLayout.islandRects(root.joinedGroups, root.barConfig.islandGap, root.islandStart, root.islandEnd, !root.barConfig.islandPills);
     return root.pills ? root._endReach.rects : [];
   }
-  readonly property var _endReach: BarLayout.endReaches(root.groupPills, root._endReachList, root.length, root.barConfig.joinGap, root.pillConnector)
+  readonly property var _endReach: BarLayout.endReaches(root.groupPills, root._endReachList, root.length, root.barConfig.mergeGap, root.pillConnector)
   // The pills of its own groups, before any end reach or stretch. A free
   // end sits the pill gap out from its widgets; an end that would reach
   // the frame (the end sections, which sit endMargin in) joins it, the
@@ -146,9 +146,9 @@ Rectangle {
           }));
     }));
   }
-  // The groups joined where they're at most joinGap apart: one pill or one
+  // The groups joined where they're at most mergeGap apart: one pill or one
   // island each
-  readonly property var joinedGroups: BarLayout.joinGroups(root.groupSpans, root.barConfig.joinGap)
+  readonly property var joinedGroups: BarLayout.joinGroups(root.groupSpans, root.barConfig.mergeGap)
   // Which section boundaries join: where a side's spacer pushed a widget
   // against the next section (BarLayout.sectionJoins). Decided from the
   // config's shape, never from where things land, so a crowded side
@@ -162,7 +162,7 @@ Rectangle {
   // Per section, whether its start and end join the sections beside it,
   // and whether its run carries on there (`chainStart`/`chainEnd`: both
   // widgets facing it have backgrounds: one merged background, one
-  // powerline chain) (WidgetGroup's joinStart, joinEnd, chainStart,
+  // powerline chain) (WidgetGroup's startJoined, endJoined, chainStart,
   // chainEnd). From content alone: the insets follow it.
   readonly property var sectionJoins: {
     const joins = root._groups.map(() => ({
@@ -194,14 +194,14 @@ Rectangle {
 
   // The pills (or islands) as drawn: stretched to carry the surfaces open
   // on them, and joining any they then reach, while those are open
-  readonly property var pillShapes: BarLayout.stretchIslands(root.pillRects, root._shownStretches, root.barConfig.joinGap)
+  readonly property var pillShapes: BarLayout.stretchIslands(root.pillRects, root._shownStretches, root.barConfig.mergeGap)
 
   // What the surfaces standing on or joining this bar ask of it, by owner
   // (PillStretch: a bar popout, an edge popout, a dock, a submenu, a pill
   // bar merging into this one's corner), each { stretch, opening,
   // endReach }, drawn as sent: each owner sets the pace it changes at.
   // - stretch: a pill stretched past its ends to carry a surface's fillets
-  //   ({ index, start, end, squareStart, squareEnd, joinStart, joinEnd },
+  //   ({ index, start, end, startSquare, endSquare, startJoined, endJoined },
   //   EdgeAttach.place's stretch). pillRects stays unstretched.
   // - opening: where a surface covers a pill's (or island's) inner stroke,
   //   { start, end } along the bar. The stroke is left open there (the
@@ -425,8 +425,8 @@ Rectangle {
     // each side of its centered group; otherwise they share its room
     // equally
     fillWeights: section.slotIndex === 1 && section.slot.leadShare !== undefined ? BarLayout.centerFillWeights(section.measures, section.slot.leadShare, section.slot.tailShare) : undefined
-    joinStart: section.bar.sectionJoins[section.slotIndex].start
-    joinEnd: section.bar.sectionJoins[section.slotIndex].end
+    startJoined: section.bar.sectionJoins[section.slotIndex].start
+    endJoined: section.bar.sectionJoins[section.slotIndex].end
     chainStart: section.bar.sectionJoins[section.slotIndex].chainStart
     chainEnd: section.bar.sectionJoins[section.slotIndex].chainEnd
     joinEndReach: section.bar.sectionReaches[section.slotIndex]
@@ -534,10 +534,10 @@ Rectangle {
     Rectangle {
       id: scrim
       readonly property real reach: root.barConfig.scrimReach ?? 0
-      readonly property real total: root.barConfig.extent + scrim.reach
+      readonly property real total: root.barConfig.depth + scrim.reach
       // The bar's share of the gradient; the screen edge is its far end
       // for a bottom or right bar
-      readonly property real share: scrim.total > 0 ? root.barConfig.extent / scrim.total : 1
+      readonly property real share: scrim.total > 0 ? root.barConfig.depth / scrim.total : 1
       readonly property bool far: root.barConfig.bottom || root.barConfig.right
       x: root.isVertical && scrim.far ? -scrim.reach : 0
       y: !root.isVertical && scrim.far ? -scrim.reach : 0
@@ -632,11 +632,11 @@ Rectangle {
         readonly property var rect: root.pillShapes[index] ?? {
           "start": 0,
           "length": 0,
-          "squareStart": false,
-          "squareEnd": false
+          "startSquare": false,
+          "endSquare": false
         }
-        readonly property real depth: root.barConfig.extent - root.barConfig.islandStart
-        readonly property real across: root.barConfig.right || root.barConfig.bottom ? (root.isVertical ? root.width : root.height) - root.barConfig.islandStart - depth : root.barConfig.islandStart
+        readonly property real depth: root.barConfig.depth - root.barConfig.islandNear
+        readonly property real across: root.barConfig.right || root.barConfig.bottom ? (root.isVertical ? root.width : root.height) - root.barConfig.islandNear - depth : root.barConfig.islandNear
         readonly property real corner: Appearance.borderRadius
         // Under an outer bar's popout it gives way (coveredSpans): faded,
         // its fill and shadow left out of the blur window
@@ -649,8 +649,8 @@ Rectangle {
           }
         }
         // The inner side's corners at the bar's start and end
-        property real startInner: rect.squareStart ? 0 : corner
-        property real endInner: rect.squareEnd ? 0 : corner
+        property real startInner: rect.startSquare ? 0 : corner
+        property real endInner: rect.endSquare ? 0 : corner
 
         x: root.isVertical ? across : rect.start
         y: root.isVertical ? rect.start : across
@@ -724,10 +724,10 @@ Rectangle {
         readonly property var span: root.pillShapes[index] ?? {
           "start": 0,
           "length": 0,
-          "joinStart": false,
-          "joinEnd": false,
-          "squareStart": false,
-          "squareEnd": false
+          "startJoined": false,
+          "endJoined": false,
+          "startSquare": false,
+          "endSquare": false
         }
         readonly property real alongStart: span.start - startMargin
         // Its depth (pillReach), less the surface's far half-gap, which is
@@ -743,20 +743,20 @@ Rectangle {
         connectorGap: root.pillConnector
         boxWidth: root.isVertical ? depthBox : span.length
         boxHeight: root.isVertical ? span.length : depthBox
-        joinStart: span.joinStart
-        joinEnd: span.joinEnd
+        startJoined: span.startJoined
+        endJoined: span.endJoined
         // Without the border, pills grow straight out of the screen edges,
         // and an end pill runs straight off a bare one, or curves into a
         // solid bar's stroke there as into the border's (BarEnds)
         straight: !Appearance.screenBorder
-        straightJoinStart: root.ends.start.straight || (index === 0 && root._endReach.straightStart)
-        straightJoinEnd: root.ends.end.straight || (index === root.pillShapes.length - 1 && root._endReach.straightEnd)
+        startStraightJoin: root.ends.start.straight || (index === 0 && root._endReach.straightStart)
+        endStraightJoin: root.ends.end.straight || (index === root.pillShapes.length - 1 && root._endReach.straightEnd)
         // Its fillets off the outer edge and its far corners, scaled
         // alike to meet across its depth (pillRadii); square where a
         // popout runs flush into it
         attachFilletRadius: root.pillRadii.fillet
-        startCornerRadius: span.squareStart ? 0 : root.pillRadii.corner
-        endCornerRadius: span.squareEnd ? 0 : root.pillRadii.corner
+        startCornerRadius: span.startSquare ? 0 : root.pillRadii.corner
+        endCornerRadius: span.endSquare ? 0 : root.pillRadii.corner
 
         Glide on startCornerRadius {}
         Glide on endCornerRadius {}
@@ -775,20 +775,20 @@ Rectangle {
         // ...and, joined to a perpendicular edge, that edge's
         // (not a pill bar's it merges into: its pill covers that, CornerMerge)
         BorderOpening {
-          opening: pill.joinStart && root.ends.start.kind !== "pillBar" ? root.joinOpening(pill, true) : null
+          opening: pill.startJoined && root.ends.start.kind !== "pillBar" ? root.joinOpening(pill, true) : null
         }
         BorderOpening {
-          opening: pill.joinEnd && root.ends.end.kind !== "pillBar" ? root.joinOpening(pill, false) : null
+          opening: pill.endJoined && root.ends.end.kind !== "pillBar" ? root.joinOpening(pill, false) : null
         }
         // ...or, with the border off, a solid bar's own stroke there
         PillStretch {
           owner: "solidJoin:" + root.barConfig.id + ":" + pill.index + ":start"
-          container: pill.joinStart ? root.solidStart : null
+          container: pill.startJoined ? root.solidStart : null
           opening: root._solidJoinOf(pill, true, container)
         }
         PillStretch {
           owner: "solidJoin:" + root.barConfig.id + ":" + pill.index + ":end"
-          container: pill.joinEnd ? root.solidEnd : null
+          container: pill.endJoined ? root.solidEnd : null
           opening: root._solidJoinOf(pill, false, container)
         }
         // The far stroke and its fringe under each opening (a pixel past the
@@ -808,11 +808,11 @@ Rectangle {
             return [];
           const R = pill.filletRadius, h = pill.half, L = pill.alongLength;
           const joins = [];
-          const run = EdgeAttach.strokeHoleAlong(start, end, pill.joinStart ? -Infinity : along + pill.startMargin, pill.joinEnd ? Infinity : along + L - pill.endMargin);
+          const run = EdgeAttach.strokeHoleAlong(start, end, pill.startJoined ? -Infinity : along + pill.startMargin, pill.endJoined ? Infinity : along + L - pill.endMargin);
           let farStart = run.start, farEnd = run.end;
-          if (pill.joinStart && start <= along + 1)
+          if (pill.startJoined && start <= along + 1)
             joins.push(pill._rectFrom(0, pill.farV - h - 1, h + R + 1, R + h + 2));
-          if (pill.joinEnd && end >= along + L - 1)
+          if (pill.endJoined && end >= along + L - 1)
             joins.push(pill._rectFrom(L - h - R - 1, pill.farV - h - 1, h + R + 1, R + h + 2));
           if (o.coverStart !== undefined) {
             const at = o.coverStart - (root.isVertical ? pill.x : pill.y);
@@ -820,11 +820,11 @@ Rectangle {
             const v = pill.farV + (root.barConfig.left || root.barConfig.top ? 1 : -1) * (at - (root.isVertical ? far.x : far.y));
             const deep = pill.farV + h + 1 - v;
             const boxEnd = L - pill.endMargin;
-            if (span.squareEnd && end >= along + boxEnd - pill.strokeWidth - 1) {
+            if (span.endSquare && end >= along + boxEnd - pill.strokeWidth - 1) {
               farEnd = end - 1;
               joins.push(pill._rectFrom(farEnd - along, v, boxEnd + 1 - (farEnd - along), deep));
             }
-            if (span.squareStart && start <= along + pill.startMargin + pill.strokeWidth + 1) {
+            if (span.startSquare && start <= along + pill.startMargin + pill.strokeWidth + 1) {
               farStart = start + 1;
               joins.push(pill._rectFrom(pill.startMargin - 1, v, farStart - along - pill.startMargin + 1, deep));
             }

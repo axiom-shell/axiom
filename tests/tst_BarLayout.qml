@@ -635,7 +635,7 @@ TestCase {
         "members": [0]
       }
     ]);
-    // 5 apart is past a joinGap of 4
+    // 5 apart is past a mergeGap of 4
     compare(BarLayout.joinGroups([
       {
         "start": 0,
@@ -664,9 +664,9 @@ TestCase {
       }
     ];
     // Grown by 5; the end ones reach within 1.5 of the ends and join them
-    compare(BarLayout.pillRects(groups, 5, 20, 1.5, 1000, [true, true]).map(r => [r.start, r.length, r.joinStart, r.joinEnd]), [[0, 105, true, false], [395, 110, false, false], [895, 105, false, true]]);
+    compare(BarLayout.pillRects(groups, 5, 20, 1.5, 1000, [true, true]).map(r => [r.start, r.length, r.startJoined, r.endJoined]), [[0, 105, true, false], [395, 110, false, false], [895, 105, false, true]]);
     // An end held clear of another bar (not joinable): a free end there
-    compare(BarLayout.pillRects(groups, 5, 20, 1.5, 1000, [false, true]).map(r => [r.start, r.length, r.joinStart, r.joinEnd]), [[0, 105, false, false], [395, 110, false, false], [895, 105, false, true]]);
+    compare(BarLayout.pillRects(groups, 5, 20, 1.5, 1000, [false, true]).map(r => [r.start, r.length, r.startJoined, r.endJoined]), [[0, 105, false, false], [395, 110, false, false], [895, 105, false, true]]);
     // Pills less than `apart` apart (no room for their fillets) are one
     const close = BarLayout.pillRects([
       {
@@ -696,8 +696,8 @@ TestCase {
       {
         "start": 10,
         "length": 980,
-        "joinStart": false,
-        "joinEnd": false
+        "startJoined": false,
+        "endJoined": false
       }
     ]);
   }
@@ -725,7 +725,7 @@ TestCase {
     ], 6, 10, 990, false);
     compare(rects.map(r => [r.start, r.start + r.length]), [[10, 81], [109, 166], [894, 990]]);
     // 81 to 109 is 28 apart: they stay apart (joining is joinGroups')
-    verify(rects.every(r => !r.joinStart && !r.joinEnd));
+    verify(rects.every(r => !r.startJoined && !r.endJoined));
   }
 
   function test_stretch_islands_stretched_back_over_others_joins_the_edge() {
@@ -750,11 +750,11 @@ TestCase {
         "index": 1,
         "start": 0,
         "end": 1000,
-        "joinStart": true,
-        "joinEnd": true
+        "startJoined": true,
+        "endJoined": true
       }
     ], 10);
-    compare(shapes.map(r => [r.start, r.length, r.joinStart, r.joinEnd, r.squareStart, r.squareEnd]), [[0, 1000, true, true, false, false]]);
+    compare(shapes.map(r => [r.start, r.length, r.startJoined, r.endJoined, r.startSquare, r.endSquare]), [[0, 1000, true, true, false, false]]);
   }
 
   function test_stretch_islands_grows_squares_and_merges() {
@@ -775,20 +775,20 @@ TestCase {
         "index": 0,
         "start": 80,
         "end": 250,
-        "squareStart": true
+        "startSquare": true
       }
     ], 10);
-    compare(apart.map(r => [r.start, r.length, r.squareStart, r.squareEnd]), [[80, 170, true, false], [300, 100, false, false]]);
+    compare(apart.map(r => [r.start, r.length, r.startSquare, r.endSquare]), [[80, 170, true, false], [300, 100, false, false]]);
     // Stretched to 295: within 10 of the next, so they draw as one
     const joined = BarLayout.stretchIslands(rects, [
       {
         "index": 0,
         "start": 100,
         "end": 295,
-        "squareEnd": true
+        "endSquare": true
       }
     ], 10);
-    compare(joined.map(r => [r.start, r.length, r.squareStart, r.squareEnd]), [[100, 300, false, false]]);
+    compare(joined.map(r => [r.start, r.length, r.startSquare, r.endSquare]), [[100, 300, false, false]]);
   }
 
   function test_stretch_of_combines_owners() {
@@ -800,8 +800,8 @@ TestCase {
         "index": 0,
         "start": 90,
         "end": 200,
-        "squareStart": true,
-        "squareEnd": false
+        "startSquare": true,
+        "endSquare": false
       },
       {
         "index": 1,
@@ -812,19 +812,19 @@ TestCase {
         "index": 0,
         "start": 120,
         "end": 260,
-        "squareStart": false,
-        "squareEnd": true
+        "startSquare": false,
+        "endSquare": true
       }
     ], 0);
-    compare([both.start, both.end, both.squareStart, both.squareEnd], [90, 260, true, true]);
+    compare([both.start, both.end, both.startSquare, both.endSquare], [90, 260, true, true]);
   }
   function test_end_reaches_nothing_asked() {
     const rects = [
       {
         "start": 0,
         "length": 50,
-        "joinStart": true,
-        "joinEnd": false
+        "startJoined": true,
+        "endJoined": false
       }
     ];
     const r = BarLayout.endReaches(rects, [], 1000, 12, 20);
@@ -838,14 +838,14 @@ TestCase {
       {
         "start": 0,
         "length": 50,
-        "joinStart": true,
-        "joinEnd": false
+        "startJoined": true,
+        "endJoined": false
       },
       {
         "start": 900,
         "length": 100,
-        "joinStart": false,
-        "joinEnd": true
+        "startJoined": false,
+        "endJoined": true
       }
     ];
     const r = BarLayout.endReaches(rects, [
@@ -863,11 +863,11 @@ TestCase {
     compare(r.stretches[0].index, 0);
     compare(r.stretches[0].start, 0);
     compare(r.stretches[0].end, 80, "on to where it's asked");
-    verify(r.stretches[0].joinStart);
+    verify(r.stretches[0].startJoined);
     compare(r.stretches[1].index, 1);
     compare(r.stretches[1].start, 900, "already past it");
     compare(r.stretches[1].end, 1000);
-    verify(r.stretches[1].joinEnd);
+    verify(r.stretches[1].endJoined);
     verify(r.straightStart && !r.straightEnd);
   }
 
@@ -876,8 +876,8 @@ TestCase {
       {
         "start": 90,
         "length": 50,
-        "joinStart": false,
-        "joinEnd": false
+        "startJoined": false,
+        "endJoined": false
       }
     ];
     const r = BarLayout.endReaches(rects, [
@@ -889,7 +889,7 @@ TestCase {
     compare(r.rects.length, 1, "within merge of the reach: no stub");
     compare(r.stretches[0].start, 0);
     compare(r.stretches[0].end, 140, "keeping its own end");
-    verify(r.stretches[0].joinStart);
+    verify(r.stretches[0].startJoined);
   }
 
   function test_end_reaches_adds_stubs() {
@@ -897,8 +897,8 @@ TestCase {
       {
         "start": 400,
         "length": 200,
-        "joinStart": false,
-        "joinEnd": false
+        "startJoined": false,
+        "endJoined": false
       }
     ];
     const r = BarLayout.endReaches(rects, [
@@ -918,10 +918,10 @@ TestCase {
     compare(r.rects.length, 3);
     compare(r.rects[0].start, 0);
     compare(r.rects[0].length, 20);
-    verify(r.rects[0].joinStart);
+    verify(r.rects[0].startJoined);
     compare(r.rects[1].start, 400, "the pill between keeps its place");
     compare(r.rects[2].start, 980);
-    verify(r.rects[2].joinEnd);
+    verify(r.rects[2].endJoined);
     compare(r.stretches[0].end, 80);
     compare(r.stretches[1].index, 2);
     compare(r.stretches[1].start, 850, "as far as the furthest asks");
@@ -930,9 +930,9 @@ TestCase {
     const drawn = BarLayout.stretchIslands(r.rects, r.stretches, 12);
     compare(drawn.length, 3);
     compare(drawn[0].length, 80);
-    verify(drawn[0].joinStart);
+    verify(drawn[0].startJoined);
     compare(drawn[2].start, 850);
-    verify(drawn[2].joinEnd);
+    verify(drawn[2].endJoined);
   }
 
   function test_end_reaches_stub_grows_with_the_request() {
@@ -942,8 +942,8 @@ TestCase {
       {
         "start": 400,
         "length": 200,
-        "joinStart": false,
-        "joinEnd": false
+        "startJoined": false,
+        "endJoined": false
       }
     ];
     const r = BarLayout.endReaches(rects, [
@@ -999,30 +999,30 @@ TestCase {
         "index": 1,
         "start": 380,
         "end": 650,
-        "squareEnd": true
+        "endSquare": true
       },
       {
         "index": 0,
         "start": 0,
         "end": 140,
-        "joinStart": true
+        "startJoined": true
       }
     ], 1000);
     compare(shown.length, 2);
     compare(shown[0].index, 0);
-    verify(shown[0].joinStart, "joined once it reaches the end");
+    verify(shown[0].startJoined, "joined once it reaches the end");
     compare(shown[1].start, 380);
     compare(shown[1].end, 650);
-    verify(shown[1].squareEnd);
+    verify(shown[1].endSquare);
     // Joining an end it hasn't reached yet: not joined
     verify(!BarLayout.shownStretches(rects, [
       {
         "index": 1,
         "start": 380,
         "end": 980,
-        "joinEnd": true
+        "endJoined": true
       }
-    ], 1000)[0].joinEnd);
+    ], 1000)[0].endJoined);
   }
 
   function test_pill_index() {
@@ -1129,8 +1129,8 @@ TestCase {
       {
         "start": 900,
         "length": 100,
-        "joinStart": false,
-        "joinEnd": true
+        "startJoined": false,
+        "endJoined": true
       }
     ];
     const r = BarLayout.endReaches(rects, [
@@ -1140,7 +1140,7 @@ TestCase {
         "square": true
       }
     ], 1000, 12, 20);
-    verify(r.stretches[0].squareStart, "a wall runs straight into it");
+    verify(r.stretches[0].startSquare, "a wall runs straight into it");
     const past = BarLayout.endReaches(rects, [
       {
         "atStart": false,
@@ -1148,7 +1148,7 @@ TestCase {
         "square": true
       }
     ], 1000, 12, 20);
-    verify(!past.stretches[0].squareStart, "not where the pill already reaches past it");
+    verify(!past.stretches[0].startSquare, "not where the pill already reaches past it");
   }
 
   function test_drop_order() {

@@ -592,12 +592,12 @@ QtObject {
   // A bar's groups joined: `spans` ({ start, end } along the bar, any
   // order) are its groups of widgets, a group being a run of widgets
   // between a section's ends and its spacers (a spacer given room splits
-  // one). Neighbouring groups at most `joinGap` apart join into one, the
+  // one). Neighbouring groups at most `mergeGap` apart join into one, the
   // rule pills and islands share (merged runs join by sectionJoins'
   // rule instead). -> [{ start,
   // end, members }] in order along the bar, `members` the indices into
   // `spans` each holds.
-  function joinGroups(spans, joinGap) {
+  function joinGroups(spans, mergeGap) {
     const sorted = (spans ?? []).map((span, i) => ({
           "start": span.start,
           "end": span.end,
@@ -606,7 +606,7 @@ QtObject {
     const joined = [];
     sorted.forEach(span => {
       const last = joined[joined.length - 1];
-      if (!last || span.start - last.end > joinGap) {
+      if (!last || span.start - last.end > mergeGap) {
         joined.push(span);
       } else {
         last.end = Math.max(last.end, span.end);
@@ -623,22 +623,22 @@ QtObject {
   // of the bar's end there (the stroke it covers) runs on to it and joins
   // it, where that end is joinable (`joinable`: [start, end], BarEnds'
   // `joinable`): the frame stands in for its gap. -> [{ start, length,
-  // joinStart, joinEnd }]
+  // startJoined, endJoined }]
   function pillRects(groups, gap, apart, reach, length, joinable) {
     const grown = (groups ?? []).map(g => ({
           "start": g.start - gap,
           "end": g.end + gap
         })).sort((a, b) => a.start - b.start);
     return root._mergeSpans(grown, apart).map(m => {
-      const joinStart = !!joinable?.[0] && m.start <= reach;
-      const joinEnd = !!joinable?.[1] && m.end >= length - reach;
-      const start = joinStart ? 0 : m.start;
-      const end = joinEnd ? length : m.end;
+      const startJoined = !!joinable?.[0] && m.start <= reach;
+      const endJoined = !!joinable?.[1] && m.end >= length - reach;
+      const start = startJoined ? 0 : m.start;
+      const end = endJoined ? length : m.end;
       return {
         "start": start,
         "length": end - start,
-        "joinStart": joinStart,
-        "joinEnd": joinEnd
+        "startJoined": startJoined,
+        "endJoined": endJoined
       };
     });
   }
@@ -647,14 +647,14 @@ QtObject {
   // (joinGroups): each grown by `gap` (its widgets' room to the island's
   // ends) within the limits, any that then overlap drawn as one. With
   // `whole`, one island from limit to limit. Shaped like pills ({ start,
-  // length, joinStart, joinEnd }; an island joins nothing), so the pill
+  // length, startJoined, endJoined }; an island joins nothing), so the pill
   // code reads them.
   function islandRects(groups, gap, limitStart, limitEnd, whole) {
     const rect = (start, end) => ({
           "start": start,
           "length": end - start,
-          "joinStart": false,
-          "joinEnd": false
+          "startJoined": false,
+          "endJoined": false
         });
     if (whole)
       return [rect(limitStart, limitEnd)];
@@ -667,7 +667,7 @@ QtObject {
 
   // The stretches as drawn on `rects` (the pills along a bar `length`
   // long): one per pill reaching past its ends or squared, { index,
-  // start, end, squareStart, squareEnd, joinStart, joinEnd }, the
+  // start, end, startSquare, endSquare, startJoined, endJoined }, the
   // stretches on it combined (stretchOf). One stretched on to an end to
   // join the edge there joins it once it's reached it.
   function shownStretches(rects, stretches, length) {
@@ -677,16 +677,16 @@ QtObject {
       if (!target)
         return;
       const start = Math.min(rect.start, target.start), end = Math.max(rect.start + rect.length, target.end);
-      if (start >= rect.start && end <= rect.start + rect.length && !target.squareStart && !target.squareEnd)
+      if (start >= rect.start && end <= rect.start + rect.length && !target.startSquare && !target.endSquare)
         return;
       shown.push({
         "index": i,
         "start": start,
         "end": end,
-        "squareStart": target.squareStart,
-        "squareEnd": target.squareEnd,
-        "joinStart": target.joinStart && start <= 0.5,
-        "joinEnd": target.joinEnd && end >= length - 0.5
+        "startSquare": target.startSquare,
+        "endSquare": target.endSquare,
+        "startJoined": target.startJoined && start <= 0.5,
+        "endJoined": target.endJoined && end >= length - 0.5
       });
     });
     return shown;
@@ -718,8 +718,8 @@ QtObject {
     }).filter(st => st !== null);
   }
 
-  // The stretches on pill `index` (each { index, start, end, squareStart,
-  // squareEnd, joinStart, joinEnd }: one per surface standing on it) as
+  // The stretches on pill `index` (each { index, start, end, startSquare,
+  // endSquare, startJoined, endJoined }: one per surface standing on it) as
   // one, or null. An end is squared (or joins the perpendicular edge) when
   // a stretch reaching furthest that way does (any of them, on a tie).
   function stretchOf(stretches, index) {
@@ -732,20 +732,20 @@ QtObject {
       "index": index,
       "start": start,
       "end": end,
-      "squareStart": on.some(s => s.start === start && (s.squareStart ?? false)),
-      "squareEnd": on.some(s => s.end === end && (s.squareEnd ?? false)),
-      "joinStart": on.some(s => s.start === start && (s.joinStart ?? false)),
-      "joinEnd": on.some(s => s.end === end && (s.joinEnd ?? false))
+      "startSquare": on.some(s => s.start === start && (s.startSquare ?? false)),
+      "endSquare": on.some(s => s.end === end && (s.endSquare ?? false)),
+      "startJoined": on.some(s => s.start === start && (s.startJoined ?? false)),
+      "endJoined": on.some(s => s.end === end && (s.endJoined ?? false))
     };
   }
 
   // The islands (or pills) as drawn: `stretches` (see stretchOf) grow
   // them to carry the surfaces open on them, each then joining any it
-  // comes within `merge` of. { start, length, joinStart, joinEnd,
-  // squareStart, squareEnd }: a squared end has its inner corner square,
+  // comes within `merge` of. { start, length, startJoined, endJoined,
+  // startSquare, endSquare }: a squared end has its inner corner square,
   // where a popout runs flush into it; a joined one (a pill's) meets the
   // perpendicular edge, as does a pill stretched on to it to join it
-  // (the stretch's joinStart/joinEnd). A stretch may reach past the pills
+  // (the stretch's startJoined/endJoined). A stretch may reach past the pills
   // before or after its own, so they're merged in order of where they start.
   function stretchIslands(rects, stretches, merge) {
     const spans = rects.map((r, i) => {
@@ -753,19 +753,19 @@ QtObject {
       return {
         "start": stretch ? Math.min(r.start, stretch.start) : r.start,
         "end": stretch ? Math.max(r.start + r.length, stretch.end) : r.start + r.length,
-        "joinStart": (r.joinStart ?? false) || (stretch?.joinStart ?? false),
-        "joinEnd": (r.joinEnd ?? false) || (stretch?.joinEnd ?? false),
-        "squareStart": stretch?.squareStart ?? false,
-        "squareEnd": stretch?.squareEnd ?? false
+        "startJoined": (r.startJoined ?? false) || (stretch?.startJoined ?? false),
+        "endJoined": (r.endJoined ?? false) || (stretch?.endJoined ?? false),
+        "startSquare": stretch?.startSquare ?? false,
+        "endSquare": stretch?.endSquare ?? false
       };
     }).sort((a, b) => a.start - b.start);
     return root._mergeSpans(spans, merge).map(m => ({
           "start": m.start,
           "length": m.end - m.start,
-          "joinStart": m.joinStart ?? false,
-          "joinEnd": m.joinEnd ?? false,
-          "squareStart": m.squareStart ?? false,
-          "squareEnd": m.squareEnd ?? false
+          "startJoined": m.startJoined ?? false,
+          "endJoined": m.endJoined ?? false,
+          "startSquare": m.startSquare ?? false,
+          "endSquare": m.endSquare ?? false
         }));
   }
 
@@ -792,23 +792,23 @@ QtObject {
     if (starts.length > 0) {
       const to = Math.max(...starts.map(r => r.to));
       const first = out[0];
-      if (!first || !first.joinStart && first.start > to + merge)
+      if (!first || !first.startJoined && first.start > to + merge)
         out.unshift({
           "start": 0,
           "length": Math.min(stub, length, to),
-          "joinStart": true,
-          "joinEnd": false
+          "startJoined": true,
+          "endJoined": false
         });
     }
     if (ends.length > 0) {
       const to = Math.min(...ends.map(r => r.to));
       const last = out[out.length - 1];
-      if (!last || !last.joinEnd && last.start + last.length < to - merge)
+      if (!last || !last.endJoined && last.start + last.length < to - merge)
         out.push({
           "start": Math.max(0, length - stub, to),
           "length": Math.min(stub, length, length - to),
-          "joinStart": false,
-          "joinEnd": true
+          "startJoined": false,
+          "endJoined": true
         });
     }
     if (starts.length > 0) {
@@ -818,8 +818,8 @@ QtObject {
         "index": 0,
         "start": 0,
         "end": end,
-        "joinStart": true,
-        "squareEnd": starts.some(r => (r.square ?? false) && r.to >= end - 0.5)
+        "startJoined": true,
+        "endSquare": starts.some(r => (r.square ?? false) && r.to >= end - 0.5)
       });
     }
     if (ends.length > 0) {
@@ -829,8 +829,8 @@ QtObject {
         "index": out.length - 1,
         "start": start,
         "end": length,
-        "joinEnd": true,
-        "squareStart": ends.some(r => (r.square ?? false) && r.to <= start + 0.5)
+        "endJoined": true,
+        "startSquare": ends.some(r => (r.square ?? false) && r.to <= start + 0.5)
       });
     }
     return {
@@ -851,8 +851,8 @@ QtObject {
         merged.push(Object.assign({}, span));
       } else if (span.end > last.end) {
         last.end = span.end;
-        last.squareEnd = span.squareEnd;
-        last.joinEnd = span.joinEnd;
+        last.endSquare = span.endSquare;
+        last.endJoined = span.endJoined;
       }
     });
     return merged;

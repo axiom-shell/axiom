@@ -19,7 +19,7 @@ import QtQuick
 //
 // A bar is an enriched bar entry (BarEngine.model): `id`,
 // `vertical`, `shortEdge`, `solid`, `kind`, `insideBorder`, `island`,
-// `extent`, `floatingGap`, `floatingGapAuto`, `trim` (how much less than its
+// `depth`, `floatingGap`, `floatingGapAuto`, `trim` (how much less than its
 // extent it reserves, alone on its edge), `enabled`, `reserveSpace` (as
 // configured: never for an auto-hiding bar), `pinned` (an auto-hiding bar
 // pinned shown, which reserves too: `reserves`), `monitor`,
@@ -156,7 +156,7 @@ QtObject {
    * (placeStack's outerReach), so solid and pills reserve the same and
    * place their widgets alike. A transparent bar lies on the border's
    * stroke, its widgets their padding past it.
-   * -> { extent (from the window's outer edge), crossStart (where its
+   * -> { depth (from the window's outer edge), crossStart (where its
    *    widgets start, from there), pillDepth (how far a pill reaches from
    *    there; 0 off a pill bar) }
    */
@@ -165,19 +165,19 @@ QtObject {
     const body = Math.max(options.border ? options.margin - bw : 0, edgePadding + thickness + edgePadding);
     if (kind === "solid")
       return {
-        "extent": body + (options.border ? 0 : bw),
+        "depth": body + (options.border ? 0 : bw),
         "crossStart": (body - thickness) / 2,
         "pillDepth": 0
       };
     if (kind === "pills")
       return {
-        "extent": body + bw,
+        "depth": body + bw,
         "crossStart": (body - thickness) / 2,
         "pillDepth": body + bw
       };
     const outer = options.border ? bw : 0;
     return {
-      "extent": outer + edgePadding + thickness + edgePadding,
+      "depth": outer + edgePadding + thickness + edgePadding,
       "crossStart": outer + edgePadding,
       "pillDepth": 0
     };
@@ -196,7 +196,7 @@ QtObject {
    */
   function tabEdge(barConfig, borderWidth) {
     if (barConfig.island)
-      return barConfig.islandStart + borderWidth;
+      return barConfig.islandNear + borderWidth;
     if (barConfig.insideBorder && !(barConfig.stripCover > 0))
       return borderWidth;
     return 0;
@@ -219,12 +219,12 @@ QtObject {
     const width = line?.width ?? 0;
     if (line?.side === "outer") {
       if (barConfig.island)
-        return barConfig.islandStart + borderWidth;
+        return barConfig.islandNear + borderWidth;
       return barConfig.pills ? barConfig.stripCover + barConfig.overlap : barConfig.insideBorder ? borderWidth : 0;
     }
     if (barConfig.pills)
       return barConfig.pillDepth - borderWidth - width;
-    return barConfig.extent - width - (barConfig.solid || barConfig.island ? borderWidth : 0);
+    return barConfig.depth - width - (barConfig.solid || barConfig.island ? borderWidth : 0);
   }
 
   /**
@@ -606,7 +606,7 @@ QtObject {
    *     reserves: its zone and its -borderWidth margin inside the border),
    *   outer (where its window's outer edge is, from the screen edge),
    *   band (the span its window covers across the edge, from the screen
-   *     edge: { near: outer, far: outer + extent }),
+   *     edge: { near: outer, far: outer + depth }),
    *   outerReach (how far its window reaches back past where it's laid:
    *     onto the border's stroke for a bar inside the border, or for a
    *     pill bar on the border itself, over the whole frame: BarWindow's
@@ -642,7 +642,7 @@ QtObject {
       const onStrip = bar === strip;
       let zone = 0;
       if (root.reserves(bar))
-        zone = Math.max(0, (onStrip ? bar.extent - options.margin + options.borderWidth : bar.extent) - trim);
+        zone = Math.max(0, (onStrip ? bar.depth - options.margin + options.borderWidth : bar.depth) - trim);
       // A bar inside the border reaches back onto its stroke. A pill bar
       // lying on the border itself reaches back over the whole frame to
       // the screen edge, its pills over the strip (`stripCover`, past
@@ -652,9 +652,9 @@ QtObject {
       const reach = onFrame ? options.margin : bar.insideBorder ? w : 0;
       const taken = zone > 0 ? zone - reach : 0;
       const outer = line - reach;
-      let frame = outer + bar.extent;
+      let frame = outer + bar.depth;
       if (bar.solid && options.border)
-        frame = !bar.reserveSpace ? outer : onStrip ? outer + bar.extent + options.borderWidth : outer + bar.extent;
+        frame = !bar.reserveSpace ? outer : onStrip ? outer + bar.depth + options.borderWidth : outer + bar.depth;
       placed.push(Object.assign({}, bar, {
         "stackIndex": index,
         "innermost": index === stack.length - 1,
@@ -666,7 +666,7 @@ QtObject {
         "outer": outer,
         "band": {
           "near": outer,
-          "far": outer + bar.extent
+          "far": outer + bar.depth
         },
         "frame": frame,
         "outerReach": reach,

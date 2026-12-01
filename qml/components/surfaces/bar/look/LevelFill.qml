@@ -26,8 +26,8 @@ Item {
   property color color: "transparent"
   property string startCap: "round"
   property string endCap: "round"
-  property bool seamStart: false
-  property bool seamEnd: false
+  property bool startSeam: false
+  property bool endSeam: false
   // A tab's shape (BarTabs.tab), or null
   property var tab: null
 
@@ -75,8 +75,8 @@ Item {
       outline: ({
           "startCap": root.startCap,
           "endCap": root.endCap,
-          "seamStart": root.seamStart,
-          "seamEnd": root.seamEnd,
+          "startSeam": root.startSeam,
+          "endSeam": root.endSeam,
           "tab": root.tab
         })
       paint: ({

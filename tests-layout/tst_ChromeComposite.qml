@@ -926,13 +926,13 @@ TestCase {
         "edge": ScreenEdge.Left,
         "boxWidth": 18,
         "boxHeight": 80,
-        "flushStart": true,
+        "startFlush": true,
         "startCornerRadius": 0
       }, 0, -8);
       const top = root.placed({
         "boxWidth": 70,
         "boxHeight": 18,
-        "joinStart": true
+        "startJoined": true
       }, left.farV + left.half, 0);
       root.settle([left, top]);
       const across = EdgeAttach.strokeHoleAcross(left.farV - left.half, left.strokeWidth);
@@ -959,15 +959,15 @@ TestCase {
         "edge": ScreenEdge.Left,
         "boxWidth": 18,
         "boxHeight": 70,
-        "joinStart": true,
+        "startJoined": true,
         "startCornerRadius": 0,
         "endCornerRadius": 0
       }, 0, -8);
       const pop = root.placed({
         "boxWidth": 60,
         "boxHeight": 40,
-        "joinStart": true,
-        "straightJoinStart": true
+        "startJoined": true,
+        "startStraightJoin": true
       }, pill.x + pill.farV - pill.half, 0);
       root.settle([pill, pop]);
       pop.y = pill.y + pill.boxRect.y + pill.boxRect.height - (pop.boxRect.y + pop.boxRect.height);
@@ -1009,7 +1009,7 @@ TestCase {
         "edge": ScreenEdge.Left,
         "boxWidth": 18,
         "boxHeight": 70,
-        "joinEnd": true,
+        "endJoined": true,
         "startCornerRadius": 0,
         "endCornerRadius": 0
       }, 0, 50);
@@ -1017,8 +1017,8 @@ TestCase {
         "edge": ScreenEdge.Bottom,
         "boxWidth": 60,
         "boxHeight": 40,
-        "joinStart": true,
-        "straightJoinStart": true
+        "startJoined": true,
+        "startStraightJoin": true
       }, pill.x + pill.farV - pill.half, 0);
       root.settle([pill, pop]);
       pop.y = pill.y + pill.boxRect.y - pop.boxRect.y;
@@ -1083,7 +1083,7 @@ TestCase {
     const pill = root.placed({
       "boxWidth": 50,
       "boxHeight": 14,
-      "joinStart": true
+      "startJoined": true
     }, m, m - sw);
     root.settle([pill]);
     const edge = EdgeAttach.strokeHoleAcross(m - sw, sw);
@@ -1871,8 +1871,8 @@ TestCase {
       pop = root.placed({
         "boxWidth": data.w,
         "boxHeight": 40,
-        "flushStart": true,
-        "flushEnd": true
+        "startFlush": true,
+        "endFlush": true
       }, 0, 4 + across.start);
       root.settle([pill, pop]);
       pill.x = data.left - pill.boxRect.x;
@@ -1886,8 +1886,8 @@ TestCase {
       pop = root.placed({
         "boxWidth": data.w,
         "boxHeight": 40,
-        "flushStart": true,
-        "flushEnd": true
+        "startFlush": true,
+        "endFlush": true
       }, 0, iy + across.start);
       root.settle([pop]);
       pop.x = data.left - pop.boxRect.x;
@@ -2155,9 +2155,9 @@ TestCase {
       {
         "tag": "joined",
         "props": {
-          "joinStart": true,
-          "joinEnd": true,
-          "flushStart": true
+          "startJoined": true,
+          "endJoined": true,
+          "startFlush": true
         }
       },
       {

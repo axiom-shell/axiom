@@ -73,8 +73,8 @@ Item {
       gradientEnd: root.graded ? root.barSpot(_run.to) : -1
       startCap: _run.startCap
       endCap: _run.endCap
-      openStart: _run.openStart
-      openEnd: _run.openEnd
+      startOpen: _run.startOpen
+      endOpen: _run.endOpen
       // From its first widget to its last, on past a joined end, and out
       // to a tab's edge
       readonly property var _box: BarShapes.boxRect({
@@ -152,8 +152,8 @@ Item {
       colors: _shown?.colors ?? null
       startCap: segment.startCap
       endCap: segment.endCap
-      seamStart: segment.seamStart
-      seamEnd: segment.seamEnd
+      startSeam: segment.startSeam
+      endSeam: segment.endSeam
       shownStart: segment.shownStart
       hovered: host?.outlined ?? false
       backgroundLevel: host?.backgroundLevel ?? -1

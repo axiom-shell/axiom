@@ -137,10 +137,10 @@ QtObject {
       "straight": false,
       "backfill": 0,
       "place": {
-        "joinStart": false,
-        "joinEnd": false,
-        "flushStart": false,
-        "flushEnd": false
+        "startJoined": false,
+        "endJoined": false,
+        "startFlush": false,
+        "endFlush": false
       }
     };
   }
@@ -200,8 +200,8 @@ QtObject {
    *     (its own edge is bare), gap (connector gap), stroke, radius
    *   held, gaps ({ start, end } from the frame lines, held only)
    *   bar (the enriched bar it follows, or null), barStart, barLength
-   *     (where that bar's window lies along the edge), islandFrom,
-   *     islandTo (where its islands may reach)
+   *     (where that bar's window lies along the edge), islandStart,
+   *     islandEnd (where its islands may reach)
    *   start, end: per perpendicular side { kind (endKind), frame (its
    *     frame line: what an unjoined end measures its room from), reserved
    *     (where windows start, before gaps_out), gapsOut, corner (where the
@@ -211,11 +211,11 @@ QtObject {
    * Returns { startEnd, endEnd (end(), their strokeInset widened to reach an
    *   unjoined end's fillet where it starts short of `reserved`), lo, hi
    *   (where an unjoined box may
-   *   reach, fillets in), joinFrom, joinTo (where a joined end sits),
+   *   reach, fillets in), joinStart, joinEnd (where a joined end sits),
    *   strokeFrom, strokeTo (the perpendicular strokes' outer edges, or a
-   *   floating bar's island reach), wallFrom, wallTo (where a surface
+   *   floating bar's island reach), wallStart, wallEnd (where a surface
    *   meeting a wall stops, its fillet included: wallAt; or undefined),
-   *   pillFrom, pillTo, islandFrom, islandTo }
+   *   pillFrom, pillTo, islandStart, islandEnd }
    */
   function frame(p) {
     const bar = p.bar ?? null;
@@ -253,10 +253,10 @@ QtObject {
         wall = at(side, root.wallAt(root.wallLine(q.frame, q.reserved, q.gapsOut), q.corner ?? 0, fm, room));
         limit = wall + sign(side) * fm;
       } else if (island)
-        limit = (side === "start" ? p.islandFrom : p.islandTo) + sign(side) * fm;
+        limit = (side === "start" ? p.islandStart : p.islandEnd) + sign(side) * fm;
       else
         limit = at(side, q.frame) + sign(side) * room;
-      const stroke = island ? (side === "start" ? p.islandFrom : p.islandTo) : at(side, q.frame - (q.kind.kind === "bare" ? 0 : p.stroke));
+      const stroke = island ? (side === "start" ? p.islandStart : p.islandEnd) : at(side, q.frame - (q.kind.kind === "bare" ? 0 : p.stroke));
       const unjoined = bar ? (side === "start" ? p.barStart : p.barStart + p.barLength) : at(side, q.frame);
       // Its window reaches back past where windows start as far as its
       // surface may: a joined end onto the stroke it sits on, an unjoined
@@ -279,16 +279,16 @@ QtObject {
       "endEnd": sides.end.end,
       "lo": sides.start.limit,
       "hi": sides.end.limit,
-      "joinFrom": sides.start.join,
-      "joinTo": sides.end.join,
+      "joinStart": sides.start.join,
+      "joinEnd": sides.end.join,
       "strokeFrom": sides.start.stroke,
       "strokeTo": sides.end.stroke,
-      "wallFrom": sides.start.wall,
-      "wallTo": sides.end.wall,
+      "wallStart": sides.start.wall,
+      "wallEnd": sides.end.wall,
       "pillFrom": bar ? p.barStart : sides.start.join,
       "pillTo": bar ? p.barStart + p.barLength : sides.end.join,
-      "islandFrom": p.islandFrom,
-      "islandTo": p.islandTo
+      "islandStart": p.islandStart,
+      "islandEnd": p.islandEnd
     };
   }
 
@@ -316,13 +316,13 @@ QtObject {
         "attachClearance": 0
       };
     const island = !!bar.island;
-    const pillFoot = bar.pills || island ? (island ? bar.extent : bar.pillDepth) - p.stroke : 0;
+    const pillFoot = bar.pills || island ? (island ? bar.depth : bar.pillDepth) - p.stroke : 0;
     const stripCover = bar.stripCover ?? 0;
     const merged = mode === "merged";
     const fromOuter = merged || mode === "between";
     const onPill = mode === "pill" || mode === "island";
     return {
-      "attachFromBar": fromOuter ? stripCover : onPill ? pillFoot : bar.extent - (bar.innerStroke ? p.stroke : 0) + (p.detachedPush ?? 0),
+      "attachFromBar": fromOuter ? stripCover : onPill ? pillFoot : bar.depth - (bar.innerStroke ? p.stroke : 0) + (p.detachedPush ?? 0),
       "attachClearance": merged ? pillFoot - stripCover : 0
     };
   }
@@ -356,7 +356,7 @@ QtObject {
    * The box placed in its frame (`f`, frame()) and all that follows from
    * where it lands. `p`, as frame()'s, and:
    *   pills (the followed bar's pills or islands, along the edge), centre,
-   *     aligned, length (the content's), joinStart, joinEnd (joinsOf)
+   *     aligned, length (the content's), startJoined, endJoined (joinsOf)
    *   frameLine (across: the inner side of the followed bar, wherever it
    *     lies among bars stacked on the edge, else of what's on its own
    *     edge), reserved (where windows start across it), detachedPush
@@ -382,20 +382,20 @@ QtObject {
       "pills": p.pills ?? [],
       "pillBar": !!bar?.pills,
       "island": island,
-      "merge": bar?.joinGap ?? 0,
+      "merge": bar?.mergeGap ?? 0,
       "centre": p.centre,
       "aligned": p.aligned,
       "length": p.length,
-      "joinStart": p.joinStart,
-      "joinEnd": p.joinEnd,
-      "joinFrom": f.joinFrom,
-      "joinTo": f.joinTo,
+      "startJoined": p.startJoined,
+      "endJoined": p.endJoined,
+      "joinStart": f.joinStart,
+      "joinEnd": f.joinEnd,
       "lo": f.lo,
       "hi": f.hi,
-      "wallFrom": f.wallFrom,
-      "wallTo": f.wallTo,
-      "islandFrom": f.islandFrom,
-      "islandTo": f.islandTo,
+      "wallStart": f.wallStart,
+      "wallEnd": f.wallEnd,
+      "islandStart": f.islandStart,
+      "islandEnd": f.islandEnd,
       "straight": p.bareEdge,
       "straightMerged": !p.border,
       "between": true,
@@ -415,7 +415,7 @@ QtObject {
     const fromOuter = merged || place.mode === "between";
     const onPill = place.mode === "pill" || place.mode === "island";
     const detached = root.detached(p.held, bar, place.mode);
-    const barOuter = bar ? p.frameLine - bar.extent : 0;
+    const barOuter = bar ? p.frameLine - bar.depth : 0;
     const attach = root._attachFor(place.mode, bar, p);
     const attachFromBar = attach.attachFromBar;
     // Held, a connector gap short of where the box goes; following a bar,
@@ -546,9 +546,9 @@ QtObject {
    * into the stroke, or running straight up into it, squared. Decided from
    * where things rest, never as drawn. `p`:
    *   wall (the submenu's outer wall, at rest), before (it opens toward
-   *   the edge's start), radius, stroke, merge (joinGap)
+   *   the edge's start), radius, stroke, merge (mergeGap)
    *   own: the parent's pill or island as its box stretches it ({ index,
-   *     start, end, squareStart, squareEnd, joinStart, joinEnd }), or null
+   *     start, end, startSquare, endSquare, startJoined, endJoined }), or null
    *     off a pill (the border's or a solid bar's stroke)
    *   pills: every pill or island at rest ({ start, length }, indexed as
    *     the bar's), stretchFrom, stretchTo (where a stretch may reach)
@@ -593,10 +593,10 @@ QtObject {
         "index": own.index,
         "start": start,
         "end": end,
-        "squareStart": (before && !fillet && at < own.start) || !!own.squareStart,
-        "squareEnd": (!before && !fillet && at > own.end) || !!own.squareEnd,
-        "joinStart": !!own.joinStart,
-        "joinEnd": !!own.joinEnd
+        "startSquare": (before && !fillet && at < own.start) || !!own.startSquare,
+        "endSquare": (!before && !fillet && at > own.end) || !!own.endSquare,
+        "startJoined": !!own.startJoined,
+        "endJoined": !!own.endJoined
       }
     };
   }
@@ -632,8 +632,8 @@ QtObject {
         {
           "start": p.attach.start,
           "length": p.attach.length,
-          "joinStart": !!p.joinTop,
-          "joinEnd": !!p.joinBottom
+          "startJoined": !!p.joinTop,
+          "endJoined": !!p.joinBottom
         }
       ],
       "pillBar": true,
@@ -642,8 +642,8 @@ QtObject {
       "centre": aligned + p.length / 2,
       "aligned": aligned,
       "length": p.length,
-      "joinFrom": p.growsUp ? Math.min(top, bottom - p.length) : top,
-      "joinTo": bottom,
+      "joinStart": p.growsUp ? Math.min(top, bottom - p.length) : top,
+      "joinEnd": bottom,
       "nudge": true,
       "gap": p.gap,
       "stroke": p.stroke,

@@ -92,8 +92,8 @@ Item {
       bar: root.bar
       accent: root.accentLine
       inset: root.inset
-      start: rect.start + (rect.joinStart ? 0 : corner)
-      length: Math.max(0, rect.length - (rect.joinStart ? 0 : corner) - (rect.joinEnd ? 0 : corner))
+      start: rect.start + (rect.startJoined ? 0 : corner)
+      length: Math.max(0, rect.length - (rect.startJoined ? 0 : corner) - (rect.endJoined ? 0 : corner))
     }
   }
 }

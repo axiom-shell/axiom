@@ -47,7 +47,7 @@ TestCase {
       "name": "arrow",
       "ends": "shaped"
     }, "powerline", true, place, 1, 2, 30, false, 20);
-    compare([first.startCap, first.endCap, first.back, first.lead, first.trail, first.seamStart], ["arrowIn", "arrowOut", 15, 0, 15, true]);
+    compare([first.startCap, first.endCap, first.back, first.lead, first.trail, first.startSeam], ["arrowIn", "arrowOut", 15, 0, 15, true]);
     compare([last.startCap, last.endCap, last.back, last.lead, last.trail], ["arrowIn", "arrowOut", 15, 0, 15]);
     // Alone, the first cell takes the run's start and the last its end
     const a = BarCells.cellSegment({
@@ -68,15 +68,15 @@ TestCase {
       "index": 2,
       "count": 3
     }, 2, 3, 30, false, 20);
-    compare([end.endCap, end.seamEnd], ["arrowOut", false]);
+    compare([end.endCap, end.endSeam], ["arrowOut", false]);
     // Opaque cells: a later one starts square beneath the one before; the
     // widget's first still fits against the cap before it
     const opaque = cell => BarCells.cellSegment({
         "name": "arrow",
         "ends": "shaped"
       }, "powerline", false, place, cell, 2, 30, true, 20);
-    compare([opaque(0).startCap, opaque(0).seamStart], ["arrowIn", true]);
-    compare([opaque(1).startCap, opaque(1).back, opaque(1).seamStart], ["flat", 15, false]);
+    compare([opaque(0).startCap, opaque(0).startSeam], ["arrowIn", true]);
+    compare([opaque(1).startCap, opaque(1).back, opaque(1).startSeam], ["flat", 15, false]);
   }
 
   // Merged: the run draws the background, a cell keeps the run's end
@@ -102,7 +102,7 @@ TestCase {
       "name": "slant",
       "ends": "shaped"
     }, "merged", true, place, 1, 3, 30, false, 20);
-    compare([boxed.lead, boxed.trail, boxed.seamStart, boxed.seamEnd], [9, 9, false, false]);
+    compare([boxed.lead, boxed.trail, boxed.startSeam, boxed.endSeam], [9, 9, false, false]);
   }
 
   function test_cell_gap() {
@@ -353,8 +353,8 @@ TestCase {
       "segment": {
         "startCap": "arrowIn",
         "endCap": "arrowOut",
-        "seamStart": true,
-        "seamEnd": false,
+        "startSeam": true,
+        "endSeam": false,
         "back": 13
       },
       "tab": null,
@@ -367,8 +367,8 @@ TestCase {
       "outline": {
         "startCap": "arrowIn",
         "endCap": "arrowOut",
-        "seamStart": true,
-        "seamEnd": false,
+        "startSeam": true,
+        "endSeam": false,
         "tab": null
       },
       "reach": {
