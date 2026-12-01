@@ -1802,11 +1802,6 @@
       "WindowPreview:iconDelay"
     ]
   },
-  "qml/components/views/BarEditor/BarsPanel.qml": {
-    "retired": [
-      "BarsPanel:floatGaps"
-    ]
-  },
   "qml/components/views/BarEditor/LayoutOverrideField.qml": {
     "bool-is-prefix": [
       "isSet:isSet"
@@ -2659,8 +2654,7 @@
       "applyChanges:isDirty",
       "ensureLoaded:isDirty",
       "isDirty:isDirty",
-      "isDirty:isDirty#2",
-      "previewConfig:floatGaps"
+      "isDirty:isDirty#2"
     ]
   },
   "qml/services/ui/BarRevealManager.qml": {
@@ -2799,13 +2793,6 @@
       "barOn:barOn",
       "edgeOn:edgeOn",
       "edgesFor:edgesFor"
-    ],
-    "retired": [
-      "_freshBarsFor:floatGaps",
-      "detachedGaps:floatGaps",
-      "detachedGaps:floatGaps#2",
-      "endsOptions:floatGaps",
-      "floatGaps:floatGaps"
     ]
   },
   "qml/services/ui/ScreenLayoutEditor.qml": {

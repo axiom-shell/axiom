@@ -14,7 +14,7 @@ QtObject {
   // (whose keys are always filled in from the schema defaults), laid out
   // with the compositor's outer gaps (`gapsOut`: per edge name,
   // CompositorManager's) and the gaps an Automatic floating gap keeps
-  // (`islandGaps`: ScreenEdgeManager.floatGaps). BarEnrich.enrich does it.
+  // (`islandGaps`: ScreenEdgeManager.barEnv's). BarEnrich.enrich does it.
   // `backdrop`: the grey levels the wallpaper is under the bar's band
   // (WallpaperToneManager.regionOn), for a bar that needs them (no surface,
   // or translucent), else null: its palette is then exactly today's. Only
@@ -60,17 +60,6 @@ QtObject {
   // transparent, floating or floatingPills (BarEnrich.kindOf)
   function kindOf(barConfig) {
     return BarEnrich.kindOf(barConfig);
-  }
-
-  // A bar window's layer namespace (BarEnrich.layerNamespaceOf)
-  function layerNamespace(barConfig) {
-    return BarEnrich.layerNamespaceOf(barConfig);
-  }
-
-  // BarEnds' options, from Appearance, the compositor's gaps_out and the
-  // gaps an Automatic floating gap keeps (BarEnrich.endsOptions)
-  function endsOptions(gapsOut, islandGaps) {
-    return BarEnrich.endsOptions(gapsOut, islandGaps, root.enrichEnv());
   }
 
   // What a cell inside a widget (a workspace) draws in on its bar ({ fill,

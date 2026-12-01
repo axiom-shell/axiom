@@ -74,7 +74,7 @@ QtObject {
     const config = BarsConfig.enrichBarConfig(Object.assign({}, bar, {
       "thickness": Math.round(Widget.px(BarsConfig.referenceThickness)),
       "edge": "top"
-    }), CompositorManager.gapsOut, ScreenEdgeManager.floatGaps);
+    }), CompositorManager.gapsOut, ScreenEdgeManager.barEnv.islandGaps);
     const end = {
       "kind": "bare",
       "reach": 0,

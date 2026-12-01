@@ -369,6 +369,28 @@ var rows = [
     }
   },
   {
+    "id": "BAR-17",
+    "why": "a bar names its edge as a string, and the edge's number is not carried",
+    "call": "model",
+    "fixture": "leftPillsTopTransparent",
+    "expect": {
+      "bars": [
+        {
+          "edgeName": "left",
+          "location": {
+            "$absent": true
+          }
+        },
+        {
+          "edgeName": "top",
+          "location": {
+            "$absent": true
+          }
+        }
+      ]
+    }
+  },
+  {
     "id": "BAR-18",
     "why": "a bar's text scales with its thickness and its text scale",
     "call": "fontSizeOf",

@@ -191,7 +191,6 @@ QtObject {
       "revealOnActivity": !hidden && barConfig.revealOnActivity,
       "revealFor": barConfig.revealFor,
       "timing": barConfig.timing,
-      "location": loc,
       "edgeName": edge,
       // As configured: never for an auto-hiding bar (what its stack slot
       // and corners go by, so hiding, showing and pinning never move them)

@@ -266,7 +266,7 @@ Rectangle {
     const o = SurfaceContext.openingOrNull(at + from, at + to);
     return o ? {
       "screen": root.blurScreen,
-      "edge": ScreenEdge.name(root.barConfig.location),
+      "edge": root.barConfig.edgeName,
       "start": o.start,
       "end": o.end
     } : null;
@@ -289,7 +289,7 @@ Rectangle {
   function _joinStretch(surface, atStart) {
     const from = root.isVertical ? root.blurOrigin.x + surface.x : root.blurOrigin.y + surface.y;
     const span = (root.isVertical ? root.panel?.screen?.width : root.panel?.screen?.height) ?? 0;
-    return EdgeAttach.joinOpening(ScreenEdge.name(root.barConfig.location), atStart, from, root.isVertical ? surface.width : surface.height, atStart ? surface.joinShown : surface.joinShownEnd, span, atStart ? surface.joinFillet : surface.joinFilletEnd);
+    return EdgeAttach.joinOpening(root.barConfig.edgeName, atStart, from, root.isVertical ? surface.width : surface.height, atStart ? surface.joinShown : surface.joinShownEnd, span, atStart ? surface.joinFillet : surface.joinFilletEnd);
   }
 
   // The bar an end makes way for, as its container, when it's of `kind`
@@ -737,7 +737,7 @@ Rectangle {
         readonly property real depthBox: root.pillReach - pill.boxStart
         boxStart: Math.min(connectorGap / 2, root.pillReach)
 
-        edge: root.barConfig.location
+        edge: ScreenEdge.fromName(root.barConfig.edgeName)
         active: true
         connectorGap: root.pillConnector
         boxWidth: root.isVertical ? depthBox : span.length

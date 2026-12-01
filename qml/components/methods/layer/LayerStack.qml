@@ -22,7 +22,7 @@ QtObject {
   // ("always": on Overlay there, "whileShown": on Overlay there while shown,
   // "never": hidden while one is up; none: stays); `modal` an instant action
   // surface (last on Overlay, never mapped again, nothing moves onto its layer
-  // while it shows); `bar` marks a bar's (BarsConfig.layerNamespace), `noAnim`
+  // while it shows); `bar` marks a bar's (the bar record's `layerNamespace`), `noAnim`
   // one Hyprland shouldn't animate, `why` says why it sits there. Kept as
   // plain JSON: scripts/gen_docs.py reads it into docs/dev/generated/layers.md.
   readonly property var layers: [
