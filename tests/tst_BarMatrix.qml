@@ -424,7 +424,7 @@ TestCase {
     return out;
   }
 
-  function joinGroupsCases() {
+  function mergeGroupsCases() {
     const out = {};
     // Spans along the bar, { start, end, section } as BarContainer.groupSpans;
     // the join gap: the bar's
@@ -435,16 +435,16 @@ TestCase {
           }));
     const cases = {
       "apart": spans([[20, 300, 0], [700, 900, 1]]),
-      "withinJoinGap": spans([[20, 300, 0], [303, 400, 1]]),
-      "atJoinGap": spans([[20, 300, 0], [304, 400, 1]]),
+      "withinMergeGap": spans([[20, 300, 0], [303, 400, 1]]),
+      "atMergeGap": spans([[20, 300, 0], [304, 400, 1]]),
       "unsorted": spans([[700, 900, 2], [20, 300, 0], [303, 400, 1]])
     };
     for (const [set, id] of [["twoTop", "inner"], ["topIsland", "top"]])
       for (const name in cases)
-        out[`${set}/${id}/${name}`] = JSON.stringify(BarLayout.joinGroups(cases[name], root.barOf(set, id).mergeGap));
+        out[`${set}/${id}/${name}`] = JSON.stringify(BarLayout.mergeGroups(cases[name], root.barOf(set, id).mergeGap));
     // chain: BarContainer.groupSpans on each chain bar
     for (const c of root.chainBars)
-      out[`${c.key}/chain`] = JSON.stringify(BarLayout.joinGroups(c.spans, root.barOf(c.set, c.id).mergeGap));
+      out[`${c.key}/chain`] = JSON.stringify(BarLayout.mergeGroups(c.spans, root.barOf(c.set, c.id).mergeGap));
     return out;
   }
 
@@ -508,7 +508,7 @@ TestCase {
       for (const name in cases)
         out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarLayout.pillRects(cases[name], bar.pillGap, 48, b.reach, b.length, [bar.ends.start.joinable, bar.ends.end.joinable]));
     }
-    // chain: BarContainer.joinedGroups of twoTop/inner at rest (its pill bar's one call)
+    // chain: BarContainer.mergedGroups of twoTop/inner at rest (its pill bar's one call)
     const inner = root.barOf("twoTop", "inner");
     out["twoTop/inner/chain"] = JSON.stringify(BarLayout.pillRects([
       {
@@ -586,7 +586,7 @@ TestCase {
       for (const name in cases)
         out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarLayout.islandRects(cases[name], bar.islandGap, b.from, b.end, !bar.islandPills));
     }
-    // chain: BarContainer.joinedGroups of topIsland/top at rest
+    // chain: BarContainer.mergedGroups of topIsland/top at rest
     const island = root.barOf("topIsland", "top");
     out["topIsland/top/chain"] = JSON.stringify(BarLayout.islandRects([
       {
@@ -826,7 +826,7 @@ TestCase {
       "sectionRooms": root.sectionRoomsCases(),
       "overflowHidden": root.overflowHiddenCases(),
       "allocate": root.allocateCases(),
-      "joinGroups": root.joinGroupsCases(),
+      "mergeGroups": root.mergeGroupsCases(),
       "pillRects": root.pillRectsCases(),
       "islandRects": root.islandRectsCases(),
       "endReaches": root.endReachesCases(),
@@ -838,7 +838,7 @@ TestCase {
 
   function test_groups_cover_every_set() {
     const all = root.groups();
-    compare(Object.keys(all).join(","), "withEnds,layoutSections,sectionRooms,overflowHidden,allocate,joinGroups,pillRects,islandRects,endReaches,runs,tabBounds,tabLimits");
+    compare(Object.keys(all).join(","), "withEnds,layoutSections,sectionRooms,overflowHidden,allocate,mergeGroups,pillRects,islandRects,endReaches,runs,tabBounds,tabLimits");
     for (const group in all)
       verify(Object.keys(all[group]).length > 0, `${group} has cases`);
     compare(root.barSets.join(","), "topSolid,topSolidHidden,topSlidingCenter,twoTop,leftPillsTopTransparent,autoHidePinned,twoScreens,topIsland,topIslandPills,topTransparentBorder");
@@ -856,7 +856,7 @@ TestCase {
       }
     const sections = ["left", "center", "right"];
     for (const c of root.chainBars) {
-      for (const group of ["layoutSections", "sectionRooms", "overflowHidden", "joinGroups"])
+      for (const group of ["layoutSections", "sectionRooms", "overflowHidden", "mergeGroups"])
         verify(`${c.key}/chain` in all[group], `${group} has ${c.key}/chain`);
       for (const group of ["allocate", "runs"])
         for (const section of sections)

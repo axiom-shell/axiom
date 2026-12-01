@@ -127,7 +127,7 @@
       "_shownStretches:BarLayout",
       "_stretchList:BarLayout",
       "groupPills:BarLayout",
-      "joinedGroups:BarLayout",
+      "mergedGroups:BarLayout",
       "pillRects:BarLayout",
       "pillShapes:BarLayout",
       "slots:BarLayout",

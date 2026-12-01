@@ -108,14 +108,14 @@ Rectangle {
   }) : []
 
   // One { start, length, startJoined, endJoined } per pill along the bar: one
-  // per joined group (BarLayout.joinGroups, pillRects): grown by the pill
+  // per joined group (BarLayout.mergeGroups, pillRects): grown by the pill
   // gap, those reaching an end stretched onto it and joining it. On a
   // floating bar, its islands (BarLayout.islandRects): one along it, or
   // one per joined group. Pills asked to reach an end run there, or a
   // stub grows there for them (BarLayout.endReaches, setRequest).
   readonly property var pillRects: {
     if (islands)
-      return BarLayout.islandRects(root.joinedGroups, root.barConfig.islandGap, root.islandStart, root.islandEnd, !root.barConfig.islandPills);
+      return BarLayout.islandRects(root.mergedGroups, root.barConfig.islandGap, root.islandStart, root.islandEnd, !root.barConfig.islandPills);
     return root.pills ? root._endReach.rects : [];
   }
   readonly property var _endReach: BarLayout.endReaches(root.groupPills, root._endReachList, root.length, root.barConfig.mergeGap, root.pillConnector)
@@ -126,7 +126,7 @@ Rectangle {
   // no stroke to join (BarEnds): within the stroke it covers there, or on
   // a bare edge, the room the end widgets keep past the pill's gap. Pills
   // too close for the fillets between them draw as one.
-  readonly property var groupPills: root.pills ? BarLayout.pillRects(root.joinedGroups, root.barConfig.pillGap, 2 * root.pillConnector, root._pillJoinReach, root.length, [root.ends.start.joinable, root.ends.end.joinable]) : []
+  readonly property var groupPills: root.pills ? BarLayout.pillRects(root.mergedGroups, root.barConfig.pillGap, 2 * root.pillConnector, root._pillJoinReach, root.length, [root.ends.start.joinable, root.ends.end.joinable]) : []
 
   // Each section's groups of widgets as drawn, along the bar ({ start,
   // end, section }). Dividers at a section's end facing another section
@@ -148,7 +148,7 @@ Rectangle {
   }
   // The groups joined where they're at most mergeGap apart: one pill or one
   // island each
-  readonly property var joinedGroups: BarLayout.joinGroups(root.groupSpans, root.barConfig.mergeGap)
+  readonly property var mergedGroups: BarLayout.mergeGroups(root.groupSpans, root.barConfig.mergeGap)
   // Which section boundaries join: where a side's spacer pushed a widget
   // against the next section (BarLayout.sectionJoins). Decided from the
   // config's shape, never from where things land, so a crowded side

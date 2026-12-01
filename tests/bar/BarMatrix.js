@@ -43,20 +43,6 @@ var expected = {
     "topIslandPills/top/overlap": "[{\"start\":15,\"length\":490,\"startJoined\":false,\"endJoined\":false}]",
     "topIslandPills/top/pastLimits": "[{\"start\":8,\"length\":97,\"startJoined\":false,\"endJoined\":false},{\"start\":2535,\"length\":17,\"startJoined\":false,\"endJoined\":false}]"
   },
-  "joinGroups": {
-    "topIsland/top/apart": "[{\"start\":20,\"end\":300,\"members\":[0]},{\"start\":700,\"end\":900,\"members\":[1]}]",
-    "topIsland/top/atJoinGap": "[{\"start\":20,\"end\":400,\"members\":[0,1]}]",
-    "topIsland/top/chain": "[{\"start\":16,\"end\":358,\"members\":[0]},{\"start\":1199,\"end\":1363,\"members\":[1]},{\"start\":2390,\"end\":2546,\"members\":[2]}]",
-    "topIsland/top/unsorted": "[{\"start\":20,\"end\":400,\"members\":[1,2]},{\"start\":700,\"end\":900,\"members\":[0]}]",
-    "topIsland/top/withinJoinGap": "[{\"start\":20,\"end\":400,\"members\":[0,1]}]",
-    "topSolid/top/chain": "[{\"start\":8,\"end\":350,\"members\":[0]},{\"start\":1198,\"end\":1362,\"members\":[1]},{\"start\":2396,\"end\":2552,\"members\":[2]}]",
-    "topTransparentBorder/top/chain": "[{\"start\":11,\"end\":353,\"members\":[0]},{\"start\":1199,\"end\":1363,\"members\":[1]},{\"start\":2395,\"end\":2551,\"members\":[2]}]",
-    "twoTop/inner/apart": "[{\"start\":20,\"end\":300,\"members\":[0]},{\"start\":700,\"end\":900,\"members\":[1]}]",
-    "twoTop/inner/atJoinGap": "[{\"start\":20,\"end\":400,\"members\":[0,1]}]",
-    "twoTop/inner/chain": "[{\"start\":1,\"end\":343,\"members\":[0]},{\"start\":1199,\"end\":1363,\"members\":[1]},{\"start\":2405,\"end\":2561,\"members\":[2]}]",
-    "twoTop/inner/unsorted": "[{\"start\":20,\"end\":400,\"members\":[1,2]},{\"start\":700,\"end\":900,\"members\":[0]}]",
-    "twoTop/inner/withinJoinGap": "[{\"start\":20,\"end\":400,\"members\":[0,1]}]"
-  },
   "layoutSections": {
     "topIsland/top/chain": "[{\"offset\":16,\"extent\":342},{\"offset\":1199,\"extent\":164},{\"offset\":2390,\"extent\":156}]",
     "topSlidingCenter/top/centerWithParts": "[{\"offset\":8,\"extent\":342},{\"offset\":354,\"extent\":2038},{\"offset\":2396,\"extent\":156}]",
@@ -76,6 +62,20 @@ var expected = {
     "topSolid/top/spacerInStart": "[{\"offset\":8,\"extent\":1186},{\"offset\":1198,\"extent\":164},{\"offset\":2396,\"extent\":156}]",
     "topTransparentBorder/top/chain": "[{\"offset\":11,\"extent\":342},{\"offset\":1199,\"extent\":164},{\"offset\":2395,\"extent\":156}]",
     "twoTop/inner/chain": "[{\"offset\":1,\"extent\":342},{\"offset\":1199,\"extent\":164},{\"offset\":2405,\"extent\":156}]"
+  },
+  "mergeGroups": {
+    "topIsland/top/apart": "[{\"start\":20,\"end\":300,\"members\":[0]},{\"start\":700,\"end\":900,\"members\":[1]}]",
+    "topIsland/top/atMergeGap": "[{\"start\":20,\"end\":400,\"members\":[0,1]}]",
+    "topIsland/top/chain": "[{\"start\":16,\"end\":358,\"members\":[0]},{\"start\":1199,\"end\":1363,\"members\":[1]},{\"start\":2390,\"end\":2546,\"members\":[2]}]",
+    "topIsland/top/unsorted": "[{\"start\":20,\"end\":400,\"members\":[1,2]},{\"start\":700,\"end\":900,\"members\":[0]}]",
+    "topIsland/top/withinMergeGap": "[{\"start\":20,\"end\":400,\"members\":[0,1]}]",
+    "topSolid/top/chain": "[{\"start\":8,\"end\":350,\"members\":[0]},{\"start\":1198,\"end\":1362,\"members\":[1]},{\"start\":2396,\"end\":2552,\"members\":[2]}]",
+    "topTransparentBorder/top/chain": "[{\"start\":11,\"end\":353,\"members\":[0]},{\"start\":1199,\"end\":1363,\"members\":[1]},{\"start\":2395,\"end\":2551,\"members\":[2]}]",
+    "twoTop/inner/apart": "[{\"start\":20,\"end\":300,\"members\":[0]},{\"start\":700,\"end\":900,\"members\":[1]}]",
+    "twoTop/inner/atMergeGap": "[{\"start\":20,\"end\":400,\"members\":[0,1]}]",
+    "twoTop/inner/chain": "[{\"start\":1,\"end\":343,\"members\":[0]},{\"start\":1199,\"end\":1363,\"members\":[1]},{\"start\":2405,\"end\":2561,\"members\":[2]}]",
+    "twoTop/inner/unsorted": "[{\"start\":20,\"end\":400,\"members\":[1,2]},{\"start\":700,\"end\":900,\"members\":[0]}]",
+    "twoTop/inner/withinMergeGap": "[{\"start\":20,\"end\":400,\"members\":[0,1]}]"
   },
   "overflowHidden": {
     "topIsland/top/chain": "[[],[],[]]",

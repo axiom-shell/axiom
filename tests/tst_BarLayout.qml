@@ -607,10 +607,10 @@ TestCase {
   }
 
   function test_join_groups() {
-    compare(BarLayout.joinGroups([], 4), []);
+    compare(BarLayout.mergeGroups([], 4), []);
     // Out of order; 100..150 and 154..200 are 4 apart (joined), 260 is
     // 60 past: its own
-    compare(BarLayout.joinGroups([
+    compare(BarLayout.mergeGroups([
       {
         "start": 260,
         "end": 300
@@ -636,7 +636,7 @@ TestCase {
       }
     ]);
     // 5 apart is past a mergeGap of 4
-    compare(BarLayout.joinGroups([
+    compare(BarLayout.mergeGroups([
       {
         "start": 0,
         "end": 10
@@ -724,7 +724,7 @@ TestCase {
       }
     ], 6, 10, 990, false);
     compare(rects.map(r => [r.start, r.start + r.length]), [[10, 81], [109, 166], [894, 990]]);
-    // 81 to 109 is 28 apart: they stay apart (joining is joinGroups')
+    // 81 to 109 is 28 apart: they stay apart (joining is mergeGroups')
     verify(rects.every(r => !r.startJoined && !r.endJoined));
   }
 

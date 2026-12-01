@@ -165,7 +165,7 @@ Item {
   // Its groups of widgets as drawn, [{ start, end }] along it in its own
   // coordinates: the runs of shown widgets between its ends and its
   // spacers, a spacer given room splitting one (BarContainer joins them
-  // into pills, islands and merged backgrounds, BarLayout.joinGroups)
+  // into pills, islands and merged backgrounds, BarLayout.mergeGroups)
   readonly property var drawnGroups: {
     const out = [];
     let open = null;

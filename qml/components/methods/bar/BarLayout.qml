@@ -597,7 +597,7 @@ QtObject {
   // rule instead). -> [{ start,
   // end, members }] in order along the bar, `members` the indices into
   // `spans` each holds.
-  function joinGroups(spans, mergeGap) {
+  function mergeGroups(spans, mergeGap) {
     const sorted = (spans ?? []).map((span, i) => ({
           "start": span.start,
           "end": span.end,
@@ -617,7 +617,7 @@ QtObject {
   }
 
   // The pills along a pill bar `length` long, one per joined group
-  // (joinGroups): grown by `gap` (its widgets' room to the pill's free
+  // (mergeGroups): grown by `gap` (its widgets' room to the pill's free
   // ends), any then less than `apart` apart (no room for the fillets
   // between them) drawn as one. A pill whose end reaches within `reach`
   // of the bar's end there (the stroke it covers) runs on to it and joins
@@ -644,7 +644,7 @@ QtObject {
   }
 
   // A floating bar's islands along it, from its joined groups
-  // (joinGroups): each grown by `gap` (its widgets' room to the island's
+  // (mergeGroups): each grown by `gap` (its widgets' room to the island's
   // ends) within the limits, any that then overlap drawn as one. With
   // `whole`, one island from limit to limit. Shaped like pills ({ start,
   // length, startJoined, endJoined }; an island joins nothing), so the pill
