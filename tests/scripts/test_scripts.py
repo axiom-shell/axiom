@@ -2085,6 +2085,32 @@ class CheckNames(unittest.TestCase):
                 self.assertEqual(len(lines), 1, out)
                 self.assertIn("spelling centreY:centreY: not in the baseline", lines[0])
 
+    def test_a_file_moved_into_a_forwarder_is_new(self):
+        outside, adapter, item = "qml/components/Outside.qml", "qml/components/DemoAdapter.qml", "qml/components/DemoItem.qml"
+        forwards = self.named("  property real near: shape.reachStart")
+        for source, moved in ((outside, True), (adapter, True), (item, False)):
+            def plant(root):
+                edit_json(root / "scripts/engines.json", lambda d: d.update({"demo": demo_entry()}))
+                if moved:
+                    write(root, source, forwards)
+            with tempfile.TemporaryDirectory() as tmp:
+                root, base = fixture_repo(tmp, plant=plant)
+                if moved:
+                    git(root, tmp, "mv", source, item)
+                else:
+                    write(root, item, forwards)
+                code, out = run_check(root, "check_names.py", "--base", base, "--update-baseline")
+                self.assertEqual(code, 0, out)
+                data = json.loads((root / "scripts/names-baseline.json").read_text())
+                code, out = run_check(root, "check_names.py", "--base", base)
+                if source == outside:
+                    self.assertEqual(data[item], {"forward-rename": ["near:near"]})
+                    self.assertEqual((code, out), (0, "names ok\n"))
+                    continue
+                self.assertNotIn(item, data)
+                self.assertEqual(code, 1, out)
+                self.assertIn(f"{item}: forward-rename near:near: not in the baseline", out)
+
     def test_files_reports_only_the_named_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             root, base = fixture_repo(tmp, plant=self.baselined)
