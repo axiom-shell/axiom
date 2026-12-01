@@ -31,7 +31,7 @@ import qs.components.hosts.popout
 // A live copy in the bar editor (WidgetGroup.preview) is a host with
 // preview: true opens no menu popout; under an
 // `Item { enabled: false }` it takes no input, with a barConfig from
-// BarsConfig.enrichBarConfig (its `ends` stubbed) and `panel: null`.
+// BarEngine.model (its `ends` stubbed) and `panel: null`.
 Item {
   id: root
 

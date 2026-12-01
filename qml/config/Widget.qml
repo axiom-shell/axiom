@@ -6,7 +6,7 @@ import qs.components.methods
 // Reader for the Interface section (named Widget, as every size outside
 // the bars is Widget.<size>): sizing for panels, cards, popouts and
 // controls, and the card size every module grid starts from. Bars size
-// their own widgets (BarsConfig.enrichBarConfig).
+// their own widgets (BarEngine.model).
 QtObject {
   readonly property var _c: ConfigManager.live.Interface
 

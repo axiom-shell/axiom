@@ -17,7 +17,7 @@ import QtQuick
 // left, and placeStack says where each lies; an end then meets the bars on
 // the perpendicular edge it makes way for (endsOf).
 //
-// A bar is an enriched bar entry (BarsConfig.enrichBarConfig): `id`,
+// A bar is an enriched bar entry (BarEngine.model): `id`,
 // `vertical`, `shortEdge`, `solid`, `kind`, `insideBorder`, `island`,
 // `extent`, `floatingGap`, `floatingGapAuto`, `trim` (how much less than its
 // extent it reserves, alone on its edge), `enabled`, `reserveSpace` (as

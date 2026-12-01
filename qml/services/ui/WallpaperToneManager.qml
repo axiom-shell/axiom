@@ -108,14 +108,33 @@ QtObject {
   // config geometry, never the drawn bars (ScreenEdgeManager.bars reads this
   // floor back: a binding loop)
   readonly property real _edgeTarget: root._edgeFloorOf(root._barPalettes, root.revision)
-  // Each bar's palette as it draws it (an enrich per bar), kept apart from
-  // `revision` so a grid arriving re-runs only the floor, never the enrich:
-  // it follows the bars' config and the theme and appearance the enrich reads
-  // (skipped while opaque or off-screen, as the floor is 0 there)
-  readonly property var _barPalettes: !Appearance.translucent ? [] : BarsConfig.expandBars(root._bars).filter(bar => bar.enabled && bar.surface !== "none" && General.outputs.some(s => s.name === bar.monitor)).map(bar => ({
-        "bar": bar,
-        "palette": BarsConfig.enrichBarConfig(bar, {}, {}).palette
-      }))
+  // Each bar's palette as it draws it (one bar model run with no gaps and
+  // no backdrop), kept apart from `revision` so a grid arriving re-runs only
+  // the floor, never the model: it follows the bars' config and the theme and
+  // appearance the model reads (skipped while opaque or off-screen, as the
+  // floor is 0 there)
+  readonly property var _barPalettes: {
+    if (!Appearance.translucent)
+      return [];
+    const bars = BarsConfig.expandBars(root._bars).filter(bar => bar.enabled && bar.surface !== "none" && General.outputs.some(s => s.name === bar.monitor));
+    const run = BarEngine.model({
+      "config": {
+        "bars": bars
+      },
+      "env": BarsConfig.envWithoutGaps(),
+      "state": {
+        "hiddenOn": [],
+        "pinned": {},
+        "backdrops": {},
+        "edgeAlpha": null,
+        "preview": false
+      }
+    });
+    return bars.map((bar, i) => ({
+          "bar": bar,
+          "palette": run.bars[i].palette
+        }));
+  }
   function _edgeFloorOf(entries, revision) {
     if (!Appearance.translucent)
       return 0;

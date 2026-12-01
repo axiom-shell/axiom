@@ -4,36 +4,11 @@ import QtQuick
 import qs.services.core
 import qs.components.methods
 
-// Reader for the Bars section and the bar look helpers: derived layout
-// values (enrichBarConfig), cell colors (widget colors: BarColors), look
-// groups and autoColor fields.
+// Reader for the Bars section and the bar look helpers: the env the bar
+// model reads (enrichEnv, envWithoutGaps), cell colors (widget colors:
+// BarColors), look groups and autoColor fields.
 QtObject {
   id: root
-
-  // Adds derived orientation flags to a bar entry from the Bars section
-  // (whose keys are always filled in from the schema defaults), laid out
-  // with the compositor's outer gaps (`gapsOut`: per edge name,
-  // CompositorManager's) and the gaps an Automatic floating gap keeps
-  // (`islandGaps`: ScreenEdgeManager.barEnv's). BarEnrich.enrich does it.
-  // `backdrop`: the grey levels the wallpaper is under the bar's band
-  // (WallpaperToneManager.regionOn), for a bar that needs them (no surface,
-  // or translucent), else null: its palette is then exactly today's. Only
-  // then are Style.edgeAlphaSettled (the wallpaper's edge floor at rest, itself
-  // computed from bars enriched with no backdrop: the glide re-enriches no
-  // bar) and the backdrop read.
-  function enrichBarConfig(barConfig, gapsOut, islandGaps, backdrop = null) {
-    const env = root.enrichEnv();
-    if (backdrop) {
-      env.backdrop = backdrop;
-      env.edgeAlpha = Style.edgeAlphaSettled;
-    }
-    return BarEnrich.enrich({
-      "barConfig": barConfig,
-      "gapsOut": gapsOut,
-      "islandGaps": islandGaps,
-      "env": env
-    });
-  }
 
   // What BarEnrich reads of the shell (its `env`)
   function enrichEnv() {
@@ -56,10 +31,14 @@ QtObject {
     };
   }
 
-  // What a bar draws as, from its surface and floating: solid, pills,
-  // transparent, floating or floatingPills (BarEnrich.kindOf)
-  function kindOf(barConfig) {
-    return BarEnrich.kindOf(barConfig);
+  // `enrichEnv` with no gaps (`gapsOut` and `islandGaps` empty): the env of
+  // a bar drawn alone, a look sample or a palette (BarManager.sampleOf,
+  // WallpaperToneManager)
+  function envWithoutGaps() {
+    return Object.assign(root.enrichEnv(), {
+      "gapsOut": {},
+      "islandGaps": {}
+    });
   }
 
   // What a cell inside a widget (a workspace) draws in on its bar ({ fill,

@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 
 // A bar's entry from the Bars section with its derived layout, look and
-// palette (`enrich`: what BarsConfig.enrichBarConfig hands out), pure: the
+// palette (`enrich`: what BarEngine.model hands out), pure: the
 // shell's values it reads come in as `env`, so tests run the real path.
 // `env`: { barStyle (the Bars section's style), radius (Appearance's),
 // widgetRadius (Widget.radius), baseFontSize, borderWidth, screenBorder,
@@ -10,7 +10,7 @@ import QtQuick
 // outputs (the screens: name, width, height), autoColorFields
 // (BarsConfig's), baseColorNames (Theme's), redForGains (Markets' Red for gains,
 // which swaps the rise and fall roles), and over a wallpaper backdrop (the
-// bars that need one: BarsConfig.enrichBarConfig) backdrop (the grey levels
+// bars that need one: BarEngine.model) backdrop (the grey levels
 // under its band: Backdrop.region), edgeAlpha (Style.edgeAlphaSettled) and margin
 // (Tone's readability margin) }. A bar entry with `hiddenByRule`
 // (a window rule hides the bar on its monitor: ScreenEdgeManager sets it)

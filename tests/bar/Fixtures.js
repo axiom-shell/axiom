@@ -1,5 +1,5 @@
 // The bar fixture for the bar tests: an enriched bar (BarEnrich.enrich, the
-// real path BarsConfig.enrichBarConfig takes) from the schema's defaults
+// per-bar step of BarEngine.model) from the schema's defaults
 // with `rawOver` on top. Not a pragma library: BarEnrich is the importing
 // test's. QML_XHR_ALLOW_FILE_READ (scripts/run_tests.sh) lets it read the
 // built schema, as RepoFiles does.
@@ -452,7 +452,7 @@ function sampleInput(rawOver, envOver) {
       "pinned": {},
       "backdrops": {},
       "edgeAlpha": null,
-      "preview": false
+      "preview": true
     }
   };
 }

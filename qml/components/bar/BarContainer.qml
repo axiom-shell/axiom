@@ -441,7 +441,7 @@ Rectangle {
     maxExtent: section.slot.extent
     hiddenIndices: section.bar.hidden[section.slotIndex]
 
-    // crossStart in from the bar's outer edge (see BarsConfig.enrichBarConfig)
+    // crossStart in from the bar's outer edge (see BarEngine.model)
     readonly property real crossPos: {
       const across = section.bar.isVertical ? section.bar.width : section.bar.height;
       const size = section.bar.isVertical ? width : height;

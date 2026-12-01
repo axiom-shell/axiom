@@ -29,7 +29,7 @@ Item {
   // and reporting no hover to it
   property bool preview: false
 
-  // A powerline's widgets touch (BarsConfig.enrichBarConfig)
+  // A powerline's widgets touch (BarEngine.model)
   readonly property int spacing: root.barConfig.groupSpacing
   readonly property string grouping: root.barConfig.look.grouping
   // Room the bar's section layout gives this group along the main axis

@@ -19,7 +19,7 @@ paths:
 ## Widgets
 - Every widget's root is `BarWidget` (data only: `docs/recipes/bar-widget.md`; Volume and Microphone `AudioLevelWidget`). Copy `Weather` (polled data + popout) or `Updates` (a request, both buttons).
 - The schema (expanded over `definitions/kinds/WidgetBase.yaml`) needs `label`, `icon` and a `group` from the root's `x-libraryGroups`. Every widget but Separator and Spacer has a `popout` part (`own`, or `menu` for one that only opens a menu).
-- Settings are `properties.<key>`; bar-level values `barConfig.<key>` (some derived by `BarsConfig.enrichBarConfig`).
+- Settings are `properties.<key>`; bar-level values `barConfig.<key>` (some derived by `BarEngine.model`).
 - **Sized by the bar**: cross size `barConfig.thickness`; padding, gap, font size and radius from `barConfig`, never `Widget.*` or fixed px, so it looks the same on a 16, 26 or 40 px bar.
 - **A changing number never resizes the bar**: labels use equal-width digits, measured as zeros; a value whose digit count changes sets `minimumText` to its widest usual value (`"00%"`).
 - Colors: color fields are `$ref: WidgetColor` with `x-autoColor` where the bar should pick one, shown only in looks they affect through `$bar.<trait>` conditions (`BarLook.contextTraits`), never a list of styles. A widget names fields (`accentField`, `iconField`, badge and mark `field`) and never resolves a colour; the guard's rules (`check_structure`'s `WIDGET_RULES`) and their exceptions (`scripts/bar-widget-exceptions.json`; how to add one: `docs/recipes/bar-widget.md` › Steps).

@@ -3,7 +3,6 @@ import QtQuick
 import qs.config
 import qs.components.methods
 import qs.services.core
-import qs.services.compositor
 
 // BarManager holds the bar editor's working copy of the Bars section (its
 // `style`, every bar's look unless a bar sets its own, and the bars,
@@ -64,30 +63,61 @@ QtObject {
     root.selectPanelTab(BarsConfig.editorTabOf(key));
   }
 
+  // One bar run through the bar model alone in its config, with no gathered state: its record
+  function _modelOf(barConfig, env, preview) {
+    return BarEngine.model({
+      "config": {
+        "bars": [barConfig]
+      },
+      "env": env,
+      "state": {
+        "hiddenOn": [],
+        "pinned": {},
+        "backdrops": {},
+        "edgeAlpha": null,
+        "preview": preview
+      }
+    }).bars[0];
+  }
+
   // The selected bar as the board's live chips draw its widgets: the
-  // draft bar enriched at a fixed thickness, along a top edge (chips are
-  // rows) whatever its own, standing alone (no ends meet it)
+  // draft bar run through the bar model at a fixed thickness, along a top
+  // edge (chips are rows) whatever its own, standing alone (no ends meet
+  // it)
   readonly property var previewConfig: {
     const bar = root.selectedBar();
     if (!bar)
       return null;
-    const config = BarsConfig.enrichBarConfig(Object.assign({}, bar, {
+    return root._modelOf(Object.assign({}, bar, {
       "thickness": Math.round(Widget.px(BarsConfig.referenceThickness)),
       "edge": "top"
-    }), CompositorManager.gapsOut, ScreenEdgeManager.barEnv.islandGaps);
-    const end = {
-      "kind": "bare",
-      "reach": 0,
-      "joinable": false
-    };
-    return Object.assign(config, {
-      "ends": {
-        "start": end,
-        "end": end
-      },
-      "outerReach": 0,
-      "stripCover": 0
-    });
+    }), ScreenEdgeManager.barEnv, true);
+  }
+
+  // The selected bar as the running bars would draw it with the live gaps
+  // (the bar editor's depth label), or null with none selected
+  readonly property var selectedConfig: {
+    const bar = root.selectedBar();
+    if (!bar)
+      return null;
+    return root._modelOf(bar, ScreenEdgeManager.barEnv, false);
+  }
+
+  // A bar drawn alone with no gaps, as a look sample or the onboarding's
+  // kinds show it (BarLookSample, LookPage)
+  function sampleOf(barConfig) {
+    return root._modelOf(barConfig, BarsConfig.envWithoutGaps(), true);
+  }
+
+  // A widget's settings as the first running bar draws a lone one (its Auto
+  // colors picked from that bar's look), for a widget page's previews
+  function previewWidgetOf(widget) {
+    const barConfig = ScreenEdgeManager.bars[0] ?? null;
+    if (!barConfig)
+      return widget.properties;
+    return BarsConfig.withAutoColors({
+      "center": [widget]
+    }, barConfig.look).center[0].properties;
   }
 
   // Undo and redo of the draft's bars, with the selection

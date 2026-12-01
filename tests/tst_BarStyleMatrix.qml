@@ -116,20 +116,20 @@ TestCase {
     return section;
   }
 
-  // A bar as BarsConfig.enrichBarConfig makes it (BarEnrich, through the
-  // Fixtures.js fixture): the raw look is the Bars section's style, the
+  // A bar as the sample path makes it (BarEngine.model, through the
+  // Fixtures.js sample input): the raw look is the Bars section's style, the
   // geometry the bar's own. A pills bar's `endRoom` is its edge padding
   // and the border's stroke (BarEnds.tabEndRoom). The returned bar is what
   // the other adapters take.
   function enrich(raw, geo) {
-    return Fixtures.bar(Object.assign({}, root.sectionOf(raw), {
+    return BarEngine.model(Fixtures.sampleInput(Object.assign({}, root.sectionOf(raw), {
       "thickness": geo.thickness,
       "innerPadding": geo.innerPadding,
       "innerGap": geo.innerGap,
       "widgetGap": geo.widgetGap,
       "edge": geo.location,
       "edgePadding": geo.endRoom - 1
-    }));
+    }))).bars[0];
   }
 
   // What the matrix records of an enriched bar, by the old flat names. A
