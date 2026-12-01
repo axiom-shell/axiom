@@ -213,7 +213,7 @@ settings:
     x-showIf:
       showBackground: true
       $bar.boxed: true
-      $bar.merged: false
+      $bar.mergedLook: false
   solidBoxes:
     type: boolean
     title: Solid boxes

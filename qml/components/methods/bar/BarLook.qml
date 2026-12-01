@@ -163,8 +163,8 @@ QtObject {
         "stroke": false,
         "gradientPart": look => root._part("iconFill", 1),
         "autoContrast": look => {
-          const merged = look.grouping === "merged";
-          return root._contrast(merged, merged || look.split.label === "color" ? 1.3 : 3);
+          const mergedLook = look.grouping === "merged";
+          return root._contrast(mergedLook, mergedLook || look.split.label === "color" ? 1.3 : 3);
         },
         "fallback": "filled"
       },
@@ -438,7 +438,7 @@ QtObject {
   // styles. Each a function of a resolved look:
   //   boxed           each widget sits on a box of its own (a style with
   //                   shapes, grouping and runs)
-  //   merged          neighbouring boxes share one run background (the
+  //   mergedLook      neighbouring boxes share one run background (the
   //                   grouping as drawn)
   //   underlined      each widget has a line along one side
   //   ownColorShows   a widget's own colors (its state colors) show at
@@ -452,7 +452,7 @@ QtObject {
   //                   filled's), or, with Fill on hover, a hovered cell
   readonly property var contextTraits: ({
       "boxed": look => look.traits.boxed,
-      "merged": look => look.grouping === "merged",
+      "mergedLook": look => look.grouping === "merged",
       "underlined": look => look.traits.line,
       "ownColorShows": look => look.traits.colored,
       "textColorShows": look => look.textColor === "" && ((look.grouping !== "merged" && look.traits.box?.text === "own") || look.traits.iconPart || look.hoverFill),

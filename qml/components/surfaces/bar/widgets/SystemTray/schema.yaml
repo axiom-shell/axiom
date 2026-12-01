@@ -20,7 +20,7 @@ settings:
     x-autoColor: neutral
     x-showIf:
       anyOf:
-        - {$bar.boxed: true, $bar.merged: false}
+        - {$bar.boxed: true, $bar.mergedLook: false}
         - {$bar.underlined: true}
   leadIcon:
     type: string

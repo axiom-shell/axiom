@@ -226,15 +226,15 @@ QtObject {
     const shift = powerline ? (first ? 0 : join / 2) + (last ? 0 : join / 2) : 0;
     const startCap = first ? ends[0] : powerline && !opaque ? joins[1] : "flat";
     const endCap = last ? ends[1] : powerline ? joins[0] : "flat";
-    const merged = grouping === "merged";
+    const mergedLook = grouping === "merged";
     const band = root.strokeBand(shape.outline ?? null);
     const clear = cap => shape.capped === false ? 0 : root._clearOf(cap, across, shape.radius, band, content ?? across);
     return {
       "startCap": startCap,
       "shownStart": first ? ends[0] : powerline ? joins[1] : "flat",
       "endCap": endCap,
-      "levelStartCap": merged ? ends[0] : startCap,
-      "levelEndCap": merged ? ends[1] : endCap,
+      "levelStartCap": mergedLook ? ends[0] : startCap,
+      "levelEndCap": mergedLook ? ends[1] : endCap,
       "back": !first && powerline ? join : 0,
       "lead": first ? clear(ends[0]) : 0,
       "trail": (last ? clear(ends[1]) : 0) + shift,

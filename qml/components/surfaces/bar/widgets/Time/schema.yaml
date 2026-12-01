@@ -10,7 +10,7 @@ colors:
   backgroundColor:
     x-showIf:
       anyOf:
-        - {$bar.boxed: true, $bar.merged: false}
+        - {$bar.boxed: true, $bar.mergedLook: false}
         - {$bar.underlined: true}
 order: [lead, leadIcon, timeFormat, hourFormat, showSeconds, timezone, showDate, dateFormat, verticalDate, popout, backgroundColor, foregroundColor]
 settings:
