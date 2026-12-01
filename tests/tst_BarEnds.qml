@@ -35,7 +35,7 @@ TestCase {
     const record = Object.assign({
       "id": location + ":" + background,
       "enabled": true,
-      "monitor": "DP-1",
+      "screenName": "DP-1",
       "depth": 30,
       "reserveSpace": true,
       "kind": background,
@@ -228,7 +228,7 @@ TestCase {
 
   function test_other_screens_and_disabled_bars_ignored() {
     const [side] = ends([bar("right", "none"), bar("bottom", "pills", {
-        "monitor": "HDMI-A-1"
+        "screenName": "HDMI-A-1"
       }), bar("top", "pills", {
         "enabled": false
       })], withBorder);
@@ -853,7 +853,7 @@ TestCase {
         "id": "f2"
       }), bar("top", "pills"), bar("top", "island", {
         "id": "other",
-        "monitor": "HDMI-A-1"
+        "screenName": "HDMI-A-1"
       }), bar("left", "island", {
         "id": "short"
       }), bar("top", "island", {

@@ -222,7 +222,7 @@ QtObject {
     Object.keys(now).forEach(name => {
       if (before[name] === undefined || before[name] === now[name])
         return;
-      ScreenEdgeManager.bars.filter(bar => bar.monitor === name && bar.enabled && bar.autoHiding && bar.revealOnWorkspace).forEach(bar => root.reveal(bar.id, bar.revealFor));
+      ScreenEdgeManager.bars.filter(bar => bar.screenName === name && bar.enabled && bar.autoHiding && bar.revealOnWorkspace).forEach(bar => root.reveal(bar.id, bar.revealFor));
     });
   }
 
@@ -279,7 +279,7 @@ QtObject {
   function _barsFor(id) {
     const auto = ScreenEdgeManager.bars.filter(bar => bar.enabled && bar.autoHiding);
     if (id === "" || id === "focused")
-      return auto.filter(bar => bar.monitor === CompositorManager.focusedOutput);
+      return auto.filter(bar => bar.screenName === CompositorManager.focusedOutput);
     const bars = auto.filter(bar => bar.sourceId === id);
     if (bars.length === 0)
       throw {

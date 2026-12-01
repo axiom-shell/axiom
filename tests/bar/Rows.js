@@ -329,7 +329,7 @@ var rows = [
       "bars": [
         {
           "id": "all@DP-1",
-          "monitor": "DP-1"
+          "screenName": "DP-1"
         }
       ]
     }
@@ -396,6 +396,23 @@ var rows = [
           "kind": "none",
           "depth": 34,
           "extent": {
+            "$absent": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-16",
+    "why": "a bar names its screen screenName, and the config's monitor key is not carried",
+    "call": "model",
+    "fixture": "topIsland",
+    "expect": {
+      "bars": [
+        {
+          "id": "top",
+          "screenName": "DP-1",
+          "monitor": {
             "$absent": true
           }
         }

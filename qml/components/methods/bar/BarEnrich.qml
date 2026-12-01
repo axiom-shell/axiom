@@ -114,7 +114,7 @@ QtObject {
       // The config entry's id: a bar on every monitor has one per screen
       "sourceId": barConfig.sourceId ?? barConfig.id,
       "enabled": barConfig.enabled,
-      "monitor": barConfig.monitor,
+      "screenName": barConfig.monitor,
       // A pill bar is as thick as its pills, so the padding always fits
       // and nothing is left between them and the windows
       "depth": island ? islandNear + islandDepth : cross.depth,

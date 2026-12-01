@@ -22,7 +22,7 @@ import QtQuick
 // `depth`, `floatingGap`, `floatingGapAuto`, `trim` (how much less than its
 // extent it reserves, alone on its edge), `enabled`, `reserveSpace` (as
 // configured: never for an auto-hiding bar), `pinned` (an auto-hiding bar
-// pinned shown, which reserves too: `reserves`), `monitor`,
+// pinned shown, which reserves too: `reserves`), `screenName`,
 // `top`/`bottom`/`left`/`right`, `edgeName`, `layerNamespace`.
 //
 // Stack order, corners and connected runs go by the configured reserve
@@ -550,11 +550,11 @@ QtObject {
     return barConfig.top ? "top" : barConfig.bottom ? "bottom" : barConfig.left ? "left" : "right";
   }
 
-  // The enabled bars on a screen (`monitor`) by edge name, each edge's
+  // The enabled bars on a screen (`screenName`) by edge name, each edge's
   // outer first, as the compositor arranges them: those reserving space
   // by kind (rankOf), then those reserving none (laid out in what's
   // left once everything has reserved); within a kind, in config order
-  function stacksOn(bars, monitor) {
+  function stacksOn(bars, screenName) {
     const stacks = {
       "top": [],
       "bottom": [],
@@ -562,7 +562,7 @@ QtObject {
       "right": []
     };
     bars.forEach((bar, index) => {
-      if (bar.enabled && bar.monitor === monitor)
+      if (bar.enabled && bar.screenName === screenName)
         stacks[root._edgeName(bar)].push({
           "bar": bar,
           "index": index
@@ -578,11 +578,11 @@ QtObject {
     return stacks;
   }
 
-  // The innermost enabled bar on each edge of a screen (`monitor`), or
+  // The innermost enabled bar on each edge of a screen (`screenName`), or
   // null: what surfaces arranged after every bar (edge popouts, docks,
   // floating menus) meet
-  function edgesOn(bars, monitor) {
-    const stacks = root.stacksOn(bars, monitor);
+  function edgesOn(bars, screenName) {
+    const stacks = root.stacksOn(bars, screenName);
     const edges = {};
     for (const edge in stacks)
       edges[edge] = stacks[edge].length > 0 ? stacks[edge][stacks[edge].length - 1] : null;
@@ -796,7 +796,7 @@ QtObject {
     const group = other => other.edgeName + ":" + other.layerNamespace;
     const own = bars.indexOf(barConfig);
     const before = (other, index) => root.rankOf(other) < root.rankOf(barConfig) || (root.rankOf(other) === root.rankOf(barConfig) && index < own);
-    return bars.filter((other, index) => other.enabled && other.monitor === barConfig.monitor && group(other) === group(barConfig) && before(other, index)).length;
+    return bars.filter((other, index) => other.enabled && other.screenName === barConfig.screenName && group(other) === group(barConfig) && before(other, index)).length;
   }
 
   // Each bar of a preview standing alone: no bar meets either end of it, and
@@ -833,24 +833,24 @@ QtObject {
   // its space (`reserves`) and the rule that says so (`rules.reserves`)
   function withEnds(bars, options) {
     const placedByBar = new Map();
-    const monitors = [...new Set(bars.map(bar => bar.monitor))];
-    for (const monitor of monitors) {
-      const stacks = root.stacksOn(bars, monitor);
+    const screenNames = [...new Set(bars.map(bar => bar.screenName))];
+    for (const screenName of screenNames) {
+      const stacks = root.stacksOn(bars, screenName);
       for (const edge in stacks)
         root.placeStack(stacks[edge], options).forEach(p => placedByBar.set(stacks[edge][p.stackIndex], p));
     }
     const placed = bars.map(bar => Object.assign(placedByBar.get(bar) ?? root.placeStack([bar], options)[0], {
         "layerRank": root.layerRankOf(bar, bars)
       }));
-    const stacksByMonitor = new Map();
-    const stacksOf = monitor => {
-      if (!stacksByMonitor.has(monitor))
-        stacksByMonitor.set(monitor, root.stacksOn(placed, monitor));
-      return stacksByMonitor.get(monitor);
+    const stacksByScreen = new Map();
+    const stacksOf = screenName => {
+      if (!stacksByScreen.has(screenName))
+        stacksByScreen.set(screenName, root.stacksOn(placed, screenName));
+      return stacksByScreen.get(screenName);
     };
     return placed.map(bar => Object.assign(bar, {
-        "ends": root.endsOf(bar, stacksOf(bar.monitor), options),
-        "attachId": root.joinedFrom(stacksOf(bar.monitor)[root._edgeName(bar)], bar).id,
+        "ends": root.endsOf(bar, stacksOf(bar.screenName), options),
+        "attachId": root.joinedFrom(stacksOf(bar.screenName)[root._edgeName(bar)], bar).id,
         "reserves": root.reserves(bar),
         "rules": {
           "reserves": root.reservesOf(bar).rule

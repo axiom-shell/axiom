@@ -564,7 +564,7 @@ var modelInputs = {
 };
 
 // The fields of a placed bar the golden records, and of each of its ends
-var _barFields = ["stackIndex", "innermost", "facesWindows", "trim", "offBorder", "zone", "taken", "outer", "frame", "outerReach", "stripCover", "layerRank", "attachId", "sourceId", "enabled", "monitor", "kind", "solid", "island", "vertical", "shortEdge", "depth", "thickness", "edgePadding", "crossStart", "insideBorder", "islandNear", "floatingGap", "floatingGapAuto", "mergeGap", "pillGap", "islandGap", "reserveSpace", "autoHide", "autoHiding", "pinned", "hiddenByRule"];
+var _barFields = ["stackIndex", "innermost", "facesWindows", "trim", "offBorder", "zone", "taken", "outer", "frame", "outerReach", "stripCover", "layerRank", "attachId", "sourceId", "enabled", "screenName", "kind", "solid", "island", "vertical", "shortEdge", "depth", "thickness", "edgePadding", "crossStart", "insideBorder", "islandNear", "floatingGap", "floatingGapAuto", "mergeGap", "pillGap", "islandGap", "reserveSpace", "autoHide", "autoHiding", "pinned", "hiddenByRule"];
 var _endFields = ["kind", "joinable", "straight", "held", "reach", "over", "gap", "barId", "from"];
 
 // What the withEnds group records for one placed bar: those fields, by name

@@ -71,7 +71,7 @@ TestCase {
     compare(run.map(b => b.id), input.config.bars.map(b => b.id), "BAR-11 one run");
     run.forEach(record => {
       compare(Fixtures.withEndsValue(record), Matrix.expected.withEnds["twoScreens/" + record.id], "BAR-11 one run");
-      const alone = BarEngine.model(Fixtures.modelInput(Fixtures.twoScreens(), record.monitor)).bars.find(b => b.id === record.id);
+      const alone = BarEngine.model(Fixtures.modelInput(Fixtures.twoScreens(), record.screenName)).bars.find(b => b.id === record.id);
       compare(root._paletteOf(record.palette), root._paletteOf(alone.palette), "BAR-11 one run");
     });
   }
