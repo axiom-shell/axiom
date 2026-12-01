@@ -100,7 +100,7 @@ QtObject {
   //   end decides that itself, PillBarJoin.filleted), wall (its box stops
   //   in line with the windows there, its fillet past them, clear of the
   //   frame's corner: wallAt), sink (where the
-  //   stroke a joined end covers is left open: "border", "solidBar" or
+  //   stroke a joined end covers is left open: "border", "solid" or
   //   "pillBar"; null for none) }
   function end(e, s) {
     const joins = e.joinable && !s.held && !s.detached && !s.ownIsland;
@@ -111,7 +111,7 @@ QtObject {
       "straight": e.kind === "bare",
       "wall": !s.held && e.kind === "wall" && !s.ownEndHeld,
       "island": e.island,
-      "sink": !joins ? null : e.kind === "border" ? "border" : e.kind === "solidStroke" ? "solidBar" : e.kind === "pillBar" ? "pillBar" : null
+      "sink": !joins ? null : e.kind === "border" ? "border" : e.kind === "solidStroke" ? "solid" : e.kind === "pillBar" ? "pillBar" : null
     };
   }
 
@@ -123,7 +123,7 @@ QtObject {
       return true;
     if (!bar || bar.solid)
       return false;
-    return bar.kind === "transparent" || (!!bar.island && mode === "plain");
+    return bar.kind === "none" || (!!bar.island && mode === "plain");
   }
 
   // A box floating free of the edges (a free menu, surfaces/menu/
@@ -435,7 +435,7 @@ QtObject {
     else if (fromOuter)
       ownSink = p.border ? "border" : null;
     else
-      ownSink = p.border ? "border" : "solidBar";
+      ownSink = p.border ? "border" : "solid";
     const ownBar = p.ownBar ?? null;
     // How deep the plain fill it joins runs, from the screen edge to its
     // attach edge: the border's margin, or a floating or pill bar's empty

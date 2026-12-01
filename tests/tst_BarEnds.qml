@@ -40,11 +40,11 @@ TestCase {
       "reserveSpace": true,
       "kind": background,
       "solid": solid,
-      "island": background === "floating" || background === "floatingPills",
+      "island": background === "island" || background === "islandPills",
       "insideBorder": !solid,
       "floatingGap": 0,
       "floatingGapAuto": true,
-      "trim": background === "transparent" ? 10 : 0,
+      "trim": background === "none" ? 10 : 0,
       "vertical": vertical,
       // A landscape screen: the side bars lie along its shorter edges
       "shortEdge": vertical,
@@ -87,16 +87,16 @@ TestCase {
   }
 
   function test_same_kind_short_edge_wins() {
-    const [side, bottom] = ends([bar("right", "floatingPills"), bar("bottom", "floatingPills")], withBorder);
+    const [side, bottom] = ends([bar("right", "islandPills"), bar("bottom", "islandPills")], withBorder);
     compare(bottom.end.kind, "bar", "the bottom bar, the longer, yields at its end");
     verify(bottom.end.held && !bottom.end.joinable);
     compare(bottom.end.reach, 0);
     compare(bottom.start.kind, "border", "its other end is untouched");
     compare(side.end.kind, "border", "the side bar keeps the corner");
     // On a portrait screen the top and bottom bars are the shorter
-    const [pSide, pBottom] = ends([bar("right", "floatingPills", {
+    const [pSide, pBottom] = ends([bar("right", "islandPills", {
         "shortEdge": false
-      }), bar("bottom", "floatingPills", {
+      }), bar("bottom", "islandPills", {
         "shortEdge": true
       })], withBorder);
     compare(pSide.end.kind, "bar", "the side bar yields on portrait");
@@ -105,7 +105,7 @@ TestCase {
 
   function test_kinds_in_order() {
     // transparent < floating < pills < solid, whatever the edges
-    const kinds = ["transparent", "floating", "pills", "solid"];
+    const kinds = ["none", "island", "pills", "solid"];
     for (let i = 0; i < kinds.length; i++) {
       for (let j = 0; j < kinds.length; j++) {
         if (i === j)
@@ -114,7 +114,7 @@ TestCase {
         compare(BarEnds.yieldsTo(lower, higher), i < j, kinds[i] + " vs " + kinds[j]);
       }
     }
-    verify(BarEnds.yieldsTo(bar("right", "transparent"), bar("bottom", "floatingPills")), "floating pills are floating");
+    verify(BarEnds.yieldsTo(bar("right", "none"), bar("bottom", "islandPills")), "floating pills are floating");
   }
 
   function test_pill_bars_merge_at_their_corner() {
@@ -125,13 +125,13 @@ TestCase {
       compare(bottom.end.reach, 2, "onto their far stroke");
       compare(side.end.kind, opts.border ? "border" : "bare", "the side bar keeps the corner");
     }
-    const [held] = ends([bar("right", "floatingPills"), bar("bottom", "pills")], withBorder);
+    const [held] = ends([bar("right", "islandPills"), bar("bottom", "pills")], withBorder);
     compare(held.end.kind, "bar", "a floating side bar stays held");
   }
 
   function test_transparent_always_yields() {
     // Screenshot: pills on the right, transparent along the bottom
-    const [side, bottom] = ends([bar("right", "pills"), bar("bottom", "transparent")], withBorder);
+    const [side, bottom] = ends([bar("right", "pills"), bar("bottom", "none")], withBorder);
     compare(side.end.kind, "border");
     compare(bottom.end.kind, "bar");
     verify(bottom.end.held);
@@ -141,7 +141,7 @@ TestCase {
     // Borderless: pills on the left, transparent along the top
     const [left, top] = ends([bar("left", "pills", {
         "insideBorder": false
-      }), bar("top", "transparent", {
+      }), bar("top", "none", {
         "insideBorder": false
       })], borderless);
     compare(left.start.kind, "bare");
@@ -151,11 +151,11 @@ TestCase {
   function test_held_gap_past_a_transparent_bar() {
     // A transparent bar reserves gaps_out short of its edge: the window
     // runs on that far into it, and windows start right at its edge
-    const [, bottom] = ends([bar("left", "transparent"), bar("bottom", "transparent")], withBorder);
+    const [, bottom] = ends([bar("left", "none"), bar("bottom", "none")], withBorder);
     compare(bottom.start.over, 10);
     compare(bottom.start.gap, 0);
     // A floating bar's own float gap past a bar it yields to
-    const [island] = ends([bar("left", "floating", {
+    const [island] = ends([bar("left", "island", {
         "floatingGap": 6,
         "floatingGapAuto": false
       }), bar("bottom", "pills")], withBorder);
@@ -164,7 +164,7 @@ TestCase {
     compare(island.end.gap, 6);
     // A transparent bar makes way for a floating one, which keeps the
     // corner: held clear of its islands, as far as windows start past it
-    const [owner, under] = ends([bar("left", "floating"), bar("bottom", "transparent")], withBorder);
+    const [owner, under] = ends([bar("left", "island"), bar("bottom", "none")], withBorder);
     compare(owner.end.kind, "border");
     compare(under.start.kind, "bar");
     compare(under.start.over, 0);
@@ -187,9 +187,9 @@ TestCase {
         "right": 8
       }
     });
-    const [island] = ends([bar("left", "floating"), bar("bottom", "pills")], opts);
+    const [island] = ends([bar("left", "island"), bar("bottom", "pills")], opts);
     compare(island.end.gap, 8, "a floating bar keeps the margin");
-    const [pills] = ends([bar("left", "transparent"), bar("bottom", "pills")], opts);
+    const [pills] = ends([bar("left", "none"), bar("bottom", "pills")], opts);
     compare(pills.end.gap, 0, "any other bar keeps gaps_out");
   }
 
@@ -212,7 +212,7 @@ TestCase {
       }), bar("bottom", "solid", {
         "insideBorder": false
       })], borderless);
-    compare(side.end.kind, "solidBar");
+    compare(side.end.kind, "solid");
     verify(side.end.joinable && !side.end.straight);
     compare(side.end.reach, 2);
     compare(side.start.kind, "bare");
@@ -220,14 +220,14 @@ TestCase {
   }
 
   function test_nothing_yields_to_a_bar_reserving_nothing() {
-    const [side] = ends([bar("right", "transparent"), bar("bottom", "pills", {
+    const [side] = ends([bar("right", "none"), bar("bottom", "pills", {
         "reserveSpace": false
       })], withBorder);
     compare(side.end.kind, "border");
   }
 
   function test_other_screens_and_disabled_bars_ignored() {
-    const [side] = ends([bar("right", "transparent"), bar("bottom", "pills", {
+    const [side] = ends([bar("right", "none"), bar("bottom", "pills", {
         "monitor": "HDMI-A-1"
       }), bar("top", "pills", {
         "enabled": false
@@ -264,10 +264,10 @@ TestCase {
     compare(e.insideTaken, 22);
     verify(!e.strip);
     // A transparent bar keeps its trim facing the windows
-    [b] = placed([bar("top", "transparent")], withBorder);
+    [b] = placed([bar("top", "none")], withBorder);
     compare(b.trim, 10);
     compare(b.zone, 20);
-    compare(edge([bar("top", "transparent")], "top", withBorder).reserved, 26);
+    compare(edge([bar("top", "none")], "top", withBorder).reserved, 26);
     // A solid bar under the border's strip, which lies over its inner part
     [b] = placed([bar("top", "solid", {
         "insideBorder": false
@@ -311,18 +311,18 @@ TestCase {
   // A bar out of place (hidden, or sliding) is absent from its edge:
   // inner and frame are of what lies outside it
   function test_away_bars_are_absent_from_the_edge() {
-    const bars = [bar("top", "floating"), bar("top", "transparent")];
+    const bars = [bar("top", "island"), bar("top", "none")];
     const outer = edge([bars[0]], "top", withBorder);
     const both = edge(bars, "top", withBorder);
-    compare(both.inner.id, "top:transparent");
+    compare(both.inner.id, "top:none");
     const innerAway = edge(bars, "top", Object.assign({}, withBorder, {
-      "away": ["top:transparent"]
+      "away": ["top:none"]
     }));
-    compare(innerAway.inner.id, "top:floating", "the bar outside it");
+    compare(innerAway.inner.id, "top:island", "the bar outside it");
     compare(innerAway.frame, outer.frame, "its frame");
     compare(innerAway.reserved, both.reserved, "reserving as before");
     compare(innerAway.facing.id, both.facing.id);
-    const allAway = ["top:floating", "top:transparent"];
+    const allAway = ["top:island", "top:none"];
     const border = edge(bars, "top", Object.assign({}, withBorder, {
       "away": allAway
     }));
@@ -339,7 +339,7 @@ TestCase {
     })).inner.id, BarEnds.edgesOn(bars, "DP-1").top.id, "none away: the innermost bar");
     compare(edge(bars, "top", Object.assign({}, withBorder, {
       "away": ["left:solid"]
-    })).inner.id, "top:transparent", "another edge's bars match nothing");
+    })).inner.id, "top:none", "another edge's bars match nothing");
   }
 
   // Switching a bar between solid and pills moves nothing: the same
@@ -450,7 +450,7 @@ TestCase {
       });
     [uneven, off].forEach(opts => {
       const name = opts.border ? "border on" : "border off";
-      ["floating", "floatingPills", "transparent"].forEach(kind => {
+      ["island", "islandPills", "none"].forEach(kind => {
         const top = side("top", kind, opts);
         // Alone: the frame and that side's gaps
         let bars = [top];
@@ -464,7 +464,7 @@ TestCase {
       });
     });
     // A hand-set float gap is across the bar only
-    const [gapped] = BarEnds.withEnds([bar("top", "floating", {
+    const [gapped] = BarEnds.withEnds([bar("top", "island", {
         "floatingGap": 30,
         "floatingGapAuto": false
       })], uneven);
@@ -472,18 +472,18 @@ TestCase {
   }
 
   function test_stack_order_is_the_arrangement() {
-    const bars = [bar("top", "floatingPills"), bar("top", "transparent", {
+    const bars = [bar("top", "islandPills"), bar("top", "none", {
         "id": "t1"
-      }), bar("top", "floating"), bar("top", "pills"), bar("top", "solid", {
+      }), bar("top", "island"), bar("top", "pills"), bar("top", "solid", {
         "insideBorder": false
-      }), bar("top", "transparent", {
+      }), bar("top", "none", {
         "id": "t2"
       }), bar("top", "pills", {
         "id": "loose",
         "reserveSpace": false
       }), bar("left", "pills")];
     const stack = BarEnds.stacksOn(bars, "DP-1").top.map(b => b.id);
-    compare(stack, ["top:solid", "top:pills", "top:floating", "top:floatingPills", "t1", "t2", "loose"]);
+    compare(stack, ["top:solid", "top:pills", "top:island", "top:islandPills", "t1", "t2", "loose"]);
     compare(BarEnds.edgesOn(bars, "DP-1").top.id, "loose", "the innermost");
     compare(BarEnds.edgesOn(bars, "DP-1").left.id, "left:pills");
     compare(BarEnds.edgesOn(bars, "DP-1").bottom, null);
@@ -494,7 +494,7 @@ TestCase {
     // where the pill bar's reserving ends, reaching back onto its far
     // stroke as onto the border's; the pill bar, with a bar reserving
     // inside it, keeps no trim
-    const [p, t] = placed([bar("top", "pills"), bar("top", "transparent")], withBorder);
+    const [p, t] = placed([bar("top", "pills"), bar("top", "none")], withBorder);
     verify(!p.innermost && !p.facesWindows && !p.offBorder);
     compare(p.zone, 30);
     compare(p.frame, 30);
@@ -505,10 +505,10 @@ TestCase {
     compare(t.frame, 58);
     compare(t.outerReach, 2);
     compare(t.stripCover, 0);
-    const e = edge([bar("top", "pills"), bar("top", "transparent")], "top", withBorder);
+    const e = edge([bar("top", "pills"), bar("top", "none")], "top", withBorder);
     compare(e.reserved, 8 + 22 + 18);
     compare(e.frame, 58);
-    compare(e.inner.id, "top:transparent");
+    compare(e.inner.id, "top:none");
     compare(e.insideTaken, 22 + 18);
     // A pill bar inside a solid bar isn't on the border's frame: it
     // reaches back onto the stroke alone (the strip's, on the solid bar)
@@ -519,9 +519,9 @@ TestCase {
     compare(stacked.stripCover, 0);
     compare(stacked.outer, 24 + 8 - 2);
     // Two transparent bars: only the inner one trims
-    const [outer, inner] = placed([bar("top", "transparent", {
+    const [outer, inner] = placed([bar("top", "none", {
         "id": "a"
-      }), bar("top", "transparent", {
+      }), bar("top", "none", {
         "id": "b"
       })], withBorder);
     compare(outer.trim, 0);
@@ -529,7 +529,7 @@ TestCase {
     compare(inner.trim, 10);
     compare(inner.outer, 8 + 28 - 2);
     // A bar reserving nothing inside: the last reserving one still trims
-    const [kept] = placed([bar("top", "transparent"), bar("top", "pills", {
+    const [kept] = placed([bar("top", "none"), bar("top", "pills", {
         "reserveSpace": false
       })], withBorder);
     compare(kept.trim, 10);
@@ -537,7 +537,7 @@ TestCase {
     // Borderless: end to end, nothing reached onto
     const [bp, bt] = placed([bar("top", "pills", {
         "insideBorder": false
-      }), bar("top", "transparent", {
+      }), bar("top", "none", {
         "insideBorder": false
       })], borderless);
     compare(bp.frame, 30);
@@ -548,9 +548,9 @@ TestCase {
   function test_floating_bars_stack_inside_full_ones() {
     // A floating bar is arranged last of the reserving kinds: always
     // inside a full bar on its edge, whatever the config order
-    const bars = [bar("top", "floatingPills"), bar("top", "floating"), bar("top", "pills")];
+    const bars = [bar("top", "islandPills"), bar("top", "island"), bar("top", "pills")];
     const stack = BarEnds.stacksOn(bars, "DP-1").top.map(b => b.id);
-    compare(stack, ["top:pills", "top:floating", "top:floatingPills"]);
+    compare(stack, ["top:pills", "top:island", "top:islandPills"]);
     const [fp, f, p] = placed(bars, withBorder);
     compare(p.outer, 0);
     compare(f.outer, 8 + 22 - 2);
@@ -562,10 +562,10 @@ TestCase {
     // Transparent bars are laid last: inside a floating bar on its edge,
     // whatever the config order. The floating bar reserves its whole
     // extent, the transparent bar facing the windows trims its gaps_out
-    const [t, p, f] = placed([bar("top", "transparent"), bar("top", "pills"), bar("top", "floatingPills", {
+    const [t, p, f] = placed([bar("top", "none"), bar("top", "pills"), bar("top", "islandPills", {
         "floatingGap": 6
       })], withBorder);
-    compare(BarEnds.stacksOn([t, p, f], "DP-1").top.map(b => b.id), ["top:pills", "top:floatingPills", "top:transparent"]);
+    compare(BarEnds.stacksOn([t, p, f], "DP-1").top.map(b => b.id), ["top:pills", "top:islandPills", "top:none"]);
     verify(!f.facesWindows && t.facesWindows);
     compare(f.trim, 0);
     compare(f.zone, 30);
@@ -573,9 +573,9 @@ TestCase {
     compare(t.zone, 20);
     compare(t.outer, 8 + 22 + 28 - 2);
     // A transparent bar inside: nothing trimmed but by the innermost
-    const [outer, inner] = placed([bar("top", "transparent", {
+    const [outer, inner] = placed([bar("top", "none", {
         "id": "a"
-      }), bar("top", "transparent", {
+      }), bar("top", "none", {
         "id": "b"
       })], withBorder);
     compare(outer.trim, 0);
@@ -585,15 +585,15 @@ TestCase {
   function test_the_facing_bar_reserves_last() {
     // A bar reserving nothing is innermost, but the reserved space ends
     // at the reserving bar outside it
-    const bars = [bar("top", "solid"), bar("top", "transparent", {
+    const bars = [bar("top", "solid"), bar("top", "none", {
         "reserveSpace": false
       })];
     const e = edge(bars, "top", withBorder);
-    compare(e.inner.kind, "transparent");
+    compare(e.inner.kind, "none");
     compare(e.facing.kind, "solid");
-    compare(edge([bar("top", "transparent", {
+    compare(edge([bar("top", "none", {
         "reserveSpace": false
-      })], "top", withBorder).facing.kind, "transparent", "alone, it still decides");
+      })], "top", withBorder).facing.kind, "none", "alone, it still decides");
   }
 
   function test_a_pinned_bar_zones_but_keeps_its_slot() {
@@ -650,9 +650,9 @@ TestCase {
   function test_popouts_grow_out_of_the_connected_run() {
     const stack = [bar("top", "solid", {
         "insideBorder": false
-      }), bar("top", "pills"), bar("top", "transparent"), bar("top", "floatingPills")];
+      }), bar("top", "pills"), bar("top", "none"), bar("top", "islandPills")];
     const ids = placed(stack, withBorder).map(b => b.attachId);
-    compare(ids, ["top:pills", "top:pills", "top:transparent", "top:floatingPills"]);
+    compare(ids, ["top:pills", "top:pills", "top:none", "top:islandPills"]);
     // Solid bars connect to each other and on to the pills
     compare(placed([bar("top", "solid", {
         "id": "s1",
@@ -686,7 +686,7 @@ TestCase {
   function test_outer_popouts_cover_inner_bars() {
     const stack = placed([bar("top", "solid", {
         "insideBorder": false
-      }), bar("top", "pills"), bar("top", "floatingPills"), bar("top", "transparent")], withBorder);
+      }), bar("top", "pills"), bar("top", "islandPills"), bar("top", "none")], withBorder);
     const [s, p, f, t] = stack;
     const size = {
       "width": 1000,
@@ -721,7 +721,7 @@ TestCase {
         "kind": "menu"
       }), claim(t.id, [Qt.rect(0, 0, 50, 300)]), claim(f.id, [Qt.rect(0, 0, 50, 300)])], "DP-1", 0, size), []);
     // A bottom edge measures across from the screen's bottom
-    const low = placed([bar("bottom", "pills"), bar("bottom", "floating")], withBorder);
+    const low = placed([bar("bottom", "pills"), bar("bottom", "island")], withBorder);
     compare(BarEnds.coveredSpans(low[1], low, [claim(low[0].id, [Qt.rect(400, 500 - 200, 100, 200)], {
         "edge": "bottom"
       })], "DP-1", 0, size), [
@@ -778,7 +778,7 @@ TestCase {
     // merges into the pill bar's end, its window ending past it alone
     const bars = [bar("top", "pills"), bar("left", "pills", {
         "id": "l1"
-      }), bar("left", "transparent", {
+      }), bar("left", "none", {
         "id": "l2"
       })];
     const [top, l1, l2] = placed(bars, withBorder);
@@ -793,7 +793,7 @@ TestCase {
     compare(l2.ends.start.barId, "top:pills");
     compare(l2.ends.start.from, 8 + 22);
     // A bar making way for the whole stack meets its innermost
-    const [side, s1, s2] = placed([bar("left", "transparent"), bar("top", "pills", {
+    const [side, s1, s2] = placed([bar("left", "none"), bar("top", "pills", {
         "id": "a"
       }), bar("top", "pills", {
         "id": "b"
@@ -839,7 +839,7 @@ TestCase {
         "id": "s2",
         "insideBorder": false
       })], borderless);
-    compare(lb.ends.start.kind, "solidBar");
+    compare(lb.ends.start.kind, "solid");
     compare(lb.ends.start.barId, "s2");
     compare(lb.ends.start.from, 60);
   }
@@ -847,16 +847,16 @@ TestCase {
   function test_layer_ranks() {
     // Floating bars map before floating pills (one layer rule), then in
     // config order; each edge, rule and screen apart
-    const bars = [bar("top", "floatingPills"), bar("top", "floating", {
+    const bars = [bar("top", "islandPills"), bar("top", "island", {
         "id": "f1"
-      }), bar("bottom", "floating", {
+      }), bar("bottom", "island", {
         "id": "f2"
-      }), bar("top", "pills"), bar("top", "floating", {
+      }), bar("top", "pills"), bar("top", "island", {
         "id": "other",
         "monitor": "HDMI-A-1"
-      }), bar("left", "floating", {
+      }), bar("left", "island", {
         "id": "short"
-      }), bar("top", "floating", {
+      }), bar("top", "island", {
         "id": "off",
         "enabled": false
       })];
@@ -866,7 +866,7 @@ TestCase {
   // A bar turning auto-hiding (a window rule hides it: reserveSpace false)
   // remaps no bar window: the layer ranks stay
   function test_layer_ranks_ignore_reserve_space() {
-    const set = reserve => [bar("top", "floatingPills"), bar("top", "floating", {
+    const set = reserve => [bar("top", "islandPills"), bar("top", "island", {
           "id": "f1",
           "reserveSpace": reserve
         }), bar("top", "pills", {
@@ -895,15 +895,15 @@ TestCase {
       "stripCover": 0
     }, 2), 2);
     compare(BarEnds.tabEdge({
-      "kind": "transparent",
+      "kind": "none",
       "insideBorder": true
     }, 2), 2);
     compare(BarEnds.tabEdge({
-      "kind": "transparent",
+      "kind": "none",
       "insideBorder": false
     }, 2), 0);
     compare(BarEnds.tabEdge({
-      "kind": "floating",
+      "kind": "island",
       "island": true,
       "insideBorder": true,
       "islandStart": 12
@@ -966,7 +966,7 @@ TestCase {
     };
     // Inside each island's stroke, its curve inside it
     compare(BarEnds.tabBounds({
-      "kind": "floatingPills",
+      "kind": "islandPills",
       "island": true
     }, 1000, [
       {
@@ -983,7 +983,7 @@ TestCase {
     ]);
     // A transparent bar's frame: the border's corner where an end meets it
     compare(BarEnds.tabBounds({
-      "kind": "transparent",
+      "kind": "none",
       "ends": {
         "start": {
           "kind": "border",
@@ -1004,7 +1004,7 @@ TestCase {
     ]);
     // No border, or a frame bar: nothing takes their corners
     compare(BarEnds.tabBounds({
-      "kind": "transparent"
+      "kind": "none"
     }, 1000, [], Object.assign({}, opts, {
       "border": false
     })), []);
@@ -1041,11 +1041,11 @@ TestCase {
       "border": false
     })), 12);
     // Past the frame's gaps, less the border's corner
-    compare(at("transparent"), 5);
+    compare(at("none"), 5);
     // Within the corner's curve, which takes the tab's corner instead
-    compare(at("transparent", {
+    compare(at("none", {
       "vertical": true
     }), Infinity);
-    compare(at("floating"), Infinity);
+    compare(at("island"), Infinity);
   }
 }

@@ -57,7 +57,7 @@ PanelWindow {
     if (ScreenEdgeManager.screenEdgeOpen(root.screen, location))
       return 0;
     const bar = ScreenEdgeManager.edgeOn(root.screen, location).facing;
-    if (bar?.kind === "transparent")
+    if (bar?.kind === "none")
       return bar.trim;
     return -Appearance.borderWidth;
   }

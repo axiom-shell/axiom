@@ -295,7 +295,7 @@ Rectangle {
 
   // The bar an end makes way for, as its container, when it's of `kind`
   // (BarEnds' end kind) and showing: a solid bar with the border off
-  // ("solidBar"), whose inner stroke a pill joined there curves into, or a
+  // ("solid"), whose inner stroke a pill joined there curves into, or a
   // pill bar ("pillBar"), whose end pill this bar's end pill merges into
   // (CornerMerge); the one the end meets (`barId`) among the bars stacked
   // on that edge
@@ -306,8 +306,8 @@ Rectangle {
     const barWindow = ScreenEdgeManager.barOn(root.window?.screen, root.isVertical ? (atStart ? ScreenEdge.Top : ScreenEdge.Bottom) : (atStart ? ScreenEdge.Left : ScreenEdge.Right), end.barId);
     return barWindow?.present ? barWindow.container : null;
   }
-  readonly property var solidStart: root.barAt(true, "solidBar")
-  readonly property var solidEnd: root.barAt(false, "solidBar")
+  readonly property var solidStart: root.barAt(true, "solid")
+  readonly property var solidEnd: root.barAt(false, "solid")
   readonly property var pillBarStart: root.barAt(true, "pillBar")
   readonly property var pillBarEnd: root.barAt(false, "pillBar")
   // Where a surface in this item (`surface`, joined at its start or end)

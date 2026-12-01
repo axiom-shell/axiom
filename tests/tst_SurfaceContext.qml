@@ -29,7 +29,7 @@ TestCase {
       "kind": background,
       "solid": background === "solid",
       "pills": background === "pills",
-      "island": background === "floating" || background === "floatingPills"
+      "island": background === "island" || background === "islandPills"
     };
   }
 
@@ -46,20 +46,13 @@ TestCase {
   // the same for bar popouts, edge popouts, docks and submenus alike.
   function test_end_kinds_data() {
     const rows = [];
-    const expect = {
-      "none": ["border", "bare"],
-      "solid": ["border", "solidStroke"],
-      "pills": ["pillBar", "pillBar"],
-      "transparent": ["wall", "wall"],
-      "floating": ["wall", "wall"],
-      "floatingPills": ["wall", "wall"]
-    };
-    for (const background of Object.keys(expect)) {
+    const expect = [[null, ["border", "bare"]], ["solid", ["border", "solidStroke"]], ["pills", ["pillBar", "pillBar"]], ["none", ["wall", "wall"]], ["island", ["wall", "wall"]], ["islandPills", ["wall", "wall"]]];
+    for (const [background, kinds] of expect) {
       [true, false].forEach((border, i) => rows.push({
-          "tag": `${background}, border ${border ? "on" : "off"}`,
-          "bar": background === "none" ? null : bar(background),
+          "tag": `${background ?? "no bar"}, border ${border ? "on" : "off"}`,
+          "bar": background ? bar(background) : null,
           "border": border,
-          "kind": expect[background][i]
+          "kind": kinds[i]
         }));
     }
     return rows;
@@ -79,7 +72,7 @@ TestCase {
     compare(end.sink, {
       "border": "border",
       "bare": null,
-      "solidStroke": "solidBar",
+      "solidStroke": "solid",
       "pillBar": "pillBar",
       "wall": null
     }[data.kind]);
@@ -142,7 +135,7 @@ TestCase {
     }
     const wall = SurfaceContext.end(SurfaceContext.endKind({
       "border": true,
-      "bar": bar("transparent")
+      "bar": bar("none")
     }), s);
     compare(wall.wall, data.wall);
   }
@@ -183,9 +176,9 @@ TestCase {
         "detached": false
       },
       {
-        "tag": "transparent",
+        "tag": "none",
         "held": false,
-        "bar": "transparent",
+        "bar": "none",
         "mode": "plain",
         "detached": true
       },
@@ -206,21 +199,21 @@ TestCase {
       {
         "tag": "island",
         "held": false,
-        "bar": "floating",
+        "bar": "island",
         "mode": "island",
         "detached": false
       },
       {
         "tag": "floating, between islands",
         "held": false,
-        "bar": "floating",
+        "bar": "island",
         "mode": "between",
         "detached": false
       },
       {
         "tag": "floating, no islands",
         "held": false,
-        "bar": "floating",
+        "bar": "island",
         "mode": "plain",
         "detached": true
       }
@@ -277,7 +270,7 @@ TestCase {
       {
         "tag": "island, border on",
         "s": {
-          "bar": bar("floating"),
+          "bar": bar("island"),
           "onBar": true
         },
         "look": "bar"
@@ -285,7 +278,7 @@ TestCase {
       {
         "tag": "detached",
         "s": {
-          "bar": bar("transparent"),
+          "bar": bar("none"),
           "onBar": false,
           "detached": true
         },
@@ -356,7 +349,7 @@ TestCase {
     return Object.assign({
       "kind": SurfaceContext.endKind({
         "border": true,
-        "bar": kind === "none" ? null : bar(kind)
+        "bar": kind ? bar(kind) : null
       }),
       "frame": 20,
       "reserved": 20,
@@ -380,8 +373,8 @@ TestCase {
       "barLength": 1000,
       "islandFrom": 0,
       "islandTo": 1000,
-      "start": side("none"),
-      "end": side("none")
+      "start": side(null),
+      "end": side(null)
     }, extra ?? {});
   }
 
@@ -398,7 +391,7 @@ TestCase {
   }
 
   function test_frame_bare_edges_join_flush() {
-    const bare = s => Object.assign(side("none"), {
+    const bare = s => Object.assign(side(null), {
         "kind": SurfaceContext.endKind({
           "border": false,
           "bar": null
@@ -418,7 +411,7 @@ TestCase {
     // A transparent bar on the start side: a wall at its reserved line
     // plus gaps_out, never nearer than its frame line
     const f = SurfaceContext.frame(params({
-      "start": side("transparent", {
+      "start": side("none", {
         "frame": 40,
         "reserved": 34
       })
@@ -438,7 +431,7 @@ TestCase {
     // its reserved space, and the window reaches back to it
     const fm = SurfaceContext.filletMargin(false, 2, 12);
     const f = SurfaceContext.frame(params({
-      "start": side("transparent", {
+      "start": side("none", {
         "frame": 60,
         "reserved": 60,
         "gapsOut": 6,
@@ -460,8 +453,8 @@ TestCase {
       "corner": 14
     };
     const f = SurfaceContext.frame(params({
-      "start": side("transparent", near),
-      "end": side("floating", near)
+      "start": side("none", near),
+      "end": side("island", near)
     }));
     compare(f.lo, 14 + room);
     compare(f.hi, 1000 - 14 - room);
@@ -478,16 +471,16 @@ TestCase {
     // Past a transparent bar, a box of its own reaches as far as the
     // windows at either end (reserved plus gaps_out, no nearer than the
     // frame line), not the frame's corner room a fillet needs
-    const transparent = Object.assign(bar("transparent"), {
+    const transparent = Object.assign(bar("none"), {
       "extent": 30
     });
     const f = SurfaceContext.frame(params({
       "bar": transparent,
-      "start": side("none", {
+      "start": side(null, {
         "reserved": 0,
         "gapsOut": 0
       }),
-      "end": side("transparent", {
+      "end": side("none", {
         "frame": 40,
         "reserved": 34,
         "gapsOut": 10
@@ -509,7 +502,7 @@ TestCase {
         "start": 8,
         "end": 0
       },
-      "end": side("none", {
+      "end": side(null, {
         "reserved": 30
       })
     }));
@@ -520,7 +513,7 @@ TestCase {
   }
 
   function test_frame_island_bar() {
-    const floating = Object.assign(bar("floating"), {
+    const floating = Object.assign(bar("island"), {
       "extent": 40,
       "pillDepth": 30
     });
@@ -530,7 +523,7 @@ TestCase {
       "islandTo": 970,
       // Its end held clear of a bar there: its islands already keep to
       // the windows, so no wall
-      "start": side("transparent", {
+      "start": side("none", {
         "barHeld": true
       })
     }));
@@ -579,7 +572,7 @@ TestCase {
     });
     compare(onSolid.attachFromBar, 38);
     compare(onSolid.attachAt, 38);
-    compare(onSolid.ownSink, "solidBar");
+    compare(onSolid.ownSink, "solid");
     // Held: a connector gap short of its gap past the frame line
     compare(at({
       "held": true,
@@ -592,7 +585,7 @@ TestCase {
     // Past a transparent bar: detached, its box (half a connector gap past
     // its attach edge) in line with the windows, even where they start
     // nearer than that half gap past the bar
-    const clear = Object.assign(bar("transparent"), {
+    const clear = Object.assign(bar("none"), {
       "extent": 40,
       "innerStroke": false
     });
@@ -669,7 +662,7 @@ TestCase {
         "length": 200
       }
     ];
-    for (const kind of ["pills", "floatingPills"]) {
+    for (const kind of ["pills", "islandPills"]) {
       const l = at(kind, apart);
       compare(l.mode, "between", kind);
       verify(!l.detached && !l.onPill && !l.merged, kind);
@@ -780,7 +773,7 @@ TestCase {
     const merged = SurfaceContext.layout(f, at(onFrame, []));
     compare(SurfaceContext.contentFrom(at(onFrame, [])), merged.attachFromBar + merged.attachClearance);
     compare(SurfaceContext.contentFrom(at(onFrame, [])), 7 + (40 - base.stroke - 7));
-    for (const kind of ["pills", "floatingPills"]) {
+    for (const kind of ["pills", "islandPills"]) {
       const barSpec = Object.assign(bar(kind), {
         "extent": 40,
         "pillDepth": 30,
@@ -793,7 +786,7 @@ TestCase {
         }
       ])), kind === "pills" ? 28 : 38, kind);
     }
-    const clear = Object.assign(bar("transparent"), {
+    const clear = Object.assign(bar("none"), {
       "extent": 40,
       "innerStroke": false
     });
@@ -810,7 +803,7 @@ TestCase {
   function test_layout_on_pill() {
     const base = params();
     const f = SurfaceContext.frame(base);
-    for (const kind of ["pills", "floatingPills"]) {
+    for (const kind of ["pills", "islandPills"]) {
       const pillBar = Object.assign(bar(kind), {
         "extent": 40,
         "pillDepth": 30,
@@ -898,7 +891,7 @@ TestCase {
     compare(bare.ownSink, null);
     verify(bare.straight);
     compare(at({
-      "bar": Object.assign(bar("transparent"), {
+      "bar": Object.assign(bar("none"), {
         "extent": 40
       }),
       "frameLine": 40,
@@ -953,8 +946,8 @@ TestCase {
       "reserved": 54
     };
     const between = at(Object.assign({
-      "bar": pills("floatingPills"),
-      "ownBar": pills("floatingPills"),
+      "bar": pills("islandPills"),
+      "ownBar": pills("islandPills"),
       "pills": [
         {
           "start": 100,
@@ -988,7 +981,7 @@ TestCase {
     }, floating));
     verify(onPill.onPill);
     compare(onPill.attachFill, 0, "on a pill");
-    const clear = Object.assign(bar("transparent"), {
+    const clear = Object.assign(bar("none"), {
       "extent": 40,
       "innerStroke": false
     });
@@ -1011,7 +1004,7 @@ TestCase {
         "joinEnd": false,
         "frameLine": 40,
         "reserved": 40,
-        "bar": Object.assign(bar("transparent"), {
+        "bar": Object.assign(bar("none"), {
           "extent": 40
         })
       }, extra));
@@ -1020,7 +1013,7 @@ TestCase {
     const plain = at({});
     compare(SurfaceContext.slideFrom(plain), plain.attachAt);
     const inside = at({
-      "bar": Object.assign(bar("transparent"), {
+      "bar": Object.assign(bar("none"), {
         "extent": 40,
         "insideBorder": true
       })
@@ -1058,7 +1051,7 @@ TestCase {
     compare(SurfaceContext.slideFrom(close), close.attachAt);
     compare(SurfaceContext.slideFrom(close), 40 + 20 - base.gap / 2);
     // Past a floating bar showing no islands
-    const plainIsland = Object.assign(bar("floating"), {
+    const plainIsland = Object.assign(bar("island"), {
       "extent": 40,
       "island": true
     });

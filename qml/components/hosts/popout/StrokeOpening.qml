@@ -11,10 +11,10 @@ import qs.services.ui
 // `edge` ({ screen, edge, start, end, startFillet?, endFillet? }: what
 // EdgeAttach.joinOpening gives, or a stretch along the surface's own
 // edge), `sink` who draws it (SurfaceContext.end's `sink`, or for the
-// surface's own edge "border"/"solidBar"):
+// surface's own edge "border"/"solid"):
 // - "border": the border's strip (SurfaceManager.borderOpenings), open under
 //   the surface in every mode (the backing window's copies cut it)
-// - "solidBar": with the border off, a solid bar's own inner stroke, open
+// - "solid": with the border off, a solid bar's own inner stroke, open
 //   opaque or not (the bar and the surface are separate windows, whose
 //   stacking isn't the bar's), on whole pixels (SurfaceContext.opening)
 // Anything else ("pillBar": PillBarJoin, null) publishes nothing.
@@ -31,7 +31,7 @@ QtObject {
   required property string owner
   property var span: null
   property var sink: null
-  // The bar whose own stroke a "solidBar" sink is, when it's one of the
+  // The bar whose own stroke a "solid" sink is, when it's one of the
   // bars stacked on the span's edge (a bar popout's own bar); "" for the
   // innermost there
   property string barId: ""
@@ -47,7 +47,7 @@ QtObject {
     }
   }
   readonly property var _solid: PillStretch {
-    readonly property var window: root.sink === "solidBar" && root.span ? ScreenEdgeManager.barOn(root.screen, ScreenEdge.fromName(root.span.edge), root.barId) : null
+    readonly property var window: root.sink === "solid" && root.span ? ScreenEdgeManager.barOn(root.screen, ScreenEdge.fromName(root.span.edge), root.barId) : null
     owner: root.owner
     container: window?.visible && (window.barConfig?.innerStroke ?? false) ? window.container : null
     opening: {

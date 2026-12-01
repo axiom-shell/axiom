@@ -60,7 +60,7 @@ QtObject {
     const solid = kind === "solid";
     // Floating bars are islands held off the edge: one along the bar, or
     // one per group of widgets
-    const island = kind === "floating" || kind === "floatingPills";
+    const island = kind === "island" || kind === "islandPills";
     // Every bar but a solid one sits inside the screen border
     const insideBorder = !solid && env.screenBorder;
     // What covers the bar's own pixels: the outer edge of a bar inside the
@@ -124,12 +124,12 @@ QtObject {
       // past its gap, stroke and padding, else BarEnds.crossGeometry's
       // (centred in a solid or pill bar, past the padding with no surface)
       "crossStart": island ? islandStart + env.borderWidth + edgePadding : cross.crossStart,
-      // solid, pills, transparent (no surface), floating, floatingPills
+      // solid, pills, none (no surface), island, islandPills
       "kind": kind,
       "solid": solid,
       "pills": pills,
       "island": island,
-      "islandPills": kind === "floatingPills",
+      "islandPills": kind === "islandPills",
       // Where islands start, in from the bar window's outer edge and both
       // its ends, and the gap from their widgets to their ends
       "islandStart": islandStart,
@@ -171,12 +171,12 @@ QtObject {
       // Cast by what the bar paints: a transparent one paints nothing. A
       // solid bar reserving its edge under the border leaves it to the
       // border, whose stroke is its inner edge (RoundedBorders)
-      "shadow": kind !== "transparent" && !borderShadowed && look.values.shadow,
+      "shadow": kind !== "none" && !borderShadowed && look.values.shadow,
       "shadowColor": look.values.shadowColor,
       "shadowSize": look.values.shadowSize,
       // How far past the bar a shadow reaches (its blur and offset), which
       // the bar window takes on its inner side
-      "shadowReach": kind !== "transparent" && !borderShadowed && look.values.shadow ? Math.ceil(look.values.shadowSize * 1.25) : 0,
+      "shadowReach": kind !== "none" && !borderShadowed && look.values.shadow ? Math.ceil(look.values.shadowSize * 1.25) : 0,
       "lockCenter": barConfig.lockCenter,
       // never, always, whenCovered; what shows a hidden bar, and how long
       "autoHide": hidden ? "always" : barConfig.autoHide,
@@ -208,7 +208,7 @@ QtObject {
       "bottom": loc === ScreenEdge.Bottom
     };
     bar.layerNamespace = root.layerNamespaceOf(bar);
-    if (backdrop && kind === "transparent") {
+    if (backdrop && kind === "none") {
       // The shade along its edge (BarContainer), and the room its fade past
       // the bar takes in the window, reserved whether or not a shade shows,
       // so the window never grows when the wallpaper changes
@@ -303,7 +303,7 @@ QtObject {
   // floating: bars and pills held off the edge; transparent) and, along its
   // screen's longer edge, a -long one arranged after the shorter edge's (BarEnds)
   function layerNamespaceOf(barConfig) {
-    const key = ["solid", "island"].find(flag => barConfig[flag]) ?? (barConfig.kind === "transparent" ? "transparent" : "pill");
+    const key = ["solid", "island"].find(flag => barConfig[flag]) ?? (barConfig.kind === "none" ? "transparent" : "pill");
     const namespace = {
       "solid": "axiom-bar",
       "island": "axiom-bar-floating",
@@ -328,7 +328,7 @@ QtObject {
       return null;
     const bg = env.background;
     const min = Tone.textContrast + env.margin;
-    if (kind !== "transparent")
+    if (kind !== "none")
       return {
         "backs": Backdrop.backs(region, bg, env.edgeAlpha),
         "scrim": 0
@@ -351,14 +351,14 @@ QtObject {
   }
 
   // What a bar draws as, from its surface and floating: solid, pills,
-  // transparent (no surface: a bar with none never floats), floating or
-  // floatingPills
+  // none (no surface: a bar with none never floats), island or
+  // islandPills
   function kindOf(barConfig) {
     if (barConfig.surface === "none")
-      return "transparent";
+      return "none";
     if (barConfig.surface === "pills")
-      return barConfig.floating ? "floatingPills" : "pills";
-    return barConfig.floating ? "floating" : "solid";
+      return barConfig.floating ? "islandPills" : "pills";
+    return barConfig.floating ? "island" : "solid";
   }
 
   // BarEnds' options, from the screen border and margin (`env`), the
@@ -382,7 +382,7 @@ QtObject {
   // windows keep gaps_out from it, as from a solid bar's stroke or a
   // floating bar's islands.
   function reserveTrim(barConfig, gapsOut) {
-    if (barConfig.kind === "transparent" && barConfig.look.accentLine?.side !== "inner")
+    if (barConfig.kind === "none" && barConfig.look.accentLine?.side !== "inner")
       return gapsOut;
     return 0;
   }

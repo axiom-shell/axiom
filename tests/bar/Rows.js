@@ -238,7 +238,7 @@ var rows = [
           "id": "top",
           "ends": {
             "start": {
-              "kind": "solidBar",
+              "kind": "solid",
               "joinable": true,
               "held": false,
               "reach": 1,

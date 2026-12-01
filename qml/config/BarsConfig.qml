@@ -161,7 +161,7 @@ QtObject {
   // clears the whole stack, never covering a bar. Negative when they
   // start nearer than half a connector gap: its attach edge moves in.
   function detachedPush(barConfig, windowsPast, connectorGap) {
-    if (barConfig.kind !== "transparent")
+    if (barConfig.kind !== "none")
       return 0;
     return windowsPast - connectorGap / 2;
   }

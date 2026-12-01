@@ -35,7 +35,7 @@ import QtQuick
 // An end is { kind, joinable, straight, held, reach, over, gap, rule } (rule:
 // the id of the `endRows` row that decided it):
 // - kind: "border" (the border's stroke), "bare" (a bare screen edge),
-//   "solidBar" (a solid bar's inner stroke, with the border off),
+//   "solid" (a solid bar's inner stroke, with the border off),
 //   "pillBar" (a pill bar it yields to, as a pill bar itself: its end pill
 //   merges into that bar's end pill, joining its far stroke as a solid
 //   bar's; BarContainer has that bar grow one there if it has none) or
@@ -115,17 +115,17 @@ QtObject {
       "why": "a pill bar lies inside the border's strip"
     },
     {
-      "name": "floating",
+      "name": "island",
       "rank": 2,
       "why": "a floating bar is held off the edge, after the pill bars"
     },
     {
-      "name": "floatingPills",
+      "name": "islandPills",
       "rank": 3,
       "why": "floating pills share the floating namespace and follow its bars"
     },
     {
-      "name": "transparent",
+      "name": "none",
       "rank": 4,
       "why": "a bar with no surface lies on whatever is left"
     }
@@ -140,12 +140,12 @@ QtObject {
   // floating (bars and pills held off the edge, alike), then transparent
   function cornerRankOf(barConfig) {
     return barConfig.island ? root.rankOf({
-      "kind": "floating"
+      "kind": "island"
     }) : root.rankOf(barConfig);
   }
 
   /**
-   * How a full bar of `kind` ("solid", "pills" or "transparent") is built
+   * How a full bar of `kind` ("solid", "pills" or "none") is built
    * across, from its widgets' `thickness` and its `edgePadding`, with
    * `options` (border, borderWidth, margin). The body is the widgets and
    * their padding either side, at least as deep as the border's strip
@@ -248,7 +248,7 @@ QtObject {
             "startRadius": curve,
             "endRadius": curve
           }));
-    if (barConfig.kind !== "transparent" || !options.border)
+    if (barConfig.kind !== "none" || !options.border)
       return [];
     const ends = barConfig.ends ?? {};
     const reach = end => end?.reach ?? 0;
@@ -276,7 +276,7 @@ QtObject {
    * borderWidth, margin, radius, islandGaps }.
    */
   function tabEndRoom(barConfig, options) {
-    if (barConfig.kind === "floating" || barConfig.kind === "floatingPills")
+    if (barConfig.kind === "island" || barConfig.kind === "islandPills")
       return Infinity;
     if (barConfig.kind === "pills")
       return barConfig.edgePadding + options.borderWidth;
@@ -464,7 +464,7 @@ QtObject {
   // An end joining the inner stroke of the solid bar it yields to, its
   // window reaching back onto that stroke
   function endOnSolidStroke(input) {
-    return root._barStroke("solidBar", input);
+    return root._barStroke("solid", input);
   }
 
   // An end joining the far stroke of the pill bar it yields to
@@ -472,7 +472,7 @@ QtObject {
     return root._barStroke("pillBar", input);
   }
 
-  // An end joining the far stroke of the bar it yields to (`kind` "solidBar"
+  // An end joining the far stroke of the bar it yields to (`kind` "solid"
   // or "pillBar"), its window reaching back onto that stroke
   function _barStroke(kind, input) {
     const {
