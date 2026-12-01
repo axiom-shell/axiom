@@ -6,8 +6,8 @@ import QtQuick
 // corner (pure). The compositor hands a corner to the bar it arranges first,
 // the one mapped first, which LayerStack's order decides (LayerManager maps
 // the bars in it):
-// solid bars, then the border, then pill bars, then floating ones, then
-// transparent ones; between two of a kind the bar on the screen's shorter
+// solid bars, then the border, then pill bars (`pills`), then `island` bars,
+// then `islandPills`, then bars with no surface (`none`); between two of a kind the bar on the screen's shorter
 // edge first (`shortEdge`: the side bars on a landscape monitor), so the
 // longer bar gives up its length. The other bar's window then ends at the
 // owner's reserved line.
@@ -100,9 +100,9 @@ QtObject {
   }
 
   // Where a kind of bar is arranged on its edge, lowest first: solid bars
-  // (then the border), pill bars, floating bars, floating pills,
-  // transparent bars. Floating bars and floating pills share a namespace,
-  // so their order is LayerSlot's rank (layerRank)
+  // (then the border), `pills`, `island`, `islandPills`, then
+  // bars with no surface (`none`). `island` and `islandPills` bars share a
+  // namespace (`axiom-bar-floating`), so their order is LayerSlot's rank (layerRank)
   readonly property var stackRanks: [
     {
       "name": "solid",
@@ -784,8 +784,8 @@ QtObject {
   }
 
   // Among the enabled bars on its screen edge sharing its namespace (its
-  // record's `layerNamespace`: floating bars and floating pills alike),
-  // where a bar maps: floating bars before floating pills, then in config
+  // record's `layerNamespace`: `island` and `islandPills` bars share
+  // `axiom-bar-floating`), where a bar maps: `island` before `islandPills`, then in config
   // order, so bars of a kind on one edge stack in that order wherever the
   // compositor breaks a tie by map order (LayerSlot's rank). Bars on other
   // edges never meet across it, so they keep no order (one remade doesn't

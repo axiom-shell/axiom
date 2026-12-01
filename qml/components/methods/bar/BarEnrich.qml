@@ -299,8 +299,8 @@ QtObject {
   }
 
   // A bar window's layer namespace, whose rule's `order` decides where
-  // Hyprland arranges it (render.LayerRulesLua): by its kind (solid; pills;
-  // floating: bars and pills held off the edge; transparent) and, along its
+  // Hyprland arranges it (render.LayerRulesLua): by its kind (`solid`; `pills`;
+  // `island` and `islandPills`: bars and pills held off the edge; `none`) and, along its
   // screen's longer edge, a -long one arranged after the shorter edge's (BarEnds)
   function layerNamespaceOf(barConfig) {
     const key = ["solid", "island"].find(flag => barConfig[flag]) ?? (barConfig.kind === "none" ? "transparent" : "pill");

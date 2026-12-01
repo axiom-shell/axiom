@@ -45,7 +45,8 @@ import QtQuick
 // Invariants of ends and corners, what each end meets and who wins a shared
 // corner:
 // - Solid bars are arranged first, then the border, then pill bars, then
-//   floating ones, then transparent ones (BarEnds.stackRanks); between two of
+//   `island` bars, then `islandPills`, then bars with no surface (`none`)
+//   (BarEnds.stackRanks); between two of
 //   a kind the bar on the screen's shorter edge first, so the longer bar gives
 //   up its length.
 // - A bar's end meets the frame, or the stroke of the bar on the perpendicular

@@ -575,7 +575,8 @@ QtObject {
     const places = flags.map(() => null);
     const shown = flags.map((on, i) => on === null || on === undefined ? -1 : i).filter(i => i >= 0);
     const all = root.runs(flags);
-    all.forEach((run, r) => {
+    for (let r = 0; r < all.length; r++) {
+      const run = all[r];
       const before = joinBefore && run.members[0] === shown[0] ? 1 : 0;
       const after = joinAfter && run.members[run.count - 1] === shown[shown.length - 1] ? 1 : 0;
       run.members.forEach((member, k) => {
@@ -585,7 +586,7 @@ QtObject {
           "count": run.count + before + after
         };
       });
-    });
+    }
     return places;
   }
 

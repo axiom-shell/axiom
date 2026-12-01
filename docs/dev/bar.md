@@ -1,7 +1,7 @@
 # Bar
 
 ## Purpose
-Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `BarWindow` each. The drawing kit is `qml/components/surfaces/bar/look/`; the pure helpers (layout, ends, look, shapes, runs) are `qml/components/methods/Bar*`, each with a purpose comment.
+Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `BarWindow` each. The drawing kit is `qml/components/surfaces/bar/look/`; the pure helpers (layout, ends, look, shapes, runs) are `qml/components/methods/bar/`, each with a purpose comment.
 
 ## Model
 ### Bars from config
