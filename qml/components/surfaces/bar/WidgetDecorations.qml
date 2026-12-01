@@ -23,9 +23,9 @@ Item {
   // Its hosts (BarWidgetHost), in order, and how many widgets it has
   required property var hosts
   required property int count
-  // Its allocation (BarLayout.allocate: offsets and sizes as laid out)
+  // Its allocation (BarSizes.allocate: offsets and sizes as laid out)
   required property var allocation
-  // Its runs and run places as drawn (BarLayout.runs, runPositions)
+  // Its runs and run places as drawn (BarSizes.runs, runPositions)
   required property var runs
   required property var places
   // Its separator marks (BarRuns.marks)
@@ -111,7 +111,7 @@ Item {
       style: root.barConfig.look.separators.style
       color: root.barConfig.palette.separator
       thickness: root.barConfig.look.separators.thickness
-      length: BarLayout.dividerLength(mark.style, root.barConfig.thickness)
+      length: BarShapes.dividerLength(mark.style, root.barConfig.thickness)
       vertical: root._vertical
       // Across, centred as the tabs' content is (BarTabs.tabShift)
       readonly property real _shift: BarTabs.tabShift(root.tabReach, root._outerFar)

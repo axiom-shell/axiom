@@ -11,9 +11,9 @@ Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `B
 - What's inside scales with the bar's thickness from how it is set at 26 px (`BarsConfig.referenceThickness`): `fontSize` is `Appearance.baseFontSize × thickness/26 × textScale/100` (`BarEnrich.fontSize`) and `innerPadding`/`innerGap` are the bar's settings × thickness/26.
 
 ### Layout
-- The main-axis layout is pure (`methods/bar/BarLayout`): the three sections are placed along the bar, the ends hugging the ends and the center staying centered (with `lockCenter`, dead center, each side fitting its own half). When the bar overflows, widgets hide lowest priority first, ties right, then left, the center last. Elastic widgets are squeezed within a section.
+- The main-axis layout is pure (`methods/bar/BarSections`, a section's widgets in `BarSizes`): the three sections are placed along the bar, the ends hugging the ends and the center staying centered (with `lockCenter`, dead center, each side fitting its own half). When the bar overflows, widgets hide lowest priority first, ties right, then left, the center last. Elastic widgets are squeezed within a section.
 - A spacer takes free room. With `lockCenter` off and a spacer anywhere, nothing is centered: spacers share the free room equally and the sections pack end to end. With `lockCenter` on, sections are laid out with every spacer at its `minGap` first, so a spacer never moves the center.
-- Spacers in a locked center push its outer groups out to the sides (`BarLayout.centerSplit`): with two or more, what lies between the first and last stays centered; with one, the group with more widgets does (the first on a tie, so it never flips as widgets change width).
+- Spacers in a locked center push its outer groups out to the sides (`BarSizes.centerSplit`): with two or more, what lies between the first and last stays centered; with one, the group with more widgets does (the first on a tie, so it never flips as widgets change width).
 - A spacer lies in the gap between the widgets beside it and is never hidden for want of room. A widget a spacer pushes against the next section joins it, so backgrounds, runs and marks carry on across.
 
 ### Ends, pills and islands
@@ -41,7 +41,7 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 - **Kit** (`surfaces/bar/look/`): the QML pieces that draw a box, line, split part and level from paint and shape, and `MarginClip`, the clip a widget's parts draw past their box in.
 - **Placement** (`WidgetGroup`, `WidgetDecorations`, `BarWidgetHost`, `BarRuns`): where each background, mark and hit area sits.
 - The flow: `BarEngine.model` resolves `barConfig.look` and its palette; a widget's `WidgetLook` (a cell's `CellLook`) turns what its look depends on into a `state` and asks paint for its `colors`; `WidgetDecorations` places a `WidgetBackground` under it, shaped by the shape helpers.
-- Neighbouring widgets with backgrounds form runs (`BarLayout.runs`). Merged draws one background per run, the widgets' colours moving to their icons; a spacer given room splits runs.
+- Neighbouring widgets with backgrounds form runs (`BarSizes.runs`). Merged draws one background per run, the widgets' colours moving to their icons; a spacer given room splits runs.
 
 ### Paint
 - Widgets don't draw their own backgrounds: a `BarWidget` reports `hasBackground` and `accentColor`, and one `WidgetLook` works out the rest, so gradient and Auto handling is written once. Palette colours are resolved once per bar (`barConfig.palette`).

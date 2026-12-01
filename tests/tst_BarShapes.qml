@@ -2,7 +2,8 @@ import QtQuick
 import QtTest
 import qs.components.methods.bar
 
-// Caps, segments, hit tests, outline specs and box rects (BarShapes)
+// Caps, segments, hit tests, outline specs and box rects, the dividers
+// between a section's widgets (BarShapes)
 TestCase {
   name: "BarShapes"
 
@@ -508,5 +509,16 @@ TestCase {
       "capped": false
     }, "separate", false, 0, 1, 30, 20);
     compare([s.startCap, s.lead, s.trail], ["slant", 0, 0]);
+  }
+
+  function test_divider_gap() {
+    compare(BarShapes.dividerLength("line", 20), 10);
+    compare(BarShapes.dividerLength("chevron", 20), 12);
+    // The divider's room along the bar, the margin either side
+    compare(BarShapes.dividerGap("line", 2, 20, 2), 6);
+    compare(BarShapes.dividerGap("dot", 2, 20, 3), 10);
+    compare(BarShapes.dividerGap("slash", 2, 20, 0), 6);
+    compare(BarShapes.dividerGap("chevron", 2, 20, 1), 6);
+    compare(BarShapes.dividerGap("none", 2, 20, 2), 4);
   }
 }

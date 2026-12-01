@@ -97,7 +97,7 @@ QtObject {
     // Between the widgets within a section: a powerline's touch, and
     // dividers drawn between them take their own room and margins
     const separators = look.separators;
-    const groupSpacing = look.grouping === "powerline" ? 0 : separators.style !== "none" ? BarLayout.dividerGap(separators.style, separators.thickness, thickness, separators.gap) : barConfig.widgetGap;
+    const groupSpacing = look.grouping === "powerline" ? 0 : separators.style !== "none" ? BarShapes.dividerGap(separators.style, separators.thickness, thickness, separators.gap) : barConfig.widgetGap;
 
     // The look's colors, and with a wallpaper backdrop (`env.backdrop`) what
     // they read on and the shade a transparent bar needs (backdropOf)

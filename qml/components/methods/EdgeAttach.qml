@@ -338,7 +338,7 @@ QtObject {
   // How far the pill (or island) `own` reaches toward `target` (before it
   // when `before`): its own end, or that of the neighbours a stretch to
   // there would come within `merge` of, which then draw as one with it
-  // (BarLayout.stretchIslands)
+  // (BarPills.stretchIslands)
   function _islandReach(pills, own, target, before, merge) {
     let reach = before ? own.start : own.start + own.length;
     const others = pills.filter(p => before ? p.start < own.start : p.start > own.start).sort((a, b) => before ? b.start - a.start : a.start - b.start);

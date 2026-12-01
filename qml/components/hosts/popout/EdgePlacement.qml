@@ -524,7 +524,7 @@ QtObject {
     };
   }
   // A stretch in the bar's coordinates, with
-  // the pill it stands on at rest (`pill`: BarLayout.pillIndex finds it
+  // the pill it stands on at rest (`pill`: BarPills.pillIndex finds it
   // again should the bar's pills change before it's sent anew)
   function _toBarStretch(stretch) {
     const pill = root.place.pill;

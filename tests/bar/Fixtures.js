@@ -25,6 +25,10 @@
 //   Fixtures.withEndsValue(bar)   the string the withEnds group records
 //   Fixtures.chainWidgets()   the widget measures the chain cases lay out
 //   Fixtures.chainLengths()   each chain bar's length at rest
+//   Fixtures.measure(pref, min, priority), Fixtures.spacer(minGap)   a
+//     widget's measure and a spacer's, as the layout tests lay them out
+//   Fixtures.runContext(name, grouping, opaque, thickness)   a bar's
+//     BarRuns.context for a widget shape and grouping
 
 var _schema = null;
 
@@ -621,4 +625,36 @@ function chainLengths() {
     // BarContainer.length: 2560 + ends.start.reach 1 + ends.end.reach 1
     "topTransparentBorder/top": 2562
   };
+}
+
+// A widget's measure: BarSizes' and BarSections' input
+function measure(pref, min = pref, priority = 0) {
+  return {
+    "pref": pref,
+    "min": min,
+    "priority": priority
+  };
+}
+
+// A spacer keeping `minGap`
+function spacer(minGap = 0) {
+  return {
+    "pref": minGap,
+    "min": minGap,
+    "priority": 0,
+    "divides": true,
+    "fill": true
+  };
+}
+
+// A bar's run context: its look's shape, grouping and opaque trait, its
+// sizes, the loose gap of a powerline
+function runContext(name, grouping, opaque, thickness) {
+  return BarRuns.context(bar({
+    "widgetShape": name,
+    "widgetGrouping": grouping,
+    "widgetStyle": opaque ? "filled" : "tinted",
+    "thickness": thickness ?? 30,
+    "widgetGap": 6
+  }));
 }

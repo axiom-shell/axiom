@@ -2,17 +2,16 @@ pragma Singleton
 import QtQuick
 
 // Where a bar section's widget backgrounds, run backgrounds and separator
-// marks go, and the room each widget keeps, from its runs (BarLayout.runs,
-// runPositions) and the bar's look: what WidgetGroup and WidgetDecorations
-// place. A section's `ctx` (context) is what of the bar they read. No file
-// access, processes or services. Across a joined section boundary
-// (BarLayout.sectionJoins) the run carries on where both widgets facing it
-// have backgrounds: a merged background has no cap there and runs on over
-// the gap, its outline open at that end and at the next section's run's
-// start, so the two sections' runs read as one with no divider at the join
-// in any stroke; a powerline segment ends in its join cap and the next
-// section's first segment reaches back under it. Sections stack left over
-// center over right, so the earlier segment draws on top.
+// marks go, from its runs (BarSizes.runs, runPositions) and the bar's look:
+// what WidgetGroup and WidgetDecorations place. A section's `ctx` (context)
+// is what of the bar they read. No file access, processes or services. Across
+// a joined section boundary (BarSections.sectionJoins) the run carries on
+// where both widgets facing it have backgrounds: a merged background has no
+// cap there and runs on over the gap, its outline open at that end and at the
+// next section's run's start, so the two sections' runs read as one with no
+// divider at the join in any stroke; a powerline segment ends in its join cap
+// and the next section's first segment reaches back under it. Sections stack
+// left over center over right, so the earlier segment draws on top.
 QtObject {
   id: root
 
@@ -32,7 +31,7 @@ QtObject {
     };
   }
 
-  // The caps and room at `place` in a run (BarLayout.runPositions' { index,
+  // The caps and room at `place` in a run (BarSizes.runPositions' { index,
   // count }, null alone): BarShapes.segment's, for content `content` px
   // across the bar (its widget's contentAcross; left out, the bar's whole
   // thickness)
@@ -56,7 +55,7 @@ QtObject {
     return place !== null && place.index < place.count - 1 && chainEnd ? joinEndReach : 0;
   }
 
-  // A merged run's background, `run` (BarLayout.runs') at `places` (the
+  // A merged run's background, `run` (BarSizes.runs') at `places` (the
   // section's runPositions as drawn), its widgets at `offsets` and `sizes`
   // along the section (as laid out): { first, last (its first and last
   // members), startCap, endCap (its first's start cap and its last's
@@ -112,35 +111,5 @@ QtObject {
         "joined": joined
       };
     });
-  }
-
-  // The room widget `index` of a section keeps along the bar at its start
-  // and end ({ lead, trail }), at `place` in its run (from what it shows):
-  // `host` { background (it has one), segments (it lays its parts out as
-  // the run's segments, which keep their own), fills (a spacer),
-  // contentAcross (its content's extent across the bar, px:
-  // BarWidgetHost.contentAcross; the bar's thickness when left out) };
-  // `section` { first,
-  // last (its first and last widgets with something to show), startJoined,
-  // endJoined (its ends join the next sections) }. With a background, the
-  // room its caps keep (segmentAt); without, the loose gap from a
-  // neighbour (none at the section's ends, unless joined there)
-  function insets(ctx, place, host, index, section) {
-    if (host.segments)
-      return {
-        "lead": 0,
-        "trail": 0
-      };
-    if (host.background) {
-      const s = root.segmentAt(ctx, place, host.contentAcross);
-      return {
-        "lead": s.lead,
-        "trail": s.trail
-      };
-    }
-    return {
-      "lead": (index > section.first || section.startJoined) && !host.fills ? ctx.looseGap : 0,
-      "trail": (index < section.last || section.endJoined) && !host.fills ? ctx.looseGap : 0
-    };
   }
 }

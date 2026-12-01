@@ -1,7 +1,7 @@
 {
   "qml/components/hosts/popout/PillStretch.qml": {
     "facade-only": [
-      "_drawn:BarLayout"
+      "_drawn:BarPills"
     ]
   },
   "qml/components/methods/bar/BarAutoColors.qml": {
@@ -33,21 +33,6 @@
       "enrich:lines",
       "enrich:ternary",
       "withAutoColors:ternary"
-    ]
-  },
-  "qml/components/methods/bar/BarLayout.qml": {
-    "shape": [
-      "BarLayout:lines",
-      "allocate:lines",
-      "layoutSections:lines",
-      "layoutSections:ternary",
-      "onPills:ternary",
-      "overflowHidden:lines",
-      "overflowHidden:ternary",
-      "overflowHidden:ternary#2",
-      "pillRects:ternary",
-      "sectionRooms:ternary",
-      "stretchIslands:ternary"
     ]
   },
   "qml/components/methods/bar/BarLook.qml": {
@@ -114,22 +99,22 @@
       "setRequest:setRequest"
     ],
     "facade-only": [
-      "BarContainer:BarLayout",
+      "BarContainer:BarSizes",
       "_endMargin:BarEnds",
       "_endMargin:BarEnds#2",
-      "_endReach:BarLayout",
-      "_hiddenKey:BarLayout",
+      "_endReach:BarPills",
+      "_hiddenKey:BarSections",
       "_islandInset:BarEnds",
-      "_joins:BarLayout",
-      "_sectionGaps:BarLayout",
-      "_sectionRooms:BarLayout",
-      "_shownStretches:BarLayout",
-      "_stretchList:BarLayout",
-      "groupPills:BarLayout",
-      "mergedGroups:BarLayout",
-      "pillRects:BarLayout",
-      "pillShapes:BarLayout",
-      "slots:BarLayout",
+      "_joins:BarSections",
+      "_sectionGaps:BarSections",
+      "_sectionRooms:BarSections",
+      "_shownStretches:BarPills",
+      "_stretchList:BarPills",
+      "groupPills:BarPills",
+      "mergedGroups:BarPills",
+      "pillRects:BarPills",
+      "pillShapes:BarPills",
+      "slots:BarSections",
       "tabBounds:BarEnds",
       "tabEdge:BarEnds"
     ]
@@ -150,7 +135,6 @@
   },
   "qml/components/surfaces/bar/WidgetDecorations.qml": {
     "facade-only": [
-      "WidgetDecorations:BarLayout",
       "WidgetDecorations:BarRuns",
       "WidgetDecorations:BarRuns#2",
       "WidgetDecorations:BarTabs"
@@ -160,27 +144,27 @@
     "facade-only": [
       "WidgetGroup:BarRuns",
       "WidgetGroup:BarRuns#2",
-      "WidgetGroup:BarRuns#3",
+      "WidgetGroup:BarSizes",
       "_ctx:BarRuns",
-      "_drawPlaces:BarLayout",
-      "_drawRuns:BarLayout",
+      "_drawPlaces:BarSizes",
+      "_drawRuns:BarSizes",
       "_drawn:BarRuns",
       "_drawnKey:BarRuns",
       "_insetFlags:BarRuns",
       "_insetKey:BarRuns",
-      "_insetPlaces:BarLayout",
+      "_insetPlaces:BarSizes",
       "_reachAcross:BarTabs",
       "_shown:BarRuns",
       "_shownKey:BarRuns",
-      "allocation:BarLayout",
-      "centerParts:BarLayout",
-      "drawnHang:BarLayout",
-      "layoutHang:BarLayout",
-      "minimumLength:BarLayout",
-      "preferredLength:BarLayout",
+      "allocation:BarSizes",
+      "centerParts:BarSizes",
+      "drawnHang:BarSizes",
+      "layoutHang:BarSizes",
+      "minimumLength:BarSizes",
+      "preferredLength:BarSizes",
       "tabLimitsOf:BarTabs",
-      "usedLength:BarLayout",
-      "wantedLength:BarLayout"
+      "usedLength:BarSizes",
+      "wantedLength:BarSizes"
     ]
   },
   "qml/components/surfaces/bar/look/WidgetBackground.qml": {
@@ -201,7 +185,6 @@
   },
   "qml/components/views/Settings/BarLookSample.qml": {
     "facade-only": [
-      "BarLookSample:BarLayout",
       "_ctx:BarRuns",
       "_segments:BarRuns",
       "_shift:BarTabs"

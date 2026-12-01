@@ -374,4 +374,26 @@ QtObject {
       return false;
     return along >= root._reach(startCap, true, acrossAt, across) && along <= length - root._reach(endCap, false, acrossAt, across);
   }
+
+  // How far a divider drawn between a section's widgets (WidgetGroup's
+  // SeparatorMark) reaches across the bar
+  function dividerLength(style, thickness) {
+    return thickness * (style === "chevron" ? 0.6 : 0.5);
+  }
+
+  // The gap between a section's widgets with such a divider in each: the
+  // room it takes along the bar (a slash leans 20°; a chevron's glyph is
+  // about 0.3 of its size), with `margin` to the widget either side.
+  // `stroke` is the divider's own thickness, `thickness` the bar's.
+  function dividerGap(style, stroke, thickness, margin) {
+    const length = root.dividerLength(style, thickness);
+    const lean = 20 * Math.PI / 180;
+    const along = {
+      "line": stroke,
+      "dot": stroke * 2,
+      "slash": length * Math.sin(lean) + stroke * Math.cos(lean),
+      "chevron": length * 0.3
+    }[style] ?? 0;
+    return Math.ceil(along) + 2 * margin;
+  }
 }

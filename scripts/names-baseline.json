@@ -1152,17 +1152,6 @@
       "gradientAt:t"
     ]
   },
-  "qml/components/methods/bar/BarLayout.qml": {
-    "positional-args": [
-      "allocate:allocate",
-      "endReaches:endReaches",
-      "islandRects:islandRects",
-      "layoutSections:layoutSections",
-      "overflowHidden:overflowHidden",
-      "pillRects:pillRects",
-      "sectionRooms:sectionRooms"
-    ]
-  },
   "qml/components/methods/bar/BarLook.qml": {
     "unit-suffix": [
       "resolve:/ 100"
@@ -1173,19 +1162,31 @@
       "_pen:to"
     ]
   },
+  "qml/components/methods/bar/BarPills.qml": {
+    "positional-args": [
+      "endReaches:endReaches",
+      "islandRects:islandRects",
+      "pillRects:pillRects"
+    ]
+  },
   "qml/components/methods/bar/BarRuns.qml": {
     "object-keys": [
       "runBackground:from",
       "runBackground:to"
     ],
     "positional-args": [
-      "insets:insets",
       "runBackground:runBackground"
     ],
     "retired": [
-      "insets:ctx",
       "runBackground:ctx",
       "segmentAt:ctx"
+    ]
+  },
+  "qml/components/methods/bar/BarSections.qml": {
+    "positional-args": [
+      "layoutSections:layoutSections",
+      "overflowHidden:overflowHidden",
+      "sectionRooms:sectionRooms"
     ]
   },
   "qml/components/methods/bar/BarShapes.qml": {
@@ -1197,6 +1198,15 @@
       "segment:segment",
       "splitPart:splitPart",
       "splitRoom:splitRoom"
+    ]
+  },
+  "qml/components/methods/bar/BarSizes.qml": {
+    "positional-args": [
+      "allocate:allocate",
+      "insets:insets"
+    ],
+    "retired": [
+      "insets:ctx"
     ]
   },
   "qml/components/methods/bar/BarTabs.qml": {

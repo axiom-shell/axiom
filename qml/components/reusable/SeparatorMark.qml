@@ -7,7 +7,7 @@ import qs.config
 // widget, between every pair of widgets by WidgetGroup
 // (Bars[].separatorStyle), and by a custom widget's Separator element. With
 // marks on, the gap between a section's widgets is the mark's room along the
-// bar plus `separatorGap` either side (BarLayout.dividerGap) instead of the
+// bar plus `separatorGap` either side (BarShapes.dividerGap) instead of the
 // bar's `spacing`.
 Item {
   id: root

@@ -88,7 +88,7 @@ QtObject {
       "dropOrder": {
         "in": ["sections"],
         "out": {
-          "": "BarLayout.lowestPriorityDrops"
+          "": "BarSections.lowestPriorityDrops"
         },
         "extra": true
       },
@@ -139,7 +139,7 @@ QtObject {
     const {
       sections
     } = input;
-    return BarLayout.lowestPriorityDrops({
+    return BarSections.lowestPriorityDrops({
       "sections": sections
     });
   }

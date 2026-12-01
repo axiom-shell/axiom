@@ -108,17 +108,17 @@ Rectangle {
   }) : []
 
   // One { start, length, startJoined, endJoined } per pill along the bar: one
-  // per joined group (BarLayout.mergeGroups, pillRects): grown by the pill
+  // per joined group (BarPills.mergeGroups, pillRects): grown by the pill
   // gap, those reaching an end stretched onto it and joining it. On a
-  // floating bar, its islands (BarLayout.islandRects): one along it, or
+  // floating bar, its islands (BarPills.islandRects): one along it, or
   // one per joined group. Pills asked to reach an end run there, or a
-  // stub grows there for them (BarLayout.endReaches, setRequest).
+  // stub grows there for them (BarPills.endReaches, setRequest).
   readonly property var pillRects: {
     if (islands)
-      return BarLayout.islandRects(root.mergedGroups, root.barConfig.islandGap, root.islandStart, root.islandEnd, !root.barConfig.islandPills);
+      return BarPills.islandRects(root.mergedGroups, root.barConfig.islandGap, root.islandStart, root.islandEnd, !root.barConfig.islandPills);
     return root.pills ? root._endReach.rects : [];
   }
-  readonly property var _endReach: BarLayout.endReaches(root.groupPills, root._endReachList, root.length, root.barConfig.mergeGap, root.pillConnector)
+  readonly property var _endReach: BarPills.endReaches(root.groupPills, root._endReachList, root.length, root.barConfig.mergeGap, root.pillConnector)
   // The pills of its own groups, before any end reach or stretch. A free
   // end sits the pill gap out from its widgets; an end that would reach
   // the frame (the end sections, which sit endMargin in) joins it, the
@@ -126,11 +126,11 @@ Rectangle {
   // no stroke to join (BarEnds): within the stroke it covers there, or on
   // a bare edge, the room the end widgets keep past the pill's gap. Pills
   // too close for the fillets between them draw as one.
-  readonly property var groupPills: root.pills ? BarLayout.pillRects(root.mergedGroups, root.barConfig.pillGap, 2 * root.pillConnector, root._pillJoinReach, root.length, [root.ends.start.joinable, root.ends.end.joinable]) : []
+  readonly property var groupPills: root.pills ? BarPills.pillRects(root.mergedGroups, root.barConfig.pillGap, 2 * root.pillConnector, root._pillJoinReach, root.length, [root.ends.start.joinable, root.ends.end.joinable]) : []
 
   // Each section's groups of widgets as drawn, along the bar ({ start,
   // end, section }). Dividers at a section's end facing another section
-  // stand in the gap between them, outside its group (BarLayout.edgeHang);
+  // stand in the gap between them, outside its group (BarSizes.edgeHang);
   // at the first and last sections showing, they stay in it, as padding.
   readonly property var groupSpans: {
     const shown = root._groups.map((g, s) => ({
@@ -148,15 +148,15 @@ Rectangle {
   }
   // The groups joined where they're at most mergeGap apart: one pill or one
   // island each
-  readonly property var mergedGroups: BarLayout.mergeGroups(root.groupSpans, root.barConfig.mergeGap)
+  readonly property var mergedGroups: BarPills.mergeGroups(root.groupSpans, root.barConfig.mergeGap)
   // Which section boundaries join: where a side's spacer pushed a widget
-  // against the next section (BarLayout.sectionJoins). Decided from the
+  // against the next section (BarSections.sectionJoins). Decided from the
   // config's shape, never from where things land, so a crowded side
   // never joins and the center never moves for it. A joined boundary
   // keeps the gap between a section's widgets (`groupSpacing`) instead
   // of the gap between sections.
-  readonly property var _joins: BarLayout.sectionJoins(root._groups.map(g => g.joinMeasures), root.barConfig.lockCenter)
-  readonly property var _sectionGaps: BarLayout.boundaryGaps(root._joins, root.barConfig.widgetGap, root.barConfig.groupSpacing)
+  readonly property var _joins: BarSections.sectionJoins(root._groups.map(g => g.joinMeasures), root.barConfig.lockCenter)
+  readonly property var _sectionGaps: BarSections.boundaryGaps(root._joins, root.barConfig.widgetGap, root.barConfig.groupSpacing)
   // The joined boundaries, as [before, after] section pairs
   readonly property var _joinedPairs: [[0, 1, root._joins.leftCenter], [1, 2, root._joins.centerRight], [0, 2, root._joins.leftRight]].filter(pair => pair[2])
   // Per section, whether its start and end join the sections beside it,
@@ -194,7 +194,7 @@ Rectangle {
 
   // The pills (or islands) as drawn: stretched to carry the surfaces open
   // on them, and joining any they then reach, while those are open
-  readonly property var pillShapes: BarLayout.stretchIslands(root.pillRects, root._shownStretches, root.barConfig.mergeGap)
+  readonly property var pillShapes: BarPills.stretchIslands(root.pillRects, root._shownStretches, root.barConfig.mergeGap)
 
   // What the surfaces standing on or joining this bar ask of it, by owner
   // (PillStretch: a bar popout, an edge popout, a dock, a submenu, a pill
@@ -207,7 +207,7 @@ Rectangle {
   //   { start, end } along the bar. The stroke is left open there (the
   //   copies cut it, opaque or not).
   // - endReach: a pill asked to run from an end of the bar ({ atStart, to,
-  //   straight }, BarLayout.endReaches), by a surface joining this bar from
+  //   straight }, BarPills.endReaches), by a surface joining this bar from
   //   the perpendicular edge: a pill bar merging into this one's corner
   //   (CornerMerge), a popout whose side joins it (PillBarJoin)
   // Each part is kept by itself, so one changing never re-runs what reads
@@ -216,7 +216,7 @@ Rectangle {
   property var _stretches: ({})
   property var _endReaches: ({})
   property var _openings: ({})
-  readonly property var _stretchList: BarLayout.onPills(root.pillRects, Object.keys(root._stretches).map(k => root._stretches[k])).concat(root.pills ? root._endReach.stretches : [])
+  readonly property var _stretchList: BarPills.onPills(root.pillRects, Object.keys(root._stretches).map(k => root._stretches[k])).concat(root.pills ? root._endReach.stretches : [])
   readonly property var _endReachList: Object.keys(root._endReaches).map(k => root._endReaches[k])
   readonly property var _openingList: Object.keys(root._openings).map(k => root._openings[k])
   // `map` with `owner`'s entry set to `value` (or with null cleared), or
@@ -340,12 +340,12 @@ Rectangle {
     atStart: false
   }
 
-  // The stretches as drawn (BarLayout.shownStretches): as their owners
+  // The stretches as drawn (BarPills.shownStretches): as their owners
   // send them, already paced (a pill grows out to carry a surface before
   // it slides out, and draws back after it; one joining from the
   // perpendicular edge follows it along). The pill itself follows its
   // sections as drawn (Section.drawnPos).
-  readonly property var _shownStretches: BarLayout.shownStretches(root.pillRects, root._stretchList, root.length)
+  readonly property var _shownStretches: BarPills.shownStretches(root.pillRects, root._stretchList, root.length)
   FrameNudge {
     id: repaint
   }
@@ -354,11 +354,11 @@ Rectangle {
   // Per section, the model indices hidden so the minimum sizes fit
   // (as a string key and back: `hiddenIndices` follows only a change of who
   // is hidden, not each new size, as BarRuns.flagsKey)
-  readonly property string _hiddenKey: JSON.stringify(BarLayout.overflowHidden(root._groups.map(g => g.measures), root.length, root.endMargins, root._sectionGaps, root.barConfig.groupSpacing, root.barConfig.lockCenter))
+  readonly property string _hiddenKey: JSON.stringify(BarSections.overflowHidden(root._groups.map(g => g.measures), root.length, root.endMargins, root._sectionGaps, root.barConfig.groupSpacing, root.barConfig.lockCenter))
   readonly property var hidden: JSON.parse(root._hiddenKey)
   // Each section's room along the bar; a side with spacers stretches to
-  // the center (BarLayout.layoutSections)
-  readonly property var slots: BarLayout.layoutSections(root._groups.map(g => g.preferredLength), root._groups.map(g => g.minimumLength), root.length, root.endMargins, root._sectionGaps, root.barConfig.lockCenter, centerGroup.layoutHang, root._groups.map(g => g.fillCount), centerGroup.centerParts)
+  // the center (BarSections.layoutSections)
+  readonly property var slots: BarSections.layoutSections(root._groups.map(g => g.preferredLength), root._groups.map(g => g.minimumLength), root.length, root.endMargins, root._sectionGaps, root.barConfig.lockCenter, centerGroup.layoutHang, root._groups.map(g => g.fillCount), centerGroup.centerParts)
 
   // A section's shown widgets; `configIndex` is each one's place in the
   // section's config, which hidden widgets leave out. A widget drawn one
@@ -373,7 +373,7 @@ Rectangle {
   // how the selected widget is sized; and per section (`sections`, by
   // name) how long its widgets want to be, none hidden (`used`), and the
   // most room it could have, the others as they are (`room`,
-  // BarLayout.sectionRooms)
+  // BarSections.sectionRooms)
   readonly property var editorReport: BarManager.editing ? {
     "source": root.barConfig.sourceId,
     "screen": root.screen?.name ?? "",
@@ -384,7 +384,7 @@ Rectangle {
         "room": Math.round(root._sectionRooms[s])
       }), {})
   } : null
-  readonly property var _sectionRooms: BarLayout.sectionRooms(root._groups.map(g => g.preferredLength), root.length, root.endMargins, root._sectionGaps, root.barConfig.lockCenter, centerGroup.layoutHang, centerGroup.centerParts)
+  readonly property var _sectionRooms: BarSections.sectionRooms(root._groups.map(g => g.preferredLength), root.length, root.endMargins, root._sectionGaps, root.barConfig.lockCenter, centerGroup.layoutHang, centerGroup.centerParts)
   property string _reportedId: ""
   readonly property string _reportKey: JSON.stringify(root.editorReport)
   on_ReportKeyChanged: root._report()
@@ -424,7 +424,7 @@ Rectangle {
     // A locked center's spacers take the room the layout gives them on
     // each side of its centered group; otherwise they share its room
     // equally
-    fillWeights: section.slotIndex === 1 && section.slot.leadShare !== undefined ? BarLayout.centerFillWeights(section.measures, section.slot.leadShare, section.slot.trailShare) : undefined
+    fillWeights: section.slotIndex === 1 && section.slot.leadShare !== undefined ? BarSizes.centerFillWeights(section.measures, section.slot.leadShare, section.slot.trailShare) : undefined
     startJoined: section.bar.sectionJoins[section.slotIndex].start
     endJoined: section.bar.sectionJoins[section.slotIndex].end
     chainStart: section.bar.sectionJoins[section.slotIndex].chainStart
