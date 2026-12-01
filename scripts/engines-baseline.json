@@ -1,1 +1,129 @@
-{}
+{
+  "qml/components/bar/BarContainer.qml": {
+    "apply": [
+      "BarContainer:Qt.callLater",
+      "setRequest:setRequest"
+    ]
+  },
+  "qml/components/bar/BarPanel.qml": {
+    "apply": [
+      "BarPanel:Qt.callLater"
+    ]
+  },
+  "qml/components/bar/BarWidgetHost.qml": {
+    "apply": [
+      "BarWidgetHost:Qt.callLater"
+    ]
+  },
+  "qml/components/bar/widgets/Workspaces/ActiveCellIndicator.qml": {
+    "apply": [
+      "ActiveCellIndicator:Qt.callLater",
+      "ActiveCellIndicator:Qt.callLater#2"
+    ]
+  },
+  "qml/components/bar/widgets/Workspaces/WorkspacePopoutPanel.qml": {
+    "apply": [
+      "WorkspacePopoutPanel:Qt.callLater"
+    ]
+  },
+  "qml/components/methods/BarAutoColors.qml": {
+    "shape": [
+      "assign:ternary"
+    ]
+  },
+  "qml/components/methods/BarCells.qml": {
+    "shape": [
+      "cellContains:ternary",
+      "cellContains:ternary#2",
+      "cellSegment:ternary",
+      "cellTab:ternary",
+      "innerEdges:ternary"
+    ]
+  },
+  "qml/components/methods/BarEnds.qml": {
+    "shape": [
+      "BarEnds:lines",
+      "_edgeName:ternary",
+      "accentInset:ternary",
+      "coveredSpans:ternary",
+      "edgeOf:ternary",
+      "placeStack:ternary"
+    ]
+  },
+  "qml/components/methods/BarEnrich.qml": {
+    "shape": [
+      "enrich:lines",
+      "enrich:ternary",
+      "withAutoColors:ternary"
+    ]
+  },
+  "qml/components/methods/BarLayout.qml": {
+    "shape": [
+      "BarLayout:lines",
+      "allocate:lines",
+      "layoutSections:lines",
+      "layoutSections:ternary",
+      "onPills:ternary",
+      "overflowHidden:lines",
+      "overflowHidden:ternary",
+      "overflowHidden:ternary#2",
+      "pillRects:ternary",
+      "runPlaces:ternary",
+      "sectionRooms:ternary",
+      "stretchIslands:ternary"
+    ]
+  },
+  "qml/components/methods/BarLook.qml": {
+    "shape": [
+      "BarLook:lines",
+      "resolve:lines",
+      "resolve:ternary",
+      "table:ternary"
+    ]
+  },
+  "qml/components/methods/BarOutlines.qml": {
+    "shape": [
+      "_offsetCap:lines",
+      "_tabMarks:ternary",
+      "dashPath:ternary",
+      "fillets:ternary",
+      "marks:ternary",
+      "path:ternary"
+    ]
+  },
+  "qml/components/methods/BarRuns.qml": {
+    "shape": [
+      "flagsKey:ternary"
+    ]
+  },
+  "qml/components/methods/BarShapes.qml": {
+    "shape": [
+      "segment:ternary",
+      "segment:ternary#2",
+      "segment:ternary#3",
+      "segment:ternary#4"
+    ]
+  },
+  "qml/components/methods/BarTabs.qml": {
+    "shape": [
+      "_sideCap:ternary",
+      "sides:lines",
+      "sides:ternary",
+      "sides:ternary#2",
+      "sides:ternary#3",
+      "sides:ternary#4"
+    ]
+  },
+  "qml/components/methods/BarWidgetStyle.qml": {
+    "shape": [
+      "BarWidgetStyle:lines",
+      "_cell:ternary",
+      "_widget:ternary",
+      "_widget:ternary#2",
+      "_widget:ternary#3",
+      "_widget:ternary#4",
+      "_widgetGradient:ternary",
+      "content:ternary"
+    ]
+  }
+}

@@ -7,13 +7,13 @@ file's name) with a repeat numbered `#2`... A hit is waived by an entry in scrip
 (a file glob, or a name: the hit's token, or `Owner.member`; rules and reason; an entry that waives nothing fails).
 
 Every hit is held to scripts/names-baseline.json, which only shrinks: a hit not in it fails, a fixed entry left
-behind fails, and an entry added since the base fails unless its rule is new there or it moved to another file.
+behind fails, and an entry added since the base fails unless its rule is new there, it is a `forward-rename` hit in a file an engine new there forwards through (`adapters`, `itemPaths`), or it moved to another file.
 
   scripts/check_names.py                        every hit; exit 1 on any
   scripts/check_names.py --files F...           the hits and baseline entries of these files only
   scripts/check_names.py --base REF             read the base from REF (default: HEAD^1 in CI, else the merge-base
                                                 with origin/main)
-  scripts/check_names.py --update-baseline      add the hits of a rule the same change adds, re-key a moved entry,
+  scripts/check_names.py --update-baseline      add the hits of a rule the same change adds or the `forward-rename` hits of an engine it lists, re-key a moved entry,
                                                 drop the fixed ones
 """
 import argparse
@@ -30,6 +30,7 @@ import qml_modules  # noqa: E402
 ROOT = qml_modules.ROOT
 SELF = "scripts/check_names.py"
 BASELINE = "scripts/names-baseline.json"
+MANIFEST = manifests.ENGINES.relative_to(ROOT).as_posix()
 EXCEPTIONS = ROOT / "scripts" / "names-exceptions.json"
 
 RULES = {
@@ -61,7 +62,7 @@ SHORT_PARAMS_OK = set("ijknxy") | {"id", "on", "to", "at", "by", "up", "ok"}
 
 GETTER = re.compile(r"([a-z]\w*?)(Of|For|On|At)")
 OBJECT_KEY = re.compile(r'[{,]\s*"?(w|h|lo|hi|from|to|extent)"?\s*:')
-FORWARD = re.compile(r"\bproperty\s+\S+\s+(\w+)\s*:\s*(\w+)\.(\w+)\s*;?\s*$", re.M)
+FORWARD = re.compile(r"\bproperty\s+\S+\s+(\w+)\s*:\s*([A-Za-z_]\w*)\.([a-z_]\w*)\s*;?\s*$", re.M)
 TIMER = re.compile(r"\bTimer\s*\{")
 BANNER = re.compile(r"^[ \t]*//[ \t]*(?:([=#*~-]{3,}).*|.*[^-](-{3,}))[ \t]*$", re.M)
 SIDE_KEY = re.compile(r'"(\w+(?:Start|End))"\s*:\s*(?:true|false)\b')
@@ -240,10 +241,17 @@ def retired_sites():
             for rules in found.values() for symbol in rules.get("retired", ())}
 
 
+def _newly_forwarding(base):
+    """The files an engine absent from the base's manifest forwards through: its `adapters` and `itemPaths`, expanded."""
+    return qml_modules.new_listed(base, MANIFEST, manifests.engines, lambda entry: manifests.adapter_paths({"": entry}))
+
+
 def check(base, files=None):
     new_rules = qml_modules.new_rules(base, SELF, RULES)
+    newly = _newly_forwarding(base)
     found, errors = survey(files=files)
-    return errors + qml_modules.ratchet(found, BASELINE, base, new_rules, files=files)
+    return errors + qml_modules.ratchet(found, BASELINE, base, new_rules, files=files,
+                                        new_entry=lambda file, rule, symbol: rule == "forward-rename" and file in newly)
 
 
 def main():
@@ -257,9 +265,12 @@ def main():
     try:
         if args.update_baseline:
             new_rules = qml_modules.new_rules(base, SELF, RULES)
+            newly = _newly_forwarding(base)
             found, errors = survey()
             if not errors:
-                print(f"{qml_modules.add_to_baseline(found, BASELINE, new_rules, base=base)} entries in {BASELINE}")
+                count = qml_modules.add_to_baseline(found, BASELINE, new_rules, base=base,
+                                                    new_entry=lambda file, rule, symbol: rule == "forward-rename" and file in newly)
+                print(f"{count} entries in {BASELINE}")
                 return
         else:
             errors = check(base, files)

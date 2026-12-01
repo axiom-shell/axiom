@@ -99,6 +99,8 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 - The flat keys stay as saved (a `BarStyle`'s, shared and per bar), so there is no migration: per-key inheritance (`null` = the shared style's), the editor's per-section "This bar's own" switches and the `x-showIf` sibling conditions are built on them; the nested shape is the runtime look's.
 
 ## Engines and patterns
+`BarEngine` is the bar's engine (`docs/dev/engines.md`). Its one stage, `model`, makes every bar record; its owners are `ScreenEdgeManager` (the running bars, one run per screen), `BarManager` (the editor's draft and the look samples) and `WallpaperToneManager` (the palettes); the feeder is `ScreenEdgeManager.barEnv`; its extras are `dropOrder` and `fontSizeOf`. Its why lives in the facade's purpose comment (`qml/components/methods/BarEngine.qml`).
+
 ### Adding a widget style
 1. The enum value: `widgetStyle`'s `enum` and `x-enumLabels` in `qml/config/schema/definitions/widgets/BarStyle.yaml`, and any settings of its own there, shown by sibling conditions on `widgetStyle`. `tst_BarLook` checks each style list in those conditions is one trait's styles, so add the style to the lists its traits put it in.
 2. One trait record in `BarLook.table`, every field filled. New settings of its own become look fields in `resolve` (as `outline` and `line` are), null on other styles.

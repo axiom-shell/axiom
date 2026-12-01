@@ -1,7 +1,7 @@
 # Engines
 
 ## Purpose
-No module under `qml/components/methods/` is an engine today. This page is what an engine is, the roles around it and the rules a new engine follows; `scripts/check_engines.py` checks the rules its docstring lists, and review holds an engine to the rest.
+`BarEngine` is the one engine listed in `scripts/engines.json` today. This page is what an engine is, the roles around it and the rules a new engine follows; `scripts/check_engines.py` checks the rules its docstring lists, and review holds an engine to the rest.
 Read it before adding a decision module to `qml/components/methods/`, before writing rule rows for a helper, and before changing `tests/EngineRows.qml`.
 
 ## Model
@@ -113,7 +113,7 @@ In priority order; each rules out a shape that made decisions hard to follow.
 - **Output nouns** are per engine (`scene`, `result`, `outcomes`, `changes`, `board`, …). A forwarded output keeps its name on every hop.
 
 ### The facade
-One `pragma Singleton` with one destructure form everywhere: `function <verb>(input) { const {…} = input; … }`. Parameter destructuring is not used, so `api.<verb>.in` is read against one line shape. Members in order: `api` first, then `tuning`, the stages, the extras.
+One `pragma Singleton` with one destructure form everywhere: `function <verb>(input) { const {…} = input; … }`. Parameter destructuring is not used, so `api.<verb>.in` is read from that one statement, on one line or as qmlformat writes it, one key per line. Members in order: `api` first, then `tuning`, the stages, the extras.
 
 A producer's name never reuses a member name another file uses for a different quantity. No comment, `why` or row in the repo cites a plan, step or ticket id: a product value's comment says what the value is.
 

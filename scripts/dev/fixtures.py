@@ -61,7 +61,7 @@ import manifests  # noqa: E402
 SHARED = ROOT / "tests/fixtures/shared"
 # Goldens of no listed engine; a listed engine's goldens are its manifest
 # tests.golden (manifests.golden_file); a golden has one home at a time
-GOLDENS = {"BarStyleMatrix": "tests/bar/Matrix.js", "BarMatrix": "tests/bar/BarMatrix.js"}
+GOLDENS = {}
 # Suites recorded from the JS helpers (the rest are written by Go's tests)
 # ConfigOps (config.set's ops, which the daemon's tests decode), InputSources
 # (the xkb list the renderer derives too) and the bind and layer helpers the

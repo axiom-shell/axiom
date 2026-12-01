@@ -1,4 +1,102 @@
 {
+  "bar": {
+    "prefix": "BAR",
+    "facade": "BarEngine",
+    "files": [
+      "qml/components/methods/BarEngine.qml",
+      "qml/components/methods/BarAutoColors.qml",
+      "qml/components/methods/BarBoxes.qml",
+      "qml/components/methods/BarCells.qml",
+      "qml/components/methods/BarEnds.qml",
+      "qml/components/methods/BarEnrich.qml",
+      "qml/components/methods/BarGradient.qml",
+      "qml/components/methods/BarLayout.qml",
+      "qml/components/methods/BarLook.qml",
+      "qml/components/methods/BarOutlines.qml",
+      "qml/components/methods/BarRuns.qml",
+      "qml/components/methods/BarShapes.qml",
+      "qml/components/methods/BarTabs.qml",
+      "qml/components/methods/BarWidgetStyle.qml"
+    ],
+    "kits": [
+      "BarShapes",
+      "BarOutlines",
+      "BarBoxes",
+      "BarCells",
+      "BarWidgetStyle",
+      "BarGradient",
+      "BarAutoColors"
+    ],
+    "owners": [
+      "qml/services/ui/ScreenEdgeManager.qml",
+      "qml/services/ui/BarManager.qml",
+      "qml/services/ui/WallpaperToneManager.qml"
+    ],
+    "adapters": [
+      "qml/components/bar/BarContainer.qml"
+    ],
+    "itemPaths": [
+      "qml/components/bar",
+      "qml/config/BarColors.qml",
+      "qml/components/views/Settings/BarLookSample.qml",
+      "qml/components/views/CustomWidgets/BarTab.qml"
+    ],
+    "feeder": "ScreenEdgeManager.barEnv",
+    "tables": {
+      "BarEnds.endRows": {
+        "kind": "ordered"
+      },
+      "BarEnds.stackRanks": {
+        "kind": "rank"
+      }
+    },
+    "tests": {
+      "rows": "tests/bar/Rows.js",
+      "golden": {
+        "BarMatrix": "tests/bar/BarMatrix.js",
+        "BarStyleMatrix": "tests/bar/Matrix.js"
+      },
+      "sweep": [
+        "BarWidgetStyle"
+      ]
+    },
+    "doc": "docs/dev/bar.md",
+    "editPoints": {
+      "case": "BarEnds.endRows",
+      "rule": [
+        "BarEnds",
+        "BarLayout",
+        "BarRuns",
+        "BarTabs"
+      ],
+      "input": "ScreenEdgeManager.barEnv",
+      "output": "BarEngine.api",
+      "consumer": "BarContainer",
+      "tuning": "BarEngine.tuning"
+    },
+    "alone": [
+      {
+        "regex": "\\b(enrichBarConfig|withEnds|layerRankOf)\\b",
+        "only": [
+          "qml/components/methods/BarEngine.qml",
+          "qml/components/methods/BarAutoColors.qml",
+          "qml/components/methods/BarBoxes.qml",
+          "qml/components/methods/BarCells.qml",
+          "qml/components/methods/BarEnds.qml",
+          "qml/components/methods/BarEnrich.qml",
+          "qml/components/methods/BarGradient.qml",
+          "qml/components/methods/BarLayout.qml",
+          "qml/components/methods/BarLook.qml",
+          "qml/components/methods/BarOutlines.qml",
+          "qml/components/methods/BarRuns.qml",
+          "qml/components/methods/BarShapes.qml",
+          "qml/components/methods/BarTabs.qml",
+          "qml/components/methods/BarWidgetStyle.qml"
+        ],
+        "why": "a bar record is made by the bar model alone: owners run BarEngine.model, never the enrichment or the set step"
+      }
+    ]
+  },
   "$flat": {
     "SurfaceContext": {
       "prefix": "SCTX",
