@@ -2012,6 +2012,10 @@ class CheckNames(unittest.TestCase):
                 data = json.loads((root / "scripts/names-baseline.json").read_text())
                 if planted:
                     self.assertNotIn(adapter, data)
+                    edit_json(root / "scripts/names-baseline.json", lambda d: d.update({adapter: {"forward-rename": ["near:near"]}}))
+                    code, out = run_check(root, "check_names.py", "--base", base)
+                    self.assertEqual(code, 1, out)
+                    self.assertIn(f"{adapter}: forward-rename near:near: added to the baseline since {base}", out)
                     continue
                 self.assertEqual(data[adapter], {"forward-rename": ["near:near"]})
                 code, out = run_check(root, "check_names.py", "--base", base)

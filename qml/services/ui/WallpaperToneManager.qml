@@ -122,13 +122,7 @@ QtObject {
         "bars": bars
       },
       "env": BarsConfig.envWithoutGaps(),
-      "state": {
-        "hiddenOn": [],
-        "pinned": {},
-        "backdrops": {},
-        "edgeAlpha": null,
-        "preview": false
-      }
+      "state": BarsConfig.emptyModelState(false)
     });
     return bars.map((bar, i) => ({
           "bar": bar,

@@ -70,13 +70,7 @@ QtObject {
         "bars": [barConfig]
       },
       "env": env,
-      "state": {
-        "hiddenOn": [],
-        "pinned": {},
-        "backdrops": {},
-        "edgeAlpha": null,
-        "preview": preview
-      }
+      "state": BarsConfig.emptyModelState(preview)
     }).bars[0];
   }
 

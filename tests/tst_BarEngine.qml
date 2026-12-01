@@ -63,6 +63,28 @@ TestCase {
     keys.forEach(key => compare(Fixtures.withEndsValue(root._recordOf(key)), Matrix.expected.withEnds[key], key));
   }
 
+  // One run over every screen's bars (WallpaperToneManager's palettes) keeps their order and places each among its own screen's bars, as the per-screen runs do
+  function test_one_run_over_two_screens() {
+    const input = Fixtures.modelInputs.twoScreens();
+    input.config.bars = Fixtures.twoScreens().bars;
+    const run = BarEngine.model(input).bars;
+    compare(run.map(b => b.id), input.config.bars.map(b => b.id), "BAR-11 one run");
+    run.forEach(record => {
+      compare(Fixtures.withEndsValue(record), Matrix.expected.withEnds["twoScreens/" + record.id], "BAR-11 one run");
+      const alone = BarEngine.model(Fixtures.modelInput(Fixtures.twoScreens(), record.monitor)).bars.find(b => b.id === record.id);
+      compare(root._paletteOf(record.palette), root._paletteOf(alone.palette), "BAR-11 one run");
+    });
+  }
+
+  // A floating bar and a floating pill bar on one edge share a namespace: the floating bar maps first (BAR-13)
+  function test_layer_ranks_of_floating_bars() {
+    const input = Fixtures.modelInputs.topIslandPills();
+    input.config.bars.push(Object.assign({}, Fixtures.topIsland().bars[0], {
+      "id": "island"
+    }));
+    compare(BarEngine.model(input).bars.map(b => b.layerRank), [1, 0], "BAR-13 layer ranks");
+  }
+
   // A bar over the wallpaper reads it as the enrichment alone does
   function test_backdrop_matches_enrich() {
     const region = {

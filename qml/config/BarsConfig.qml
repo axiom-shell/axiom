@@ -41,6 +41,19 @@ QtObject {
     });
   }
 
+  // `BarEngine.model`'s state with nothing gathered: no window rule hides,
+  // pins or backdrops (BarManager's lone bars and samples,
+  // WallpaperToneManager's palettes)
+  function emptyModelState(preview) {
+    return {
+      "hiddenOn": [],
+      "pinned": {},
+      "backdrops": {},
+      "edgeAlpha": null,
+      "preview": preview
+    };
+  }
+
   // What a cell inside a widget (a workspace) draws in on its bar ({ fill,
   // stroke, indicator, content, showsHover }, see BarWidgetStyle.cell):
   // `color` is its state color, `own` what reads on it filled, `state`

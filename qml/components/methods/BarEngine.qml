@@ -21,7 +21,7 @@ import QtQuick
 // owner gathers each run: `hiddenOn` (screens a window rule hides bars on),
 // `pinned` ({ [barId]: true }), `backdrops` ({ [barId]: the wallpaper under
 // it }), `edgeAlpha` and `preview` (the editor's lone bar: no other bar meets
-// it, so the step over the set is skipped).
+// it, so the step over the set is skipped: its record has no `zone`, `band`, `reserves`, `layerRank` or `attachId`, and its ends meet nothing, BarEnds.withEndsAlone).
 //
 // What each end meets and who wins a shared corner:
 // - Solid bars are arranged first, then the border, then pill bars, then

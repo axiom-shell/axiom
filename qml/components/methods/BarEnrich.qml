@@ -88,7 +88,7 @@ QtObject {
     const islandStart = outerCover + floatingGap;
     const islandDepth = env.borderWidth + edgePadding + thickness + edgePadding + env.borderWidth;
     // An auto-hiding bar reserves nothing unless pinned (ScreenEdgeManager
-    // sets `pinned`; BarEnds zones it by reserveSpace || pinned)
+    // sets `pinned`; BarEnds zones it by `reserves`)
     const hidden = barConfig.hiddenByRule === true;
     const autoHiding = hidden || barConfig.autoHide !== "never";
     const reserves = barConfig.reserveSpace && !autoHiding;
@@ -217,7 +217,7 @@ QtObject {
     // How much less than its extent it reserves alone on its edge
     // (reserveTrim). Where it lies among the other bars on its edge, what
     // it reserves there and what its ends meet depend on the other bars on
-    // its screen: ScreenEdgeManager.bars adds them (BarEnds.withEnds).
+    // its screen: BarEngine.model adds them (BarEnds.withEnds).
     bar.trim = root.reserveTrim(bar, gapsOut[edge] ?? 0);
     // The one fillet radius its flared tabs share (BarTabs.tabFillet):
     // within the gap between widgets and the room at its ends
