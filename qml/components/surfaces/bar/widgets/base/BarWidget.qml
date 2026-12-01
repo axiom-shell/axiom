@@ -45,7 +45,7 @@ Item {
   property var hitArea: null
   // While `segmented`: { sized, drawn: its place in the bar's run ({ index,
   // count }, null alone), from what it shows (its parts' room) and as
-  // laid out (their shapes); reachStart, reachEnd: how far its parts reach
+  // laid out (their shapes); reachNear, reachFar: how far its parts reach
   // past it across (a tab's out to its edge); tabLimits: what bounds a tab
   // at its two ends (BarTabs.tabLimits) }; null otherwise, or with no
   // place (a preview)

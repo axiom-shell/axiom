@@ -2058,7 +2058,7 @@ class CheckNames(unittest.TestCase):
 
     def test_a_new_engines_forwards_are_new(self):
         adapter = "qml/components/DemoAdapter.qml"
-        forwards = self.named("  property real near: shape.reachStart\n  property real centreY: 0")
+        forwards = self.named("  property real near: shape.reachNear\n  property real centreY: 0")
 
         def add_demo(root):
             edit_json(root / "scripts/engines.json", lambda d: d.update({"demo": demo_entry()}))
@@ -2087,7 +2087,7 @@ class CheckNames(unittest.TestCase):
 
     def test_a_file_moved_into_a_forwarder_is_new(self):
         outside, adapter, item = "qml/components/Outside.qml", "qml/components/DemoAdapter.qml", "qml/components/DemoItem.qml"
-        forwards = self.named("  property real near: shape.reachStart")
+        forwards = self.named("  property real near: shape.reachNear")
         for source, moved in ((outside, True), (adapter, True), (item, False)):
             def plant(root):
                 edit_json(root / "scripts/engines.json", lambda d: d.update({"demo": demo_entry()}))

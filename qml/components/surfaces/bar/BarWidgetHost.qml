@@ -85,8 +85,8 @@ Item {
   // across, a tab's from the background's near side (in from the outer
   // edge, or the host's) to its far one, moved across by _tabShift
   readonly property var _moduleRun: segments && runPlace ? Object.assign({}, runPlace, {
-    "reachStart": _tabShift + _reach.near,
-    "reachEnd": _reach.far - _tabShift
+    "reachNear": _tabShift + _reach.near,
+    "reachFar": _reach.far - _tabShift
   }) : null
   // A level filling its background's shape (the module's `backgroundLevel`), -1 none
   readonly property real backgroundLevel: _item ? _item.backgroundLevel : -1

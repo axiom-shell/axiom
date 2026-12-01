@@ -149,8 +149,8 @@ QtObject {
       },
       "reach": s ? {
         "back": s.back,
-        "near": shape.reachStart,
-        "far": shape.reachEnd
+        "near": shape.reachNear,
+        "far": shape.reachFar
       } : null,
       "strokeWidth": outline?.width ?? 0,
       "strokeStyle": outline?.stroke ?? "solid"
@@ -182,7 +182,7 @@ QtObject {
   // look's shape and grouping, its thickness and radius) as a
   // segment of its widget's `run` (BarWidget.runPlace), from where the
   // widget is drawn (`run.drawn`): { segment (cellSegment), tab (cellTab,
-  // on a tab bar, else null), reachStart, reachEnd (how far its box
+  // on a tab bar, else null), reachNear, reachFar (how far its box
   // reaches past it across, a tab's out to its edge), drawStart, drawEnd
   // (how far it draws past it along the bar: back under the cell before,
   // and a flared tab's fillets out past its sides) }. `boxed`, `opaque`
@@ -198,8 +198,8 @@ QtObject {
     return {
       "segment": segment,
       "tab": tab,
-      "reachStart": run?.reachStart ?? 0,
-      "reachEnd": run?.reachEnd ?? 0,
+      "reachNear": run?.reachNear ?? 0,
+      "reachFar": run?.reachFar ?? 0,
       "drawStart": segment.back + (tab?.start.flare ?? 0),
       "drawEnd": tab?.end.flare ?? 0
     };
@@ -213,7 +213,7 @@ QtObject {
   // `last` both it).
   function cellMargins(first, last, vertical) {
     const start = first?.drawStart ?? 0, end = last?.drawEnd ?? 0;
-    const near = first?.reachStart ?? last?.reachStart ?? 0, far = first?.reachEnd ?? last?.reachEnd ?? 0;
+    const near = first?.reachNear ?? last?.reachNear ?? 0, far = first?.reachFar ?? last?.reachFar ?? 0;
     return {
       "left": vertical ? near : start,
       "top": vertical ? start : near,
@@ -245,7 +245,7 @@ QtObject {
     if (!shape)
       return x >= 0 && y >= 0 && x < width && y < height;
     const s = shape.segment;
-    const near = shape.reachStart, far = shape.reachEnd;
+    const near = shape.reachNear, far = shape.reachFar;
     const u = (vertical ? y : x) + s.back, v = (vertical ? x : y) + near;
     return BarShapes.contains(u, v, (vertical ? height : width) + s.back, (vertical ? width : height) + near + far, s.shownStart, s.endCap);
   }

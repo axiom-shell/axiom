@@ -352,8 +352,8 @@ TestCase {
             "count": 1
           },
           "tabLimits": [null, null],
-          "reachStart": 0,
-          "reachEnd": 0
+          "reachNear": 0,
+          "reachFar": 0
         }
       ], ["middle",
         {
@@ -371,8 +371,8 @@ TestCase {
               "radius": 6
             },
             null],
-          "reachStart": 3,
-          "reachEnd": 0
+          "reachNear": 3,
+          "reachFar": 0
         }
       ]];
     for (const [shape, ends] of root.shapeEnds)
@@ -398,7 +398,7 @@ TestCase {
                 "shapes": [first, second].map(s => [JSON.parse(root.segmentRow(Object.assign({
                       "levelStartCap": null,
                       "levelEndCap": null
-                    }, s.segment))), s.tab, s.reachStart, s.reachEnd, s.drawStart, s.drawEnd]),
+                    }, s.segment))), s.tab, s.reachNear, s.reachFar, s.drawStart, s.drawEnd]),
                 "rooms": [root.cellRoom(bar, run, boxed, 0, 2), root.cellRoom(bar, run, boxed, 1, 2)],
                 "margins": root.cellMargins(first, second, bar.vertical),
                 "draws": root.runDraws(bar, run)

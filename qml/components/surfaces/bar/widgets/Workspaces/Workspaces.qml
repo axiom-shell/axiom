@@ -43,8 +43,8 @@ BarWidget {
   readonly property var _run: segmented ? (runPlace ?? {
       "sized": null,
       "drawn": null,
-      "reachStart": 0,
-      "reachEnd": 0,
+      "reachNear": 0,
+      "reachFar": 0,
       "tabLimits": [null, null]
     }) : null
   // Where its active cell sits along the bar, for an Auto active color to

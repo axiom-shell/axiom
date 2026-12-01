@@ -159,17 +159,17 @@ TestCase {
         "index": 1,
         "count": 2
       },
-      "reachStart": 1,
-      "reachEnd": 2,
+      "reachNear": 1,
+      "reachFar": 2,
       "tabLimits": [null, null]
     };
     const shape = BarCells.cellShape(look, run, false, false, 0, 0, 2, 20);
-    compare([shape.segment.startCap, shape.segment.back, shape.tab, shape.reachStart, shape.reachEnd], ["arrowIn", 15, null, 1, 2]);
+    compare([shape.segment.startCap, shape.segment.back, shape.tab, shape.reachNear, shape.reachFar], ["arrowIn", 15, null, 1, 2]);
     compare(BarCells.cellRoom(look, run, false, 0, 2, 20).lead, 15, "room from what's shown");
     const tab = BarCells.cellShape(cellBar("tab", "separate", 0, {
       "bottom": true
     }), null, false, false, 4, 0, 1);
-    compare([tab.segment.startCap, tab.tab.outerStart, tab.reachStart], ["tab", false, 0]);
+    compare([tab.segment.startCap, tab.tab.outerStart, tab.reachNear], ["tab", false, 0]);
   }
 
   // What a cell draws past its own bounds along the bar: back under the
@@ -181,8 +181,8 @@ TestCase {
     const run = {
       "sized": null,
       "drawn": null,
-      "reachStart": 4,
-      "reachEnd": 0,
+      "reachNear": 4,
+      "reachFar": 0,
       "tabLimits": [null, null]
     };
     // The widget's ends take the bar's fillet, between cells half the gap
@@ -212,7 +212,7 @@ TestCase {
         "index": 1,
         "count": 3
       },
-      "reachStart": 0
+      "reachNear": 0
     });
     compare(BarCells.runDraws(chain, placed), {
       "start": 15,
@@ -238,8 +238,8 @@ TestCase {
         "index": 1,
         "count": 3
       },
-      "reachStart": 0,
-      "reachEnd": 0,
+      "reachNear": 0,
+      "reachFar": 0,
       "tabLimits": [null, null]
     };
     // Two opaque cells 40 long: the second starts square beneath the
@@ -262,7 +262,7 @@ TestCase {
     // A tab cell reaches across out to its edge (4 before it), not along
     // into its fillets
     const tab = BarCells.cellShape(cellBar("tab", "separate", 5), Object.assign({}, run, {
-      "reachStart": 4
+      "reachNear": 4
     }), false, false, 4, 0, 2);
     verify(BarCells.cellContains(tab, 1, -3, 40, 30, false));
     verify(!BarCells.cellContains(tab, -1, -3, 40, 30, false));
@@ -358,8 +358,8 @@ TestCase {
         "back": 13
       },
       "tab": null,
-      "reachStart": 1,
-      "reachEnd": 2
+      "reachNear": 1,
+      "reachFar": 2
     };
     compare(BarCells.cellBox({
       "outline": null
