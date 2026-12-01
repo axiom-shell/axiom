@@ -34,7 +34,7 @@ Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `B
 - A transparent bar reserves `gaps_out` less, so windows start at the bar's invisible inner edge and the widgets' gap to the windows matches their gap to the screen edge.
 
 ### The style system
-A bar's widget style is built in five layers; each layer reads the one before, and none re-derives what another decides.
+A bar's widget style is built in five layers; each layer reads the one before, and none re-derives what another decides. `BarEngine`'s purpose comment holds which part of each layer its `model` stage runs; the rest is drawing.
 - **Look** (`methods/bar/BarLook`): the bar's style resolved once into `barConfig.look`: inheritance, every "as drawn" rule, the trait table.
 - **Paint** (`BarWidgetStyle`, `BarGradient`): which colour each part of a widget or cell takes, for a look and a state.
 - **Shape** (`BarShapes` and its siblings): caps, segments, tabs, outline paths, hit tests, box rects.

@@ -1,7 +1,7 @@
 pragma Singleton
 import QtQuick
 
-// The bar engine: every bar of the shell, as the live shell, the bar editor
+// Role: every bar of the shell, as the live shell, the bar editor
 // and the palettes run them (pure). One stage, `model`, takes the bars of one
 // screen (or the editor's draft, or a lone sample) and answers each as a
 // record: its derived layout, look and palette, its place in its edge's stack,
@@ -25,7 +25,25 @@ import QtQuick
 // `reserves`, `layerRank` or `attachId`, and its ends meet nothing,
 // BarEnds.withEndsAlone).
 //
-// What each end meets and who wins a shared corner:
+// Stages: the style system's five layers (docs/dev/bar.md › The style system)
+// meet the stage in one place. `model` runs, once per bar:
+// - Look: whole (`bars.*.look`, BarLook.resolve).
+// - Paint: the palette (`bars.*.palette`, BarWidgetStyle.palette) and the
+//   widgets' Auto colours (`bars.*.widgets`' `autoColors`,
+//   BarAutoColors.assign). Drawing: each part's colours for a state
+//   (WidgetLook and CellLook ask BarWidgetStyle).
+// - Shape: the per-bar sizes the look carries (`look.split.room`,
+//   BarShapes.splitRoom; `look.shape.tabFillet`,
+//   BarTabs.tabFillet). Drawing: each widget's caps, tabs, outlines and hit
+//   tests.
+// - Kit, Placement: drawing only (surfaces/bar/look/; BarContainer,
+//   WidgetGroup, WidgetDecorations, BarWidgetHost, BarRuns).
+// What a widget style is lives in BarLook's trait table alone (the `alone` row
+// of the `bar` entry in scripts/engines.json); everything else reads the
+// look's traits.
+//
+// Invariants of ends and corners, what each end meets and who wins a shared
+// corner:
 // - Solid bars are arranged first, then the border, then pill bars, then
 //   floating ones, then transparent ones (BarEnds.stackRanks); between two of
 //   a kind the bar on the screen's shorter edge first, so the longer bar gives
