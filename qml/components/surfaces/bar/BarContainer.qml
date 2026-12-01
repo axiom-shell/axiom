@@ -430,7 +430,7 @@ Rectangle {
     chainStart: section.bar.sectionJoins[section.slotIndex].chainStart
     chainEnd: section.bar.sectionJoins[section.slotIndex].chainEnd
     joinEndReach: section.bar.sectionReaches[section.slotIndex]
-    readonly property real mainPos: Math.round(section.slot.offset + (section.slot.extent - section.usedLength) * section.align)
+    readonly property real mainPos: Math.round(section.slot.offset + (section.slot.length - section.usedLength) * section.align)
     // The bar's gradient runs along its whole length, wherever widgets are,
     // so a widget coming or going never shifts its colors
     barStart: section.mainPos
@@ -439,7 +439,7 @@ Rectangle {
     barConfig: section.bar.barConfig
     window: section.bar.window
     screen: section.bar.screen
-    maxExtent: section.slot.extent
+    maxLength: section.slot.length
     hiddenIndices: section.bar.hidden[section.slotIndex]
 
     // crossStart in from the bar's outer edge (see BarEngine.model)

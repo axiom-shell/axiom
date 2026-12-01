@@ -23,7 +23,7 @@ QtObject {
   // spacing, as they take no room when laid out. A fill (`fills[i]`, a
   // spacer) takes its size and no spacing of its own: between two widgets
   // it lies in their gap, so a collapsed one leaves one gap.
-  function span(sizes, spacing, fills) {
+  function lengthOf(sizes, spacing, fills) {
     let total = 0, widgets = 0;
     sizes.forEach((size, i) => {
       if (fills?.[i]) {
@@ -200,7 +200,7 @@ QtObject {
         "pref": m[key ?? "pref"]
       }));
     const laid = root.allocate(sized, shown, Infinity, spacing);
-    const total = root.span(laid.sizes, spacing, sized.map(m => !!m.fill));
+    const total = root.lengthOf(laid.sizes, spacing, sized.map(m => !!m.fill));
     const inCore = laid.sizes.map((size, i) => i >= split.start && i <= split.end && size > 0 ? i : -1).filter(i => i >= 0);
     let start, end;
     if (inCore.length > 0) {
@@ -267,7 +267,7 @@ QtObject {
     };
   }
 
-  // Returns [{offset, extent}] for each section (left, center, right)
+  // Returns [{offset, length}] for each section (left, center, right)
   // along the main axis, from their preferred and minimum lengths. `margin`
   // is kept clear at the ends (one number for both, or [start, end]: a
   // bar's ends may meet different things, BarEnds) and `gap` between
@@ -324,15 +324,15 @@ QtObject {
       return [
         {
           "offset": m0,
-          "extent": leftExtent
+          "length": leftExtent
         },
         {
           "offset": centerOffset,
-          "extent": centerExtent
+          "length": centerExtent
         },
         {
           "offset": rightOffset,
-          "extent": length - m1 - rightOffset
+          "length": length - m1 - rightOffset
         }
       ];
     }
@@ -367,17 +367,17 @@ QtObject {
       return [
         {
           "offset": m0,
-          "extent": left.side
+          "length": left.side
         },
         {
           "offset": centerOffset,
-          "extent": parts.lead + left.part + frame.length + right.part + parts.tail,
+          "length": parts.lead + left.part + frame.length + right.part + parts.tail,
           "leadShare": left.part,
           "tailShare": right.part
         },
         {
           "offset": length - m1 - right.side,
-          "extent": right.side
+          "length": right.side
         }
       ];
     }
@@ -415,15 +415,15 @@ QtObject {
     return [
       {
         "offset": m0,
-        "extent": leftEnd - m0
+        "length": leftEnd - m0
       },
       {
         "offset": centerStart,
-        "extent": c
+        "length": c
       },
       {
         "offset": rightStart,
-        "extent": length - m1 - rightStart
+        "length": length - m1 - rightStart
       }
     ];
   }
@@ -471,7 +471,7 @@ QtObject {
     const kept = s => measures[s].map((m, i) => !hidden[s].includes(i) && (m.pref > 0 || !!m.fill));
     const spanOf = (s, key) => {
       const shown = kept(s);
-      return root.span(measures[s].map((m, i) => shown[i] ? m[key] : 0), spacing, measures[s].map(m => !!m.fill));
+      return root.lengthOf(measures[s].map((m, i) => shown[i] ? m[key] : 0), spacing, measures[s].map(m => !!m.fill));
     };
     const minSpan = s => spanOf(s, "min");
     const room = length - m0 - m1 + 0.5;
@@ -858,7 +858,7 @@ QtObject {
     return merged;
   }
 
-  // One section's widgets within `maxExtent`: measures [{pref, min,
+  // One section's widgets within `maxLength`: measures [{pref, min,
   // priority, fill}] and shown [bool] -> { sizes, offsets, visible }.
   // Should even the minimum sizes not fit, the lowest-priority widgets (the
   // last listed on a tie) are hidden, never a spacer (`fill`); then elastic
@@ -868,13 +868,13 @@ QtObject {
   // widget, a center's: centerFillWeights) when given. A spacer lies in
   // the gap between the widgets either side of it (span), at a section's
   // end flush against its widgets.
-  function allocate(measures, shown, maxExtent, spacing, weights) {
+  function allocate(measures, shown, maxLength, spacing, weights) {
     const visible = shown.slice();
     const fills = measures.map(m => !!m.fill);
-    const total = key => root.span(measures.map((m, i) => visible[i] ? m[key] : 0), spacing, fills);
+    const total = key => root.lengthOf(measures.map((m, i) => visible[i] ? m[key] : 0), spacing, fills);
 
     // Half a pixel of slack, so fractional text widths don't hide a widget
-    const room = maxExtent + 0.5;
+    const room = maxLength + 0.5;
     while (total("min") > room) {
       let drop = -1;
       measures.forEach((m, i) => {
@@ -888,12 +888,12 @@ QtObject {
 
     const pref = total("pref");
     const min = total("min");
-    const squeeze = pref > room && pref > min ? Math.min(1, (pref - maxExtent) / (pref - min)) : 0;
+    const squeeze = pref > room && pref > min ? Math.min(1, (pref - maxLength) / (pref - min)) : 0;
 
     const sizes = measures.map((m, i) => visible[i] ? Math.floor(m.pref - (m.pref - m.min) * squeeze) : 0);
     // The spacers share what's left
     const spacers = sizes.map((size, i) => i).filter(i => fills[i] && visible[i]);
-    const extra = squeeze === 0 && isFinite(maxExtent) ? Math.max(0, Math.floor(maxExtent - pref)) : 0;
+    const extra = squeeze === 0 && isFinite(maxLength) ? Math.max(0, Math.floor(maxLength - pref)) : 0;
     const weightOf = i => weights ? Math.max(0, weights[i] ?? 0) : 1;
     const weighed = spacers.filter(i => weightOf(i) > 0);
     const totalWeight = weighed.reduce((sum, i) => sum + weightOf(i), 0);

@@ -32,28 +32,28 @@ TestCase {
     compare(s[1].offset, 400, "the center stays centered on the bar");
     // Squeezed into what both margins leave
     const t = BarLayout.layoutSections([300, 0, 300], [100, 0, 100], 600, [10, 70], 0, false);
-    compare(t[0].extent + t[2].extent, 520);
-    compare(t[2].offset + t[2].extent, 530);
+    compare(t[0].length + t[2].length, 520);
+    compare(t[2].offset + t[2].length, 530);
     // Overflow measures the same room
     compare(BarLayout.overflowHidden([[m(300)], [], [m(230)]], 600, [10, 70], 0, 0, false)[2].length, 1);
     compare(BarLayout.overflowHidden([[m(300)], [], [m(230)]], 600, 10, 0, 0, false)[2].length, 0);
   }
 
   function test_span() {
-    compare(BarLayout.span([], 4), 0);
-    compare(BarLayout.span([10], 4), 10);
-    compare(BarLayout.span([10, 20, 30], 4), 68);
+    compare(BarLayout.lengthOf([], 4), 0);
+    compare(BarLayout.lengthOf([10], 4), 10);
+    compare(BarLayout.lengthOf([10, 20, 30], 4), 68);
     // Zero sizes take no spacing
-    compare(BarLayout.span([10, 0, 30, 0], 4), 44);
+    compare(BarLayout.lengthOf([10, 0, 30, 0], 4), 44);
   }
 
   function test_span_spacers() {
     // A spacer lies in the gap between two widgets: collapsed, one gap
-    compare(BarLayout.span([10, 0, 30], 4, [false, true, false]), 44);
-    compare(BarLayout.span([10, 20, 30], 4, [false, true, false]), 64);
+    compare(BarLayout.lengthOf([10, 0, 30], 4, [false, true, false]), 44);
+    compare(BarLayout.lengthOf([10, 20, 30], 4, [false, true, false]), 64);
     // At an end it takes its own size, no gap
-    compare(BarLayout.span([5, 10], 4, [true, false]), 15);
-    compare(BarLayout.span([10, 0], 4, [false, true]), 10);
+    compare(BarLayout.lengthOf([5, 10], 4, [true, false]), 15);
+    compare(BarLayout.lengthOf([10, 0], 4, [false, true]), 10);
   }
 
   function test_divider_gap() {
@@ -71,11 +71,11 @@ TestCase {
     // 1000 long, margin 10, gap 5: ends hug the margins, center centered
     const s = BarLayout.layoutSections([100, 200, 100], [100, 200, 100], 1000, 10, 5, false);
     compare(s[0].offset, 10);
-    compare(s[0].extent, 100);
+    compare(s[0].length, 100);
     compare(s[1].offset, 400);
-    compare(s[1].extent, 200);
+    compare(s[1].length, 200);
     compare(s[2].offset, 890);
-    compare(s[2].extent, 100);
+    compare(s[2].length, 100);
   }
 
   function test_layout_sections_center_slides() {
@@ -88,7 +88,7 @@ TestCase {
     // Locked, the center stays dead center and the left squeezes instead
     const s = BarLayout.layoutSections([500, 200, 0], [100, 200, 0], 1000, 0, 10, true);
     compare(s[1].offset, 400);
-    compare(s[0].extent, 390);
+    compare(s[0].length, 390);
   }
 
   function test_layout_sections_spacers_reach_the_center() {
@@ -96,15 +96,15 @@ TestCase {
     // the right one without keeps its own length
     const s = BarLayout.layoutSections([100, 200, 100], [100, 200, 100], 1000, 10, 5, true, undefined, [1, 0, 0]);
     compare(s[0].offset, 10);
-    compare(s[0].extent, 385);
+    compare(s[0].length, 385);
     compare(s[1].offset, 400);
     compare(s[2].offset, 890);
-    compare(s[2].extent, 100);
+    compare(s[2].length, 100);
     // Both sides: each reaches the center
     const both = BarLayout.layoutSections([100, 200, 100], [100, 200, 100], 1000, 10, 5, true, undefined, [1, 0, 2]);
-    compare(both[0].extent, 385);
+    compare(both[0].length, 385);
     compare(both[2].offset, 605);
-    compare(both[2].extent, 385);
+    compare(both[2].length, 385);
   }
 
   // Unlocked, with spacers: nothing is centered; every spacer on the bar
@@ -112,11 +112,11 @@ TestCase {
   function test_layout_sections_unlocked_spacers_share_the_bar() {
     // 1000 - 2 × 10 margin - 400 - 2 × 5 gap = 570 free: 190 each
     const s = BarLayout.layoutSections([100, 200, 100], [100, 200, 100], 1000, 10, 5, false, undefined, [1, 1, 1]);
-    compare(s[0].extent, 290);
+    compare(s[0].length, 290);
     compare(s[1].offset, 305);
-    compare(s[1].extent, 390);
+    compare(s[1].length, 390);
     compare(s[2].offset, 700);
-    compare(s[2].offset + s[2].extent, 990);
+    compare(s[2].offset + s[2].length, 990);
     // No spacers: the center is centered as ever
     compare(BarLayout.layoutSections([100, 200, 100], [100, 200, 100], 1000, 10, 5, false, undefined, [0, 0, 0])[1].offset, 400);
   }
@@ -126,26 +126,26 @@ TestCase {
     // the side only reaching it
     const s = BarLayout.layoutSections([300, 200, 0], [300, 200, 0], 1000, 0, 10, true, undefined, [1, 0, 0]);
     compare(s[1].offset, 400);
-    compare(s[0].extent, 390);
+    compare(s[0].length, 390);
     // Unlocked, nothing is centered: the left spacer takes the room and
     // the center packs against the end
     const t = BarLayout.layoutSections([500, 200, 0], [500, 200, 0], 1000, 0, 10, false, undefined, [1, 0, 0]);
     compare(t[1].offset, 800);
-    compare(t[0].extent, 790);
+    compare(t[0].length, 790);
   }
 
   function test_layout_sections_spacers_share_with_no_center() {
     // 1000 - 2 × 10 margin - 100 - 100 - a 5 gap = 775 free: one spacer
     // left and three right share it 1:3
     const s = BarLayout.layoutSections([100, 0, 100], [100, 0, 100], 1000, 10, 5, false, undefined, [1, 0, 3]);
-    compare(s[0].extent, 100 + 775 / 4);
+    compare(s[0].length, 100 + 775 / 4);
     compare(s[2].offset, 10 + 100 + 775 / 4 + 5);
-    compare(s[2].offset + s[2].extent, 990);
+    compare(s[2].offset + s[2].length, 990);
     // A spacer on one side only: that side takes it all
     const one = BarLayout.layoutSections([100, 0, 100], [100, 0, 100], 1000, 10, 5, false, undefined, [0, 0, 1]);
-    compare(one[0].extent, 100);
+    compare(one[0].length, 100);
     compare(one[2].offset, 115);
-    compare(one[2].extent, 875);
+    compare(one[2].length, 875);
   }
 
   function test_section_rooms() {
@@ -188,17 +188,17 @@ TestCase {
     // Locked: centered too, the right half losing the divider's room
     const locked = BarLayout.layoutSections([0, 200, 600], [0, 200, 0], 1000, 0, 10, true, hang);
     compare(locked[1].offset, 415);
-    compare(locked[2].extent, 375);
+    compare(locked[2].length, 375);
   }
 
   function test_layout_sections_squeeze_and_scale() {
     // 300 of room: 400 preferred squeezed halfway to the 200 minimum
     const squeezed = BarLayout.layoutSections([200, 0, 200], [100, 0, 100], 300, 0, 0, false);
-    compare(squeezed[0].extent, 150);
-    compare(squeezed[2].extent, 150);
+    compare(squeezed[0].length, 150);
+    compare(squeezed[2].length, 150);
     // 100 of room: even the minimums don't fit, so they're scaled down
     const scaled = BarLayout.layoutSections([200, 0, 200], [100, 0, 100], 100, 0, 0, false);
-    compare(scaled[0].extent, 50);
+    compare(scaled[0].length, 50);
   }
 
   function test_overflow_hidden_nothing_when_it_fits() {
@@ -460,11 +460,11 @@ TestCase {
     });
     const s = BarLayout.layoutSections([300, 200, 100], [300, 200, 100], 1000, 0, gaps, true, undefined, [1, 0, 1]);
     compare(s[1].offset, 400);
-    compare(s[0].extent, 400);
+    compare(s[0].length, 400);
     compare(s[2].offset, 610);
     compare(BarLayout.sectionRooms([300, 200, 100], 1000, 0, gaps, true), [400, 1000, 390]);
     // A number is every boundary's gap, as before
-    compare(BarLayout.layoutSections([300, 200, 100], [300, 200, 100], 1000, 0, 10, true, undefined, [1, 0, 1])[0].extent, 390);
+    compare(BarLayout.layoutSections([300, 200, 100], [300, 200, 100], 1000, 0, 10, true, undefined, [1, 0, 1])[0].length, 390);
   }
 
   // Which center group stays centered: between the outer spacers, else
@@ -524,10 +524,10 @@ TestCase {
       "tailFills": 1
     };
     const s = BarLayout.layoutSections([100, 160, 100], [100, 160, 100], 1000, 0, 10, true, undefined, [0, 0, 0], parts);
-    compare(s[0].extent, 100);
+    compare(s[0].length, 100);
     compare(s[1].offset, 440);
     compare(s[1].tailShare, 290);
-    compare(s[1].extent, 450);
+    compare(s[1].length, 450);
     compare(s[2].offset, 900);
     // The editor's rooms: each side's half beside the pinned group and the
     // outer group pushed onto it
@@ -535,7 +535,7 @@ TestCase {
     // Unlocked: the center's spacer shares the bar's room with any others
     const u = BarLayout.layoutSections([100, 160, 100], [100, 160, 100], 1000, 0, 10, false, undefined, [0, 1, 0], parts);
     compare(u[1].offset, 110);
-    compare(u[1].extent, 780);
+    compare(u[1].length, 780);
     compare(u[1].leadShare, undefined);
     compare(u[2].offset, 900);
   }
@@ -550,7 +550,7 @@ TestCase {
       "tailFills": 0
     };
     const s = BarLayout.layoutSections([100, 100, 0], [100, 100, 0], 1000, 0, 10, true, undefined, [1, 0, 0], parts);
-    compare(s[0].extent, 270);
+    compare(s[0].length, 270);
     compare(s[1].offset, 280);
     compare(s[1].leadShare, 170);
     compare(s[1].offset + s[1].leadShare, 450);
@@ -591,7 +591,7 @@ TestCase {
     const gaps = BarLayout.boundaryGaps(BarLayout.sectionJoins(measures, true), 10, 0);
     compare(gaps.lr, 0);
     const s = BarLayout.layoutSections([495, 0, 500], [495, 0, 500], 1000, 0, gaps, true, undefined, [1, 0, 0]);
-    compare([s[0].extent, s[2].extent], [500, 500]);
+    compare([s[0].length, s[2].length], [500, 500]);
     compare(BarLayout.overflowHidden(measures, 1000, 0, gaps, 0, true), [[], [], []]);
     compare(BarLayout.sectionRooms([495, 0, 500], 1000, 0, gaps, true), [500, 1000, 500]);
   }

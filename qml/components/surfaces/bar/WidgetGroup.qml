@@ -6,7 +6,7 @@ import qs.services.ui
 import qs.components.methods.bar
 
 // One bar section: a row (or column, on a vertical bar) of BarWidgetHosts that
-// fits itself into `maxExtent` along the main axis by shrinking elastic
+// fits itself into `maxLength` along the main axis by shrinking elastic
 // modules. Which modules to drop when the whole bar overflows is decided
 // bar-wide by BarContainer (`hiddenIndices`); should the minimum sizes
 // still not fit, the lowest-priority modules here are hidden as a last
@@ -33,7 +33,7 @@ Item {
   readonly property int spacing: root.barConfig.groupSpacing
   readonly property string grouping: root.barConfig.look.grouping
   // Room the bar's section layout gives this group along the main axis
-  property real maxExtent: Infinity
+  property real maxLength: Infinity
   // Which way the group grows within its slot (0 start, 1 end, 0.5 center)
   property real align: 0.5
   // Model indices the bar has hidden to make everything fit
@@ -94,10 +94,10 @@ Item {
 
   // Main-axis size wanted with every shown module at its preferred size,
   // and the least it can be squeezed to without hiding anything more
-  readonly property real preferredLength: BarLayout.span(root.measures.map((m, i) => root._shown[i] ? m.pref : 0), root.spacing, root._fills)
-  readonly property real minimumLength: BarLayout.span(root.measures.map((m, i) => root._shown[i] ? m.min : 0), root.spacing, root._fills)
+  readonly property real preferredLength: BarLayout.lengthOf(root.measures.map((m, i) => root._shown[i] ? m.pref : 0), root.spacing, root._fills)
+  readonly property real minimumLength: BarLayout.lengthOf(root.measures.map((m, i) => root._shown[i] ? m.min : 0), root.spacing, root._fills)
   // ...and with none hidden for want of room (for the bar editor)
-  readonly property real wantedLength: BarLayout.span(root.measures.map(m => m.pref), root.spacing, root._fills)
+  readonly property real wantedLength: BarLayout.lengthOf(root.measures.map(m => m.pref), root.spacing, root._fills)
 
   // As the center: its parts around the group it keeps centered when it
   // has spacers (BarLayout.centerParts, for laying the sections out), and
@@ -105,8 +105,8 @@ Item {
   // unset, its spacers share its room equally)
   readonly property var centerParts: BarLayout.centerParts(root.measures, root._shown, root.spacing, "pref")
   property var fillWeights: undefined
-  readonly property var allocation: BarLayout.allocate(root.measures, root._shown, root.maxExtent, root.spacing, root.fillWeights)
-  readonly property real usedLength: BarLayout.span(root.allocation.sizes, root.spacing, root._fills)
+  readonly property var allocation: BarLayout.allocate(root.measures, root._shown, root.maxLength, root.spacing, root.fillWeights)
+  readonly property real usedLength: BarLayout.lengthOf(root.allocation.sizes, root.spacing, root._fills)
   // The dividers (Separators) at the section's ends, which the bar places
   // in the gap beside it (BarLayout.edgeHang): as measured, for laying the
   // sections out, and as allocated, for its pill. Not spacers: they're

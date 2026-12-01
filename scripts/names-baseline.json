@@ -1153,17 +1153,6 @@
     ]
   },
   "qml/components/methods/bar/BarLayout.qml": {
-    "object-keys": [
-      "layoutSections:extent",
-      "layoutSections:extent#2",
-      "layoutSections:extent#3",
-      "layoutSections:extent#4",
-      "layoutSections:extent#5",
-      "layoutSections:extent#6",
-      "layoutSections:extent#7",
-      "layoutSections:extent#8",
-      "layoutSections:extent#9"
-    ],
     "positional-args": [
       "allocate:allocate",
       "endReaches:endReaches",

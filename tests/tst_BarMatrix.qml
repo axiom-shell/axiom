@@ -145,7 +145,7 @@ TestCase {
   // every chain bar (the insets from the default look: BarRuns.insets over
   // each widget's contentAcross; the rest from BarContainer and WidgetGroup):
   // per section (left, center, right), WidgetGroup.measures, _shown,
-  // preferredLength, minimumLength, fillCount, the slot's extent
+  // preferredLength, minimumLength, fillCount, the slot's length
   // (BarContainer.slots, the widgets all fit), _drawn, and the center's
   // centerParts
   readonly property var chain: ({
@@ -192,7 +192,7 @@ TestCase {
       "preferredLength": [342, 164, 156],
       "minimumLength": [222, 164, 156],
       "fillCount": [0, 0, 0],
-      "extent": [342, 164, 156],
+      "length": [342, 164, 156],
       "drawn": [[true, true], [true], [false, true]],
       "centerParts": {
         "lead": 0,
@@ -373,8 +373,8 @@ TestCase {
 
   function allocateCases() {
     const out = {};
-    // One section's WidgetGroup.measures, _shown and maxExtent (the slot's
-    // extent), with the fill weights a center's spacers get (unset
+    // One section's WidgetGroup.measures, _shown and maxLength (the slot's
+    // length), with the fill weights a center's spacers get (unset
     // otherwise); spacing: the bar's groupSpacing
     const measure = (pref, min, priority, fill) => ({
           "pref": pref,
@@ -387,40 +387,40 @@ TestCase {
       "room": {
         "measures": [measure(100, 100, 5, false), measure(150, 60, 3, false)],
         "shown": [true, true],
-        "maxExtent": 400,
+        "maxLength": 400,
         "weights": undefined
       },
       "squeezedElastic": {
         "measures": [measure(100, 100, 5, false), measure(150, 60, 3, false)],
         "shown": [true, true],
-        "maxExtent": 200,
+        "maxLength": 200,
         "weights": undefined
       },
       "dropsLowestPriority": {
         "measures": [measure(100, 100, 5, false), measure(150, 150, 3, false)],
         "shown": [true, true],
-        "maxExtent": 160,
+        "maxLength": 160,
         "weights": undefined
       },
       "spacerShare": {
         "measures": [measure(100, 100, 5, false), measure(0, 0, 0, true), measure(100, 100, 5, false)],
         "shown": [true, true, true],
-        "maxExtent": 400,
+        "maxLength": 400,
         "weights": undefined
       },
       "weights": {
         "measures": [measure(80, 80, 5, false), measure(0, 0, 0, true), measure(80, 80, 5, false), measure(0, 0, 0, true), measure(80, 80, 5, false)],
         "shown": [true, true, true, true, true],
-        "maxExtent": 500,
+        "maxLength": 500,
         "weights": [0, 3, 0, 1, 0]
       }
     };
     const spacing = root.barOf("topSolid", "top").groupSpacing;
     for (const name in cases)
-      out[`topSolid/top/${name}`] = JSON.stringify(BarLayout.allocate(cases[name].measures, cases[name].shown, cases[name].maxExtent, spacing, cases[name].weights));
+      out[`topSolid/top/${name}`] = JSON.stringify(BarLayout.allocate(cases[name].measures, cases[name].shown, cases[name].maxLength, spacing, cases[name].weights));
     // chain: each non-empty section of Fixtures.chainWidgets() on each chain bar, its fill weights unset
     for (const c of root.chainBars)
-      ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chain-${section}`] = JSON.stringify(BarLayout.allocate(root.chain.measures[s], root.chain.shown[s], root.chain.extent[s], root.barOf(c.set, c.id).groupSpacing, undefined)));
+      ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chain-${section}`] = JSON.stringify(BarLayout.allocate(root.chain.measures[s], root.chain.shown[s], root.chain.length[s], root.barOf(c.set, c.id).groupSpacing, undefined)));
     return out;
   }
 
