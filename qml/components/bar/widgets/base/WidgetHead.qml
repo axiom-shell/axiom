@@ -3,6 +3,7 @@ import QtQuick
 
 import qs.config
 import qs.components.methods
+import qs.components.methods.bar
 import qs.components.reusable
 
 // A head at the start of a BarWidget that draws its own content (Time,

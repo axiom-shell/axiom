@@ -3,10 +3,11 @@ import QtQuick
 
 import qs.config
 import qs.components.methods
+import qs.components.methods.bar
 import qs.components.reusable
 import qs.components.content.parts
 
-// The graphic of a bar widget's display style (methods/ValueGraphics):
+// The graphic of a bar widget's display style (methods/bar/ValueGraphics):
 // ring, fill, segments, sparkline, ticker or stacked, the length along the
 // bar it wants in `length`. Placed by BarWidget in its lead slot, or
 // by a widget drawing several values (SystemStats) once per value. Sizes

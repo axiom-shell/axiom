@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import qs.components.methods
+import qs.components.methods.bar
 import "bar/Fixtures.js" as Fixtures
 import "bar/BarMatrix.js" as Matrix
 

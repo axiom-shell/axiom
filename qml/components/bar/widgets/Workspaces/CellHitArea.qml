@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 
-import qs.components.methods
+import qs.components.methods.bar
 
 // A bar switcher cell's pointer area, hit in the cell's box as drawn. As a
 // segment of the bar's run (`shape`: the widget's Background off) it

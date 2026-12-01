@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.config
-import qs.components.methods
+import qs.components.methods.bar
 import qs.components.reusable
 import qs.components.bar.look
 
@@ -74,7 +74,7 @@ Item {
   property bool showIcon: true
   property bool showText: root.labelShown && !["icon", "ticker", "stacked"].includes(root.valueStyle)
 
-  // A value, for its display style (methods/ValueGraphics): 0-1
+  // A value, for its display style (methods/bar/ValueGraphics): 0-1
   // for ring, fill, segments and pill, below 0 while it has none (those
   // draw as a label then); its history, oldest first, between graphMin and
   // graphMax (null: it keeps none, the sparkline draws as a fill); the
@@ -323,7 +323,7 @@ Item {
     preferredLength: root.appearance?.width ?? 0
     vertical: root.isVertical
     crossSize: root.barConfig.thickness
-    room: ValueGraphics.boxRoom(root.barConfig.thickness, root.barConfig.look.shape)
+    room: ValueGraphics.boxRoom(root.barConfig.thickness, BarShapes.boxBand(root.barConfig.look.shape))
     fontSize: root.barConfig.fontSize
     middle: row.iconMiddle
     paint: root.paint.graphic

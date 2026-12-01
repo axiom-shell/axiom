@@ -2,21 +2,11 @@
   "bar": {
     "prefix": "BAR",
     "facade": "BarEngine",
-    "files": [
-      "qml/components/methods/BarEngine.qml",
-      "qml/components/methods/BarAutoColors.qml",
-      "qml/components/methods/BarBoxes.qml",
-      "qml/components/methods/BarCells.qml",
-      "qml/components/methods/BarEnds.qml",
-      "qml/components/methods/BarEnrich.qml",
-      "qml/components/methods/BarGradient.qml",
-      "qml/components/methods/BarLayout.qml",
-      "qml/components/methods/BarLook.qml",
-      "qml/components/methods/BarOutlines.qml",
-      "qml/components/methods/BarRuns.qml",
-      "qml/components/methods/BarShapes.qml",
-      "qml/components/methods/BarTabs.qml",
-      "qml/components/methods/BarWidgetStyle.qml"
+    "folder": "qml/components/methods/bar",
+    "files": [],
+    "helpers": [
+      "ValueGraphics",
+      "GridPosition"
     ],
     "kits": [
       "BarShapes",
@@ -78,20 +68,7 @@
       {
         "regex": "\\b(enrichBarConfig|withEnds|layerRankOf)\\b",
         "only": [
-          "qml/components/methods/BarEngine.qml",
-          "qml/components/methods/BarAutoColors.qml",
-          "qml/components/methods/BarBoxes.qml",
-          "qml/components/methods/BarCells.qml",
-          "qml/components/methods/BarEnds.qml",
-          "qml/components/methods/BarEnrich.qml",
-          "qml/components/methods/BarGradient.qml",
-          "qml/components/methods/BarLayout.qml",
-          "qml/components/methods/BarLook.qml",
-          "qml/components/methods/BarOutlines.qml",
-          "qml/components/methods/BarRuns.qml",
-          "qml/components/methods/BarShapes.qml",
-          "qml/components/methods/BarTabs.qml",
-          "qml/components/methods/BarWidgetStyle.qml"
+          "qml/components/methods/bar/"
         ],
         "why": "a bar record is made by the bar model alone: owners run BarEngine.model, never the enrichment or the set step"
       }

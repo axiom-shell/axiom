@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 
-import qs.components.methods
+import qs.components.methods.bar
 
 // An outlined bar widget's or workspace cell's stroke in a style other than
 // solid (the look's outline stroke), over the box it outlines (ShapedBox: a

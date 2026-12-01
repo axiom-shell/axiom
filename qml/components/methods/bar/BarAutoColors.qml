@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import qs.components.methods
 
 // The colors a bar picks for its widgets' Auto color fields (a schema
 // `x-autoColor` role, left empty). `widgets` is the bar's widgets in order,

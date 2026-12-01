@@ -4,7 +4,7 @@ import QtQuick
 import qs.services.compositor
 import qs.config
 import qs.components.reusable
-import qs.components.methods
+import qs.components.methods.bar
 import qs.components.hosts.popout
 import qs.components.bar.look
 

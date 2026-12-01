@@ -6,6 +6,7 @@ import qs.services.core
 import qs.services.ui
 import qs.services.apps
 import qs.components.methods
+import qs.components.methods.bar
 import qs.components.reusable
 import qs.components.forms
 import qs.components.views.base

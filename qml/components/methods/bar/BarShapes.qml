@@ -139,6 +139,13 @@ QtObject {
     return outline.stroke === "double" ? outline.width * 3 : outline.width;
   }
 
+  // The stroke band a widget's box room keeps clear of, in the look's
+  // `shape` (look.shape): its outline's strokeBand, 0 where no box is
+  // drawn (`capped` false: an unboxed style) or it has no outline
+  function boxBand(shape) {
+    return shape?.capped ? strokeBand(shape.outline ?? null) : 0;
+  }
+
   // Room content `content` high across, centred, keeps clear of a run's
   // end `cap` on a widget `across` thick (round caps of `radius`): how far
   // in from the end the inner edge of what's drawn there lies (the cap,

@@ -31,15 +31,13 @@ QtObject {
     return style;
   }
 
-  // The room across a bar `thickness` thick inside a widget's box, in
-  // the look's `shape` (look.shape): the thickness less its outline's
-  // stroke band (BarShapes.strokeBand) either side, a tab's too: its
-  // outline is open along the edge it hangs from, but what fits in the
-  // room is centred across the thickness, so clearing its inner stroke
-  // takes the same margin on both sides; the whole thickness where no box
-  // is drawn (`capped` false: an unboxed style) or it has no outline
-  function boxRoom(thickness, shape) {
-    const band = shape?.capped ? BarShapes.strokeBand(shape.outline ?? null) : 0;
+  // The room across a bar `thickness` thick inside a widget's box: the
+  // thickness less the outline's stroke `band` either side
+  // (BarShapes.boxBand), a tab's too: its outline is open along the edge
+  // it hangs from, but what fits in the room is centred across the
+  // thickness, so clearing its inner stroke takes the same margin on both
+  // sides
+  function boxRoom(thickness, band) {
     return Math.max(0, thickness - band * 2);
   }
 

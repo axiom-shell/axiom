@@ -3,7 +3,7 @@ import QtQuick
 
 import qs.services.system
 import qs.config
-import qs.components.methods
+import qs.components.methods.bar
 import qs.components.bar.widgets.base
 
 // Caps Lock, Num Lock and Scroll Lock (those its settings show), from

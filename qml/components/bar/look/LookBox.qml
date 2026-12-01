@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 
-import qs.components.methods
+import qs.components.methods.bar
 import qs.components.reusable
 
 // What the bar's look draws for a box in its colors, filling its parent:

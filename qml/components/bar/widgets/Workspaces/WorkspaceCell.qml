@@ -4,6 +4,7 @@ import QtQuick
 import qs.config
 import qs.components.reusable
 import qs.components.methods
+import qs.components.methods.bar
 import qs.components.bar.look
 
 // One workspace on the bar, in the bar's widget style (BarsConfig.cellColors): a

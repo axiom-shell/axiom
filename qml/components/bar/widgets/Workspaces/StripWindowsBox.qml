@@ -5,6 +5,7 @@ import qs.services.compositor
 import qs.config
 import qs.services.system
 import qs.components.methods
+import qs.components.methods.bar
 import qs.components.bar.look
 
 // A strip workspace's windows in one bar cell (`stripWindows: one`): a box

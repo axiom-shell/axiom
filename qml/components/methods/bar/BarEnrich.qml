@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import qs.components.methods
 
 // A bar's entry from the Bars section with its derived layout, look and
 // palette (`enrich`: what BarEngine.model hands out), pure: the

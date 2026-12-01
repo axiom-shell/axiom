@@ -11,7 +11,7 @@ Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `B
 - What's inside scales with the bar's thickness from how it is set at 26 px (`BarsConfig.referenceThickness`): `fontSize` is `Appearance.baseFontSize × thickness/26 × textScale/100` (`BarEnrich.fontSize`) and `innerPadding`/`innerGap` are the bar's settings × thickness/26.
 
 ### Layout
-- The main-axis layout is pure (`methods/BarLayout`): the three sections are placed along the bar, the ends hugging the ends and the center staying centered (with `lockCenter`, dead center, each side fitting its own half). When the bar overflows, widgets hide lowest priority first, ties right, then left, the center last. Elastic widgets are squeezed within a section.
+- The main-axis layout is pure (`methods/bar/BarLayout`): the three sections are placed along the bar, the ends hugging the ends and the center staying centered (with `lockCenter`, dead center, each side fitting its own half). When the bar overflows, widgets hide lowest priority first, ties right, then left, the center last. Elastic widgets are squeezed within a section.
 - A spacer takes free room. With `lockCenter` off and a spacer anywhere, nothing is centered: spacers share the free room equally and the sections pack end to end. With `lockCenter` on, sections are laid out with every spacer at its `minGap` first, so a spacer never moves the center.
 - Spacers in a locked center push its outer groups out to the sides (`BarLayout.centerSplit`): with two or more, what lies between the first and last stays centered; with one, the group with more widgets does (the first on a tie, so it never flips as widgets change width).
 - A spacer lies in the gap between the widgets beside it and is never hidden for want of room. A widget a spacer pushes against the next section joins it, so backgrounds, runs and marks carry on across.
@@ -35,7 +35,7 @@ Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `B
 
 ### The style system
 A bar's widget style is built in five layers; each layer reads the one before, and none re-derives what another decides.
-- **Look** (`methods/BarLook`): the bar's style resolved once into `barConfig.look`: inheritance, every "as drawn" rule, the trait table.
+- **Look** (`methods/bar/BarLook`): the bar's style resolved once into `barConfig.look`: inheritance, every "as drawn" rule, the trait table.
 - **Paint** (`BarWidgetStyle`, `BarGradient`): which colour each part of a widget or cell takes, for a look and a state.
 - **Shape** (`BarShapes` and its siblings): caps, segments, tabs, outline paths, hit tests, box rects.
 - **Kit** (`bar/look/`): the QML pieces that draw a box, line, split part and level from paint and shape.
@@ -99,7 +99,7 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 - The flat keys stay as saved (a `BarStyle`'s, shared and per bar), so there is no migration: per-key inheritance (`null` = the shared style's), the editor's per-section "This bar's own" switches and the `x-showIf` sibling conditions are built on them; the nested shape is the runtime look's.
 
 ## Engines and patterns
-`BarEngine` is the bar's engine (`docs/dev/engines.md`). Its one stage, `model`, makes every bar record; its owners are `ScreenEdgeManager` (the running bars, one run per screen), `BarManager` (the editor's draft and the look samples) and `WallpaperToneManager` (the palettes); the feeder is `ScreenEdgeManager.barEnv`; its extras are `dropOrder` and `fontSizeOf`. Its why lives in the facade's purpose comment (`qml/components/methods/BarEngine.qml`).
+`BarEngine` is the bar's engine (`docs/dev/engines.md`). Its one stage, `model`, makes every bar record; its owners are `ScreenEdgeManager` (the running bars, one run per screen), `BarManager` (the editor's draft and the look samples) and `WallpaperToneManager` (the palettes); the feeder is `ScreenEdgeManager.barEnv`; its extras are `dropOrder` and `fontSizeOf`. Its why lives in the facade's purpose comment (`qml/components/methods/bar/BarEngine.qml`).
 
 ### Adding a widget style
 1. The enum value: `widgetStyle`'s `enum` and `x-enumLabels` in `qml/config/schema/definitions/widgets/BarStyle.yaml`, and any settings of its own there, shown by sibling conditions on `widgetStyle`. `tst_BarLook` checks each style list in those conditions is one trait's styles, so add the style to the lists its traits put it in.

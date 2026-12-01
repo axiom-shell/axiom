@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.config
-import qs.components.methods
+import qs.components.methods.bar
 
 // A bar's accent line (its look's accentLine: { side, color, fade, width })
 // along its inner or outer edge, in from its outer edge inside whatever

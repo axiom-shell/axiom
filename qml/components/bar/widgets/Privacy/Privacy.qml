@@ -4,7 +4,7 @@ import QtQuick
 import qs.services.system
 import qs.services.apps
 import qs.config
-import qs.components.methods
+import qs.components.methods.bar
 import qs.components.bar.widgets.base
 
 // Mic / screen share / camera indicators, derived from active Pipewire

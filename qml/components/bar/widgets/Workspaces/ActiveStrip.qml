@@ -3,7 +3,7 @@ import QtQuick
 
 import qs.services.compositor
 import qs.components.reusable
-import qs.components.methods
+import qs.components.methods.bar
 import qs.components.bar.look
 
 // What a switcher shows after its workspaces on a strip monitor (loaded

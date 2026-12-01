@@ -17,11 +17,5 @@
       "facade-only"
     ],
     "reason": "the Bars reader's cell and run colours and box items call the bar's paint kit until a step moves them to the kit's own items"
-  },
-  "ValueGraphics.boxRoom": {
-    "rules": [
-      "facade-only"
-    ],
-    "reason": "a capped box's stroke band; ValueGraphics joins the bar's helpers when the bar's pure code moves to its folder"
   }
 }

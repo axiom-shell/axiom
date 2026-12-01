@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 
-import qs.components.methods
+import qs.components.methods.bar
 
 // A BarWidget's value segments (a widget showing several values in one
 // box: System Stats' metrics): one IconTextRow and ValueGraphic per key,
@@ -95,7 +95,7 @@ Item {
     return ValueGraphics.resolvedStyle(root.appearance?.style ?? "label", root.isVertical, seg.history !== null, seg.ratio);
   }
   // The room across inside its box, which stacked's lines fit in
-  readonly property real _room: ValueGraphics.boxRoom(root.barConfig.thickness, root.barConfig.look.shape)
+  readonly property real _room: ValueGraphics.boxRoom(root.barConfig.thickness, BarShapes.boxBand(root.barConfig.look.shape))
   // How far across the bar its segments reach (BarWidget.contentAcross): a
   // line, or the furthest graphic of their styles; from config and the
   // styles, never measured

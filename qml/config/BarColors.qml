@@ -1,7 +1,7 @@
 pragma Singleton
 import QtQuick
 
-import qs.components.methods
+import qs.components.methods.bar
 
 // The bar's colour plumbing, beside Style: the theme's raw colours the bar draws in (D-24), its widget colours memoised and its pulse ladders. The bar and the chrome joined to it read colours here; Style never reads this (it builds on the lock screen and in the greeter, D-44).
 QtObject {

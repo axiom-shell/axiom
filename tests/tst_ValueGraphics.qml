@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import qs.components.methods
+import qs.components.methods.bar
 
 // A display style's graphic: the style it draws as, and how far across the
 // bar it reaches (ValueGraphics)
@@ -16,36 +16,13 @@ TestCase {
     compare(ValueGraphics.resolvedStyle("ticker", false, false, -1), "ticker", "a ticker needs none");
   }
 
-  // The room across inside a widget's box: the thickness less its
-  // outline's stroke band either side
+  // The room across inside a widget's box: the thickness less the stroke
+  // band either side
   function test_box_room() {
-    const shape = (outline, capped) => ({
-          "name": "capsule",
-          "outline": outline,
-          "capped": capped ?? true
-        });
-    compare(ValueGraphics.boxRoom(26, shape({
-      "width": 2,
-      "stroke": "solid"
-    })), 22, "a 2 px solid outline");
-    compare(ValueGraphics.boxRoom(26, shape({
-      "width": 1,
-      "stroke": "double"
-    })), 20, "a double's three lines");
-    compare(ValueGraphics.boxRoom(26, shape(null)), 26, "no outline: the whole thickness");
-    compare(ValueGraphics.boxRoom(26, {
-      "name": "tab",
-      "outline": {
-        "width": 2,
-        "stroke": "solid"
-      },
-      "capped": true
-    }), 22, "a tab: its lines are centred across, so clearing its inner stroke takes the margin on both sides");
-    compare(ValueGraphics.boxRoom(26, shape({
-      "width": 2,
-      "stroke": "solid"
-    }, false)), 26, "no box drawn (an unboxed style): the whole thickness");
-    compare(ValueGraphics.boxRoom(26, null), 26, "no shape");
+    compare(ValueGraphics.boxRoom(26, 2), 22, "a 2 px band");
+    compare(ValueGraphics.boxRoom(26, 3), 20, "a double's three lines");
+    compare(ValueGraphics.boxRoom(26, 0), 26, "no band: the whole thickness");
+    compare(ValueGraphics.boxRoom(4, 3), 0, "never negative");
   }
 
   function test_stacked_fit() {

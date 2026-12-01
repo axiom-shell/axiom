@@ -4,6 +4,7 @@ import QtQuick
 import qs.config
 import qs.components.reusable
 import qs.components.methods
+import qs.components.methods.bar
 import qs.components.bar.look
 
 // The active workspace's box (or underline) in a bar switcher's row of

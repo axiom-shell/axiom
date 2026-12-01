@@ -3,6 +3,7 @@ import QtQuick
 
 import qs.services.core
 import qs.components.methods
+import qs.components.methods.bar
 
 // Reader for the Bars section and the bar look helpers: the env the bar
 // model reads (enrichEnv, envWithoutGaps), the empty state a model run without

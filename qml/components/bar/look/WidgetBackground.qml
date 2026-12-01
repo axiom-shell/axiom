@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.config
-import qs.components.methods
+import qs.components.methods.bar
 
 // What a bar widget sits on, in its bar's look (barConfig.look), composed of
 // the look's pieces: its box and line (LookBox), split's icon part

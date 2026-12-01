@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import qs.components.methods
 
 // Paint: which color each part of a bar widget, or of a cell inside one
 // (a workspace), takes on a bar's look (BarLook.resolve, barConfig.look)

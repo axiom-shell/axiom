@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import qs.config
 import qs.services.ui
 import qs.components.methods
+import qs.components.methods.bar
 import qs.components.reusable
 import qs.components.views.base
 

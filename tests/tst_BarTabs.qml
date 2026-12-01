@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import qs.components.methods
+import qs.components.methods.bar
 
 // Tabs: their fillet, shape, limits and shift (BarTabs)
 TestCase {

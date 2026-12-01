@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import qs.components.methods
+import qs.components.methods.bar
 import "bar/Fixtures.js" as Fixtures
 
 // What a bar widget or a Workspaces cell paints each part in

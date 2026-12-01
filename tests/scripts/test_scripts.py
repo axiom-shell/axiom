@@ -357,7 +357,7 @@ class ConfigUsage(unittest.TestCase):
             return self.ref.leaf_line(path, {"type": "string"}, "leaf")
         for path in ("Bars.style.widgetStyle", "Bars.items[].style.tintOpacity"):
             self.assertIn("`barConfig.look`", read(path), path)
-            self.assertIn("qml/components/methods/BarLook.qml", read(path), path)
+            self.assertIn("qml/components/methods/bar/BarLook.qml", read(path), path)
         self.assertIn("`barConfig.shadowColor`", read("Bars.style.shadow.color"))
         self.assertIn("`barConfig.thickness`", read("Bars.items[].thickness"))
 
@@ -548,8 +548,8 @@ class CheckStructure(unittest.TestCase):
          "qml/shell/Wlr.qml:6: layer-slot-binding: reads WlrLayer"),
         ("qml/shell/Backs.qml", qml("property bool b: BlurManager.backsOn(screen, true)"),
          "qml/shell/Backs.qml:6: layer-slot-binding: backsOn takes a literal layer"),
-        ("qml/components/methods/BarEnrich.qml", BAR_ENRICH_NAMESPACE.format('return "axiom-bar-bogus";'),
-         "qml/components/methods/BarEnrich.qml: layer-namespace-row: axiom-bar-bogus has no LayerStack.layers row"),
+        ("qml/components/methods/bar/BarEnrich.qml", BAR_ENRICH_NAMESPACE.format('return "axiom-bar-bogus";'),
+         "qml/components/methods/bar/BarEnrich.qml: layer-namespace-row: axiom-bar-bogus has no LayerStack.layers row"),
     ]
     # A window on its slot with a namespace that has a row breaks neither rule
     LAYER_GOOD = ("qml/shell/GoodWindow.qml", qml(
@@ -649,10 +649,10 @@ class CheckStructure(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = fixture_root(tmp, "qml")
             code, out = run_check(root, "check_structure.py", files=[
-                ("qml/components/methods/BarEnrich.qml", qml(head="pragma Singleton"))])
+                ("qml/components/methods/bar/BarEnrich.qml", qml(head="pragma Singleton"))])
         self.assertEqual(code, 1)
         self.assertEqual(missed(out, [
-            "qml/components/methods/BarEnrich.qml: layer-namespace-row: BarEnrich.layerNamespaceOf not found"]), [], out)
+            "qml/components/methods/bar/BarEnrich.qml: layer-namespace-row: BarEnrich.layerNamespaceOf not found"]), [], out)
 
     # What a fixture of the naming rules copies: the tests the baseline lists
     NAMING_PATHS = ("tests", "tests-layout")
@@ -1322,6 +1322,10 @@ def demo_engine(root):
             '  function test_rows_data() {\n    return rows.data();\n  }\n  function test_rows(data) {\n    rows.run(data);\n  }\n}\n',
         "docs/dev/core/demo-engine.md": "# Demo engine\n\nAny text.\n",
     }
+    # the copied tree's real engine folders are no fixture engine's: a folder under methods/ that no entry lists fails `placed`
+    for entry in manifests.engines()[0].values():
+        if entry["folder"]:
+            shutil.rmtree(root / entry["folder"], ignore_errors=True)
     for path, text in files.items():
         write(root, path, text)
     sink = demo_entry(prefix="DEMOS", facade="SinkEngine", folder=f"{methods}/sink", files=[], helpers=[], owners=[],
@@ -1830,6 +1834,63 @@ class CheckEngines(unittest.TestCase):
                         "tests": {"rows": "tests/lone/Rows.js"}, "doc": "docs/dev/core/gone.md",
                         "editPoints": [], "alone": {}}
         data["sink"]["tables"] = []
+
+
+    def test_newly_internal_facade_hits_are_new(self):
+        """A `facade-only` hit on a stem that became internal since the base (the helper listing dropped, the entry
+        flat, or no manifest at all) is written and taken; one on a stem that was internal at the base is refused,
+        and so is a hand-written entry for it."""
+        reader = ("qml/components/DemoReader.qml", "import QtQuick\n// A fixture.\nItem {\n  function read() { return DemoInternal.box; }\n}\n")
+        hit = "qml/components/DemoReader.qml: facade-only read:DemoInternal"
+        baseline = "scripts/engines-baseline.json"
+        manifest = "scripts/engines.json"
+
+        def helper_at_base(root):
+            demo_engine(root)
+            edit_json(root / manifest, lambda d: d["demo"]["helpers"].append("DemoInternal"))
+
+        def flat_at_base(root):
+            demo_engine(root)
+
+            def flatten(d):
+                files = sorted(f.relative_to(root).as_posix() for f in (root / "qml/components/methods/demo").glob("*.qml"))
+                d["demo"].update({"folder": "", "files": [*files, "qml/components/methods/DemoRoot.qml"]})
+            edit_json(root / manifest, flatten)
+
+        def no_manifest_at_base(root):
+            demo_engine(root)
+            (root / manifest).unlink()
+
+        def restore(root):
+            demo_engine(root)
+
+        def head_helper(root):
+            edit_json(root / manifest, lambda d: d["demo"]["helpers"].remove("DemoInternal"))
+        for plant, head in ((demo_engine, None), (helper_at_base, head_helper), (flat_at_base, restore),
+                            (no_manifest_at_base, restore)):
+            with tempfile.TemporaryDirectory() as tmp:
+                root, base = fixture_repo(tmp, plant=plant)
+                if head:
+                    head(root)
+                write(root, *reader)
+                code, out = run_check(root, "check_engines.py", "--base", base, "--update-baseline")
+                self.assertEqual(code, 0, out)
+                data = json.loads((root / baseline).read_text())
+                code, out = run_check(root, "check_engines.py", "--base", base)
+                if head:
+                    self.assertEqual(data[reader[0]], {"facade-only": ["read:DemoInternal"]})
+                    self.assertEqual((code, out), (0, "engines ok\n"))
+                    continue
+                self.assertNotIn(reader[0], data)
+                self.assertEqual(code, 1, out)
+                self.assertIn(f"{hit}: not in the baseline", out)
+        with tempfile.TemporaryDirectory() as tmp:
+            root, base = fixture_repo(tmp, plant=demo_engine)
+            write(root, *reader)
+            (root / baseline).write_text(json.dumps({reader[0]: {"facade-only": ["read:DemoInternal"]}}))
+            code, out = run_check(root, "check_engines.py", "--base", base)
+            self.assertEqual(code, 1, out)
+            self.assertIn(f"{hit}: added to the baseline since {base}", out)
 
 
 class CheckNames(unittest.TestCase):

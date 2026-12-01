@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import qs.components.methods
 
 // The bar gradient (a bar look's `gradient`, its colors resolved in
 // barConfig.palette's `gradientStops`): one gradient along the whole bar,

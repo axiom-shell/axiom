@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.config
 import qs.services.ui
-import qs.components.methods
+import qs.components.methods.bar
 import qs.components.reusable
 import qs.components.bar.look
 // Imported (though widgets load by URL) so qs scans what they import and

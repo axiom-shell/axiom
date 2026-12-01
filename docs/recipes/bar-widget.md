@@ -3,7 +3,7 @@
 A bar widget is a type users add to a bar from the bar editor's library. You write a `schema.yaml` and a QML file that declares data on `BarWidget`; the base draws it, colours it and handles the pointer.
 
 **Copy from** (`qml/components/bar/widgets/<Name>/`): `Weather` (polled data, a popout), `Updates` (a request, both buttons, a state field), `Bluetooth` (a one-tap action), `LockKeys` (`items`, `segmentData`, boxes). Each has its `schema.yaml` beside it.
-**Background:** [bar](../dev/bar.md), `qml/components/methods/ValueGraphics.qml`, [config](../dev/config.md) (`order:`), the type's `schema.yaml`
+**Background:** [bar](../dev/bar.md), `qml/components/methods/bar/ValueGraphics.qml`, [config](../dev/config.md) (`order:`), the type's `schema.yaml`
 
 ## Files
 1. `qml/components/bar/widgets/<Type>/<Type>.qml` (a purpose comment above the root) and `schema.yaml` beside it, which the build expands over `definitions/kinds/WidgetBase.yaml`; nothing else lists the type.

@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import qs.components.methods
+import qs.components.methods.bar
 import "bar/Fixtures.js" as Fixtures
 
 // BarEnrich's pure rules: a type's Auto color fields from the schema, the

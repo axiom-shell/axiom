@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import qs.components.methods
+import qs.components.methods.bar
 
 // Caps, segments, hit tests, outline specs and box rects (BarShapes)
 TestCase {
@@ -374,6 +374,38 @@ TestCase {
       "width": 3,
       "stroke": "ends"
     }), 3);
+  }
+
+  // The band a widget's box room keeps clear of: its outline's, 0 where
+  // no box is drawn or it has no outline
+  function test_box_band() {
+    const shape = (outline, capped) => ({
+          "name": "capsule",
+          "outline": outline,
+          "capped": capped ?? true
+        });
+    compare(BarShapes.boxBand(shape({
+      "width": 2,
+      "stroke": "solid"
+    })), 2, "a 2 px solid outline");
+    compare(BarShapes.boxBand(shape({
+      "width": 1,
+      "stroke": "double"
+    })), 3, "a double's three lines");
+    compare(BarShapes.boxBand(shape(null)), 0, "no outline");
+    compare(BarShapes.boxBand({
+      "name": "tab",
+      "outline": {
+        "width": 2,
+        "stroke": "solid"
+      },
+      "capped": true
+    }), 2, "a tab: its lines are centred across, so clearing its inner stroke takes the band on both sides");
+    compare(BarShapes.boxBand(shape({
+      "width": 2,
+      "stroke": "solid"
+    }, false)), 0, "no box drawn (an unboxed style)");
+    compare(BarShapes.boxBand(null), 0, "no shape");
   }
 
   // A run's ends keep their content (here 20 px across, centred: a

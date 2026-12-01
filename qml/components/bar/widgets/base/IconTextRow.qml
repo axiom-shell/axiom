@@ -5,6 +5,7 @@ import QtQuick
 import qs.config
 import qs.components.reusable
 import qs.components.methods
+import qs.components.methods.bar
 
 // The row that only draws, BarWidget's and SystemStats' segments': an icon
 // followed by a label, laid along the bar's main axis (the label is

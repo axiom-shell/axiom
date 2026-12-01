@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 
-import qs.components.methods
+import qs.components.methods.bar
 import qs.components.reusable
 
 // Split's icon part over a widget's background (WidgetBackground), filling

@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.config
-import qs.components.methods
+import qs.components.methods.bar
 
 // What a bar widget draws in on its bar (BarColors.widgetColors, memoised): its
 // color for its state, whether that's its Auto own color, where it sits

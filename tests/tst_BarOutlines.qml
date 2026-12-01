@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import qs.components.methods
+import qs.components.methods.bar
 
 // Outlines as SVG paths from one outline spec (BarOutlines)
 TestCase {

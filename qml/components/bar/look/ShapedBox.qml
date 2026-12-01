@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 
-import qs.components.methods
+import qs.components.methods.bar
 
 // A box in a bar's widget shape, filling its parent: its `outline` (what
 // BarShapes.outline takes beyond its size: caps, seams, open ends, a tab's

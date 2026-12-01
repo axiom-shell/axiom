@@ -3,7 +3,7 @@ import QtQuick
 
 import qs.services.compositor
 import qs.config
-import qs.components.methods
+import qs.components.methods.bar
 import qs.components.bar.widgets.base
 import qs.components.bar.look
 

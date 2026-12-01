@@ -3,6 +3,7 @@ import QtQuick
 
 import qs.config
 import qs.components.methods
+import qs.components.methods.bar
 
 // One cell look worked out once for a switcher (WorkspaceStrip,
 // WorkspaceGridStrip) or a popout (WorkspacePopoutPanel) and handed to its

@@ -50,7 +50,7 @@ BARCONFIG_PATHS = ["Bars.items[]"]
 # the merged values, `values.<key>`); the shadow alone stays flat on
 # barConfig, as shadow / shadowColor / shadowSize (BarLook.merge)
 BARSTYLE_PATHS = ["Bars.style", "Bars.items[].style"]
-BARSTYLE_LOOK = "qml/components/methods/BarLook.qml"
+BARSTYLE_LOOK = "qml/components/methods/bar/BarLook.qml"
 BARSTYLE_SHADOW = {"enabled": "shadow", "color": "shadowColor", "size": "shadowSize"}
 
 

@@ -26,9 +26,13 @@ QtObject {
     const middle = (count - 1) / 2;
     if (position === middle)
       return "circle";
-    if (vertical)
-      return position === 0 ? "keyboard_double_arrow_left" : position === count - 1 ? "keyboard_double_arrow_right" : position < middle ? "keyboard_arrow_left" : "keyboard_arrow_right";
-    return position === 0 ? "keyboard_double_arrow_up" : position === count - 1 ? "keyboard_double_arrow_down" : position < middle ? "keyboard_arrow_up" : "keyboard_arrow_down";
+    if (position === 0)
+      return vertical ? "keyboard_double_arrow_left" : "keyboard_double_arrow_up";
+    if (position === count - 1)
+      return vertical ? "keyboard_double_arrow_right" : "keyboard_double_arrow_down";
+    if (position < middle)
+      return vertical ? "keyboard_arrow_left" : "keyboard_arrow_up";
+    return vertical ? "keyboard_arrow_right" : "keyboard_arrow_down";
   }
 
   // The head for line `active` of `count`, across a bar `across` px thick

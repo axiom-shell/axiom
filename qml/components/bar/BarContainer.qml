@@ -5,6 +5,7 @@ import QtQuick
 import qs.config
 import qs.services.ui
 import qs.components.methods
+import qs.components.methods.bar
 import qs.components.hosts.popout
 import qs.components.reusable
 

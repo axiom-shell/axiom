@@ -285,7 +285,7 @@ WIDGET_OUTPUTS = ("colors drawnColors paint shownItems backgroundLevel backgroun
                   "barOffset barLength runPlace segmented pinStart fillsOnHover").split()
 WIDGET_COLOR_CALLS = qml_modules.WIDGET_COLOR_CALLS
 
-BAR_ENRICH = "qml/components/methods/BarEnrich.qml"
+BAR_ENRICH = "qml/components/methods/bar/BarEnrich.qml"
 # The windows with no layer service running (no LayerSlot), each with its
 # reason: the greeter runs in its own shell, the notice shows where no
 # parent shell does
@@ -1332,7 +1332,7 @@ def main():
     # the check is on where the name comes from.) Tests build looks from
     # BarStyle keys.
     for path, text in sources.items():
-        if path.startswith("tests/") or path == "qml/components/methods/BarLook.qml":
+        if path.startswith("tests/") or path == "qml/components/methods/bar/BarLook.qml":
             continue
         for n, line in enumerate(text.split("\n"), 1):
             m = re.search(r"\bwidgetStyle\b|\blook\.style\b", line.split("//")[0])
