@@ -163,9 +163,9 @@ TestCase {
     return [look.style, look.outline?.width ?? values.outlineWidth, look.outline?.stroke ?? values.outlineStroke, values.hoverFill, look.line?.width ?? values.lineWidth, look.line?.side ?? values.lineSide, look.textColor, look.shape.ends, look.shape.tabCorners, look.group.color, look.group.strokeColor, look.split?.icon ?? values.splitIcon, values.splitLabelFill, look.split?.labelColor ?? values.splitLabelColor, values.splitDivider, look.separators.color, look.separators.thickness, look.accentLine?.side ?? "none", look.accentLine?.color ?? values.accentLineColor, look.accentLine?.fade ?? values.accentLineFade, look.accentLine?.width ?? values.accentLineWidth];
   }
 
-  // `$bar.<key>` for a bar widget's x-showIf (BarLook.context)
+  // `$bar.<key>` for a bar widget's x-showIf (BarLookContext.context)
   function context(raw) {
-    const context = BarLook.context(BarLook.resolve(root.sectionOf(raw), {}, null));
+    const context = BarLookContext.context(BarLook.resolve(root.sectionOf(raw), {}, null));
     return root.styleKeys.reduce((out, key) => {
       out["$bar." + key] = context["$bar." + key];
       return out;

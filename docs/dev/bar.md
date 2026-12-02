@@ -106,8 +106,8 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 2. One trait record in `BarLook.table`, every field filled. New settings of its own become look fields in `resolve` (as `outline` and `line` are), null on other styles.
 3. A rule the traits can't state becomes a new trait field on every record, read where it's needed.
 4. Drawing code only if it draws something new: a piece in `qml/components/surfaces/bar/look/`, composed into `LookBox` or `WidgetBackground`, its shapes from the shape helpers and its colours from paint.
-5. Widgets' colour fields follow by themselves: they ask `$bar.<trait>` (`BarLook.contextTraits`), so a boxed, underlined or label-filling style shows the right fields. A new question a widget needs is a new context trait.
-6. Tests: `tst_BarLook` rows for its traits, `tst_BarWidgetStyle` rows for what it paints, the shape tests for any new shape (`tst_BarStyleMatrix`: › Testing).
+5. Widgets' colour fields follow by themselves: they ask `$bar.<trait>` (`BarLookContext.contextTraits`), so a boxed, underlined or label-filling style shows the right fields. A new question a widget needs is a new context trait.
+6. Tests: `tst_BarLook` rows for its traits, `tst_BarLookContext` rows for its context traits, `tst_BarWidgetStyle` rows for what it paints, the shape tests for any new shape (`tst_BarStyleMatrix`: › Testing).
 
 ## Known gaps
 - A bar reserving no space is laid over what the reserving bars leave, so it ends the connected run (`BarStacks.joinedFrom`) and an outer bar's popout covers it, pills included: that layout is the user's to avoid (reserve its space).

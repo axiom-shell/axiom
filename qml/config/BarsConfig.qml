@@ -180,10 +180,10 @@ QtObject {
   }
 
   // The look a bar's widgets draw in, as `$bar.<key>` for their options'
-  // `x-showIf` (BarLook.context): its BarStyle values, with shape and
+  // `x-showIf` (BarLookContext.context): its BarStyle values, with shape and
   // grouping as drawn
   function lookContext(barConfig) {
-    return BarLook.context(BarLook.resolve(BarStyle.values, barConfig?.style ?? {}, null));
+    return BarLookContext.context(BarLook.resolve(BarStyle.values, barConfig?.style ?? {}, null));
   }
 
   // The bars as saved (Bars.items): no previews, unexpanded

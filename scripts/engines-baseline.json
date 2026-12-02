@@ -25,14 +25,6 @@
       "withAutoColors:ternary"
     ]
   },
-  "qml/components/methods/bar/BarLook.qml": {
-    "shape": [
-      "BarLook:lines",
-      "resolve:lines",
-      "resolve:ternary",
-      "table:ternary"
-    ]
-  },
   "qml/components/methods/bar/BarOutlines.qml": {
     "shape": [
       "_offsetCap:lines",
@@ -153,7 +145,7 @@
     "facade-only": [
       "autoColorFields:BarEnrich",
       "lookContext:BarLook",
-      "lookContext:BarLook#2",
+      "lookContext:BarLookContext",
       "lookOf:BarLook",
       "referenceThickness:BarEnrich",
       "sectionNames:BarEnrich",
