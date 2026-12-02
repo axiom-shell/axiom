@@ -251,6 +251,44 @@ QtObject {
     };
   }
 
+  // What a bar draws when it draws nothing: no pills, islands, shapes or
+  // tabs, nothing decided to draw them with (`drawnInputs` null) and islands
+  // free to reach the whole `request.length`, as `_pillsOf` answers (a
+  // preview, whose record has no `band`, and a bar the model lacks)
+  function _noPillsOf(request) {
+    return {
+      "drawnInputs": null,
+      "pills": [],
+      "islands": [],
+      "shapes": [],
+      "tabs": [],
+      "islandStart": 0,
+      "islandEnd": request.length
+    };
+  }
+
+  // A request that names no bar of the model laid out: no sections, groups,
+  // pills or `drawnInputs`, nothing kept clear at either end and an
+  // `unknownBar` problem (`restLayoutOf`'s answer, from the `request`)
+  function _unknownBarOf(request) {
+    return Object.assign({
+      "sections": [],
+      "groupSpans": [],
+      "groups": [],
+      "endMargins": [0, 0],
+      "problems": [
+        {
+          "code": "unknownBar",
+          "key": request.id,
+          "detail": "no bar of that id in the model"
+        }
+      ],
+      "rules": {
+        "groups": null
+      }
+    }, root._noPillsOf(request));
+  }
+
   // The bar `request.id` names in `model.bars` laid out at rest: `{ sections,
   // groupSpans, groups, rules, pills, islands, shapes, tabs, drawnInputs,
   // endMargins, islandStart, islandEnd, problems }`, the groups of widgets
@@ -258,7 +296,9 @@ QtObject {
   // and the pills or islands they make in screen px; with no such bar, no
   // sections, groups, pills or `drawnInputs` (null) and no rule for them
   // (`rules.groups` null), nothing kept clear at either end and an
-  // `unknownBar` problem
+  // `unknownBar` problem; a `request.preview` lays out one section alone
+  // (BarSectionLayout.previewSectionAlone), with no pills, islands, shapes or
+  // tabs and nothing kept clear at either end
   function restLayoutOf(input) {
     const {
       request,
@@ -267,31 +307,10 @@ QtObject {
     } = input;
     const barConfig = model.bars.find(bar => bar.id === request.id);
     if (barConfig === undefined)
-      return {
-        "sections": [],
-        "groupSpans": [],
-        "groups": [],
-        "pills": [],
-        "islands": [],
-        "shapes": [],
-        "tabs": [],
-        "drawnInputs": null,
-        "endMargins": [0, 0],
-        "islandStart": 0,
-        "islandEnd": request.length,
-        "problems": [
-          {
-            "code": "unknownBar",
-            "key": request.id,
-            "detail": "no bar of that id in the model"
-          }
-        ],
-        "rules": {
-          "groups": null
-        }
-      };
+      return root._unknownBarOf(request);
+    const preview = request.preview === true;
     const measures = root._measuresOf(request);
-    const margin = root.endMargins({
+    const margin = preview ? [0, 0] : root.endMargins({
       "barConfig": barConfig,
       "env": env
     });
@@ -299,22 +318,24 @@ QtObject {
       "lists": measures.lists,
       "barConfig": barConfig,
       "length": request.length,
-      "margin": margin
+      "margin": margin,
+      "preview": preview
     });
     const grouped = root._groupsOf({
       "sections": sections,
       "mergeGap": barConfig.mergeGap
     });
-    return Object.assign({
-      "sections": sections,
-      "endMargins": margin,
-      "problems": measures.problems
-    }, grouped, root._pillsOf({
+    const pills = preview ? root._noPillsOf(request) : root._pillsOf({
       "barConfig": barConfig,
       "request": request,
       "env": env,
       "margin": margin,
       "grouped": grouped
-    }));
+    });
+    return Object.assign({
+      "sections": sections,
+      "endMargins": margin,
+      "problems": measures.problems
+    }, grouped, pills);
   }
 }

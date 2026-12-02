@@ -593,6 +593,24 @@ var modelInputs = {
     set.bars[0].edge = "left";
     return solveInput(set, "topSolid/top", chainWidgets());
   },
+  // The editor's preview as the host sends it (BarManager.previewLayoutOf):
+  // the lone preview bar (the bar model's record) and the left chain widgets
+  // as one section on a length with no bound (BAR-36)
+  "lonePreviewChain": () => {
+    const bar = BarEngine.model(modelInputs.lonePreview()).bars[0];
+    const input = solveInput(topSolid(), "topSolid/top", {
+      "left": chainWidgets().left
+    });
+    Object.assign(input.request, {
+      "id": bar.id,
+      "preview": true,
+      "length": Infinity
+    });
+    input.model = {
+      "bars": [bar]
+    };
+    return input;
+  },
   // The chain widgets on the pill bar (three pills, BAR-25) and on the island
   // bar (one island, BAR-26)
   "twoTopChain": () => solveInput(twoTop(), "twoTop/inner", chainWidgets()),

@@ -1116,6 +1116,62 @@ var rows = [
     }
   },
   {
+    "id": "BAR-36",
+    "why": "a preview lays its one section out alone: from the bar's start, no bound on its length, joined to nothing, nothing kept clear and nothing drawn (no pills, islands, shapes, tabs or what they are drawn from), and says so on every section",
+    "call": "solve",
+    "fixture": "lonePreviewChain",
+    "expect": {
+      "sections": [
+        {
+          "offset": 0,
+          "length": Infinity,
+          "mainPos": 0,
+          "joins": {
+            "start": false,
+            "end": false,
+            "startChain": false,
+            "endChain": false
+          },
+          "hidden": [],
+          "rules": {
+            "offset": "previewSectionAlone"
+          }
+        },
+        {
+          "mainPos": 0,
+          "rules": {
+            "offset": "previewSectionAlone"
+          }
+        },
+        {
+          "mainPos": 0,
+          "rules": {
+            "offset": "previewSectionAlone"
+          }
+        }
+      ],
+      "pills": {
+        "$count": 0
+      },
+      "islands": {
+        "$count": 0
+      },
+      "shapes": {
+        "$count": 0
+      },
+      "tabs": {
+        "$count": 0
+      },
+      "drawnInputs": null,
+      "endMargins": [0, 0],
+      "islandStart": 0,
+      "islandEnd": Infinity,
+      "problems": {
+        "$count": 0
+      }
+    }
+  },
+  {
     "id": "BAR-39",
     "why": "an island's automatic gap keeps the screen margin when no backend answered the compositor's gaps",
     "call": "islandGapsOf",
