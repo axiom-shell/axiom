@@ -136,9 +136,9 @@ QtObject {
   }
 
   // A bar's widgets with each Auto color field set to the color picked for
-  // it (BarEnrich.withAutoColors)
+  // it (BarAutoFields.withAutoColors)
   function withAutoColors(widgets, look) {
-    return BarEnrich.withAutoColors(widgets, look, root.enrichEnv());
+    return BarAutoFields.withAutoColors(widgets, look, root.enrichEnv());
   }
 
   // The thickness a bar's inner sizes (text scale, inner padding and gap)
@@ -146,11 +146,11 @@ QtObject {
   readonly property int referenceThickness: BarEnrich.referenceThickness
 
   // The bar's sections, start to end
-  readonly property var sectionNames: BarEnrich.sectionNames
+  readonly property var sectionNames: BarSections.sectionNames
   // Each widget type's Auto color fields: { type: { key: { role, gradient } } }: its
   // `x-autoColor` role, and whether it gives way to the bar's gradient
   // while Auto (an `accent` always, else `x-autoGradient`)
-  readonly property var autoColorFields: BarEnrich.autoColorFields(ConfigManager.configSchema)
+  readonly property var autoColorFields: BarAutoFields.autoColorFields(ConfigManager.configSchema)
 
   // How much further than half a connector gap past a transparent bar's
   // inner edge a box detached from it (a bar popout, a floating edge menu)

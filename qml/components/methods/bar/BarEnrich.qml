@@ -33,48 +33,121 @@ QtObject {
       islandGaps,
       env
     } = input;
+    // Its sizes, look and kind (_basisOf), then the record in its key
+    // order: across the bar, inside it, and how it hides and lies
+    const basis = root._basisOf({
+      barConfig,
+      islandGaps,
+      env
+    });
+    const bar = Object.assign(root._geometryOf(basis), root._insideOf(basis), root._hidingOf(basis));
+    bar.layerNamespace = root.layerNamespaceOf(bar);
+    if (basis.backdrop && basis.kind === "none") {
+      // The shade along its edge (BarContainer), and the room its fade past
+      // the bar takes in the window, reserved whether or not a shade shows,
+      // so the window never grows when the wallpaper changes
+      bar.scrim = basis.backdrop.scrim;
+      bar.scrimReach = Math.ceil(bar.depth / 2);
+    }
+    // How much less than its extent it reserves alone on its edge
+    // (reserveTrim). Where it lies among the other bars on its edge, what
+    // it reserves there and what its ends meet depend on the other bars on
+    // its screen: BarEngine.model adds them (BarEnds.withEnds).
+    bar.trim = root.reserveTrim(bar, gapsOut[basis.edge] ?? 0);
+    // The one fillet radius its flared tabs share (BarTabs.tabFillet):
+    // within the gap between widgets and the room at its ends
+    basis.look.shape.tabFillet = BarTabs.tabFillet(bar.radius, basis.thickness, basis.look.shape.tabCorners, bar.groupSpacing, BarEnds.tabEndRoom(bar, Object.assign(root.endsOptions(gapsOut, islandGaps, env), {
+      "radius": env.radius
+    })));
+    return bar;
+  }
+
+  // What `enrich`'s parts read (its basis): the bar's sizes, look and kind, its floating
+  // gap and hiding, and its palette
+  function _basisOf(input) {
+    const {
+      barConfig,
+      islandGaps,
+      env
+    } = input;
     const loc = ScreenEdge.fromConfig(barConfig.edge);
     // The bar is sized by its widgets, never the other way round, so no
     // setting can leave them cut off
     const thickness = barConfig.thickness;
     // How much bigger than a 26 px bar it is: what's inside it scales so
     const scale = thickness / root.referenceThickness;
-    const edgePadding = barConfig.edgePadding;
-    const innerPadding = Math.round(barConfig.innerPadding * scale);
     const innerGap = Math.round(barConfig.innerGap * scale);
-    const iconGap = innerGap * 1.5;
+    const sizes = {
+      "thickness": thickness,
+      "innerPadding": Math.round(barConfig.innerPadding * scale),
+      "innerGap": innerGap,
+      "iconGap": innerGap * 1.5
+    };
     // Its widget style, accents and shadow resolved (BarLook): its own
     // style's, each key it leaves null the Bars section's
-    const look = BarLook.resolve(env.barStyle, barConfig.style ?? {}, {
-      "thickness": thickness,
-      "innerPadding": innerPadding,
-      "innerGap": innerGap,
-      "iconGap": iconGap,
+    const look = BarLook.resolve(env.barStyle, barConfig.style ?? {}, Object.assign({}, sizes, {
       "radius": env.widgetRadius,
       "far": loc === ScreenEdge.Right || loc === ScreenEdge.Bottom
-    });
+    }));
     // What it draws as: its surface (one bar, a pill per group, none) and
     // whether that floats. With no surface it doesn't float.
     const kind = root.kindOf(barConfig);
-    const pills = kind === "pills";
-    const solid = kind === "solid";
-    // Floating bars are islands held off the edge: one along the bar, or
-    // one per group of widgets
-    const island = kind === "island" || kind === "islandPills";
+    const edge = ScreenEdge.name(loc);
+    const floatingGapAuto = barConfig.floatingGap === null;
+    // An auto-hiding bar reserves nothing unless pinned (ScreenEdgeManager
+    // sets `pinned`; BarStacks zones it by `reserves`)
+    const hidden = barConfig.hiddenByRule === true;
+    const autoHiding = hidden || barConfig.autoHide !== "never";
+    const colors = root._paletteOf(look, kind, env);
+    return Object.assign(sizes, {
+      barConfig,
+      env,
+      loc,
+      edge,
+      "edgePadding": barConfig.edgePadding,
+      look,
+      kind,
+      "solid": kind === "solid",
+      // Floating bars are islands held off the edge: one along the bar, or
+      // one per group of widgets
+      "island": kind === "island" || kind === "islandPills",
+      floatingGapAuto,
+      "floatingGap": floatingGapAuto ? islandGaps[edge] ?? 0 : barConfig.floatingGap,
+      hidden,
+      autoHiding,
+      "reserves": barConfig.reserveSpace && !autoHiding,
+      "palette": colors.palette,
+      "backdrop": colors.backdrop
+    });
+  }
+
+  // The look's colors, and with a wallpaper backdrop (`env.backdrop`) what
+  // they read on and the shade a transparent bar needs (backdropOf)
+  function _paletteOf(look, kind, env) {
+    const palette = BarPalette.palette(look, env.resolve, env.foreground, env.background);
+    const backdrop = root.backdropOf(kind, palette, env);
+    if (backdrop) {
+      palette.backs = backdrop.backs;
+      palette.scrim = backdrop.scrim;
+    }
+    return {
+      palette,
+      backdrop
+    };
+  }
+
+  // `enrich`'s record for its place and extent, from its basis (_basisOf): its
+  // ids, depth, where its widgets start, its kind, islands and pills
+  function _geometryOf(basis) {
     // Every bar but a solid one sits inside the screen border
-    const insideBorder = !solid && env.screenBorder;
+    const insideBorder = !basis.solid && basis.env.screenBorder;
     // What covers the bar's own pixels: the outer edge of a bar inside the
     // border lies on the border's stroke.
-    const outerCover = insideBorder ? env.borderWidth : 0;
+    const outerCover = insideBorder ? basis.env.borderWidth : 0;
     // Across: a full bar's extent, where its widgets start and how deep
     // its pills reach (BarEnds.crossGeometry: pills and solid alike; an
     // island's are its own, below)
-    const cross = BarEnds.crossGeometry(kind, thickness, edgePadding, root.endsOptions({}, {}, env));
-    // A pill covers the screen border's stroke where it joins it
-    const overlap = env.screenBorder ? env.borderWidth : 0;
-    // A pill's free ends sit the padding and its stroke out from its
-    // widgets, as its far side does
-    const pillGap = edgePadding + env.borderWidth;
+    const cross = BarEnds.crossGeometry(basis.kind, basis.thickness, basis.edgePadding, root.endsOptions({}, {}, basis.env));
     // Laid out like a tiled window: an island sits its floating gap in
     // from the border's stroke (or the bare screen edge), across the bar
     // and from both its ends (Automatic, null: the compositor's gaps_out on
@@ -83,80 +156,74 @@ QtObject {
     // the windows' edges), and holds the widgets and
     // their padding inside a stroke. Windows keep gaps_out from it, as from
     // a screen edge: gaps_in is only between windows.
-    const edge = ScreenEdge.name(loc);
-    const floatingGapAuto = barConfig.floatingGap === null;
-    const floatingGap = floatingGapAuto ? islandGaps[edge] ?? 0 : barConfig.floatingGap;
-    const islandNear = outerCover + floatingGap;
-    const islandDepth = env.borderWidth + edgePadding + thickness + edgePadding + env.borderWidth;
-    // An auto-hiding bar reserves nothing unless pinned (ScreenEdgeManager
-    // sets `pinned`; BarStacks zones it by `reserves`)
-    const hidden = barConfig.hiddenByRule === true;
-    const autoHiding = hidden || barConfig.autoHide !== "never";
-    const reserves = barConfig.reserveSpace && !autoHiding;
-    const borderShadowed = solid && env.screenBorder && reserves;
-    // Between the widgets within a section: a powerline's touch, and
-    // dividers drawn between them take their own room and margins
-    const separators = look.separators;
-    const groupSpacing = look.grouping === "powerline" ? 0 : separators.style !== "none" ? BarShapes.dividerGap(separators.style, separators.thickness, thickness, separators.gap) : barConfig.widgetGap;
-
-    // The look's colors, and with a wallpaper backdrop (`env.backdrop`) what
-    // they read on and the shade a transparent bar needs (backdropOf)
-    const palette = BarPalette.palette(look, env.resolve, env.foreground, env.background);
-    const backdrop = root.backdropOf(kind, palette, env);
-    if (backdrop) {
-      palette.backs = backdrop.backs;
-      palette.scrim = backdrop.scrim;
-    }
-    const vertical = loc === ScreenEdge.Left || loc === ScreenEdge.Right;
-    const screen = env.outputs.find(s => s.name === barConfig.monitor) ?? null;
-    const bar = {
-      "id": barConfig.id,
+    const islandNear = outerCover + basis.floatingGap;
+    const islandDepth = basis.env.borderWidth + basis.edgePadding + basis.thickness + basis.edgePadding + basis.env.borderWidth;
+    return {
+      "id": basis.barConfig.id,
       // The config entry's id: a bar on every monitor has one per screen
-      "sourceId": barConfig.sourceId ?? barConfig.id,
-      "enabled": barConfig.enabled,
-      "screenName": barConfig.monitor,
+      "sourceId": basis.barConfig.sourceId ?? basis.barConfig.id,
+      "enabled": basis.barConfig.enabled,
+      "screenName": basis.barConfig.monitor,
       // A pill bar is as thick as its pills, so the padding always fits
       // and nothing is left between them and the windows
-      "depth": island ? islandNear + islandDepth : cross.depth,
-      "thickness": thickness,
-      "edgePadding": edgePadding,
+      "depth": basis.island ? islandNear + islandDepth : cross.depth,
+      "thickness": basis.thickness,
+      "edgePadding": basis.edgePadding,
       // How far the widgets sit in from the bar's outer edge: an island's
       // past its gap, stroke and padding, else BarEnds.crossGeometry's
       // (centred in a solid or pill bar, past the padding with no surface)
-      "crossStart": island ? islandNear + env.borderWidth + edgePadding : cross.crossStart,
+      "crossStart": basis.island ? islandNear + basis.env.borderWidth + basis.edgePadding : cross.crossStart,
       // solid, pills, none (no surface), island, islandPills
-      "kind": kind,
-      "solid": solid,
-      "pills": pills,
-      "island": island,
-      "islandPills": kind === "islandPills",
+      "kind": basis.kind,
+      "solid": basis.solid,
+      "pills": basis.kind === "pills",
+      "island": basis.island,
+      "islandPills": basis.kind === "islandPills",
       // Where islands start, in from the bar window's outer edge and both
       // its ends, and the gap from their widgets to their ends
       "islandNear": islandNear,
-      "floatingGap": island ? floatingGap : 0,
+      "floatingGap": basis.island ? basis.floatingGap : 0,
       // Its floating gap is Automatic (the compositor's gaps_out)
-      "floatingGapAuto": floatingGapAuto,
-      "islandGap": env.borderWidth + edgePadding,
+      "floatingGapAuto": basis.floatingGapAuto,
+      "islandGap": basis.env.borderWidth + basis.edgePadding,
       "insideBorder": insideBorder,
       // A solid bar's inner stroke is the border strip's; with the border
       // off it draws its own, on its innermost pixels
-      "innerStroke": solid && !env.screenBorder,
-      "overlap": overlap,
-      "pillGap": pillGap,
-      "pillDepth": cross.pillDepth,
-      "widgetGap": barConfig.widgetGap,
+      "innerStroke": basis.solid && !basis.env.screenBorder,
+      // A pill covers the screen border's stroke where it joins it
+      "overlap": basis.env.screenBorder ? basis.env.borderWidth : 0,
+      // A pill's free ends sit the padding and its stroke out from its
+      // widgets, as its far side does
+      "pillGap": basis.edgePadding + basis.env.borderWidth,
+      "pillDepth": cross.pillDepth
+    };
+  }
+
+  // `enrich`'s record inside the bar, from its basis (_basisOf): its gaps,
+  // text, look, palette and shadow
+  function _insideOf(basis) {
+    const look = basis.look;
+    // Between the widgets within a section: a powerline's touch, and
+    // dividers drawn between them take their own room and margins
+    const groupSpacing = root._groupSpacing(look, basis.thickness, basis.barConfig.widgetGap);
+    // Cast by what the bar paints: a transparent one paints nothing. A
+    // solid bar reserving its edge under the border leaves it to the
+    // border, whose stroke is its inner edge (RoundedBorders)
+    const shadow = basis.kind !== "none" && !(basis.solid && basis.env.screenBorder && basis.reserves) && look.values.shadow;
+    return {
+      "widgetGap": basis.barConfig.widgetGap,
       "groupSpacing": groupSpacing,
       // Neighbouring groups closer than this share a pill (or an island)
-      "mergeGap": Math.max(barConfig.widgetGap, groupSpacing),
+      "mergeGap": Math.max(basis.barConfig.widgetGap, groupSpacing),
       // What's drawn inside the bar follows the bar, never the Widget
       // section (that's for panels, popouts and controls): its text, icons
       // and inner spacing scale with its thickness, as set at 26 px (its
       // text scale of Appearance's font size there)
-      "innerPadding": innerPadding,
-      "innerGap": innerGap,
+      "innerPadding": basis.innerPadding,
+      "innerGap": basis.innerGap,
       // The gap between an icon and its label (6 px at the default inner spacing of 4)
-      "iconGap": iconGap,
-      "fontSize": root.fontSize(env.baseFontSize, thickness, look.textScale),
+      "iconGap": basis.iconGap,
+      "fontSize": root.fontSize(basis.env.baseFontSize, basis.thickness, look.textScale),
       // Widget chips only, else the interior radius: pills and fillets keep
       // Appearance's, to meet the border
       "radius": look.radius,
@@ -164,23 +231,42 @@ QtObject {
       // gradient, separators and accent line (BarLook.resolve)
       "look": look,
       // The look's colors, resolved (BarPalette.palette)
-      "palette": palette,
+      "palette": basis.palette,
       // The gap a split widget keeps between its parts
       // (BarShapes.splitRoom), -1 on other styles
       "splitRoom": look.split ? look.split.room : -1,
-      // Cast by what the bar paints: a transparent one paints nothing. A
-      // solid bar reserving its edge under the border leaves it to the
-      // border, whose stroke is its inner edge (RoundedBorders)
-      "shadow": kind !== "none" && !borderShadowed && look.values.shadow,
+      "shadow": shadow,
       "shadowColor": look.values.shadowColor,
       "shadowSize": look.values.shadowSize,
       // How far past the bar a shadow reaches (its blur and offset), which
       // the bar window takes on its inner side
-      "shadowReach": kind !== "none" && !borderShadowed && look.values.shadow ? Math.ceil(look.values.shadowSize * 1.25) : 0,
+      "shadowReach": shadow ? Math.ceil(look.values.shadowSize * 1.25) : 0
+    };
+  }
+
+  // The gap between groups in a section: none for a powerline, a divider's
+  // room and margins with dividers, else the widget gap
+  function _groupSpacing(look, thickness, widgetGap) {
+    const separators = look.separators;
+    if (look.grouping === "powerline")
+      return 0;
+    if (separators.style === "none")
+      return widgetGap;
+    return BarShapes.dividerGap(separators.style, separators.thickness, thickness, separators.gap);
+  }
+
+  // `enrich`'s record for how the bar hides and where it lies, from its
+  // basis (_basisOf), with its widgets' Auto colors
+  function _hidingOf(basis) {
+    const barConfig = basis.barConfig;
+    const hidden = basis.hidden;
+    const vertical = basis.loc === ScreenEdge.Left || basis.loc === ScreenEdge.Right;
+    const screen = basis.env.outputs.find(s => s.name === barConfig.monitor) ?? null;
+    return {
       "lockCenter": barConfig.lockCenter,
       // never, always, whenCovered; what shows a hidden bar, and how long
       "autoHide": hidden ? "always" : barConfig.autoHide,
-      "autoHiding": autoHiding,
+      "autoHiding": basis.autoHiding,
       // A window rule hides it on its monitor: auto-hiding, reserving
       // nothing, revealed only at its edge (BarRevealManager hides it as
       // this turns on)
@@ -192,40 +278,21 @@ QtObject {
       "revealOnActivity": !hidden && barConfig.revealOnActivity,
       "revealFor": barConfig.revealFor,
       "timing": barConfig.timing,
-      "edgeName": edge,
+      "edgeName": basis.edge,
       // As configured: never for an auto-hiding bar (what its stack slot
       // and corners go by, so hiding, showing and pinning never move them)
-      "reserveSpace": reserves,
+      "reserveSpace": basis.reserves,
       // Each Auto color picked for its place on this bar
-      "widgets": root.withAutoColors(barConfig.widgets, look, env, palette),
+      "widgets": BarAutoFields.withAutoColors(barConfig.widgets, basis.look, basis.env, basis.palette),
       "vertical": vertical,
       // Along its screen's shorter edge: of two bars of a kind meeting at a
       // corner, it takes the corner (BarEnds)
       "shortEdge": screen ? BarEnds.onShortEdge(vertical, screen.width, screen.height) : vertical,
-      "left": loc === ScreenEdge.Left,
-      "right": loc === ScreenEdge.Right,
-      "top": loc === ScreenEdge.Top,
-      "bottom": loc === ScreenEdge.Bottom
+      "left": basis.loc === ScreenEdge.Left,
+      "right": basis.loc === ScreenEdge.Right,
+      "top": basis.loc === ScreenEdge.Top,
+      "bottom": basis.loc === ScreenEdge.Bottom
     };
-    bar.layerNamespace = root.layerNamespaceOf(bar);
-    if (backdrop && kind === "none") {
-      // The shade along its edge (BarContainer), and the room its fade past
-      // the bar takes in the window, reserved whether or not a shade shows,
-      // so the window never grows when the wallpaper changes
-      bar.scrim = backdrop.scrim;
-      bar.scrimReach = Math.ceil(bar.depth / 2);
-    }
-    // How much less than its extent it reserves alone on its edge
-    // (reserveTrim). Where it lies among the other bars on its edge, what
-    // it reserves there and what its ends meet depend on the other bars on
-    // its screen: BarEngine.model adds them (BarEnds.withEnds).
-    bar.trim = root.reserveTrim(bar, gapsOut[edge] ?? 0);
-    // The one fillet radius its flared tabs share (BarTabs.tabFillet):
-    // within the gap between widgets and the room at its ends
-    look.shape.tabFillet = BarTabs.tabFillet(bar.radius, thickness, look.shape.tabCorners, groupSpacing, BarEnds.tabEndRoom(bar, Object.assign(root.endsOptions(gapsOut, islandGaps, env), {
-      "radius": env.radius
-    })));
-    return bar;
   }
 
   // `enrich` with the screen's gaps (`env`) and what the owner gathers
@@ -387,89 +454,6 @@ QtObject {
     return 0;
   }
 
-  // A bar's widgets (by section) with each Auto color field (`x-autoColor`,
-  // left empty) set to the color BarAutoColors picks for it among its shown
-  // neighbours, seen against the bar or, filled and merged, the run
-  // (`look`'s autoContrast trait, BarLook), and those fields' roles as the
-  // widget's `autoColors` ({ key: { role, gradient } })
-  function withAutoColors(widgets, look, env, palette) {
-    const shown = [].concat(...root.sectionNames.map(section => (widgets?.[section] ?? []).map((widget, index) => ({
-            "section": section,
-            "index": index,
-            "widget": widget
-          })))).filter(entry => entry.widget.visible !== false);
-    const fields = shown.map(entry => {
-      const roles = env.autoColorFields[entry.widget.type] ?? {};
-      const properties = entry.widget.properties ?? {};
-      return {
-        "roles": Object.keys(roles).reduce((byKey, key) => {
-          byKey[key] = roles[key].role;
-          return byKey;
-        }, {}),
-        "gradient": roles,
-        "set": Object.keys(roles).filter(key => properties[key]).reduce((set, key) => {
-          set[key] = env.resolve(properties[key]);
-          return set;
-        }, {})
-      };
-    });
-    const seen = look.traits.autoContrast;
-    const named = name => ({
-          "name": name,
-          "color": env.resolve(name)
-        });
-    const picks = BarAutoColors.assign(fields, {
-      "accents": env.baseColorNames.slice(8).map(named),
-      "neutrals": env.baseColorNames.slice(1, 5).map(named),
-      "warning": named("warning"),
-      "critical": named("error"),
-      "rise": named(env.redForGains ? "error" : "success"),
-      "fall": named(env.redForGains ? "success" : "error"),
-      "backdrop": seen.onRun ? env.resolve(look.group.color) : palette?.backs?.[0] ?? env.background,
-      // A fill need only show on the bar; otherwise the color is text or a stroke
-      "minContrast": seen.minContrast
-    });
-    const result = Object.assign({}, widgets);
-    shown.forEach((entry, n) => {
-      if (Object.keys(picks[n]).length === 0)
-        return;
-      if (result[entry.section] === widgets[entry.section])
-        result[entry.section] = widgets[entry.section].slice();
-      result[entry.section][entry.index] = Object.assign({}, entry.widget, {
-        "properties": Object.assign({}, entry.widget.properties, picks[n]),
-        // Which of its fields are Auto ({ key: { role, gradient } }):
-        // whether each gives way to the bar's gradient
-        "autoColors": Object.keys(picks[n]).reduce((auto, key) => {
-          auto[key] = {
-            "role": fields[n].roles[key],
-            "gradient": fields[n].gradient[key].gradient
-          };
-          return auto;
-        }, {})
-      });
-    });
-    return result;
-  }
-
-  // Each widget type's Auto color fields from the config schema (the
-  // built config.schema.json): { type: { key: { role, gradient } } }: its
-  // `x-autoColor` role, and whether it gives way to the bar's gradient
-  // while Auto (an `accent` always, else `x-autoGradient`)
-  function autoColorFields(schema) {
-    return (schema?.definitions?.BarWidget?.oneOf ?? []).reduce((result, refObj) => {
-      const def = schema.definitions[refObj.$ref.replace("#/definitions/", "")];
-      const properties = def?.properties?.properties?.properties ?? {};
-      result[def?.properties?.type?.const] = Object.keys(properties).filter(key => properties[key]["x-autoColor"]).reduce((roles, key) => {
-        roles[key] = {
-          "role": properties[key]["x-autoColor"],
-          "gradient": properties[key]["x-autoColor"] === "accent" || properties[key]["x-autoGradient"] === true
-        };
-        return roles;
-      }, {});
-      return result;
-    }, {});
-  }
-
   // The thickness a bar's inner sizes (text scale, inner padding and gap)
   // are set at: they scale with the bar's thickness from there
   readonly property int referenceThickness: 26
@@ -492,7 +476,4 @@ QtObject {
       "rule": "fontScalesWithThickness"
     };
   }
-
-  // The bar's sections, start to end
-  readonly property var sectionNames: ["left", "center", "right"]
 }

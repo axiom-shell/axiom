@@ -491,4 +491,7 @@ QtObject {
       "rule": "lowestPriorityDrops"
     };
   }
+
+  // The bar's sections, start to end
+  readonly property var sectionNames: ["left", "center", "right"]
 }

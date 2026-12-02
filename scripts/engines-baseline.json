@@ -4,11 +4,6 @@
       "_drawn:BarPills"
     ]
   },
-  "qml/components/methods/bar/BarAutoColors.qml": {
-    "shape": [
-      "assign:ternary"
-    ]
-  },
   "qml/components/methods/bar/BarCells.qml": {
     "shape": [
       "cellContains:ternary",
@@ -16,13 +11,6 @@
       "cellSegment:ternary",
       "cellTab:ternary",
       "innerEdges:ternary"
-    ]
-  },
-  "qml/components/methods/bar/BarEnrich.qml": {
-    "shape": [
-      "enrich:lines",
-      "enrich:ternary",
-      "withAutoColors:ternary"
     ]
   },
   "qml/components/methods/bar/BarOutlines.qml": {
@@ -143,13 +131,13 @@
   },
   "qml/config/BarsConfig.qml": {
     "facade-only": [
-      "autoColorFields:BarEnrich",
+      "autoColorFields:BarAutoFields",
       "lookContext:BarLook",
       "lookContext:BarLookContext",
       "lookOf:BarLook",
       "referenceThickness:BarEnrich",
-      "sectionNames:BarEnrich",
-      "withAutoColors:BarEnrich"
+      "sectionNames:BarSections",
+      "withAutoColors:BarAutoFields"
     ]
   },
   "qml/services/ui/ScreenEdgeManager.qml": {

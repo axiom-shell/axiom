@@ -139,9 +139,9 @@ function themeEnv(colors) {
   };
 }
 
-// The Auto color fields of the schema's widget types (BarEnrich's)
+// The Auto color fields of the schema's widget types (BarAutoFields')
 function autoColorFields() {
-  return BarEnrich.autoColorFields(schema());
+  return BarAutoFields.autoColorFields(schema());
 }
 
 function env(over) {
