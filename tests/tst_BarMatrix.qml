@@ -564,21 +564,14 @@ TestCase {
     }
   ]
 
-  // The one BarEnds.withEnds call: the placed bars of a bar set, as the host
-  // gets them
-  function withEndsOf(setName) {
-    const input = Fixtures.withEndsInput(Fixtures[setName]());
-    return BarEnds.withEnds(input.bars, input.opts);
-  }
-
   // One placed bar of a bar set
   function barOf(setName, id) {
-    return root.withEndsOf(setName).find(bar => bar.id === id);
+    return Fixtures.withEndsOf(Fixtures[setName]()).find(bar => bar.id === id);
   }
 
   function withEndsCases() {
     const out = {};
-    root.barSets.forEach(name => root.withEndsOf(name).forEach(bar => out[`${name}/${bar.id}`] = Fixtures.withEndsValue(bar)));
+    root.barSets.forEach(name => Fixtures.withEndsOf(Fixtures[name]()).forEach(bar => out[`${name}/${bar.id}`] = Fixtures.withEndsValue(bar)));
     return out;
   }
 
@@ -1274,6 +1267,20 @@ TestCase {
     const chainedEdge = group => Object.keys(all[group]).filter(key => key.endsWith("/chainEdge")).join(",");
     compare(chainedEdge("pillRects"), "twoTop/inner/chainEdge");
     compare(chainedEdge("endReaches"), "twoTop/inner/chainEdge");
+  }
+
+  // `solve`'s outputs equal the functions' on the seven requests (the chain and chainEdge bars): its sections' fills and widget ids are the request's measures by index
+  function test_solve_matches_the_functions() {
+    const requests = root.chainBars.map(c => [c, Fixtures.chainWidgets()]).concat(root.chainEdgeBars.map(c => [c, Fixtures.chainEdgeWidgets()]));
+    compare(requests.length, 7);
+    for (const [c, widgets] of requests) {
+      const out = BarEngine.solve(Fixtures.solveInput(Fixtures[c.set](), c.key, widgets));
+      compare(out.problems, [], c.key);
+      ["left", "center", "right"].forEach((section, s) => {
+        compare(out.sections[s].fills, widgets[section].map(widget => widget.fills), `${c.key} ${section} fills`);
+        compare(out.sections[s].widgetIds, widgets[section].map((widget, index) => `${section}:${index}`), `${c.key} ${section} widgetIds`);
+      });
+    }
   }
 
   function test_matrix() {

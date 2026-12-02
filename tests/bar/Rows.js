@@ -456,6 +456,94 @@ var rows = [
     }
   },
   {
+    "id": "BAR-27",
+    "why": "a request that names no bar of the model is a problem and gets no sections",
+    "call": "solve",
+    "fixture": "topSolidUnknownBar",
+    "expect": {
+      "sections": {
+        "$count": 0
+      },
+      "problems": [
+        {
+          "code": "unknownBar",
+          "key": "missing"
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-41",
+    "why": "two measures at one index of a section keep the later one and say so",
+    "call": "solve",
+    "fixture": "topSolidDuplicateIndex",
+    "expect": {
+      "sections": [
+        {
+          "widgetIds": [
+            "left:0:later",
+            "left:1"
+          ]
+        },
+        {
+          "widgetIds": [
+            "center:0"
+          ]
+        },
+        {
+          "widgetIds": [
+            "right:0",
+            "right:1"
+          ]
+        }
+      ],
+      "problems": [
+        {
+          "code": "duplicateIndex",
+          "key": "top/left:0"
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-42",
+    "why": "an index of a section with no measure is a hole: it fills nothing and has no widget id",
+    "call": "solve",
+    "fixture": "topSolidHole",
+    "expect": {
+      "sections": [
+        {
+          "widgetIds": [
+            "left:0",
+            "left:1"
+          ]
+        },
+        {
+          "widgetIds": [
+            "center:0"
+          ]
+        },
+        {
+          "fills": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "widgetIds": [
+            "right:0",
+            "",
+            "",
+            "right:1"
+          ]
+        }
+      ],
+      "problems": {
+        "$count": 0
+      }
+    }
+  },
+  {
     "id": "BAR-28",
     "why": "a crowded bar drops the lowest priority first and never a spacer",
     "call": "dropOrder",

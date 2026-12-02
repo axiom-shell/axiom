@@ -18,8 +18,13 @@
 //     Bar entries), env (overrides for Fixtures.env), gapsOut, islandGaps
 //     (px per edge name), hiddenOn (screen names), pinned ({ [barId]: true }) }
 //   Fixtures.withEndsInput(set)   { bars, opts }: BarEnds.withEnds' arguments
+//   Fixtures.withEndsOf(set)   the set's placed bars (BarEnds.withEnds)
 //   Fixtures.modelInput(set, screenName)   BarEngine.model's input for a
 //     set's run on one screen; Fixtures.modelInputs the rows' inputs by name
+//   Fixtures.solveInput(set, barKey, widgets)   BarEngine.solve's input for
+//     a chain bar ("<set>/<bar id>") laid out at rest with `widgets`
+//     (chainWidgets() or chainEdgeWidgets()); the rows' solve inputs are in
+//     Fixtures.modelInputs too
 //   Fixtures.sampleInput(rawOver, envOver)   its input for a lone sample bar
 //   Fixtures.barConfigOf(rawOver, envOver)   { barConfig, env } of bar()
 //   Fixtures.withEndsValue(bar)   the string the withEnds group records
@@ -426,6 +431,13 @@ function withEndsInput(set) {
   };
 }
 
+// The placed bars of a set, as the host gets them: the one
+// BarEnds.withEnds call over withEndsInput
+function withEndsOf(set) {
+  const input = withEndsInput(set);
+  return BarEnds.withEnds(input.bars, input.opts);
+}
+
 // BarEngine.model's input for a bar set's run on one screen, as the live
 // owner builds it: the set's bars on `screenName`, the env with the set's
 // gaps, the set's window-rule hides and pins, no wallpaper backdrop
@@ -470,6 +482,34 @@ function sampleInput(rawOver, envOver) {
   };
 }
 
+// BarEngine.solve's input for the chain bar `barKey` ("<set>/<bar id>") of
+// `set` at rest, built from the builders alone: each widget of `widgets`
+// (by section) as the measure a host sends, its `index` its place in the
+// section, the length chainLengths()'s, the model the set's placed bars
+function solveInput(set, barKey, widgets) {
+  const id = barKey.split("/")[1];
+  const entry = set.bars.find(bar => bar.id === id);
+  return {
+    "request": {
+      "id": id,
+      "start": 0,
+      "length": chainLengths()[barKey],
+      "measures": [].concat(...Object.keys(widgets).map(section => widgets[section].map((widget, index) => Object.assign({
+            "screenName": entry.monitor,
+            "barId": id,
+            "widgetId": `${section}:${index}`,
+            "section": section,
+            "index": index
+          }, widget))))
+    },
+    "model": {
+      "bars": withEndsOf(set)
+    },
+    "env": modelInput(set, entry.monitor).env,
+    "tuning": BarEngine.tuning
+  };
+}
+
 // topSolid's bar run as the editor's draft: no screen, no state
 function _topSolidDraft() {
   const input = modelInput(topSolid(), "DP-1");
@@ -493,6 +533,25 @@ var modelInputs = {
   "topIsland": () => modelInput(topIsland(), "DP-1"),
   "topIslandPills": () => modelInput(topIslandPills(), "DP-1"),
   "topTransparentBorder": () => modelInput(topTransparentBorder(), "DP-1"),
+  // The solve inputs, topSolid's bar at rest with the chain widgets: a
+  // request that names no bar, a second measure at one index, a hole
+  "topSolidUnknownBar": () => {
+    const input = solveInput(topSolid(), "topSolid/top", chainWidgets());
+    input.request.id = "missing";
+    return input;
+  },
+  "topSolidDuplicateIndex": () => {
+    const input = solveInput(topSolid(), "topSolid/top", chainWidgets());
+    input.request.measures.push(Object.assign({}, input.request.measures[0], {
+      "widgetId": "left:0:later"
+    }));
+    return input;
+  },
+  "topSolidHole": () => {
+    const input = solveInput(topSolid(), "topSolid/top", chainWidgets());
+    input.request.measures.filter(measure => measure.section === "right").pop().index = 3;
+    return input;
+  },
   // The draft bar as the editor runs it: unexpanded (no screen)
   "topSolidDraft": () => _topSolidDraft(),
   // The editor's live lone bar: 26 px thick, along the top, standing alone
