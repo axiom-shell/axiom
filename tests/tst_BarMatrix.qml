@@ -16,7 +16,9 @@ import "bar/BarMatrix.js" as Matrix
 // value, found by reading the host's binding over the bar, and says which),
 // over a field of the bar set, or over a bar built through the real enrich
 // and withEnds (Fixtures). The chain cases are the host's calls on one bar
-// with Fixtures.chainWidgets() laid out at rest.
+// with Fixtures.chainWidgets() laid out at rest; the chainEdge cases are the
+// same on three bars with Fixtures.chainEdgeWidgets() (spacers, a divider,
+// an empty widget and a segmented one).
 TestCase {
   id: root
 
@@ -301,6 +303,267 @@ TestCase {
     }
   ]
 
+  // Fixtures.chainEdgeWidgets() laid out at rest, as the host computes it on
+  // each chainEdge bar (the insets from the default look: BarSizes.insets
+  // over each widget's contentAcross; the rest from BarContainer and
+  // WidgetGroup): per section (left, center, right), WidgetGroup.measures,
+  // _shown, preferredLength, minimumLength, fillCount, _drawn, _insetPlaces
+  // and _section (the insets' inputs); the center's layoutHang and
+  // centerParts; and per bar (by key) its endMargins, each section's slot
+  // (BarContainer.slots: length, and the center's leadShare and trailShare
+  // with a locked center) and its allocation's sizes at rest, with the
+  // fill weights a locked center's spacers get
+  readonly property var chainEdge: ({
+      "measures": [[
+          {
+            "pref": 122,
+            "min": 122,
+            "priority": 5,
+            "divides": false,
+            "fill": false
+          },
+          {
+            "pref": 0,
+            "min": 0,
+            "priority": 0,
+            "divides": false,
+            "fill": true
+          },
+          {
+            "pref": 92,
+            "min": 92,
+            "priority": 4,
+            "divides": false,
+            "fill": false
+          }
+        ], [
+          {
+            "pref": 0,
+            "min": 0,
+            "priority": 0,
+            "divides": false,
+            "fill": true
+          },
+          {
+            "pref": 164,
+            "min": 164,
+            "priority": 5,
+            "divides": false,
+            "fill": false
+          },
+          {
+            "pref": 0,
+            "min": 0,
+            "priority": 0,
+            "divides": false,
+            "fill": true
+          }
+        ], [
+          {
+            "pref": 8,
+            "min": 8,
+            "priority": 5,
+            "divides": true,
+            "fill": false
+          },
+          {
+            "pref": 0,
+            "min": 0,
+            "priority": 5,
+            "divides": false,
+            "fill": false
+          },
+          {
+            "pref": 100,
+            "min": 100,
+            "priority": 5,
+            "divides": false,
+            "fill": false
+          },
+          {
+            "pref": 60,
+            "min": 60,
+            "priority": 4,
+            "divides": false,
+            "fill": false
+          }
+        ]],
+      "shown": [[true, true, true], [true, true, true], [true, false, true, true]],
+      "preferredLength": [218, 164, 176],
+      "minimumLength": [218, 164, 176],
+      "fillCount": [1, 2, 0],
+      "drawn": [[true, false, true], [false, true, false], [false, null, true, false]],
+      "places": [[
+          {
+            "run": 0,
+            "index": 0,
+            "count": 2
+          },
+          null,
+          {
+            "run": 0,
+            "index": 1,
+            "count": 2
+          }
+        ], [null,
+          {
+            "run": 0,
+            "index": 0,
+            "count": 1
+          },
+          null], [null, null,
+          {
+            "run": 0,
+            "index": 0,
+            "count": 1
+          },
+          null]],
+      "sections": [
+        {
+          "first": 0,
+          "last": 2,
+          "startJoined": false,
+          "endJoined": false
+        },
+        {
+          "first": 1,
+          "last": 1,
+          "startJoined": false,
+          "endJoined": false
+        },
+        {
+          "first": 0,
+          "last": 3,
+          "startJoined": false,
+          "endJoined": false
+        }
+      ],
+      "layoutHang": {
+        "lead": 0,
+        "trail": 0
+      },
+      "centerParts": {
+        "lead": 0,
+        "core": 164,
+        "trail": 0,
+        "leadFills": 1,
+        "trailFills": 1
+      },
+      "bars": {
+        "topSolid/top": {
+          "margin": [8, 8],
+          "length": [702, 1658, 176],
+          "leadShare": 484,
+          "trailShare": 1010,
+          "sizes": [[122, 484, 92], [484, 164, 1010], [8, 0, 100, 60]],
+          "weights": [484, 0, 1010]
+        },
+        "topSlidingCenter/top": {
+          "margin": [8, 8],
+          "length": [877.3333333333334, 1482.6666666666667, 176],
+          "sizes": [[122, 659, 92], [659, 164, 659], [8, 0, 100, 60]],
+          "weights": undefined
+        },
+        "twoTop/inner": {
+          "margin": [1, 1],
+          "length": [706, 1670, 176],
+          "leadShare": 488,
+          "trailShare": 1018,
+          "sizes": [[122, 488, 92], [488, 164, 1018], [8, 0, 100, 60]],
+          "weights": [488, 0, 1018]
+        }
+      }
+    })
+
+  // The three chainEdge bars: BarContainer.groupSpans of each (the drawn
+  // groups along the bar at rest: a spacer given room splits the left
+  // section's, and the right section's divider facing the center hangs in
+  // the gap, outside its group). Each bar's length is
+  // Fixtures.chainLengths().
+  readonly property var chainEdgeBars: [
+    {
+      "key": "topSolid/top",
+      "set": "topSolid",
+      "id": "top",
+      "spans": [
+        {
+          "start": 8,
+          "end": 130,
+          "section": 0
+        },
+        {
+          "start": 618,
+          "end": 710,
+          "section": 0
+        },
+        {
+          "start": 1198,
+          "end": 1362,
+          "section": 1
+        },
+        {
+          "start": 2388,
+          "end": 2552,
+          "section": 2
+        }
+      ]
+    },
+    {
+      "key": "topSlidingCenter/top",
+      "set": "topSlidingCenter",
+      "id": "top",
+      "spans": [
+        {
+          "start": 8,
+          "end": 130,
+          "section": 0
+        },
+        {
+          "start": 793,
+          "end": 885,
+          "section": 0
+        },
+        {
+          "start": 1549,
+          "end": 1713,
+          "section": 1
+        },
+        {
+          "start": 2388,
+          "end": 2552,
+          "section": 2
+        }
+      ]
+    },
+    {
+      "key": "twoTop/inner",
+      "set": "twoTop",
+      "id": "inner",
+      "spans": [
+        {
+          "start": 1,
+          "end": 123,
+          "section": 0
+        },
+        {
+          "start": 615,
+          "end": 707,
+          "section": 0
+        },
+        {
+          "start": 1199,
+          "end": 1363,
+          "section": 1
+        },
+        {
+          "start": 2397,
+          "end": 2561,
+          "section": 2
+        }
+      ]
+    }
+  ]
+
   // The one BarEnds.withEnds call: the placed bars of a bar set, as the host
   // gets them
   function withEndsOf(setName) {
@@ -330,6 +593,9 @@ TestCase {
     // chain: Fixtures.chainWidgets() on each chain bar; the lengths, the margins and the sections' values as the host has them at rest
     for (const c of root.chainBars)
       out[`${c.key}/chain`] = JSON.stringify(BarSections.layoutSections(root.chain.preferredLength, root.chain.minimumLength, Fixtures.chainLengths()[c.key], c.margin, root.sectionGaps, root.barOf(c.set, c.id).lockCenter, root.noHang, root.chain.fillCount, root.chain.centerParts));
+    // chainEdge: Fixtures.chainEdgeWidgets() on each chainEdge bar; the margins as chain's, centerHang: the center's layoutHang
+    for (const c of root.chainEdgeBars)
+      out[`${c.key}/chainEdge`] = JSON.stringify(BarSections.layoutSections(root.chainEdge.preferredLength, root.chainEdge.minimumLength, Fixtures.chainLengths()[c.key], root.chainEdge.bars[c.key].margin, root.sectionGaps, root.barOf(c.set, c.id).lockCenter, root.chainEdge.layoutHang, root.chainEdge.fillCount, root.chainEdge.centerParts));
     return out;
   }
 
@@ -341,6 +607,9 @@ TestCase {
         out[`${set}/top/${c.name}`] = JSON.stringify(BarSections.sectionRooms(c.pref, 2560, [8, 8], root.sectionGaps, root.barOf(set, "top").lockCenter, root.noHang, c.centerParts));
     for (const c of root.chainBars)
       out[`${c.key}/chain`] = JSON.stringify(BarSections.sectionRooms(root.chain.preferredLength, Fixtures.chainLengths()[c.key], c.margin, root.sectionGaps, root.barOf(c.set, c.id).lockCenter, root.noHang, root.chain.centerParts));
+    // chainEdge: as layoutSections'
+    for (const c of root.chainEdgeBars)
+      out[`${c.key}/chainEdge`] = JSON.stringify(BarSections.sectionRooms(root.chainEdge.preferredLength, Fixtures.chainLengths()[c.key], root.chainEdge.bars[c.key].margin, root.sectionGaps, root.barOf(c.set, c.id).lockCenter, root.chainEdge.layoutHang, root.chainEdge.centerParts));
     return out;
   }
 
@@ -368,6 +637,9 @@ TestCase {
     // chain: the measures of Fixtures.chainWidgets() on each chain bar
     for (const c of root.chainBars)
       out[`${c.key}/chain`] = JSON.stringify(BarSections.overflowHidden(root.chain.measures, Fixtures.chainLengths()[c.key], c.margin, root.sectionGaps, root.barOf(c.set, c.id).groupSpacing, root.barOf(c.set, c.id).lockCenter));
+    // chainEdge: the measures of Fixtures.chainEdgeWidgets() on each chainEdge bar
+    for (const c of root.chainEdgeBars)
+      out[`${c.key}/chainEdge`] = JSON.stringify(BarSections.overflowHidden(root.chainEdge.measures, Fixtures.chainLengths()[c.key], root.chainEdge.bars[c.key].margin, root.sectionGaps, root.barOf(c.set, c.id).groupSpacing, root.barOf(c.set, c.id).lockCenter));
     return out;
   }
 
@@ -421,6 +693,9 @@ TestCase {
     // chain: each non-empty section of Fixtures.chainWidgets() on each chain bar, its fill weights unset
     for (const c of root.chainBars)
       ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chain-${section}`] = JSON.stringify(BarSizes.allocate(root.chain.measures[s], root.chain.shown[s], root.chain.length[s], root.barOf(c.set, c.id).groupSpacing, undefined)));
+    // chainEdge: each section of Fixtures.chainEdgeWidgets() on each chainEdge bar, in its slot; the weights: a locked center's (centerFillWeights), unset otherwise and on the sides
+    for (const c of root.chainEdgeBars)
+      ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chainEdge-${section}`] = JSON.stringify(BarSizes.allocate(root.chainEdge.measures[s], root.chainEdge.shown[s], root.chainEdge.bars[c.key].length[s], root.barOf(c.set, c.id).groupSpacing, s === 1 ? root.chainEdge.bars[c.key].weights : undefined)));
     return out;
   }
 
@@ -445,6 +720,9 @@ TestCase {
     // chain: BarContainer.groupSpans on each chain bar
     for (const c of root.chainBars)
       out[`${c.key}/chain`] = JSON.stringify(BarPills.mergeGroups(c.spans, root.barOf(c.set, c.id).mergeGap));
+    // chainEdge: BarContainer.groupSpans on each chainEdge bar
+    for (const c of root.chainEdgeBars)
+      out[`${c.key}/chainEdge`] = JSON.stringify(BarPills.mergeGroups(c.spans, root.barOf(c.set, c.id).mergeGap));
     return out;
   }
 
@@ -525,6 +803,29 @@ TestCase {
         "start": 2405,
         "end": 2561,
         "members": [2]
+      }
+    ], inner.pillGap, 48, 1.5, Fixtures.chainLengths()["twoTop/inner"], [inner.ends.start.joinable, inner.ends.end.joinable]));
+    // chainEdge: BarContainer.mergedGroups of twoTop/inner at rest (a spacer given room splits the left section's group)
+    out["twoTop/inner/chainEdge"] = JSON.stringify(BarPills.pillRects([
+      {
+        "start": 1,
+        "end": 123,
+        "members": [0]
+      },
+      {
+        "start": 615,
+        "end": 707,
+        "members": [1]
+      },
+      {
+        "start": 1199,
+        "end": 1363,
+        "members": [2]
+      },
+      {
+        "start": 2397,
+        "end": 2561,
+        "members": [3]
       }
     ], inner.pillGap, 48, 1.5, Fixtures.chainLengths()["twoTop/inner"], [inner.ends.start.joinable, inner.ends.end.joinable]));
     return out;
@@ -705,6 +1006,33 @@ TestCase {
       for (const name in cases)
         out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarPills.endReaches(cases[name][0], cases[name][1], b.length, root.barOf(b.set, b.id).mergeGap, 24));
     }
+    // chainEdge: BarContainer.groupPills of twoTop/inner at rest, no request (its pill bar's one call)
+    out["twoTop/inner/chainEdge"] = JSON.stringify(BarPills.endReaches([
+      {
+        "start": 0,
+        "length": 128,
+        "startJoined": true,
+        "endJoined": false
+      },
+      {
+        "start": 610,
+        "length": 102,
+        "startJoined": false,
+        "endJoined": false
+      },
+      {
+        "start": 1194,
+        "length": 174,
+        "startJoined": false,
+        "endJoined": false
+      },
+      {
+        "start": 2392,
+        "length": 170,
+        "startJoined": false,
+        "endJoined": true
+      }
+    ], [], Fixtures.chainLengths()["twoTop/inner"], root.barOf("twoTop", "inner").mergeGap, 24));
     return out;
   }
 
@@ -724,6 +1052,9 @@ TestCase {
     // chain: each non-empty section's _drawn of Fixtures.chainWidgets() on each chain bar
     for (const c of root.chainBars)
       ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chain-${section}`] = JSON.stringify(BarSizes.runs(root.chain.drawn[s])));
+    // chainEdge: each section's _drawn of Fixtures.chainEdgeWidgets() on each chainEdge bar (a spacer given room is shown without a background)
+    for (const c of root.chainEdgeBars)
+      ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chainEdge-${section}`] = JSON.stringify(BarSizes.runs(root.chainEdge.drawn[s])));
     return out;
   }
 
@@ -819,6 +1150,62 @@ TestCase {
     return out;
   }
 
+  function edgeHangCases() {
+    const out = {};
+    // chainEdge: each section's drawnHang on each chainEdge bar: the sizes
+    // as allocated, the section's dividers (Separators, not spacers), the
+    // bar's groupSpacing
+    for (const c of root.chainEdgeBars)
+      ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chainEdge-${section}`] = JSON.stringify(BarSizes.edgeHang(root.chainEdge.bars[c.key].sizes[s], root.chainEdge.measures[s].map(m => m.divides && !m.fill), root.barOf(c.set, c.id).groupSpacing)));
+    return out;
+  }
+
+  function centerPartsCases() {
+    const out = {};
+    // chainEdge: the center's centerParts on each chainEdge bar, laid out at its preferred sizes
+    for (const c of root.chainEdgeBars)
+      out[`${c.key}/chainEdge-center`] = JSON.stringify(BarSizes.centerParts(root.chainEdge.measures[1], root.chainEdge.shown[1], root.barOf(c.set, c.id).groupSpacing, "pref"));
+    return out;
+  }
+
+  function centerFillWeightsCases() {
+    const out = {};
+    // chainEdge: the center's weights where the center is locked, from the
+    // slot's leadShare and trailShare (BarContainer.slots)
+    for (const c of root.chainEdgeBars)
+      if (root.barOf(c.set, c.id).lockCenter)
+        out[`${c.key}/chainEdge-center`] = JSON.stringify(BarSizes.centerFillWeights(root.chainEdge.measures[1], root.chainEdge.bars[c.key].leadShare, root.chainEdge.bars[c.key].trailShare));
+    return out;
+  }
+
+  function marksCases() {
+    const out = {};
+    // chainEdge: each section's marks on each chainEdge bar: the sizes as
+    // allocated, the widgets' dividers (divides) and spacers (fill), no end
+    // joined
+    for (const c of root.chainEdgeBars)
+      ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chainEdge-${section}`] = JSON.stringify(BarRuns.marks(root.chainEdge.bars[c.key].sizes[s], root.chainEdge.measures[s].map(m => m.divides), root.chainEdge.measures[s].map(m => m.fill), false)));
+    return out;
+  }
+
+  function insetsCases() {
+    const out = {};
+    // chainEdge: each widget of Fixtures.chainEdgeWidgets() on each
+    // chainEdge bar: ctx, the default look's BarRuns.context (rounded,
+    // separate, opaque, 26 across); place and section: WidgetGroup's
+    // _insetPlaces and _section
+    const ctx = Fixtures.runContext("rounded", "separate", true, 26);
+    const widgets = Fixtures.chainEdgeWidgets();
+    for (const c of root.chainEdgeBars)
+      ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chainEdge-${section}`] = JSON.stringify(widgets[section].map((w, i) => BarSizes.insets(ctx, root.chainEdge.places[s][i], {
+            "background": w.hasBackground,
+            "segments": w.segments,
+            "fills": w.fills,
+            "contentAcross": w.contentAcross
+          }, i, root.chainEdge.sections[s]))));
+    return out;
+  }
+
   function groups() {
     return {
       "withEnds": root.withEndsCases(),
@@ -832,13 +1219,18 @@ TestCase {
       "endReaches": root.endReachesCases(),
       "runs": root.runsCases(),
       "tabBounds": root.tabBoundsCases(),
-      "tabLimits": root.tabLimitsCases()
+      "tabLimits": root.tabLimitsCases(),
+      "edgeHang": root.edgeHangCases(),
+      "centerParts": root.centerPartsCases(),
+      "centerFillWeights": root.centerFillWeightsCases(),
+      "marks": root.marksCases(),
+      "insets": root.insetsCases()
     };
   }
 
   function test_groups_cover_every_set() {
     const all = root.groups();
-    compare(Object.keys(all).join(","), "withEnds,layoutSections,sectionRooms,overflowHidden,allocate,mergeGroups,pillRects,islandRects,endReaches,runs,tabBounds,tabLimits");
+    compare(Object.keys(all).join(","), "withEnds,layoutSections,sectionRooms,overflowHidden,allocate,mergeGroups,pillRects,islandRects,endReaches,runs,tabBounds,tabLimits,edgeHang,centerParts,centerFillWeights,marks,insets");
     for (const group in all)
       verify(Object.keys(all[group]).length > 0, `${group} has cases`);
     compare(root.barSets.join(","), "topSolid,topSolidHidden,topSlidingCenter,twoTop,leftPillsTopTransparent,autoHidePinned,twoScreens,topIsland,topIslandPills,topTransparentBorder");
@@ -846,7 +1238,7 @@ TestCase {
       for (const bar of Fixtures[name]().bars)
         verify(`${name}/${bar.id}` in all.withEnds, `withEnds has ${name}/${bar.id}`);
     const lengths = Fixtures.chainLengths();
-    compare(Object.keys(lengths).join(","), root.chainBars.map(c => c.key).join(","));
+    compare(Object.keys(lengths).sort().join(","), root.chainBars.concat(root.chainEdgeBars).map(c => c.key).filter((key, i, keys) => keys.indexOf(key) === i).sort().join(","));
     const widgets = Fixtures.chainWidgets();
     for (const section in widgets)
       for (const widget of widgets[section]) {
@@ -862,10 +1254,26 @@ TestCase {
         for (const section of sections)
           verify(`${c.key}/chain-${section}` in all[group], `${group} has ${c.key}/chain-${section}`);
     }
+    const edgeWidgets = Fixtures.chainEdgeWidgets();
+    const edgeAll = [].concat(edgeWidgets.left, edgeWidgets.center, edgeWidgets.right);
+    verify(edgeAll.some(w => w.fills), "chainEdge has a spacer");
+    verify(edgeAll.some(w => w.divides), "chainEdge has a divider");
+    verify(edgeAll.some(w => !w.hasContent && !w.fills), "chainEdge has an empty widget");
+    verify(edgeAll.some(w => w.segments), "chainEdge has a segmented widget");
+    for (const c of root.chainEdgeBars) {
+      for (const group of ["layoutSections", "sectionRooms", "overflowHidden", "mergeGroups"])
+        verify(`${c.key}/chainEdge` in all[group], `${group} has ${c.key}/chainEdge`);
+      for (const group of ["allocate", "runs", "edgeHang", "insets", "marks"])
+        for (const section of sections)
+          verify(`${c.key}/chainEdge-${section}` in all[group], `${group} has ${c.key}/chainEdge-${section}`);
+    }
     const chained = group => Object.keys(all[group]).filter(key => key.endsWith("/chain")).join(",");
     compare(chained("pillRects"), "twoTop/inner/chain");
     compare(chained("islandRects"), "topIsland/top/chain");
     compare(chained("tabBounds"), "topIsland/top/chain,topTransparentBorder/top/chain");
+    const chainedEdge = group => Object.keys(all[group]).filter(key => key.endsWith("/chainEdge")).join(",");
+    compare(chainedEdge("pillRects"), "twoTop/inner/chainEdge");
+    compare(chainedEdge("endReaches"), "twoTop/inner/chainEdge");
   }
 
   function test_matrix() {

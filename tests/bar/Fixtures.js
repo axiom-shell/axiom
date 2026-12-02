@@ -24,6 +24,8 @@
 //   Fixtures.barConfigOf(rawOver, envOver)   { barConfig, env } of bar()
 //   Fixtures.withEndsValue(bar)   the string the withEnds group records
 //   Fixtures.chainWidgets()   the widget measures the chain cases lay out
+//   Fixtures.chainEdgeWidgets()   the second chain set: spacers, a divider,
+//     an empty widget and a segmented one
 //   Fixtures.chainLengths()   each chain bar's length at rest
 //   Fixtures.measure(pref, min, priority), Fixtures.spacer(minGap)   a
 //     widget's measure and a spacer's, as the layout tests lay them out
@@ -619,12 +621,86 @@ function chainWidgets() {
   };
 }
 
+// The second chain set, in the shape of chainWidgets(): what the first leaves
+// out. A spacer (a Spacer sizes 0 and fills, so it has no content and no
+// background), a divider (a Separator sized 8, a fixed size of its own
+// `size` setting: it divides and has no background), an empty widget (a text
+// widget with nothing to show: a background, no content, so it takes no
+// room) and a segmented one (it lays its parts out as the run's segments,
+// which keep their own room). The locked center's spacers take the room its
+// pinned widget leaves (centerFillWeights), a spacer given room splits a
+// group, and the right section's divider faces the center.
+function chainEdgeWidgets() {
+  const widget = (preferred, minimum, priority, hasBackground, contentAcross) => ({
+    "preferred": preferred,
+    "minimum": minimum,
+    "priority": priority,
+    "divides": false,
+    "fills": false,
+    "hasContent": true,
+    "hasBackground": hasBackground,
+    "segments": false,
+    "contentAcross": contentAcross
+  });
+  const spacer = {
+    "preferred": 0,
+    "minimum": 0,
+    "priority": 0,
+    "divides": false,
+    "fills": true,
+    "hasContent": false,
+    "hasBackground": false,
+    "segments": false,
+    "contentAcross": 26
+  };
+  const divider = {
+    "preferred": 8,
+    "minimum": 8,
+    "priority": 5,
+    "divides": true,
+    "fills": false,
+    "hasContent": true,
+    "hasBackground": false,
+    "segments": false,
+    "contentAcross": 26
+  };
+  const empty = {
+    "preferred": 0,
+    "minimum": 0,
+    "priority": 5,
+    "divides": false,
+    "fills": false,
+    "hasContent": false,
+    "hasBackground": true,
+    "segments": false,
+    "contentAcross": 14
+  };
+  const segmented = {
+    "preferred": 100,
+    "minimum": 100,
+    "priority": 5,
+    "divides": false,
+    "fills": false,
+    "hasContent": true,
+    "hasBackground": true,
+    "segments": true,
+    "contentAcross": 26
+  };
+  return {
+    "left": [widget(120, 120, 5, true, 14), spacer, widget(90, 90, 4, true, 14)],
+    "center": [spacer, widget(160, 160, 5, true, 20), spacer],
+    "right": [divider, empty, segmented, widget(60, 60, 4, false, 14)]
+  };
+}
+
 // Each chain bar's length at rest (BarContainer.length: the window's width,
 // the screen's plus each end's reach), by "<bar set>/<bar id>"
 function chainLengths() {
   return {
     // BarContainer.length: 2560 + ends.start.reach 0 + ends.end.reach 0
     "topSolid/top": 2560,
+    // BarContainer.length: 2560 + ends.start.reach 0 + ends.end.reach 0
+    "topSlidingCenter/top": 2560,
     // BarContainer.length: 2560 + ends.start.reach 1 + ends.end.reach 1
     "twoTop/inner": 2562,
     // BarContainer.length: 2560 + ends.start.reach 1 + ends.end.reach 1
