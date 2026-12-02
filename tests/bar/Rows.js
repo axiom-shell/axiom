@@ -480,5 +480,27 @@ var rows = [
       ],
       "rule": "lowestPriorityDrops"
     }
+  },
+  {
+    "id": "BAR-39",
+    "why": "an island's automatic gap keeps the screen margin when no backend answered the compositor's gaps",
+    "call": "islandGapsOf",
+    "input": {
+      "gapsOut": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gapsKnown": false,
+      "screenMargin": 8
+    },
+    "expect": {
+      "top": 8,
+      "right": 8,
+      "bottom": 8,
+      "left": 8,
+      "rule": "islandGapsFromMargin"
+    }
   }
 ];

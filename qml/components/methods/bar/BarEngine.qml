@@ -11,9 +11,9 @@ import QtQuick
 // kinds, and those read the same env and gaps: nothing between the two steps
 // is a value an owner could hold. Owners: ScreenEdgeManager (per screen, from
 // its feeder `barEnv`), BarManager (the editor's draft and the samples) and
-// WallpaperToneManager (palettes only, no gaps). The extras `dropOrder` and
-// `fontSizeOf` answer the editor's drop badges and the style block's sample
-// text.
+// WallpaperToneManager (palettes only, no gaps). The extras `dropOrder`,
+// `fontSizeOf` and `islandGapsOf` answer the editor's drop badges, the style
+// block's sample text and the feeder's island gaps.
 //
 // `env` is the feeder's: BarsConfig.enrichEnv plus the compositor's `gapsOut`
 // and `islandGaps` (what an Automatic island gap keeps, decided by the feeder,
@@ -99,6 +99,13 @@ QtObject {
           "": "BarEnrich.fontScalesWithThickness"
         },
         "extra": true
+      },
+      "islandGapsOf": {
+        "in": ["gapsOut", "gapsKnown", "screenMargin"],
+        "out": {
+          "": "BarEnrich.islandGapsFromMargin"
+        },
+        "extra": true
       }
     })
   // The bar engine has no product constants of its own yet
@@ -140,9 +147,7 @@ QtObject {
     const {
       sections
     } = input;
-    return BarSizes.lowestPriorityDrops({
-      "sections": sections
-    });
+    return BarSizes.lowestPriorityDrops(input);
   }
 
   // A bar's text size: `{ size, rule }`
@@ -152,10 +157,16 @@ QtObject {
       thickness,
       textScale
     } = input;
-    return BarEnrich.fontScalesWithThickness({
-      "baseFontSize": baseFontSize,
-      "thickness": thickness,
-      "textScale": textScale
-    });
+    return BarEnrich.fontScalesWithThickness(input);
+  }
+
+  // The gaps an Automatic island gap keeps: `{ top, right, bottom, left, rule }`
+  function islandGapsOf(input) {
+    const {
+      gapsOut,
+      gapsKnown,
+      screenMargin
+    } = input;
+    return BarEnrich.islandGapsFromMargin(input);
   }
 }
