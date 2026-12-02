@@ -23,6 +23,27 @@ TestCase {
     compare(BarSections.overflowHidden([[Fixtures.measure(300)], [], [Fixtures.measure(230)]], 600, 10, 0, 0, false)[2].length, 0);
   }
 
+  // The locked center is _lockedCenter's, with the rule that names it: a
+  // 200 center on 1000 with margin 10 sits at 400, a half each side of it
+  function test_center_locked_answers_the_frame_with_its_rule() {
+    const frame = BarSections.centerLocked({
+      "center": 200,
+      "length": 1000,
+      "margin": 10,
+      "gap": 5,
+      "hang": {
+        "lead": 0,
+        "trail": 0
+      },
+      "centerParts": null
+    });
+    compare(frame.rule, "centerLocked");
+    compare(frame.start, 400);
+    compare(frame.length, 200);
+    compare(frame.halves, [390, 390]);
+    compare(frame.gaps, [5, 5]);
+  }
+
   function test_layout_sections_fits() {
     // 1000 long, margin 10, gap 5: ends hug the margins, center centered
     const s = BarSections.layoutSections([100, 200, 100], [100, 200, 100], 1000, 10, 5, false);

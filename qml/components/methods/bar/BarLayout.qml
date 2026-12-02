@@ -1,12 +1,13 @@
 pragma Singleton
 
 import QtQuick
+import qs.components.methods
 
-// The bar's rest and drawn layout, composed from BarSections, BarSizes and
-// BarPills (restLayoutOf, drawnLayoutOf). It holds `restLayoutOf`, which
-// finds the request's bar and answers its sections from the widgets'
-// measures, `sectionsOf`, which gives each section's `fills`, `widgetIds`,
-// `joins`, run `places` and `insets` by `index`, and the one place the
+// The bar's rest and drawn layout, composed from BarSectionLayout,
+// BarSections, BarSizes and BarPills (restLayoutOf, drawnLayoutOf). It holds
+// `restLayoutOf`, which finds the request's bar and answers its sections
+// (BarSectionLayout.sectionsOf) from the widgets' measures, `endMargins` and
+// `islandLimits` (what the bar's ends keep clear), and the one place the
 // measures are put in order.
 QtObject {
   id: root
@@ -36,125 +37,122 @@ QtObject {
     };
   }
 
-  // A section's run flags from what its widgets have, never a size: true a
-  // background, false shown without one, null nothing to show (a hole too)
-  function _insetFlagsOf(list) {
-    return list.map(measure => measure !== null && measure.hasContent ? measure.hasBackground : null);
+  // Where windows start along the bar at `end` (its start with `atStart`)
+  // for islands: held clear of a bar the end makes way for, else past the
+  // frame as a window starts (BarEnds.windowInset), from `barConfig`, the
+  // ends `options` (BarEnrich.endsOptions): `{ barConfig, end, atStart,
+  // options }`
+  function _islandInsetOf(input) {
+    const {
+      barConfig,
+      end,
+      atStart,
+      options
+    } = input;
+    return end.held ? end.over + end.gap : BarEnds.windowInset(barConfig, end, atStart, options);
   }
 
-  // Each section's `joins` `{ start, end, startChain, endChain }` from the
-  // lists `_measuresOf` gives, their run `flags` and the bar's `barConfig`:
-  // which boundaries join (BarSections.sectionJoins, over the measures
-  // without their insets), and whether the run carries on there, both
-  // widgets facing it having backgrounds
-  function _joinsOf(input) {
+  // A pill's depth from the stroke it hangs off (`pillReach`: the window's
+  // outer edge, or past the frame a pill bar on the border reaches back
+  // over, stripCover) and its fillets off the bar's outer edge and far
+  // corners fitted to that depth (`radii`, SurfaceOutline.fitRadii: at a
+  // high radius both don't fit, so they scale down by the same ratio until
+  // they meet as one curve), from `{ barConfig, env }`
+  function _pillRadiiOf(input) {
     const {
-      lists,
-      flags,
-      barConfig
+      barConfig,
+      env
     } = input;
-    const found = BarSections.sectionJoins(lists.map(list => list.map(measure => ({
-            "pref": measure?.preferred ?? 0,
-            "divides": measure?.divides ?? false,
-            "fill": measure?.fills ?? false
-          }))), barConfig.lockCenter);
-    const joins = lists.map(() => ({
-          "start": false,
-          "end": false,
-          "startChain": false,
-          "endChain": false
-        }));
-    const starts = s => flags[s].find(flag => flag !== null) === true;
-    const ends = s => flags[s].slice().reverse().find(flag => flag !== null) === true;
-    [[0, 1, found.leftCenter], [1, 2, found.centerRight], [0, 2, found.leftRight]].filter(pair => pair[2]).forEach(([before, after]) => {
-      const chain = ends(before) && starts(after);
-      joins[before].end = true;
-      joins[before].endChain = chain;
-      joins[after].start = true;
-      joins[after].startChain = chain;
-    });
-    return joins;
+    const pillReach = Math.max(0, barConfig.pillDepth - barConfig.stripCover);
+    return {
+      "pillReach": pillReach,
+      "radii": SurfaceOutline.fitRadii(pillReach - env.borderWidth, env.radius, Math.max(0, env.radius - env.borderWidth / 2))
+    };
   }
 
-  // The `{ lead, trail }` room each of a section's `list` of measures keeps
-  // at its run's ends (BarSizes.insets) at its `places`, in the bar's run
-  // `ctx` (BarRuns.context) and the `section`'s `{ first, last,
-  // startJoined, endJoined }`; a hole keeps none
-  function _sectionInsetsOf(input) {
+  // The room kept clear at `end` of the bar (its start with `atStart`), from
+  // the `env`'s border, radius and ends `options`: an island's widgets sit
+  // inside its stroke and padding; a solid or pill bar, part of the frame,
+  // has its widgets the screen margin in (BarEnds.endInset), a transparent
+  // one's line up with the windows (BarEnds.windowInset); at an end held
+  // clear of another bar a pill's free end and its fillet stay past the held
+  // gap, and a plain bar's widgets at least its padding past that bar.
+  // `{ barConfig, env, end, atStart, options }`
+  function _endMarginOf(input) {
     const {
-      list,
-      places,
-      ctx,
-      section
+      barConfig,
+      env,
+      end,
+      atStart,
+      options
     } = input;
-    return list.map((measure, i) => measure === null ? {
-        "lead": 0,
-        "trail": 0
-      } : BarSizes.insets(ctx, places[i], {
-        "background": measure.hasBackground,
-        "segments": measure.segments,
-        "fills": measure.fills,
-        "contentAcross": measure.contentAcross
-      }, i, section));
+    if (barConfig.island)
+      return root._islandInsetOf(input) + barConfig.islandGap;
+    if (end.held && !barConfig.pills)
+      return end.over + Math.max(end.gap, barConfig.edgePadding);
+    if (end.held) {
+      const fillet = env.screenBorder ? EdgeAttach.filletMargin(env.borderWidth, root._pillRadiiOf(input).radii.fillet) : 0;
+      return end.over + end.gap + fillet + barConfig.pillGap;
+    }
+    if (barConfig.pills || barConfig.solid)
+      return BarEnds.endInset(barConfig, end, options);
+    return BarEnds.windowInset(barConfig, end, atStart, options);
   }
 
-  // Each section's `fills`, `widgetIds`, `joins`, `places` (the run places,
-  // BarSizes.runPlacesIgnoreSizes; a powerline carries them across a join)
-  // and `insets` ({ lead, trail }, BarSizes.insets) by `index` from the lists
-  // `_measuresOf` gives and the bar's `barConfig`: a hole is `false`, `""`,
-  // a `null` place and no inset
-  function sectionsOf(input) {
+  // What each end of the bar keeps clear along it, `[start, end]`: `{
+  // barConfig, env }`
+  function endMargins(input) {
     const {
-      lists,
-      barConfig
+      barConfig,
+      env
     } = input;
-    const flags = lists.map(root._insetFlagsOf);
-    const joins = root._joinsOf({
-      "lists": lists,
-      "flags": flags,
-      "barConfig": barConfig
-    });
-    const ctx = BarRuns.context(barConfig);
-    const chained = barConfig.look.grouping === "powerline";
-    return lists.map((list, s) => {
-      const places = BarSizes.runPlacesIgnoreSizes({
-        "flags": flags[s],
-        "joinBefore": chained && joins[s].startChain,
-        "joinAfter": chained && joins[s].endChain
+    const options = BarEnrich.endsOptions(env.gapsOut, env.islandGaps, env);
+    return [true, false].map(atStart => root._endMarginOf({
+        "barConfig": barConfig,
+        "env": env,
+        "end": atStart ? barConfig.ends.start : barConfig.ends.end,
+        "atStart": atStart,
+        "options": options
+      }));
+  }
+
+  // Where islands may reach along a bar `length` long, from its start: `{
+  // islandStart, islandEnd }`, from `{ barConfig, env, length }`
+  function islandLimits(input) {
+    const {
+      barConfig,
+      env,
+      length
+    } = input;
+    const options = BarEnrich.endsOptions(env.gapsOut, env.islandGaps, env);
+    const inset = (end, atStart) => root._islandInsetOf({
+        "barConfig": barConfig,
+        "end": end,
+        "atStart": atStart,
+        "options": options
       });
-      const shown = list.map(measure => measure !== null && measure.hasContent);
-      const section = {
-        "first": shown.indexOf(true),
-        "last": shown.lastIndexOf(true),
-        "startJoined": joins[s].start,
-        "endJoined": joins[s].end
-      };
-      return {
-        "fills": list.map(measure => measure !== null && measure.fills),
-        "widgetIds": list.map(measure => measure === null ? "" : measure.widgetId),
-        "joins": joins[s],
-        "places": places,
-        "insets": root._sectionInsetsOf({
-          "list": list,
-          "places": places,
-          "ctx": ctx,
-          "section": section
-        })
-      };
-    });
+    return {
+      "islandStart": inset(barConfig.ends.start, true),
+      "islandEnd": length - inset(barConfig.ends.end, false)
+    };
   }
 
   // The bar `request.id` names in `model.bars` laid out at rest: `{ sections,
-  // problems }`; with no such bar, no sections and an `unknownBar` problem
+  // endMargins, islandStart, islandEnd, problems }`; with no such bar, no
+  // sections, nothing kept clear at either end and an `unknownBar` problem
   function restLayoutOf(input) {
     const {
       request,
-      model
+      model,
+      env
     } = input;
     const barConfig = model.bars.find(bar => bar.id === request.id);
     if (barConfig === undefined)
       return {
         "sections": [],
+        "endMargins": [0, 0],
+        "islandStart": 0,
+        "islandEnd": request.length,
         "problems": [
           {
             "code": "unknownBar",
@@ -164,12 +162,23 @@ QtObject {
         ]
       };
     const measures = root._measuresOf(request);
-    return {
-      "sections": root.sectionsOf({
+    const margin = root.endMargins({
+      "barConfig": barConfig,
+      "env": env
+    });
+    return Object.assign({
+      "sections": BarSectionLayout.sectionsOf({
         "lists": measures.lists,
-        "barConfig": barConfig
+        "barConfig": barConfig,
+        "length": request.length,
+        "margin": margin
       }),
+      "endMargins": margin,
       "problems": measures.problems
-    };
+    }, root.islandLimits({
+      "barConfig": barConfig,
+      "env": env,
+      "length": request.length
+    }));
   }
 }

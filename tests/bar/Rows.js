@@ -473,6 +473,51 @@ var rows = [
     }
   },
   {
+    "id": "BAR-21",
+    "why": "a bar too crowded for its widgets hides the lowest priority one, and says which rule picked it",
+    "call": "solve",
+    "fixture": "topSolidCrowded",
+    "expect": {
+      "sections": [
+        {
+          "hidden": [1],
+          "rules": {
+            "hidden": "lowestPriorityDrops"
+          }
+        },
+        {
+          "hidden": []
+        },
+        {
+          "hidden": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-22",
+    "why": "a locked center lies dead center whatever the start section holds, and says so",
+    "call": "solve",
+    "fixture": "topSolidLongStart",
+    "expect": {
+      "sections": [
+        {
+          "offset": 8,
+          "length": 1186
+        },
+        {
+          "offset": 1198,
+          "rules": {
+            "offset": "centerLocked"
+          }
+        },
+        {
+          "hidden": []
+        }
+      ]
+    }
+  },
+  {
     "id": "BAR-41",
     "why": "two measures at one index of a section keep the later one and say so",
     "call": "solve",

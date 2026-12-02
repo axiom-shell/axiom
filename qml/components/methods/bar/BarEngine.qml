@@ -54,8 +54,12 @@ QtObject {
       "solve": {
         "in": ["request", "model", "env", "tuning"],
         "out": {
-          "sections": "BarLayout.sectionsOf",
+          "sections": "BarSectionLayout.sectionsOf",
+          "sections.*.rules": "BarSectionLayout.sectionsOf",
           "sections.*.places": "BarSizes.runPlacesIgnoreSizes",
+          "endMargins": "BarLayout.endMargins",
+          "islandStart": "BarLayout.islandLimits",
+          "islandEnd": "BarLayout.islandLimits",
           "problems": "BarLayout.restLayoutOf"
         }
       },
@@ -115,7 +119,8 @@ QtObject {
     };
   }
 
-  // One bar laid out at rest from its widgets' measures: `{ sections, problems }`
+  // One bar laid out at rest from its widgets' measures: `{ sections,
+  // endMargins, islandStart, islandEnd, problems }`
   function solve(input) {
     const {
       request,

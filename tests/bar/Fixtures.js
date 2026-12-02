@@ -563,6 +563,25 @@ var modelInputs = {
       "right": [chain.right[1], edge.left[1]]
     });
   },
+  // A left section too wide for its half of the bar: its lowest priority
+  // widget is hidden (BAR-21); a long start section on a locked center,
+  // squeezed to its half beside it (BAR-22)
+  "topSolidCrowded": () => {
+    const widgets = chainWidgets();
+    Object.assign(widgets.left[1], {
+      "preferred": 3000,
+      "minimum": 3000
+    });
+    return solveInput(topSolid(), "topSolid/top", widgets);
+  },
+  "topSolidLongStart": () => {
+    const widgets = chainWidgets();
+    Object.assign(widgets.left[0], {
+      "preferred": 1250,
+      "minimum": 100
+    });
+    return solveInput(topSolid(), "topSolid/top", widgets);
+  },
   // The draft bar as the editor runs it: unexpanded (no screen)
   "topSolidDraft": () => _topSolidDraft(),
   // The editor's live lone bar: 26 px thick, along the top, standing alone

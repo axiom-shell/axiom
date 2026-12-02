@@ -564,6 +564,23 @@ TestCase {
     }
   ]
 
+  // The island bars: BarContainer.islandStart and islandEnd, where windows
+  // start past the frame and the gaps
+  readonly property var islandBars: [
+    {
+      "set": "topIsland",
+      "id": "top",
+      "islandStart": 11,
+      "islandEnd": 2551
+    },
+    {
+      "set": "topIslandPills",
+      "id": "top",
+      "islandStart": 8,
+      "islandEnd": 2552
+    }
+  ]
+
   // One placed bar of a bar set
   function barOf(setName, id) {
     return Fixtures.withEndsOf(Fixtures[setName]()).find(bar => bar.id === id);
@@ -826,23 +843,8 @@ TestCase {
 
   function islandRectsCases() {
     const out = {};
-    // Per bar: limitStart and limitEnd: BarContainer.islandStart and
-    // islandEnd (where windows start, past the frame and the gaps); gap and
-    // whole: the bar's islandGap and not islandPills
-    const bars = [
-      {
-        "set": "topIsland",
-        "id": "top",
-        "from": 11,
-        "end": 2551
-      },
-      {
-        "set": "topIslandPills",
-        "id": "top",
-        "from": 8,
-        "end": 2552
-      }
-    ];
+    // Per bar: limitStart and limitEnd (root.islandBars); gap and whole: the
+    // bar's islandGap and not islandPills
     const cases = {
       "groups": [
         {
@@ -875,10 +877,10 @@ TestCase {
         }
       ]
     };
-    for (const b of bars) {
+    for (const b of root.islandBars) {
       const bar = root.barOf(b.set, b.id);
       for (const name in cases)
-        out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarPills.islandRects(cases[name], bar.islandGap, b.from, b.end, !bar.islandPills));
+        out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarPills.islandRects(cases[name], bar.islandGap, b.islandStart, b.islandEnd, !bar.islandPills));
     }
     // chain: BarContainer.mergedGroups of topIsland/top at rest
     const island = root.barOf("topIsland", "top");
@@ -898,7 +900,7 @@ TestCase {
         "end": 2546,
         "members": [2]
       }
-    ], island.islandGap, 11, 2551, !island.islandPills));
+    ], island.islandGap, root.islandBars[0].islandStart, root.islandBars[0].islandEnd, !island.islandPills));
     return out;
   }
 
@@ -1269,14 +1271,34 @@ TestCase {
     compare(chainedEdge("endReaches"), "twoTop/inner/chainEdge");
   }
 
-  // `solve`'s outputs equal the functions' on the seven requests (the chain and chainEdge bars): its sections' fills and widget ids are the request's measures by index; its insets are the insets group's on a chainEdge bar and on a chain bar half the room the chain's measures hold over the bare ones at each end, its places the chainEdge's host places, and no section joins
+  // `solve`'s outputs equal the functions' on the seven requests (the chain and chainEdge bars): its sections' fills and widget ids are the request's measures by index; its insets are the insets group's on a chainEdge bar and on a chain bar half the room the chain's measures hold over the bare ones at each end, its places the chainEdge's host places, and no section joins; its end margins, hidden widgets, sections' offsets and lengths and rooms are the host's (the chain cases' margins, overflowHidden, layoutSections and sectionRooms groups); where islands may reach is the host's on the island bar, and each section's wanted length its preferred length (none is hidden on the seven)
   function test_solve_matches_the_functions() {
     const requests = root.chainBars.map(c => [c, Fixtures.chainWidgets()]).concat(root.chainEdgeBars.map(c => [c, Fixtures.chainEdgeWidgets()]));
     compare(requests.length, 7);
     const insets = root.insetsCases();
+    const laid = {
+      "hidden": root.overflowHiddenCases(),
+      "slots": root.layoutSectionsCases(),
+      "rooms": root.sectionRoomsCases()
+    };
     for (const [c, widgets] of requests) {
       const out = BarEngine.solve(Fixtures.solveInput(Fixtures[c.set](), c.key, widgets));
       compare(out.problems, [], c.key);
+      const which = root.chainEdgeBars.includes(c) ? "chainEdge" : "chain";
+      compare(out.endMargins, which === "chain" ? c.margin : root.chainEdge.bars[c.key].margin, `${c.key} endMargins`);
+      compare(JSON.stringify(out.sections.map(section => section.hidden)), laid.hidden[`${c.key}/${which}`], `${c.key} hidden`);
+      compare(JSON.stringify(out.sections.map(section => ({
+            "offset": section.offset,
+            "length": section.length
+          }))), JSON.stringify(JSON.parse(laid.slots[`${c.key}/${which}`]).map(slot => ({
+            "offset": slot.offset,
+            "length": slot.length
+          }))), `${c.key} slots`);
+      compare(JSON.stringify(out.sections.map(section => section.room)), laid.rooms[`${c.key}/${which}`], `${c.key} rooms`);
+      const island = root.islandBars.find(b => `${b.set}/${b.id}` === c.key);
+      if (island !== undefined)
+        compare([out.islandStart, out.islandEnd], [island.islandStart, island.islandEnd], `${c.key} island limits`);
+      compare(out.sections.map(section => section.wantedLength), (which === "chain" ? root.chain : root.chainEdge).preferredLength, `${c.key} wantedLength`);
       ["left", "center", "right"].forEach((section, s) => {
         compare(out.sections[s].fills, widgets[section].map(widget => widget.fills), `${c.key} ${section} fills`);
         compare(out.sections[s].widgetIds, widgets[section].map((widget, index) => `${section}:${index}`), `${c.key} ${section} widgetIds`);

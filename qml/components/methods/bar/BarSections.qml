@@ -137,6 +137,26 @@ QtObject {
     };
   }
 
+  // The center of a bar with `lockCenter`, as _lockedCenter gives it to
+  // layoutSections, sectionRooms and overflowHidden (its `center`: the
+  // preferred length, `margin` and `gap` as they take them), with the rule
+  // that says it sits dead center: `{ split, start, length, lead, trail,
+  // halves, gaps, rule }`
+  function centerLocked(input) {
+    const {
+      center,
+      length,
+      margin,
+      gap,
+      hang,
+      centerParts
+    } = input;
+    const [m0, m1] = root._margins(margin);
+    return Object.assign(root._lockedCenter(center, length, m0, m1, root._gaps(gap), hang, centerParts), {
+      "rule": "centerLocked"
+    });
+  }
+
   // Returns [{offset, length}] for each section (left, center, right)
   // along the main axis, from their preferred and minimum lengths. `margin`
   // is kept clear at the ends (one number for both, or [start, end]: a
