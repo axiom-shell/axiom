@@ -552,6 +552,17 @@ var modelInputs = {
     input.request.measures.filter(measure => measure.section === "right").pop().index = 3;
     return input;
   },
+  // A segmented widget in a run, its section joined to the right's across
+  // an empty center: chain and chainEdge widgets on topSolid's bar (BAR-37)
+  "topSolidSegmented": () => {
+    const chain = chainWidgets();
+    const edge = chainEdgeWidgets();
+    return solveInput(topSolid(), "topSolid/top", {
+      "left": [chain.left[0], edge.right[2]],
+      "center": [],
+      "right": [chain.right[1], edge.left[1]]
+    });
+  },
   // The draft bar as the editor runs it: unexpanded (no screen)
   "topSolidDraft": () => _topSolidDraft(),
   // The editor's live lone bar: 26 px thick, along the top, standing alone

@@ -1269,16 +1269,33 @@ TestCase {
     compare(chainedEdge("endReaches"), "twoTop/inner/chainEdge");
   }
 
-  // `solve`'s outputs equal the functions' on the seven requests (the chain and chainEdge bars): its sections' fills and widget ids are the request's measures by index
+  // `solve`'s outputs equal the functions' on the seven requests (the chain and chainEdge bars): its sections' fills and widget ids are the request's measures by index; its insets are the insets group's on a chainEdge bar and on a chain bar half the room the chain's measures hold over the bare ones at each end, its places the chainEdge's host places, and no section joins
   function test_solve_matches_the_functions() {
     const requests = root.chainBars.map(c => [c, Fixtures.chainWidgets()]).concat(root.chainEdgeBars.map(c => [c, Fixtures.chainEdgeWidgets()]));
     compare(requests.length, 7);
+    const insets = root.insetsCases();
     for (const [c, widgets] of requests) {
       const out = BarEngine.solve(Fixtures.solveInput(Fixtures[c.set](), c.key, widgets));
       compare(out.problems, [], c.key);
       ["left", "center", "right"].forEach((section, s) => {
         compare(out.sections[s].fills, widgets[section].map(widget => widget.fills), `${c.key} ${section} fills`);
         compare(out.sections[s].widgetIds, widgets[section].map((widget, index) => `${section}:${index}`), `${c.key} ${section} widgetIds`);
+        compare(out.sections[s].joins, {
+          "start": false,
+          "end": false,
+          "startChain": false,
+          "endChain": false
+        }, `${c.key} ${section} joins`);
+        if (!root.chainEdgeBars.includes(c)) {
+          const half = (widget, i) => (root.chain.measures[s][i].pref - widget.preferred) / 2;
+          compare(out.sections[s].insets, widgets[section].map((widget, i) => ({
+                "lead": half(widget, i),
+                "trail": half(widget, i)
+              })), `${c.key} ${section} insets`);
+        } else {
+          compare(JSON.stringify(out.sections[s].insets), insets[`${c.key}/chainEdge-${section}`], `${c.key} ${section} insets`);
+          compare(out.sections[s].places.map(place => place === null ? null : [place.run, place.index, place.count]), root.chainEdge.places[s].map(place => place === null ? null : [place.run, place.index, place.count]), `${c.key} ${section} places`);
+        }
       });
     }
   }

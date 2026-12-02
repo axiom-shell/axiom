@@ -4,12 +4,13 @@ import QtQuick
 
 // A section's widgets along the bar (pure): each widget's size from its
 // measure, the center's split and fill weights, the runs and their
-// positions, and the room each widget keeps at its run's ends (insets). A
-// widget's measure is { pref, min, priority, divides, fill }. A `fill` widget
-// (a Spacer) takes the free room on its side of the bar, shared with the
-// other spacers there, and keeps at least its `pref` (its minimum gap) when
-// crowded; in the center it pushes the groups outside the one kept centered
-// out to the sides (centerSplit).
+// positions (runPlacesIgnoreSizes: the places a run's room follows, which
+// no size decides), and the room each widget keeps at its run's ends
+// (insets). A widget's measure is { pref, min, priority, divides, fill }. A
+// `fill` widget (a Spacer) takes the free room on its side of the bar,
+// shared with the other spacers there, and keeps at least its `pref` (its
+// minimum gap) when crowded; in the center it pushes the groups outside the
+// one kept centered out to the sides (centerSplit).
 QtObject {
   id: root
 
@@ -202,6 +203,22 @@ QtObject {
       });
     }
     return places;
+  }
+
+  // The run places of a section's `flags` (runs') with its `joinBefore` /
+  // `joinAfter` (runPositions'), each one carrying its `rule`. The flags
+  // come from what the widgets show and have, never from a size: a widget
+  // whose run place gives its parts room grows, and its place stays, so the
+  // place and the size don't chase each other (the bar's one intake)
+  function runPlacesIgnoreSizes(input) {
+    const {
+      flags,
+      joinBefore,
+      joinAfter
+    } = input;
+    return root.runPositions(flags, joinBefore, joinAfter).map(place => place === null ? null : Object.assign({
+        "rule": "runPlacesIgnoreSizes"
+      }, place));
   }
 
   // Where each of a section's `sizes` starts, `spacing` between widgets

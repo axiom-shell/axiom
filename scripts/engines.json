@@ -34,6 +34,15 @@
       "qml/components/views/Settings/BarLookSample.qml",
       "qml/components/views/CustomWidgets/BarTab.qml"
     ],
+    "intakes": {
+      "solve": [
+        {
+          "from": "bar.solve",
+          "rule": "runPlacesIgnoreSizes",
+          "at": "qml/components/surfaces/bar/BarWidgetHost.qml"
+        }
+      ]
+    },
     "feeder": "ScreenEdgeManager.barEnv",
     "tables": {
       "BarEnds.endRows": {

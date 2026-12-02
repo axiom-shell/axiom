@@ -55,6 +55,7 @@ QtObject {
         "in": ["request", "model", "env", "tuning"],
         "out": {
           "sections": "BarLayout.sectionsOf",
+          "sections.*.places": "BarSizes.runPlacesIgnoreSizes",
           "problems": "BarLayout.restLayoutOf"
         }
       },

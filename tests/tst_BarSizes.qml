@@ -178,6 +178,28 @@ TestCase {
     });
   }
 
+  // runPlacesIgnoreSizes places what runPositions does from the flags and
+  // the joins, each place with its rule and a widget showing nothing none
+  function test_run_places_ignore_sizes() {
+    const flags = [null, true, true, false, true];
+    const places = BarSizes.runPlacesIgnoreSizes({
+      "flags": flags,
+      "joinBefore": true,
+      "joinAfter": false
+    });
+    compare(places[0], null);
+    compare(places[3], null);
+    compare(places[1], {
+      "rule": "runPlacesIgnoreSizes",
+      "run": 0,
+      "index": 1,
+      "count": 3
+    });
+    places.filter(place => place !== null).forEach(place => compare(place.rule, "runPlacesIgnoreSizes"));
+    const positions = BarSizes.runPositions(flags, true, false);
+    compare(places.map(place => place === null ? null : [place.run, place.index, place.count]), positions.map(place => place === null ? null : [place.run, place.index, place.count]));
+  }
+
   // Which center group stays centered: between the outer spacers, else
   // the group with more widgets (the first on a tie)
   function test_center_split() {

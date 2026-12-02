@@ -544,6 +544,168 @@ var rows = [
     }
   },
   {
+    "id": "BAR-37",
+    "why": "a run place comes from what the widgets have, never a size: the segmented widget grown by the cap room its place gives has the same places",
+    "call": "solve",
+    "fixture": "topSolidSegmented",
+    "steps": [
+      {
+        "expect": {
+          "sections": [
+            {
+              "places": [
+                {
+                  "rule": "runPlacesIgnoreSizes",
+                  "run": 0,
+                  "index": 0,
+                  "count": 2
+                },
+                {
+                  "rule": "runPlacesIgnoreSizes",
+                  "run": 0,
+                  "index": 1,
+                  "count": 2
+                }
+              ],
+              "joins": {
+                "start": false,
+                "end": true,
+                "startChain": false,
+                "endChain": true
+              }
+            },
+            {
+              "places": []
+            },
+            {
+              "places": [
+                {
+                  "rule": "runPlacesIgnoreSizes",
+                  "run": 0,
+                  "index": 0,
+                  "count": 1
+                },
+                null
+              ],
+              "joins": {
+                "start": true,
+                "end": false,
+                "startChain": true,
+                "endChain": false
+              }
+            }
+          ]
+        }
+      },
+      {
+        "with": {
+          "request": {
+            "measures": [
+              {
+                "screenName": "DP-1",
+                "barId": "top",
+                "widgetId": "left:0",
+                "section": "left",
+                "index": 0,
+                "preferred": 120,
+                "minimum": 120,
+                "priority": 5,
+                "divides": false,
+                "fills": false,
+                "hasContent": true,
+                "hasBackground": true,
+                "segments": false,
+                "contentAcross": 14
+              },
+              {
+                "screenName": "DP-1",
+                "barId": "top",
+                "widgetId": "left:1",
+                "section": "left",
+                "index": 1,
+                "preferred": 106,
+                "minimum": 106,
+                "priority": 5,
+                "divides": false,
+                "fills": false,
+                "hasContent": true,
+                "hasBackground": true,
+                "segments": true,
+                "contentAcross": 26
+              },
+              {
+                "screenName": "DP-1",
+                "barId": "top",
+                "widgetId": "right:0",
+                "section": "right",
+                "index": 0,
+                "preferred": 90,
+                "minimum": 90,
+                "priority": 4,
+                "divides": false,
+                "fills": false,
+                "hasContent": true,
+                "hasBackground": true,
+                "segments": false,
+                "contentAcross": 14
+              },
+              {
+                "screenName": "DP-1",
+                "barId": "top",
+                "widgetId": "right:1",
+                "section": "right",
+                "index": 1,
+                "preferred": 0,
+                "minimum": 0,
+                "priority": 0,
+                "divides": false,
+                "fills": true,
+                "hasContent": false,
+                "hasBackground": false,
+                "segments": false,
+                "contentAcross": 26
+              }
+            ]
+          }
+        },
+        "expect": {
+          "sections": [
+            {
+              "places": [
+                {
+                  "rule": "runPlacesIgnoreSizes",
+                  "run": 0,
+                  "index": 0,
+                  "count": 2
+                },
+                {
+                  "rule": "runPlacesIgnoreSizes",
+                  "run": 0,
+                  "index": 1,
+                  "count": 2
+                }
+              ]
+            },
+            {
+              "places": []
+            },
+            {
+              "places": [
+                {
+                  "rule": "runPlacesIgnoreSizes",
+                  "run": 0,
+                  "index": 0,
+                  "count": 1
+                },
+                null
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "id": "BAR-28",
     "why": "a crowded bar drops the lowest priority first and never a spacer",
     "call": "dropOrder",
