@@ -158,6 +158,9 @@ function env(over) {
     "widgetRadius": 8,
     "baseFontSize": 14,
     "borderWidth": 1,
+    // Appearance.connectorGap: twice the radius, the stand-in the chain
+    // cases use (end reach stub 24, pills apart 48)
+    "connectorGap": 24,
     "screenBorder": false,
     "screenMargin": 8,
     "resolve": resolve,
@@ -590,6 +593,10 @@ var modelInputs = {
     set.bars[0].edge = "left";
     return solveInput(set, "topSolid/top", chainWidgets());
   },
+  // The chain widgets on the pill bar (three pills, BAR-25) and on the island
+  // bar (one island, BAR-26)
+  "twoTopChain": () => solveInput(twoTop(), "twoTop/inner", chainWidgets()),
+  "topIslandChain": () => solveInput(topIsland(), "topIsland/top", chainWidgets()),
   // The pill bar's widgets with the right section empty and the left squeezed against the centre, so its group ends 4 px before the centre's, within the bar's mergeGap of 4: the two groups are one (BAR-23)
   "twoTopCloseGroups": () => {
     const widgets = chainWidgets();

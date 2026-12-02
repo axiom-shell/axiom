@@ -5,7 +5,7 @@ import QtQuick
 // A bar's pills and islands (pure): its widgets' groups (groupSpans, from
 // the sections' widgets as laid out, at rest or gliding) merged into pills,
 // their rects, end reaches and stretches, and the island shapes drawn from
-// them.
+// them; at rest, its pills and their shapes (restPills, restShapes).
 QtObject {
   id: root
 
@@ -32,11 +32,11 @@ QtObject {
     });
   }
 
-  // A section's groups of widgets as drawn, `{ start, end }` along it: the
-  // runs of shown widgets between its ends and its spacers, a spacer given
-  // room splitting one. A widget lies at its entry of `gliding`
-  // (`"widget:<id>"` -> `{ start, length }`) or its offset and size,
-  // from `{ section, gliding }`
+  // A section's groups of widgets as drawn, `{ start, end, id }` along it
+  // (`id` the first widget's): the runs of shown widgets between its ends and
+  // its spacers, a spacer given room splitting one. A widget lies at its
+  // entry of `gliding` (`"widget:<id>"` -> `{ start, length }`) or its offset
+  // and size, from `{ section, gliding }`
   function _sectionGroups(input) {
     const {
       section,
@@ -62,7 +62,8 @@ QtObject {
       } else {
         open = {
           "start": glide.start,
-          "end": glide.start + glide.length
+          "end": glide.start + glide.length,
+          "id": id
         };
         out.push(open);
       }
@@ -70,12 +71,12 @@ QtObject {
     return out;
   }
 
-  // A bar's groups of widgets as drawn along it, `{ start, end, section }`
-  // by start: those of each section longer than half a pixel (sectionSpans)
-  // with a group (_sectionGroups). Dividers at a section's end facing
-  // another section stand in the gap between them, outside its group (the
-  // section's `hang`); at the first and last sections showing, they stay in
-  // it, as padding. `{ sections, gliding }`
+  // A bar's groups of widgets as drawn along it, `{ start, end, section, id
+  // }` by start (`id` the first widget's): those of each section longer than
+  // half a pixel (sectionSpans) with a group (_sectionGroups). Dividers at a
+  // section's end facing another section stand in the gap between them,
+  // outside its group (the section's `hang`); at the first and last sections
+  // showing, they stay in it, as padding. `{ sections, gliding }`
   function groupSpans(input) {
     const {
       sections,
@@ -99,7 +100,8 @@ QtObject {
         out.push({
           "start": e.start + group.start + lead,
           "end": e.start + group.end - trail,
-          "section": e.s
+          "section": e.s,
+          "id": group.id
         });
       }
     }
@@ -196,6 +198,60 @@ QtObject {
           "end": Math.min(limitEnd, span.end + gap)
         })).sort((a, b) => a.start - b.start);
     return root._mergeSpans(grown, 0).map(m => rect(m.start, m.end));
+  }
+
+  // `rects` ({ start, length } along a bar, from `start` in screen px) as
+  // `{ id, start, end }` in screen px, each `id` that of the first widget of
+  // the first of `groups` (mergeGroups over `spans`, groupSpans') it holds
+  function _restSpansOf(input) {
+    return input.rects.map(rect => {
+      const first = input.groups.find(group => group.start >= rect.start && group.start <= rect.start + rect.length);
+      return {
+        "id": first === undefined ? "" : input.spans[first.members[0]].id,
+        "start": input.start + rect.start,
+        "end": input.start + rect.start + rect.length
+      };
+    });
+  }
+
+  // A pill bar's pills at rest, `{ id, start, end, island }` in screen px
+  // along its edge: `rects` (pillRects over `groups`) from where the bar
+  // starts, `{ rects, groups, spans, start }`
+  function restPills(input) {
+    return root._restSpansOf(input).map(span => Object.assign(span, {
+        "island": false
+      }));
+  }
+
+  // The shapes a bar's pills or islands have at rest, `{ pillId, start, end,
+  // near, far, radii }` along its edge and across it in screen px: `rects`
+  // are those drawn (stretchIslands) and `inputs` the bar's `drawnInputs`. A
+  // pill reaches `pillReach` in from the band's outer side with its corner
+  // radius, an island from its own near side to the bar's depth with the
+  // surfaces' radius; `{ rects, groups, spans, inputs }`
+  function restShapes(input) {
+    const {
+      barConfig,
+      islands,
+      pillReach,
+      radii,
+      tabOpts
+    } = input.inputs;
+    const radius = islands ? tabOpts.radius : radii.corner;
+    const [near, far] = islands ? [barConfig.islandNear, barConfig.depth] : [0, pillReach];
+    return root._restSpansOf(Object.assign({
+      "start": input.inputs.start
+    }, input)).map(span => ({
+          "pillId": span.id,
+          "start": span.start,
+          "end": span.end,
+          "near": barConfig.band.near + near,
+          "far": barConfig.band.near + far,
+          "radii": {
+            "start": radius,
+            "end": radius
+          }
+        }));
   }
 
   // The stretches as drawn on `rects` (the pills along a bar `length`

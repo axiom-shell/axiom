@@ -113,7 +113,8 @@ TestCase {
 
   function test_group_spans_at_rest() {
     // The left's spacer is given room: two groups; the right's divider
-    // faces the center, so its group starts past it
+    // faces the center, so its group starts past it; each is named for its
+    // first widget
     compare(BarPills.groupSpans({
       "sections": root._sections(),
       "gliding": {}
@@ -121,22 +122,26 @@ TestCase {
       {
         "start": 10,
         "end": 60,
-        "section": 0
+        "section": 0,
+        "id": "a"
       },
       {
         "start": 160,
         "end": 210,
-        "section": 0
+        "section": 0,
+        "id": "c"
       },
       {
         "start": 300,
         "end": 380,
-        "section": 1
+        "section": 1,
+        "id": "e"
       },
       {
         "start": 508,
         "end": 560,
-        "section": 2
+        "section": 2,
+        "id": "g"
       }
     ]);
   }
@@ -202,6 +207,157 @@ TestCase {
         "start": 0,
         "end": 20,
         "members": [0, 1]
+      }
+    ]);
+  }
+
+  // The input restPills and restShapes share, less `start`/`inputs`: the rest
+  // groups of _sections() (groupSpans, mergeGroups within 4) and one rect per
+  // group, each grown by 5 as pillRects grows them
+  function _restInput() {
+    const spans = BarPills.groupSpans({
+      "sections": root._sections(),
+      "gliding": {}
+    });
+    return {
+      "spans": spans,
+      "groups": BarPills.mergeGroups(spans, 4),
+      "rects": [
+        {
+          "start": 5,
+          "length": 60
+        },
+        {
+          "start": 155,
+          "length": 60
+        },
+        {
+          "start": 295,
+          "length": 90
+        },
+        {
+          "start": 503,
+          "length": 62
+        }
+      ]
+    };
+  }
+
+  function test_rest_pills_are_screen_spans_named_for_their_first_widget() {
+    const input = root._restInput();
+    compare(BarPills.restPills(Object.assign({
+      "start": 100
+    }, input)), [
+      {
+        "id": "a",
+        "start": 105,
+        "end": 165,
+        "island": false
+      },
+      {
+        "id": "c",
+        "start": 255,
+        "end": 315,
+        "island": false
+      },
+      {
+        "id": "e",
+        "start": 395,
+        "end": 485,
+        "island": false
+      },
+      {
+        "id": "g",
+        "start": 603,
+        "end": 665,
+        "island": false
+      }
+    ]);
+    // A pill holding two groups is named for the first
+    compare(BarPills.restPills({
+      "rects": [
+        {
+          "start": 0,
+          "length": 400
+        }
+      ],
+      "groups": [
+        {
+          "start": 10,
+          "end": 380,
+          "members": [0, 1]
+        }
+      ],
+      "spans": input.spans,
+      "start": 0
+    })[0].id, "a");
+    // One with no group has no id
+    compare(BarPills.restPills({
+      "rects": [
+        {
+          "start": 700,
+          "length": 20
+        }
+      ],
+      "groups": input.groups,
+      "spans": input.spans,
+      "start": 0
+    })[0].id, "");
+  }
+
+  function test_rest_shapes_reach_across_the_edge_by_kind() {
+    const input = root._restInput();
+    const barConfig = {
+      "band": {
+        "near": 7
+      },
+      "islandNear": 11,
+      "depth": 47
+    };
+    const inputs = {
+      "barConfig": barConfig,
+      "start": 100,
+      "islands": false,
+      "pillReach": 35,
+      "radii": {
+        "corner": 11.5
+      },
+      "tabOpts": {
+        "radius": 12
+      }
+    };
+    const pill = BarPills.restShapes(Object.assign({
+      "inputs": inputs
+    }, input))[2];
+    compare(pill, {
+      "pillId": "e",
+      "start": 395,
+      "end": 485,
+      "near": 7,
+      "far": 42,
+      "radii": {
+        "start": 11.5,
+        "end": 11.5
+      }
+    });
+    compare(BarPills.restShapes({
+      "rects": [input.rects[0]],
+      "groups": input.groups,
+      "spans": input.spans,
+      "inputs": Object.assign({}, inputs, {
+        "islands": true
+      })
+    }), [
+      {
+        "pillId": "a",
+        "start": 105,
+        "end": 165,
+        "near": 18,
+        "far": 54,
+        "radii": {
+          "start": 12,
+          "end": 12
+        }
       }
     ]);
   }

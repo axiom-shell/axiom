@@ -7,7 +7,9 @@ import qs.components.methods
 // BarSections, BarSizes and BarPills (restLayoutOf, drawnLayoutOf). It holds
 // `restLayoutOf`, which finds the request's bar and answers its sections
 // (BarSectionLayout.sectionsOf) from the widgets' measures and the groups
-// of widgets drawn in them (BarPills.groupSpans, groupsMergeWithin),
+// of widgets drawn in them (BarPills.groupSpans, groupsMergeWithin), the
+// pills, islands, shapes and tabs they make (restPills, restShapes,
+// BarEnds.tabBounds) with what drawing them needs (`drawnInputs`),
 // `endMargins` and `islandLimits` (what the bar's ends keep clear), and the
 // one place the measures are put in order.
 QtObject {
@@ -139,7 +141,7 @@ QtObject {
   }
 
   // The groups of widgets of `sections` (BarSectionLayout.sectionsOf) as
-  // `{ start, end, section }` spans along a bar (BarPills.groupSpans) and
+  // `{ start, end, section, id }` spans along a bar (BarPills.groupSpans) and
   // joined where they are at most `mergeGap` apart, `{ groupSpans, groups,
   // rules }`, from `{ sections, mergeGap }`
   function _groupsOf(input) {
@@ -164,12 +166,99 @@ QtObject {
     };
   }
 
+  // What the bar's pills, islands and tabs are drawn from, decided once:
+  // `{ barConfig, start, length, pills, islands, tabs, connectorGap,
+  // mergeGap, pillGap, joinReach, joinable, islandGap, islandPills, tabOpts,
+  // radii, pillReach }`. `start` is where the bar starts along its edge in
+  // screen px; a pill whose end comes within `joinReach` of an unheld end
+  // runs on to it (its widgets' margin there less the pill gap, and at least
+  // the overlap, past half a pixel); `tabOpts` are BarEnds.tabBounds'; from
+  // `{ barConfig, request, env, margin }` (`margin` the end margins)
+  function _drawnInputsOf(input) {
+    const {
+      barConfig,
+      request,
+      env,
+      margin
+    } = input;
+    const ends = [barConfig.ends.start, barConfig.ends.end];
+    return Object.assign({
+      "barConfig": barConfig,
+      "start": request.start,
+      "length": request.length,
+      "pills": barConfig.pills,
+      "islands": barConfig.island,
+      "tabs": barConfig.look.shape.name === "tab",
+      "connectorGap": env.connectorGap,
+      "mergeGap": barConfig.mergeGap,
+      "pillGap": barConfig.pillGap,
+      "joinReach": Math.max(barConfig.overlap, ...ends.map((end, i) => end.held ? 0 : margin[i] - barConfig.pillGap)) + 0.5,
+      "joinable": ends.map(end => end.joinable),
+      "islandGap": barConfig.islandGap,
+      "islandPills": barConfig.islandPills,
+      "tabOpts": {
+        "border": env.screenBorder,
+        "borderWidth": env.borderWidth,
+        "radius": env.radius
+      }
+    }, root._pillRadiiOf(input));
+  }
+
+  // A bar's `drawnInputs` and its pills, islands, their shapes and tabs at
+  // rest over its groups (BarPills.pillRects on a pill bar, islandRects on a
+  // floating one, none elsewhere; the shapes as drawn, stretchIslands with no
+  // stretch), with where islands may reach (islandLimits): `{ drawnInputs,
+  // pills, islands, shapes, tabs, islandStart, islandEnd }`, from `{
+  // barConfig, request, env, margin, grouped (_groupsOf) }`
+  function _pillsOf(input) {
+    const {
+      barConfig,
+      request,
+      env,
+      grouped
+    } = input;
+    const inputs = root._drawnInputsOf(input);
+    const limits = root.islandLimits({
+      "barConfig": barConfig,
+      "env": env,
+      "length": request.length
+    });
+    let rects = [];
+    if (inputs.islands)
+      rects = BarPills.islandRects(grouped.groups, inputs.islandGap, limits.islandStart, limits.islandEnd, !inputs.islandPills);
+    else if (inputs.pills)
+      rects = BarPills.pillRects(grouped.groups, inputs.pillGap, 2 * inputs.connectorGap, inputs.joinReach, inputs.length, inputs.joinable);
+    const drawn = BarPills.stretchIslands(rects, [], inputs.mergeGap);
+    const bounded = inputs.islands ? drawn : [];
+    const shared = {
+      "groups": grouped.groups,
+      "spans": grouped.groupSpans
+    };
+    return {
+      "drawnInputs": inputs,
+      "pills": inputs.pills ? BarPills.restPills(Object.assign({
+        "rects": rects,
+        "start": inputs.start
+      }, shared)) : [],
+      "islands": inputs.islands ? rects : [],
+      "shapes": BarPills.restShapes(Object.assign({
+        "rects": drawn,
+        "inputs": inputs
+      }, shared)),
+      "tabs": inputs.tabs ? BarEnds.tabBounds(inputs.barConfig, inputs.length, bounded, inputs.tabOpts) : [],
+      "islandStart": limits.islandStart,
+      "islandEnd": limits.islandEnd
+    };
+  }
+
   // The bar `request.id` names in `model.bars` laid out at rest: `{ sections,
-  // groupSpans, groups, rules, endMargins, islandStart, islandEnd, problems
-  // }`, the groups of widgets joined where they are at most the bar's
-  // `mergeGap` apart (`rules.groups`); with no such bar, no sections or
-  // groups and no rule for them (`rules.groups` null), nothing kept clear at
-  // either end and an `unknownBar` problem
+  // groupSpans, groups, rules, pills, islands, shapes, tabs, drawnInputs,
+  // endMargins, islandStart, islandEnd, problems }`, the groups of widgets
+  // joined where they are at most the bar's `mergeGap` apart (`rules.groups`)
+  // and the pills or islands they make in screen px; with no such bar, no
+  // sections, groups, pills or `drawnInputs` (null) and no rule for them
+  // (`rules.groups` null), nothing kept clear at either end and an
+  // `unknownBar` problem
   function restLayoutOf(input) {
     const {
       request,
@@ -182,6 +271,11 @@ QtObject {
         "sections": [],
         "groupSpans": [],
         "groups": [],
+        "pills": [],
+        "islands": [],
+        "shapes": [],
+        "tabs": [],
+        "drawnInputs": null,
         "endMargins": [0, 0],
         "islandStart": 0,
         "islandEnd": request.length,
@@ -207,17 +301,20 @@ QtObject {
       "length": request.length,
       "margin": margin
     });
+    const grouped = root._groupsOf({
+      "sections": sections,
+      "mergeGap": barConfig.mergeGap
+    });
     return Object.assign({
       "sections": sections,
       "endMargins": margin,
       "problems": measures.problems
-    }, root._groupsOf({
-      "sections": sections,
-      "mergeGap": barConfig.mergeGap
-    }), root.islandLimits({
+    }, grouped, root._pillsOf({
       "barConfig": barConfig,
+      "request": request,
       "env": env,
-      "length": request.length
+      "margin": margin,
+      "grouped": grouped
     }));
   }
 }

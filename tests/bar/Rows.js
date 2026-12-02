@@ -464,6 +464,10 @@ var rows = [
       "sections": {
         "$count": 0
       },
+      "pills": {
+        "$count": 0
+      },
+      "drawnInputs": null,
       "problems": [
         {
           "code": "unknownBar",
@@ -545,6 +549,9 @@ var rows = [
           "members": [0, 1]
         }
       ],
+      "pills": {
+        "$count": 1
+      },
       "rules": {
         "groups": "groupsMergeWithin"
       }
@@ -598,6 +605,116 @@ var rows = [
           "mainPos": 2396
         }
       ]
+    }
+  },
+  {
+    "id": "BAR-25",
+    "why": "a pill bar's pills are the solve stage's pill entries in screen px along the edge, each id the first widget of its first group, the same when the bar starts elsewhere, and each has its shape across the edge",
+    "call": "solve",
+    "fixture": "twoTopChain",
+    "steps": [
+      {
+        "expect": {
+          "pills": [
+            {
+              "id": "left:0",
+              "start": 0,
+              "end": 348,
+              "island": false
+            },
+            {
+              "id": "center:0",
+              "start": 1194,
+              "end": 1368,
+              "island": false
+            },
+            {
+              "id": "right:0",
+              "start": 2400,
+              "end": 2562,
+              "island": false
+            }
+          ],
+          "shapes": [
+            {
+              "pillId": "left:0",
+              "start": 0,
+              "end": 348,
+              "near": 34,
+              "far": 69,
+              "radii": {
+                "start": 11.5,
+                "end": 11.5
+              }
+            },
+            {
+              "pillId": "center:0"
+            },
+            {
+              "pillId": "right:0"
+            }
+          ],
+          "islands": {
+            "$count": 0
+          }
+        }
+      },
+      {
+        "with": {
+          "request": {
+            "start": 100
+          }
+        },
+        "expect": {
+          "pills": [
+            {
+              "id": "left:0",
+              "start": 100,
+              "end": 448
+            },
+            {
+              "id": "center:0",
+              "start": 1294,
+              "end": 1468
+            },
+            {
+              "id": "right:0",
+              "start": 2500,
+              "end": 2662
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "BAR-26",
+    "why": "a floating bar's island has its shape: where it lies along the edge and across it, in screen px, with the surfaces' corner radius",
+    "call": "solve",
+    "fixture": "topIslandChain",
+    "expect": {
+      "islands": [
+        {
+          "start": 11,
+          "length": 2540
+        }
+      ],
+      "shapes": [
+        {
+          "pillId": "left:0",
+          "start": 11,
+          "end": 2551,
+          "near": 18,
+          "far": 54,
+          "radii": {
+            "start": 12,
+            "end": 12
+          }
+        }
+      ],
+      "pills": {
+        "$count": 0
+      }
     }
   },
   {

@@ -13,7 +13,8 @@ import QtQuick
 // (BarLook.resolve), Paint's palette and Auto colours (BarPalette.palette,
 // BarAutoColors.assign) and Shape's per-bar sizes (BarShapes.splitRoom,
 // BarTabs.tabFillet); per-state colours, caps, tabs, outlines and Kit are
-// drawing; Placement is `model` (stacks, ends, zones) and `solve` (sections, groups, runs).
+// drawing; Placement is `model` (stacks, ends, zones) and `solve` (sections,
+// groups, pills, runs, tabs).
 // What a widget style is: BarLook's trait table alone (engines.json `alone`).
 //
 // Invariants: solid bars first, then the border, pill, island, islandPills
@@ -60,9 +61,14 @@ QtObject {
           "groupSpans": "BarPills.groupSpans",
           "groups": "BarPills.groupsMergeWithin",
           "rules.groups": "BarPills.groupsMergeWithin",
+          "pills": "BarPills.restPills",
+          "islands": "BarPills.islandRects",
+          "shapes": "BarPills.restShapes",
+          "tabs": "BarEnds.tabBounds",
           "endMargins": "BarLayout.endMargins",
           "islandStart": "BarLayout.islandLimits",
           "islandEnd": "BarLayout.islandLimits",
+          "drawnInputs": "BarLayout.restLayoutOf",
           "problems": "BarLayout.restLayoutOf"
         }
       },
@@ -123,7 +129,8 @@ QtObject {
   }
 
   // One bar laid out at rest from its widgets' measures: `{ sections,
-  // groupSpans, groups, rules, endMargins, islandStart, islandEnd, problems }`
+  // groupSpans, groups, pills, islands, shapes, tabs, drawnInputs, rules,
+  // endMargins, islandStart, islandEnd, problems }`
   function solve(input) {
     const {
       request,
