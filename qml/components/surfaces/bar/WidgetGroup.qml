@@ -125,7 +125,7 @@ Item {
   // never from the room it's given, which they help decide; shapes from
   // what's actually shown. A widget showing nothing (null) leaves a run
   // whole; one shown without a background (false) splits it.
-  // Joined to the next section's run (chainStart/chainEnd), a run at
+  // Joined to the next section's run (startChain/endChain), a run at
   // that end carries on past it. A merged widget keeps its cap room as
   // if alone; a powerline segment's insets are those of one mid-chain.
   // The flags pass through a string key (BarRuns.flagsKey), as `_idsKey`s
@@ -135,10 +135,10 @@ Item {
   readonly property string _insetKey: BarRuns.flagsKey(root._modules.map(m => m.naturalSize > 0 ? m.hasBackground : null))
   readonly property var _insetFlags: BarRuns.flagsOf(root._insetKey)
   readonly property bool _chainInsets: root.grouping === "powerline"
-  readonly property var _insetPlaces: BarSizes.runPositions(root._insetFlags, root._chainInsets && root.chainStart, root._chainInsets && root.chainEnd)
+  readonly property var _insetPlaces: BarSizes.runPositions(root._insetFlags, root._chainInsets && root.startChain, root._chainInsets && root.endChain)
   readonly property string _drawnKey: BarRuns.flagsKey(root._modules.map((m, i) => (root.allocation.visible[i] ?? false) && (root.allocation.sizes[i] ?? 0) > 0 ? m.hasBackground : null))
   readonly property var _drawn: BarRuns.flagsOf(root._drawnKey)
-  readonly property var _drawPlaces: BarSizes.runPositions(root._drawn, root.chainStart, root.chainEnd)
+  readonly property var _drawPlaces: BarSizes.runPositions(root._drawn, root.startChain, root.endChain)
   // Whether its first and last widgets with something to show have
   // backgrounds (from content, as the insets): a joined boundary carries a
   // run on only between two such (BarContainer.sectionJoins)
@@ -193,16 +193,16 @@ Item {
     return out;
   }
   // Its start joins the section before it, and its end the next one, the
-  // next one's widgets starting `joinEndReach` on past its last
+  // next one's widgets starting `endJoinReach` on past its last
   // (BarContainer.sectionJoins, BarSections.sectionJoins): a separator mark
   // in that gap, and its run carried on where both widgets facing it have
-  // backgrounds (`chainStart`/`chainEnd`): one merged background, one
+  // backgrounds (`startChain`/`endChain`): one merged background, one
   // powerline chain across the sections
   property bool startJoined: false
   property bool endJoined: false
-  property bool chainStart: false
-  property bool chainEnd: false
-  property real joinEndReach: 0
+  property bool startChain: false
+  property bool endChain: false
+  property real endJoinReach: 0
 
   implicitWidth: isVertical ? root.barConfig.thickness : usedLength
   implicitHeight: isVertical ? usedLength : root.barConfig.thickness
@@ -219,8 +219,8 @@ Item {
     places: root._drawPlaces
     marks: BarRuns.marks(root.allocation.sizes, root._modules.map(m => m.divides), root._fills, root.endJoined)
     spacing: root.spacing
-    chainEnd: root.chainEnd
-    joinEndReach: root.joinEndReach
+    endChain: root.endChain
+    endJoinReach: root.endJoinReach
     reachAcross: root._reachAcross
     tabReach: root._reach
     tabLimitsOf: root.tabLimitsOf

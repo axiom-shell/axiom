@@ -160,28 +160,28 @@ Rectangle {
   // The joined boundaries, as [before, after] section pairs
   readonly property var _joinedPairs: [[0, 1, root._joins.leftCenter], [1, 2, root._joins.centerRight], [0, 2, root._joins.leftRight]].filter(pair => pair[2])
   // Per section, whether its start and end join the sections beside it,
-  // and whether its run carries on there (`chainStart`/`chainEnd`: both
+  // and whether its run carries on there (`startChain`/`endChain`: both
   // widgets facing it have backgrounds: one merged background, one
-  // powerline chain) (WidgetGroup's startJoined, endJoined, chainStart,
-  // chainEnd). From content alone: the insets follow it.
+  // powerline chain) (WidgetGroup's startJoined, endJoined, startChain,
+  // endChain). From content alone: the insets follow it.
   readonly property var sectionJoins: {
     const joins = root._groups.map(() => ({
           "start": false,
           "end": false,
-          "chainStart": false,
-          "chainEnd": false
+          "startChain": false,
+          "endChain": false
         }));
     root._joinedPairs.forEach(([a, b]) => {
       const chain = root._groups[a].endsInRun && root._groups[b].startsInRun;
       joins[a].end = true;
-      joins[a].chainEnd = chain;
+      joins[a].endChain = chain;
       joins[b].start = true;
-      joins[b].chainStart = chain;
+      joins[b].startChain = chain;
     });
     return joins;
   }
   // Per section, how far past its last group the one it joins after it
-  // starts, as drawn (WidgetGroup's joinEndReach)
+  // starts, as drawn (WidgetGroup's endJoinReach)
   readonly property var sectionReaches: {
     const reaches = root._groups.map(() => 0);
     root._joinedPairs.forEach(([a, b]) => {
@@ -427,9 +427,9 @@ Rectangle {
     fillWeights: section.slotIndex === 1 && section.slot.leadShare !== undefined ? BarSizes.centerFillWeights(section.measures, section.slot.leadShare, section.slot.trailShare) : undefined
     startJoined: section.bar.sectionJoins[section.slotIndex].start
     endJoined: section.bar.sectionJoins[section.slotIndex].end
-    chainStart: section.bar.sectionJoins[section.slotIndex].chainStart
-    chainEnd: section.bar.sectionJoins[section.slotIndex].chainEnd
-    joinEndReach: section.bar.sectionReaches[section.slotIndex]
+    startChain: section.bar.sectionJoins[section.slotIndex].startChain
+    endChain: section.bar.sectionJoins[section.slotIndex].endChain
+    endJoinReach: section.bar.sectionReaches[section.slotIndex]
     readonly property real mainPos: Math.round(section.slot.offset + (section.slot.length - section.usedLength) * section.align)
     // The bar's gradient runs along its whole length, wherever widgets are,
     // so a widget coming or going never shifts its colors

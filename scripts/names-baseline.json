@@ -1380,10 +1380,6 @@
     ],
     "getter-pairs": [
       "barAt:barAt"
-    ],
-    "side-order": [
-      "sectionJoins:chainEnd",
-      "sectionJoins:chainStart"
     ]
   },
   "qml/components/surfaces/bar/BarWidgetHost.qml": {
@@ -1420,9 +1416,6 @@
       "WidgetDecorations:ctx#2",
       "WidgetDecorations:ctx#3",
       "ctx:ctx"
-    ],
-    "side-order": [
-      "chainEnd:chainEnd"
     ]
   },
   "qml/components/surfaces/bar/WidgetGroup.qml": {
@@ -1431,10 +1424,6 @@
     ],
     "forward-rename": [
       "isVertical:isVertical"
-    ],
-    "side-order": [
-      "chainEnd:chainEnd",
-      "chainStart:chainStart"
     ]
   },
   "qml/components/surfaces/bar/look/CellLook.qml": {

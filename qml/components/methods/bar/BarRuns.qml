@@ -50,9 +50,9 @@ QtObject {
   }
 
   // How far a run's last widget at `place` carries on past it into the
-  // next section's run, which it joins (`chainEnd`) `joinEndReach` on, else 0
-  function reachOn(place, chainEnd, joinEndReach) {
-    return place !== null && place.index < place.count - 1 && chainEnd ? joinEndReach : 0;
+  // next section's run, which it joins (`endChain`) `endJoinReach` on, else 0
+  function reachOn(place, endChain, endJoinReach) {
+    return place !== null && place.index < place.count - 1 && endChain ? endJoinReach : 0;
   }
 
   // A merged run's background, `run` (BarSizes.runs') at `places` (the
@@ -64,10 +64,10 @@ QtObject {
   // join), reach (on past its end into the next section's run, reachOn),
   // from, to (along the section, for the bar's gradient: one strip of it
   // from the run's start to its end, the reach included) }
-  function runBackground(ctx, run, places, offsets, sizes, chainEnd, joinEndReach) {
+  function runBackground(ctx, run, places, offsets, sizes, endChain, endJoinReach) {
     const first = run.members[0], last = run.members[run.count - 1];
     const firstPlace = places[first] ?? null, lastPlace = places[last] ?? null;
-    const reach = root.reachOn(lastPlace, chainEnd, joinEndReach);
+    const reach = root.reachOn(lastPlace, endChain, endJoinReach);
     return {
       "first": first,
       "last": last,
