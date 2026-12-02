@@ -101,7 +101,7 @@ QtObject {
 
     // The look's colors, and with a wallpaper backdrop (`env.backdrop`) what
     // they read on and the shade a transparent bar needs (backdropOf)
-    const palette = BarWidgetStyle.palette(look, env.resolve, env.foreground, env.background);
+    const palette = BarPalette.palette(look, env.resolve, env.foreground, env.background);
     const backdrop = root.backdropOf(kind, palette, env);
     if (backdrop) {
       palette.backs = backdrop.backs;
@@ -163,7 +163,7 @@ QtObject {
       // How its widgets are drawn: their style, shapes, runs, split, the
       // gradient, separators and accent line (BarLook.resolve)
       "look": look,
-      // The look's colors, resolved (BarWidgetStyle.palette)
+      // The look's colors, resolved (BarPalette.palette)
       "palette": palette,
       // The gap a split widget keeps between its parts
       // (BarShapes.splitRoom), -1 on other styles

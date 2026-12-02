@@ -66,18 +66,6 @@
       "sides:ternary#4"
     ]
   },
-  "qml/components/methods/bar/BarWidgetStyle.qml": {
-    "shape": [
-      "BarWidgetStyle:lines",
-      "_cell:ternary",
-      "_widget:ternary",
-      "_widget:ternary#2",
-      "_widget:ternary#3",
-      "_widget:ternary#4",
-      "_widgetGradient:ternary",
-      "content:ternary"
-    ]
-  },
   "qml/components/surfaces/bar/BarContainer.qml": {
     "apply": [
       "BarContainer:Qt.callLater",

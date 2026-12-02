@@ -389,9 +389,9 @@ Item {
   ShapeOverlay {
     shown: root.editorOutlined && !root.hasBackground
     bar: root.barConfig
-    fill: BarWidgetStyle.selectionFill(root.barConfig.palette) // style-exempt: the bar's palette (D-24)
+    fill: BarPalette.selectionFill(root.barConfig.palette) // style-exempt: the bar's palette (D-24)
     stroke: root.barConfig.palette.highlight
-    strokeWidth: BarWidgetStyle.selectionStroke // style-exempt: the bar's palette (D-24)
+    strokeWidth: BarPalette.selectionStroke // style-exempt: the bar's palette (D-24)
     glides: false
   }
 }

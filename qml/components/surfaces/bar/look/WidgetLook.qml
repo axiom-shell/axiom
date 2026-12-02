@@ -77,7 +77,7 @@ QtObject {
   }) : null
   // How far along its pulse ladder it is (an int: it changes 32 times a
   // cycle, not every frame)
-  readonly property int _pulseStep: root.pulsing ? Math.round(root.pulse * BarWidgetStyle.pulseSteps) : 0
+  readonly property int _pulseStep: root.pulsing ? Math.round(root.pulse * BarPalette.pulseSteps) : 0
   // The steps of its pulse from `colors` to `mutedColors`, only while it pulses
   readonly property var _ladder: root.pulsing && root.mutedColors !== null ? BarColors.pulseLadder(root.colors, root.mutedColors) : null
   // `colors` as drawn: a pulse's step along the ladder
@@ -91,19 +91,19 @@ QtObject {
   // the field is Auto and gives way to it, the bar's text color under
   // an Auto field's neutral or active role, else the widget's own
   function fieldColor(name) {
-    return BarWidgetStyle.fieldColor(root.barConfig.palette, root.barSpot, root.own(name), root.autoColors[name]?.gradient === true, root.autoColors[name]?.role ?? "");
+    return BarPalette.fieldColor(root.barConfig.palette, root.barSpot, root.own(name), root.autoColors[name]?.gradient === true, root.autoColors[name]?.role ?? "");
   }
 
   // `name`'s color on its `part` ("text" | "icon" | "mark" | "headText"),
   // read where that part sits
   function field(name, part) {
-    return BarWidgetStyle.content(root.drawnColors, root.fieldColor(name), part);
+    return BarPalette.content(root.drawnColors, root.fieldColor(name), part);
   }
 
   // `color` dimmed to sit back where `part` ("text" | "icon" | "headText")
   // sits
   function mutedOf(part, color) {
-    return BarWidgetStyle.muted(part === "text" ? root.drawnColors.textBack : root.drawnColors.iconBack, color);
+    return BarPalette.muted(part === "text" ? root.drawnColors.textBack : root.drawnColors.iconBack, color);
   }
 
   // The colors its parts draw in: text, icon, headText and graphic (a
@@ -121,10 +121,10 @@ QtObject {
           })[part]),
       // a graphic in a part's own icon and text colours (a segment in a
       // field of its own)
-      "graphicOf": (icon, text) => BarWidgetStyle.graphic(root.drawnColors.iconBack, icon, text),
+      "graphicOf": (icon, text) => BarPalette.graphic(root.drawnColors.iconBack, icon, text),
       "field": (name, part) => root.field(name, part),
       // whether `part` sits on the widget's own fill
-      "onFill": part => BarWidgetStyle.onOwnFill(root.drawnColors, part),
+      "onFill": part => BarPalette.onOwnFill(root.drawnColors, part),
       "line": name => root.own(name)
     })
 }

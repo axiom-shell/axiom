@@ -144,9 +144,9 @@ Item {
     tab: root._tab
     startCap: root.shownStart
     endCap: root.endCap
-    fill: BarWidgetStyle.selectionFill(root.barConfig.palette)
+    fill: BarPalette.selectionFill(root.barConfig.palette)
     stroke: root.barConfig.palette.highlight
-    strokeWidth: BarWidgetStyle.selectionStroke
+    strokeWidth: BarPalette.selectionStroke
     glides: false
   }
 
@@ -156,7 +156,7 @@ Item {
     tab: root._tab
     startCap: root.shownStart
     endCap: root.endCap
-    stroke: root.hovered ? root.barConfig.palette.hoverOutline : BarWidgetStyle.faded(root.barConfig.palette.hoverOutline, 0)
+    stroke: root.hovered ? root.barConfig.palette.hoverOutline : BarPalette.faded(root.barConfig.palette.hoverOutline, 0)
     strokeWidth: Appearance.borderWidth
     duration: Appearance.animNormal
   }

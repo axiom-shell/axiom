@@ -5,55 +5,31 @@ import qs.components.methods.bar
 import "bar/Fixtures.js" as Fixtures
 
 // What a bar widget or a Workspaces cell paints each part in
-// (BarWidgetStyle), for the looks BarLook.resolve makes of a bar's
-// BarStyle keys, on enriched bars (bar/Fixtures.js). Three blocks: exact
-// rows for the small functions, one row per look for where its state color
-// shows, and the invariant sweep: every look × grouping × hover × gradient
-// × split × level × muted on a dark and a light theme and
-// three accents, and the same for cells, asserting what must hold of every
-// one (contrast floors, the gradient's slice,
-// muted differing). The sweep never asks the core's `_widget` for an
-// expected value: it compares only with the pure helpers.
+// (BarWidgetStyle; the palette's own rows are tst_BarPalette's), for the
+// looks BarLook.resolve makes of a bar's BarStyle keys, on enriched bars
+// (bar/Fixtures.js). Three blocks: exact rows for the box layer's small
+// functions, one row per look for where its state color shows, and the
+// invariant sweep: every look × grouping × hover × gradient × split × level
+// × muted on a dark and a light theme and three accents, and the same for
+// cells, asserting what must hold of every one (contrast floors, the
+// gradient's slice, muted differing). The sweep never asks the core's
+// `_widget` for an expected value: it compares only with the pure helpers.
 TestCase {
   id: root
 
   name: "BarWidgetStyle"
 
-  function same(actual, expected, message) {
-    verify(Qt.colorEqual(actual, expected), `${message}: ${actual} != ${expected}`);
-  }
-
-  // Equal to within 8-bit rounding (a composite is computed in floats)
-  function close(actual, expected, message) {
-    const a = Qt.color(actual), e = Qt.color(expected);
-    verify(Math.abs(a.r - e.r) < 0.01 && Math.abs(a.g - e.g) < 0.01 && Math.abs(a.b - e.b) < 0.01, `${message}: ${actual} != ${expected}`);
-  }
-
   // -- Exact rows --
 
   function test_over_composites_opaque() {
-    same(Tone.over("#ffffff", "#000000"), "#ffffff", "opaque top");
-    close(Tone.over(Qt.rgba(1, 1, 1, 0.5), "#000000"), Qt.rgba(0.5, 0.5, 0.5, 1), "half");
-  }
-
-  function test_selection_fill_is_the_highlight_at_fifteen_percent() {
-    const fill = Qt.color(BarWidgetStyle.selectionFill({
-      highlight: "#ff0000"
-    }));
-    fuzzyCompare(fill.a, 0.15, 0.01, "tint");
-    compare(fill.r, 1);
-    compare(BarWidgetStyle.selectionStroke, 2);
-  }
-
-  function test_faded_keeps_a_clear_color_clear() {
-    fuzzyCompare(Qt.color(BarWidgetStyle.faded("#80ff0000", 0.5)).a, 0.25, 0.01, "from its own alpha");
-    compare(Qt.color(BarWidgetStyle.faded("transparent", 0.5)).a, 0, "clear stays clear");
+    Fixtures.same(root, Tone.over("#ffffff", "#000000"), "#ffffff", "opaque top");
+    Fixtures.close(root, Tone.over(Qt.rgba(1, 1, 1, 0.5), "#000000"), Qt.rgba(0.5, 0.5, 0.5, 1), "half");
   }
 
   function test_nudged() {
-    same(Tone.nudged(["#000000"], "#ffffff", 4.5), "#ffffff", "a readable color is kept");
+    Fixtures.same(root, Tone.nudged(["#000000"], "#ffffff", 4.5), "#ffffff", "a readable color is kept");
     // By the least that reaches it, its hue kept, lighter on a dark back
-    const back = Tone.over(BarWidgetStyle.faded("#31748f", 0.2), "#191724");
+    const back = Tone.over(BarPalette.faded("#31748f", 0.2), "#191724");
     const out = Qt.color(Tone.nudged([back], "#31748f", 4.5));
     verify(Tone.contrast(back, "#31748f") < 4.5, "the live case is unreadable");
     verify(Tone.contrast(back, out) >= 4.5 && Tone.contrast(back, out) < 4.8, "by the least: " + Tone.contrast(back, out));
@@ -70,128 +46,18 @@ TestCase {
   }
 
   function test_readable_on() {
-    same(Tone.readableOn("#000000", "#ffffff"), "#ffffff", "contrasting");
-    same(Tone.readableOn("#ffffff", "#eeeeee"), "#000000", "too close");
+    Fixtures.same(root, Tone.readableOn("#000000", "#ffffff"), "#ffffff", "contrasting");
+    Fixtures.same(root, Tone.readableOn("#ffffff", "#eeeeee"), "#000000", "too close");
     // By contrast, not a luma split: gruvbox's dark text on its red reads
     // at about 4.3, black at 6.1
-    same(Tone.readableOn("#fb4934", "#282828"), "#000000", "black beats the dark text");
-    same(Tone.readableOn("#777777", "#ffffff", ["#000000"]), "#000000", "the one with the most contrast");
+    Fixtures.same(root, Tone.readableOn("#fb4934", "#282828"), "#000000", "black beats the dark text");
+    Fixtures.same(root, Tone.readableOn("#777777", "#ffffff", ["#000000"]), "#000000", "the one with the most contrast");
   }
 
   function test_mix() {
-    same(Tone.mix("#ff0000", "#0000ff", 0), "#ff0000", "none");
-    same(Tone.mix("#ff0000", "#0000ff", 1), "#0000ff", "all");
-    close(Tone.mix("#000000", "#ffffff", 0.25), "#404040", "a quarter");
-  }
-
-  // Muted: mixed mutedMix toward the first back, floored at mutedContrast
-  function test_muted() {
-    const backs = ["#202020"];
-    const m = BarWidgetStyle.muted(backs, "#ffffff");
-    close(m, Tone.mix("#ffffff", "#202020", 0.45), "mixed toward the back");
-    verify(Tone.contrast("#202020", m) >= 3, "above the floor");
-    // Where the mix falls short of the floor it is nudged up to it
-    const low = BarWidgetStyle.muted(["#202020"], "#505050");
-    verify(Tone.contrast("#202020", low) >= 3 && Tone.contrast("#202020", low) < 3.3, "floored: " + Tone.contrast("#202020", low));
-  }
-
-  function test_mix_colors_meets_in_between() {
-    const bar = Fixtures.bar({});
-    const rest = BarWidgetStyle.widgetColors(bar, "#fb4934", "#282828", {});
-    const dim = BarWidgetStyle.widgetColors(bar, "#fb4934", "#282828", {
-      "muted": true
-    });
-    compare(BarWidgetStyle.mixColors(rest, dim, 0), rest, "0 is the first");
-    const mid = BarWidgetStyle.mixColors(rest, dim, 0.5);
-    close(mid.fill, Tone.mix(rest.fill, dim.fill, 0.5), "fill");
-    verify(Tone.contrast(mid.iconBack[0], mid.icon) >= 3, "the mid-point's icon reads");
-  }
-
-  function test_mix_colors_keys_match_the_full_mix() {
-    const bar = Fixtures.bar({});
-    const rest = BarWidgetStyle.widgetColors(bar, "#fb4934", "#282828", {});
-    const dim = BarWidgetStyle.widgetColors(bar, "#fb4934", "#282828", {
-      "muted": true
-    });
-    const full = BarWidgetStyle.mixColors(rest, dim, 0.4);
-    const part = BarWidgetStyle.mixColors(rest, dim, 0.4, ["text", "textBack", "fill"]);
-    compare(Object.keys(part).sort(), ["fill", "text", "textBack"], "only its keys");
-    for (const key of ["fill", "text", "textBack"])
-      compare(part[key], full[key], key);
-  }
-
-  function test_state() {
-    const palette = {
-      "gradientStops": ["#000000", "#ffffff"]
-    };
-    const s = BarWidgetStyle.state(palette, {
-      "spot": 0.5,
-      "auto": true,
-      "muted": true
-    });
-    same(s.gradient, Qt.rgba(0.5, 0.5, 0.5, 1), "the gradient at its spot");
-    compare([s.auto, s.muted, s.splits, s.hovered, s.pressed, s.run, s.group, s.solid, s.level, s.hover], [true, true, false, false, false, false, false, false, false, null]);
-    compare(BarWidgetStyle.state(palette, {}).gradient, null, "no spot");
-    compare(BarWidgetStyle.state({
-      "gradientStops": null
-    }, {
-      "spot": 0.5
-    }).gradient, null, "no gradient");
-  }
-
-  // The palette resolves every bar color once; a user's colors are as set
-  function test_palette() {
-    const resolve = Fixtures.resolverOf(Fixtures.theme);
-    const p = Fixtures.bar({
-      "gradient": true,
-      "gradientFrom": "base08",
-      "gradientVia": "",
-      "gradientTo": "base0D",
-      "widgetTextColor": "base0B",
-      "separatorColor": "base0E",
-      "accentLine": "inner",
-      "accentLineColor": "base0A",
-      "accentLineFade": "base0D",
-      "groupColor": "base02",
-      "groupStrokeColor": "base03"
-    }).palette;
-    same(p.barText, Fixtures.theme.foreground, "the bar's text");
-    same(p.background, Fixtures.theme.background, "the background");
-    [["override", "base0B"], ["group", "base02"], ["groupStroke", "base03"], ["separator", "base0E"]].forEach(([key, name]) => same(p[key], resolve(name), key));
-    compare(p.gradientStops.length, 2, "stops");
-    same(p.accentLine.from, resolve("base0A"), "accent line from");
-    same(p.accentLine.to, resolve("base0D"), "accent line fades to");
-    same(p.hoverOutline, Fixtures.theme.border, "hover outline");
-    same(p.cellHover, Fixtures.theme.backgroundHighlight, "cell hover");
-    same(p.highlight, Fixtures.theme.accent, "editor highlight");
-    const plain = Fixtures.bar({}).palette;
-    compare([plain.override, plain.gradientStops, plain.accentLine], [null, null, null], "Auto text, no gradient, no line");
-    same(Fixtures.bar({
-      "accentLine": "outer",
-      "accentLineColor": "base0A"
-    }).palette.accentLine.to, resolve("base0A"), "no fade: one color");
-  }
-
-  // A field's color: the gradient's where it gives way; under the bar's
-  // text color an Auto one takes it unless it is a state color (warning, critical, rise, fall)
-  function test_field_color() {
-    const stops = {
-      "override": null,
-      "gradientStops": ["#000000", "#ffffff"]
-    };
-    same(BarWidgetStyle.fieldColor(stops, 0.5, "#ff0000", true, "accent"), Qt.rgba(0.5, 0.5, 0.5, 1), "on the fade");
-    same(BarWidgetStyle.fieldColor(stops, 0.5, "#ff0000", false, "accent"), "#ff0000", "not giving way");
-    same(BarWidgetStyle.fieldColor(stops, -1, "#ff0000", true, "accent"), "#ff0000", "no place on the bar");
-    same(BarWidgetStyle.fieldColor({
-      "override": null,
-      "gradientStops": null
-    }, 0.5, "#ff0000", true, "accent"), "#ff0000", "no gradient");
-    const set = {
-      "override": Qt.color("#00ff00"),
-      "gradientStops": null
-    };
-    ["accent", "alt", "off", "neutral"].forEach(role => same(BarWidgetStyle.fieldColor(set, 0.5, "#ff0000", true, role), "#00ff00", role + " takes the override"));
-    ["warning", "critical", "rise", "fall", ""].forEach(role => same(BarWidgetStyle.fieldColor(set, 0.5, "#ff0000", true, role), "#ff0000", (role || "a set colour") + " keeps its own"));
+    Fixtures.same(root, Tone.mix("#ff0000", "#0000ff", 0), "#ff0000", "none");
+    Fixtures.same(root, Tone.mix("#ff0000", "#0000ff", 1), "#0000ff", "all");
+    Fixtures.close(root, Tone.mix("#000000", "#ffffff", 0.25), "#404040", "a quarter");
   }
 
   function test_press_mixes_content_toward_its_back_and_still_reads() {
@@ -204,7 +70,7 @@ TestCase {
     });
     verify(!Qt.colorEqual(rest.text, pressed.text) && !Qt.colorEqual(rest.icon, pressed.icon), "content differs");
     verify(Tone.contrast(pressed.textBack[0], pressed.text) >= 4.5 && Tone.contrast(pressed.iconBack[0], pressed.icon) >= 3, "and reads");
-    same(pressed.fill, rest.fill, "the fill stays");
+    Fixtures.same(root, pressed.fill, rest.fill, "the fill stays");
   }
 
   // A pill level is a second backdrop its content reads on: the icon's
@@ -217,7 +83,7 @@ TestCase {
       });
     const c = level("filled", "#458588");
     compare(c.textBack.length, 2, "two backdrops");
-    same(Qt.rgba(c.level.r, c.level.g, c.level.b, 1), "#ffffff", "a white sheen on a mid fill");
+    Fixtures.same(root, Qt.rgba(c.level.r, c.level.g, c.level.b, 1), "#ffffff", "a white sheen on a mid fill");
     fuzzyCompare(c.level.a, 0.35, 0.01, "at the same strength");
     c.textBack.forEach(back => verify(Tone.contrast(back, c.text) >= 4.5, "text reads on each: " + back));
   }
@@ -228,10 +94,10 @@ TestCase {
     const bar = Fixtures.bar({
       "widgetStyle": "plain"
     });
-    const c = BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, {}), "#665c54", Fixtures.theme.foreground, "empty");
+    const c = BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, {}), "#665c54", Fixtures.theme.foreground, "empty");
     const back = Tone.over(bar.palette.background, bar.palette.background);
-    const want = Tone.nudged([back], Tone.mix(Fixtures.theme.foreground, back, BarWidgetStyle.emptyMix), 3);
-    same(c.content, want, "mixed toward the bar");
+    const want = Tone.nudged([back], Tone.mix(Fixtures.theme.foreground, back, BarPalette.emptyMix), 3);
+    Fixtures.same(root, c.content, want, "mixed toward the bar");
   }
 
   // A part with nothing to draw rests on the colour it fades to at alpha 0:
@@ -259,7 +125,7 @@ TestCase {
       "widgetStyle": "plain",
       "hoverFill": true
     });
-    const c = BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, {}), "#665c54", Fixtures.theme.foreground, "empty");
+    const c = BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, {}), "#665c54", Fixtures.theme.foreground, "empty");
     root.restsOnHue(c, "#665c54", "cell", ["fill", "stroke", "indicator"]);
   }
 
@@ -268,16 +134,16 @@ TestCase {
     const bar = Fixtures.bar({
       "widgetStyle": "filled"
     });
-    const cell = muted => BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, {
+    const cell = muted => BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, {
         "muted": muted
       }), "#fb4934", "#282828", "urgent");
-    same(cell(false).fill, "#fb4934", "at rest");
-    same(BarWidgetStyle.mixColors(cell(false), cell(true), 1).fill, cell(true).fill, "fully pulsed is muted");
-    const mid = BarWidgetStyle.mixColors(cell(false), cell(true), 0.5);
-    close(mid.fill, Tone.mix(cell(false).fill, cell(true).fill, 0.5), "between");
+    Fixtures.same(root, cell(false).fill, "#fb4934", "at rest");
+    Fixtures.same(root, BarPalette.mixColors(cell(false), cell(true), 1).fill, cell(true).fill, "fully pulsed is muted");
+    const mid = BarPalette.mixColors(cell(false), cell(true), 0.5);
+    Fixtures.close(root, mid.fill, Tone.mix(cell(false).fill, cell(true).fill, 0.5), "between");
     mid.back.forEach(back => verify(Tone.contrast(back, mid.content) >= 3, "the mid-point reads"));
     compare(cell(false).hover.toString(), Fixtures.theme.backgroundHighlight, "a cell's hover is the palette's");
-    same(BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, {
+    Fixtures.same(root, BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, {
       "hover": "#123456"
     }), "#fb4934", "#282828", "active").hover, "#123456", "or its own");
   }
@@ -292,8 +158,8 @@ TestCase {
       });
       return BarWidgetStyle.runColors(bar.look, bar.palette, -1);
     };
-    same(run("filled").fill, Fixtures.theme.base02, "filled run");
-    same(run("outline").stroke, Fixtures.theme.base08, "an outline run's line");
+    Fixtures.same(root, run("filled").fill, Fixtures.theme.base02, "filled run");
+    Fixtures.same(root, run("outline").stroke, Fixtures.theme.base08, "an outline run's line");
     compare(run("outline").gradient, null, "no gradient");
     const merged = BarWidgetStyle.widgetColors(Fixtures.bar({
       "widgetStyle": "filled",
@@ -364,7 +230,7 @@ TestCase {
         "hovered": true
       }, widget));
       const labelColor = Fixtures.bar(over).palette.labelColor;
-      const want = fill === "tint" ? BarWidgetStyle.faded("#fb4934", 0.25) : fill === "labelColor" ? labelColor : fill;
+      const want = fill === "tint" ? BarPalette.faded("#fb4934", 0.25) : fill === "labelColor" ? labelColor : fill;
       if (!Qt.colorEqual(c.fill, want))
         fails.push(`${name}: fill ${c.fill}, not ${want}`);
       if (!Qt.colorEqual(c.stroke, stroke))
@@ -425,10 +291,10 @@ TestCase {
       const over = root.parse(keys);
       const palette = Fixtures.bar(over).palette;
       const c = root.colorsOf(over, widget);
-      const named = (key, back) => key === "accent" ? Tone.over("#fb4934", back) : key === "tint" ? Tone.over(BarWidgetStyle.faded("#fb4934", 0.25), back) : key === "bar" ? back : Tone.over(palette[key], back);
-      if (c.textBack.length !== 1 || !root.close2(c.textBack[0], named(text, bg)))
+      const named = (key, back) => key === "accent" ? Tone.over("#fb4934", back) : key === "tint" ? Tone.over(BarPalette.faded("#fb4934", 0.25), back) : key === "bar" ? back : Tone.over(palette[key], back);
+      if (c.textBack.length !== 1 || !Fixtures.colorsClose(c.textBack[0], named(text, bg)))
         fails.push(`${name}: textBack ${c.textBack}, not ${text}`);
-      if (c.iconBack.length !== 1 || !root.close2(c.iconBack[0], named(icon, bg)))
+      if (c.iconBack.length !== 1 || !Fixtures.colorsClose(c.iconBack[0], named(icon, bg)))
         fails.push(`${name}: iconBack ${c.iconBack}, not ${icon}`);
       if (c.textOnFill !== onFill)
         fails.push(`${name}: textOnFill ${c.textOnFill}, not ${onFill}`);
@@ -441,16 +307,11 @@ TestCase {
     });
     compare(level.textBack.length, 2, "level: two text backdrops");
     compare(level.iconBack.length, 2, "level: two icon backdrops");
-    if (!root.close2(level.textBack[1], Tone.over(level.level, level.textBack[0])))
+    if (!Fixtures.colorsClose(level.textBack[1], Tone.over(level.level, level.textBack[0])))
       fails.push("level: the second textBack is not the level over the first");
-    if (!root.close2(level.iconBack[1], Tone.over(level.level, level.iconBack[0])))
+    if (!Fixtures.colorsClose(level.iconBack[1], Tone.over(level.level, level.iconBack[0])))
       fails.push("level: the second iconBack is not the level over the first");
     verify(fails.length === 0, fails.join("\n"));
-  }
-
-  function close2(a, b) {
-    const x = Qt.color(a), y = Qt.color(b);
-    return Math.abs(x.r - y.r) < 0.01 && Math.abs(x.g - y.g) < 0.01 && Math.abs(x.b - y.b) < 0.01;
   }
 
   // -- One row per look --
@@ -493,7 +354,7 @@ TestCase {
         });
         const tag = `${look.key}${split ? " split" : ""}`;
         const key = !split && look.split ? "fill" : look.show;
-        const expected = look.as === "tint" ? BarWidgetStyle.faded("#fb4934", 0.25) : look.as === "icon" ? Tone.nudged(c.iconBack, "#fb4934", 3) : "#fb4934";
+        const expected = look.as === "tint" ? BarPalette.faded("#fb4934", 0.25) : look.as === "icon" ? Tone.nudged(c.iconBack, "#fb4934", 3) : "#fb4934";
         if (key === null) {
           const other = BarWidgetStyle.widgetColors(bar, "#458588", "#282828", {});
           if (!Qt.colorEqual(c.text, other.text) || !Qt.colorEqual(c.icon, other.icon) || Qt.color(c.fill).a !== Qt.color(other.fill).a)
@@ -515,9 +376,9 @@ TestCase {
       const c = BarWidgetStyle.widgetColors(Fixtures.bar(parse(keys)), "#fb4934", "#282828", {
         "splits": keys.indexOf("split") >= 0
       });
-      compare(BarWidgetStyle.onOwnFill(c, "text"), text, keys + " text");
-      compare(BarWidgetStyle.onOwnFill(c, "icon"), icon, keys + " icon");
-      compare(BarWidgetStyle.onOwnFill(c, "headText"), icon, keys + " headText");
+      compare(BarPalette.onOwnFill(c, "text"), text, keys + " text");
+      compare(BarPalette.onOwnFill(c, "icon"), icon, keys + " icon");
+      compare(BarPalette.onOwnFill(c, "headText"), icon, keys + " headText");
     }
   }
 
@@ -542,7 +403,7 @@ TestCase {
         // A split label's fill per splitLabelFill: a tint of the slice, the label color, or none
         if (split && look.split) {
           const label = look.key.startsWith("split.joined.") ? look.key.split(".")[2] : "none";
-          const fill = label === "tint" ? BarWidgetStyle.faded(c.accent, 0.25) : label === "color" ? bar.palette.labelColor : Qt.alpha(c.accent, 0);
+          const fill = label === "tint" ? BarPalette.faded(c.accent, 0.25) : label === "color" ? bar.palette.labelColor : Qt.alpha(c.accent, 0);
           if (!Qt.colorEqual(c.fill, fill))
             fails.push(`${look.key}: label fill ${c.fill}, not ${fill}`);
         }
@@ -561,7 +422,7 @@ TestCase {
         "tintOpacity": 25
       }, look.over));
       for (const state of ["active", "urgent"]) {
-        const c = BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, {}), "#fb4934", "#282828", state);
+        const c = BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, {}), "#fb4934", "#282828", state);
         const tag = `${look.key} ${state}`;
         const key = look.show === "iconFill" ? "fill" : look.show === "icon" ? "content" : look.show;
         const read = Tone.nudged(c.back, "#fb4934", 4.5);
@@ -570,7 +431,7 @@ TestCase {
           if (!Qt.colorEqual(c.content, want))
             fails.push(`${tag}: content ${c.content}, not ${want}`);
         } else {
-          const want = look.as === "tint" ? BarWidgetStyle.faded("#fb4934", 0.25) : key === "content" ? read : "#fb4934";
+          const want = look.as === "tint" ? BarPalette.faded("#fb4934", 0.25) : key === "content" ? read : "#fb4934";
           if (!Qt.colorEqual(c[key], want))
             fails.push(`${tag}: ${key} is ${c[key]}, not ${want}`);
         }
@@ -590,7 +451,7 @@ TestCase {
         "tintOpacity": 25
       }, look.over));
       const key = look.show === "iconFill" ? "fill" : look.show === "icon" ? "content" : look.show;
-      const cellOf = auto => BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, {
+      const cellOf = auto => BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, {
           "spot": 0.3,
           "auto": auto
         }), "#fb4934", "#282828", "active");
@@ -604,10 +465,10 @@ TestCase {
         fails.push(`${look.key}: a spot alone grades the cell`);
       if (key !== null && key !== "content") {
         const at = BarGradient.gradientAt(bar.palette.gradientStops, 0.3);
-        const wantOn = look.as === "tint" ? BarWidgetStyle.faded(at, 0.25) : at;
+        const wantOn = look.as === "tint" ? BarPalette.faded(at, 0.25) : at;
         if (!Qt.colorEqual(on[key], wantOn))
           fails.push(`${look.key}: ${key} ${on[key]}, not the gradient's ${wantOn}`);
-        const wantOff = look.as === "tint" ? BarWidgetStyle.faded("#fb4934", 0.25) : "#fb4934";
+        const wantOff = look.as === "tint" ? BarPalette.faded("#fb4934", 0.25) : "#fb4934";
         if (!Qt.colorEqual(off[key], wantOff))
           fails.push(`${look.key}: ${key} ${off[key]} with auto off, not ${wantOff}`);
       }
@@ -656,7 +517,7 @@ TestCase {
   function checkWidget(fails, tag, c, muted, ctx) {
     const parts = [["text", c.text, c.textBack, c.textOwnFill, 4.5, c.textOnFill], ["icon", c.icon, c.iconBack, c.iconOwnFill, 3, c.iconOnFill], ["headText", c.headText, c.iconBack, c.iconOwnFill, 4.5, c.iconOnFill], ["mark", c.mark, c.iconBack, c.iconOwnFill, 3, c.iconOnFill], ["graphic.line", c.graphic.line, c.iconBack, c.iconOwnFill, 3, c.iconOnFill], ["graphic.subcaption", c.graphic.subcaption, c.iconBack, c.iconOwnFill, 3, c.iconOnFill]];
     for (const [name, color, backs, onFill, min, onAFill] of parts) {
-      const floor = muted && !onFill ? BarWidgetStyle.mutedContrast : min;
+      const floor = muted && !onFill ? BarPalette.mutedContrast : min;
       if (ctx.override) {
         // The set text color is the content's, as set; muted, mixed and floored
         if (!muted && name === "text" && !Qt.colorEqual(color, ctx.override))
@@ -678,7 +539,7 @@ TestCase {
     const slice = stops ? BarGradient.gradientAt(stops, 0.3) : null;
     const gives = ctx.gradient && ctx.auto && stops !== null;
     const base = gives ? slice : ctx.accent;
-    const want = muted ? Tone.mix(base, ctx.bar.palette.background, BarWidgetStyle.mutedMix) : base;
+    const want = muted ? Tone.mix(base, ctx.bar.palette.background, BarPalette.mutedMix) : base;
     if (Math.abs(Qt.color(c.accent).r - Qt.color(want).r) > 0.01 || Math.abs(Qt.color(c.accent).g - Qt.color(want).g) > 0.01 || Math.abs(Qt.color(c.accent).b - Qt.color(want).b) > 0.01)
       fails.push(`${tag}: accent ${c.accent} is not ${gives ? "the slice" : "its own"} ${want}`);
   }
@@ -693,7 +554,7 @@ TestCase {
     }
     if (rest.gradient === null)
       return;
-    const want = rest.gradient.alpha * (1 - BarWidgetStyle.mutedMix);
+    const want = rest.gradient.alpha * (1 - BarPalette.mutedMix);
     if (dim.gradient.part !== rest.gradient.part || Math.abs(dim.gradient.alpha - want) > 1e-6)
       fails.push(`${tag}: muted gradient ${root.part(dim.gradient)}, not ${rest.gradient.part}@${want}`);
     if (mid && Math.abs(mid.gradient.alpha - (rest.gradient.alpha + dim.gradient.alpha) / 2) > 1e-6)
@@ -733,7 +594,7 @@ TestCase {
     const b = BarWidgetStyle.badge(bar.palette, c, r[4]);
     verify(root.reads(r[5] ? c.iconBack : c.iconBack.concat([bar.palette.background]), b.fill, 3), "the fill reads");
     verify(!r[5] || !root.pole(b.fill), "its hue is kept");
-    same(b.ring, r[5] ? c[r[5]] : "transparent", "the ring");
+    Fixtures.same(root, b.ring, r[5] ? c[r[5]] : "transparent", "the ring");
   }
 
   // Muted shows: some color of the widget differs from its unmuted self
@@ -756,11 +617,11 @@ TestCase {
       fails.push(`${tag}: muted looks as unmuted`);
     if (widget.level && Qt.color(rest.level).a > 0.35 + 1e-6)
       fails.push(`${tag}: level stronger than 35%`);
-    const mid = BarWidgetStyle.mixColors(rest, dim, 0.5);
+    const mid = BarPalette.mixColors(rest, dim, 0.5);
     root.checkMutedGradient(fails, tag, rest, dim, mid);
     if (!ctx.override)
       for (const [name, color, backs] of [["text", mid.text, mid.textBack], ["icon", mid.icon, mid.iconBack], ["headText", mid.headText, mid.iconBack], ["mark", mid.mark, mid.iconBack], ["graphic.line", mid.graphic.line, mid.iconBack], ["graphic.subcaption", mid.graphic.subcaption, mid.iconBack]])
-        if (!root.reads(backs, color, BarWidgetStyle.mutedContrast))
+        if (!root.reads(backs, color, BarPalette.mutedContrast))
           fails.push(`${tag}: pulse mid-point ${name} ${color} under 3 on ${backs}`);
   }
 
@@ -803,7 +664,7 @@ TestCase {
 
   // The same of a cell: every cell state, solid or not
   function checkCell(fails, tag, c, muted, state, ctx) {
-    const floor = state === "empty" || (muted && !c.onFill) ? BarWidgetStyle.mutedContrast : 4.5;
+    const floor = state === "empty" || (muted && !c.onFill) ? BarPalette.mutedContrast : 4.5;
     // plain's occupied and unmuted active text is the bar's text, as set
     const seen = c.back.map(b => Tone.over(c.content, b));
     if (ctx.override) {
@@ -847,8 +708,8 @@ TestCase {
                         "group": grouping === "merged"
                       };
                       const tag = [themeKey, override ? "override" : "", look.key, grouping, hoverFill ? (hovered ? "hovered" : "hover") : "nohover", gradient ? (auto ? "auto" : "set") : "flat", solid ? "solid" : "own", cellState, accent].join(" ");
-                      const rest = BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, state), color, ownColor, cellState);
-                      const dim = BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, Object.assign({
+                      const rest = BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, state), color, ownColor, cellState);
+                      const dim = BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, Object.assign({
                         "muted": true
                       }, state)), color, ownColor, cellState);
                       const ctx = {
@@ -859,15 +720,15 @@ TestCase {
                       root.checkCell(fails, tag + " muted", dim, true, cellState, ctx);
                       if (!root.differs(rest, dim, keys))
                         fails.push(`${tag}: muted looks as unmuted`);
-                      const mid = BarWidgetStyle.mixColors(rest, dim, 0.5);
+                      const mid = BarPalette.mixColors(rest, dim, 0.5);
                       if (!ctx.override)
                         mid.back.forEach(b => {
-                          if (Tone.contrast(b, Tone.over(mid.content, b)) < BarWidgetStyle.mutedContrast - 1e-6)
+                          if (Tone.contrast(b, Tone.over(mid.content, b)) < BarPalette.mutedContrast - 1e-6)
                             fails.push(`${tag}: pulse mid-point content ${mid.content} under 3 on ${b}`);
                         });
                       root.checkMutedGradient(fails, tag, rest, dim, mid);
                       // Under the text color, occupied plain text still differs from the active's
-                      const active = BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, state), color, ownColor, "active");
+                      const active = BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, state), color, ownColor, "active");
                       if (override && cellState === "occupied" && look.key === "plain" && !solid && Qt.colorEqual(rest.content, active.content))
                         fails.push(`${tag}: occupied reads as active`);
                       cases += 2;
@@ -876,64 +737,6 @@ TestCase {
     }
     console.info(`sweep: ${cases} cell cases in ${Date.now() - started} ms`);
     verify(fails.length === 0, `${fails.length} of ${cases} cases fail:\n` + fails.slice(0, 12).join("\n"));
-  }
-
-  // -- Pulse ladder --
-
-  // Whether `x` and `y` hold the same colours, arrays and fields
-  function deepSame(x, y) {
-    const isColor = v => (typeof v === "string" && /^(#[0-9a-fA-F]+|transparent)$/.test(v)) || (typeof v === "object" && v !== null && v.r !== undefined);
-    if (isColor(x) && isColor(y))
-      return Qt.colorEqual(x, y);
-    if (Array.isArray(x) || Array.isArray(y))
-      return Array.isArray(x) && Array.isArray(y) && x.length === y.length && x.every((v, i) => root.deepSame(v, y[i]));
-    if (x !== null && typeof x === "object" && y !== null && typeof y === "object") {
-      const keys = Object.keys(x);
-      return keys.length === Object.keys(y).length && keys.every(k => k in y && root.deepSame(x[k], y[k]));
-    }
-    return x === y;
-  }
-
-  function ladderPair(look) {
-    const bar = Fixtures.bar({
-      "widgetStyle": look
-    });
-    return [BarWidgetStyle.widgetColors(bar, "#fb4934", "#282828", {}), BarWidgetStyle.widgetColors(bar, "#fb4934", "#282828", {
-        "muted": true
-      })];
-  }
-
-  function test_pulse_ladder() {
-    for (const look of ["filled", "outline"]) {
-      const [a, b] = root.ladderPair(look);
-      const ladder = BarWidgetStyle.pulseLadder(a, b, 16, null);
-      compare(ladder.length, 17, look + ": 17 entries");
-      verify(ladder[0] === a, look + ": [0] is the first");
-      verify(ladder[16] === b, look + ": [16] is the muted");
-      for (let k = 1; k < 16; k++)
-        verify(root.deepSame(ladder[k], BarWidgetStyle.mixColors(a, b, k / 16)), `${look}: step ${k}`);
-    }
-  }
-
-  function test_pulse_ladder_keys() {
-    const keys = ["content", "back"];
-    const bar = Fixtures.bar({
-      "widgetStyle": "filled"
-    });
-    const cell = muted => BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, {
-        "muted": muted
-      }), "#fb4934", "#282828", "urgent");
-    const a = cell(false), b = cell(true);
-    const ladder = BarWidgetStyle.pulseLadder(a, b, 16, keys);
-    compare(ladder.length, 17, "17 entries");
-    verify(ladder[0] === a, "[0] is the first");
-    verify(root.deepSame(ladder[16], Object.assign({}, a, b)), "[16] is the first with the muted's fields over it");
-    for (let k = 1; k < 16; k++)
-      verify(root.deepSame(ladder[k], Object.assign({}, a, BarWidgetStyle.mixColors(a, b, k / 16, keys))), `step ${k}`);
-  }
-
-  function test_pulse_steps() {
-    compare(BarWidgetStyle.pulseSteps, 16);
   }
 
   // -- Over a wallpaper (transparent bars: backs and scrim) --
@@ -1034,7 +837,7 @@ TestCase {
       const c = BarWidgetStyle.widgetColors(bar, "#fb4934", "#282828", {
         "splits": false
       });
-      same(c.text, set, `${themeKey}: the picked colour is never nudged`);
+      Fixtures.same(root, c.text, set, `${themeKey}: the picked colour is never nudged`);
     }
   }
 

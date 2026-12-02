@@ -36,7 +36,7 @@ Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `B
 ### The style system
 A bar's widget style is built in five layers; each layer reads the one before, and none re-derives what another decides. `BarEngine`'s purpose comment holds which part of each layer its `model` stage runs; the rest is drawing.
 - **Look** (`methods/bar/BarLook`): the bar's style resolved once into `barConfig.look`: inheritance, every "as drawn" rule, the trait table.
-- **Paint** (`BarWidgetStyle`, `BarGradient`): which colour each part of a widget or cell takes, for a look and a state.
+- **Paint** (`BarWidgetStyle`, `BarPalette`, `BarGradient`): which colour each part of a widget or cell takes, for a look and a state.
 - **Shape** (`BarShapes` and its siblings): caps, segments, tabs, outline paths, hit tests, box rects.
 - **Kit** (`surfaces/bar/look/`): the QML pieces that draw a box, line, split part and level from paint and shape, and `MarginClip`, the clip a widget's parts draw past their box in.
 - **Placement** (`WidgetGroup`, `WidgetDecorations`, `BarWidgetHost`, `BarRuns`): where each background, mark and hit area sits.
@@ -47,7 +47,7 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 - Widgets don't draw their own backgrounds: a `BarWidget` reports `hasBackground` and `accentColor`, and one `WidgetLook` works out the rest, so gradient and Auto handling is written once. Palette colours are resolved once per bar (`barConfig.palette`).
 - Text and icons on a fill the widget or run paints read on it: `Tone.readableOn` keeps the colour where its contrast is at least 4.5, else takes whichever of it, the theme's foreground and background, and black and white contrasts most.
 - Content is nudged against its backdrop (`textBack`, `iconBack`, `Tone.nudged`): a colour already reading is kept, else mixed toward white or black by the least amount that reaches 4.5 for text or 3 for icons, graphics and badges. Only content is nudged, never fills, tints, strokes or lines; `widgetTextColor` skips the checks.
-- A tint and a level fade the colour from its own opacity (`BarWidgetStyle.faded`), so a clear one stays clear; `Qt.alpha` on it would draw black.
+- A tint and a level fade the colour from its own opacity (`BarPalette.faded`), so a clear one stays clear; `Qt.alpha` on it would draw black.
 
 ### Shared and per-bar style
 - The Bar style block is one row on the settings page (`x-row: BarStyleBlock`) and, in the bar editor, a tab over the selected bar's look. Each section there is shared or the bar's own: a shared one collapses to its heading and a link to the settings card.

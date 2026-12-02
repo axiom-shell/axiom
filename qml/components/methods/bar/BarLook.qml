@@ -5,7 +5,7 @@ import QtQuick
 // shared BarStyle and the bar's own style merged, every "as drawn" rule
 // applied, and the style's traits from one table (`table`). What a style
 // is lives here alone: nothing else compares a widgetStyle name. No
-// colors (BarWidgetStyle) and no geometry beyond what the look's own
+// colors (BarWidgetStyle, BarPalette) and no geometry beyond what the look's own
 // fields need (BarShapes). As drawn: an unboxed style draws rounded and
 // separate; a powerline draws as separate where there's nothing to chain (a
 // badge, tabs); a separate badge saved as a tab draws rounded; the

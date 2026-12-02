@@ -1155,6 +1155,22 @@
       "_pen:to"
     ]
   },
+  "qml/components/methods/bar/BarPalette.qml": {
+    "object-keys": [
+      "palette:from",
+      "palette:to"
+    ],
+    "positional-args": [
+      "fieldColor:fieldColor"
+    ],
+    "short-params": [
+      "mixColors:a",
+      "mixColors:b",
+      "mixColors:t",
+      "pulseLadder:a",
+      "pulseLadder:b"
+    ]
+  },
   "qml/components/methods/bar/BarPills.qml": {
     "positional-args": [
       "endReaches:endReaches",
@@ -1221,21 +1237,9 @@
     ]
   },
   "qml/components/methods/bar/BarWidgetStyle.qml": {
-    "object-keys": [
-      "palette:from",
-      "palette:to"
-    ],
     "positional-args": [
       "cell:cell",
-      "colors:colors",
-      "fieldColor:fieldColor"
-    ],
-    "short-params": [
-      "mixColors:a",
-      "mixColors:b",
-      "mixColors:t",
-      "pulseLadder:a",
-      "pulseLadder:b"
+      "colors:colors"
     ]
   },
   "qml/components/methods/bar/GridPosition.qml": {

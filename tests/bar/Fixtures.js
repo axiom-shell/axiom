@@ -29,6 +29,10 @@
 //     widget's measure and a spacer's, as the layout tests lay them out
 //   Fixtures.runContext(name, grouping, opaque, thickness)   a bar's
 //     BarRuns.context for a widget shape and grouping
+//   Fixtures.colorsClose(a, b)   whether two colours are equal to within
+//     8-bit rounding
+//   Fixtures.same(test, actual, expected, message), Fixtures.close(...)   a
+//     colour assertion on `test`, exact or to within 8-bit rounding
 //   Fixtures.handBar(location, background, extra)   an enriched bar built
 //     by hand, as far as BarEnds and BarStacks read it, and
 //     Fixtures.withBorder / Fixtures.borderless, their options
@@ -718,4 +722,21 @@ function handBar(location, background, extra) {
   return Object.assign(record, {
     "layerNamespace": BarEnrich.layerNamespaceOf(record)
   });
+}
+
+// Whether two colours are equal to within 8-bit rounding (a composite is
+// computed in floats)
+function colorsClose(a, b) {
+  const x = Qt.color(a), y = Qt.color(b);
+  return Math.abs(x.r - y.r) < 0.01 && Math.abs(x.g - y.g) < 0.01 && Math.abs(x.b - y.b) < 0.01;
+}
+
+// Whether a colour is the expected one, exactly, reported to `test` (a TestCase)
+function same(test, actual, expected, message) {
+  test.verify(Qt.colorEqual(actual, expected), `${message}: ${actual} != ${expected}`);
+}
+
+// Equal to within 8-bit rounding (a composite is computed in floats)
+function close(test, actual, expected, message) {
+  test.verify(colorsClose(actual, expected), `${message}: ${actual} != ${expected}`);
 }

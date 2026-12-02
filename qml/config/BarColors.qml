@@ -81,7 +81,7 @@ QtObject {
     return result;
   }
 
-  // The steps of a pulse from `colors` to `muted` (BarWidgetStyle.pulseLadder),
+  // The steps of a pulse from `colors` to `muted` (BarPalette.pulseLadder),
   // memoised: a memoised pair is one ladder for every widget sharing it
   function pulseLadder(colors, muted) {
     const memo = root._memo;
@@ -93,7 +93,7 @@ QtObject {
       }
     }
     if (ladder === undefined) {
-      ladder = BarWidgetStyle.pulseLadder(colors, muted, BarWidgetStyle.pulseSteps, null);
+      ladder = BarPalette.pulseLadder(colors, muted, BarPalette.pulseSteps, null);
       memo.ladders.push({
         "colors": colors,
         "muted": muted,
@@ -103,7 +103,7 @@ QtObject {
         memo.ladders.shift();
     } else if (memo.ladderCheckLeft > 0) {
       memo.ladderCheckLeft--;
-      const direct = BarWidgetStyle.pulseLadder(colors, muted, BarWidgetStyle.pulseSteps, null);
+      const direct = BarPalette.pulseLadder(colors, muted, BarPalette.pulseSteps, null);
       for (let k = 0; k < direct.length; k++) {
         const bad = root._differs(ladder[k], direct[k]);
         if (bad !== "")

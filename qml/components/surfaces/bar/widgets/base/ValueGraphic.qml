@@ -45,7 +45,7 @@ Item {
   property real room: thickness
   property int fontSize: 0
   // What it draws in ({ line, track, area, caption, subcaption }, all
-  // opaque: the widget's `paint.graphic`, from BarWidgetStyle)
+  // opaque: the widget's `paint.graphic`, from BarPalette)
   required property var paint
   // Across a bar, where the icon beside it has its middle (IconTextRow's
   // iconMiddle), in this item's coordinates; below 0, its own middle

@@ -184,7 +184,7 @@ TestCase {
     const background = String(input.env.background);
     const foreground = String(input.env.foreground);
     // background (passed through), cellHover ("backgroundHighlight",
-    // BarWidgetStyle.palette), group (groupColor's default backgroundAlt,
+    // BarPalette.palette), group (groupColor's default backgroundAlt,
     // BarStyle.yaml)
     ["background", "cellHover", "group"].forEach(key => compare(String(palette[key]), background, "BAR-12 " + key));
     // barText (passed through), groupStroke (groupStrokeColor's default

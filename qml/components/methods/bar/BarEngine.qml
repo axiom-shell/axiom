@@ -28,10 +28,11 @@ import QtQuick
 // Stages: the style system's five layers (docs/dev/bar.md › The style system)
 // meet the stage in one place. `model` runs, once per bar:
 // - Look: whole (`bars.*.look`, BarLook.resolve).
-// - Paint: the palette (`bars.*.palette`, BarWidgetStyle.palette) and the
+// - Paint: the palette (`bars.*.palette`, BarPalette.palette) and the
 //   widgets' Auto colours (`bars.*.widgets`' `autoColors`,
 //   BarAutoColors.assign). Drawing: each part's colours for a state
-//   (WidgetLook and CellLook ask BarWidgetStyle).
+//   (BarWidgetStyle, through BarColors and BarsConfig; WidgetLook and
+//   CellLook ask BarPalette).
 // - Shape: the per-bar sizes the look carries (`look.split.room`,
 //   BarShapes.splitRoom; `look.shape.tabFillet`,
 //   BarTabs.tabFillet). Drawing: each widget's caps, tabs, outlines and hit
@@ -73,7 +74,7 @@ QtObject {
           "bars.*.kind": "BarEnrich.kindOf",
           "bars.*.edgeName": "BarEnrich.enrich",
           "bars.*.look": "BarLook.resolve",
-          "bars.*.palette": "BarWidgetStyle.palette",
+          "bars.*.palette": "BarPalette.palette",
           "bars.*.layerNamespace": "BarEnrich.layerNamespaceOf",
           "bars.*.zone": "BarStacks.placeStack",
           "bars.*.band": "BarStacks.placeStack",
