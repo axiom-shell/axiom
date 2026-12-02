@@ -354,21 +354,4 @@ TestCase {
     const measures = [[Fixtures.measure(380, 300, 0)], [Fixtures.measure(200, 40, 1), Fixtures.spacer(), Fixtures.measure(100, 100, 1), Fixtures.measure(100, 100, 1)], []];
     compare(BarSections.overflowHidden(measures, 1000, 0, 10, 0, true), [[0], [], []]);
   }
-
-  function test_drop_order() {
-    // Lowest priority first; ties right, left, center, the last listed
-    // first; a spacer (null) never goes
-    compare(BarSections.dropOrder([[0, 0], [5, null], [0, -1]]), [[4, 3], [5, 0], [2, 1]]);
-    compare(BarSections.dropOrder([[1], [1], [1]], [0, 1, 2]), [[1], [2], [3]]);
-  }
-
-  function test_lowest_priority_drops_answers_the_order_with_its_rule() {
-    const sections = [[0, 0], [5, null], [0, -1]];
-    compare(BarSections.lowestPriorityDrops({
-      "sections": sections
-    }), {
-      "orders": BarSections.dropOrder(sections),
-      "rule": "lowestPriorityDrops"
-    });
-  }
 }

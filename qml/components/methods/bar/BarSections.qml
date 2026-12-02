@@ -376,10 +376,10 @@ QtObject {
   // that every section's minimum length, plus margins and gaps as in
   // layoutSections, fits the bar; `spacing` is the spacing between widgets
   // within a section. The lowest priority goes first. Ties go to the
-  // right section first, then the left, the center last (dropTieOrder,
-  // as the editor's drop order badges read it: dropOrder), and within a
-  // section to the widget listed last. Spacers (`fill`) are never hidden:
-  // they keep their minimum gaps. With `lockCenter`, each half of the bar
+  // right section first, then the left, the center last
+  // (BarSizes.dropTieOrder, as the editor's drop order badges read it:
+  // BarSizes.dropOrder), and within a section to the widget listed last.
+  // Spacers (`fill`) are never hidden: they keep their minimum gaps. With `lockCenter`, each half of the bar
   // must fit beside the full-size center on its own, and only the
   // overflowing half loses widgets, the center's too where a center
   // spacer pushes its outer group onto that half (centerParts); otherwise
@@ -404,7 +404,7 @@ QtObject {
       if (!lockCenter) {
         const spans = measures.map((m, s) => minSpan(s));
         const needed = root._sum(spans) + root._sideGapsTotal(spans, g);
-        return needed > room ? root.dropTieOrder : null;
+        return needed > room ? BarSizes.dropTieOrder : null;
       }
       if (minSpan(1) > room)
         return [1];
@@ -446,50 +446,6 @@ QtObject {
         list.push(dropped[d].index);
     }
     return hidden;
-  }
-
-  // Which section a crowded bar drops from first when priorities tie, of
-  // [left, center, right]: the right, then the left, then the center
-  readonly property var dropTieOrder: [2, 0, 1]
-
-  // The order a crowded bar drops its widgets in (overflowHidden's pick):
-  // per section, each widget's place in it, 1 going first, or 0 for one
-  // that's never dropped (a null priority: a spacer). The lowest priority
-  // first; ties by section (`tieOrder`, section indices, the first going
-  // first: dropTieOrder by default), then the widget listed last first.
-  function dropOrder(priorities, tieOrder) {
-    const ties = tieOrder ?? root.dropTieOrder;
-    const rank = s => {
-      const at = ties.indexOf(s);
-      return at < 0 ? ties.length + s : at;
-    };
-    const entries = [];
-    priorities.forEach((section, s) => (section ?? []).forEach((priority, i) => {
-        if (priority !== null && priority !== undefined)
-          entries.push({
-            "section": s,
-            "index": i,
-            "priority": priority
-          });
-      }));
-    entries.sort((a, b) => a.priority - b.priority || rank(a.section) - rank(b.section) || b.index - a.index);
-    const out = priorities.map(section => (section ?? []).map(() => 0));
-    entries.forEach((e, n) => {
-      out[e.section][e.index] = n + 1;
-    });
-    return out;
-  }
-
-  // dropOrder over `sections` (each section's priorities) with the rule that
-  // says the lowest priority goes first: `{ orders, rule }`
-  function lowestPriorityDrops(input) {
-    const {
-      sections
-    } = input;
-    return {
-      "orders": root.dropOrder(sections),
-      "rule": "lowestPriorityDrops"
-    };
   }
 
   // The bar's sections, start to end

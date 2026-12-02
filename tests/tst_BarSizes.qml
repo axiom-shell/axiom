@@ -367,4 +367,21 @@ TestCase {
       "trail": 0
     }, "no loose gap off a powerline");
   }
+
+  function test_drop_order() {
+    // Lowest priority first; ties right, left, center, the last listed
+    // first; a spacer (null) never goes
+    compare(BarSizes.dropOrder([[0, 0], [5, null], [0, -1]]), [[4, 3], [5, 0], [2, 1]]);
+    compare(BarSizes.dropOrder([[1], [1], [1]], [0, 1, 2]), [[1], [2], [3]]);
+  }
+
+  function test_lowest_priority_drops_answers_the_order_with_its_rule() {
+    const sections = [[0, 0], [5, null], [0, -1]];
+    compare(BarSizes.lowestPriorityDrops({
+      "sections": sections
+    }), {
+      "orders": BarSizes.dropOrder(sections),
+      "rule": "lowestPriorityDrops"
+    });
+  }
 }
