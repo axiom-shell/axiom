@@ -469,7 +469,10 @@ var rows = [
           "code": "unknownBar",
           "key": "missing"
         }
-      ]
+      ],
+      "rules": {
+        "groups": null
+      }
     }
   },
   {
@@ -515,6 +518,36 @@ var rows = [
           "hidden": []
         }
       ]
+    }
+  },
+  {
+    "id": "BAR-23",
+    "why": "groups closer than the bar's merge gap are one group, and the result says which rule joined them",
+    "call": "solve",
+    "fixture": "twoTopCloseGroups",
+    "expect": {
+      "groupSpans": [
+        {
+          "start": 1,
+          "end": 1195,
+          "section": 0
+        },
+        {
+          "start": 1199,
+          "end": 1363,
+          "section": 1
+        }
+      ],
+      "groups": [
+        {
+          "start": 1,
+          "end": 1363,
+          "members": [0, 1]
+        }
+      ],
+      "rules": {
+        "groups": "groupsMergeWithin"
+      }
     }
   },
   {

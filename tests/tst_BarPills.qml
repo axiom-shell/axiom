@@ -3,9 +3,11 @@ import QtTest
 import qs.components.methods.bar
 import "bar/Fixtures.js" as Fixtures
 
-// BarPills' pure rules: groups merged into pills, island rects, end reaches
-// and stretches
+// BarPills' pure rules: groups of widgets as drawn, merged into pills, island
+// rects, end reaches and stretches
 TestCase {
+  id: root
+
   name: "BarPills"
 
   function test_join_groups() {
@@ -48,6 +50,160 @@ TestCase {
         "end": 20
       }
     ], 4).length, 2);
+  }
+
+  // Three sections as sectionsOf lays them out, as far as the spans read
+  // them: the left's two widgets with a spacer given room between them, a
+  // fill that takes none beside the center's one, and the right's divider
+  // hanging into the gap
+  function _sections() {
+    const section = (mainPos, usedLength, widgetIds, sizes, offsets, fills, hang) => ({
+          "mainPos": mainPos,
+          "usedLength": usedLength,
+          "widgetIds": widgetIds,
+          "sizes": sizes,
+          "offsets": offsets,
+          "visible": sizes.map(size => size > 0),
+          "fills": fills,
+          "hang": hang
+        });
+    const none = {
+      "lead": 0,
+      "trail": 0
+    };
+    return [section(10, 200, ["a", "b", "c"], [50, 100, 50], [0, 50, 150], [false, true, false], none), section(300, 80, ["d", "e", "f"], [0, 80, 0], [0, 0, 80], [true, false, true], none), section(500, 60, ["g", "h"], [8, 52], [0, 8], [false, false], {
+        "lead": 8,
+        "trail": 0
+      })];
+  }
+
+  function test_section_spans() {
+    const sections = root._sections();
+    compare(BarPills.sectionSpans({
+      "sections": sections,
+      "gliding": {}
+    }), [
+      {
+        "start": 10,
+        "end": 210
+      },
+      {
+        "start": 300,
+        "end": 380
+      },
+      {
+        "start": 500,
+        "end": 560
+      }
+    ]);
+    // A gliding section is where it is drawn, the others at rest
+    compare(BarPills.sectionSpans({
+      "sections": sections,
+      "gliding": {
+        "section:center": {
+          "start": 320,
+          "length": 90
+        }
+      }
+    })[1], {
+      "start": 320,
+      "end": 410
+    });
+  }
+
+  function test_group_spans_at_rest() {
+    // The left's spacer is given room: two groups; the right's divider
+    // faces the center, so its group starts past it
+    compare(BarPills.groupSpans({
+      "sections": root._sections(),
+      "gliding": {}
+    }), [
+      {
+        "start": 10,
+        "end": 60,
+        "section": 0
+      },
+      {
+        "start": 160,
+        "end": 210,
+        "section": 0
+      },
+      {
+        "start": 300,
+        "end": 380,
+        "section": 1
+      },
+      {
+        "start": 508,
+        "end": 560,
+        "section": 2
+      }
+    ]);
+  }
+
+  function test_group_spans_gliding() {
+    // A gliding widget and section lie where they are drawn; a section
+    // shorter than half a pixel and one with no shown widget have no group
+    const sections = root._sections();
+    const spans = BarPills.groupSpans({
+      "sections": sections,
+      "gliding": {
+        "section:right": {
+          "start": 540,
+          "length": 60
+        },
+        "widget:c": {
+          "start": 170,
+          "length": 30
+        }
+      }
+    });
+    compare(spans.map(span => [span.start, span.end, span.section]), [[10, 60, 0], [180, 210, 0], [300, 380, 1], [548, 600, 2]]);
+    const glided = BarPills.groupSpans({
+      "sections": sections,
+      "gliding": {
+        "widget:a": {
+          "start": 4,
+          "length": 40
+        },
+        "section:left": {
+          "start": 20,
+          "length": 0.4
+        }
+      }
+    });
+    compare(glided.map(span => span.section), [1, 2]);
+    sections[1].visible = [false, false, false];
+    compare(BarPills.groupSpans({
+      "sections": sections,
+      "gliding": {}
+    }).map(span => span.section), [0, 0, 2]);
+  }
+
+  function test_groups_merge_within_answers_the_groups_with_its_rule() {
+    const out = BarPills.groupsMergeWithin({
+      "spans": [
+        {
+          "start": 0,
+          "end": 10,
+          "section": 0
+        },
+        {
+          "start": 14,
+          "end": 20,
+          "section": 1
+        }
+      ],
+      "mergeGap": 4
+    });
+    compare(out.rule, "groupsMergeWithin");
+    compare(out.groups, [
+      {
+        "start": 0,
+        "end": 20,
+        "members": [0, 1]
+      }
+    ]);
   }
 
   function test_pill_rects_free_and_joined_ends() {

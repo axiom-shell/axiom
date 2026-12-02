@@ -6,9 +6,10 @@ import qs.components.methods
 // The bar's rest and drawn layout, composed from BarSectionLayout,
 // BarSections, BarSizes and BarPills (restLayoutOf, drawnLayoutOf). It holds
 // `restLayoutOf`, which finds the request's bar and answers its sections
-// (BarSectionLayout.sectionsOf) from the widgets' measures, `endMargins` and
-// `islandLimits` (what the bar's ends keep clear), and the one place the
-// measures are put in order.
+// (BarSectionLayout.sectionsOf) from the widgets' measures and the groups
+// of widgets drawn in them (BarPills.groupSpans, groupsMergeWithin),
+// `endMargins` and `islandLimits` (what the bar's ends keep clear), and the
+// one place the measures are put in order.
 QtObject {
   id: root
 
@@ -137,9 +138,38 @@ QtObject {
     };
   }
 
+  // The groups of widgets of `sections` (BarSectionLayout.sectionsOf) as
+  // `{ start, end, section }` spans along a bar (BarPills.groupSpans) and
+  // joined where they are at most `mergeGap` apart, `{ groupSpans, groups,
+  // rules }`, from `{ sections, mergeGap }`
+  function _groupsOf(input) {
+    const {
+      sections,
+      mergeGap
+    } = input;
+    const spans = BarPills.groupSpans({
+      "sections": sections,
+      "gliding": {}
+    });
+    const merged = BarPills.groupsMergeWithin({
+      "spans": spans,
+      "mergeGap": mergeGap
+    });
+    return {
+      "groupSpans": spans,
+      "groups": merged.groups,
+      "rules": {
+        "groups": merged.rule
+      }
+    };
+  }
+
   // The bar `request.id` names in `model.bars` laid out at rest: `{ sections,
-  // endMargins, islandStart, islandEnd, problems }`; with no such bar, no
-  // sections, nothing kept clear at either end and an `unknownBar` problem
+  // groupSpans, groups, rules, endMargins, islandStart, islandEnd, problems
+  // }`, the groups of widgets joined where they are at most the bar's
+  // `mergeGap` apart (`rules.groups`); with no such bar, no sections or
+  // groups and no rule for them (`rules.groups` null), nothing kept clear at
+  // either end and an `unknownBar` problem
   function restLayoutOf(input) {
     const {
       request,
@@ -150,6 +180,8 @@ QtObject {
     if (barConfig === undefined)
       return {
         "sections": [],
+        "groupSpans": [],
+        "groups": [],
         "endMargins": [0, 0],
         "islandStart": 0,
         "islandEnd": request.length,
@@ -159,23 +191,30 @@ QtObject {
             "key": request.id,
             "detail": "no bar of that id in the model"
           }
-        ]
+        ],
+        "rules": {
+          "groups": null
+        }
       };
     const measures = root._measuresOf(request);
     const margin = root.endMargins({
       "barConfig": barConfig,
       "env": env
     });
+    const sections = BarSectionLayout.sectionsOf({
+      "lists": measures.lists,
+      "barConfig": barConfig,
+      "length": request.length,
+      "margin": margin
+    });
     return Object.assign({
-      "sections": BarSectionLayout.sectionsOf({
-        "lists": measures.lists,
-        "barConfig": barConfig,
-        "length": request.length,
-        "margin": margin
-      }),
+      "sections": sections,
       "endMargins": margin,
       "problems": measures.problems
-    }, root.islandLimits({
+    }, root._groupsOf({
+      "sections": sections,
+      "mergeGap": barConfig.mergeGap
+    }), root.islandLimits({
       "barConfig": barConfig,
       "env": env,
       "length": request.length

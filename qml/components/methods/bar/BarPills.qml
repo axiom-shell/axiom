@@ -2,11 +2,122 @@ pragma Singleton
 
 import QtQuick
 
-// A bar's pills and islands (pure): its widgets' groups merged into pills,
+// A bar's pills and islands (pure): its widgets' groups (groupSpans, from
+// the sections' widgets as laid out, at rest or gliding) merged into pills,
 // their rects, end reaches and stretches, and the island shapes drawn from
 // them.
 QtObject {
   id: root
+
+  // Each section's span along the bar, `{ start, end }` by section index
+  // (BarSections.sectionNames order), from the `sections` as laid out
+  // (BarSectionLayout.sectionsOf): where it starts and runs to at rest
+  // (`mainPos`, `usedLength`), or at its entry of `gliding` (`"section:<name>"`
+  // -> `{ start, length }`, the span a gliding section is drawn at): `{
+  // sections, gliding }`
+  function sectionSpans(input) {
+    const {
+      sections,
+      gliding
+    } = input;
+    return sections.map((section, s) => {
+      const glide = gliding[`section:${BarSections.sectionNames[s]}`] ?? {
+        "start": section.mainPos,
+        "length": section.usedLength
+      };
+      return {
+        "start": glide.start,
+        "end": glide.start + glide.length
+      };
+    });
+  }
+
+  // A section's groups of widgets as drawn, `{ start, end }` along it: the
+  // runs of shown widgets between its ends and its spacers, a spacer given
+  // room splitting one. A widget lies at its entry of `gliding`
+  // (`"widget:<id>"` -> `{ start, length }`) or its offset and size,
+  // from `{ section, gliding }`
+  function _sectionGroups(input) {
+    const {
+      section,
+      gliding
+    } = input;
+    const out = [];
+    let open = null;
+    section.widgetIds.forEach((id, i) => {
+      const size = section.sizes[i] ?? 0;
+      if (section.fills[i]) {
+        if (size > 0)
+          open = null;
+        return;
+      }
+      if (!section.visible[i] || size <= 0)
+        return;
+      const glide = gliding[`widget:${id}`] ?? {
+        "start": section.offsets[i],
+        "length": size
+      };
+      if (open) {
+        open.end = glide.start + glide.length;
+      } else {
+        open = {
+          "start": glide.start,
+          "end": glide.start + glide.length
+        };
+        out.push(open);
+      }
+    });
+    return out;
+  }
+
+  // A bar's groups of widgets as drawn along it, `{ start, end, section }`
+  // by start: those of each section longer than half a pixel (sectionSpans)
+  // with a group (_sectionGroups). Dividers at a section's end facing
+  // another section stand in the gap between them, outside its group (the
+  // section's `hang`); at the first and last sections showing, they stay in
+  // it, as padding. `{ sections, gliding }`
+  function groupSpans(input) {
+    const {
+      sections,
+      gliding
+    } = input;
+    const spans = root.sectionSpans(input);
+    const shown = sections.map((section, s) => ({
+          "s": s,
+          "start": spans[s].start,
+          "length": spans[s].end - spans[s].start,
+          "groups": root._sectionGroups({
+            "section": section,
+            "gliding": gliding
+          })
+        })).filter(e => e.length > 0.5 && e.groups.length > 0).sort((a, b) => a.start - b.start);
+    const out = [];
+    for (const [i, e] of shown.entries()) {
+      for (const [k, group] of e.groups.entries()) {
+        const lead = i > 0 && k === 0 ? sections[e.s].hang.lead : 0;
+        const trail = i < shown.length - 1 && k === e.groups.length - 1 ? sections[e.s].hang.trail : 0;
+        out.push({
+          "start": e.start + group.start + lead,
+          "end": e.start + group.end - trail,
+          "section": e.s
+        });
+      }
+    }
+    return out;
+  }
+
+  // A bar's groups joined where they are at most `mergeGap` apart
+  // (mergeGroups): `{ groups, rule }`, from `{ spans, mergeGap }`
+  function groupsMergeWithin(input) {
+    const {
+      spans,
+      mergeGap
+    } = input;
+    return {
+      "groups": root.mergeGroups(spans, mergeGap),
+      "rule": "groupsMergeWithin"
+    };
+  }
 
   // A bar's groups joined: `spans` ({ start, end } along the bar, any
   // order) are its groups of widgets, a group being a run of widgets

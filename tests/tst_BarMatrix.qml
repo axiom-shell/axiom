@@ -1271,7 +1271,7 @@ TestCase {
     compare(chainedEdge("endReaches"), "twoTop/inner/chainEdge");
   }
 
-  // `solve`'s outputs equal the functions' on the seven requests (the chain and chainEdge bars): its sections' fills and widget ids are the request's measures by index; its insets are the insets group's on a chainEdge bar and on a chain bar half the room the chain's measures hold over the bare ones at each end, its places the chainEdge's host places, and no section joins; its end margins, hidden widgets, sections' offsets and lengths and rooms are the host's (the chain cases' margins, overflowHidden, layoutSections and sectionRooms groups); where islands may reach is the host's on the island bar, and each section's wanted length its preferred length (none is hidden on the seven); its sizes, offsets and visible flags are the allocate group's, its hang the edgeHang group's (none on a chain bar), its runs the runs group's and, on a chainEdge bar, its marks the marks group's and, on the short row, a hidden widget (the right section's) moves each section's mainPos as its align says; and, on the spare row, a section using less than its slot (a fractional width floored) moves its mainPos by its align
+  // `solve`'s outputs equal the functions' on the seven requests (the chain and chainEdge bars): its sections' fills and widget ids are the request's measures by index; its insets are the insets group's on a chainEdge bar and on a chain bar half the room the chain's measures hold over the bare ones at each end, its places the chainEdge's host places, and no section joins; its group spans the chain cases' (BarContainer.groupSpans) and its groups the mergeGroups group's, its end margins, hidden widgets, sections' offsets and lengths and rooms are the host's (the chain cases' margins, overflowHidden, layoutSections and sectionRooms groups); where islands may reach is the host's on the island bar, and each section's wanted length its preferred length (none is hidden on the seven); its sizes, offsets and visible flags are the allocate group's, its hang the edgeHang group's (none on a chain bar), its runs the runs group's and, on a chainEdge bar, its marks the marks group's and, on the short row, a hidden widget (the right section's) moves each section's mainPos as its align says; and, on the spare row, a section using less than its slot (a fractional width floored) moves its mainPos by its align
   function test_solve_matches_the_functions() {
     const requests = root.chainBars.map(c => [c, Fixtures.chainWidgets()]).concat(root.chainEdgeBars.map(c => [c, Fixtures.chainEdgeWidgets()]));
     compare(requests.length, 7);
@@ -1282,6 +1282,7 @@ TestCase {
       "runs": root.runsCases(),
       "marks": root.marksCases()
     };
+    const merged = root.mergeGroupsCases();
     const laid = {
       "hidden": root.overflowHiddenCases(),
       "slots": root.layoutSectionsCases(),
@@ -1304,6 +1305,8 @@ TestCase {
       const island = root.islandBars.find(b => `${b.set}/${b.id}` === c.key);
       if (island !== undefined)
         compare([out.islandStart, out.islandEnd], [island.islandStart, island.islandEnd], `${c.key} island limits`);
+      compare(out.groupSpans, c.spans, `${c.key} groupSpans`);
+      compare(JSON.stringify(out.groups), merged[`${c.key}/${which}`], `${c.key} groups`);
       compare(out.sections.map(section => section.wantedLength), (which === "chain" ? root.chain : root.chainEdge).preferredLength, `${c.key} wantedLength`);
       ["left", "center", "right"].forEach((section, s) => {
         const named = `${c.key}/${which}-${section}`;

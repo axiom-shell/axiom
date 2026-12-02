@@ -590,6 +590,17 @@ var modelInputs = {
     set.bars[0].edge = "left";
     return solveInput(set, "topSolid/top", chainWidgets());
   },
+  // The pill bar's widgets with the right section empty and the left squeezed against the centre, so its group ends 4 px before the centre's, within the bar's mergeGap of 4: the two groups are one (BAR-23)
+  "twoTopCloseGroups": () => {
+    const widgets = chainWidgets();
+    widgets.right = [];
+    Object.assign(widgets.left[0], {
+      "preferred": 1250,
+      "minimum": 100
+    });
+    widgets.left[1].minimum = widgets.left[1].preferred;
+    return solveInput(twoTop(), "twoTop/inner", widgets);
+  },
   // The draft bar as the editor runs it: unexpanded (no screen)
   "topSolidDraft": () => _topSolidDraft(),
   // The editor's live lone bar: 26 px thick, along the top, standing alone
