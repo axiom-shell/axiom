@@ -1219,13 +1219,27 @@ TestCase {
       "centerParts": root.centerPartsCases(),
       "centerFillWeights": root.centerFillWeightsCases(),
       "marks": root.marksCases(),
-      "insets": root.insetsCases()
+      "insets": root.insetsCases(),
+      "solve": root.solveCases()
     };
+  }
+
+  // the seven requests `solve` is run on: each chain bar with the chain widgets, each chainEdge bar with the edge widgets, with its golden key word
+  function solveRequests() {
+    return root.chainBars.map(c => [c, "chain", Fixtures.chainWidgets()]).concat(root.chainEdgeBars.map(c => [c, "chainEdge", Fixtures.chainEdgeWidgets()]));
+  }
+
+  function solveCases() {
+    const out = {};
+    // every output of BarEngine.solve on the seven requests, drawnInputs whole
+    for (const [c, which, widgets] of root.solveRequests())
+      out[`${c.key}/${which}`] = JSON.stringify(BarEngine.solve(Fixtures.solveInput(Fixtures[c.set](), c.key, widgets)));
+    return out;
   }
 
   function test_groups_cover_every_set() {
     const all = root.groups();
-    compare(Object.keys(all).join(","), "withEnds,layoutSections,sectionRooms,overflowHidden,allocate,mergeGroups,pillRects,islandRects,endReaches,runs,tabBounds,tabLimits,edgeHang,centerParts,centerFillWeights,marks,insets");
+    compare(Object.keys(all).join(","), "withEnds,layoutSections,sectionRooms,overflowHidden,allocate,mergeGroups,pillRects,islandRects,endReaches,runs,tabBounds,tabLimits,edgeHang,centerParts,centerFillWeights,marks,insets,solve");
     for (const group in all)
       verify(Object.keys(all[group]).length > 0, `${group} has cases`);
     compare(root.barSets.join(","), "topSolid,topSolidHidden,topSlidingCenter,twoTop,leftPillsTopTransparent,autoHidePinned,twoScreens,topIsland,topIslandPills,topTransparentBorder");
@@ -1243,7 +1257,7 @@ TestCase {
       }
     const sections = ["left", "center", "right"];
     for (const c of root.chainBars) {
-      for (const group of ["layoutSections", "sectionRooms", "overflowHidden", "mergeGroups"])
+      for (const group of ["layoutSections", "sectionRooms", "overflowHidden", "mergeGroups", "solve"])
         verify(`${c.key}/chain` in all[group], `${group} has ${c.key}/chain`);
       for (const group of ["allocate", "runs"])
         for (const section of sections)
@@ -1256,7 +1270,7 @@ TestCase {
     verify(edgeAll.some(w => !w.hasContent && !w.fills), "chainEdge has an empty widget");
     verify(edgeAll.some(w => w.segments), "chainEdge has a segmented widget");
     for (const c of root.chainEdgeBars) {
-      for (const group of ["layoutSections", "sectionRooms", "overflowHidden", "mergeGroups"])
+      for (const group of ["layoutSections", "sectionRooms", "overflowHidden", "mergeGroups", "solve"])
         verify(`${c.key}/chainEdge` in all[group], `${group} has ${c.key}/chainEdge`);
       for (const group of ["allocate", "runs", "edgeHang", "insets", "marks"])
         for (const section of sections)
@@ -1273,7 +1287,7 @@ TestCase {
 
   // `solve`'s outputs equal the functions' on the seven requests (the chain and chainEdge bars): its sections' fills and widget ids are the request's measures by index; its insets are the insets group's on a chainEdge bar and on a chain bar half the room the chain's measures hold over the bare ones at each end, its places the chainEdge's host places, and no section joins; its group spans the chain cases' (BarContainer.groupSpans) and its groups the mergeGroups group's, its pills (screen px, from the bar's start) the pillRects group's on the pill bar, its islands the islandRects group's on the island bar and its tabs the tabBounds group's on the bars with the tab look (none elsewhere), its end margins, hidden widgets, sections' offsets and lengths and rooms are the host's (the chain cases' margins, overflowHidden, layoutSections and sectionRooms groups); where islands may reach is the host's on the island bar, and each section's wanted length its preferred length (none is hidden on the seven); its sizes, offsets and visible flags are the allocate group's, its hang the edgeHang group's (none on a chain bar), its runs the runs group's and, on a chainEdge bar, its marks the marks group's and, on the short row, a hidden widget (the right section's) moves each section's mainPos as its align says; and, on the spare row, a section using less than its slot (a fractional width floored) moves its mainPos by its align
   function test_solve_matches_the_functions() {
-    const requests = root.chainBars.map(c => [c, Fixtures.chainWidgets()]).concat(root.chainEdgeBars.map(c => [c, Fixtures.chainEdgeWidgets()]));
+    const requests = root.solveRequests();
     compare(requests.length, 7);
     const insets = root.insetsCases();
     const groups = {
@@ -1291,10 +1305,9 @@ TestCase {
       "slots": root.layoutSectionsCases(),
       "rooms": root.sectionRoomsCases()
     };
-    for (const [c, widgets] of requests) {
+    for (const [c, which, widgets] of requests) {
       const out = BarEngine.solve(Fixtures.solveInput(Fixtures[c.set](), c.key, widgets));
       compare(out.problems, [], c.key);
-      const which = root.chainEdgeBars.includes(c) ? "chainEdge" : "chain";
       compare(out.endMargins, which === "chain" ? c.margin : root.chainEdge.bars[c.key].margin, `${c.key} endMargins`);
       compare(JSON.stringify(out.sections.map(section => section.hidden)), laid.hidden[`${c.key}/${which}`], `${c.key} hidden`);
       compare(JSON.stringify(out.sections.map(section => ({
