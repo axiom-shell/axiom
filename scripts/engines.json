@@ -17,7 +17,8 @@
       "BarPalette",
       "BarGradient",
       "BarAutoColors",
-      "BarTabs"
+      "BarTabs",
+      "BarRuns"
     ],
     "owners": [
       "qml/services/ui/ScreenEdgeManager.qml",
@@ -57,9 +58,11 @@
       "case": "BarEnds.endRows",
       "rule": [
         "BarEnds",
+        "BarStacks",
         "BarLayout",
-        "BarRuns",
-        "BarTabs"
+        "BarSections",
+        "BarSizes",
+        "BarPills"
       ],
       "input": "ScreenEdgeManager.barEnv",
       "output": "BarEngine.api",

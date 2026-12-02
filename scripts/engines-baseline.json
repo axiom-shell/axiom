@@ -4,46 +4,9 @@
       "_drawn:BarPills"
     ]
   },
-  "qml/components/methods/bar/BarCells.qml": {
-    "shape": [
-      "cellContains:ternary",
-      "cellContains:ternary#2",
-      "cellSegment:ternary",
-      "cellTab:ternary",
-      "innerEdges:ternary"
-    ]
-  },
-  "qml/components/methods/bar/BarOutlines.qml": {
-    "shape": [
-      "_offsetCap:lines",
-      "_tabMarks:ternary",
-      "dashPath:ternary",
-      "fillets:ternary",
-      "marks:ternary",
-      "path:ternary"
-    ]
-  },
   "qml/components/methods/bar/BarRuns.qml": {
     "shape": [
       "flagsKey:ternary"
-    ]
-  },
-  "qml/components/methods/bar/BarShapes.qml": {
-    "shape": [
-      "segment:ternary",
-      "segment:ternary#2",
-      "segment:ternary#3",
-      "segment:ternary#4"
-    ]
-  },
-  "qml/components/methods/bar/BarTabs.qml": {
-    "shape": [
-      "_sideCap:ternary",
-      "sides:lines",
-      "sides:ternary",
-      "sides:ternary#2",
-      "sides:ternary#3",
-      "sides:ternary#4"
     ]
   },
   "qml/components/surfaces/bar/BarContainer.qml": {
@@ -81,27 +44,12 @@
       "BarWindow:Qt.callLater"
     ]
   },
-  "qml/components/surfaces/bar/WidgetDecorations.qml": {
-    "facade-only": [
-      "WidgetDecorations:BarRuns",
-      "WidgetDecorations:BarRuns#2"
-    ]
-  },
   "qml/components/surfaces/bar/WidgetGroup.qml": {
     "facade-only": [
-      "WidgetGroup:BarRuns",
-      "WidgetGroup:BarRuns#2",
       "WidgetGroup:BarSizes",
-      "_ctx:BarRuns",
       "_drawPlaces:BarSizes",
       "_drawRuns:BarSizes",
-      "_drawn:BarRuns",
-      "_drawnKey:BarRuns",
-      "_insetFlags:BarRuns",
-      "_insetKey:BarRuns",
       "_insetPlaces:BarSizes",
-      "_shown:BarRuns",
-      "_shownKey:BarRuns",
       "allocation:BarSizes",
       "centerParts:BarSizes",
       "drawnHang:BarSizes",
@@ -121,12 +69,6 @@
   "qml/components/surfaces/bar/widgets/Workspaces/WorkspacePopoutPanel.qml": {
     "apply": [
       "WorkspacePopoutPanel:Qt.callLater"
-    ]
-  },
-  "qml/components/views/Settings/BarLookSample.qml": {
-    "facade-only": [
-      "_ctx:BarRuns",
-      "_segments:BarRuns"
     ]
   },
   "qml/config/BarsConfig.qml": {

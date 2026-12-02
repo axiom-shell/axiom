@@ -23,17 +23,8 @@ QtObject {
   function path(outline, inset, open) {
     if (outline.tab)
       return root._tabPath(outline, inset, open === true, 0);
-    const length = outline.length, across = outline.across;
-    const h = Math.max(0, across - inset * 2);
-    const r = Math.min(outline.radius, h / 2);
-    const along0 = outline.startSeam || outline.startOpen ? 0 : inset, along1 = outline.endSeam || outline.endOpen ? 0 : inset;
-    const shift = along => q => Object.assign({}, q, {
-          "x": along + q.x,
-          "y": inset + q.y
-        });
-    const head = BarShapes.capPoints(outline.startCap, true, h, BarShapes.depth(outline.startCap, across), r).map(shift(along0));
-    const tail = BarShapes.capPoints(outline.endCap, false, h, BarShapes.depth(outline.endCap, across), r).map(shift(along1));
-    return root._outline(length, head, tail, outline.vertical, open === true && outline.startOpen, open === true && outline.endOpen);
+    const caps = root._capsOf(outline, inset);
+    return root._outline(outline.length, caps.head, caps.tail, outline.vertical, open === true && outline.startOpen, open === true && outline.endOpen);
   }
 
   // The outline of a background (path's, for outline spec `outline`), its line
@@ -71,16 +62,9 @@ QtObject {
   function dashPath(outline, inset) {
     if (outline.tab)
       return root._tabDashPath(outline, inset);
-    const length = outline.length, across = outline.across;
-    const h = Math.max(0, across - inset * 2);
-    const r = Math.min(outline.radius, h / 2);
-    const along0 = outline.startSeam || outline.startOpen ? 0 : inset, along1 = outline.endSeam || outline.endOpen ? 0 : inset;
-    const shift = along => q => Object.assign({}, q, {
-          "x": along + q.x,
-          "y": inset + q.y
-        });
-    const head = BarShapes.capPoints(outline.startCap, true, h, BarShapes.depth(outline.startCap, across), r).map(shift(along0));
-    const tail = BarShapes.capPoints(outline.endCap, false, h, BarShapes.depth(outline.endCap, across), r).map(shift(along1));
+    const length = outline.length;
+    const caps = root._capsOf(outline, inset);
+    const head = caps.head, tail = caps.tail;
     const pen = root._pen(length, outline.vertical);
     const top = [(head[0].x + length - tail[0].x) / 2, head[0].y];
     const bottom = [(head[head.length - 1].x + length - tail[tail.length - 1].x) / 2, head[head.length - 1].y];
@@ -145,7 +129,9 @@ QtObject {
         }));
       return d;
     };
-    return (outline.startSeam || outline.startOpen ? "" : mark(outline.startCap, true, false)) + (outline.endOpen ? "" : mark(outline.endCap, false, outline.endSeam));
+    const startMark = outline.startSeam || outline.startOpen ? "" : mark(outline.startCap, true, false);
+    const endMark = outline.endOpen ? "" : mark(outline.endCap, false, outline.endSeam);
+    return startMark + endMark;
   }
 
   // A flared tab's fillets alone (dashPath's other part) in outline spec
@@ -157,7 +143,9 @@ QtObject {
       return "";
     const t = BarTabs.sides(outline, inset, 0);
     const fillet = (pts, atEnd) => `M ${t.at(pts[0], atEnd)} ` + t.to(pts[1], atEnd, pts[1].arc, true);
-    return ((t.headFillet && !outline.startOpen ? fillet(t.head, false) : "") + (t.tailFillet && !outline.endOpen ? fillet(t.tail, true) : "")).trim();
+    const headFillet = t.headFillet && !outline.startOpen ? fillet(t.head, false) : "";
+    const tailFillet = t.tailFillet && !outline.endOpen ? fillet(t.tail, true) : "";
+    return (headFillet + tailFillet).trim();
   }
 
   // A tab's outline (path with a `tab`): along its start side from the
@@ -195,7 +183,9 @@ QtObject {
         "y": last.y
       }, atEnd, null, true);
     };
-    return (outline.startOpen ? "" : mark(t.head, false)) + (outline.endOpen ? "" : mark(t.tail, true));
+    const headMark = outline.startOpen ? "" : mark(t.head, false);
+    const tailMark = outline.endOpen ? "" : mark(t.tail, true);
+    return headMark + tailMark;
   }
 
   // A tab's dashed outline (dashPath with a `tab`): each side from the
@@ -214,6 +204,25 @@ QtObject {
       return d;
     };
     return (half(t.head, false, outline.startOpen, t.headFillet) + half(t.tail, true, outline.endOpen, t.tailFillet)).trim();
+  }
+
+  // A background's two caps' points (BarShapes.capPoints) in item coordinates,
+  // for outline spec `outline` at `inset` (path's): { head, tail }, each end's
+  // line along the bar keeping no inset at a seam or an open end
+  function _capsOf(outline, inset) {
+    const across = outline.across;
+    const h = Math.max(0, across - inset * 2);
+    const r = Math.min(outline.radius, h / 2);
+    const along0 = outline.startSeam || outline.startOpen ? 0 : inset;
+    const along1 = outline.endSeam || outline.endOpen ? 0 : inset;
+    const shift = along => q => Object.assign({}, q, {
+          "x": along + q.x,
+          "y": inset + q.y
+        });
+    return {
+      "head": BarShapes.capPoints(outline.startCap, true, h, BarShapes.depth(outline.startCap, across), r).map(shift(along0)),
+      "tail": BarShapes.capPoints(outline.endCap, false, h, BarShapes.depth(outline.endCap, across), r).map(shift(along1))
+    };
   }
 
   // A closed path from a start cap's and an end cap's points (capPoints', x
@@ -266,11 +275,7 @@ QtObject {
   // lines, an Ends only mark). A round cap's radius `radius` shrinks by the
   // inset, a capsule's or a half circle's by what's square to it.
   function _offsetCap(cap, atStart, across, radius, inset, along) {
-    const p = (x, y, arc) => ({
-          "x": x,
-          "y": y,
-          "arc": arc ?? null
-        });
+    const p = BarShapes.capPoint;
     const d = BarShapes.depth(cap, across);
     const half = across / 2;
     const bottom = across - inset;
@@ -292,10 +297,9 @@ QtObject {
           })];
       }
     case "capsule":
-      return [p(half, inset), p(half, bottom, {
-          "r": half - inset,
-          "sweep": 1
-        })];
+    case "roundOut":
+    case "roundIn":
+      return root._offsetHalfCircle(cap, across, inset, along);
     case "arrowOut":
       {
         const a = shifted(d, half);
@@ -314,28 +318,37 @@ QtObject {
         const at = y => a + d * (atStart ? 1 - y / across : y / across);
         return [p(at(inset), inset), p(at(bottom), bottom)];
       }
-    case "roundOut":
-      {
-        // A half circle about (d, half), its radius less `along`
-        const rr = half - along;
-        const x = d - Math.sqrt(Math.max(0, rr * rr - (half - inset) * (half - inset)));
-        return [p(x, inset), p(x, bottom, {
-            "r": rr,
-            "sweep": 1
-          })];
-      }
-    case "roundIn":
-      {
-        // A half circle about (0, half), bowed in, its radius more `along`
-        const rr = half + along;
-        const x = Math.sqrt(Math.max(0, rr * rr - (half - inset) * (half - inset)));
-        return [p(x, inset), p(x, bottom, {
-            "r": rr,
-            "sweep": 0
-          })];
-      }
     default:
       return [p(along, inset), p(along, bottom)];
     }
+  }
+
+  // _offsetCap's points for a half-circle cap (capsule, roundOut, roundIn)
+  function _offsetHalfCircle(cap, across, inset, along) {
+    const p = BarShapes.capPoint;
+    const half = across / 2;
+    const bottom = across - inset;
+    if (cap === "capsule")
+      return [p(half, inset), p(half, bottom, {
+          "r": half - inset,
+          "sweep": 1
+        })];
+    const d = BarShapes.depth(cap, across);
+    if (cap === "roundOut") {
+      // A half circle about (d, half), its radius less `along`
+      const rr = half - along;
+      const x = d - Math.sqrt(Math.max(0, rr * rr - (half - inset) * (half - inset)));
+      return [p(x, inset), p(x, bottom, {
+          "r": rr,
+          "sweep": 1
+        })];
+    }
+    // A half circle about (0, half), bowed in, its radius more `along`
+    const rr = half + along;
+    const x = Math.sqrt(Math.max(0, rr * rr - (half - inset) * (half - inset)));
+    return [p(x, inset), p(x, bottom, {
+        "r": rr,
+        "sweep": 0
+      })];
   }
 }

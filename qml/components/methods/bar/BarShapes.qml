@@ -224,15 +224,30 @@ QtObject {
     const last = alone || index === count - 1;
     const powerline = grouping === "powerline";
     const join = root.depth(joins[0], across);
-    const shift = powerline ? (first ? 0 : join / 2) + (last ? 0 : join / 2) : 0;
-    const startCap = first ? ends[0] : powerline && !opaque ? joins[1] : "flat";
-    const endCap = last ? ends[1] : powerline ? joins[0] : "flat";
+    let shift = 0;
+    if (powerline && !first)
+      shift += join / 2;
+    if (powerline && !last)
+      shift += join / 2;
+    let startCap = "flat", shownStart = "flat", endCap = "flat";
+    if (first) {
+      startCap = ends[0];
+      shownStart = ends[0];
+    } else if (powerline) {
+      shownStart = joins[1];
+      if (!opaque)
+        startCap = joins[1];
+    }
+    if (last)
+      endCap = ends[1];
+    else if (powerline)
+      endCap = joins[0];
     const mergedLook = grouping === "merged";
     const band = root.strokeBand(shape.outline ?? null);
     const clear = cap => shape.capped === false ? 0 : root._clearOf(cap, across, shape.radius, band, content ?? across);
     return {
       "startCap": startCap,
-      "shownStart": first ? ends[0] : powerline ? joins[1] : "flat",
+      "shownStart": shownStart,
       "endCap": endCap,
       "levelStartCap": mergedLook ? ends[0] : startCap,
       "levelEndCap": mergedLook ? ends[1] : endCap,
@@ -244,17 +259,22 @@ QtObject {
     };
   }
 
+  // A point of a cap's line (capPoints'): { x, y, arc }, arc null when it has none
+  function capPoint(x, y, arc) {
+    return {
+      "x": x,
+      "y": y,
+      "arc": arc ?? null
+    };
+  }
+
   // A cap's points down one end, top to bottom: { x, y, arc } with x in
   // from that end and arc { r, sweep } (sweep as drawn at the far end of
   // a horizontal bar) on the way into the point, for a cap `across` across and `depth` deep
   // with round corners of `radius`. A slant is the one cap that differs
   // at the start: a parallelogram leans the same way at both.
   function capPoints(cap, atStart, across, depth, radius) {
-    const p = (x, y, arc) => ({
-          "x": x,
-          "y": y,
-          "arc": arc ?? null
-        });
+    const p = root.capPoint;
     switch (cap) {
     case "round":
       if (radius <= 0)
