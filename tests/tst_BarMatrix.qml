@@ -1271,11 +1271,17 @@ TestCase {
     compare(chainedEdge("endReaches"), "twoTop/inner/chainEdge");
   }
 
-  // `solve`'s outputs equal the functions' on the seven requests (the chain and chainEdge bars): its sections' fills and widget ids are the request's measures by index; its insets are the insets group's on a chainEdge bar and on a chain bar half the room the chain's measures hold over the bare ones at each end, its places the chainEdge's host places, and no section joins; its end margins, hidden widgets, sections' offsets and lengths and rooms are the host's (the chain cases' margins, overflowHidden, layoutSections and sectionRooms groups); where islands may reach is the host's on the island bar, and each section's wanted length its preferred length (none is hidden on the seven)
+  // `solve`'s outputs equal the functions' on the seven requests (the chain and chainEdge bars): its sections' fills and widget ids are the request's measures by index; its insets are the insets group's on a chainEdge bar and on a chain bar half the room the chain's measures hold over the bare ones at each end, its places the chainEdge's host places, and no section joins; its end margins, hidden widgets, sections' offsets and lengths and rooms are the host's (the chain cases' margins, overflowHidden, layoutSections and sectionRooms groups); where islands may reach is the host's on the island bar, and each section's wanted length its preferred length (none is hidden on the seven); its sizes, offsets and visible flags are the allocate group's, its hang the edgeHang group's (none on a chain bar), its runs the runs group's and, on a chainEdge bar, its marks the marks group's and, on the short row, a hidden widget (the right section's) moves each section's mainPos as its align says; and, on the spare row, a section using less than its slot (a fractional width floored) moves its mainPos by its align
   function test_solve_matches_the_functions() {
     const requests = root.chainBars.map(c => [c, Fixtures.chainWidgets()]).concat(root.chainEdgeBars.map(c => [c, Fixtures.chainEdgeWidgets()]));
     compare(requests.length, 7);
     const insets = root.insetsCases();
+    const groups = {
+      "allocate": root.allocateCases(),
+      "edgeHang": root.edgeHangCases(),
+      "runs": root.runsCases(),
+      "marks": root.marksCases()
+    };
     const laid = {
       "hidden": root.overflowHiddenCases(),
       "slots": root.layoutSectionsCases(),
@@ -1300,6 +1306,18 @@ TestCase {
         compare([out.islandStart, out.islandEnd], [island.islandStart, island.islandEnd], `${c.key} island limits`);
       compare(out.sections.map(section => section.wantedLength), (which === "chain" ? root.chain : root.chainEdge).preferredLength, `${c.key} wantedLength`);
       ["left", "center", "right"].forEach((section, s) => {
+        const named = `${c.key}/${which}-${section}`;
+        const allocated = JSON.parse(groups.allocate[named]);
+        compare(out.sections[s].sizes, allocated.sizes, `${c.key} ${section} sizes`);
+        compare(out.sections[s].offsets, allocated.offsets, `${c.key} ${section} offsets`);
+        compare(out.sections[s].visible, allocated.visible, `${c.key} ${section} visible`);
+        compare(JSON.stringify(out.sections[s].hang), which === "chain" ? JSON.stringify({
+          "lead": 0,
+          "trail": 0
+        }) : groups.edgeHang[named], `${c.key} ${section} hang`);
+        compare(JSON.stringify(out.sections[s].runs), groups.runs[named], `${c.key} ${section} runs`);
+        if (which === "chainEdge")
+          compare(JSON.stringify(out.sections[s].marks), groups.marks[named], `${c.key} ${section} marks`);
         compare(out.sections[s].fills, widgets[section].map(widget => widget.fills), `${c.key} ${section} fills`);
         compare(out.sections[s].widgetIds, widgets[section].map((widget, index) => `${section}:${index}`), `${c.key} ${section} widgetIds`);
         compare(out.sections[s].joins, {
@@ -1320,6 +1338,41 @@ TestCase {
         }
       });
     }
+    // The short row: a bar too short for its right section's widgets, 490
+    // long (the largest multiple of 10 at which overflowHidden hides one on
+    // the chain request, found with the host's measures): a widget is hidden
+    // (and so crowded out), and each section starts at its slot's offset
+    // plus its spare room by its align (0, 1/2, 1), as the host's Section
+    // `mainPos` has it (BarContainer: its slot's offset and the room its
+    // widgets leave); the literals are the host's there. Every slot is used
+    // whole, so the align term is 0 here
+    const short = Fixtures.solveInput(Fixtures.topSolid(), "topSolid/top", Fixtures.chainWidgets());
+    short.request.length = 490;
+    const sections = BarEngine.solve(short).sections;
+    verify(sections[2].hidden.length > 0, "short: a right widget is hidden");
+    compare(sections.map(section => section.crowdedOut), sections.map(section => section.hidden), "short crowdedOut");
+    compare(sections.map(section => section.mainPos), [8, 163, 422], "short mainPos");
+    sections.forEach((section, s) => compare(section.mainPos, Math.round(section.offset + (section.length - section.usedLength) * s / 2), `short section ${s} mainPos`));
+    // The spare row: the right section's two widgets a fractional width
+    // (60.6, 90.6 px, as a fixed or elastic widget's can be); allocate floors
+    // each size, so the section uses 1.2 px less than its slot and its
+    // mainPos moves by that term past its slot's offset; the literals are
+    // today's (BarSections.layoutSections, BarSizes.allocate and lengthOf at
+    // e1249ea1 with BarContainer's mainPos formula)
+    const spareWidgets = Fixtures.chainWidgets();
+    Object.assign(spareWidgets.right[0], {
+      "preferred": 60.6,
+      "minimum": 60.6
+    });
+    Object.assign(spareWidgets.right[1], {
+      "preferred": 90.6,
+      "minimum": 90.6
+    });
+    const spare = BarEngine.solve(Fixtures.solveInput(Fixtures.topSolid(), "topSolid/top", spareWidgets)).sections;
+    verify(spare[2].length - spare[2].usedLength >= 1, "spare: the right section leaves room");
+    verify(spare[2].mainPos !== Math.round(spare[2].offset), "spare: the align term moves the right section");
+    compare(spare.map(section => section.mainPos), [8, 1198, 2396], "spare mainPos");
+    spare.forEach((section, s) => compare(section.mainPos, Math.round(section.offset + (section.length - section.usedLength) * s / 2), `spare section ${s} mainPos`));
   }
 
   function test_matrix() {

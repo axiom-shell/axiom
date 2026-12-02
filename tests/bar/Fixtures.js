@@ -582,6 +582,14 @@ var modelInputs = {
     });
     return solveInput(topSolid(), "topSolid/top", widgets);
   },
+  // The top bar's request on a left bar: solve reads the length from the
+  // request alone, so a left bar 2560 long gives the top bar's numbers along
+  // the bar (BAR-24)
+  "topSolidLeftBar": () => {
+    const set = topSolid();
+    set.bars[0].edge = "left";
+    return solveInput(set, "topSolid/top", chainWidgets());
+  },
   // The draft bar as the editor runs it: unexpanded (no screen)
   "topSolidDraft": () => _topSolidDraft(),
   // The editor's live lone bar: 26 px thick, along the top, standing alone

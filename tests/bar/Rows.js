@@ -518,6 +518,56 @@ var rows = [
     }
   },
   {
+    "id": "BAR-24",
+    "why": "the same request on a left bar gives the same numbers along the bar",
+    "call": "solve",
+    "fixture": "topSolidLeftBar",
+    "expect": {
+      "sections": [
+        {
+          "offset": 8,
+          "length": 342,
+          "sizes": [
+            122,
+            216
+          ],
+          "offsets": [
+            0,
+            126
+          ],
+          "usedLength": 342,
+          "mainPos": 8
+        },
+        {
+          "offset": 1198,
+          "length": 164,
+          "sizes": [
+            164
+          ],
+          "offsets": [
+            0
+          ],
+          "usedLength": 164,
+          "mainPos": 1198
+        },
+        {
+          "offset": 2396,
+          "length": 156,
+          "sizes": [
+            60,
+            92
+          ],
+          "offsets": [
+            0,
+            64
+          ],
+          "usedLength": 156,
+          "mainPos": 2396
+        }
+      ]
+    }
+  },
+  {
     "id": "BAR-41",
     "why": "two measures at one index of a section keep the later one and say so",
     "call": "solve",
@@ -590,7 +640,7 @@ var rows = [
   },
   {
     "id": "BAR-37",
-    "why": "a run place comes from what the widgets have, never a size: the segmented widget grown by the cap room its place gives has the same places",
+    "why": "a run place and the run it draws come from what the widgets have, never a size: the segmented widget grown by the cap room its place gives has the same places and runs",
     "call": "solve",
     "fixture": "topSolidSegmented",
     "steps": [
@@ -617,10 +667,21 @@ var rows = [
                 "end": true,
                 "startChain": false,
                 "endChain": true
-              }
+              },
+              "runs": [
+                {
+                  "start": 0,
+                  "count": 2,
+                  "members": [
+                    0,
+                    1
+                  ]
+                }
+              ]
             },
             {
-              "places": []
+              "places": [],
+              "runs": []
             },
             {
               "places": [
@@ -637,7 +698,16 @@ var rows = [
                 "end": false,
                 "startChain": true,
                 "endChain": false
-              }
+              },
+              "runs": [
+                {
+                  "start": 0,
+                  "count": 1,
+                  "members": [
+                    0
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -729,10 +799,21 @@ var rows = [
                   "index": 1,
                   "count": 2
                 }
+              ],
+              "runs": [
+                {
+                  "start": 0,
+                  "count": 2,
+                  "members": [
+                    0,
+                    1
+                  ]
+                }
               ]
             },
             {
-              "places": []
+              "places": [],
+              "runs": []
             },
             {
               "places": [
@@ -743,7 +824,115 @@ var rows = [
                   "count": 1
                 },
                 null
+              ],
+              "runs": [
+                {
+                  "start": 0,
+                  "count": 1,
+                  "members": [
+                    0
+                  ]
+                }
               ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "BAR-29",
+    "why": "a widget in a joined section is as long as its bare size plus the room solve decided for it, and the same measures again give the same answer",
+    "call": "solve",
+    "fixture": "topSolidSegmented",
+    "steps": [
+      {
+        "expect": {
+          "sections": [
+            {
+              "joins": {
+                "start": false,
+                "end": true
+              },
+              "insets": [
+                {
+                  "lead": 1,
+                  "trail": 1
+                },
+                {
+                  "lead": 0,
+                  "trail": 0
+                }
+              ],
+              "sizes": [
+                122,
+                100
+              ],
+              "offsets": [
+                0,
+                126
+              ],
+              "usedLength": 226,
+              "marks": [
+                {
+                  "shown": true,
+                  "joined": false
+                },
+                {
+                  "shown": true,
+                  "joined": true
+                }
+              ]
+            },
+            {
+              "sizes": [],
+              "usedLength": 0
+            },
+            {
+              "joins": {
+                "start": true,
+                "end": false
+              },
+              "insets": [
+                {
+                  "lead": 1,
+                  "trail": 1
+                },
+                {
+                  "lead": 0,
+                  "trail": 0
+                }
+              ],
+              "sizes": [
+                92,
+                2222
+              ],
+              "offsets": [
+                0,
+                92
+              ],
+              "usedLength": 2314
+            }
+          ]
+        }
+      },
+      {
+        "expect": {
+          "sections": [
+            {
+              "sizes": [
+                122,
+                100
+              ],
+              "usedLength": 226
+            },
+            {},
+            {
+              "sizes": [
+                92,
+                2222
+              ],
+              "usedLength": 2314
             }
           ]
         }

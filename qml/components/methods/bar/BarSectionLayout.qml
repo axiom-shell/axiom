@@ -4,8 +4,10 @@ import QtQuick
 
 // Each section of a bar at rest, from its widgets' measures (pure): which
 // boundaries join and whether a run carries across them, each widget's run
-// place and insets, the widgets hidden for want of room, and where each
-// section lies along the bar and the most room it could have (sectionsOf).
+// place and insets, the widgets hidden for want of room, where each
+// section lies along the bar and the most room it could have, and the room
+// its widgets are allocated, the runs and marks they are drawn with
+// (sectionsOf).
 // Calls BarSections, BarSizes and the kit BarRuns.
 QtObject {
   id: root
@@ -142,13 +144,17 @@ QtObject {
     });
   }
 
-  // Each section's `{ hidden, offset, length, room, wantedLength }` from its
-  // `measures` (_insetMeasuresOf), the bar's `barConfig`, `length` and
-  // `margin` (endMargins) and the joined `boundaries`: the widgets hidden
-  // for want of room (BarSections.overflowHidden), the sections laid out
-  // and the most room each could have with the others as they are
-  // (layoutSections, sectionRooms), and the length each wants with none
-  // hidden
+  // The bar's layout of its sections as `{ sections, shown, weights }`, from
+  // their `measures` (_insetMeasuresOf), the bar's `barConfig`, `length` and
+  // `margin` (endMargins) and the joined `boundaries`: each section's
+  // `{ hidden, offset, length, room, wantedLength, rules }`, the widgets
+  // hidden for want of room (BarSections.overflowHidden), the sections laid
+  // out and the most room each could have with the others as they are
+  // (layoutSections, sectionRooms) and the length each wants with none
+  // hidden; `shown` flags each widget with something to show and not hidden,
+  // and `weights` are a locked center's spacers' room
+  // (BarSizes.centerFillWeights of the split center's `leadShare` and
+  // `trailShare`), `undefined` otherwise
   function _slotsOf(input) {
     const {
       measures,
@@ -177,24 +183,83 @@ QtObject {
       "hang": hang,
       "centerParts": parts
     }).rule : null;
-    return slots.map((slot, s) => ({
-          "hidden": hidden[s],
-          "offset": slot.offset,
-          "length": slot.length,
-          "room": rooms[s],
-          "wantedLength": BarSizes.lengthOf(measures[s].map(m => m.pref), spacing, fills[s]),
-          "rules": s === 1 && locked !== null ? {
-            "offset": locked
-          } : {}
-        }));
+    return {
+      "sections": slots.map((slot, s) => ({
+            "hidden": hidden[s],
+            "offset": slot.offset,
+            "length": slot.length,
+            "room": rooms[s],
+            "wantedLength": BarSizes.lengthOf(measures[s].map(m => m.pref), spacing, fills[s]),
+            "rules": s === 1 && locked !== null ? {
+              "offset": locked
+            } : {}
+          })),
+      "shown": shown,
+      "weights": slots.map((slot, s) => s === 1 && slot.leadShare !== undefined ? BarSizes.centerFillWeights(measures[1], slot.leadShare, slot.trailShare) : undefined)
+    };
+  }
+
+  // A section's run flags as drawn, from its `list` of measures by `index`
+  // (a hole `null`) and its `allocation` (BarSizes.allocate): true a
+  // background, false shown without one (a spacer given room too), null
+  // nothing drawn (a hole, a hidden widget, a size of 0)
+  function _drawnFlagsOf(input) {
+    const {
+      list,
+      allocation
+    } = input;
+    return list.map((measure, i) => measure !== null && allocation.visible[i] && allocation.sizes[i] > 0 ? measure.hasBackground : null);
+  }
+
+  // Each section's `{ sizes, offsets, visible, usedLength, mainPos, hang,
+  // crowdedOut, drawPlaces, runs, marks }`, from the sections' measures by
+  // `index` (`lists`, a hole `null`) and as the layout reads them
+  // (`measures`, _insetMeasuresOf), what the bar's layout gave them
+  // (`slots`, _slotsOf), each section's `joins` and the bar's `barConfig`: the
+  // widgets allocated their room in the slot (BarSizes.allocate), the
+  // length they use, where the section starts (its slot's `offset` and
+  // spare room by its align, 0, 1/2 or 1), the dividers hanging past its
+  // ends (BarSizes.edgeHang), the widgets with something to show that are
+  // hidden, the run places and runs of the widgets as drawn
+  // (_drawnFlagsOf; BarSizes.runPositions takes the joins' chain, BarSizes.runs)
+  // and the separator marks (BarRuns.marks)
+  function _allocationsOf(input) {
+    const {
+      lists,
+      measures,
+      slots,
+      joins,
+      barConfig
+    } = input;
+    const spacing = barConfig.groupSpacing;
+    return measures.map((list, s) => {
+      const fills = list.map(m => m.fill);
+      const slot = slots.sections[s];
+      const allocation = BarSizes.allocate(list, slots.shown[s], slot.length, spacing, slots.weights[s]);
+      const usedLength = BarSizes.lengthOf(allocation.sizes, spacing, fills);
+      const flags = root._drawnFlagsOf({
+        "list": lists[s],
+        "allocation": allocation
+      });
+      return Object.assign({
+        "usedLength": usedLength,
+        "mainPos": Math.round(slot.offset + (slot.length - usedLength) * s / 2),
+        "hang": BarSizes.edgeHang(allocation.sizes, list.map(m => m.divides && !m.fill), spacing),
+        "crowdedOut": list.map((m, i) => i).filter(i => list[i].pref > 0 && !allocation.visible[i]),
+        "drawPlaces": BarSizes.runPositions(flags, joins[s].startChain, joins[s].endChain),
+        "runs": BarSizes.runs(flags),
+        "marks": BarRuns.marks(allocation.sizes, list.map(m => m.divides), fills, joins[s].end)
+      }, allocation);
+    });
   }
 
   // Each section's `fills`, `widgetIds`, `joins`, `places` (the run places,
   // BarSizes.runPlacesIgnoreSizes; a powerline carries them across a join),
   // `insets` ({ lead, trail }, BarSizes.insets), and what the layout of the
-  // bar gives it (_slotsOf), by `index` from the sections' measures by `index` (a hole `null`),
-  // the bar's `barConfig`, `length` and `margin` (endMargins): a hole is
-  // `false`, `""`, a `null` place and no inset. Its `rules` name what
+  // bar gives it (_slotsOf) and its widgets (_allocationsOf), by `index`
+  // from the sections' measures by `index` (a hole `null`), the bar's
+  // `barConfig`, `length` and `margin` (endMargins): a hole is `false`,
+  // `""`, a `null` place, no inset and size 0. Its `rules` name what
   // decided what is hidden (BarSizes.lowestPriorityDrops, spacers never
   // dropped) and, on a locked center, where it lies (BarSections.centerLocked)
   function sectionsOf(input) {
@@ -216,15 +281,23 @@ QtObject {
       "joins": joins.sections,
       "barConfig": barConfig
     });
+    const measures = lists.map((list, s) => root._insetMeasuresOf({
+        "list": list,
+        "insets": parts[s].insets
+      }));
     const slots = root._slotsOf({
-      "measures": lists.map((list, s) => root._insetMeasuresOf({
-          "list": list,
-          "insets": parts[s].insets
-        })),
+      "measures": measures,
       "barConfig": barConfig,
       "length": length,
       "margin": margin,
       "boundaries": joins.boundaries
+    });
+    const allocated = root._allocationsOf({
+      "lists": lists,
+      "measures": measures,
+      "slots": slots,
+      "joins": joins.sections,
+      "barConfig": barConfig
     });
     const drops = BarSizes.lowestPriorityDrops({
       "sections": lists.map(list => list.map(measure => measure === null || measure.fills ? null : measure.priority))
@@ -235,10 +308,10 @@ QtObject {
         "joins": joins.sections[s],
         "places": parts[s].places,
         "insets": parts[s].insets
-      }, slots[s], {
+      }, slots.sections[s], allocated[s], {
         "rules": Object.assign({
           "hidden": drops.rule
-        }, slots[s].rules)
+        }, slots.sections[s].rules)
       }));
   }
 }

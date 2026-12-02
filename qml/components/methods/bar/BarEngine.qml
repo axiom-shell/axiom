@@ -13,7 +13,7 @@ import QtQuick
 // (BarLook.resolve), Paint's palette and Auto colours (BarPalette.palette,
 // BarAutoColors.assign) and Shape's per-bar sizes (BarShapes.splitRoom,
 // BarTabs.tabFillet); per-state colours, caps, tabs, outlines and Kit are
-// drawing; Placement is `model` (stacks, ends, zones) and `solve` (sections).
+// drawing; Placement is `model` (stacks, ends, zones) and `solve` (sections, runs).
 // What a widget style is: BarLook's trait table alone (engines.json `alone`).
 //
 // Invariants: solid bars first, then the border, pill, island, islandPills
