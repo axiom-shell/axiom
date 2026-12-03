@@ -39,16 +39,6 @@ QtObject {
     return BarShapes.segment(ctx.shape, ctx.grouping, ctx.opaque, place?.index ?? 0, place?.count ?? 1, ctx.across, content ?? ctx.across);
   }
 
-  // Run flags (true: a background; false: shown without one; null: showing
-  // nothing) as a string and back: a key that changes only when a flag
-  // does, so what's built from the places isn't rebuilt on every new size
-  function flagsKey(flags) {
-    return flags.map(f => f === null ? "-" : f ? "1" : "0").join("");
-  }
-  function flagsOf(key) {
-    return key.split("").map(c => c === "-" ? null : c === "1");
-  }
-
   // How far a run's last widget at `place` carries on past it into the
   // next section's run, which it joins (`endChain`) `endJoinReach` on, else 0
   function reachOn(place, endChain, endJoinReach) {

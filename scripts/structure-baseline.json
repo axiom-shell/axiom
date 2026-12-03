@@ -231,11 +231,6 @@
       "BarContainer:pill._rectFrom#6"
     ]
   },
-  "qml/components/surfaces/bar/WidgetGroup.qml": {
-    "private-reach": [
-      "joinMeasures:m._preferred"
-    ]
-  },
   "qml/components/surfaces/bar/look/ShapedBox.qml": {
     "root-id": [
       "ShapedBox:box"

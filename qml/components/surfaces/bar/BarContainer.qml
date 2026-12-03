@@ -10,14 +10,11 @@ import qs.components.methods.bar
 import qs.components.hosts.popout
 import qs.components.reusable
 
-// Lays out a bar's three widget sections along its main axis in one pass,
-// so they can never overlap: `left`/`right` hug the ends, `center` stays
-// centered on the bar. When the
-// side sections crowd it, the center block slides towards the roomier side
-// (unless the bar's `lockCenter` pins it, making each side make room on its
-// own half instead); then elastic widgets shrink, and if even their minimum sizes don't fit,
-// the lowest-priority widgets anywhere on the bar are hidden (see
-// WidgetGroup for how a section fits itself into what it's given).
+// Draws a bar's three widget sections along its main axis where the bar
+// engine's `solve` put them (each WidgetGroup reads its own section of that
+// result), so they can never overlap: `left`/`right` hug the ends, `center`
+// stays centered on the bar, and the engine slides, shrinks and hides widgets
+// as the bar crowds.
 //
 // In pill mode the bar window is `borderRadius` thicker than `depth`, for
 // the join fillet, and masked to the bar itself. Each pill's box starts half
@@ -47,49 +44,10 @@ Rectangle {
   readonly property bool islands: barConfig.island
   // What each end meets (BarEnds): the frame, or a bar it makes way for
   readonly property var ends: barConfig.ends
-  // How far in from an end islands may reach: where windows start there
-  // (BarEnds.windowInset: the frame or the bars it makes way for, and the
-  // compositor's gaps_out on that side), or held clear of a bar it makes
-  // way for, as a surface held off an edge
-  function _islandInset(end, atStart) {
-    return end.held ? end.over + end.gap : BarEnds.windowInset(root.barConfig, end, atStart, ScreenEdgeManager.endsOptions);
-  }
-  // Where islands may reach along the bar, from its start
-  readonly property real islandStart: root._islandInset(root.ends.start, true)
-  readonly property real islandEnd: root.length - root._islandInset(root.ends.end, false)
-  // A pill's fillets off the bar's outer edge and its far corners: at a
-  // high radius both don't fit across its depth (from the stroke it hangs
-  // off to its far stroke), so they scale down by the same ratio until
-  // they meet as one curve (SurfaceOutline.fitRadii). Joined ends keep
-  // the full radius.
-  readonly property var pillRadii: SurfaceOutline.fitRadii(root.pillReach - Appearance.borderWidth, Appearance.borderRadius, Math.max(0, Appearance.borderRadius - Appearance.borderWidth / 2))
-  // A pill's depth from the stroke it hangs off (the window's outer edge,
-  // or past the frame a pill bar on the border reaches back over:
-  // stripCover)
-  readonly property real pillReach: Math.max(0, root.barConfig.pillDepth - root.barConfig.stripCover)
-  // Kept clear at each end. A solid or pill bar, part of the frame, has
-  // its widgets the screen margin in (BarEnds.endInset): an end pill fills
-  // the corner, joining the frame squarely as a solid bar does. An
-  // island's widgets sit inside its stroke and padding. A transparent
-  // bar's, not part of the frame, line up with the windows
-  // (BarEnds.windowInset). At an end held clear of another bar, a pill's
-  // free end and its fillet stay past the held gap, and a plain bar's
-  // widgets at least its padding past that bar.
-  function _endMargin(end, atStart) {
-    if (root.islands)
-      return root._islandInset(end, atStart) + root.barConfig.islandGap;
-    if (end.held) {
-      if (!root.pills)
-        return end.over + Math.max(end.gap, root.barConfig.edgePadding);
-      const fillet = Appearance.screenBorder ? EdgeAttach.filletMargin(Appearance.borderWidth, root.pillRadii.fillet) : 0;
-      return end.over + end.gap + fillet + root.barConfig.pillGap;
-    }
-    if (root.pills || root.barConfig.solid)
-      return BarEnds.endInset(root.barConfig, end, ScreenEdgeManager.endsOptions);
-    return BarEnds.windowInset(root.barConfig, end, atStart, ScreenEdgeManager.endsOptions);
-  }
-  readonly property var endMargins: [root._endMargin(root.ends.start, true), root._endMargin(root.ends.end, false)]
-
+  // Where islands may reach along the bar, from its start (the whole bar
+  // before it is placed)
+  readonly property real islandStart: root._barResult?.islandStart ?? 0
+  readonly property real islandEnd: root._barResult?.islandEnd ?? root.length
   // Tabs (the look's shape tab) reach out to the outer edge of what the
   // widgets sit on, this far in from the window's outer edge
   // (BarTabs.tabEdge), an end by an island's or the rounded border's
@@ -156,37 +114,6 @@ Rectangle {
   // The accent lines' spans along the bar, { start, end } each
   readonly property string _accentSpansKey: JSON.stringify(root.drawn?.accentSpans ?? [])
   readonly property var accentSpans: JSON.parse(root._accentSpansKey)
-  // Which section boundaries join: where a side's spacer pushed a widget
-  // against the next section (BarSections.sectionJoins). Decided from the
-  // config's shape, never from where things land, so a crowded side
-  // never joins and the center never moves for it. A joined boundary
-  // keeps the gap between a section's widgets (`groupSpacing`) instead
-  // of the gap between sections.
-  readonly property var _joins: BarSections.sectionJoins(root._groups.map(g => g.joinMeasures), root.barConfig.lockCenter)
-  readonly property var _sectionGaps: BarSections.boundaryGaps(root._joins, root.barConfig.widgetGap, root.barConfig.groupSpacing)
-  // The joined boundaries, as [before, after] section pairs
-  readonly property var _joinedPairs: [[0, 1, root._joins.leftCenter], [1, 2, root._joins.centerRight], [0, 2, root._joins.leftRight]].filter(pair => pair[2])
-  // Per section, whether its start and end join the sections beside it,
-  // and whether its run carries on there (`startChain`/`endChain`: both
-  // widgets facing it have backgrounds: one merged background, one
-  // powerline chain) (WidgetGroup's startJoined, endJoined, startChain,
-  // endChain). From content alone: the insets follow it.
-  readonly property var sectionJoins: {
-    const joins = root._groups.map(() => ({
-          "start": false,
-          "end": false,
-          "startChain": false,
-          "endChain": false
-        }));
-    root._joinedPairs.forEach(([a, b]) => {
-      const chain = root._groups[a].endsInRun && root._groups[b].startsInRun;
-      joins[a].end = true;
-      joins[a].endChain = chain;
-      joins[b].start = true;
-      joins[b].startChain = chain;
-    });
-    return joins;
-  }
   // Per section, how far past its last group the one it joins after it
   // starts, as drawn (WidgetGroup's endJoinReach)
   readonly property var sectionReaches: root.drawn?.sectionReaches ?? []
@@ -338,15 +265,6 @@ Rectangle {
   }
 
   readonly property var _groups: [leftGroup, centerGroup, rightGroup]
-  // Per section, the model indices hidden so the minimum sizes fit
-  // (as a string key and back: `hiddenIndices` follows only a change of who
-  // is hidden, not each new size, as BarRuns.flagsKey)
-  readonly property string _hiddenKey: JSON.stringify(BarSections.overflowHidden(root._groups.map(g => g.measures), root.length, root.endMargins, root._sectionGaps, root.barConfig.groupSpacing, root.barConfig.lockCenter))
-  readonly property var hidden: JSON.parse(root._hiddenKey)
-  // Each section's room along the bar; a side with spacers stretches to
-  // the center (BarSections.layoutSections)
-  readonly property var slots: BarSections.layoutSections(root._groups.map(g => g.preferredLength), root._groups.map(g => g.minimumLength), root.length, root.endMargins, root._sectionGaps, root.barConfig.lockCenter, centerGroup.layoutHang, root._groups.map(g => g.fillCount), centerGroup.centerParts)
-
   // A section's shown widgets; `configIndex` is each one's place in the
   // section's config, which hidden widgets leave out. A widget drawn one
   // box per item is one entry per item (BarBoxes.expand), each with its
@@ -359,19 +277,18 @@ Rectangle {
   // BarManager.live): the widgets hidden for want of room, by section;
   // how the selected widget is sized; and per section (`sections`, by
   // name) how long its widgets want to be, none hidden (`used`), and the
-  // most room it could have, the others as they are (`room`,
-  // BarSections.sectionRooms)
+  // most room it could have, the others as they are (`room`), from the
+  // solved sections
   readonly property var editorReport: BarManager.editing ? {
     "source": root.barConfig.sourceId,
     "screen": root.screen?.name ?? "",
-    "hidden": root._groups.reduce((out, g) => Utils.withEntry(out, g.zone, g.crowdedOut), {}),
+    "hidden": root._groups.reduce((out, g) => Utils.withEntry(out, g.zone, g.solvedSection.crowdedOut.map(i => g.widgets[i]?.configIndex).filter(i => i !== undefined)), {}),
     "selected": root._groups.map(g => g.selectedMeasure).find(m => m !== null) ?? null,
-    "sections": root._groups.reduce((out, g, s) => Utils.withEntry(out, g.zone, {
-        "used": Math.round(g.wantedLength),
-        "room": Math.round(root._sectionRooms[s])
+    "sections": root._groups.reduce((out, g) => Utils.withEntry(out, g.zone, {
+        "used": Math.round(g.solvedSection.wantedLength),
+        "room": Math.round(g.solvedSection.room)
       }), {})
   } : null
-  readonly property var _sectionRooms: BarSections.sectionRooms(root._groups.map(g => g.preferredLength), root.length, root.endMargins, root._sectionGaps, root.barConfig.lockCenter, centerGroup.layoutHang, centerGroup.centerParts)
   property string _reportedId: ""
   readonly property string _reportKey: JSON.stringify(root.editorReport)
   on_ReportKeyChanged: root._report()
@@ -396,34 +313,22 @@ Rectangle {
   }
 
   // A section (`slotIndex` in BarsConfig.sectionNames: left, center,
-  // right): the group sits inside its slot at its `align` (start, middle,
-  // end), which only matters once hidden modules leave it spare room.
-  // Inline components can't see this file's ids, hence `bar`.
+  // right): the group sits where the result puts it (`mainPos`). Inline components can't see this file's ids, hence `bar`.
   component Section: WidgetGroup {
     id: section
-    required property Item bar
+    required property var bar
     required property int slotIndex
 
-    readonly property var slot: section.bar.slots[section.slotIndex]
     zone: BarsConfig.sectionNames[section.slotIndex]
-    align: section.slotIndex / 2
     // The widgets as a string key and back: they follow only a change of
-    // content, not each new config object of equal content (as _hiddenKey)
+    // content, not each new config object of equal content (as _pillRectsKey)
     readonly property string _widgetsKey: JSON.stringify(section.bar.widgetModel(section.bar.barConfig.widgets?.[section.zone]))
     widgets: JSON.parse(section._widgetsKey)
     // A powerline segment reaches back under the one before it, across
     // sections too: the earlier section is drawn over the later
     z: 2 - section.slotIndex
-    // A locked center's spacers take the room the layout gives them on
-    // each side of its centered group; otherwise they share its room
-    // equally
-    fillWeights: section.slotIndex === 1 && section.slot.leadShare !== undefined ? BarSizes.centerFillWeights(section.measures, section.slot.leadShare, section.slot.trailShare) : undefined
-    startJoined: section.bar.sectionJoins[section.slotIndex].start
-    endJoined: section.bar.sectionJoins[section.slotIndex].end
-    startChain: section.bar.sectionJoins[section.slotIndex].startChain
-    endChain: section.bar.sectionJoins[section.slotIndex].endChain
     endJoinReach: section.bar.sectionReaches[section.slotIndex] ?? 0
-    readonly property real mainPos: Math.round(section.slot.offset + (section.slot.length - section.usedLength) * section.align)
+    readonly property real mainPos: section.solvedSection.mainPos
     // The bar's gradient runs along its whole length, wherever widgets are,
     // so a widget coming or going never shifts its colors
     barStart: section.mainPos
@@ -432,8 +337,6 @@ Rectangle {
     barConfig: section.bar.barConfig
     window: section.bar.window
     screen: section.bar.screen
-    maxLength: section.slot.length
-    hiddenIndices: section.bar.hidden[section.slotIndex]
 
     // crossStart in from the bar's outer edge (see BarEngine.model)
     readonly property real crossPos: {
@@ -457,10 +360,10 @@ Rectangle {
     // (as its widgets do, BarWidgetHost), which pills follow. Off until
     // first placed, so a new bar doesn't slide its sections in.
     property real drawnPos: section.mainPos
-    property real drawnLength: section.usedLength
+    property real drawnLength: section.solvedSection.usedLength
     FirstPlaced {
       id: placing
-      ready: true
+      ready: section.ready
     }
     Glide on drawnPos {
       enabled: placing.settled

@@ -1371,7 +1371,6 @@
     ],
     "forward-rename": [
       "BarContainer:corner",
-      "BarContainer:drawnLength",
       "BarContainer:drawnPos",
       "isVertical:isVertical",
       "islands:islands"

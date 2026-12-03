@@ -156,18 +156,18 @@ Item {
   readonly property real naturalSize: _item ? Math.ceil(isVertical ? _item.implicitHeight : _item.implicitWidth) : 0
   readonly property string sizePolicy: BarsConfig.isElastic(root.widget.type ?? "") ? "elastic" : _item ? _item.sizePolicy : "content"
 
-  // The module's own sizes, then with the insets
-  readonly property real _preferred: {
+  // The module's own sizes, without the insets (the layout adds them from
+  // its neighbours)
+  readonly property real preferredSize: {
     if (sizePolicy === "fixed")
       return _item ? _item.preferredSize : naturalSize;
     if (sizePolicy === "elastic")
       return Math.min(naturalSize, layoutOverrides?.maxSize ?? (_item && _item.preferredSize >= 0 ? _item.preferredSize : naturalSize));
     return naturalSize;
   }
-  readonly property real preferredSize: _preferred + _insets
   readonly property real minimumSize: {
     const min = sizePolicy === "elastic" ? layoutOverrides?.minSize ?? (_item ? _item.minimumSize : undefined) : undefined;
-    return (min === undefined ? _preferred : Math.min(min, _preferred)) + _insets;
+    return min === undefined ? preferredSize : Math.min(min, preferredSize);
   }
   // Its type's own priority (BarsConfig.defaultPriority, the schema's
   // `x-priority`), which the widget's `layout.priority` overrides
@@ -177,8 +177,8 @@ Item {
   readonly property var measure: ({
       "policy": root.sizePolicy,
       "size": Math.round(root.shown ? root.mainSize : 0),
-      "preferred": Math.round(root.preferredSize),
-      "minimum": Math.round(root.minimumSize),
+      "preferred": Math.round(root.preferredSize + root._insets),
+      "minimum": Math.round(root.minimumSize + root._insets),
       "priority": root.priority,
       // Its insets, which its maxSize doesn't count
       "insets": Math.round(root._insets)
@@ -192,8 +192,8 @@ Item {
       "widgetId": root.zone + ":" + (root.widget.configIndex ?? -1) + (root.widget.box ? ":" + root.widget.box : ""),
       "section": root.zone,
       "index": root.index,
-      "preferred": root._preferred,
-      "minimum": root.minimumSize - root._insets,
+      "preferred": root.preferredSize,
+      "minimum": root.minimumSize,
       "priority": root.priority,
       "divides": root.divides,
       "fills": root.fills,
@@ -205,7 +205,7 @@ Item {
 
   // Assigned by WidgetGroup; standalone hosts just
   // get their preferred size
-  property real mainSize: preferredSize
+  property real mainSize: preferredSize + _insets
 
   // Set by WidgetGroup when the bar is too crowded for this module. It must
   // not become `visible: false`: positioners inside modules (Row/Column)
@@ -215,8 +215,8 @@ Item {
   opacity: shown ? 1 : 0
   enabled: shown
 
-  implicitWidth: isVertical ? root.barConfig.thickness : preferredSize
-  implicitHeight: isVertical ? preferredSize : root.barConfig.thickness
+  implicitWidth: isVertical ? root.barConfig.thickness : preferredSize + _insets
+  implicitHeight: isVertical ? preferredSize + _insets : root.barConfig.thickness
   width: isVertical ? root.barConfig.thickness : mainSize
   height: isVertical ? mainSize : root.barConfig.thickness
 
@@ -225,9 +225,12 @@ Item {
   // itself is measured from the module, never from these, so it can't
   // chase its own animation. Off until first placed, so a new bar (or an
   // editor rebuild) doesn't fly its widgets in from the start.
+  // Whether its section's layout has its size (set by WidgetGroup; a host
+  // outside a group is placed as it is)
+  property bool ready: true
   FirstPlaced {
     id: placing
-    ready: true
+    ready: root.ready
   }
   // Set on completion: a delegate's binding sets `widget` during creation
   // and runs onWidgetChanged before it; the module loads once, on completion

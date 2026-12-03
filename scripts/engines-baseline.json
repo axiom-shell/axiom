@@ -4,40 +4,9 @@
       "_drawn:BarPills"
     ]
   },
-  "qml/components/methods/bar/BarRuns.qml": {
-    "shape": [
-      "flagsKey:ternary"
-    ]
-  },
   "qml/components/surfaces/bar/BarContainer.qml": {
     "apply": [
       "setRequest:setRequest"
-    ],
-    "facade-only": [
-      "BarContainer:BarSizes",
-      "_endMargin:BarEnds",
-      "_endMargin:BarEnds#2",
-      "_hiddenKey:BarSections",
-      "_islandInset:BarEnds",
-      "_joins:BarSections",
-      "_sectionGaps:BarSections",
-      "_sectionRooms:BarSections",
-      "slots:BarSections"
-    ]
-  },
-  "qml/components/surfaces/bar/WidgetGroup.qml": {
-    "facade-only": [
-      "WidgetGroup:BarSizes",
-      "_drawPlaces:BarSizes",
-      "_drawRuns:BarSizes",
-      "_insetPlaces:BarSizes",
-      "allocation:BarSizes",
-      "centerParts:BarSizes",
-      "layoutHang:BarSizes",
-      "minimumLength:BarSizes",
-      "preferredLength:BarSizes",
-      "usedLength:BarSizes",
-      "wantedLength:BarSizes"
     ]
   },
   "qml/config/BarsConfig.qml": {

@@ -790,7 +790,7 @@ function withEndsValue(bar) {
 }
 
 // The widgets the chain cases lay out, bare as BarWidgetHost measures them
-// (preferred as _preferred, minimum without the insets, hasContent as a
+// (preferred as preferredSize, minimum without the insets, hasContent as a
 // natural size above 0, hasBackground, segments, contentAcross in px), by
 // section: what a layout request carries per widget. Every widget has
 // content and no segments; one is elastic (minimum below preferred); the
