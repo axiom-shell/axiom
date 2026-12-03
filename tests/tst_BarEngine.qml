@@ -250,6 +250,213 @@ TestCase {
     verify(JSON.stringify(b.stretches) !== JSON.stringify(a.stretches), "the stretch shows");
   }
 
+  // While sections and widgets glide, `drawn`'s pills, group pills and
+  // section reaches are today's: the group spans the container draws (the
+  // literals below, from its code run over the rest result and these glides),
+  // merged within the bar's mergeGap, then BarPills.pillRects (an island bar's
+  // islandRects) and end reaches. The pill bar's chain widgets, the island
+  // bar's, and the pill bar's chainEdge widgets (a spacer given room splits
+  // the left group; the right section's divider faces the centre and hangs
+  // 12 px); the chainEdge case also with a pill asked to reach the bar's end
+  function test_drawn_glides_as_today() {
+    const cases = [
+      {
+        "name": "twoTop/inner chain",
+        "set": Fixtures.twoTop(),
+        "bar": "twoTop/inner",
+        "widgets": Fixtures.chainWidgets(),
+        // the left section drawn 12 px before its rest start (1) and its
+        // second widget 5 px later and 10 px shorter than at rest (126, 216)
+        "gliding": {
+          "section:left": {
+            "start": -11,
+            "length": 342
+          },
+          "widget:left:1": {
+            "start": 131,
+            "length": 206
+          }
+        },
+        // the left group runs -11 to 326; the centre's and the right's lie at rest
+        "spans": [
+          {
+            "start": -11,
+            "end": 326,
+            "section": 0
+          },
+          {
+            "start": 1199,
+            "end": 1363,
+            "section": 1
+          },
+          {
+            "start": 2405,
+            "end": 2561,
+            "section": 2
+          }
+        ],
+        "reaches": [0, 0, 0],
+        "requests": []
+      },
+      {
+        "name": "topIsland/top chain",
+        "set": Fixtures.topIsland(),
+        "bar": "topIsland/top",
+        "widgets": Fixtures.chainWidgets(),
+        // the same glides, from the left section's rest start of 16
+        "gliding": {
+          "section:left": {
+            "start": 4,
+            "length": 342
+          },
+          "widget:left:1": {
+            "start": 131,
+            "length": 206
+          }
+        },
+        "spans": [
+          {
+            "start": 4,
+            "end": 341,
+            "section": 0
+          },
+          {
+            "start": 1199,
+            "end": 1363,
+            "section": 1
+          },
+          {
+            "start": 2390,
+            "end": 2546,
+            "section": 2
+          }
+        ],
+        "reaches": [0, 0, 0],
+        "requests": []
+      },
+      {
+        "name": "twoTop/inner chainEdge",
+        "set": Fixtures.twoTop(),
+        "bar": "twoTop/inner",
+        "widgets": Fixtures.chainEdgeWidgets(),
+        // the right section drawn 12 px before its rest start (2385), and the
+        // left's spacer-split second group 5 px after its rest start (614)
+        "gliding": {
+          "section:right": {
+            "start": 2373,
+            "length": 176
+          },
+          "widget:left:2": {
+            "start": 619,
+            "length": 92
+          }
+        },
+        // the left section's two groups, the centre's, and the right's, which
+        // starts its hang (12) after the section's glided start
+        "spans": [
+          {
+            "start": 1,
+            "end": 123,
+            "section": 0
+          },
+          {
+            "start": 620,
+            "end": 712,
+            "section": 0
+          },
+          {
+            "start": 1199,
+            "end": 1363,
+            "section": 1
+          },
+          {
+            "start": 2385,
+            "end": 2549,
+            "section": 2
+          }
+        ],
+        "reaches": [0, 0, 0],
+        // a surface 2 px in from the bar's end, past the right pill's reach
+        // within the merge gap, so a stub grows there
+        "requests": [
+          {
+            "atStart": false,
+            "to": 2560,
+            "straight": false
+          }
+        ]
+      },
+      {
+        "name": "twoTop/inner joined",
+        "set": Fixtures.twoTop(),
+        "bar": "twoTop/inner",
+        // chainEdge's left (its spacer given room pushes its last widget
+        // against the centre) before chain's centre (a widget first), so the
+        // left joins the centre
+        "widgets": Object.assign(Fixtures.chainEdgeWidgets(), {
+          "center": Fixtures.chainWidgets().center
+        }),
+        // the left section drawn 12 px before its rest start (1) and its last
+        // widget 5 px after its rest offset (1102)
+        "gliding": {
+          "section:left": {
+            "start": -11,
+            "length": 1194
+          },
+          "widget:left:2": {
+            "start": 1107,
+            "length": 92
+          }
+        },
+        "spans": [
+          {
+            "start": -11,
+            "end": 111,
+            "section": 0
+          },
+          {
+            "start": 1096,
+            "end": 1188,
+            "section": 0
+          },
+          {
+            "start": 1199,
+            "end": 1363,
+            "section": 1
+          },
+          {
+            "start": 2397,
+            "end": 2561,
+            "section": 2
+          }
+        ],
+        // the centre starts 11 px past the left's last group (4 at rest: the
+        // 12 px glide less the widget's 5)
+        "reaches": [11, 0, 0],
+        "requests": []
+      }
+    ];
+    cases.forEach(c => {
+      const input = Fixtures.drawnInput(c.set, c.bar, c.widgets);
+      input.motion.gliding = c.gliding;
+      input.state.requests.endReaches = c.requests;
+      const drawn = BarEngine.drawn(input);
+      // the bars' mergeGap 4 and pillGap 5 (islandGap 5 on the island bar),
+      // Fixtures.env()'s connectorGap 24, the join reach 1.5 (tst_BarMatrix's
+      // pillRectsCases: BarContainer._pillJoinReach), the island bar's
+      // islandStart and islandEnd 11 and 2551
+      const length = Fixtures.chainLengths()[c.bar];
+      const merged = BarPills.mergeGroups(c.spans, 4);
+      const groupPills = c.bar === "topIsland/top" ? [] : BarPills.pillRects(merged, 5, 2 * 24, 1.5, length, [true, true]);
+      const pillRects = c.bar === "topIsland/top" ? BarPills.islandRects(merged, 5, 11, 2551, true) : BarPills.endReaches(groupPills, c.requests, length, 4, 24).rects;
+      compare(JSON.stringify(drawn.groupPills), JSON.stringify(groupPills), `${c.name}: groupPills`);
+      compare(JSON.stringify(drawn.pillRects), JSON.stringify(pillRects), `${c.name}: pillRects`);
+      compare(drawn.sectionReaches, c.reaches, `${c.name}: sectionReaches`);
+      verify(pillRects.length > 0, `${c.name}: has pills`);
+      verify(c.requests.length === 0 || pillRects.length > groupPills.length, `${c.name}: the request grows a stub`);
+    });
+  }
+
   // Each bar's window namespace, as the shell keys its window by: today's
   // by kind, with -long past the screen's shorter edge (from the golden's
   // solid, island, kind and shortEdge)
