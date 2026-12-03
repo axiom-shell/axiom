@@ -59,7 +59,8 @@
         "BarStyleMatrix": "tests/bar/Matrix.js"
       },
       "sweep": [
-        "BarWidgetStyle"
+        "BarWidgetStyle",
+        "BarInvariants"
       ]
     },
     "doc": "docs/dev/bar.md",
