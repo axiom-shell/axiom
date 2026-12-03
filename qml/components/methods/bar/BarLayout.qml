@@ -4,9 +4,10 @@ import QtQuick
 import qs.components.methods
 
 // The bar's rest layout, composed from BarSectionLayout, BarSections,
-// BarSizes and BarPills (restLayoutOf). It holds `restLayoutOf`, which finds the request's bar and answers its sections
-// (BarSectionLayout.sectionsOf) from the widgets' measures and the groups
-// of widgets drawn in them (BarPills.groupSpans, groupsMergeWithin), the
+// BarSizes and BarPills (restLayoutOf). It holds `restLayoutOf`, which finds
+// the request's bar and answers its sections (BarSectionLayout.sectionsOf)
+// from the widgets' measures and the groups of widgets drawn in them
+// (BarPills.groupSpans, groupsMergeWithin), the
 // pills, islands, shapes and tabs they make (restPills, restShapes,
 // BarEnds.tabBounds) with what drawing them needs (`drawnInputs`),
 // `endMargins` and `islandLimits` (what the bar's ends keep clear), and the

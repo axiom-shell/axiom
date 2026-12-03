@@ -12,6 +12,7 @@ import "bar/BarMatrix.js" as Matrix
 TestCase {
   id: root
   name: "BarEngine"
+  when: windowShown
 
   EngineRows {
     id: rows
@@ -480,5 +481,114 @@ TestCase {
     const keys = Object.keys(Matrix.expected.withEnds);
     compare(Object.keys(root.layerNamespaces).join(","), keys.join(","));
     keys.forEach(key => compare(root._recordOf(key).layerNamespace, root.layerNamespaces[key], "A11 " + key));
+  }
+
+  // A segmented widget's size follows its run's cell room, the room follows
+  // its run place and the place comes from the solve it sizes: the loop
+  // breaks where the host's positioner sets its size, at polish, after the
+  // solve's write is done. The rig is the owner's binding (a registry of
+  // measures, a KeptList over one solve per change) and a stand-in host
+  // (the widget's measure sent when it changes); `boundStraight` takes the
+  // width from the room without the positioner
+  Component {
+    id: rigComponent
+    Item {
+      id: rig
+
+      required property var measures
+      required property var keptResults
+      property bool boundStraight: false
+      // The segmented widget, its measure's width left to the host, second
+      // in its run after a widget of the chain's
+      readonly property var widget: Fixtures.chainEdgeWidgets().right[2]
+      readonly property var set: {
+        const set = Fixtures.topSolid();
+        set.bars[0].style = {
+          "widgetStyle": "filled",
+          "widgetShape": "arrow",
+          "widgetGrouping": "powerline"
+        };
+        return set;
+      }
+      readonly property var barConfig: Fixtures.withEndsOf(rig.set)[0]
+      readonly property var input: {
+        const base = Fixtures.solveInput(rig.set, "topSolid/top", {
+          "left": [Fixtures.chainWidgets().left[0], rig.widget]
+        });
+        base.request.measures = base.request.measures.slice(0, 1).concat(rig.measures.values);
+        return base;
+      }
+      readonly property var _freshResults: [Object.assign({
+          "id": "top"
+        }, BarEngine.solve(rig.input))]
+      readonly property var solvedSection: rig.keptResults.items.length > 0 ? rig.keptResults.items[0].sections[0] : null
+      // The place as the host passes it, a string key
+      readonly property string _runKey: JSON.stringify({
+        "sized": rig.solvedSection?.places[1] ?? null
+      })
+      readonly property var room: BarCells.cellRoom(rig.barConfig, JSON.parse(rig._runKey), true, 0, 1, 14)
+      readonly property real cellLength: 40 + rig.room.lead + rig.room.trail
+      // What the result sizes the widget to
+      readonly property real mainSize: rig.solvedSection?.sizes[1] ?? 0
+      readonly property var layoutMeasure: Object.assign({
+        "screenName": "DP-1",
+        "barId": "top",
+        "widgetId": "left:1",
+        "section": "left",
+        "index": 1
+      }, rig.widget, {
+        "preferred": rig.boundStraight ? rig.cellLength : cells.implicitWidth,
+        "minimum": rig.boundStraight ? rig.cellLength : cells.implicitWidth
+      })
+
+      Binding {
+        target: rig.keptResults
+        property: "fresh"
+        value: rig._freshResults
+      }
+      Grid {
+        id: cells
+        Item {
+          width: rig.cellLength
+          height: 10
+        }
+      }
+      onLayoutMeasureChanged: rig.measures.set(rig, rig.layoutMeasure)
+      Component.onCompleted: rig.measures.set(rig, rig.layoutMeasure)
+    }
+  }
+
+  // The rig over a registry and a list kept, both loaded from their files
+  function _rig(boundStraight) {
+    const load = (file, props) => {
+      const component = Qt.createComponent(Qt.resolvedUrl("../qml/services/core/" + file));
+      compare(component.status, Component.Ready, component.errorString());
+      return createTemporaryObject(component, root, props);
+    };
+    return createTemporaryObject(rigComponent, root, {
+      "measures": load("OwnerRegistry.qml"),
+      "keptResults": load("KeptList.qml", {
+        "idOf": r => r.id
+      }),
+      "boundStraight": boundStraight
+    });
+  }
+
+  // The widget's size in the result settles at its measure (whole px, as
+  // sizes are) with the cell room its place gives, with no binding loop
+  // (its size grows at the positioner's polish, the place stays)
+  function test_run_place_settles_at_polish() {
+    failOnWarning(/Binding loop/);
+    const rig = root._rig(false);
+    verify(rig.room.lead + rig.room.trail > 0, "the place gives room");
+    tryCompare(rig, "mainSize", Math.floor(40 + rig.room.lead + rig.room.trail));
+  }
+
+  // The same with the width bound straight to the room: the loop the
+  // positioner breaks is there
+  function test_run_place_bound_straight_loops() {
+    ignoreWarning(/Binding loop detected/);
+    root._rig(true);
+    wait(50);
   }
 }
