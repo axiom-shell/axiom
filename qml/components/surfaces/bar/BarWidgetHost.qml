@@ -67,6 +67,10 @@ Item {
   // popout. Its host puts it under an `enabled: false` item, so it takes
   // no input either; `window` may be null (no bar window).
   property bool preview: false
+  // Its section's name (set by WidgetGroup; "" in a chip's preview) and its
+  // place in the section (the Repeater's)
+  property string zone: ""
+  required property int index
 
   readonly property bool isVertical: barConfig.vertical
 
@@ -180,6 +184,25 @@ Item {
       "insets": Math.round(root._insets)
     })
 
+  // What the bar layout measures of it (ScreenEdgeManager.setMeasure): its
+  // sizes without the insets, which the layout adds from its neighbours
+  readonly property var layoutMeasure: ({
+      "screenName": root.barConfig.screenName,
+      "barId": root.barConfig.id,
+      "widgetId": root.zone + ":" + (root.widget.configIndex ?? -1) + (root.widget.box ? ":" + root.widget.box : ""),
+      "section": root.zone,
+      "index": root.index,
+      "preferred": root._preferred,
+      "minimum": root.minimumSize - root._insets,
+      "priority": root.priority,
+      "divides": root.divides,
+      "fills": root.fills,
+      "hasContent": root.naturalSize > 0,
+      "hasBackground": root.hasBackground,
+      "segments": root.segments,
+      "contentAcross": root.contentAcross
+    })
+
   // Assigned by WidgetGroup; standalone hosts just
   // get their preferred size
   property real mainSize: preferredSize
@@ -210,12 +233,28 @@ Item {
   // and runs onWidgetChanged before it; the module loads once, on completion
   // (docs/dev/qml-pitfalls.md, on<Prop>Changed before onCompleted)
   property bool _completed: false
+  // Set first on destruction: the dying host's last changes (its module
+  // going, `_item` turning null) must not send its measure again, which
+  // dropMeasure has dropped (an owner that never drops stays held)
+  property bool _gone: false
   Component.onCompleted: {
     root._completed = true;
     _load();
+    root._report();
   }
-  readonly property real _drawnMain: isVertical ? height : width
-  readonly property bool _resizing: Math.abs(_drawnMain - mainSize) > 0.5
+  Component.onDestruction: {
+    root._gone = true;
+    ScreenEdgeManager.dropMeasure(root);
+  }
+  // Not before completion: a change runs during creation, when `preview`
+  // (a bar editor chip's) may not be set yet
+  function _report() {
+    if (root._completed && !root.preview && !root._gone)
+      ScreenEdgeManager.setMeasure(root, root.layoutMeasure);
+  }
+  onLayoutMeasureChanged: root._report()
+  readonly property real drawnLength: isVertical ? height : width
+  readonly property bool resizing: Math.abs(drawnLength - mainSize) > 0.5
 
   Glide on opacity {}
   Glide on x {
@@ -330,7 +369,7 @@ Item {
   // (BarCells.runDraws) and out to a tab's edge: kept while it resizes
   MarginClip {
     anchors.fill: parent
-    clipped: root._resizing
+    clipped: root.resizing
     readonly property var _draws: root._moduleRun ? BarCells.runDraws(root.barConfig, root._moduleRun) : null
     // What it draws past its own bounds, as a box round none
     readonly property var _box: BarShapes.boxRect({
@@ -347,7 +386,7 @@ Item {
     Loader {
       id: contentLoader
       readonly property real length: Math.max(0, root.mainSize - root.leadInset - root.trailInset)
-      readonly property real start: (root._item && root._item.pinStart ? 0 : Math.round((root._drawnMain - root.mainSize) / 2)) + root.leadInset
+      readonly property real start: (root._item && root._item.pinStart ? 0 : Math.round((root.drawnLength - root.mainSize) / 2)) + root.leadInset
       x: root.isVertical ? root._tabShift : start
       y: root.isVertical ? start : root._tabShift
       width: root.isVertical ? root.width : length

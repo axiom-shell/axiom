@@ -244,7 +244,6 @@ Item {
 
     delegate: BarWidgetHost {
       id: module
-      required property int index
       readonly property var modelData: root.widgets[index] ?? {}
 
       // Clear of its caps; a widget with no background sits loose, and
@@ -282,6 +281,7 @@ Item {
       barLength: root._graded ? root.barLength : 0
       widget: module.modelData
       preview: root.preview
+      zone: root.zone
       highlighted: !root.preview && BarManager.isSelectedWidget(root.barConfig.sourceId, root.zone, module.modelData.configIndex ?? -1)
       hoverHighlighted: !root.preview && BarManager.isHoveredWidget(root.barConfig.sourceId, root.zone, module.modelData.configIndex ?? -1)
       // The bar editor's chip of the widget under the pointer looks hovered

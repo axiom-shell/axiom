@@ -135,7 +135,7 @@ Item {
       readonly property var _place: root.places[index] ?? null
       readonly property var _colors: host?.background ?? null
       property var _last: null
-      readonly property bool _drawn: (host?._drawnMain ?? 0) > 0.5 && (host?.opacity ?? 0) > 0 && (host.opacity < 1 || host._resizing)
+      readonly property bool _drawn: (host?.drawnLength ?? 0) > 0.5 && (host?.opacity ?? 0) > 0 && (host.opacity < 1 || host.resizing)
       readonly property var _shown: _place !== null && _colors !== null ? {
         "place": _place,
         "colors": _colors
