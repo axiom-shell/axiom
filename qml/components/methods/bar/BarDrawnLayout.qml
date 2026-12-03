@@ -76,14 +76,53 @@ QtObject {
     });
   }
 
+  // The drawn pill chain over `groups` (the picked rule's), in today's order:
+  // the pills of the groups (BarPills.pillRects), the pills as drawn (an
+  // island bar's islandRects, a pill bar's end reaches' rects, else none),
+  // the stretches on them (BarPills.onPills, the end reaches' on a pill bar)
+  // as shown (BarPills.shownStretches) and the shapes they make
+  // (BarPills.stretchIslands), from the bar's `result.drawnInputs`:
+  // `{ groupPills, pillRects, startStraight, endStraight, stretches,
+  // pillShapes }`, from `{ result, groups, requests }` (`requests` the
+  // `drawn` state's)
+  function _drawnPillsOf(input) {
+    const {
+      result,
+      groups,
+      requests
+    } = input;
+    const inputs = result.drawnInputs;
+    const groupPills = inputs.pills ? BarPills.pillRects(groups, inputs.pillGap, 2 * inputs.connectorGap, inputs.joinReach, inputs.length, inputs.joinable) : [];
+    const reach = BarPills.endReaches(groupPills, requests.endReaches, inputs.length, inputs.mergeGap, inputs.connectorGap);
+    let pillRects = [];
+    if (inputs.islands)
+      pillRects = BarPills.islandRects(groups, inputs.islandGap, result.islandStart, result.islandEnd, !inputs.islandPills);
+    else if (inputs.pills)
+      pillRects = reach.rects;
+    const wanted = BarPills.onPills(pillRects, requests.stretches).concat(inputs.pills ? reach.stretches : []);
+    const stretches = BarPills.shownStretches(pillRects, wanted, inputs.length);
+    return {
+      "groupPills": groupPills,
+      "pillRects": pillRects,
+      "startStraight": reach.startStraight,
+      "endStraight": reach.endStraight,
+      "stretches": stretches,
+      "pillShapes": BarPills.stretchIslands(pillRects, stretches, inputs.mergeGap)
+    };
+  }
+
   // What a bar draws when it has nothing to draw from (an `unknownBar`
   // result, `drawnInputs` null): every output empty and no rule for the
-  // pills or the giving way, from `{ state }`
-  function _nothingDrawnOf(input) {
-    const {
-      state
-    } = input;
+  // pills or the giving way
+  function _nothingDrawnOf() {
     return {
+      "groupPills": [],
+      "pillRects": [],
+      "startStraight": false,
+      "endStraight": false,
+      "stretches": [],
+      "pillShapes": [],
+      "openings": [],
       "sectionReaches": [],
       "rules": {
         "pills": null,
@@ -93,10 +132,11 @@ QtObject {
   }
 
   // The bar `result` (BarEngine.solve's answer) names as drawn this frame:
-  // `{ sectionReaches, rules }`, the pills' groups from the rule that fits
-  // `motion.gliding` (`rules.pills`); a result with no `drawnInputs` (no bar)
-  // draws nothing and decides nothing (null rules): from `{ result, motion,
-  // state }`
+  // `{ groupPills, pillRects, startStraight, endStraight, stretches,
+  // pillShapes, openings, sectionReaches, rules }`, the pills' groups from
+  // the rule that fits `motion.gliding` (`rules.pills`); a result with no
+  // `drawnInputs` (no bar) draws nothing and decides nothing (null rules):
+  // from `{ result, motion, state }`
   function drawnLayoutOf(input) {
     const {
       result,
@@ -104,9 +144,7 @@ QtObject {
       state
     } = input;
     if (result.drawnInputs === null)
-      return root._nothingDrawnOf({
-        "state": state
-      });
+      return root._nothingDrawnOf();
     const gliding = motion.gliding;
     const picked = root._atRest({
       "result": result,
@@ -117,7 +155,12 @@ QtObject {
       "result": result,
       "gliding": gliding
     });
-    return {
+    return Object.assign(root._drawnPillsOf({
+      "result": result,
+      "groups": picked.groups,
+      "requests": state.requests
+    }), {
+      "openings": state.requests.openings,
       "sectionReaches": root.sectionReaches({
         "sections": result.sections,
         "spans": picked.spans
@@ -125,6 +168,6 @@ QtObject {
       "rules": {
         "pills": picked.rule
       }
-    };
+    });
   }
 }

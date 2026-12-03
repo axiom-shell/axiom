@@ -227,6 +227,28 @@ TestCase {
     });
   }
 
+  // The pills a bar draws ignore the stretches asked of them: two `drawn`
+  // calls differing only in `state.requests.stretches` give the same `pillRects`
+  // and `groupPills` (the container's readers wait on them), the shown
+  // stretches alone differ
+  function test_drawn_pill_rects_ignore_stretches() {
+    const plain = Fixtures.modelInputs.twoTopChainAtRest();
+    const stretched = Fixtures.modelInputs.twoTopChainAtRest();
+    stretched.state.requests.stretches = [
+      {
+        "index": 0,
+        "start": 0,
+        "end": 900
+      }
+    ];
+    const a = BarEngine.drawn(plain);
+    const b = BarEngine.drawn(stretched);
+    compare(JSON.stringify(b.pillRects), JSON.stringify(a.pillRects));
+    compare(JSON.stringify(b.groupPills), JSON.stringify(a.groupPills));
+    verify(a.pillRects.length > 0, "the chain has pills");
+    verify(JSON.stringify(b.stretches) !== JSON.stringify(a.stretches), "the stretch shows");
+  }
+
   // Each bar's window namespace, as the shell keys its window by: today's
   // by kind, with -long past the screen's shorter edge (from the golden's
   // solid, island, kind and shortEdge)

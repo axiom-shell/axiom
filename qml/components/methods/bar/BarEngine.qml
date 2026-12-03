@@ -74,6 +74,13 @@ QtObject {
       "drawn": {
         "in": ["result", "motion", "state", "tuning"],
         "out": {
+          "groupPills": "BarPills.pillRects",
+          "pillRects": "BarPills.endReaches",
+          "startStraight": "BarPills.endReaches",
+          "endStraight": "BarPills.endReaches",
+          "pillShapes": "BarPills.stretchIslands",
+          "stretches": "BarPills.shownStretches",
+          "openings": "BarDrawnLayout.drawnLayoutOf",
           "sectionReaches": "BarDrawnLayout.sectionReaches",
           "rules.pills": "BarDrawnLayout.drawnLayoutOf"
         }
