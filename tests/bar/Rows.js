@@ -1194,6 +1194,31 @@ var rows = [
     }
   },
   {
+    "id": "BAR-33",
+    "why": "what a popout of an outer bar covers gives way, found in the bar's own frame: its sections and accent line, not the centre section the screen's frame would pick",
+    "call": "drawn",
+    "fixture": "topSolidChainCovered",
+    "expect": {
+      "covered": [
+        {
+          "start": 100,
+          "end": 300
+        }
+      ],
+      "givingWay": {
+        "sections": [0],
+        "islands": [],
+        "lines": [0]
+      },
+      "accentSpans": {
+        "$count": 1
+      },
+      "rules": {
+        "givingWay": "coveredGivesWay"
+      }
+    }
+  },
+  {
     "id": "BAR-39",
     "why": "an island's automatic gap keeps the screen margin when no backend answered the compositor's gaps",
     "call": "islandGapsOf",

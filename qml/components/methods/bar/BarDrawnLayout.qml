@@ -4,8 +4,8 @@ import QtQuick
 
 // A bar as drawn this frame (pure): its rest layout (solve's result) with its
 // sections and widgets where they glide, its pills stretched for the surfaces
-// open on them, its tabs, the accent lines' spans, and what gives way where a
-// surface covers the bar.
+// open on them, its tabs, the accent lines' spans (accentSpans), and what
+// gives way where a surface covers the bar (coveredGivesWay).
 // Holds drawnLayoutOf, which picks where the pills' groups come from
 // (restPillsOnly while nothing glides, pillGlidesWithSection otherwise) and
 // answers how far each joined section reaches (sectionReaches) over them.
@@ -76,7 +76,7 @@ QtObject {
     });
   }
 
-  // The drawn pill chain over `groups` (the picked rule's), in today's order:
+  // The drawn pill chain over `groups` (the picked rule's), each step from the one before:
   // the pills of the groups (BarPills.pillRects), the pills as drawn (an
   // island bar's islandRects, a pill bar's end reaches' rects, else none),
   // the stretches on them (BarPills.onPills, the end reaches' on a pill bar)
@@ -125,6 +125,126 @@ QtObject {
     };
   }
 
+  // The accent lines' spans, `{ start, end }` in container px: none without
+  // an accent line; one per pill rect on a pill or island bar, clear of its
+  // rounded corners at an unjoined end (an island's `radius`, an inner pill
+  // line's `corner`); else one along the bar, clear of the border and the
+  // ends held clear (`endMargins`): from `{ barConfig, pillRects, endMargins,
+  // length, pills, islands, radius, corner }`
+  function accentSpans(input) {
+    const {
+      barConfig,
+      pillRects,
+      endMargins,
+      length,
+      pills,
+      islands,
+      radius,
+      corner
+    } = input;
+    const line = barConfig.look.accentLine;
+    if (line === null)
+      return [];
+    if (!pills && !islands) {
+      const kept = (side, margin) => barConfig.insideBorder || barConfig.ends[side].held ? margin : 0;
+      return [
+        {
+          "start": kept("start", endMargins[0]),
+          "end": length - kept("end", endMargins[1])
+        }
+      ];
+    }
+    let trim = 0;
+    if (islands)
+      trim = radius;
+    else if (line.side === "inner")
+      trim = corner;
+    const unjoined = joined => joined ? 0 : trim;
+    return pillRects.map(rect => {
+      const lead = unjoined(rect.startJoined);
+      const trail = unjoined(rect.endJoined);
+      return {
+        "start": rect.start + lead,
+        "end": rect.start + lead + Math.max(0, rect.length - lead - trail)
+      };
+    });
+  }
+
+  // The indices of the `sections` spans, drawn `islands` and accent `lines`
+  // (none on a `pills` bar) a `covered` span overlaps, all in container px:
+  // from `{ sections, islands, lines, pills, covered }`
+  function coveredGivesWay(input) {
+    const {
+      sections,
+      islands,
+      lines,
+      pills,
+      covered
+    } = input;
+    const overlaps = span => covered.some(c => c.start < span.end && c.end > span.start);
+    const overlapping = spans => spans.map((span, i) => i).filter(i => overlaps(spans[i]));
+    return {
+      "sections": overlapping(sections),
+      "islands": overlapping(islands.map(island => ({
+            "start": island.start,
+            "end": island.start + island.length
+          }))),
+      "lines": pills ? [] : overlapping(lines),
+      "rule": "coveredGivesWay"
+    };
+  }
+
+  // What gives way where `covered` (screen px) lies over the bar: `covered`
+  // moved into the bar's container frame, the accent spans, and which
+  // sections (as drawn at `gliding`), island shapes (an island bar's
+  // `pillShapes`) and accent spans it overlaps (coveredGivesWay): `{ covered,
+  // accentSpans, givingWay, rule }`, from `{ result, gliding, pillRects,
+  // pillShapes, covered }`
+  function _givingWayOf(input) {
+    const {
+      result,
+      gliding,
+      pillRects,
+      pillShapes,
+      covered
+    } = input;
+    const inputs = result.drawnInputs;
+    const spans = root.accentSpans({
+      "barConfig": inputs.barConfig,
+      "pillRects": pillRects,
+      "endMargins": result.endMargins,
+      "length": inputs.length,
+      "pills": inputs.pills,
+      "islands": inputs.islands,
+      "radius": inputs.tabOpts.radius,
+      "corner": inputs.radii.corner
+    });
+    const inFrame = covered.map(c => ({
+          "start": c.start - inputs.start,
+          "end": c.end - inputs.start
+        }));
+    const giving = root.coveredGivesWay({
+      "sections": BarPills.sectionSpans({
+        "sections": result.sections,
+        "gliding": gliding
+      }),
+      "islands": inputs.islands ? pillShapes : [],
+      "lines": spans,
+      "pills": inputs.pills,
+      "covered": inFrame
+    });
+    return {
+      "covered": inFrame,
+      "accentSpans": spans,
+      "givingWay": {
+        "sections": giving.sections,
+        "islands": giving.islands,
+        "lines": giving.lines
+      },
+      "rule": giving.rule
+    };
+  }
+
   // What a bar draws when it has nothing to draw from (an `unknownBar`
   // result, `drawnInputs` null): every output empty and no rule for the
   // pills or the giving way
@@ -141,6 +261,13 @@ QtObject {
       "tabs": [],
       "openings": [],
       "sectionReaches": [],
+      "covered": [],
+      "accentSpans": [],
+      "givingWay": {
+        "sections": [],
+        "islands": [],
+        "lines": []
+      },
       "rules": {
         "pills": null,
         "givingWay": null
@@ -150,11 +277,12 @@ QtObject {
 
   // The bar `result` (BarEngine.solve's answer) names as drawn this frame:
   // `{ groupPills, pillRects, startStraight, endStraight, stretches,
-  // pillShapes, pills, islands, tabs, openings, sectionReaches, rules }`, the
-  // pills' groups from
-  // the rule that fits `motion.gliding` (`rules.pills`); a result with no
-  // `drawnInputs` (no bar) draws nothing and decides nothing (null rules):
-  // from `{ result, motion, state }`
+  // pillShapes, pills, islands, tabs, openings, sectionReaches, covered,
+  // accentSpans, givingWay, rules }`, the pills' groups from the rule that
+  // fits `motion.gliding` (`rules.pills`), what gives way where
+  // `state.covered` lies over the bar (`givingWay`, `rules.givingWay`); a
+  // result with no `drawnInputs` (no bar) draws nothing and decides nothing
+  // (null rules): from `{ result, motion, state }`
   function drawnLayoutOf(input) {
     const {
       result,
@@ -173,19 +301,31 @@ QtObject {
       "result": result,
       "gliding": gliding
     });
-    return Object.assign(root._drawnPillsOf({
+    const drawn = root._drawnPillsOf({
       "result": result,
       "groups": picked.groups,
       "spans": picked.spans,
       "requests": state.requests
-    }), {
+    });
+    const giving = root._givingWayOf({
+      "result": result,
+      "gliding": gliding,
+      "pillRects": drawn.pillRects,
+      "pillShapes": drawn.pillShapes,
+      "covered": state.covered
+    });
+    return Object.assign(drawn, {
       "openings": state.requests.openings,
       "sectionReaches": root.sectionReaches({
         "sections": result.sections,
         "spans": picked.spans
       }),
+      "covered": giving.covered,
+      "accentSpans": giving.accentSpans,
+      "givingWay": giving.givingWay,
       "rules": {
-        "pills": picked.rule
+        "pills": picked.rule,
+        "givingWay": giving.rule
       }
     });
   }

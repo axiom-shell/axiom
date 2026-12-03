@@ -663,6 +663,31 @@ var modelInputs = {
     };
     return input;
   },
+  // The solid bar's chain widgets as drawn on a screen that starts at 1000,
+  // with an accent line and a popout of the outer bar over its left (BAR-33)
+  "topSolidChainCovered": () => {
+    const input = drawnInput(topSolid(), "topSolid/top", chainWidgets());
+    const solve = solveInput(topSolid(), "topSolid/top", chainWidgets());
+    solve.request.start = 1000;
+    input.result = BarEngine.solve(solve);
+    input.state.covered = [
+      {
+        "id": "popout:x",
+        "barId": "outer",
+        "start": 1100,
+        "end": 1300,
+        "near": 0,
+        "far": 40
+      }
+    ];
+    input.result.drawnInputs.barConfig.look.accentLine = {
+      "side": "inner",
+      "color": "accent",
+      "fade": "none",
+      "width": 2
+    };
+    return input;
+  },
   // The draft bar as the editor runs it: unexpanded (no screen)
   "topSolidDraft": () => _topSolidDraft(),
   // The editor's live lone bar: 26 px thick, along the top, standing alone

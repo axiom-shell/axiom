@@ -85,7 +85,11 @@ QtObject {
           "tabs": "BarEnds.tabBounds",
           "openings": "BarDrawnLayout.drawnLayoutOf",
           "sectionReaches": "BarDrawnLayout.sectionReaches",
-          "rules.pills": "BarDrawnLayout.drawnLayoutOf"
+          "covered": "BarDrawnLayout.drawnLayoutOf",
+          "accentSpans": "BarDrawnLayout.accentSpans",
+          "givingWay": "BarDrawnLayout.coveredGivesWay",
+          "rules.pills": "BarDrawnLayout.drawnLayoutOf",
+          "rules.givingWay": "BarDrawnLayout.coveredGivesWay"
         }
       },
       "dropOrder": {
