@@ -610,12 +610,12 @@ Rectangle {
         // the box then starts at the pill's far side, never past it (which
         // drew the far stroke deeper than pillDepth, where what stands on
         // it and its openings take it to be)
-        readonly property real depthBox: root._drawnInputs.pillReach - pill.boxStart
-        boxStart: Math.min(connectorGap / 2, root._drawnInputs.pillReach)
+        readonly property real depthBox: (root._drawnInputs?.pillReach ?? 0) - pill.boxStart
+        boxStart: Math.min(connectorGap / 2, root._drawnInputs?.pillReach ?? 0)
 
         edge: ScreenEdge.fromName(root.barConfig.edgeName)
         active: true
-        connectorGap: root._drawnInputs.connectorGap
+        connectorGap: root._drawnInputs?.connectorGap ?? 0
         boxWidth: root.isVertical ? depthBox : span.length
         boxHeight: root.isVertical ? span.length : depthBox
         startJoined: span.startJoined
@@ -629,9 +629,9 @@ Rectangle {
         // Its fillets off the outer edge and its far corners, scaled
         // alike to meet across its depth (drawnInputs.radii); square where a
         // popout runs flush into it
-        attachFilletRadius: root._drawnInputs.radii.fillet
-        startCornerRadius: span.startSquare ? 0 : root._drawnInputs.radii.corner
-        endCornerRadius: span.endSquare ? 0 : root._drawnInputs.radii.corner
+        attachFilletRadius: root._drawnInputs?.radii.fillet ?? 0
+        startCornerRadius: span.startSquare ? 0 : (root._drawnInputs?.radii.corner ?? 0)
+        endCornerRadius: span.endSquare ? 0 : (root._drawnInputs?.radii.corner ?? 0)
 
         Glide on startCornerRadius {}
         Glide on endCornerRadius {}

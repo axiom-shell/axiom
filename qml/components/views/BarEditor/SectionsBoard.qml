@@ -61,7 +61,7 @@ FocusScope {
     const fit = report?.sections?.[BarManager.selectedWidget.zone];
     if (!measure || !fit)
       return 0;
-    return Math.max(0, measure.preferred - measure.insets - (fit.used - fit.room));
+    return Math.max(0, measure.preferred - (fit.used - fit.room));
   }
   readonly property bool selectedElastic: root.dragLayer.typeInfo(BarManager.selectedWidgetConfig()?.type ?? "")?.elastic ?? false
 

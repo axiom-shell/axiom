@@ -173,12 +173,13 @@ Item {
   // `x-priority`), which the widget's `layout.priority` overrides
   readonly property int defaultPriority: BarsConfig.defaultPriority(root.widget.type ?? "")
   readonly property int priority: layoutOverrides?.priority ?? defaultPriority
-  // Its sizing as laid out, for the bar editor's inspector
+  // Its sizing as laid out, for the bar editor's inspector: preferred and
+  // minimum without the insets, as layoutMeasure's, and the insets apart
   readonly property var measure: ({
       "policy": root.sizePolicy,
       "size": Math.round(root.shown ? root.mainSize : 0),
-      "preferred": Math.round(root.preferredSize + root._insets),
-      "minimum": Math.round(root.minimumSize + root._insets),
+      "preferred": Math.round(root.preferredSize),
+      "minimum": Math.round(root.minimumSize),
       "priority": root.priority,
       // Its insets, which its maxSize doesn't count
       "insets": Math.round(root._insets)
