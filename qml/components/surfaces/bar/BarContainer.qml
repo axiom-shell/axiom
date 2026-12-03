@@ -749,8 +749,8 @@ Rectangle {
         // and an end pill runs straight off a bare one, or curves into a
         // solid bar's stroke there as into the border's (BarEnds)
         straight: !Appearance.screenBorder
-        startStraightJoin: root.ends.start.straight || (index === 0 && root._endReach.straightStart)
-        endStraightJoin: root.ends.end.straight || (index === root.pillShapes.length - 1 && root._endReach.straightEnd)
+        startStraightJoin: root.ends.start.straight || (index === 0 && root._endReach.startStraight)
+        endStraightJoin: root.ends.end.straight || (index === root.pillShapes.length - 1 && root._endReach.endStraight)
         // Its fillets off the outer edge and its far corners, scaled
         // alike to meet across its depth (pillRadii); square where a
         // popout runs flush into it

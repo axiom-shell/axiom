@@ -545,7 +545,7 @@ TestCase {
     const r = BarPills.endReaches(rects, [], 1000, 12, 20);
     compare(r.rects, rects);
     compare(r.stretches, []);
-    verify(!r.straightStart && !r.straightEnd);
+    verify(!r.startStraight && !r.endStraight);
   }
 
   function test_end_reaches_stretches_the_end_pill() {
@@ -583,7 +583,7 @@ TestCase {
     compare(r.stretches[1].start, 900, "already past it");
     compare(r.stretches[1].end, 1000);
     verify(r.stretches[1].endJoined);
-    verify(r.straightStart && !r.straightEnd);
+    verify(r.startStraight && !r.endStraight);
   }
 
   function test_end_reaches_pulls_a_near_pill_back() {

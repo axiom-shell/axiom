@@ -377,7 +377,7 @@ QtObject {
   // square, where a surface's wall runs straight into it (when that
   // request reaches furthest).
   // -> { rects (pills with any stubs, in order), stretches (as stretchOf
-  // takes them, indices into rects), straightStart, straightEnd }.
+  // takes them, indices into rects), startStraight, endStraight }.
   function endReaches(rects, requests, length, merge, stub) {
     const out = rects.slice();
     const stretches = [];
@@ -430,8 +430,8 @@ QtObject {
     return {
       "rects": out,
       "stretches": stretches,
-      "straightStart": starts.some(r => r.straight ?? false),
-      "straightEnd": ends.some(r => r.straight ?? false)
+      "startStraight": starts.some(r => r.straight ?? false),
+      "endStraight": ends.some(r => r.straight ?? false)
     };
   }
 
