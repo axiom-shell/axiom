@@ -23,7 +23,7 @@ import QtQuick
 // is held clear (BarEnds.endRows; each carries its `rule`). Stacks, corners
 // and runs go by the configured reserve, zones by the effective one.
 //
-// Known gaps: no host reads `solve` or `drawn` yet (BarContainer lays out);
+// Known gaps: the sections don't read `solve` yet (WidgetGroup lays out);
 // requests are pushed (BarContainer.setRequest); the owner keeps placement
 // helpers (ScreenEdgeManager.edgesFor, stackOn, edgeOn, barStartOn).
 QtObject {

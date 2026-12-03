@@ -444,7 +444,7 @@ TestCase {
       const drawn = BarEngine.drawn(input);
       // the bars' mergeGap 4 and pillGap 5 (islandGap 5 on the island bar),
       // Fixtures.env()'s connectorGap 24, the join reach 1.5 (tst_BarMatrix's
-      // pillRectsCases: BarContainer._pillJoinReach), the island bar's
+      // pillRectsCases: drawnInputs.joinReach), the island bar's
       // islandStart and islandEnd 11 and 2551
       const length = Fixtures.chainLengths()[c.bar];
       const merged = BarPills.mergeGroups(c.spans, 4);
@@ -455,6 +455,39 @@ TestCase {
       compare(drawn.sectionReaches, c.reaches, `${c.name}: sectionReaches`);
       verify(pillRects.length > 0, `${c.name}: has pills`);
       verify(c.requests.length === 0 || pillRects.length > groupPills.length, `${c.name}: the request grows a stub`);
+    });
+  }
+
+  // The accent lines' spans `drawn` gives are the accent line's own: the
+  // literals below come from its code run over the same inputs (the plain
+  // line from the end margins and the bar's insideBorder and held ends, a pill
+  // or island line from its rect trimmed by a corner at an unjoined end), with
+  // the fixture env's radius 12 and border width 1 where that code reads
+  // Appearance's, as the live bar env does. A pill's corner is
+  // SurfaceOutline.fitRadii's over its 35 px depth (11.5 on the inner side,
+  // none on the outer), an island's the radius.
+  function test_accent_spans_as_today() {
+    // [name, set, bar, accent side, [start, end] per line]
+    const cases = [
+      // not inside the border, no end held: the whole bar
+      ["topSolid/top plain line", Fixtures.topSolid(), "topSolid/top", "inner", [[0, 2560]]],
+      // inside the border: clear of the end margins (11, 11)
+      ["topTransparentBorder/top plain line", Fixtures.topTransparentBorder(), "topTransparentBorder/top", "inner", [[11, 2551]]],
+      // the joined ends keep their length, the free ones lose the corner
+      ["twoTop/inner pills, inner side", Fixtures.twoTop(), "twoTop/inner", "inner", [[0, 336.5], [1205.5, 1356.5], [2411.5, 2562]]],
+      // no trim: the pills' own rects
+      ["twoTop/inner pills, outer side", Fixtures.twoTop(), "twoTop/inner", "outer", [[0, 348], [1194, 1368], [2400, 2562]]],
+      // the one island (11 to 2551) less the radius at each end
+      ["topIsland/top island", Fixtures.topIsland(), "topIsland/top", "inner", [[23, 2539]]]];
+    cases.forEach(([name, set, bar, side, spans]) => {
+      const input = Fixtures.drawnInput(set, bar, Fixtures.chainWidgets());
+      input.result.drawnInputs.barConfig.look.accentLine = {
+        "side": side,
+        "color": "accent",
+        "fade": "none",
+        "width": 2
+      };
+      compare(BarEngine.drawn(input).accentSpans.map(span => [span.start, span.end]), spans, name);
     });
   }
 

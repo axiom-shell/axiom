@@ -9,7 +9,7 @@ import qs.components.methods.bar
 // along its inner or outer edge, in from its outer edge inside whatever
 // stroke is there (BarShapes.accentInset): along a plain bar, or along each
 // pill or island. Fills its bar's container (`bar`, a BarContainer), whose
-// sizes, ends and pills it reads.
+// accent spans and give-way it reads.
 Item {
   id: root
 
@@ -24,23 +24,29 @@ Item {
   // A line along the bar (`bar`), from its color fading into another
   // along it, `inset` in from its outer edge. Inline components can't see
   // this file's ids, hence `bar`, `accent` and `inset`. Where an outer
-  // bar's popout lies over it (coveredSpans) it gives way, as the islands
+  // bar's popout lies over it (givingWay) it gives way, as the islands
   // and sections do: on a pill bar not, its pills merging with the popout.
   component AccentLine: Rectangle {
     id: line
     required property BarContainer bar
     required property var accent
     required property real inset
-    opacity: !line.bar.pills && line.bar.covers(line.start, line.start + line.length) ? 0 : 1
+    // Its place among the bar's lines: 0 the plain one, else its pill's or island's
+    required property int lineIndex
+    opacity: line.bar.givingWay.lines.includes(line.lineIndex) ? 0 : 1
     Behavior on opacity {
       NumberAnimation {
         duration: Appearance.animFast
         easing.type: Appearance.easing
       }
     }
-    // Along the bar
-    required property real start
-    required property real length
+    // Along the bar: the bar's span for the line (none until it has one)
+    readonly property var span: line.bar.accentSpans[line.lineIndex] ?? {
+      "start": 0,
+      "end": 0
+    }
+    readonly property real start: line.span.start
+    readonly property real length: line.span.end - line.span.start
 
     readonly property bool vertical: line.bar.isVertical
     readonly property real thickness: line.accent?.width ?? 0
@@ -69,11 +75,10 @@ Item {
   // inside the border and of a bar it makes way for
   AccentLine {
     visible: root.accentLine !== null && !root.pills && !root.islands
+    lineIndex: 0
     bar: root.bar
     accent: root.accentLine
     inset: root.inset
-    start: root.barConfig.insideBorder || root.bar.ends.start.held ? root.bar.endMargins[0] : 0
-    length: root.bar.length - start - (root.barConfig.insideBorder || root.bar.ends.end.held ? root.bar.endMargins[1] : 0)
   }
 
   // Along each pill, clear of its rounded corners on the inner side
@@ -82,18 +87,11 @@ Item {
 
     AccentLine {
       required property int index
-      readonly property var rect: root.bar.pillRects[index] ?? {
-        "start": 0,
-        "length": 0
-      }
-      // Pills only round their inner side; islands both
-      readonly property real corner: root.islands ? Appearance.borderRadius : root.accentLine.side === "inner" ? root.bar.pillRadii.corner : 0
 
+      lineIndex: index
       bar: root.bar
       accent: root.accentLine
       inset: root.inset
-      start: rect.start + (rect.startJoined ? 0 : corner)
-      length: Math.max(0, rect.length - (rect.startJoined ? 0 : corner) - (rect.endJoined ? 0 : corner))
     }
   }
 }

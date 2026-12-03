@@ -17,20 +17,12 @@
       "BarContainer:BarSizes",
       "_endMargin:BarEnds",
       "_endMargin:BarEnds#2",
-      "_endReach:BarPills",
       "_hiddenKey:BarSections",
       "_islandInset:BarEnds",
       "_joins:BarSections",
       "_sectionGaps:BarSections",
       "_sectionRooms:BarSections",
-      "_shownStretches:BarPills",
-      "_stretchList:BarPills",
-      "groupPills:BarPills",
-      "mergedGroups:BarPills",
-      "pillRects:BarPills",
-      "pillShapes:BarPills",
-      "slots:BarSections",
-      "tabBounds:BarEnds"
+      "slots:BarSections"
     ]
   },
   "qml/components/surfaces/bar/WidgetGroup.qml": {
@@ -41,7 +33,6 @@
       "_insetPlaces:BarSizes",
       "allocation:BarSizes",
       "centerParts:BarSizes",
-      "drawnHang:BarSizes",
       "layoutHang:BarSizes",
       "minimumLength:BarSizes",
       "preferredLength:BarSizes",

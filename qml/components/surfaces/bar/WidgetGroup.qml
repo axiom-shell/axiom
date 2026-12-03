@@ -113,7 +113,6 @@ Item {
   // room of the section's own.
   readonly property var _dividers: root.measures.map(m => m.divides && !m.fill)
   readonly property var layoutHang: BarSizes.edgeHang(root.measures.map((m, i) => root._shown[i] ? m.pref : 0), root._dividers, root.spacing)
-  readonly property var drawnHang: BarSizes.edgeHang(root.allocation.sizes, root._dividers, root.spacing)
   // The widgets with something to show that are hidden for want of room,
   // by their index in the section's config (for the bar editor)
   readonly property var crowdedOut: root.widgets.filter((w, i) => (root.measures[i]?.pref ?? 0) > 0 && !root.allocation.visible[i]).map(w => w.configIndex)
@@ -162,36 +161,14 @@ Item {
       "endJoined": root.endJoined
     })
 
-  // Its groups of widgets as drawn, [{ start, end }] along it in its own
-  // coordinates: the runs of shown widgets between its ends and its
-  // spacers, a spacer given room splitting one (BarContainer joins them
-  // into pills, islands and merged backgrounds, BarPills.mergeGroups)
-  readonly property var drawnGroups: {
-    const out = [];
-    let open = null;
-    root._modules.forEach((m, i) => {
-      const size = root.allocation.sizes[i] ?? 0;
-      if (m.fills) {
-        if (size > 0)
-          open = null;
-        return;
-      }
-      if (!(root.allocation.visible[i] ?? false) || size <= 0)
-        return;
-      const start = root.isVertical ? m.y : m.x;
-      const end = start + (root.isVertical ? m.height : m.width);
-      if (open) {
-        open.end = end;
-      } else {
-        open = {
-          "start": start,
-          "end": end
-        };
-        out.push(open);
-      }
-    });
-    return out;
-  }
+  // Where each of its widgets is drawn this frame, `{ start, length }` along
+  // the section by its `widget:<id>` key: what the bar's drawing follows
+  readonly property var gliding: Object.assign({}, ...root._modules.map(m => ({
+        ["widget:" + m.layoutMeasure.widgetId]: {
+          "start": root.isVertical ? m.y : m.x,
+          "length": m.drawnLength
+        }
+      })))
   // Its start joins the section before it, and its end the next one, the
   // next one's widgets starting `endJoinReach` on past its last
   // (BarContainer.sectionJoins, BarSections.sectionJoins): a separator mark

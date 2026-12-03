@@ -206,7 +206,7 @@ TestCase {
     })
 
   // The four chain bars: BarContainer.endMargins of each, and
-  // BarContainer.groupSpans (the drawn groups along the bar, from the slots
+  // BarPills.groupSpans (the drawn groups along the bar, from the slots
   // and the allocation at rest). Each bar's length is Fixtures.chainLengths().
   readonly property var chainBars: [
     {
@@ -475,7 +475,7 @@ TestCase {
       }
     })
 
-  // The three chainEdge bars: BarContainer.groupSpans of each (the drawn
+  // The three chainEdge bars: BarPills.groupSpans of each (the drawn
   // groups along the bar at rest: a spacer given room splits the left
   // section's, and the right section's divider facing the center hangs in
   // the gap, outside its group). Each bar's length is
@@ -711,7 +711,7 @@ TestCase {
 
   function mergeGroupsCases() {
     const out = {};
-    // Spans along the bar, { start, end, section } as BarContainer.groupSpans;
+    // Spans along the bar, { start, end, section } as BarPills.groupSpans;
     // the join gap: the bar's
     const spans = pairs => pairs.map(p => ({
             "start": p[0],
@@ -727,10 +727,10 @@ TestCase {
     for (const [set, id] of [["twoTop", "inner"], ["topIsland", "top"]])
       for (const name in cases)
         out[`${set}/${id}/${name}`] = JSON.stringify(BarPills.mergeGroups(cases[name], root.barOf(set, id).mergeGap));
-    // chain: BarContainer.groupSpans on each chain bar
+    // chain: BarPills.groupSpans on each chain bar
     for (const c of root.chainBars)
       out[`${c.key}/chain`] = JSON.stringify(BarPills.mergeGroups(c.spans, root.barOf(c.set, c.id).mergeGap));
-    // chainEdge: BarContainer.groupSpans on each chainEdge bar
+    // chainEdge: BarPills.groupSpans on each chainEdge bar
     for (const c of root.chainEdgeBars)
       out[`${c.key}/chainEdge`] = JSON.stringify(BarPills.mergeGroups(c.spans, root.barOf(c.set, c.id).mergeGap));
     return out;
@@ -738,7 +738,7 @@ TestCase {
 
   function pillRectsCases() {
     const out = {};
-    // Per bar: length: BarContainer.length; reach: BarContainer._pillJoinReach
+    // Per bar: length: BarContainer.length; reach: drawnInputs.joinReach
     // (the larger of the overlap and an unheld end's margin less the pill
     // gap, plus a half pixel); apart: 2 * Appearance.connectorGap
     // (Fixtures.env().connectorGap, the fixture's surface radius, 12,
@@ -796,7 +796,7 @@ TestCase {
       for (const name in cases)
         out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarPills.pillRects(cases[name], bar.pillGap, 2 * Fixtures.env().connectorGap, b.reach, b.length, [bar.ends.start.joinable, bar.ends.end.joinable]));
     }
-    // chain: BarContainer.mergedGroups of twoTop/inner at rest (its pill bar's one call)
+    // chain: BarPills.mergeGroups of twoTop/inner at rest (its pill bar's one call)
     const inner = root.barOf("twoTop", "inner");
     out["twoTop/inner/chain"] = JSON.stringify(BarPills.pillRects([
       {
@@ -815,7 +815,7 @@ TestCase {
         "members": [2]
       }
     ], inner.pillGap, 2 * Fixtures.env().connectorGap, 1.5, Fixtures.chainLengths()["twoTop/inner"], [inner.ends.start.joinable, inner.ends.end.joinable]));
-    // chainEdge: BarContainer.mergedGroups of twoTop/inner at rest (a spacer given room splits the left section's group)
+    // chainEdge: BarPills.mergeGroups of twoTop/inner at rest (a spacer given room splits the left section's group)
     out["twoTop/inner/chainEdge"] = JSON.stringify(BarPills.pillRects([
       {
         "start": 1,
@@ -882,7 +882,7 @@ TestCase {
       for (const name in cases)
         out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarPills.islandRects(cases[name], bar.islandGap, b.islandStart, b.islandEnd, !bar.islandPills));
     }
-    // chain: BarContainer.mergedGroups of topIsland/top at rest
+    // chain: BarPills.mergeGroups of topIsland/top at rest
     const island = root.barOf("topIsland", "top");
     out["topIsland/top/chain"] = JSON.stringify(BarPills.islandRects([
       {
@@ -1147,7 +1147,7 @@ TestCase {
 
   function edgeHangCases() {
     const out = {};
-    // chainEdge: each section's drawnHang on each chainEdge bar: the sizes
+    // chainEdge: each section's `sections[s].hang` of `solve` on each chainEdge bar: the sizes
     // as allocated, the section's dividers (Separators, not spacers), the
     // bar's groupSpacing
     for (const c of root.chainEdgeBars)
@@ -1285,7 +1285,7 @@ TestCase {
     compare(chainedEdge("endReaches"), "twoTop/inner/chainEdge");
   }
 
-  // `solve`'s outputs equal the functions' on the seven requests (the chain and chainEdge bars): its sections' fills and widget ids are the request's measures by index; its insets are the insets group's on a chainEdge bar and on a chain bar half the room the chain's measures hold over the bare ones at each end, its places the chainEdge's host places, and no section joins; its group spans the chain cases' (BarContainer.groupSpans) and its groups the mergeGroups group's, its pills (screen px, from the bar's start) the pillRects group's on the pill bar, its islands the islandRects group's on the island bar and its tabs the tabBounds group's on the bars with the tab look (none elsewhere), its end margins, hidden widgets, sections' offsets and lengths and rooms are the host's (the chain cases' margins, overflowHidden, layoutSections and sectionRooms groups); where islands may reach is the host's on the island bar, and each section's wanted length its preferred length (none is hidden on the seven); its sizes, offsets and visible flags are the allocate group's, its hang the edgeHang group's (none on a chain bar), its runs the runs group's and, on a chainEdge bar, its marks the marks group's and, on the short row, a hidden widget (the right section's) is crowded out and each section's mainPos is its slot's offset (every slot used whole); and, on the spare row, a section using less than its slot (a fractional width floored) moves its mainPos by its align
+  // `solve`'s outputs equal the functions' on the seven requests (the chain and chainEdge bars): its sections' fills and widget ids are the request's measures by index; its insets are the insets group's on a chainEdge bar and on a chain bar half the room the chain's measures hold over the bare ones at each end, its places the chainEdge's host places, and no section joins; its group spans the chain cases' (BarPills.groupSpans) and its groups the mergeGroups group's, its pills (screen px, from the bar's start) the pillRects group's on the pill bar, its islands the islandRects group's on the island bar and its tabs the tabBounds group's on the bars with the tab look (none elsewhere), its end margins, hidden widgets, sections' offsets and lengths and rooms are the host's (the chain cases' margins, overflowHidden, layoutSections and sectionRooms groups); where islands may reach is the host's on the island bar, and each section's wanted length its preferred length (none is hidden on the seven); its sizes, offsets and visible flags are the allocate group's, its hang the edgeHang group's (none on a chain bar), its runs the runs group's and, on a chainEdge bar, its marks the marks group's and, on the short row, a hidden widget (the right section's) is crowded out and each section's mainPos is its slot's offset (every slot used whole); and, on the spare row, a section using less than its slot (a fractional width floored) moves its mainPos by its align
   function test_solve_matches_the_functions() {
     const requests = root.solveRequests();
     compare(requests.length, 7);
