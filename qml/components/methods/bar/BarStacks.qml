@@ -299,7 +299,10 @@ QtObject {
 
   /**
    * Where the popouts of the bars outside a bar on its edge lie over it,
-   * as spans along the edge in screen px ({ start, end }): what gives way
+   * as spans along the edge in screen px ({ id, barId, start, end, near,
+   * far }: the claim's id and the id of the bar whose popout covers, the span
+   * along the edge, and the footprint's band across it, from the edge
+   * inward): what gives way
    * on it while they're open (its islands and sections fade, as a popout's
    * fill, drawn in the blur window under every bar, can't cover them).
    * `barConfig` and `stack` are placed (placeStack), `claims` PopoutManager's
@@ -328,11 +331,19 @@ QtObject {
         if (band.far <= near || band.near >= far)
           return;
         spans.push(barConfig.vertical ? {
+          "id": c.id,
+          "barId": c.barId,
           "start": r.y,
-          "end": r.y + r.height
+          "end": r.y + r.height,
+          "near": band.near,
+          "far": band.far
         } : {
+          "id": c.id,
+          "barId": c.barId,
           "start": r.x,
-          "end": r.x + r.width
+          "end": r.x + r.width,
+          "near": band.near,
+          "far": band.far
         });
       }));
     return spans;

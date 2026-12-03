@@ -334,6 +334,7 @@ TestCase {
       "height": 500
     };
     const claim = (barId, rects, extra) => Object.assign({
+        "id": "popout-" + barId,
         "kind": "bar",
         "screen": "DP-1",
         "edge": "top",
@@ -345,8 +346,12 @@ TestCase {
     const deep = [claim(s.id, [Qt.rect(100, 0, 200, 300)])];
     compare(BarStacks.coveredSpans(t, stack, deep, "DP-1", 0, size), [
       {
+        "id": "popout-" + s.id,
+        "barId": s.id,
         "start": 100,
-        "end": 300
+        "end": 300,
+        "near": 0,
+        "far": 300
       }
     ]);
     compare(BarStacks.coveredSpans(f, stack, deep, "DP-1", 0, size).length, 1);
@@ -367,8 +372,12 @@ TestCase {
         "edge": "bottom"
       })], "DP-1", 0, size), [
       {
+        "id": "popout-" + low[0].id,
+        "barId": low[0].id,
         "start": 400,
-        "end": 500
+        "end": 500,
+        "near": 0,
+        "far": 200
       }
     ]);
   }

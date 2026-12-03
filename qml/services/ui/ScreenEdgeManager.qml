@@ -149,8 +149,8 @@ QtObject {
   }
 
   // Where the open popouts of the bars outside a bar (a `bars` entry)
-  // lie over it, as spans along its edge in screen px: what gives way on
-  // it while they're open (BarStacks.coveredSpans)
+  // lie over it, as this bar's spans along its edge in screen px: what
+  // gives way on it while they're open (BarStacks.coveredSpans)
   function coveredOn(screen, bar) {
     if (!screen)
       return [];
