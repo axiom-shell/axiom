@@ -233,7 +233,7 @@ PanelWindow {
           barPress.since = BackdropManager.grabs;
         } else {
           const since = barPress.since;
-          Qt.callLater(() => BackdropManager.clickedOutside(root, since));
+          Qt.callLater(() => BackdropManager.clickedOutside(root, since)); // allowed: apply backdrop click
         }
       }
     }

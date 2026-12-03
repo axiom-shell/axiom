@@ -202,7 +202,10 @@ Item {
   // itself is measured from the module, never from these, so it can't
   // chase its own animation. Off until first placed, so a new bar (or an
   // editor rebuild) doesn't fly its widgets in from the start.
-  property bool _settled: false
+  FirstPlaced {
+    id: placing
+    ready: true
+  }
   // Set on completion: a delegate's binding sets `widget` during creation
   // and runs onWidgetChanged before it; the module loads once, on completion
   // (docs/dev/qml-pitfalls.md, on<Prop>Changed before onCompleted)
@@ -210,28 +213,22 @@ Item {
   Component.onCompleted: {
     root._completed = true;
     _load();
-    // A method, not a closure: the call is dropped if the host is gone
-    // by then (a bar rebuilt)
-    Qt.callLater(root._settle);
-  }
-  function _settle() {
-    root._settled = true;
   }
   readonly property real _drawnMain: isVertical ? height : width
   readonly property bool _resizing: Math.abs(_drawnMain - mainSize) > 0.5
 
   Glide on opacity {}
   Glide on x {
-    enabled: root._settled
+    enabled: placing.settled
   }
   Glide on y {
-    enabled: root._settled
+    enabled: placing.settled
   }
   Glide on width {
-    enabled: root._settled
+    enabled: placing.settled
   }
   Glide on height {
-    enabled: root._settled
+    enabled: placing.settled
   }
 
   // The type loaded

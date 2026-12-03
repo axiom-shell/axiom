@@ -465,18 +465,15 @@ Rectangle {
     // first placed, so a new bar doesn't slide its sections in.
     property real drawnPos: section.mainPos
     property real drawnLength: section.usedLength
-    property bool _settled: false
-    // A method, not a closure: the call is dropped if the section is gone
-    // by then (a bar rebuilt)
-    Component.onCompleted: Qt.callLater(section._settle)
-    function _settle() {
-      section._settled = true;
+    FirstPlaced {
+      id: placing
+      ready: true
     }
     Glide on drawnPos {
-      enabled: section._settled
+      enabled: placing.settled
     }
     Glide on drawnLength {
-      enabled: section._settled
+      enabled: placing.settled
     }
 
     x: section.bar.isVertical ? section.crossPos : section.drawnPos

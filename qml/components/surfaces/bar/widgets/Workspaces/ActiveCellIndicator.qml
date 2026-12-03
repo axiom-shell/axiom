@@ -91,11 +91,11 @@ Item {
     if (root.index < 0)
       root._placed = false;
     else
-      Qt.callLater(root._place);
+      Qt.callLater(root._place); // allowed: apply cell place
   }
   Component.onCompleted: {
     _lastIndex = index;
-    Qt.callLater(root._place);
+    Qt.callLater(root._place); // allowed: apply cell place
   }
   // Called later, as a method: the call is dropped if the indicator is gone
   // by then (a bar rebuilt), as a closure's isn't

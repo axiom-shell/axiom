@@ -11,7 +11,6 @@
   },
   "qml/components/surfaces/bar/BarContainer.qml": {
     "apply": [
-      "BarContainer:Qt.callLater",
       "setRequest:setRequest"
     ],
     "facade-only": [
@@ -34,16 +33,6 @@
       "tabBounds:BarEnds"
     ]
   },
-  "qml/components/surfaces/bar/BarWidgetHost.qml": {
-    "apply": [
-      "BarWidgetHost:Qt.callLater"
-    ]
-  },
-  "qml/components/surfaces/bar/BarWindow.qml": {
-    "apply": [
-      "BarWindow:Qt.callLater"
-    ]
-  },
   "qml/components/surfaces/bar/WidgetGroup.qml": {
     "facade-only": [
       "WidgetGroup:BarSizes",
@@ -58,17 +47,6 @@
       "preferredLength:BarSizes",
       "usedLength:BarSizes",
       "wantedLength:BarSizes"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Workspaces/ActiveCellIndicator.qml": {
-    "apply": [
-      "ActiveCellIndicator:Qt.callLater",
-      "ActiveCellIndicator:Qt.callLater#2"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Workspaces/WorkspacePopoutPanel.qml": {
-    "apply": [
-      "WorkspacePopoutPanel:Qt.callLater"
     ]
   },
   "qml/config/BarsConfig.qml": {
