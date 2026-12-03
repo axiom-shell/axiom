@@ -1172,6 +1172,28 @@ var rows = [
     }
   },
   {
+    "id": "BAR-30",
+    "why": "a bar's pills keep their rest groups while no section or widget glides",
+    "call": "drawn",
+    "fixture": "twoTopChainAtRest",
+    "expect": {
+      "rules": {
+        "pills": "restPillsOnly"
+      }
+    }
+  },
+  {
+    "id": "BAR-31",
+    "why": "a bar's pills follow a section that glides: their groups come from where its widgets are drawn",
+    "call": "drawn",
+    "fixture": "twoTopChainGliding",
+    "expect": {
+      "rules": {
+        "pills": "pillGlidesWithSection"
+      }
+    }
+  },
+  {
     "id": "BAR-39",
     "why": "an island's automatic gap keeps the screen margin when no backend answered the compositor's gaps",
     "call": "islandGapsOf",

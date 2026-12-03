@@ -25,6 +25,9 @@
 //     a chain bar ("<set>/<bar id>") laid out at rest with `widgets`
 //     (chainWidgets() or chainEdgeWidgets()); the rows' solve inputs are in
 //     Fixtures.modelInputs too
+//   Fixtures.drawnInput(set, barKey, widgets)   BarEngine.drawn's input over
+//     that solve's result: nothing gliding, requested or covered; the rows'
+//     drawn inputs are in Fixtures.modelInputs too
 //   Fixtures.sampleInput(rawOver, envOver)   its input for a lone sample bar
 //   Fixtures.barConfigOf(rawOver, envOver)   { barConfig, env } of bar()
 //   Fixtures.withEndsValue(bar)   the string the withEnds group records
@@ -513,6 +516,26 @@ function solveInput(set, barKey, widgets) {
   };
 }
 
+// BarEngine.drawn's input for the bar `solveInput` lays out (same arguments):
+// its result, nothing gliding, no request, nothing covering the bar
+function drawnInput(set, barKey, widgets) {
+  return {
+    "result": BarEngine.solve(solveInput(set, barKey, widgets)),
+    "motion": {
+      "gliding": {}
+    },
+    "state": {
+      "requests": {
+        "stretches": [],
+        "endReaches": [],
+        "openings": []
+      },
+      "covered": []
+    },
+    "tuning": BarEngine.tuning
+  };
+}
+
 // topSolid's bar run as the editor's draft: no screen, no state
 function _topSolidDraft() {
   const input = modelInput(topSolid(), "DP-1");
@@ -625,6 +648,20 @@ var modelInputs = {
     });
     widgets.left[1].minimum = widgets.left[1].preferred;
     return solveInput(twoTop(), "twoTop/inner", widgets);
+  },
+  // The pill bar's chain widgets as drawn, at rest (BAR-30) and with its left
+  // section drawn 12 px before its rest place, as a glide leaves it (BAR-31)
+  "twoTopChainAtRest": () => drawnInput(twoTop(), "twoTop/inner", chainWidgets()),
+  "twoTopChainGliding": () => {
+    const input = drawnInput(twoTop(), "twoTop/inner", chainWidgets());
+    const left = input.result.sections[0];
+    input.motion.gliding = {
+      "section:left": {
+        "start": left.mainPos - 12,
+        "length": left.usedLength
+      }
+    };
+    return input;
   },
   // The draft bar as the editor runs it: unexpanded (no screen)
   "topSolidDraft": () => _topSolidDraft(),

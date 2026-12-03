@@ -8,13 +8,13 @@ import QtQuick
 // Stages: `model` answers one screen's bars (or the draft, or a lone sample)
 // as records: layout, look, palette, stack place, ends, reserve, window; one
 // stage, as a bar's place and ends read the other bars' kinds and depths.
-// `solve` lays one bar out at rest from its widgets' measures. Style layers
-// (docs/dev/bar.md › The style system): `model` runs Look whole
+// `solve` lays one bar out at rest, `drawn` as this frame draws it. Style
+// layers (docs/dev/bar.md › The style system): `model` runs Look whole
 // (BarLook.resolve), Paint's palette and Auto colours (BarPalette.palette,
 // BarAutoColors.assign) and Shape's per-bar sizes (BarShapes.splitRoom,
 // BarTabs.tabFillet); per-state colours, caps, tabs, outlines and Kit are
-// drawing; Placement is `model` (stacks, ends, zones) and `solve` (sections,
-// groups, pills, runs, tabs, a preview's lone section).
+// drawing; Placement is `model` (stacks, ends, zones), `solve` (sections,
+// groups, pills, runs, tabs, a lone preview section), `drawn` (a frame's).
 // What a widget style is: BarLook's trait table alone (engines.json `alone`).
 //
 // Invariants: solid bars first, then the border, pill, island, islandPills
@@ -23,14 +23,13 @@ import QtQuick
 // is held clear (BarEnds.endRows; each carries its `rule`). Stacks, corners
 // and runs go by the configured reserve, zones by the effective one.
 //
-// Known gaps: no owner runs `solve` yet, so the widgets are laid out in
-// BarContainer; requests are pushed (BarContainer.setRequest); the owner keeps
+// Known gaps: no owner runs `solve` or `drawn` yet, so BarContainer lays the
+// widgets out; requests are pushed (BarContainer.setRequest); the owner keeps
 // placement helpers (ScreenEdgeManager.edgesFor, stackOn, edgeOn, barStartOn).
 QtObject {
   id: root
 
-  // The API: each stage's input keys and, per output path, the function that
-  // produces it
+  // The API: each stage's input keys and each output path's producer
   readonly property var api: ({
       "model": {
         "in": ["config", "env", "state", "tuning"],
@@ -72,6 +71,13 @@ QtObject {
           "problems": "BarLayout.restLayoutOf"
         }
       },
+      "drawn": {
+        "in": ["result", "motion", "state", "tuning"],
+        "out": {
+          "sectionReaches": "BarDrawnLayout.sectionReaches",
+          "rules.pills": "BarDrawnLayout.drawnLayoutOf"
+        }
+      },
       "dropOrder": {
         "in": ["sections"],
         "out": {
@@ -97,8 +103,7 @@ QtObject {
   // The bar engine has no product constants of its own yet
   readonly property var tuning: ({})
 
-  // The bars of `config.bars` as records: `{ bars, islandGaps, problems }`,
-  // `bars` in input order
+  // The bars of `config.bars` as records, in input order
   function model(input) {
     const {
       config,
@@ -128,9 +133,7 @@ QtObject {
     };
   }
 
-  // One bar laid out at rest from its widgets' measures: `{ sections,
-  // groupSpans, groups, pills, islands, shapes, tabs, drawnInputs, rules,
-  // endMargins, islandStart, islandEnd, problems }`
+  // One bar laid out at rest from its widgets' measures
   function solve(input) {
     const {
       request,
@@ -139,6 +142,17 @@ QtObject {
       tuning
     } = input;
     return BarLayout.restLayoutOf(input);
+  }
+
+  // The bar `solve` laid out, as drawn this frame
+  function drawn(input) {
+    const {
+      result,
+      motion,
+      state,
+      tuning
+    } = input;
+    return BarDrawnLayout.drawnLayoutOf(input);
   }
 
   // The order a crowded bar drops its widgets in, per section: `{ orders, rule }`

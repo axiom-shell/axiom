@@ -207,14 +207,21 @@ TestCase {
   }
 
   // Every path the api declares is on its stage's output for every input
-  // but the preview (an input with a request is solve's, any other model's),
-  // and each end of a model's bar says which rule decided it
+  // but the preview (an input with a request is solve's, one with a result
+  // drawn's, any other model's), each end of a model's bar says which rule
+  // decided it and a drawn bar says which rule picked its pills
   function test_api_paths_present() {
     Object.keys(Fixtures.modelInputs).filter(name => name !== "lonePreview").forEach(name => {
       const input = Fixtures.modelInputs[name]();
-      const stage = input.request !== undefined ? "solve" : "model";
+      let stage = "model";
+      if (input.request !== undefined)
+        stage = "solve";
+      if (input.result !== undefined)
+        stage = "drawn";
       const out = BarEngine[stage](input);
       Object.keys(BarEngine.api[stage].out).forEach(path => verify(root._present(out, path.split(".").filter(part => part !== "")), `BAR-14 ${name}: ${path} is present`));
+      if (stage === "drawn")
+        verify(typeof out.rules.pills === "string", `BAR-35 ${name}: rules.pills is a string`);
       if (stage === "model")
         out.bars.forEach(bar => ["start", "end"].forEach(side => verify(typeof bar.ends[side].rule === "string", `BAR-14 ${name}/${bar.id}: ends.${side}.rule is a string`)));
     });
