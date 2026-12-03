@@ -313,7 +313,8 @@ Rectangle {
   }
 
   // A section (`slotIndex` in BarsConfig.sectionNames: left, center,
-  // right): the group sits where the result puts it (`mainPos`). Inline components can't see this file's ids, hence `bar`.
+  // right): the group sits where the result puts it (`mainPos`). Inline
+  // components can't see this file's ids, hence `bar`.
   component Section: WidgetGroup {
     id: section
     required property var bar
