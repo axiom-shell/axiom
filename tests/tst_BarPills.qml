@@ -362,6 +362,54 @@ TestCase {
     ]);
   }
 
+  function test_drawn_shapes_square_where_stretched() {
+    const input = root._restInput();
+    const rect = Object.assign({}, input.rects[0], {
+      "startSquare": true,
+      "endSquare": false
+    });
+    const inputs = {
+      "barConfig": {
+        "band": {
+          "near": 7
+        },
+        "islandNear": 11,
+        "depth": 47
+      },
+      "start": 100,
+      "pills": true,
+      "islands": false,
+      "pillReach": 35,
+      "radii": {
+        "corner": 11.5
+      },
+      "tabOpts": {
+        "radius": 12
+      }
+    };
+    const shape = (rects, extra) => BarPills.drawnShapes({
+        "rects": rects,
+        "groups": input.groups,
+        "spans": input.spans,
+        "inputs": Object.assign({}, inputs, extra)
+      });
+    const pills = shape([rect], {});
+    compare(pills.pills[0].radii, {
+      "start": 0,
+      "end": 11.5
+    });
+    compare(pills.islands, []);
+    const islands = shape([rect], {
+      "pills": false,
+      "islands": true
+    });
+    compare(islands.islands[0].radii, {
+      "start": 0,
+      "end": 12
+    });
+    compare(islands.pills, []);
+  }
+
   function test_pill_rects_free_and_joined_ends() {
     const groups = [
       {

@@ -80,6 +80,9 @@ QtObject {
           "endStraight": "BarPills.endReaches",
           "pillShapes": "BarPills.stretchIslands",
           "stretches": "BarPills.shownStretches",
+          "pills": "BarPills.drawnShapes",
+          "islands": "BarPills.drawnShapes",
+          "tabs": "BarEnds.tabBounds",
           "openings": "BarDrawnLayout.drawnLayoutOf",
           "sectionReaches": "BarDrawnLayout.sectionReaches",
           "rules.pills": "BarDrawnLayout.drawnLayoutOf"

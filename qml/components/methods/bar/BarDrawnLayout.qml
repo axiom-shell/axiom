@@ -9,7 +9,7 @@ import QtQuick
 // Holds drawnLayoutOf, which picks where the pills' groups come from
 // (restPillsOnly while nothing glides, pillGlidesWithSection otherwise) and
 // answers how far each joined section reaches (sectionReaches) over them.
-// Calls BarPills and BarSections.
+// Calls BarPills, BarEnds and BarSections.
 QtObject {
   id: root
 
@@ -83,12 +83,15 @@ QtObject {
   // as shown (BarPills.shownStretches) and the shapes they make
   // (BarPills.stretchIslands), from the bar's `result.drawnInputs`:
   // `{ groupPills, pillRects, startStraight, endStraight, stretches,
-  // pillShapes }`, from `{ result, groups, requests }` (`requests` the
-  // `drawn` state's)
+  // pillShapes, pills, islands, tabs }` (the shapes the bar's kind draws,
+  // BarPills.drawnShapes, and its tabs over its islands, BarEnds.tabBounds,
+  // on the tab look), from `{ result, groups, spans, requests }` (`requests`
+  // the `drawn` state's)
   function _drawnPillsOf(input) {
     const {
       result,
       groups,
+      spans,
       requests
     } = input;
     const inputs = result.drawnInputs;
@@ -101,13 +104,24 @@ QtObject {
       pillRects = reach.rects;
     const wanted = BarPills.onPills(pillRects, requests.stretches).concat(inputs.pills ? reach.stretches : []);
     const stretches = BarPills.shownStretches(pillRects, wanted, inputs.length);
+    const pillShapes = BarPills.stretchIslands(pillRects, stretches, inputs.mergeGap);
+    const islandShapes = inputs.islands ? pillShapes : [];
+    const shaped = BarPills.drawnShapes({
+      "rects": pillShapes,
+      "groups": groups,
+      "spans": spans,
+      "inputs": inputs
+    });
     return {
       "groupPills": groupPills,
       "pillRects": pillRects,
       "startStraight": reach.startStraight,
       "endStraight": reach.endStraight,
       "stretches": stretches,
-      "pillShapes": BarPills.stretchIslands(pillRects, stretches, inputs.mergeGap)
+      "pillShapes": pillShapes,
+      "pills": shaped.pills,
+      "islands": shaped.islands,
+      "tabs": inputs.tabs ? BarEnds.tabBounds(inputs.barConfig, inputs.length, islandShapes, inputs.tabOpts) : []
     };
   }
 
@@ -122,6 +136,9 @@ QtObject {
       "endStraight": false,
       "stretches": [],
       "pillShapes": [],
+      "pills": [],
+      "islands": [],
+      "tabs": [],
       "openings": [],
       "sectionReaches": [],
       "rules": {
@@ -133,7 +150,8 @@ QtObject {
 
   // The bar `result` (BarEngine.solve's answer) names as drawn this frame:
   // `{ groupPills, pillRects, startStraight, endStraight, stretches,
-  // pillShapes, openings, sectionReaches, rules }`, the pills' groups from
+  // pillShapes, pills, islands, tabs, openings, sectionReaches, rules }`, the
+  // pills' groups from
   // the rule that fits `motion.gliding` (`rules.pills`); a result with no
   // `drawnInputs` (no bar) draws nothing and decides nothing (null rules):
   // from `{ result, motion, state }`
@@ -158,6 +176,7 @@ QtObject {
     return Object.assign(root._drawnPillsOf({
       "result": result,
       "groups": picked.groups,
+      "spans": picked.spans,
       "requests": state.requests
     }), {
       "openings": state.requests.openings,
