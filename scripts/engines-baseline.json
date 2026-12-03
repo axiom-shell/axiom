@@ -84,7 +84,6 @@
   },
   "qml/services/ui/ScreenEdgeManager.qml": {
     "facade-only": [
-      "_barEnvFor:BarEnrich",
       "awayOn:BarStacks",
       "barStartOn:BarEnds",
       "coveredOn:BarStacks",

@@ -71,19 +71,97 @@ QtObject {
 
   // The env every bar of the shell is laid out in: the reader's config
   // values (BarsConfig.enrichEnv), the compositor's gaps_out (`gapsOut`: per
-  // edge name) and the gaps an Automatic island gap keeps (`islandGaps`,
-  // BarEnrich.islandGapsFromMargin: the one place it is decided). `barEnv`
-  // serves what reads it beside `bars`.
+  // edge name), the gaps an Automatic island gap keeps (`islandGaps`,
+  // BarEngine.islandGapsOf: the one place it is decided) and the room a pill
+  // keeps each side for its fillet (`connectorGap`). `barEnv` serves what
+  // reads it beside `bars`.
   readonly property var barEnv: root._barEnvFor(CompositorManager.backend, CompositorManager.gapsOut)
   function _barEnvFor(backend, gapsOut) {
     return Object.assign(BarsConfig.enrichEnv(), {
       "gapsOut": gapsOut,
-      "islandGaps": BarEnrich.islandGapsFromMargin({
+      "connectorGap": Appearance.connectorGap,
+      "islandGaps": BarEngine.islandGapsOf({
         "gapsOut": gapsOut,
         "gapsKnown": !!backend,
         "screenMargin": Appearance.screenMargin
       })
     });
+  }
+
+  // What each bar's widgets last measured (setMeasure), one entry per widget
+  property OwnerRegistry _measures: OwnerRegistry {}
+
+  // A widget's measure (`{screenName, barId, widgetId, section, index,
+  // preferred, minimum, priority, divides, fills, hasContent, hasBackground,
+  // segments, contentAcross}`, px), again whenever it changes
+  function setMeasure(owner, measure) {
+    root._measures.set(owner, measure);
+  }
+
+  // A widget that's gone
+  function dropMeasure(owner) {
+    root._measures.drop(owner);
+  }
+
+  // Each bar of `bars` laid out at rest (BarEngine.solve) in its own entry
+  // of the result, `{[bar id]: result}`: a bar with no window yet has none.
+  // Built at once with `bars` (never a turn behind it, so a record and its
+  // layout never pair across turns), each result kept the same object while
+  // equal (a KeptList), so a bar nothing changed for reaches no reader. A
+  // measure change solves every bar again, one run each.
+  readonly property var barResults: root._keptResults.items.reduce((byId, result) => Object.assign(byId, {
+      [result.id]: result
+    }), {})
+  property KeptList _keptResults: KeptList {
+    fresh: root._freshResults
+    idOf: r => r.id
+  }
+  // Built with _barEnvFor inline, as _freshBars is, so a result is never laid
+  // out in an env apart from the bars it reads
+  readonly property var _freshResults: root._freshResultsFor(root._barEnvFor(CompositorManager.backend, CompositorManager.gapsOut), root.bars, root.barPanels, root._measures.values)
+  // One solve per bar with a window, its result with the bar's `id`, and
+  // what it read and answered kept in the EngineTrace. Not logged: the
+  // problems stay in the trace (_freshBarsFor logs the model's).
+  function _freshResultsFor(env, bars, panels, measures) {
+    return [].concat(...bars.map(bar => {
+      const panel = root._panelOf(panels, bar.screenName, bar.edgeName, bar.id);
+      if (!panel)
+        return [];
+      const input = {
+        "request": root._solveRequestFor(bar, panel, measures.filter(m => m.barId === bar.id)),
+        "model": {
+          "bars": bars
+        },
+        "env": env,
+        "tuning": BarEngine.tuning
+      };
+      const output = BarEngine.solve(input);
+      EngineTrace.record({
+        "engine": "bar",
+        "stage": "solve",
+        "id": bar.id,
+        "input": input,
+        "output": output
+      });
+      return [Object.assign({
+          "id": bar.id
+        }, output)];
+    }));
+  }
+  // A bar's request from its window: the length its container has (the
+  // compositor decides it) and where the container starts along the edge in
+  // screen px (from where its window is, else where it most likely is:
+  // BarWindow.screenPlaced, estimated from barStartOn)
+  function _solveRequestFor(bar, panel, measures) {
+    const container = panel.container;
+    const placed = panel.screenPlaced;
+    const offset = bar.vertical ? container.y : container.x;
+    return {
+      "id": bar.id,
+      "start": (bar.vertical ? placed.y : placed.x) + offset,
+      "length": container.length,
+      "measures": measures
+    };
   }
 
   // What BarEngine.model reported of its runs, warned once per problem until
@@ -360,6 +438,11 @@ QtObject {
     const id = barId || (root.edgeOn(screen, location).inner?.id ?? "");
     if (id === "")
       return null;
-    return barPanels.find(p => p.barConfig.enabled && p.barConfig.id === id && p.barConfig.edgeName === ScreenEdge.name(location) && p.screen?.name === screen?.name) ?? null;
+    return root._panelOf(root.barPanels, screen?.name, ScreenEdge.name(location), id) ?? null;
+  }
+
+  // The registered window of bar `barId` on `edgeName` of screen `screenName` among `panels`, else undefined
+  function _panelOf(panels, screenName, edgeName, barId) {
+    return panels.find(p => p.barConfig.enabled && p.barConfig.id === barId && p.barConfig.edgeName === edgeName && p.screen?.name === screenName);
   }
 }

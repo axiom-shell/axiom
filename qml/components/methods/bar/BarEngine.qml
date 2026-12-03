@@ -1,8 +1,8 @@
 pragma Singleton
 import QtQuick
 
-// Role: every bar of the shell, as the live shell, the bar editor and the
-// palettes run them (pure). Owners: ScreenEdgeManager (`model` per screen),
+// Role: every bar, as the live shell, the bar editor and the palettes run them
+// (pure). Owners: ScreenEdgeManager (`model` per screen, `solve` per bar),
 // BarManager (draft, samples, previews), WallpaperToneManager (palettes).
 //
 // Stages: `model` answers one screen's bars (or the draft, or a lone sample)
@@ -23,9 +23,9 @@ import QtQuick
 // is held clear (BarEnds.endRows; each carries its `rule`). Stacks, corners
 // and runs go by the configured reserve, zones by the effective one.
 //
-// Known gaps: no owner runs `solve` or `drawn` yet, so BarContainer lays the
-// widgets out; requests are pushed (BarContainer.setRequest); the owner keeps
-// placement helpers (ScreenEdgeManager.edgesFor, stackOn, edgeOn, barStartOn).
+// Known gaps: no host reads `solve` or `drawn` yet (BarContainer lays out);
+// requests are pushed (BarContainer.setRequest); the owner keeps placement
+// helpers (ScreenEdgeManager.edgesFor, stackOn, edgeOn, barStartOn).
 QtObject {
   id: root
 
