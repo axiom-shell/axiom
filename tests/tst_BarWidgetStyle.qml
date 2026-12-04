@@ -1,11 +1,11 @@
 import QtQuick
 import QtTest
 import qs.components.methods
-import "barstyle/Bars.js" as Bars
+import "bar/Fixtures.js" as Fixtures
 
 // What a bar widget or a Workspaces cell paints each part in
 // (BarWidgetStyle), for the looks BarLook.resolve makes of a bar's
-// BarStyle keys, on enriched bars (barstyle/Bars.js). Three blocks: exact
+// BarStyle keys, on enriched bars (bar/Fixtures.js). Three blocks: exact
 // rows for the small functions, one row per look for where its state color
 // shows, and the invariant sweep: every look × grouping × hover × gradient
 // × split × level × muted on a dark and a light theme and
@@ -95,7 +95,7 @@ TestCase {
   }
 
   function test_mix_colors_meets_in_between() {
-    const bar = Bars.bar({});
+    const bar = Fixtures.bar({});
     const rest = BarWidgetStyle.widgetColors(bar, "#fb4934", "#282828", {});
     const dim = BarWidgetStyle.widgetColors(bar, "#fb4934", "#282828", {
       "muted": true
@@ -107,7 +107,7 @@ TestCase {
   }
 
   function test_mix_colors_keys_match_the_full_mix() {
-    const bar = Bars.bar({});
+    const bar = Fixtures.bar({});
     const rest = BarWidgetStyle.widgetColors(bar, "#fb4934", "#282828", {});
     const dim = BarWidgetStyle.widgetColors(bar, "#fb4934", "#282828", {
       "muted": true
@@ -140,8 +140,8 @@ TestCase {
 
   // The palette resolves every bar color once; a user's colors are as set
   function test_palette() {
-    const resolve = Bars.resolverOf(Bars.theme);
-    const p = Bars.bar({
+    const resolve = Fixtures.resolverOf(Fixtures.theme);
+    const p = Fixtures.bar({
       "gradient": true,
       "gradientFrom": "base08",
       "gradientVia": "",
@@ -154,18 +154,18 @@ TestCase {
       "groupColor": "base02",
       "groupStrokeColor": "base03"
     }).palette;
-    same(p.barText, Bars.theme.foreground, "the bar's text");
-    same(p.background, Bars.theme.background, "the background");
+    same(p.barText, Fixtures.theme.foreground, "the bar's text");
+    same(p.background, Fixtures.theme.background, "the background");
     [["override", "base0B"], ["group", "base02"], ["groupStroke", "base03"], ["separator", "base0E"]].forEach(([key, name]) => same(p[key], resolve(name), key));
     compare(p.gradientStops.length, 2, "stops");
     same(p.accentLine.from, resolve("base0A"), "accent line from");
     same(p.accentLine.to, resolve("base0D"), "accent line fades to");
-    same(p.hoverOutline, Bars.theme.border, "hover outline");
-    same(p.cellHover, Bars.theme.backgroundHighlight, "cell hover");
-    same(p.highlight, Bars.theme.accent, "editor highlight");
-    const plain = Bars.bar({}).palette;
+    same(p.hoverOutline, Fixtures.theme.border, "hover outline");
+    same(p.cellHover, Fixtures.theme.backgroundHighlight, "cell hover");
+    same(p.highlight, Fixtures.theme.accent, "editor highlight");
+    const plain = Fixtures.bar({}).palette;
     compare([plain.override, plain.gradientStops, plain.accentLine], [null, null, null], "Auto text, no gradient, no line");
-    same(Bars.bar({
+    same(Fixtures.bar({
       "accentLine": "outer",
       "accentLineColor": "base0A"
     }).palette.accentLine.to, resolve("base0A"), "no fade: one color");
@@ -194,7 +194,7 @@ TestCase {
   }
 
   function test_press_mixes_content_toward_its_back_and_still_reads() {
-    const bar = Bars.bar({
+    const bar = Fixtures.bar({
       "widgetStyle": "tinted"
     });
     const rest = BarWidgetStyle.widgetColors(bar, "#458588", "#282828", {});
@@ -209,7 +209,7 @@ TestCase {
   // A pill level is a second backdrop its content reads on: the icon's
   // color at 35% where that works, else a white or black sheen
   function test_level_is_a_backdrop_the_content_reads_on() {
-    const level = (style, accent) => BarWidgetStyle.widgetColors(Bars.bar({
+    const level = (style, accent) => BarWidgetStyle.widgetColors(Fixtures.bar({
         "widgetStyle": style
       }), accent, "#282828", {
         "level": true
@@ -224,12 +224,12 @@ TestCase {
   // A cell's content in an empty cell is mixed emptyMix toward what it
   // sits on, floored at mutedContrast
   function test_empty_cells_are_muted_by_the_empty_mix() {
-    const bar = Bars.bar({
+    const bar = Fixtures.bar({
       "widgetStyle": "plain"
     });
-    const c = BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, {}), "#665c54", Bars.theme.foreground, "empty");
+    const c = BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, {}), "#665c54", Fixtures.theme.foreground, "empty");
     const back = Tone.over(bar.palette.background, bar.palette.background);
-    const want = Tone.nudged([back], Tone.mix(Bars.theme.foreground, back, BarWidgetStyle.emptyMix), 3);
+    const want = Tone.nudged([back], Tone.mix(Fixtures.theme.foreground, back, BarWidgetStyle.emptyMix), 3);
     same(c.content, want, "mixed toward the bar");
   }
 
@@ -254,17 +254,17 @@ TestCase {
   }
 
   function test_cell_rest_colors_fade_on_the_cell_hue() {
-    const bar = Bars.bar({
+    const bar = Fixtures.bar({
       "widgetStyle": "plain",
       "hoverFill": true
     });
-    const c = BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, {}), "#665c54", Bars.theme.foreground, "empty");
+    const c = BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, {}), "#665c54", Fixtures.theme.foreground, "empty");
     root.restsOnHue(c, "#665c54", "cell", ["fill", "stroke", "indicator"]);
   }
 
   // WidgetCell pulses with mixColors of the cell and its muted self
   function test_cell_pulse_goes_between_the_cell_and_its_muted_self() {
-    const bar = Bars.bar({
+    const bar = Fixtures.bar({
       "widgetStyle": "filled"
     });
     const cell = muted => BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, {
@@ -275,7 +275,7 @@ TestCase {
     const mid = BarWidgetStyle.mixColors(cell(false), cell(true), 0.5);
     close(mid.fill, Tone.mix(cell(false).fill, cell(true).fill, 0.5), "between");
     mid.back.forEach(back => verify(Tone.contrast(back, mid.content) >= 3, "the mid-point reads"));
-    compare(cell(false).hover.toString(), Bars.theme.backgroundHighlight, "a cell's hover is the palette's");
+    compare(cell(false).hover.toString(), Fixtures.theme.backgroundHighlight, "a cell's hover is the palette's");
     same(BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, {
       "hover": "#123456"
     }), "#fb4934", "#282828", "active").hover, "#123456", "or its own");
@@ -283,7 +283,7 @@ TestCase {
 
   function test_run_colors() {
     const run = style => {
-      const bar = Bars.bar({
+      const bar = Fixtures.bar({
         "widgetStyle": style,
         "widgetGrouping": "merged",
         "groupColor": "base02",
@@ -291,10 +291,10 @@ TestCase {
       });
       return BarWidgetStyle.runColors(bar.look, bar.palette, -1);
     };
-    same(run("filled").fill, Bars.theme.base02, "filled run");
-    same(run("outline").stroke, Bars.theme.base08, "an outline run's line");
+    same(run("filled").fill, Fixtures.theme.base02, "filled run");
+    same(run("outline").stroke, Fixtures.theme.base08, "an outline run's line");
     compare(run("outline").gradient, null, "no gradient");
-    const merged = BarWidgetStyle.widgetColors(Bars.bar({
+    const merged = BarWidgetStyle.widgetColors(Fixtures.bar({
       "widgetStyle": "filled",
       "widgetGrouping": "merged",
       "gradient": true
@@ -310,7 +310,7 @@ TestCase {
   // A widget's colors on a look (BarStyle keys), accent #fb4934 over the
   // dark theme's #282828, `widget` its state
   function colorsOf(over, widget) {
-    const bar = Bars.bar(Object.assign({
+    const bar = Fixtures.bar(Object.assign({
       "tintOpacity": 25
     }, over));
     return BarWidgetStyle.widgetColors(bar, "#fb4934", "#282828", widget);
@@ -362,7 +362,7 @@ TestCase {
       const c = root.colorsOf(over, Object.assign({
         "hovered": true
       }, widget));
-      const labelColor = Bars.bar(over).palette.labelColor;
+      const labelColor = Fixtures.bar(over).palette.labelColor;
       const want = fill === "tint" ? BarWidgetStyle.faded("#fb4934", 0.25) : fill === "labelColor" ? labelColor : fill;
       if (!Qt.colorEqual(c.fill, want))
         fails.push(`${name}: fill ${c.fill}, not ${want}`);
@@ -419,10 +419,10 @@ TestCase {
 
   function test_backdrop_rows() {
     const fails = [];
-    const bg = Bars.theme.background;
+    const bg = Fixtures.theme.background;
     for (const [name, keys, widget, text, icon, onFill] of root.backdropRows) {
       const over = root.parse(keys);
-      const palette = Bars.bar(over).palette;
+      const palette = Fixtures.bar(over).palette;
       const c = root.colorsOf(over, widget);
       const named = (key, back) => key === "accent" ? Tone.over("#fb4934", back) : key === "tint" ? Tone.over(BarWidgetStyle.faded("#fb4934", 0.25), back) : key === "bar" ? back : Tone.over(palette[key], back);
       if (c.textBack.length !== 1 || !root.close2(c.textBack[0], named(text, bg)))
@@ -483,7 +483,7 @@ TestCase {
   function test_each_look_shows_its_state_color_where_it_draws_it() {
     const fails = [];
     for (const look of root.looks) {
-      const bar = Bars.bar(Object.assign({
+      const bar = Fixtures.bar(Object.assign({
         "tintOpacity": 25
       }, look.over));
       for (const split of look.split ? [false, true] : [false]) {
@@ -511,7 +511,7 @@ TestCase {
   function test_parts_on_the_own_fill() {
     const rows = [["widgetStyle=filled", true, true], ["widgetStyle=plain", false, false], ["widgetStyle=underline", false, false], ["widgetStyle=outline", false, false], ["widgetStyle=split;splitIcon=joined;splitLabelFill=none", false, true]];
     for (const [keys, text, icon] of rows) {
-      const c = BarWidgetStyle.widgetColors(Bars.bar(parse(keys)), "#fb4934", "#282828", {
+      const c = BarWidgetStyle.widgetColors(Fixtures.bar(parse(keys)), "#fb4934", "#282828", {
         "splits": keys.indexOf("split") >= 0
       });
       compare(BarWidgetStyle.onOwnFill(c, "text"), text, keys + " text");
@@ -523,7 +523,7 @@ TestCase {
   function test_each_look_gradient_takes_its_part() {
     const fails = [];
     for (const look of root.looks) {
-      const bar = Bars.bar(Object.assign({
+      const bar = Fixtures.bar(Object.assign({
         "gradient": true,
         "tintOpacity": 25
       }, look.over));
@@ -556,7 +556,7 @@ TestCase {
   function test_each_look_cell_shows_its_state_color() {
     const fails = [];
     for (const look of root.looks) {
-      const bar = Bars.bar(Object.assign({
+      const bar = Fixtures.bar(Object.assign({
         "tintOpacity": 25
       }, look.over));
       for (const state of ["active", "urgent"]) {
@@ -584,7 +584,7 @@ TestCase {
   function test_each_look_cell_gradient_takes_its_part() {
     const fails = [];
     for (const look of root.looks) {
-      const bar = Bars.bar(Object.assign({
+      const bar = Fixtures.bar(Object.assign({
         "gradient": true,
         "tintOpacity": 25
       }, look.over));
@@ -616,7 +616,7 @@ TestCase {
 
   // -- The invariant sweep --
 
-  readonly property var themes: [["dark", Bars.theme], ["light", Bars.lightTheme]]
+  readonly property var themes: [["dark", Fixtures.theme], ["light", Fixtures.lightTheme]]
   // Fill on hover [off, on], hovered
   readonly property var hovers: [[false, false], [true, false], [true, true]]
   // The gradient [off, on] and whether the widget's color gives way to it
@@ -628,14 +628,14 @@ TestCase {
   function barOf(themeKey, theme, look, grouping, hoverFill, gradient, textColor) {
     const key = [themeKey, look.key, grouping, hoverFill, gradient, textColor].join("/");
     if (!root._bars[key])
-      root._bars[key] = Bars.bar(Object.assign({
+      root._bars[key] = Fixtures.bar(Object.assign({
         "tintOpacity": 25,
         "widgetGrouping": grouping,
         "widgetShape": grouping === "powerline" ? "arrow" : "rounded",
         "hoverFill": hoverFill,
         "gradient": gradient,
         "widgetTextColor": textColor
-      }, look.over), Bars.themeEnv(theme));
+      }, look.over), Fixtures.themeEnv(theme));
     return root._bars[key];
   }
 
@@ -727,7 +727,7 @@ TestCase {
   // On a fill a badge has a ring and reads on that alone, its hue kept
   function test_badge(data) {
     const r = data.row;
-    const bar = Bars.bar(JSON.parse(r[1]), Bars.themeEnv(r[3] ? Bars.lightTheme : Bars.theme));
+    const bar = Fixtures.bar(JSON.parse(r[1]), Fixtures.themeEnv(r[3] ? Fixtures.lightTheme : Fixtures.theme));
     const c = BarWidgetStyle.widgetColors(bar, r[4], "#282828", JSON.parse(r[2]));
     const b = BarWidgetStyle.badge(bar.palette, c, r[4]);
     verify(root.reads(r[5] ? c.iconBack : c.iconBack.concat([bar.palette.background]), b.fill, 3), "the fill reads");
@@ -768,8 +768,8 @@ TestCase {
     const fails = [];
     let cases = 0;
     for (const [themeKey, theme] of root.themes) {
-      const own = Bars.resolverOf(theme).call(null, "base00");
-      const set = Bars.resolverOf(theme).call(null, "base0D");
+      const own = Fixtures.resolverOf(theme).call(null, "base00");
+      const set = Fixtures.resolverOf(theme).call(null, "base0D");
       // The bar's text color set: on a subset (no level, one accent)
       for (const override of ["", "base0D"])
         for (const look of root.looks)
@@ -826,7 +826,7 @@ TestCase {
     let cases = 0;
     const keys = ["fill", "stroke", "indicator", "content"];
     for (const [themeKey, theme] of root.themes) {
-      const resolve = Bars.resolverOf(theme);
+      const resolve = Fixtures.resolverOf(theme);
       for (const override of ["", "base0D"])
         for (const look of root.looks)
           for (const grouping of ["separate", "merged"])
@@ -894,7 +894,7 @@ TestCase {
   }
 
   function ladderPair(look) {
-    const bar = Bars.bar({
+    const bar = Fixtures.bar({
       "widgetStyle": look
     });
     return [BarWidgetStyle.widgetColors(bar, "#fb4934", "#282828", {}), BarWidgetStyle.widgetColors(bar, "#fb4934", "#282828", {
@@ -916,7 +916,7 @@ TestCase {
 
   function test_pulse_ladder_keys() {
     const keys = ["content", "back"];
-    const bar = Bars.bar({
+    const bar = Fixtures.bar({
       "widgetStyle": "filled"
     });
     const cell = muted => BarWidgetStyle.cell(bar.look, bar.palette, BarWidgetStyle.state(bar.palette, {
@@ -970,10 +970,10 @@ TestCase {
   // A transparent bar of `look` on `theme` over `backdrop`, its text colour
   // `textColor` (a BarStyle value: "" for Auto)
   function overWallpaper(themeKey, theme, backdrop, look, textColor) {
-    return Bars.bar(Object.assign({
+    return Fixtures.bar(Object.assign({
       "surface": "none",
       "widgetTextColor": textColor
-    }, look.over), Object.assign(Bars.themeEnv(theme), {
+    }, look.over), Object.assign(Fixtures.themeEnv(theme), {
       "backdrop": root.backdrops[backdrop],
       "edgeAlpha": 1,
       "margin": 0.05
@@ -1027,7 +1027,7 @@ TestCase {
   function test_a_user_text_colour_is_kept_and_shaded() {
     const look = root.looks.find(l => l.key === "plain");
     for (const [themeKey, theme] of root.themes) {
-      const set = Bars.resolverOf(theme).call(null, "base0D");
+      const set = Fixtures.resolverOf(theme).call(null, "base0D");
       const bar = root.overWallpaper(themeKey, theme, "checker", look, "base0D");
       verify(bar.palette.scrim > 0, `${themeKey}: the picked colour is shaded`);
       const c = BarWidgetStyle.widgetColors(bar, "#fb4934", "#282828", {
@@ -1039,7 +1039,7 @@ TestCase {
 
   function test_no_backdrop_leaves_the_palette_as_it_was() {
     const look = root.looks.find(l => l.key === "plain");
-    const bar = Bars.bar(Object.assign({
+    const bar = Fixtures.bar(Object.assign({
       "surface": "none"
     }, look.over));
     verify(!("backs" in bar.palette) && !("scrim" in bar.palette), "no backs or scrim keys");
@@ -1050,7 +1050,7 @@ TestCase {
   function test_translucent_bar_reads_on_its_fill() {
     const look = root.looks.find(l => l.key === "plain");
     for (const [themeKey, theme] of root.themes) {
-      const bar = Bars.bar(look.over, Object.assign(Bars.themeEnv(theme), {
+      const bar = Fixtures.bar(look.over, Object.assign(Fixtures.themeEnv(theme), {
         "backdrop": root.backdrops.busy,
         "edgeAlpha": 0.6,
         "margin": 0.05

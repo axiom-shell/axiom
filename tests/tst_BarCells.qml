@@ -1,7 +1,7 @@
 import QtQuick
 import QtTest
 import qs.components.methods
-import "barstyle/Bars.js" as Bars
+import "bar/Fixtures.js" as Fixtures
 
 // A widget's parts laid out as cells of the bar's run (BarCells)
 TestCase {
@@ -136,7 +136,7 @@ TestCase {
   // An enriched bar as cellShape reads it: its look's shape and grouping,
   // its radius, thickness and side
   function cellBar(shape, grouping, fillet, extra) {
-    const bar = Bars.bar({
+    const bar = Fixtures.bar({
       "widgetShape": shape,
       "widgetGrouping": grouping,
       "thickness": 30,

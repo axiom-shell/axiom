@@ -1,12 +1,12 @@
 import QtQuick
 import QtTest
 import qs.components.methods
-import "barstyle/Bars.js" as Bars
-import "barstyle/Matrix.js" as Matrix
+import "bar/Fixtures.js" as Fixtures
+import "bar/Matrix.js" as Matrix
 
 // Characterization of the bar widget style system's three groups of
 // results, looks, cellShapes and outlines, run through the helpers and
-// recorded (barstyle/Matrix.js): main's behaviour before the style rework,
+// recorded (bar/Matrix.js): main's behaviour before the style rework,
 // plus its intended changes, each re-recorded in the commit that made it.
 // The data is recorded by scripts/dev/fixtures.py golden BarStyleMatrix and
 // never edited by hand: otherwise only the adapters
@@ -19,6 +19,12 @@ TestCase {
 
   RepoFiles {
     id: files
+  }
+
+  GoldenMatrix {
+    id: golden
+
+    testCase: root
   }
 
   // Theme stand-ins: what Theme.resolveColor gives for a name
@@ -111,12 +117,12 @@ TestCase {
   }
 
   // A bar as BarsConfig.enrichBarConfig makes it (BarEnrich, through the
-  // Bars.js fixture): the raw look is the Bars section's style, the
+  // Fixtures.js fixture): the raw look is the Bars section's style, the
   // geometry the bar's own. A pills bar's `endRoom` is its edge padding
   // and the border's stroke (BarEnds.tabEndRoom). The returned bar is what
   // the other adapters take.
   function enrich(raw, geo) {
-    return Bars.bar(Object.assign({}, root.sectionOf(raw), {
+    return Fixtures.bar(Object.assign({}, root.sectionOf(raw), {
       "thickness": geo.thickness,
       "innerPadding": geo.innerPadding,
       "innerGap": geo.innerGap,
@@ -488,23 +494,6 @@ TestCase {
   }
 
   function test_matrix() {
-    const all = root.groups();
-    if (files.recording("golden BarStyleMatrix")) {
-      for (const group in all)
-        for (const key in all[group])
-          console.log(`@@MATRIX ${group} ${key}\t${all[group][key]}`);
-      skip("recording");
-    }
-    const bad = [];
-    for (const group in all) {
-      const expected = Matrix.expected[group];
-      verify(expected !== undefined, `no expected ${group}`);
-      const keys = Object.keys(all[group]);
-      compare(keys.length, Object.keys(expected).length, `${group}: case count`);
-      for (const key of keys)
-        if (all[group][key] !== expected[key])
-          bad.push(`${group} ${key}\n  got      ${all[group][key]}\n  expected ${expected[key]}`);
-    }
-    verify(bad.length === 0, `${bad.length} cases differ:\n` + bad.slice(0, 20).join("\n"));
+    golden.check(root.groups(), Matrix.expected);
   }
 }

@@ -1,11 +1,11 @@
 import QtQuick
 import QtTest
 import qs.components.methods
-import "barstyle/Bars.js" as Bars
+import "bar/Fixtures.js" as Fixtures
 
 // BarEnrich's pure rules: a type's Auto color fields from the schema, the
 // Auto colors picked into a bar's widgets, a bar's kind and what it
-// reserves. Bars come from the real schema's defaults (barstyle/Bars.js).
+// reserves. Bars come from the real schema's defaults (bar/Fixtures.js).
 TestCase {
   name: "BarEnrich"
 
@@ -47,8 +47,8 @@ TestCase {
   }
 
   function test_with_auto_colors_picks_each_empty_field_with_its_role_and_gradient() {
-    const bar = Bars.bar({});
-    const out = BarEnrich.withAutoColors(widgets(), bar.look, Bars.env({
+    const bar = Fixtures.bar({});
+    const out = BarEnrich.withAutoColors(widgets(), bar.look, Fixtures.env({
       "autoColorFields": fields
     }));
     const first = out.left[0];
@@ -86,7 +86,7 @@ TestCase {
         }
       }
     };
-    const picked = over => BarEnrich.withAutoColors(raw, Bars.bar({}).look, Bars.env(Object.assign({
+    const picked = over => BarEnrich.withAutoColors(raw, Fixtures.bar({}).look, Fixtures.env(Object.assign({
         "autoColorFields": fields
       }, over))).left[0].properties;
     compare([picked({}).upColor, picked({}).downColor], ["success", "error"]);
@@ -99,7 +99,7 @@ TestCase {
 
   function test_with_auto_colors_skips_hidden_widgets_and_unknown_types() {
     const raw = widgets();
-    const out = BarEnrich.withAutoColors(raw, Bars.bar({}).look, Bars.env({
+    const out = BarEnrich.withAutoColors(raw, Fixtures.bar({}).look, Fixtures.env({
       "autoColorFields": fields
     }));
     compare(out.left[1], raw.left[1], "a hidden widget is left as it was");
@@ -110,7 +110,7 @@ TestCase {
   function test_with_auto_colors_keeps_a_set_color() {
     const raw = widgets();
     raw.left[0].properties.stateColor = "base0B";
-    const out = BarEnrich.withAutoColors(raw, Bars.bar({}).look, Bars.env({
+    const out = BarEnrich.withAutoColors(raw, Fixtures.bar({}).look, Fixtures.env({
       "autoColorFields": fields
     }));
     compare(out.left[0].properties.stateColor, "base0B", "as set");
@@ -120,7 +120,7 @@ TestCase {
   // The schema's own: Battery's charging color gives way to the gradient,
   // its warning color does not
   function test_auto_color_fields_reads_the_schema() {
-    const all = BarEnrich.autoColorFields(Bars.schema());
+    const all = BarEnrich.autoColorFields(Fixtures.schema());
     compare(all.Battery.chargingColor, {
       "role": "alt",
       "gradient": true
@@ -133,7 +133,7 @@ TestCase {
 
   // A bar built with the real fields has its widgets' Auto colors picked
   function test_enrich_picks_auto_colors_of_its_widgets() {
-    const bar = Bars.bar({
+    const bar = Fixtures.bar({
       "widgets": {
         "left": [
           {
@@ -153,7 +153,7 @@ TestCase {
   // A window rule hides the bar (hiddenByRule): enriched as an always-
   // auto-hiding one, whatever it is configured as
   function test_enrich_hidden_by_rule() {
-    const hidden = Bars.bar({
+    const hidden = Fixtures.bar({
       "autoHide": "never",
       "reserveSpace": true,
       "revealOnWorkspace": true,
@@ -172,7 +172,7 @@ TestCase {
     verify(!hidden.revealOnWorkspace);
     verify(!hidden.revealOnActivity);
     verify(hidden.hiddenByRule);
-    const kept = Bars.bar({
+    const kept = Fixtures.bar({
       "autoHide": "never",
       "reserveSpace": true,
       "surface": "solid",
@@ -190,7 +190,7 @@ TestCase {
     compare(kept.shadow, false);
     verify(hidden.look.values.shadow);
     verify(hidden.shadow);
-    compare(Bars.bar({
+    compare(Fixtures.bar({
       "autoHide": "whenCovered",
       "hiddenByRule": true
     }).autoHide, "always");
@@ -225,9 +225,9 @@ TestCase {
   }
 
   function test_icon_gap_is_one_and_a_half_inner_gaps() {
-    const plain = Bars.bar({});
+    const plain = Fixtures.bar({});
     compare(plain.iconGap, plain.innerGap * 1.5);
-    const tall = Bars.bar({
+    const tall = Fixtures.bar({
       "thickness": 40
     });
     verify(tall.innerGap > plain.innerGap, "a taller bar scales its gap");
@@ -239,18 +239,18 @@ TestCase {
     compare(BarEnrich.fontSize(14, 52, 100), 28, "twice as thick");
     compare(BarEnrich.fontSize(14, 26, 150), 21, "a text scale of 150%");
     compare(BarEnrich.fontSize(14, 40, 120), 26, "rounded: 14 × 40/26 × 120%");
-    const bar = Bars.bar({
+    const bar = Fixtures.bar({
       "thickness": 40,
       "textScale": 120
     });
-    compare(bar.fontSize, BarEnrich.fontSize(Bars.env({}).baseFontSize, 40, 120), "enrich takes the same size");
+    compare(bar.fontSize, BarEnrich.fontSize(Fixtures.env({}).baseFontSize, 40, 120), "enrich takes the same size");
   }
 
   // No wallpaper backdrop (an opaque bar, or one not asked): today's object,
   // with none of the backdrop's keys
   function test_without_a_backdrop_no_backs_or_scrim_keys() {
     for (const surface of ["none", "solid", "pills"]) {
-      const bar = Bars.bar({
+      const bar = Fixtures.bar({
         "surface": surface
       });
       verify(!("backs" in bar.palette), surface + ": no backs");
@@ -258,7 +258,7 @@ TestCase {
       verify(!("scrim" in bar), surface + ": no scrim");
       verify(!("scrimReach" in bar), surface + ": no scrimReach");
     }
-    const same = Bars.bar({
+    const same = Fixtures.bar({
       "surface": "none"
     }, {
       "backdrop": null
@@ -277,12 +277,12 @@ TestCase {
       "edgeAlpha": 1,
       "margin": 0.05
     };
-    const bar = Bars.bar({
+    const bar = Fixtures.bar({
       "surface": "none"
     }, env);
     compare(bar.scrimReach, Math.ceil(bar.extent / 2));
     verify(bar.scrim > 0, "a checker wallpaper is shaded");
-    const solid = Bars.bar({
+    const solid = Fixtures.bar({
       "surface": "solid"
     }, env);
     verify(!("scrimReach" in solid), "a bar with a fill reserves none");

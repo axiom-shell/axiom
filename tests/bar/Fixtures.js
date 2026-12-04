@@ -1,0 +1,451 @@
+// The bar fixture for the bar tests: an enriched bar (BarEnrich.enrich, the
+// real path BarsConfig.enrichBarConfig takes) from the schema's defaults
+// with `rawOver` on top. Not a pragma library: BarEnrich is the importing
+// test's. QML_XHR_ALLOW_FILE_READ (scripts/run_tests.sh) lets it read the
+// built schema, as RepoFiles does.
+//
+//   Fixtures.bar(rawOver, envOver)
+//     rawOver  a bar entry's keys (thickness, edge, surface, …); its
+//              BarStyle keys (textScale, widgetStyle, …, shadow as
+//              { enabled, color, size }) are the Bars section's style, the
+//              bar's own `style` left to inherit it
+//     envOver  keys of BarEnrich's env to replace
+//   Fixtures.env(over)   that env: Theme and Appearance stand-ins
+//   Fixtures.defaults(name)   a schema definition's defaults
+//
+// The bar layout golden's inputs (tst_BarMatrix):
+//   Fixtures.topSolid() … topTransparentBorder()   a bar set: { bars (raw
+//     Bar entries), env (overrides for Fixtures.env), gapsOut, islandGaps
+//     (px per edge name), hiddenOn (screen names), pinned ({ [barId]: true }) }
+//   Fixtures.withEndsInput(set)   { bars, opts }: BarEnds.withEnds' arguments
+//   Fixtures.withEndsValue(bar)   the string the withEnds group records
+//   Fixtures.chainWidgets()   the widget measures the chain cases lay out
+//   Fixtures.chainLengths()   each chain bar's length at rest
+
+var _schema = null;
+
+function schema() {
+  if (_schema === null) {
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", Qt.resolvedUrl("../../qml/config/json/config.schema.json"), false);
+    xhr.send();
+    _schema = JSON.parse(xhr.responseText);
+  }
+  return _schema;
+}
+
+// The defaults of a definition's properties (an object property's, nested)
+function defaults(name) {
+  const walk = def => Object.keys(def.properties).reduce((out, key) => {
+    const property = def.properties[key];
+    if (property.type === "object" && property.properties)
+      out[key] = walk(property);
+    else if ("default" in property)
+      out[key] = property.default;
+    return out;
+  }, {});
+  return walk(schema().definitions[name]);
+}
+
+// Theme stand-ins: what Theme.resolveColor gives for a name
+var theme = {
+  "foreground": "#ebdbb2",
+  "background": "#282828",
+  "backgroundAlt": "#3c3836",
+  "backgroundHighlight": "#504945",
+  "accent": "#83a598",
+  "accentAlt": "#d3869b",
+  "base00": "#282828",
+  "base01": "#3c3836",
+  "base02": "#504945",
+  "base03": "#665c54",
+  "base04": "#bdae93",
+  "base05": "#d5c4a1",
+  "base06": "#ebdbb2",
+  "base07": "#fbf1c7",
+  "base08": "#fb4934",
+  "base09": "#fe8019",
+  "base0A": "#fabd2f",
+  "base0B": "#b8bb26",
+  "base0C": "#8ec07c",
+  "base0D": "#458588",
+  "base0E": "#d3869b",
+  "base0F": "#d65d0e",
+  "warning": "#fabd2f",
+  "error": "#fb4934",
+  "success": "#98971a",
+  "border": "#665c54"
+};
+
+// The same names in a light theme (a base16 light scheme)
+var lightTheme = {
+  "foreground": "#3c3836",
+  "background": "#fbf1c7",
+  "backgroundAlt": "#ebdbb2",
+  "backgroundHighlight": "#d5c4a1",
+  "accent": "#076678",
+  "accentAlt": "#8f3f71",
+  "base00": "#fbf1c7",
+  "base01": "#ebdbb2",
+  "base02": "#d5c4a1",
+  "base03": "#bdae93",
+  "base04": "#665c54",
+  "base05": "#504945",
+  "base06": "#3c3836",
+  "base07": "#282828",
+  "base08": "#9d0006",
+  "base09": "#af3a03",
+  "base0A": "#b57614",
+  "base0B": "#79740e",
+  "base0C": "#427b58",
+  "base0D": "#076678",
+  "base0E": "#8f3f71",
+  "base0F": "#d65d0e",
+  "warning": "#b57614",
+  "error": "#9d0006",
+  "success": "#79740e",
+  "border": "#bdae93"
+};
+
+function resolverOf(colors) {
+  return name => Qt.color(colors[name] ?? name);
+}
+
+function resolve(name) {
+  return Qt.color(theme[name] ?? name);
+}
+
+// The env keys that make a theme: its resolver, foreground and background
+function themeEnv(colors) {
+  return {
+    "resolve": resolverOf(colors),
+    "foreground": Qt.color(colors.foreground),
+    "background": Qt.color(colors.background)
+  };
+}
+
+// The Auto color fields of the schema's widget types (BarEnrich's)
+function autoColorFields() {
+  return BarEnrich.autoColorFields(schema());
+}
+
+function env(over) {
+  return Object.assign({
+    "barStyle": defaults("BarStyle"),
+    "radius": 12,
+    "widgetRadius": 8,
+    "baseFontSize": 14,
+    "borderWidth": 1,
+    "screenBorder": false,
+    "screenMargin": 8,
+    "resolve": resolve,
+    "foreground": resolve("foreground"),
+    "background": resolve("background"),
+    "outputs": [],
+    "redForGains": false,
+    "autoColorFields": autoColorFields(),
+    "baseColorNames": ["base00", "base01", "base02", "base03", "base04", "base05", "base06", "base07", "base08", "base09", "base0A", "base0B", "base0C", "base0D", "base0E", "base0F"]
+  }, over);
+}
+
+// A bar entry as the config holds it: the schema's defaults, no widgets, `own` on top
+function _entry(own) {
+  return Object.assign(defaults("Bar"), {
+    "id": "test",
+    "monitor": "",
+    "style": {},
+    "widgets": {
+      "left": [],
+      "center": [],
+      "right": []
+    }
+  }, own);
+}
+
+function bar(rawOver, envOver) {
+  const styleKeys = Object.keys(schema().definitions.BarStyle.properties);
+  const section = {};
+  const own = {};
+  Object.keys(rawOver ?? {}).forEach(key => (styleKeys.includes(key) ? section : own)[key] = rawOver[key]);
+  const base = env();
+  const config = _entry(own);
+  return BarEnrich.enrich(config, {}, {}, env(Object.assign({
+    "barStyle": Object.assign({}, base.barStyle, section)
+  }, envOver)));
+}
+
+// The same px on every edge name, as the compositor's gaps and the float gaps are
+function _edges(px) {
+  return {
+    "top": px,
+    "right": px,
+    "bottom": px,
+    "left": px
+  };
+}
+
+// A bar set: raw entries (each with the screen it is on, as BarsConfig.expandBars
+// leaves it) and what ScreenEdgeManager reads besides: the env's overrides,
+// the compositor's gaps and the gaps an Automatic floating gap keeps, the
+// screens a window rule hides bars on, and the pinned bars. `over` replaces
+// any of them (its `env` adds to the default one); the default is one
+// 2560x1440 screen, DP-1, border off, 10 px gaps.
+function _barSet(entries, over) {
+  return Object.assign({
+    "bars": entries.map(own => _entry(Object.assign({
+      "monitor": "DP-1"
+    }, own))),
+    "gapsOut": _edges(10),
+    "islandGaps": _edges(10),
+    "hiddenOn": [],
+    "pinned": {}
+  }, over, {
+    "env": Object.assign({
+      "outputs": [
+        {
+          "name": "DP-1",
+          "width": 2560,
+          "height": 1440
+        }
+      ]
+    }, over?.env)
+  });
+}
+
+// One solid bar on the top edge, inside the screen border
+function topSolid() {
+  return _barSet([
+    {
+      "id": "top",
+      "surface": "bar"
+    }
+  ], {
+    "env": {
+      "screenBorder": true
+    }
+  });
+}
+
+// topSolid with a window rule hiding bars on its screen
+function topSolidHidden() {
+  return Object.assign(topSolid(), {
+    "hiddenOn": ["DP-1"]
+  });
+}
+
+// One solid bar whose center slides (lockCenter off)
+function topSlidingCenter() {
+  return _barSet([
+    {
+      "id": "top",
+      "surface": "bar",
+      "lockCenter": false
+    }
+  ]);
+}
+
+// A solid bar and a pill bar on the same edge, inside the screen border
+function twoTop() {
+  return _barSet([
+    {
+      "id": "outer",
+      "surface": "bar"
+    },
+    {
+      "id": "inner",
+      "surface": "pills"
+    }
+  ], {
+    "env": {
+      "screenBorder": true
+    }
+  });
+}
+
+// A pill bar on the left and a bar with no surface on the top
+function leftPillsTopTransparent() {
+  return _barSet([
+    {
+      "id": "left",
+      "edge": "left",
+      "surface": "pills"
+    },
+    {
+      "id": "top",
+      "surface": "none"
+    }
+  ]);
+}
+
+// An auto-hiding solid bar the user has pinned
+function autoHidePinned() {
+  return _barSet([
+    {
+      "id": "top",
+      "surface": "bar",
+      "autoHide": "always"
+    }
+  ], {
+    "pinned": {
+      "top": true
+    }
+  });
+}
+
+// One bar on every screen of two (a portrait one among them), as expandBars leaves it
+function twoScreens() {
+  const all = monitor => ({
+    "id": `all@${monitor}`,
+    "sourceId": "all",
+    "screen": {
+      "mode": "all"
+    },
+    "surface": "bar",
+    "monitor": monitor
+  });
+  return _barSet([all("DP-1"), all("HDMI-1")], {
+    "env": {
+      "outputs": [
+        {
+          "name": "DP-1",
+          "width": 2560,
+          "height": 1440
+        },
+        {
+          "name": "HDMI-1",
+          "width": 1080,
+          "height": 1920
+        }
+      ]
+    }
+  });
+}
+
+// A floating solid bar (one island) with tab-shaped widgets, inside the border
+function topIsland() {
+  return _barSet([
+    {
+      "id": "top",
+      "surface": "bar",
+      "floating": true,
+      "style": {
+        "widgetShape": "tab"
+      }
+    }
+  ], {
+    "env": {
+      "screenBorder": true
+    }
+  });
+}
+
+// A floating pill bar (an island per group) on an Automatic floating gap: no
+// compositor backend, so the gaps it keeps are the screen margin
+function topIslandPills() {
+  return _barSet([
+    {
+      "id": "top",
+      "surface": "pills",
+      "floating": true
+    }
+  ], {
+    "gapsOut": _edges(0),
+    "islandGaps": _edges(8)
+  });
+}
+
+// A bar with no surface, tab-shaped widgets, inside the border
+function topTransparentBorder() {
+  return _barSet([
+    {
+      "id": "top",
+      "surface": "none",
+      "style": {
+        "widgetShape": "tab"
+      }
+    }
+  ], {
+    "env": {
+      "screenBorder": true
+    }
+  });
+}
+
+// BarEnds.withEnds' arguments for a set, as ScreenEdgeManager builds them
+// (a rule-hidden bar auto-hides, each bar is enriched, a pinned auto-hiding
+// bar is pinned), without what a wallpaper adds (no backdrop, so no palette
+// backs or scrim), without expanding the entries (a set holds them expanded)
+// and with the pins and gaps from the set
+function withEndsInput(set) {
+  const e = env(set.env);
+  return {
+    "bars": set.bars.map(entry => {
+      const enriched = BarEnrich.enrich(set.hiddenOn.includes(entry.monitor) ? Object.assign({}, entry, {
+        "hiddenByRule": true
+      }) : entry, set.gapsOut, set.islandGaps, e);
+      enriched.pinned = enriched.autoHiding && set.pinned[enriched.id] === true;
+      return enriched;
+    }),
+    "opts": BarEnrich.endsOptions(set.gapsOut, set.islandGaps, e)
+  };
+}
+
+// The fields of a placed bar the golden records, and of each of its ends
+var _barFields = ["stackIndex", "innermost", "facesWindows", "trim", "offBorder", "zone", "taken", "outer", "frame", "outerReach", "stripCover", "layerRank", "attachId", "sourceId", "enabled", "monitor", "kind", "solid", "island", "vertical", "shortEdge", "extent", "thickness", "edgePadding", "crossStart", "insideBorder", "islandStart", "floatingGap", "floatingGapAuto", "joinGap", "pillGap", "islandGap", "reserveSpace", "autoHide", "autoHiding", "pinned", "hiddenByRule"];
+var _endFields = ["kind", "joinable", "straight", "held", "reach", "over", "gap", "barId", "from"];
+
+// What the withEnds group records for one placed bar: those fields, by name
+// (so a field a later change adds changes no data), as JSON
+function withEndsValue(bar) {
+  const pick = (from, names) => names.reduce((out, name) => Object.assign(out, {
+    [name]: from[name]
+  }), {});
+  return JSON.stringify(Object.assign(pick(bar, _barFields), {
+    "ends": {
+      "start": pick(bar.ends.start, _endFields),
+      "end": pick(bar.ends.end, _endFields)
+    }
+  }));
+}
+
+// The widgets the chain cases lay out, bare as BarWidgetHost measures them
+// (preferred as _preferred, minimum without the insets, hasContent as a
+// natural size above 0, hasBackground, segments, contentAcross in px), by
+// section: what a layout request carries per widget. Every widget has
+// content and no segments; one is elastic (minimum below preferred); the
+// three contentAcross values are a text row's (the bar's font size), one
+// between and the bar's thickness, which a widget declaring none takes. The
+// insets they get on the default look are in tst_BarMatrix's chain cases.
+function chainWidgets() {
+  const widget = (preferred, minimum, priority, hasBackground, contentAcross) => ({
+    "preferred": preferred,
+    "minimum": minimum,
+    "priority": priority,
+    "divides": false,
+    "fills": false,
+    "hasContent": true,
+    "hasBackground": hasBackground,
+    "segments": false,
+    "contentAcross": contentAcross
+  });
+  return {
+    "left": [widget(120, 120, 5, true, 14), widget(200, 80, 3, true, 26)],
+    "center": [widget(160, 160, 5, true, 20)],
+    "right": [widget(60, 60, 4, false, 14), widget(90, 90, 4, true, 14)]
+  };
+}
+
+// Each chain bar's length at rest (BarContainer.length: the window's width,
+// the screen's plus each end's reach), by "<bar set>/<bar id>"
+function chainLengths() {
+  return {
+    // BarContainer.length: 2560 + ends.start.reach 0 + ends.end.reach 0
+    "topSolid/top": 2560,
+    // BarContainer.length: 2560 + ends.start.reach 1 + ends.end.reach 1
+    "twoTop/inner": 2562,
+    // BarContainer.length: 2560 + ends.start.reach 1 + ends.end.reach 1
+    "topIsland/top": 2562,
+    // BarContainer.length: 2560 + ends.start.reach 1 + ends.end.reach 1
+    "topTransparentBorder/top": 2562
+  };
+}

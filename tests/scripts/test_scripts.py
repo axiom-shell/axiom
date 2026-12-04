@@ -3470,7 +3470,7 @@ class FixturesGolden(unittest.TestCase):
     """scripts/dev/fixtures.py golden and record, in a fixture root whose run_tests.sh is a stub."""
 
     NAME = "BarStyleMatrix"
-    PATH = "tests/barstyle/Matrix.js"
+    PATH = "tests/bar/Matrix.js"
     DATA = {"b": {"two": "2", "one": "1"}, "a": {"key": "x"}}
 
     def setUp(self):
