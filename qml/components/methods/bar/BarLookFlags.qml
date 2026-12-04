@@ -2,17 +2,16 @@ pragma Singleton
 
 import QtQuick
 
-// A widget style's flag traits (each a boolean, `fallback` a style name) as
-// one cell table (`flagRows`) read by BarLook.traitsOf: a row's `then` is the
-// value, or the name of a function here called with the look. Pure.
+// A widget style's flag traits (each a boolean, `fallback` a style name or null)
+// as one cell table (`flagRows`) read by BarLook.traitsOf: a row's `then` is
+// the value, or the name of a function here called with the look. Pure.
 QtObject {
   id: root
 
   // The flag traits of each widget style (BarStyle.widgetStyle's enum), and
-  // of a Workspaces cell's solid box (`solid`), read by BarLook.traitsOf; a
-  // row's `then` is the value, or the name of a function here called with
-  // the look. Never a bar's style, `solid`: its widget traits are a filled
-  // box's. A `fallback` row's style name is never called.
+  // of a Workspaces cell's solid box (`solid`), read by BarLook.traitsOf.
+  // Never a bar's style, `solid`: its widget traits are a filled box's. A
+  // `fallback` row's `then` names a style, never a function here.
   //   boxed           each widget sits on a box of its own: only these
   //                   styles have shapes, grouping and runs
   //   hasBox(look)    that box can chain in a powerline or hang from the

@@ -21,9 +21,9 @@ import QtQuick
 // Invariants: solid bars first, then pill, island, islandPills
 // and unbacked ones (BarStacks.stackRanks); of one kind, the shorter edge's
 // first. An end meets the frame, the stroke of the bar it makes way for, or
-// is held clear (BarEnds.endRows; each carries its `rule`), a look's traits
-// the ids of their rows (`traits.rules`). Stacks, corners and runs go by the
-// configured reserve, zones by the effective one.
+// is held clear (BarEnds.endRows; each carries its `rule`). A look's traits
+// carry the ids of their rows (`traits.rules`). Stacks, corners and runs go
+// by the configured reserve, zones by the effective one.
 //
 // Known gaps: requests are pushed (BarContainer.setRequest); the owner keeps
 // placement helpers (ScreenEdgeManager.edgesFor, stackOn, edgeOn, barStartOn).

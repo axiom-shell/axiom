@@ -5,15 +5,13 @@ import QtQuick
 // The Look's statement of what the Paint layer paints for a style: what its
 // box paints (`box`), which part takes the bar gradient (`gradientPart`) and
 // what an Auto color is seen against (`autoContrast`), as one cell table
-// (`paintRows`) read by BarLook.traitsOf. A row's `then` is the value, or the
-// name of a function here called with the look. Pure.
+// (`paintRows`) read by BarLook.traitsOf. A row's `then` is the value, or
+// the name of a function here called with the look. Pure.
 QtObject {
   id: root
 
   // The paint traits of each widget style (BarStyle.widgetStyle's enum), and
-  // of a Workspaces cell's solid box (`solid`), read by BarLook.traitsOf; a
-  // row's `then` is the value, or the name of a function here called with
-  // the look:
+  // of a Workspaces cell's solid box (`solid`), read by BarLook.traitsOf:
   //   box             what a box of the style paints each part in ({ fill,
   //                   stroke, indicator, text, icon }): "color" (its own
   //                   color), "tint" (that at the look's tint), "unfilled"

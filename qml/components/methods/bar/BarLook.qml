@@ -4,16 +4,16 @@ import QtQuick
 // A bar's widget style resolved once (`resolve`: barConfig.look): the
 // shared BarStyle and the bar's own style merged, every "as drawn" rule
 // applied, and the style's traits from its trait tables (BarLookFlags,
-// BarLookPaints). What a style
-// is lives here alone: nothing else compares a widgetStyle name. No
-// colors (BarWidgetStyle, BarPalette) and no geometry beyond what the look's own
-// fields need (BarShapes). As drawn: an unboxed style draws rounded and
-// separate; a powerline draws as separate where there's nothing to chain (a
-// badge, tabs); a separate badge saved as a tab draws rounded; the
-// separators draw none in a powerline, where widgets touch; plain text has
-// no gradient. The shadow stays flat on barConfig (shadow / shadowColor /
-// shadowSize, `merge`): popouts, the border, the blur backing and
-// WindowLookConfig read it, and it isn't widget styling.
+// BarLookPaints). What a style is lives here alone: nothing else compares
+// a widgetStyle name. No colors (BarWidgetStyle, BarPalette) and no
+// geometry beyond what the look's own fields need (BarShapes). As drawn:
+// an unboxed style draws rounded and separate; a powerline draws as
+// separate where there's nothing to chain (a badge, tabs); a separate
+// badge saved as a tab draws rounded; the separators draw none in a
+// powerline, where widgets touch; plain text has no gradient. The shadow
+// stays flat on barConfig (shadow / shadowColor / shadowSize, `merge`):
+// popouts, the border, the blur backing and WindowLookConfig read it, and
+// it isn't widget styling.
 QtObject {
   id: root
 
