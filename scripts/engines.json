@@ -163,6 +163,10 @@
     "polkit": {
       "uses": [],
       "tables": {}
+    },
+    "menu": {
+      "uses": [],
+      "tables": {}
     }
   },
   "$seams": {}

@@ -1063,6 +1063,20 @@
       "layerOf:layerOf"
     ]
   },
+  "qml/components/methods/menu/MenuHosting.qml": {
+    "getter-pairs": [
+      "shownOn:shownOn"
+    ],
+    "positional-args": [
+      "hosts:hosts"
+    ],
+    "short-params": [
+      "keepsDrag:p",
+      "openAction:p",
+      "openedOn:p",
+      "shownOn:p"
+    ]
+  },
   "qml/components/methods/placement/EdgeAttach.qml": {
     "positional-args": [
       "joinOpening:joinOpening",
@@ -1081,18 +1095,8 @@
     ]
   },
   "qml/components/methods/placement/FreeMenuPlace.qml": {
-    "getter-pairs": [
-      "shownOn:shownOn"
-    ],
-    "positional-args": [
-      "hosts:hosts"
-    ],
     "short-params": [
-      "keepsDrag:p",
-      "openAction:p",
-      "openedOn:p",
       "place:p",
-      "shownOn:p",
       "spot:p"
     ],
     "unit-suffix": [

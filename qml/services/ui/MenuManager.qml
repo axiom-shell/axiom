@@ -5,6 +5,7 @@ import Quickshell
 import qs.config
 import qs.components.methods
 import qs.components.methods.placement
+import qs.components.methods.menu
 import qs.services.core
 
 // Which menus (MenusConfig) are open and which are pinned. The
@@ -159,7 +160,7 @@ Singleton {
   }
 
   // A free menu's box was dropped at `spot` ({ screen, x, y }), opened on
-  // its own (FreeMenuPlace.keepsDrag): it opens there this session
+  // its own (MenuHosting.keepsDrag): it opens there this session
   function storePosition(id, spot) {
     const menu = MenusConfig.menuById(id);
     if (!MenusConfig.isFree(menu) || !spot)
@@ -249,7 +250,7 @@ Singleton {
 
   // Shows open menu `id` in the free host, its box's top-left at `spot`
   // ({ screen, x, y }): its edge host goes once the free one has shown
-  // (FreeMenuPlace.hosts)
+  // (MenuHosting.hosts)
   function popOut(id, spot) {
     if (!root.isOpen(id) || !spot || !MenusConfig.canPopOut(MenusConfig.menuById(id)))
       return;
@@ -295,7 +296,7 @@ Singleton {
   }
 
   // `kind`: how it ranks (claimKinds), "menu" when left out
-  // What it does is FreeMenuPlace.openAction's: a popped-out menu stays
+  // What it does is MenuHosting.openAction's: a popped-out menu stays
   // where it is (no second copy), only brought forward if a popout covered
   // it; a free menu goes to the widget that asks as its popout
   function open(id, anchor, kind) {
@@ -303,7 +304,7 @@ Singleton {
       return;
     const at = root.widgetAnchor(id);
     const free = MenusConfig.isFree(MenusConfig.menuById(id));
-    const action = FreeMenuPlace.openAction({
+    const action = MenuHosting.openAction({
       "poppedOut": root.isPoppedOut(id),
       "free": free,
       "open": root.isOpen(id),

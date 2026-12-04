@@ -3,6 +3,7 @@ import QtQuick
 
 import qs.config
 import qs.components.methods
+import qs.components.methods.menu
 import qs.services.core
 import qs.services.compositor
 

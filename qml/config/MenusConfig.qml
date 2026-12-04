@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import qs.services.core
 import qs.components.methods
+import qs.components.methods.menu
 
 // Menus: menus of overlay modules, on a screen edge, in a strip beside the
 // windows or in a window of their own. While the menu editor has unsaved

@@ -130,19 +130,9 @@
   },
   "qml/components/surfaces/menu/FreeMenu.qml": {
     "facade-only": [
-      "FreeMenu:FreeMenuPlace",
       "_free:SurfaceContext",
-      "canDrag:FreeMenuPlace",
-      "claim:FreeMenuPlace",
       "place:FreeMenuPlace",
       "spot:FreeMenuPlace"
-    ]
-  },
-  "qml/components/surfaces/menu/MenuHosts.qml": {
-    "facade-only": [
-      "_locate:FreeMenuPlace",
-      "freeScreen:FreeMenuPlace",
-      "hosts:FreeMenuPlace"
     ]
   },
   "qml/components/surfaces/notifications/ToastItem.qml": {
@@ -173,7 +163,6 @@
   },
   "qml/services/ui/MenuManager.qml": {
     "facade-only": [
-      "open:FreeMenuPlace",
       "storePosition:FreeMenuPlace"
     ]
   },
