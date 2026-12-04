@@ -102,8 +102,8 @@ TestCase {
     Fixtures.same(root, p.background, Fixtures.theme.background, "the background");
     [["override", "base0B"], ["group", "base02"], ["groupStroke", "base03"], ["separator", "base0E"]].forEach(([key, name]) => Fixtures.same(root, p[key], resolve(name), key));
     compare(p.gradientStops.length, 2, "stops");
-    Fixtures.same(root, p.accentLine.from, resolve("base0A"), "accent line from");
-    Fixtures.same(root, p.accentLine.to, resolve("base0D"), "accent line fades to");
+    Fixtures.same(root, p.accentLine.startColor, resolve("base0A"), "accent line from");
+    Fixtures.same(root, p.accentLine.endColor, resolve("base0D"), "accent line fades to");
     Fixtures.same(root, p.hoverOutline, Fixtures.theme.border, "hover outline");
     Fixtures.same(root, p.cellHover, Fixtures.theme.backgroundHighlight, "cell hover");
     Fixtures.same(root, p.highlight, Fixtures.theme.accent, "editor highlight");
@@ -112,7 +112,7 @@ TestCase {
     Fixtures.same(root, Fixtures.bar({
       "accentLine": "outer",
       "accentLineColor": "base0A"
-    }).palette.accentLine.to, resolve("base0A"), "no fade: one color");
+    }).palette.accentLine.endColor, resolve("base0A"), "no fade: one color");
   }
 
   // A field's color: the gradient's where it gives way; under the bar's

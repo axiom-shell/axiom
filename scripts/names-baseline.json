@@ -412,8 +412,7 @@
   },
   "qml/components/methods/BindActions.qml": {
     "getter-pairs": [
-      "iconOf:iconOf",
-      "sectionFor:sectionFor"
+      "iconOf:iconOf"
     ]
   },
   "qml/components/methods/BindConditions.qml": {
@@ -1098,22 +1097,6 @@
   "qml/components/methods/bar/BarLook.qml": {
     "unit-suffix": [
       "resolve:/ 100"
-    ]
-  },
-  "qml/components/methods/bar/BarOutlines.qml": {
-    "object-keys": [
-      "_pen:to"
-    ]
-  },
-  "qml/components/methods/bar/BarPalette.qml": {
-    "object-keys": [
-      "palette:from",
-      "palette:to"
-    ]
-  },
-  "qml/components/methods/bar/BarTabs.qml": {
-    "object-keys": [
-      "sides:to"
     ]
   },
   "qml/components/methods/layer/LayerArrange.qml": {
@@ -2255,9 +2238,6 @@
     ]
   },
   "qml/services/ui/BarManager.qml": {
-    "getter-pairs": [
-      "_sectionOf:_sectionOf"
-    ],
     "retired": [
       "applyChanges:isDirty",
       "ensureLoaded:isDirty",

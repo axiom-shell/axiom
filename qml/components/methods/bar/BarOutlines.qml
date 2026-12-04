@@ -72,15 +72,15 @@ QtObject {
     // as marks has them), or its two sides alone where it's open
     const half = (pts, place, atStart, open) => {
       if (open)
-        return `M ${pen.pt(top)} ` + pen.to(place(pts[0])) + `M ${pen.pt(bottom)} ` + pen.to(place(pts[pts.length - 1]));
-      let d = `M ${pen.pt(top)} ` + pen.to(place(pts[0]));
+        return `M ${pen.pt(top)} ` + pen.lineTo(place(pts[0])) + `M ${pen.pt(bottom)} ` + pen.lineTo(place(pts[pts.length - 1]));
+      let d = `M ${pen.pt(top)} ` + pen.lineTo(place(pts[0]));
       for (let k = 1; k < pts.length; k++) {
         const arc = pts[k].arc && atStart ? Object.assign({}, pts[k].arc, {
           "sweep": 1 - pts[k].arc.sweep
         }) : pts[k].arc;
-        d += pen.to(place(pts[k]), arc);
+        d += pen.lineTo(place(pts[k]), arc);
       }
-      return d + pen.to(bottom);
+      return d + pen.lineTo(bottom);
     };
     return (half(head, pen.atStart, true, outline.startOpen) + half(tail, pen.atEnd, false, outline.endOpen)).trim();
   }
@@ -115,15 +115,15 @@ QtObject {
         "y": first.y
       } : first)) + " ";
       if (armed(cap))
-        d += pen.to(place(first));
+        d += pen.lineTo(place(first));
       for (let k = 1; k < pts.length; k++) {
         const arc = pts[k].arc && atStart ? Object.assign({}, pts[k].arc, {
           "sweep": 1 - pts[k].arc.sweep
         }) : pts[k].arc;
-        d += pen.to(place(pts[k]), arc);
+        d += pen.lineTo(place(pts[k]), arc);
       }
       if (armed(cap))
-        d += pen.to(place({
+        d += pen.lineTo(place({
           "x": last.x + arm,
           "y": last.y
         }));
@@ -142,7 +142,7 @@ QtObject {
     if (!outline.tab)
       return "";
     const t = BarTabs.sides(outline, inset, 0);
-    const fillet = (pts, atEnd) => `M ${t.at(pts[0], atEnd)} ` + t.to(pts[1], atEnd, pts[1].arc, true);
+    const fillet = (pts, atEnd) => `M ${t.at(pts[0], atEnd)} ` + t.lineTo(pts[1], atEnd, pts[1].arc, true);
     const headFillet = t.headFillet && !outline.startOpen ? fillet(t.head, false) : "";
     const tailFillet = t.tailFillet && !outline.endOpen ? fillet(t.tail, true) : "";
     return (headFillet + tailFillet).trim();
@@ -161,10 +161,10 @@ QtObject {
     const skipHead = open && outline.startOpen, skipTail = open && outline.endOpen;
     let d = `M ${t.at(head[skipHead ? head.length - 1 : 0], false)} `;
     for (let k = 1; k < head.length && !skipHead; k++)
-      d += t.to(head[k], false, head[k].arc, true);
-    d += t.to(tail[tail.length - 1], true, null, false);
+      d += t.lineTo(head[k], false, head[k].arc, true);
+    d += t.lineTo(tail[tail.length - 1], true, null, false);
     for (let k = tail.length - 2; k >= 0 && !skipTail; k--)
-      d += t.to(tail[k], true, tail[k + 1].arc, false);
+      d += t.lineTo(tail[k], true, tail[k + 1].arc, false);
     return open ? d.trim() : d + "Z";
   }
 
@@ -177,8 +177,8 @@ QtObject {
       const last = pts[pts.length - 1];
       let d = `M ${t.at(pts[0], atEnd)} `;
       for (let k = 1; k < pts.length; k++)
-        d += t.to(pts[k], atEnd, pts[k].arc, true);
-      return d + t.to({
+        d += t.lineTo(pts[k], atEnd, pts[k].arc, true);
+      return d + t.lineTo({
         "x": last.x + arm,
         "y": last.y
       }, atEnd, null, true);
@@ -198,9 +198,9 @@ QtObject {
       let d = `M ${t.at({
         "x": t.room / 2,
         "y": pts[last].y
-      }, false)} ` + t.to(pts[last], atEnd, null, false);
+      }, false)} ` + t.lineTo(pts[last], atEnd, null, false);
       for (let k = last - 1; k >= (fillet ? 1 : 0) && !open; k--)
-        d += t.to(pts[k], atEnd, pts[k + 1].arc, false);
+        d += t.lineTo(pts[k], atEnd, pts[k + 1].arc, false);
       return d;
     };
     return (half(t.head, false, outline.startOpen, t.headFillet) + half(t.tail, true, outline.endOpen, t.tailFillet)).trim();
@@ -245,25 +245,25 @@ QtObject {
     const pen = root._pen(length, vertical);
     const first = pen.pt(pen.atStart(head[0])), last = pen.pt(pen.atStart(head[head.length - 1]));
     if (startOpen && endOpen)
-      return `M ${first} ` + pen.to(pen.atEnd(tail[0])) + `M ${pen.pt(pen.atEnd(tail[tail.length - 1]))} ` + pen.to(pen.atStart(head[head.length - 1])).trim();
+      return `M ${first} ` + pen.lineTo(pen.atEnd(tail[0])) + `M ${pen.pt(pen.atEnd(tail[tail.length - 1]))} ` + pen.lineTo(pen.atStart(head[head.length - 1])).trim();
     if (endOpen) {
       // From the end's bottom corner, back up the start, to its top corner
       let d = `M ${pen.pt(pen.atEnd(tail[tail.length - 1]))} ` + `L ${last} `;
       for (let k = head.length - 2; k >= 0; k--)
-        d += pen.to(pen.atStart(head[k]), head[k + 1].arc);
-      return (d + pen.to(pen.atEnd(tail[0]))).trim();
+        d += pen.lineTo(pen.atStart(head[k]), head[k + 1].arc);
+      return (d + pen.lineTo(pen.atEnd(tail[0]))).trim();
     }
-    let d = `M ${first} ` + pen.to(pen.atEnd(tail[0]));
+    let d = `M ${first} ` + pen.lineTo(pen.atEnd(tail[0]));
     for (let k = 1; k < tail.length; k++)
-      d += pen.to(pen.atEnd(tail[k]), tail[k].arc);
-    d += pen.to(pen.atStart(head[head.length - 1]));
+      d += pen.lineTo(pen.atEnd(tail[k]), tail[k].arc);
+    d += pen.lineTo(pen.atStart(head[head.length - 1]));
     if (startOpen)
       return d.trim();
     // Back up the start: each step takes the arc that led into the point
     // it leaves (mirrored and reversed, so the sweep stays the same). A
     // straight last step back to the first point is the close's.
     for (let k = head.length - 2; k > 0 || (k === 0 && head[1].arc); k--)
-      d += pen.to(pen.atStart(head[k]), head[k + 1].arc);
+      d += pen.lineTo(pen.atStart(head[k]), head[k + 1].arc);
     return d + "Z";
   }
 
@@ -276,7 +276,7 @@ QtObject {
       "pt": pt,
       "atStart": q => [q.x, q.y],
       "atEnd": q => [length - q.x, q.y],
-      "to": (uv, arc) => arc ? `A ${arc.r} ${arc.r} 0 0 ${vertical ? 1 - arc.sweep : arc.sweep} ${pt(uv)} ` : `L ${pt(uv)} `
+      "lineTo": (uv, arc) => arc ? `A ${arc.r} ${arc.r} 0 0 ${vertical ? 1 - arc.sweep : arc.sweep} ${pt(uv)} ` : `L ${pt(uv)} `
     };
   }
 

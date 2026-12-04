@@ -686,22 +686,22 @@ Rectangle {
           const run = EdgeAttach.strokeHoleAlong(start, end, pill.startJoined ? -Infinity : along + pill.startMargin, pill.endJoined ? Infinity : along + L - pill.endMargin);
           let farStart = run.start, farEnd = run.end;
           if (pill.startJoined && start <= along + 1)
-            joins.push(pill._rectFrom(0, pill.farV - h - 1, h + R + 1, R + h + 2));
+            joins.push(pill.rectFrom(0, pill.farV - h - 1, h + R + 1, R + h + 2));
           if (pill.endJoined && end >= along + L - 1)
-            joins.push(pill._rectFrom(L - h - R - 1, pill.farV - h - 1, h + R + 1, R + h + 2));
+            joins.push(pill.rectFrom(L - h - R - 1, pill.farV - h - 1, h + R + 1, R + h + 2));
           if (o.coverStart !== undefined) {
             const at = o.coverStart - (root.vertical ? pill.x : pill.y);
-            const far = pill._rectFrom(0, pill.farV, 0, 0);
+            const far = pill.rectFrom(0, pill.farV, 0, 0);
             const v = pill.farV + (root.barConfig.left || root.barConfig.top ? 1 : -1) * (at - (root.vertical ? far.x : far.y));
             const joinDepth = pill.farV + h + 1 - v;
             const boxEnd = L - pill.endMargin;
             if (span.endSquare && end >= along + boxEnd - pill.strokeWidth - 1) {
               farEnd = end - 1;
-              joins.push(pill._rectFrom(farEnd - along, v, boxEnd + 1 - (farEnd - along), joinDepth));
+              joins.push(pill.rectFrom(farEnd - along, v, boxEnd + 1 - (farEnd - along), joinDepth));
             }
             if (span.startSquare && start <= along + pill.startMargin + pill.strokeWidth + 1) {
               farStart = start + 1;
-              joins.push(pill._rectFrom(pill.startMargin - 1, v, farStart - along - pill.startMargin + 1, joinDepth));
+              joins.push(pill.rectFrom(pill.startMargin - 1, v, farStart - along - pill.startMargin + 1, joinDepth));
             }
           }
           return [pill._farHole(farStart, farEnd, false)].concat(joins);
@@ -712,7 +712,7 @@ Rectangle {
         function _farHole(start, end, inner) {
           const band = EdgeAttach.strokeHoleAcross(pill.farV - pill.half, pill.strokeWidth);
           const along = root.vertical ? pill.y : pill.x;
-          return pill._rectFrom(start - along, band.start, end - start, inner ? 1 : band.size);
+          return pill.rectFrom(start - along, band.start, end - start, inner ? 1 : band.size);
         }
         BlurShape {
           source: pill

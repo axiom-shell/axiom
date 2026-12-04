@@ -14,7 +14,7 @@ import qs.components.methods
 // (split's label color, or null), group and groupStroke (a merged run's
 // background and outline), gradientStops (the bar gradient's colors, or
 // null), and the bar's other colors resolved once: separator (the
-// dividers between widgets), accentLine ({ from, to }, the bar's accent
+// dividers between widgets), accentLine ({ startColor, endColor }, the bar's accent
 // line, or null), hoverOutline (a hovered widget's outline), cellHover (a
 // hovered cell's box) and highlight (the bar editor's highlight of the
 // selected widget: the theme's accent). Over a wallpaper (BarEnrich) it
@@ -91,8 +91,8 @@ QtObject {
       "gradientStops": look.gradient ? look.gradient.map(name => resolve(name)) : null,
       "separator": resolve(look.separators.color),
       "accentLine": line ? {
-        "from": resolve(line.color),
-        "to": line.fade ? resolve(line.fade) : resolve(line.color)
+        "startColor": resolve(line.color),
+        "endColor": line.fade ? resolve(line.fade) : resolve(line.color)
       } : null,
       "hoverOutline": resolve("border"),
       "cellHover": resolve("backgroundHighlight"),

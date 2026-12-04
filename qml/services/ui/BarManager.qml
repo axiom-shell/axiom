@@ -346,11 +346,11 @@ QtObject {
   }
 
   function _zone(zone) {
-    return root._sectionOf(selectedBar(), zone);
+    return root._ensureSection(selectedBar(), zone);
   }
 
   // A bar's section `zone` (made where it's missing), or null for no bar
-  function _sectionOf(bar, zone) {
+  function _ensureSection(bar, zone) {
     if (!bar)
       return null;
     if (!bar.widgets)
@@ -646,7 +646,7 @@ QtObject {
     if (!bar)
       return;
     _record();
-    const section = root._sectionOf(bar, zone);
+    const section = root._ensureSection(bar, zone);
     section.push(ConfigManager.withDefaults(Object.assign({
       "id": root._widgetId(widget.type, bar)
     }, widget), "BarWidget"));
@@ -879,7 +879,7 @@ QtObject {
     const zone = root.selectedWidget.zone;
     const copy = Utils.clone(widget);
     copy.id = root._widgetId(copy.type, bar);
-    root._sectionOf(bar, zone).push(copy);
+    root._ensureSection(bar, zone).push(copy);
     applyChanges();
   }
 

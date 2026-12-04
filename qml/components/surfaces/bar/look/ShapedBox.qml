@@ -14,7 +14,7 @@ import qs.components.methods.bar
 // than solid over it (OutlineStroke). LookBox, SplitPart, LevelFill
 // and ShapeOverlay draw in it.
 Item {
-  id: box
+  id: root
 
   // The bar's config: its `vertical` and `radius`
   required property var bar
@@ -36,11 +36,11 @@ Item {
   readonly property var _fillSlice: paint.fillSlice ?? null
   readonly property var _strokeSlice: paint.strokeSlice ?? null
   // What it draws (BarShapes.outline)
-  readonly property var _outline: BarShapes.outline(Object.assign({}, box.outline, {
-    "length": box.length,
-    "depth": box.depth,
-    "vertical": box.vertical,
-    "radius": box.outline.radius ?? box.bar.radius
+  readonly property var _outline: BarShapes.outline(Object.assign({}, root.outline, {
+    "length": root.length,
+    "depth": root.depth,
+    "vertical": root.vertical,
+    "radius": root.outline.radius ?? root.bar.radius
   }))
   // Its stroke is a path of its own, left open somewhere (a tab's outer
   // edge, an open end)
@@ -49,8 +49,8 @@ Item {
   // The fill's and a solid stroke's (one centred on the path)
   readonly property real _solidWidth: solid ? _strokeWidth : 0
   readonly property real rectRadius: {
-    const o = box._outline;
-    if (o.startCap !== o.endCap || o.startSeam || o.endSeam || box._openStroke || box._fillSlice !== null || box._strokeSlice !== null)
+    const o = root._outline;
+    if (o.startCap !== o.endCap || o.startSeam || o.endSeam || root._openStroke || root._fillSlice !== null || root._strokeSlice !== null)
       return -1;
     switch (o.startCap) {
     case "round":
@@ -68,29 +68,29 @@ Item {
 
   Rectangle {
     anchors.fill: parent
-    visible: box.rectRadius >= 0
-    radius: Math.max(0, box.rectRadius)
-    color: box._fill
-    border.color: box._stroke
-    border.width: box._solidWidth
+    visible: root.rectRadius >= 0
+    radius: Math.max(0, root.rectRadius)
+    color: root._fill
+    border.color: root._stroke
+    border.width: root._solidWidth
   }
 
   Loader {
     anchors.fill: parent
-    active: box.visible && box.rectRadius < 0 && box.width > 0 && box.height > 0
+    active: root.visible && root.rectRadius < 0 && root.width > 0 && root.height > 0
     sourceComponent: Shape {
       preferredRendererType: Shape.CurveRenderer
 
       ShapePath {
-        fillColor: box._fill
-        fillGradient: box._fillSlice !== null ? fillPaint : null
-        strokeColor: box._solidWidth > 0 && !box._openStroke && box._strokeSlice === null ? box._stroke : "transparent"
-        strokeWidth: box._solidWidth
+        fillColor: root._fill
+        fillGradient: root._fillSlice !== null ? fillPaint : null
+        strokeColor: root._solidWidth > 0 && !root._openStroke && root._strokeSlice === null ? root._stroke : "transparent"
+        strokeWidth: root._solidWidth
         joinStyle: ShapePath.MiterJoin
 
         // Inset by half the stroke, which is centred on the path
         PathSvg {
-          path: BarOutlines.path(box._outline, box._solidWidth / 2, false)
+          path: BarOutlines.path(root._outline, root._solidWidth / 2, false)
         }
       }
 
@@ -98,21 +98,21 @@ Item {
       // open end
       ShapePath {
         fillColor: "transparent"
-        strokeColor: box._solidWidth > 0 && box._openStroke && box._strokeSlice === null ? box._stroke : "transparent"
-        strokeWidth: box._solidWidth
+        strokeColor: root._solidWidth > 0 && root._openStroke && root._strokeSlice === null ? root._stroke : "transparent"
+        strokeWidth: root._solidWidth
         joinStyle: ShapePath.MiterJoin
 
         PathSvg {
-          path: box._openStroke ? BarOutlines.path(box._outline, box._solidWidth / 2, true) : ""
+          path: root._openStroke ? BarOutlines.path(root._outline, root._solidWidth / 2, true) : ""
         }
       }
 
       // Along the bar, the slices of its gradient
       ShapeSlice {
         id: fillPaint
-        slice: box._fillSlice
-        vertical: box.vertical
-        length: box.length
+        slice: root._fillSlice
+        vertical: root.vertical
+        length: root.length
       }
     }
   }
@@ -120,11 +120,11 @@ Item {
   // A stroke taking a slice of the bar's gradient
   Loader {
     anchors.fill: parent
-    active: box.visible && box.rectRadius < 0 && box._strokeSlice !== null && box._solidWidth > 0 && box.width > 0 && box.height > 0
+    active: root.visible && root.rectRadius < 0 && root._strokeSlice !== null && root._solidWidth > 0 && root.width > 0 && root.height > 0
     sourceComponent: SliceMasked {
-      slice: box._strokeSlice
-      vertical: box.vertical
-      length: box.length
+      slice: root._strokeSlice
+      vertical: root.vertical
+      length: root.length
 
       Shape {
         anchors.fill: parent
@@ -132,23 +132,23 @@ Item {
 
         ShapePath {
           fillColor: "transparent"
-          strokeColor: box._solidWidth > 0 && !box._openStroke ? "white" : "transparent"
-          strokeWidth: box._solidWidth
+          strokeColor: root._solidWidth > 0 && !root._openStroke ? "white" : "transparent"
+          strokeWidth: root._solidWidth
           joinStyle: ShapePath.MiterJoin
 
           PathSvg {
-            path: BarOutlines.path(box._outline, box._solidWidth / 2, false)
+            path: BarOutlines.path(root._outline, root._solidWidth / 2, false)
           }
         }
 
         ShapePath {
           fillColor: "transparent"
-          strokeColor: box._solidWidth > 0 && box._openStroke ? "white" : "transparent"
-          strokeWidth: box._solidWidth
+          strokeColor: root._solidWidth > 0 && root._openStroke ? "white" : "transparent"
+          strokeWidth: root._solidWidth
           joinStyle: ShapePath.MiterJoin
 
           PathSvg {
-            path: box._openStroke ? BarOutlines.path(box._outline, box._solidWidth / 2, true) : ""
+            path: root._openStroke ? BarOutlines.path(root._outline, root._solidWidth / 2, true) : ""
           }
         }
       }
@@ -157,11 +157,11 @@ Item {
 
   OutlineStroke {
     anchors.fill: parent
-    visible: !box.solid && box._strokeWidth > 0 && box._stroke.a > 0
-    stroke: box._strokeStyle
-    outline: box._outline
-    slice: box._strokeSlice
-    color: box._stroke
-    lineWidth: box._strokeWidth
+    visible: !root.solid && root._strokeWidth > 0 && root._stroke.a > 0
+    stroke: root._strokeStyle
+    outline: root._outline
+    slice: root._strokeSlice
+    color: root._stroke
+    lineWidth: root._strokeWidth
   }
 }

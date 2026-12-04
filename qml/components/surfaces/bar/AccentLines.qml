@@ -52,7 +52,7 @@ Item {
     readonly property real thickness: line.accent?.width ?? 0
     readonly property bool far: line.bar.barConfig.right || line.bar.barConfig.bottom
     readonly property real across: line.far ? (line.vertical ? line.bar.width : line.bar.height) - line.inset - line.thickness : line.inset
-    readonly property color from: line.accent ? line.bar.barConfig.palette.accentLine.from : "transparent"
+    readonly property color startColor: line.accent ? line.bar.barConfig.palette.accentLine.startColor : "transparent"
 
     x: line.vertical ? line.across : line.start
     y: line.vertical ? line.start : line.across
@@ -62,11 +62,11 @@ Item {
       orientation: line.vertical ? Gradient.Vertical : Gradient.Horizontal
       GradientStop {
         position: 0
-        color: line.from
+        color: line.startColor
       }
       GradientStop {
         position: 1
-        color: line.accent ? line.bar.barConfig.palette.accentLine.to : "transparent"
+        color: line.accent ? line.bar.barConfig.palette.accentLine.endColor : "transparent"
       }
     }
   }

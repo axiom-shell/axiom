@@ -271,7 +271,7 @@ QtObject {
       // A step to a point, along `arc` (the side's own, into it) drawn
       // the way the side runs (`inward`: from the outer edge in) at its
       // start or end: convex corners turn one way, fillets the other
-      "to": (q, atEnd, arc, inward) => {
+      "lineTo": (q, atEnd, arc, inward) => {
         const xy = at(q, atEnd);
         if (!arc)
           return `L ${xy} `;
