@@ -309,6 +309,37 @@ TestCase {
     compare(SurfaceOutline.metrics(spec({})).attachR, 28);
   }
 
+  // Each end's own attach fillet: the margin, the path's arc, the footprint
+  // square and the blur piece's cut all read it
+  function test_per_end_attach_fillet() {
+    const s = spec({
+      "startAttachFilletRadius": 12,
+      "endAttachFilletRadius": 26
+    });
+    const m = SurfaceOutline.metrics(s);
+    compare(m.startMargin, 11);
+    compare(m.endMargin, 25);
+    compare(m.startAttachR, 12);
+    compare(m.endAttachR, 26);
+    compare(m.attachR, 26);
+    const path = SurfaceOutline.strokePath(s, m, m.alongLength, m.depth);
+    verify(path.indexOf("A 12 12") >= 0, path);
+    verify(path.indexOf("A 26 26") >= 0, path);
+    const fp = SurfaceOutline.footprint(s, m, m.alongLength, m.depth);
+    const squares = fp.filter(r => r.y === 0 && r.height < m.boxStart + s.boxDepth);
+    compare(squares.map(r => [r.width, r.height]), [[11, 13], [25, 27]]);
+    const blur = SurfaceOutline.blurRegion(s, m, m.alongLength, m.depth, 0, 0);
+    const cuts = blur.filter(r => r.cuts && r.cuts.length > 0).map(r => r.cuts[0].width / 2);
+    compare(cuts, [11, 25]);
+    // An end under half a stroke is sharp on its own
+    const sharp = SurfaceOutline.metrics(spec({
+      "startAttachFilletRadius": 0
+    }));
+    verify(!sharp.startFilleted && sharp.endFilleted);
+    compare(sharp.startMargin, 0);
+    compare(sharp.endMargin, 27);
+  }
+
   function test_to_item_edges() {
     // 100 wide, 50 high; u = 10 along, v = 5 away from the edge
     compare(SurfaceOutline.toItem(ScreenEdge.Top, 100, 50, 0, 10, 5), {

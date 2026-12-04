@@ -1584,4 +1584,58 @@ TestCase {
     compare(sharp.start, 100);
     verify(sharp.startFlush);
   }
+
+  // The user's bar, end to end: the frame's per-end fillets reach the
+  // layout and the outline (the spec as AttachedSurface._baseSpec builds
+  // it; a pure test can't import hosts)
+  function test_user_bar_end_to_end() {
+    const p = params({
+      "span": 1440,
+      "stroke": 1,
+      "radius": 26,
+      "start": side("none", {
+        "frame": 40,
+        "reserved": 46,
+        "gapsOut": 6,
+        "corner": 14
+      })
+    });
+    const f = SurfaceContext.frame(p);
+    const l = SurfaceContext.layout(f, Object.assign({}, p, {
+      "centre": 150,
+      "aligned": 0,
+      "length": 300,
+      "startJoined": false,
+      "endJoined": false,
+      "frameLine": 0,
+      "reserved": 0
+    }));
+    compare(l.start, 52);
+    compare(l.startMargin, 12);
+    compare(l.surfaceStart, 40);
+    const m = SurfaceOutline.metrics({
+      "edge": p.edge,
+      "boxAlong": 300,
+      "boxDepth": 100,
+      "strokeWidth": 1,
+      "filletRadius": 26,
+      "attachFilletRadius": 26,
+      "startAttachFilletRadius": f.startEnd.fillet,
+      "endAttachFilletRadius": f.endEnd.fillet,
+      "startCornerRadius": 25.5,
+      "endCornerRadius": 25.5,
+      "connectorGap": 52,
+      "startJoined": false,
+      "endJoined": false,
+      "startFlush": false,
+      "endFlush": false,
+      "detached": false,
+      "detachedOffset": 0,
+      "backfill": 0,
+      "straight": false
+    });
+    compare(m.startMargin, 12);
+    compare(m.endMargin, 26);
+    compare(m.endMargin, EdgeAttach.filletMargin(1, 26));
+  }
 }
