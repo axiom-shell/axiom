@@ -1,6 +1,5 @@
 import QtQuick
 import QtTest
-import qs.components.methods
 import qs.components.methods.menu
 
 // What a new edge menu starts as (MenuSeeds)

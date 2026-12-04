@@ -49,10 +49,9 @@ QtObject {
   }
 
   // Room a side wall's fillet takes along the edge: its arc's run, from
-  // where it leaves the stroke it grows from to the wall's stroke centre
-  // (SurfaceOutline), so nothing straight of its own runs on along that
-  // stroke past it; 0 when the radius is too tight for one (see
-  // SurfaceOutline.metrics' `sharp`). Rounded up to a whole pixel so a
+  // where it leaves the stroke it grows from to the wall's stroke centre,
+  // so nothing straight of its own runs on along that stroke past it; 0 when
+  // the radius is too tight for one (see `metrics`' `sharp`). Rounded up to a whole pixel so a
   // surface's item, fillet ends and walls sit on whole pixels with its
   // content; the arc keeps its place, a straight run of under a pixel
   // leading into it

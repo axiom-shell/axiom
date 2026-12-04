@@ -1,6 +1,5 @@
 import QtQuick
 import QtTest
-import qs.components.methods
 import qs.components.methods.menu
 
 // A menu drawn as tiles (MenuTiles)

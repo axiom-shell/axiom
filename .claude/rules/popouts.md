@@ -7,7 +7,7 @@ paths:
 
 # Popout hosts (`qml/components/hosts/popout/`)
 
-The pieces every popout is built from: bar popouts, edge popouts (OSDs, floating menus, launcher, dock), submenus. Docs: `docs/dev/popouts.md`.
+The pieces every popout is built from: bar popouts, edge popouts (OSDs, edge menus, launcher, dock), submenus. Docs: `docs/dev/popouts.md`.
 
 - **Geometry has one source**: what each end meets, where the box goes, detachment, shadow and stroke openings come from `PlacementEngine`'s helpers in `methods/placement/` (`SurfaceContext`, `EdgeAttach`), gathered by `EdgePlacement`, drawn by `EdgeSurface` (`SubmenuHost` for submenus). While backed the backing window draws every stroke with its fill in `PaintOrder` and its copies cut the openings (`HoledCopy`); a host draws content only. A new case is a `SurfaceContext` rule plus a `tst_SurfaceContext` row, never a rule in a host. A host keeps only its window and content.
 - **Every popout holds a `PopoutClaim`** in `PopoutManager` with its footprint; never check other popouts yourself.

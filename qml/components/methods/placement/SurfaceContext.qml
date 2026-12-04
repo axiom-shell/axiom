@@ -240,9 +240,9 @@ QtObject {
    * Returns { startEnd, endEnd (end(), their strokeInset widened to reach an
    *   unjoined end's fillet where it starts short of `reserved`, and their
    *   `fillet` (the end's radius: a wall's shrunk to the room there) with,
-   *   at a wall, `line` and `rule` (wallFillet; else undefined)), startLimit, endLimit
-   *   (where an unjoined box may
-   *   reach, fillets in), joinStart, joinEnd (where a joined end sits),
+   *   at a wall, `line` and `rule` (wallFillet; else undefined)),
+   *   startLimit, endLimit (where an unjoined box may reach, fillets in),
+   *   joinStart, joinEnd (where a joined end sits),
    *   strokeFrom, strokeTo (the perpendicular strokes' outer edges, or a
    *   floating bar's island reach), wallStart, wallEnd (where a surface
    *   meeting a wall stops, its fillet included: wallFillet; or undefined),

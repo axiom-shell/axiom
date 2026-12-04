@@ -1,16 +1,16 @@
 # Popouts
 
 ## Purpose
-Every surface that grows out of a screen edge or a bar: bar popouts, edge popouts (OSDs, free menus, the launcher), docks, submenus and menus.
+Every surface that grows out of a screen edge or a bar: bar popouts, edge popouts (OSDs, edge menus, the launcher), docks, submenus and menus.
 This doc holds what spans them: how each end meets what is there, where a box goes along its edge, when a surface is held off its edge, how a popout's window is built, and the one blurred backing window under the chrome.
 
 ## Model
 
 ### One rule set
-- Bar popouts, edge popouts (OSDs, floating edge menus, the attached launcher), docks and submenus all ask `methods/placement/SurfaceContext` what each end meets. An intersection that fillets for one does for all.
+- Bar popouts, edge popouts (OSDs, edge menus, the attached launcher), docks and submenus all ask `methods/placement/SurfaceContext` what each end meets. An intersection that fillets for one does for all.
 - Each end of a surface draws its own fillet radius (`SurfaceContext.wallFillet` → `EdgePlacement.startFillet`/`endFillet` → `AttachedSurface`).
 - `endKind` classifies what an end meets on the perpendicular edge (its kinds: `SurfaceContext.endKind`'s comment; a bar's own ends are `BarEnds`' kinds, a separate set). Its input is `ScreenEdgeManager.surfaceEnd`, the one place the bars, the border and integrated menus' zones are read for this. At a bare edge (no border and no bar there) surfaces run straight off it, with no fillets and no `-borderWidth` margin.
-- Surfaces arranged after every bar (edge popouts, docks, floating menus, the OSD) meet the innermost bar in place. A bar's own popouts grow out of their bar wherever it lies, or past the connected bars inside it.
+- Surfaces arranged after every bar (edge popouts, docks, edge menus, the OSD) meet the innermost bar in place. A bar's own popouts grow out of their bar wherever it lies, or past the connected bars inside it.
 - What each host kind keeps:
   - Bar popout: one window per bar spanning its edge, the anchor, and switching in place.
   - Edge popout: its position, its held gap and its fullscreen hold. Over a fullscreen window it passes `EdgePlacement.bare`, so it is placed from the screen's edges.
@@ -25,10 +25,10 @@ This doc holds what spans them: how each end meets what is there, where a box go
   - a filleted join
   - straight join otherwise: the end runs into a pill or stub that goes only as far as the wall and squares there.
 - The wall is where the surface's far wall rests (its layout's `attachAt`), never where it is drawn: the decision resizes the surface and its window a frame apart and the surface slides in, so a measured wall moved and flipped the decision back.
-- A dock reports what it reserves (`setZone` / `zoneOn`, per screen edge). What it would otherwise push in reaches past it instead: an `EdgePopout` (`EdgePopout.dockZone`: the OSD and floating edge menus, on the dock's own edge and at both ends) and the border's corner pieces (`RoundedBorders.cornerMargin`).
+- A dock reports what it reserves (`setZone` / `zoneOn`, per screen edge). What it would otherwise push in reaches past it instead: an `EdgePopout` (`EdgePopout.dockZone`: the OSD and edge menus, on the dock's own edge and at both ends) and the border's corner pieces (`RoundedBorders.cornerMargin`).
 
 ### Held off an edge and detached
-- Floating edge menus, docks, OSDs, the launcher and the window switcher with `detached` set are held off their edge as islands, all placed and drawn one way. Edge popouts are also held over a fullscreen window. A new surface held off an edge gets `EdgePlacement` `held`/`distance` and uses these rules rather than distances of its own.
+- Edge menus, docks, OSDs, the launcher and the window switcher with `detached` set are held off their edge as islands, all placed and drawn one way. Edge popouts are also held over a fullscreen window. A new surface held off an edge gets `EdgePlacement` `held`/`distance` and uses these rules rather than distances of its own.
 - The island keeps its automatic gap in from the frame line on both perpendicular edges. On its own edge the gap plus `distance` (0 to 50%) of the free screen across: 0 lines it up with the window border, 50 centres it.
 - The frame line is the inner side of the border's stroke, a solid bar's inner stroke, a floating bar's islands, a pill bar's far side or a transparent bar's inner edge, plus integrated menus' zones.
 - The automatic gap lines up with the windows. With a floating bar on the edge, across it is that bar's float gap, so the surface lines up with its islands.
@@ -72,7 +72,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 - A dragged free menu's session spot is kept in `$XDG_RUNTIME_DIR` through `StateManager`, never written to config.
 - A popped-out edge menu is lifted into the free host and held as pinned. Closed = docked: the next open is on its edge, and nothing is kept across a reload.
 - A menu's card size is the screen's overlay cards', so an overlay page's own sizing doesn't reach it; it is fitted and zoomed as on the overlay.
-- Over the overlay a floating menu takes no focus grab of its own, which would clear the overlay's and close it; its windows are the overlay's grab partners.
+- Over the overlay an edge menu takes no focus grab of its own, which would clear the overlay's and close it; its windows are the overlay's grab partners.
 
 ## Invariants
 - The content does not move to make its box fit. It sits at its anchor or its `position` and moves only to stay on the screen or on its island; a box that must reach a joined stroke, an island's end or a pill stroke it would just miss grows around it. Hosts place it at `contentOffset`, never centred or stretched.
@@ -99,7 +99,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 - The window never follows its content, a bar popout's included: a resize is a compositor round trip, and the outline visibly lagged behind it.
   - Along the bar it spans the whole bar. Across it keeps the most room the box has needed since it opened, or the room the content declares up front (the Calendar declares it for its editor).
   - The box animates to its new size and place; the content sits at its target size, hung from the box's start and bar side, and clipped to the box.
-- An edge popout's claim waits for its window's origin because the estimate before it was far off (a floating menu's was ~1700 px out) and a claim made from it missed what it covered.
+- An edge popout's claim waits for its window's origin because the estimate before it was far off (an edge menu's was ~1700 px out) and a claim made from it missed what it covered.
 - An overlay opening closes the `bar` and `menu` claims on its screen, pinned or yielded ones too: they'd be latched under it. Their submenus close with them.
 - A free menu has its own full-screen Top window that never resizes, its input mask the box alone (tiled, the gaps between its cards too) and only once the claim is granted. It follows the toasts' detached window and avoids the growth glitch of a layer window resizing while shown. Its `LayerSlot` is held and mapped from the start, drawing and taking nothing while closed, so opening it never puts it after the bars.
 - A free menu with its outside-click grab on holds the keyboard from the moment it opens, so the windows behind can't be typed in. Delaying the grab until the pointer first comes in was rejected: the menu takes the keyboard at once, or the setting is off (then, like a pinned one, it is `OnDemand` with no grab and the windows behind stay usable).
@@ -109,7 +109,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 - On SwayFX, which blurs every pixel that isn't clear (no `supports.blurThreshold`), shadows cast in a blurred window mean it would frost the whole halo, so they are cast from a window beside each backing window, in a namespace nothing blurs.
 
 ## Engines and patterns
-Placement is an engine: `PlacementEngine` in `methods/placement/` (`SurfaceContext`, `EdgeAttach`, `FreeMenuPlace`, `ToastMotion`), its rows `tests/placement/Rows.js` and its golden `PlacementMatrix` in its `scripts/engines.json` entry. Hosts still call those four helpers directly rather than the facade (a known gap). `SurfaceContext` also keeps its `$flat` entry, with rows `tests/flat/SurfaceContext.js` run by `tst_SurfaceContext`; its purpose comment states its rules. The menu's hosting rules are `methods/menu/MenuHosting`.
+Placement is an engine: `PlacementEngine` in `methods/placement/` (`SurfaceContext`, `EdgeAttach`, `FreeMenuPlace`, `ToastMotion`), its rows `tests/placement/Rows.js` and its golden `PlacementMatrix` in its `scripts/engines.json` entry. Its known gaps are in the facade's purpose comment (`qml/components/methods/placement/PlacementEngine.qml`). `SurfaceContext` also keeps its `$flat` entry, with rows `tests/flat/SurfaceContext.js` run by `tst_SurfaceContext`; its purpose comment states its rules. The menu's hosting rules are `methods/menu/MenuHosting`.
 
 ## Testing
 Checks for fullscreen and layer changes: [testing.md](testing.md) › Popout and layering checks.

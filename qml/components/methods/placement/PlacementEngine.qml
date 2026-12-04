@@ -13,8 +13,8 @@ import QtQuick
 // attached to it; past it, it detaches at that distance (EdgeAttach.attachSnap).
 //
 // Known gaps: SurfaceContext, EdgeAttach, FreeMenuPlace and ToastMotion are
-// still called directly by hosts until PL.5-PL.7 (engines-baseline.json lists
-// each call); `$flat.SurfaceContext` keeps its rows (engines.json); the wall
+// still called directly by hosts (engines-baseline.json lists each call);
+// `$flat.SurfaceContext` keeps its rows (engines.json); the wall
 // fillet's floor is still SurfaceContext.wallFilletFloorBorders, not `tuning`,
 // as no stage reaches `wallFillet` yet.
 QtObject {
