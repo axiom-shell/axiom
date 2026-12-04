@@ -67,7 +67,7 @@ PopoutWrapperBase {
   property int triggerLength: root._contentAlong
   property int hoverDelay: PopoutsConfig.openDelay
   // The strip's centre along the edge in screen px (NaN: at the box's
-  // `position`, EdgeTrigger.centre)
+  // `position`, EdgeTriggerWindow.centre)
   property real triggerCentre: NaN
 
   property bool wantsKeyboardFocus: false
@@ -258,7 +258,7 @@ PopoutWrapperBase {
   // its host keeps it loaded until it has drawn back (MenuHosts)
   readonly property bool stretchDrawn: placement.stretchDrawn
 
-  // Whether the overlay is open on its screen (FloatingEdgeMenu gives its
+  // Whether the overlay is open on its screen (DetachedEdgeMenu gives its
   // grab to the overlay's then)
   readonly property bool overlayOpen: SurfaceManager.surfaceOpenOn("overlay", root.screen)
 
@@ -408,7 +408,7 @@ PopoutWrapperBase {
   // -- end submenu --
   keepAlive: surface.hovered || trigger.containsMouse || (focusGrab.active && wantsKeyboardFocus)
 
-  EdgeTrigger {
+  EdgeTriggerWindow {
     id: trigger
     screen: root.screen
     slotWanted: root.triggerEnabled

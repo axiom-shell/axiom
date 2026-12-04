@@ -818,7 +818,7 @@
       "cycle:LayerSlot"
     ]
   },
-  "qml/components/hosts/popout/EdgeTrigger.qml": {
+  "qml/components/hosts/popout/EdgeTriggerWindow.qml": {
     "layering": [
       "cycle:LayerSlot"
     ]
@@ -1097,7 +1097,7 @@
       "LockPreviewWindow:MouseArea"
     ]
   },
-  "qml/components/surfaces/menu/FloatingEdgeMenu.qml": {
+  "qml/components/surfaces/menu/DetachedEdgeMenu.qml": {
     "layering": [
       "cycle:EdgePopout"
     ]
@@ -1119,7 +1119,6 @@
   "qml/components/surfaces/menu/IntegratedEdgeMenu.qml": {
     "layering": [
       "cycle:BlurShape",
-      "cycle:EdgeTrigger",
       "cycle:LayerOrigin",
       "cycle:LayerSlot",
       "cycle:PopoutWrapperBase",

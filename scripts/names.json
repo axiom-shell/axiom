@@ -1,5 +1,13 @@
 {
   "retired": {
+    "EdgeTrigger": {
+      "new": "EdgeTriggerWindow",
+      "why": "the trigger strip is a window, named for its kind"
+    },
+    "FloatingEdgeMenu": {
+      "new": "DetachedEdgeMenu",
+      "why": "an edge menu off the edge is `detached`"
+    },
     "StyledContainer": {
       "new": "Surface",
       "why": "the tonal box is `Surface`"

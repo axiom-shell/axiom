@@ -180,7 +180,7 @@ Scope {
     id: edgeLoader
     active: !!root._live && !!root.screen && root.hosts.edge
 
-    FloatingEdgeMenu {
+    DetachedEdgeMenu {
       menu: root.menu
       screen: root._openerRect?.screen ?? root.screen
       openerRect: root._openerRect

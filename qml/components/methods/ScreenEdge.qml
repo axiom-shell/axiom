@@ -16,7 +16,7 @@ QtObject {
 
   readonly property var _names: ["top", "bottom", "left", "right"]
 
-  // How deep a hover strip on a screen edge is, in px (EdgeTrigger, a
+  // How deep a hover strip on a screen edge is, in px (EdgeTriggerWindow, a
   // hidden bar's edge strip): one fixed size, not a setting
   readonly property int triggerSize: 4
 

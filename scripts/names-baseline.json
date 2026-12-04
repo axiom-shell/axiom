@@ -355,13 +355,13 @@
       "graceTimer:graceTimer"
     ]
   },
-  "qml/components/hosts/popout/EdgeTrigger.qml": {
+  "qml/components/hosts/popout/EdgeTriggerWindow.qml": {
     "spelling": [
       "_centre:_centre",
       "centre:centre"
     ],
     "timer-name": [
-      "EdgeTrigger:hoverTimer"
+      "EdgeTriggerWindow:hoverTimer"
     ]
   },
   "qml/components/hosts/popout/PopoutAnchor.qml": {
@@ -1289,12 +1289,12 @@
       "isTarget:isTarget"
     ]
   },
-  "qml/components/surfaces/menu/FloatingEdgeMenu.qml": {
+  "qml/components/surfaces/menu/DetachedEdgeMenu.qml": {
     "spelling": [
       "_widgetCentre:_widgetCentre"
     ],
     "unit-suffix": [
-      "FloatingEdgeMenu:/ 100"
+      "DetachedEdgeMenu:/ 100"
     ]
   },
   "qml/components/surfaces/menu/FreeMenu.qml": {

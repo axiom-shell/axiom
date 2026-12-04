@@ -43,7 +43,7 @@ Singleton {
   property var claimKinds: ({})
 
   // Where each running menu's modules can sit on its screen, by id, as the
-  // menu reports it (IntegratedEdgeMenu, FloatingEdgeMenu), for the
+  // menu reports it (IntegratedEdgeMenu, DetachedEdgeMenu), for the
   // layouts editor. In px: { screen (its name), startPad, endPad (the
   // least room between the modules and the edge's ends), across (from the
   // screen edge to the modules), before (across, taken by what's on the

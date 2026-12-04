@@ -21,7 +21,7 @@ QtObject {
 
   // A menu with no edge of its own (`placement` free): opened as a bar
   // widget's popout it slides out of that widget's bar edge (the edge
-  // host, surfaces/menu/FloatingEdgeMenu), else it opens in a window of
+  // host, surfaces/menu/DetachedEdgeMenu), else it opens in a window of
   // its own (surfaces/menu/FreeMenu) at its `freeAnchor` (or a Button's
   // widget), or beside another menu from a Submenu module there
   // (content/Submenu/MenuSubmenu)

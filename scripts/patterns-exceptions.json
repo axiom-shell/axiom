@@ -1,5 +1,11 @@
 {
   "_comment": "Files and names allowed to break a pattern rule, each with its reason; scripts/check_patterns.py fails an entry that waives nothing.",
+  "IntegratedEdgeMenu.EdgeTriggerWindow": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the surfaces/menu → hosts/popout import is on a module cycle the patterns baseline held as cycle:EdgeTrigger until the host was renamed; a renamed token can't pair as a ratchet move, so it waits here and goes with the cycle (an entry that waives nothing fails)"
+  },
   "ConfigManager": {
     "rules": [
       "layering"

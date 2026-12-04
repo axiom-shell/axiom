@@ -18,7 +18,7 @@ import qs.components.reusable
 // another bar there as a bar popout would. The window is as deep as the
 // magnified icons, and only the box (and icons grown out of it) take
 // input. Always shown docks may reserve their strip; hover and
-// intellihide docks slide in from the edge through an EdgeTrigger.
+// intellihide docks slide in from the edge through an EdgeTriggerWindow.
 // As a `preview` (the settings card's Show, DockManager.preview) it's a
 // copy over the overlay that only slides in and out: no trigger, zone,
 // input or IPC.
@@ -394,7 +394,7 @@ Scope {
       root.pointer = root._livePointer;
   }
 
-  EdgeTrigger {
+  EdgeTriggerWindow {
     id: trigger
     screen: root.screen
     slotWanted: !root.preview && root.mode !== "always" && root.count > 0

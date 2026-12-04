@@ -127,11 +127,6 @@
       "OverlayPanel:Window"
     ]
   },
-  "qml/components/hosts/popout/EdgeTrigger.qml": {
-    "suffix-rules": [
-      "EdgeTrigger:Window"
-    ]
-  },
   "qml/components/hosts/popout/SubPopout.qml": {
     "root-id": [
       "SubPopout:outer"
