@@ -62,15 +62,15 @@ Item {
   on_ThicknessChanged: root._refresh()
 
   // Its look, resolved (shape and grouping as drawn, its traits), and
-  // what of it the runs read (BarRuns.context)
+  // what of it the runs read (BarRuns.runLookOf)
   readonly property var _look: root._barConfig.look
-  readonly property var _ctx: BarRuns.context(root._barConfig)
+  readonly property var _runLook: BarRuns.runLookOf(root._barConfig)
 
   // The three samples' places in their one run (BarRuns.segmentAt, clear
   // of their content as a bar widget's: a line of text), and their boxes
   // along the strip ({ x, lead, length, back }), the bar's spacing apart
   readonly property var _samples: [first, second, third]
-  readonly property var _segments: [0, 1, 2].map(index => BarRuns.segmentAt(root._ctx, {
+  readonly property var _segments: [0, 1, 2].map(index => BarRuns.segmentAt(root._runLook, {
       "index": index,
       "count": 3
     }, root._barConfig.fontSize))

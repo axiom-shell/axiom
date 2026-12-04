@@ -209,7 +209,7 @@ QtObject {
   // left, right }, null where there is none): what surfaces arranged after
   // every bar meet
   function edgesFor(screen) {
-    return BarStacks.edgesOn(root.bars, screen?.name);
+    return BarStacks.innerBarsOn(root.bars, screen?.name);
   }
 
   // The enabled bars on a screen edge (a ScreenEdge), outer first
@@ -224,11 +224,11 @@ QtObject {
     return [].concat(...Object.values(BarStacks.stacksOn(root.bars, screen?.name))).filter(bar => bar.autoHiding && !(root.barOn(screen, ScreenEdge.fromName(bar.edgeName), bar.id)?.inPlace ?? false)).map(bar => bar.id).sort();
   }
 
-  // What a screen edge's bars and the border leave on it (BarStacks.edgeOf:
+  // What a screen edge's bars and the border leave on it (BarStacks.stackEdgeOf:
   // reserved, frame, corner, solidZone, insideTaken, inner, facing), integrated
   // menus not counted, the bars out of place (awayOn) absent
   function edgeOn(screen, location) {
-    return BarStacks.edgeOf(root.stackOn(screen, location), Object.assign({}, root.endsOptions, {
+    return BarStacks.stackEdgeOf(root.stackOn(screen, location), Object.assign({}, root.endsOptions, {
       "away": root.awayOn(screen)
     }));
   }
@@ -245,9 +245,16 @@ QtObject {
   function coveredOn(screen, bar) {
     if (!screen)
       return [];
-    return BarStacks.coveredSpans(bar, root.stackOn(screen, ScreenEdge.fromName(bar.edgeName)), PopoutManager.entries, screen.name, root.zoneOn(screen.name, bar.edgeName), {
-      "width": screen.width,
-      "height": screen.height
+    return BarStacks.coveredSpans({
+      "barConfig": bar,
+      "stack": root.stackOn(screen, ScreenEdge.fromName(bar.edgeName)),
+      "claims": PopoutManager.entries,
+      "screenName": screen.name,
+      "zone": root.zoneOn(screen.name, bar.edgeName),
+      "size": {
+        "width": screen.width,
+        "height": screen.height
+      }
     });
   }
 
@@ -260,7 +267,7 @@ QtObject {
   function barStartOn(screen, bar, atStart) {
     const end = atStart ? bar.ends.start : bar.ends.end;
     const side = BarEnds.endEdges(bar)[atStart ? 0 : 1];
-    return root.zoneOn(screen?.name ?? "", side) + end.from - end.reach;
+    return root.zoneOn(screen?.name ?? "", side) + end.yieldLine - end.reach;
   }
 
   // What a surface's end reaching a screen edge (a ScreenEdge) along a

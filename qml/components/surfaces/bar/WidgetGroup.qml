@@ -93,8 +93,8 @@ Item {
 
   // What of the bar its runs read (its shape, grouping, opaque trait,
   // sizes, and the loose gap a widget with no background keeps in a
-  // powerline: BarRuns.context)
-  readonly property var _ctx: BarRuns.context(root.barConfig)
+  // powerline: BarRuns.runLookOf)
+  readonly property var _runLook: BarRuns.runLookOf(root.barConfig)
   // Any of its widgets has something to show (a bar editor chip's)
   readonly property bool hasContent: root._modules.some(m => m.naturalSize > 0)
   // Where each of its widgets is drawn this frame, `{ start, length }` along
@@ -116,7 +116,7 @@ Item {
   // and each widget's background
   WidgetDecorations {
     barConfig: root.barConfig
-    ctx: root._ctx
+    runLook: root._runLook
     hosts: root._modules
     count: root.widgets.length
     allocation: root.solvedSection
@@ -158,7 +158,7 @@ Item {
       trailInset: root.solvedSection.insets[module.index]?.trail ?? 0
       // Hovered and clicked in its background's shape as drawn
       readonly property var _drawnPlace: root.solvedSection.drawPlaces[module.index] ?? null
-      hitShape: module._drawnPlace !== null ? BarRuns.segmentAt(root._ctx, module._drawnPlace) : null
+      hitShape: module._drawnPlace !== null ? BarRuns.segmentAt(root._runLook, module._drawnPlace) : null
       // Its place in the run, for its parts to take as segments of it:
       // their room from what's shown, their shapes from where they're
       // drawn, a tab's ends bounded as its own background's would be

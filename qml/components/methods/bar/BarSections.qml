@@ -3,13 +3,12 @@ pragma Singleton
 import QtQuick
 
 // The sections on the bar (pure): where left, center and right lie, the gaps
-// and joins at their boundaries, each section's room, and which widgets hide
-// when the bar overflows. Calls BarSizes, never back. A joined boundary
-// (sectionJoins) keeps the gap between a section's widgets (`groupSpacing`:
-// none in a powerline, a separator mark's room with marks on) instead of the
-// gap between sections (boundaryGaps), so the two sections' runs read as
-// one. A join is decided from the config's shape and what each widget shows,
-// never from where things land, and never moves the center's centered group
+// at their boundaries, each section's room, and which widgets hide when the
+// bar overflows. Calls BarSizes, never back. A joined boundary (which
+// BarSectionLayout.sectionJoins decides) keeps the gap between a section's
+// widgets (`groupSpacing`: none in a powerline, a separator mark's room with
+// marks on) instead of the gap between sections (boundaryGaps), so the two
+// sections' runs read as one. A join never moves the center's centered group
 // under `lockCenter`.
 QtObject {
   id: root
@@ -97,43 +96,13 @@ QtObject {
     return m.map(v => sumMin > 0 ? v * room / sumMin : 0);
   }
 
-  // Which section boundaries join (sectionJoins): `joinedGap` there, the
-  // sections' own `gap` elsewhere. -> { lc, cr, lr }
+  // Which section boundaries join (BarSectionLayout.sectionJoins):
+  // `joinedGap` there, the sections' own `gap` elsewhere. -> { lc, cr, lr }
   function boundaryGaps(joins, gap, joinedGap) {
     return {
       "lc": joins?.leftCenter ? joinedGap : gap,
       "cr": joins?.centerRight ? joinedGap : gap,
       "lr": joins?.leftRight ? joinedGap : gap
-    };
-  }
-
-  // Which section boundaries join, from the sections' measures (left,
-  // center, right: [{ pref, fill, divides }], a widget's own size without
-  // its insets, which follow the joins): where a spacer pushed a widget
-  // against the next section, a side's (a side with spacers reaches the
-  // center, layoutSections) or the center's (pushing its outer groups out
-  // to the sides, centerSplit). Its widget there then runs on into the
-  // next section's: one merged background, one powerline chain, a
-  // separator mark between them. A boundary no spacer pushes to never
-  // joins, however close it's crowded; nor does one with a spacer or a
-  // divider (a Separator) facing it. Widgets hidden for want of room count
-  // as shown: what's hidden follows the gaps a join sets. Unlocked
-  // (`lockCenter` false), a spacer anywhere packs the sections end to end
-  // (layoutSections), so every boundary joins. -> { leftCenter,
-  // centerRight, leftRight } (leftRight: no center)
-  function sectionJoins(measures, lockCenter) {
-    const shown = s => (measures?.[s] ?? []).filter(m => m.pref > 0 || !!m.fill);
-    const sides = [0, 1, 2].map(s => shown(s));
-    const filled = s => sides[s].some(m => !!m.fill);
-    const widget = m => !!m && !m.fill && !m.divides;
-    const first = s => sides[s][0], last = s => sides[s][sides[s].length - 1];
-    const hasCenter = sides[1].some(m => m.pref > 0);
-    const center = BarSizes.centerSplit(measures?.[1] ?? []);
-    const packed = lockCenter === false && [0, 1, 2].some(filled);
-    return {
-      "leftCenter": hasCenter && (packed || filled(0) || center.leadFills > 0) && widget(last(0)) && widget(first(1)),
-      "centerRight": hasCenter && (packed || filled(2) || center.trailFills > 0) && widget(last(1)) && widget(first(2)),
-      "leftRight": !hasCenter && (filled(0) || filled(2)) && widget(last(0)) && widget(first(2))
     };
   }
 
@@ -177,11 +146,22 @@ QtObject {
   // center with `lockCenter`); its section then also gets `leadShare` and
   // `trailShare`: the room its spacers before and after the pinned group
   // take (centerFillWeights).
-  function layoutSections(pref, min, length, margin, gap, lockCenter, centerHang, fills, centerParts) {
+  function layoutSections(input) {
+    const {
+      pref,
+      min,
+      length,
+      margin,
+      gap,
+      lockCenter,
+      centerHang,
+      fills,
+      centerParts
+    } = input;
     const [m0, m1] = root._margins(margin);
     const g = root._gaps(gap);
     const frame = lockCenter ? root._lockedCenter(pref[1], length, m0, m1, g, centerHang, centerParts) : null;
-    const input = {
+    const inputs = {
       "pref": pref,
       "min": min,
       "length": length,
@@ -195,10 +175,10 @@ QtObject {
     };
     const fitsWhole = root._sum(pref) + root._sideGapsTotal(pref, g) <= length - m0 - m1;
     if (!lockCenter && pref[1] > 0 && fitsWhole && root._sum([0, 1, 2].map(s => fills?.[s] ?? 0)) > 0)
-      return root._packedSections(input);
+      return root._packedSections(inputs);
     if (frame?.split)
-      return root._splitSections(input);
-    return root._centeredSections(input);
+      return root._splitSections(inputs);
+    return root._centeredSections(inputs);
   }
 
   // layoutSections unlocked, with spacers anywhere: nothing is centered.
@@ -359,7 +339,16 @@ QtObject {
   // what's centered; a center with spacers, `centerParts`: its
   // pinned group centered and its outer groups beside it on the halves),
   // the center the whole bar; otherwise what the others and the gaps leave.
-  function sectionRooms(pref, length, margin, gap, lockCenter, centerHang, centerParts) {
+  function sectionRooms(input) {
+    const {
+      pref,
+      length,
+      margin,
+      gap,
+      lockCenter,
+      centerHang,
+      centerParts
+    } = input;
     const [m0, m1] = root._margins(margin);
     const g = root._gaps(gap);
     const room = Math.max(0, length - m0 - m1);
@@ -407,50 +396,18 @@ QtObject {
   // center's dividers (`divides`) are left
   // out of what's centered, as in layoutSections. `gap` is one number or
   // per boundary (boundaryGaps).
-  function overflowHidden(measures, length, margin, gap, spacing, lockCenter) {
-    const [m0, m1] = root._margins(margin);
+  function overflowHidden(input) {
+    const {
+      measures,
+      length
+    } = input;
     const hidden = measures.map(() => []);
-    const kept = s => measures[s].map((m, i) => !hidden[s].includes(i) && (m.pref > 0 || !!m.fill));
-    const spanOf = (s, key) => {
-      const shown = kept(s);
-      return BarSizes.lengthOf(measures[s].map((m, i) => shown[i] ? m[key] : 0), spacing, measures[s].map(m => !!m.fill));
-    };
-    const minSpan = s => spanOf(s, "min");
-    const room = length - m0 - m1 + 0.5;
-    const g = root._gaps(gap);
-
-    // The sections to drop from (in tie order), or null when it all fits
-    const overflowing = () => {
-      if (!lockCenter) {
-        const spans = measures.map((m, s) => minSpan(s));
-        const needed = root._sum(spans) + root._sideGapsTotal(spans, g);
-        return needed > room ? BarSizes.dropTieOrder : null;
-      }
-      if (minSpan(1) > room)
-        return [1];
-      const shown = kept(1);
-      // A center with spacers: its pinned group is centered, its outer
-      // groups take room on the halves at full size, as the center is
-      // never squeezed (layoutSections)
-      const centerParts = BarSizes.centerParts(measures[1], shown, spacing, "pref");
-      const hang = BarSizes.edgeHang(measures[1].map((m, i) => shown[i] ? m.pref : 0), measures[1].map(m => !!m.divides && !m.fill), spacing);
-      const frame = root._lockedCenter(spanOf(1, "pref"), length, m0, m1, g, hang, centerParts);
-      // A side at its minimum and the center's outer group beside it
-      const need = k => {
-        const len = minSpan(2 * k);
-        const toSection = len > 0 ? len + frame.gaps[k] : 0;
-        return toSection + (k === 0 ? frame.lead : frame.trail);
-      };
-      if (need(0) > frame.halves[0] + 0.5)
-        return frame.split ? [0, 1] : [0];
-      if (need(1) > frame.halves[1] + 0.5)
-        return frame.split ? [2, 1] : [2];
-      return null;
-    };
-
+    const inputs = Object.assign({
+      "hidden": hidden
+    }, input);
     const dropped = [];
     let order;
-    while (length > 0 && (order = overflowing())) {
+    while (length > 0 && (order = root._overflowing(inputs))) {
       const drop = root._nextDrop(measures, hidden, order);
       if (!drop)
         break;
@@ -462,10 +419,59 @@ QtObject {
     for (let d = dropped.length - 1; d >= 0; d--) {
       const list = hidden[dropped[d].section];
       list.splice(list.indexOf(dropped[d].index), 1);
-      if (overflowing())
+      if (root._overflowing(inputs))
         list.push(dropped[d].index);
     }
     return hidden;
+  }
+
+  // The sections overflowHidden drops from next (in tie order), or null
+  // when it all fits with the widgets in `hidden` (per section) hidden:
+  // overflowHidden's input and `hidden`
+  function _overflowing(input) {
+    const {
+      measures,
+      hidden,
+      length,
+      margin,
+      gap,
+      spacing,
+      lockCenter
+    } = input;
+    const [m0, m1] = root._margins(margin);
+    const kept = s => measures[s].map((m, i) => !hidden[s].includes(i) && (m.pref > 0 || !!m.fill));
+    const spanOf = (s, key) => {
+      const shown = kept(s);
+      return BarSizes.lengthOf(measures[s].map((m, i) => shown[i] ? m[key] : 0), spacing, measures[s].map(m => !!m.fill));
+    };
+    const minSpan = s => spanOf(s, "min");
+    const room = length - m0 - m1 + 0.5;
+    const g = root._gaps(gap);
+    if (!lockCenter) {
+      const spans = measures.map((m, s) => minSpan(s));
+      const needed = root._sum(spans) + root._sideGapsTotal(spans, g);
+      return needed > room ? BarSizes.dropTieOrder : null;
+    }
+    if (minSpan(1) > room)
+      return [1];
+    const shown = kept(1);
+    // A center with spacers: its pinned group is centered, its outer
+    // groups take room on the halves at full size, as the center is
+    // never squeezed (layoutSections)
+    const centerParts = BarSizes.centerParts(measures[1], shown, spacing, "pref");
+    const hang = BarSizes.edgeHang(measures[1].map((m, i) => shown[i] ? m.pref : 0), measures[1].map(m => !!m.divides && !m.fill), spacing);
+    const frame = root._lockedCenter(spanOf(1, "pref"), length, m0, m1, g, hang, centerParts);
+    // A side at its minimum and the center's outer group beside it
+    const need = k => {
+      const len = minSpan(2 * k);
+      const toSection = len > 0 ? len + frame.gaps[k] : 0;
+      return toSection + (k === 0 ? frame.lead : frame.trail);
+    };
+    if (need(0) > frame.halves[0] + 0.5)
+      return frame.split ? [0, 1] : [0];
+    if (need(1) > frame.halves[1] + 0.5)
+      return frame.split ? [2, 1] : [2];
+    return null;
   }
 
   // The bar's sections, start to end

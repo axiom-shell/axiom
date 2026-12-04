@@ -95,11 +95,30 @@ QtObject {
       requests
     } = input;
     const inputs = result.drawnInputs;
-    const groupPills = inputs.pills ? BarPills.pillRects(groups, inputs.pillGap, 2 * inputs.connectorGap, inputs.joinReach, inputs.length, inputs.joinable) : [];
-    const reach = BarPills.endReaches(groupPills, requests.endReaches, inputs.length, inputs.mergeGap, inputs.connectorGap);
+    const groupPills = inputs.pills ? BarPills.pillRects({
+      "groups": groups,
+      "gap": inputs.pillGap,
+      "apart": 2 * inputs.connectorGap,
+      "reach": inputs.joinReach,
+      "length": inputs.length,
+      "joinable": inputs.joinable
+    }) : [];
+    const reach = BarPills.endReaches({
+      "rects": groupPills,
+      "requests": requests.endReaches,
+      "length": inputs.length,
+      "merge": inputs.mergeGap,
+      "stub": inputs.connectorGap
+    });
     let pillRects = [];
     if (inputs.islands)
-      pillRects = BarPills.islandRects(groups, inputs.islandGap, result.islandStart, result.islandEnd, !inputs.islandPills);
+      pillRects = BarPills.islandRects({
+        "groups": groups,
+        "gap": inputs.islandGap,
+        "limitStart": result.islandStart,
+        "limitEnd": result.islandEnd,
+        "whole": !inputs.islandPills
+      });
     else if (inputs.pills)
       pillRects = reach.rects;
     const wanted = BarPills.onPills(pillRects, requests.stretches).concat(inputs.pills ? reach.stretches : []);

@@ -225,9 +225,22 @@ QtObject {
     });
     let rects = [];
     if (inputs.islands)
-      rects = BarPills.islandRects(grouped.groups, inputs.islandGap, limits.islandStart, limits.islandEnd, !inputs.islandPills);
+      rects = BarPills.islandRects({
+        "groups": grouped.groups,
+        "gap": inputs.islandGap,
+        "limitStart": limits.islandStart,
+        "limitEnd": limits.islandEnd,
+        "whole": !inputs.islandPills
+      });
     else if (inputs.pills)
-      rects = BarPills.pillRects(grouped.groups, inputs.pillGap, 2 * inputs.connectorGap, inputs.joinReach, inputs.length, inputs.joinable);
+      rects = BarPills.pillRects({
+        "groups": grouped.groups,
+        "gap": inputs.pillGap,
+        "apart": 2 * inputs.connectorGap,
+        "reach": inputs.joinReach,
+        "length": inputs.length,
+        "joinable": inputs.joinable
+      });
     const drawn = BarPills.stretchIslands(rects, [], inputs.mergeGap);
     const bounded = inputs.islands ? drawn : [];
     const shared = {

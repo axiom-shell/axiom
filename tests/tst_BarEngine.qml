@@ -448,8 +448,27 @@ TestCase {
       // islandStart and islandEnd 11 and 2551
       const length = Fixtures.chainLengths()[c.bar];
       const merged = BarPills.mergeGroups(c.spans, 4);
-      const groupPills = c.bar === "topIsland/top" ? [] : BarPills.pillRects(merged, 5, 2 * 24, 1.5, length, [true, true]);
-      const pillRects = c.bar === "topIsland/top" ? BarPills.islandRects(merged, 5, 11, 2551, true) : BarPills.endReaches(groupPills, c.requests, length, 4, 24).rects;
+      const groupPills = c.bar === "topIsland/top" ? [] : BarPills.pillRects({
+        "groups": merged,
+        "gap": 5,
+        "apart": 2 * 24,
+        "reach": 1.5,
+        "length": length,
+        "joinable": [true, true]
+      });
+      const pillRects = c.bar === "topIsland/top" ? BarPills.islandRects({
+        "groups": merged,
+        "gap": 5,
+        "limitStart": 11,
+        "limitEnd": 2551,
+        "whole": true
+      }) : BarPills.endReaches({
+        "rects": groupPills,
+        "requests": c.requests,
+        "length": length,
+        "merge": 4,
+        "stub": 24
+      }).rects;
       compare(JSON.stringify(drawn.groupPills), JSON.stringify(groupPills), `${c.name}: groupPills`);
       compare(JSON.stringify(drawn.pillRects), JSON.stringify(pillRects), `${c.name}: pillRects`);
       compare(drawn.sectionReaches, c.reaches, `${c.name}: sectionReaches`);

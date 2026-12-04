@@ -37,10 +37,42 @@ QtObject {
     };
   }
 
+  // Which section boundaries join, from the sections' measures (left,
+  // center, right: [{ pref, fill, divides }], a widget's own size without
+  // its insets, which follow the joins): where a spacer pushed a widget
+  // against the next section, a side's (a side with spacers reaches the
+  // center, BarSections.layoutSections) or the center's (pushing its outer
+  // groups out to the sides, BarSizes.centerSplit). Its widget there then
+  // runs on into the next section's: one merged background, one powerline
+  // chain, a separator mark between them. A boundary no spacer pushes to
+  // never joins, however close it's crowded; nor does one with a spacer or
+  // a divider (a Separator) facing it. Widgets hidden for want of room
+  // count as shown: what's hidden follows the gaps a join sets. A join is
+  // decided from the config's shape and what each widget shows, never from
+  // where things land. Unlocked (`lockCenter` false), a spacer anywhere
+  // packs the sections end to end (BarSections.layoutSections), so every
+  // boundary joins. -> { leftCenter, centerRight, leftRight } (leftRight:
+  // no center)
+  function sectionJoins(measures, lockCenter) {
+    const shown = s => (measures?.[s] ?? []).filter(m => m.pref > 0 || !!m.fill);
+    const sides = [0, 1, 2].map(s => shown(s));
+    const filled = s => sides[s].some(m => !!m.fill);
+    const widget = m => !!m && !m.fill && !m.divides;
+    const first = s => sides[s][0], last = s => sides[s][sides[s].length - 1];
+    const hasCenter = sides[1].some(m => m.pref > 0);
+    const center = BarSizes.centerSplit(measures?.[1] ?? []);
+    const packed = lockCenter === false && [0, 1, 2].some(filled);
+    return {
+      "leftCenter": hasCenter && (packed || filled(0) || center.leadFills > 0) && widget(last(0)) && widget(first(1)),
+      "centerRight": hasCenter && (packed || filled(2) || center.trailFills > 0) && widget(last(1)) && widget(first(2)),
+      "leftRight": !hasCenter && (filled(0) || filled(2)) && widget(last(0)) && widget(first(2))
+    };
+  }
+
   // The joins from the sections' measures by `index` (a hole `null`), their run `flags`,
   // the bar's `barConfig` and a preview's `frame` (previewSectionAlone, else
   // `null`): `{ boundaries, sections }`, the boundaries that join
-  // (BarSections.sectionJoins, over the measures without their insets; none
+  // (sectionJoins, over the measures without their insets; none
   // in a frame) and each section's `{ start, end, startChain, endChain }`,
   // the run carrying on there when both widgets facing it have backgrounds
   function _joinsOf(input) {
@@ -55,7 +87,7 @@ QtObject {
         "boundaries": null,
         "sections": lists.map(() => Object.assign({}, frame.joins))
       };
-    const found = BarSections.sectionJoins(lists.map(list => list.map(measure => ({
+    const found = root.sectionJoins(lists.map(list => list.map(measure => ({
             "pref": measure?.preferred ?? 0,
             "divides": measure?.divides ?? false,
             "fill": measure?.fills ?? false
@@ -83,24 +115,30 @@ QtObject {
 
   // The `{ lead, trail }` room each of a section's `list` of measures keeps
   // at its run's ends (BarSizes.insets) at its `places`, in the bar's run
-  // `ctx` (BarRuns.context) and the `section`'s `{ first, last,
+  // `runLook` (BarRuns.runLookOf) and the `section`'s `{ first, last,
   // startJoined, endJoined }`; a hole keeps none
   function _sectionInsetsOf(input) {
     const {
       list,
       places,
-      ctx,
+      runLook,
       section
     } = input;
     return list.map((measure, i) => measure === null ? {
         "lead": 0,
         "trail": 0
-      } : BarSizes.insets(ctx, places[i], {
-        "background": measure.hasBackground,
-        "segments": measure.segments,
-        "fills": measure.fills,
-        "contentDepth": measure.contentDepth
-      }, i, section));
+      } : BarSizes.insets({
+        "runLook": runLook,
+        "place": places[i],
+        "host": {
+          "background": measure.hasBackground,
+          "segments": measure.segments,
+          "fills": measure.fills,
+          "contentDepth": measure.contentDepth
+        },
+        "index": i,
+        "section": section
+      }));
   }
 
   // Each section's inset places, its run `places`
@@ -115,7 +153,7 @@ QtObject {
       joins,
       barConfig
     } = input;
-    const ctx = BarRuns.context(barConfig);
+    const runLook = BarRuns.runLookOf(barConfig);
     const chained = barConfig.look.grouping === "powerline";
     return lists.map((list, s) => {
       const places = BarSizes.runPlacesIgnoreSizes({
@@ -129,7 +167,7 @@ QtObject {
         "insets": root._sectionInsetsOf({
           "list": list,
           "places": places,
-          "ctx": ctx,
+          "runLook": runLook,
           "section": {
             "first": shown.indexOf(true),
             "last": shown.lastIndexOf(true),
@@ -200,13 +238,13 @@ QtObject {
   // The bar's layout of its sections as `{ sections, shown, weights }`, from
   // their `measures` (_insetMeasuresOf), the bar's `barConfig`, `length` and
   // `margin` (endMargins), the joined `boundaries` and a preview's `frame`
-  // (previewSectionAlone, else `null`: _loneSlotsOf): each section's
-  // `{ hidden, offset, length, room, wantedLength, rules }`, the widgets
-  // hidden for want of room (BarSections.overflowHidden), the sections laid
-  // out and the most room each could have with the others as they are
-  // (layoutSections, sectionRooms) and the length each wants with none
-  // hidden; `shown` flags each widget with something to show and not hidden,
-  // and `weights` are a locked center's spacers' room
+  // (previewSectionAlone: _loneSlotsOf; else `null`: _barSlotsOf): each
+  // section's `{ hidden, offset, length, room, wantedLength, rules }`, the
+  // widgets hidden for want of room (BarSections.overflowHidden), the
+  // sections laid out and the most room each could have with the others as
+  // they are (layoutSections, sectionRooms) and the length each wants with
+  // none hidden; `shown` flags each widget with something to show and not
+  // hidden, and `weights` are a locked center's spacers' room
   // (BarSizes.centerFillWeights of the split center's `leadShare` and
   // `trailShare`), `undefined` otherwise
   function _slotsOf(input) {
@@ -221,7 +259,14 @@ QtObject {
     const spacing = barConfig.groupSpacing;
     const lock = barConfig.lockCenter;
     const gaps = BarSections.boundaryGaps(boundaries, barConfig.widgetGap, spacing);
-    const hidden = frame === null ? BarSections.overflowHidden(measures, length, margin, gaps, spacing, lock) : measures.map(() => []);
+    const hidden = frame === null ? BarSections.overflowHidden({
+      "measures": measures,
+      "length": length,
+      "margin": margin,
+      "gap": gaps,
+      "spacing": spacing,
+      "lockCenter": lock
+    }) : measures.map(() => []);
     const shown = measures.map((list, s) => list.map((m, i) => (m.pref > 0 || m.fill) && !hidden[s].includes(i)));
     const fills = measures.map(list => list.map(m => m.fill));
     const wanted = measures.map((list, s) => BarSizes.lengthOf(list.map(m => m.pref), spacing, fills[s]));
@@ -232,12 +277,53 @@ QtObject {
         "shown": shown,
         "wanted": wanted
       });
+    return root._barSlotsOf(Object.assign({
+      "gaps": gaps,
+      "hidden": hidden,
+      "shown": shown,
+      "fills": fills,
+      "wanted": wanted
+    }, input));
+  }
+
+  // The bar's layout as `_slotsOf` answers it with no `frame`, from
+  // _slotsOf's input and its `gaps`, `hidden`, `shown`, `fills` and
+  // `wanted`: the sections laid out and the most room each could have
+  // (BarSections.layoutSections and sectionRooms, which take the same
+  // `inputs`), a locked center's rule (BarSections.centerLocked) and its
+  // spacers' room
+  function _barSlotsOf(input) {
+    const {
+      measures,
+      barConfig,
+      length,
+      margin,
+      gaps,
+      hidden,
+      shown,
+      fills,
+      wanted
+    } = input;
+    const spacing = barConfig.groupSpacing;
+    const lock = barConfig.lockCenter;
     const lengths = key => measures.map((list, s) => BarSizes.lengthOf(list.map((m, i) => shown[s][i] ? m[key] : 0), spacing, fills[s]));
     const pref = lengths("pref");
     const parts = BarSizes.centerParts(measures[1], shown[1], spacing, "pref");
     const hang = BarSizes.edgeHang(measures[1].map((m, i) => shown[1][i] ? m.pref : 0), measures[1].map(m => m.divides && !m.fill), spacing);
-    const slots = BarSections.layoutSections(pref, lengths("min"), length, margin, gaps, lock, hang, fills.map(list => list.filter(fill => fill).length), parts);
-    const rooms = BarSections.sectionRooms(pref, length, margin, gaps, lock, hang, parts);
+    const inputs = {
+      "pref": pref,
+      "length": length,
+      "margin": margin,
+      "gap": gaps,
+      "lockCenter": lock,
+      "centerHang": hang,
+      "centerParts": parts
+    };
+    const slots = BarSections.layoutSections(Object.assign({
+      "min": lengths("min"),
+      "fills": fills.map(list => list.filter(fill => fill).length)
+    }, inputs));
+    const rooms = BarSections.sectionRooms(inputs);
     const locked = lock ? BarSections.centerLocked({
       "center": pref[1],
       "length": length,
@@ -301,7 +387,13 @@ QtObject {
     return measures.map((list, s) => {
       const fills = list.map(m => m.fill);
       const slot = slots.sections[s];
-      const allocation = BarSizes.allocate(list, slots.shown[s], slot.length, spacing, slots.weights[s]);
+      const allocation = BarSizes.allocate({
+        "measures": list,
+        "shown": slots.shown[s],
+        "maxLength": slot.length,
+        "spacing": spacing,
+        "weights": slots.weights[s]
+      });
       const usedLength = BarSizes.lengthOf(allocation.sizes, spacing, fills);
       const flags = root._drawnFlagsOf({
         "list": lists[s],

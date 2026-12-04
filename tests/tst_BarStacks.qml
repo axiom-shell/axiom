@@ -12,7 +12,7 @@ TestCase {
     return BarEnds.withEnds(bars, opts);
   }
   function edge(bars, name, opts) {
-    return BarStacks.edgeOf(BarStacks.stacksOn(placed(bars, opts), "DP-1")[name], opts);
+    return BarStacks.stackEdgeOf(BarStacks.stacksOn(placed(bars, opts), "DP-1")[name], opts);
   }
 
   function test_a_lone_bar_places_as_before() {
@@ -106,7 +106,7 @@ TestCase {
     })).frame, "none away");
     compare(edge(bars, "top", Object.assign({}, Fixtures.withBorder, {
       "away": []
-    })).inner.id, BarStacks.edgesOn(bars, "DP-1").top.id, "none away: the innermost bar");
+    })).inner.id, BarStacks.innerBarsOn(bars, "DP-1").top.id, "none away: the innermost bar");
     compare(edge(bars, "top", Object.assign({}, Fixtures.withBorder, {
       "away": ["left:solid"]
     })).inner.id, "top:none", "another edge's bars match nothing");
@@ -125,9 +125,9 @@ TestCase {
       }), Fixtures.handBar("left", "pills")];
     const stack = BarStacks.stacksOn(bars, "DP-1").top.map(b => b.id);
     compare(stack, ["top:solid", "top:pills", "top:island", "top:islandPills", "t1", "t2", "loose"]);
-    compare(BarStacks.edgesOn(bars, "DP-1").top.id, "loose", "the innermost");
-    compare(BarStacks.edgesOn(bars, "DP-1").left.id, "left:pills");
-    compare(BarStacks.edgesOn(bars, "DP-1").bottom, null);
+    compare(BarStacks.innerBarsOn(bars, "DP-1").top.id, "loose", "the innermost");
+    compare(BarStacks.innerBarsOn(bars, "DP-1").left.id, "left:pills");
+    compare(BarStacks.innerBarsOn(bars, "DP-1").bottom, null);
   }
 
   function test_stacked_bars_lie_one_inside_the_other() {
@@ -344,7 +344,14 @@ TestCase {
     // The solid bar's popout, grown out of the pill bar, reaching down past
     // the transparent bar: the two bars inside the pill bar give way under it
     const deep = [claim(s.id, [Qt.rect(100, 0, 200, 300)])];
-    compare(BarStacks.coveredSpans(t, stack, deep, "DP-1", 0, size), [
+    compare(BarStacks.coveredSpans({
+      "barConfig": t,
+      "stack": stack,
+      "claims": deep,
+      "screenName": "DP-1",
+      "zone": 0,
+      "size": size
+    }), [
       {
         "id": "popout-" + s.id,
         "barId": s.id,
@@ -354,23 +361,65 @@ TestCase {
         "far": 300
       }
     ]);
-    compare(BarStacks.coveredSpans(f, stack, deep, "DP-1", 0, size).length, 1);
+    compare(BarStacks.coveredSpans({
+      "barConfig": f,
+      "stack": stack,
+      "claims": deep,
+      "screenName": "DP-1",
+      "zone": 0,
+      "size": size
+    }).length, 1);
     // ...never the bar it grows out of (its pill stretches), nor its own
-    compare(BarStacks.coveredSpans(p, stack, deep, "DP-1", 0, size), []);
-    compare(BarStacks.coveredSpans(s, stack, deep, "DP-1", 0, size), []);
+    compare(BarStacks.coveredSpans({
+      "barConfig": p,
+      "stack": stack,
+      "claims": deep,
+      "screenName": "DP-1",
+      "zone": 0,
+      "size": size
+    }), []);
+    compare(BarStacks.coveredSpans({
+      "barConfig": s,
+      "stack": stack,
+      "claims": deep,
+      "screenName": "DP-1",
+      "zone": 0,
+      "size": size
+    }), []);
     // A popout not reaching a bar's band leaves it
-    compare(BarStacks.coveredSpans(t, stack, [claim(s.id, [Qt.rect(100, 0, 200, f.frame - 4)])], "DP-1", 0, size), []);
+    compare(BarStacks.coveredSpans({
+      "barConfig": t,
+      "stack": stack,
+      "claims": [claim(s.id, [Qt.rect(100, 0, 200, f.frame - 4)])],
+      "screenName": "DP-1",
+      "zone": 0,
+      "size": size
+    }), []);
     // Other screens, edges and kinds, and a bar's own or inner popouts
-    compare(BarStacks.coveredSpans(f, stack, [claim(s.id, [Qt.rect(0, 0, 50, 300)], {
-        "screen": "HDMI-A-1"
-      }), claim(s.id, [Qt.rect(0, 0, 50, 300)], {
-        "kind": "menu"
-      }), claim(t.id, [Qt.rect(0, 0, 50, 300)]), claim(f.id, [Qt.rect(0, 0, 50, 300)])], "DP-1", 0, size), []);
+    compare(BarStacks.coveredSpans({
+      "barConfig": f,
+      "stack": stack,
+      "claims": [claim(s.id, [Qt.rect(0, 0, 50, 300)], {
+          "screen": "HDMI-A-1"
+        }), claim(s.id, [Qt.rect(0, 0, 50, 300)], {
+          "kind": "menu"
+        }), claim(t.id, [Qt.rect(0, 0, 50, 300)]), claim(f.id, [Qt.rect(0, 0, 50, 300)])],
+      "screenName": "DP-1",
+      "zone": 0,
+      "size": size
+    }), []);
     // A bottom edge measures across from the screen's bottom
     const low = placed([Fixtures.handBar("bottom", "pills"), Fixtures.handBar("bottom", "island")], Fixtures.withBorder);
-    compare(BarStacks.coveredSpans(low[1], low, [claim(low[0].id, [Qt.rect(400, 500 - 200, 100, 200)], {
-        "edge": "bottom"
-      })], "DP-1", 0, size), [
+    compare(BarStacks.coveredSpans({
+      "barConfig": low[1],
+      "stack": low,
+      "claims": [claim(low[0].id, [Qt.rect(400, 500 - 200, 100, 200)], {
+          "edge": "bottom"
+        })],
+      "screenName": "DP-1",
+      "zone": 0,
+      "size": size
+    }), [
       {
         "id": "popout-" + low[0].id,
         "barId": low[0].id,

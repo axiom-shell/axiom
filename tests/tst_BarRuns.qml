@@ -8,13 +8,13 @@ TestCase {
   name: "BarRuns"
 
   function test_context() {
-    const c = Fixtures.runContext("slant", "powerline", true);
+    const c = Fixtures.runLook("slant", "powerline", true);
     compare([c.grouping, c.opaque, c.thickness, c.looseGap], ["powerline", true, 30, 6]);
-    compare(Fixtures.runContext("slant", "merged").looseGap, 0, "no loose gap off a powerline");
+    compare(Fixtures.runLook("slant", "merged").looseGap, 0, "no loose gap off a powerline");
   }
 
   function test_segment_at_is_the_shapes() {
-    const c = Fixtures.runContext("arrow", "powerline");
+    const c = Fixtures.runLook("arrow", "powerline");
     const place = {
       "index": 1,
       "count": 3
@@ -67,7 +67,7 @@ TestCase {
   }
 
   function test_run_background() {
-    const c = Fixtures.runContext("slant", "merged");
+    const c = Fixtures.runLook("slant", "merged");
     // Widgets 0..2 in one run, carried on from the section before and into
     // the next (places 1..3 of 5)
     const run = {
@@ -79,15 +79,31 @@ TestCase {
           "index": i,
           "count": 5
         }));
-    const b = BarRuns.runBackground(c, run, places, [0, 40, 90], [36, 46, 30], true, 8);
-    compare([b.first, b.last, b.startCap, b.endCap, b.startOpen, b.endOpen, b.reach, b.from, b.to], [0, 2, "flat", "flat", true, true, 8, 0, 128]);
+    const b = BarRuns.runBackground({
+      "runLook": c,
+      "run": run,
+      "places": places,
+      "offsets": [0, 40, 90],
+      "sizes": [36, 46, 30],
+      "endChain": true,
+      "endJoinReach": 8
+    });
+    compare([b.first, b.last, b.startCap, b.endCap, b.startOpen, b.endOpen, b.reach, b.start, b.end], [0, 2, "flat", "flat", true, true, 8, 0, 128]);
     // A run alone in its section: its own caps, closed, no reach
     const alone = [0, 1, 2].map(i => ({
           "index": i,
           "count": 3
         }));
-    const a = BarRuns.runBackground(c, run, alone, [0, 40, 90], [36, 46, 30], true, 8);
-    compare([a.startCap, a.endCap, a.startOpen, a.endOpen, a.reach, a.to], ["slant", "slant", false, false, 0, 120]);
+    const a = BarRuns.runBackground({
+      "runLook": c,
+      "run": run,
+      "places": alone,
+      "offsets": [0, 40, 90],
+      "sizes": [36, 46, 30],
+      "endChain": true,
+      "endJoinReach": 8
+    });
+    compare([a.startCap, a.endCap, a.startOpen, a.endOpen, a.reach, a.end], ["slant", "slant", false, false, 0, 120]);
   }
 
   // A mark in each gap between shown widgets, and after the last where the

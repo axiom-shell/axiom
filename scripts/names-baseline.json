@@ -1112,11 +1112,6 @@
       "resizeEdges:r"
     ]
   },
-  "qml/components/methods/bar/BarEnds.qml": {
-    "object-keys": [
-      "endsOf:from"
-    ]
-  },
   "qml/components/methods/bar/BarEnrich.qml": {
     "unit-suffix": [
       "fontSize:/ 100"
@@ -1136,51 +1131,6 @@
     "object-keys": [
       "palette:from",
       "palette:to"
-    ]
-  },
-  "qml/components/methods/bar/BarPills.qml": {
-    "positional-args": [
-      "endReaches:endReaches",
-      "islandRects:islandRects",
-      "pillRects:pillRects"
-    ]
-  },
-  "qml/components/methods/bar/BarRuns.qml": {
-    "object-keys": [
-      "runBackground:from",
-      "runBackground:to"
-    ],
-    "positional-args": [
-      "runBackground:runBackground"
-    ],
-    "retired": [
-      "runBackground:ctx",
-      "segmentAt:ctx"
-    ]
-  },
-  "qml/components/methods/bar/BarSections.qml": {
-    "positional-args": [
-      "layoutSections:layoutSections",
-      "overflowHidden:overflowHidden",
-      "sectionRooms:sectionRooms"
-    ]
-  },
-  "qml/components/methods/bar/BarSizes.qml": {
-    "positional-args": [
-      "allocate:allocate",
-      "insets:insets"
-    ],
-    "retired": [
-      "insets:ctx"
-    ]
-  },
-  "qml/components/methods/bar/BarStacks.qml": {
-    "getter-pairs": [
-      "edgeOf:edgeOf",
-      "edgesOn:edgesOn"
-    ],
-    "positional-args": [
-      "coveredSpans:coveredSpans"
     ]
   },
   "qml/components/methods/bar/BarTabs.qml": {
@@ -1328,12 +1278,6 @@
   "qml/components/surfaces/bar/WidgetDecorations.qml": {
     "forward-rename": [
       "_vertical:_vertical"
-    ],
-    "retired": [
-      "WidgetDecorations:ctx",
-      "WidgetDecorations:ctx#2",
-      "WidgetDecorations:ctx#3",
-      "ctx:ctx"
     ]
   },
   "qml/components/surfaces/bar/WidgetGroup.qml": {
@@ -2669,8 +2613,7 @@
   "qml/services/ui/ScreenEdgeManager.qml": {
     "getter-pairs": [
       "barOn:barOn",
-      "edgeOn:edgeOn",
-      "edgesFor:edgesFor"
+      "edgeOn:edgeOn"
     ]
   },
   "qml/services/ui/ScreenLayoutEditor.qml": {

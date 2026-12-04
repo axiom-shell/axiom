@@ -18,8 +18,8 @@ Item {
   id: root
 
   required property var barConfig
-  // The section's BarRuns.context
-  required property var ctx
+  // The section's BarRuns.runLookOf
+  required property var runLook
   // Its hosts (BarWidgetHost), in order, and how many widgets it has
   required property var hosts
   required property int count
@@ -54,23 +54,31 @@ Item {
 
   // Merged runs' shared backgrounds, under everything
   Repeater {
-    model: root.ctx.grouping === "merged" ? root.runs.length : 0
+    model: root.runLook.grouping === "merged" ? root.runs.length : 0
 
     delegate: WidgetBackground {
       required property int index
-      readonly property var _run: BarRuns.runBackground(root.ctx, root.runs[index] ?? {
-        "start": 0,
-        "count": 1,
-        "members": [0]
-      }, root.places, root.allocation.offsets, root.allocation.sizes, root.endChain, root.endJoinReach)
+      readonly property var _run: BarRuns.runBackground({
+        "runLook": root.runLook,
+        "run": root.runs[index] ?? {
+          "start": 0,
+          "count": 1,
+          "members": [0]
+        },
+        "places": root.places,
+        "offsets": root.allocation.offsets,
+        "sizes": root.allocation.sizes,
+        "endChain": root.endChain,
+        "endJoinReach": root.endJoinReach
+      })
       readonly property var first: root.hosts[_run.first] ?? null
       readonly property var last: root.hosts[_run.last] ?? null
 
       z: -2
       barConfig: root.barConfig
-      colors: BarsConfig.groupColors(root.barConfig, root.graded ? root.barSpot((_run.from + _run.to) / 2) : -1)
-      gradientStart: root.graded ? root.barSpot(_run.from) : -1
-      gradientEnd: root.graded ? root.barSpot(_run.to) : -1
+      colors: BarsConfig.groupColors(root.barConfig, root.graded ? root.barSpot((_run.start + _run.end) / 2) : -1)
+      gradientStart: root.graded ? root.barSpot(_run.start) : -1
+      gradientEnd: root.graded ? root.barSpot(_run.end) : -1
       startCap: _run.startCap
       endCap: _run.endCap
       startOpen: _run.startOpen
@@ -150,7 +158,7 @@ Item {
       on_ShownChanged: if (_place !== null && _colors !== null)
         _last = _shown
       readonly property var place: _shown?.place ?? null
-      readonly property var segment: BarRuns.segmentAt(root.ctx, place)
+      readonly property var segment: BarRuns.segmentAt(root.runLook, place)
       // Along the section as laid out, back under a powerline neighbour too
       readonly property real _from: (root.allocation.offsets[index] ?? 0) - segment.back
 

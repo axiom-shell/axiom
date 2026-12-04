@@ -157,7 +157,15 @@ QtObject {
   // it, where that end is joinable (`joinable`: [start, end], BarEnds'
   // `joinable`): the frame stands in for its gap. -> [{ start, length,
   // startJoined, endJoined }]
-  function pillRects(groups, gap, apart, reach, length, joinable) {
+  function pillRects(input) {
+    const {
+      groups,
+      gap,
+      apart,
+      reach,
+      length,
+      joinable
+    } = input;
     const grown = (groups ?? []).map(g => ({
           "start": g.start - gap,
           "end": g.end + gap
@@ -185,7 +193,14 @@ QtObject {
   // `whole`, one island from limit to limit. Shaped like pills ({ start,
   // length, startJoined, endJoined }; an island joins nothing), so the pill
   // code reads them.
-  function islandRects(groups, gap, limitStart, limitEnd, whole) {
+  function islandRects(input) {
+    const {
+      groups,
+      gap,
+      limitStart,
+      limitEnd,
+      whole
+    } = input;
     const rect = (start, end) => ({
           "start": start,
           "length": end - start,
@@ -404,7 +419,14 @@ QtObject {
   // request reaches furthest).
   // -> { rects (pills with any stubs, in order), stretches (as stretchOf
   // takes them, indices into rects), startStraight, endStraight }.
-  function endReaches(rects, requests, length, merge, stub) {
+  function endReaches(input) {
+    const {
+      rects,
+      requests,
+      length,
+      merge,
+      stub
+    } = input;
     const out = rects.slice();
     const stretches = [];
     const at = atStart => (requests ?? []).filter(r => r && r.atStart === atStart && (atStart ? r.to > 0.5 : r.to < length - 0.5));
@@ -419,6 +441,14 @@ QtObject {
           "startJoined": true,
           "endJoined": false
         });
+      const end = Math.max(out[0].start + out[0].length, to);
+      stretches.push({
+        "index": 0,
+        "start": 0,
+        "end": end,
+        "startJoined": true,
+        "endSquare": starts.some(r => (r.square ?? false) && r.to >= end - 0.5)
+      });
     }
     if (ends.length > 0) {
       const to = Math.min(...ends.map(r => r.to));
@@ -430,21 +460,7 @@ QtObject {
           "startJoined": false,
           "endJoined": true
         });
-    }
-    if (starts.length > 0) {
-      const first = out[0];
-      const end = Math.max(first.start + first.length, Math.max(...starts.map(r => r.to)));
-      stretches.push({
-        "index": 0,
-        "start": 0,
-        "end": end,
-        "startJoined": true,
-        "endSquare": starts.some(r => (r.square ?? false) && r.to >= end - 0.5)
-      });
-    }
-    if (ends.length > 0) {
-      const last = out[out.length - 1];
-      const start = Math.min(last.start, Math.min(...ends.map(r => r.to)));
+      const start = Math.min(out[out.length - 1].start, to);
       stretches.push({
         "index": out.length - 1,
         "start": start,
