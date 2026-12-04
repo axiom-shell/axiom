@@ -94,7 +94,7 @@ BarWidget {
         const gib = SystemManager.memUsedBytes / Utils.bytesPerGiB;
         return {
           "icon": "memory_alt",
-          "value": p.memoryFormat === "used" ? gib.toFixed(root.isVertical && gib >= 10 ? 0 : 1) + "G" : `${SystemManager.memUsage}%`,
+          "value": p.memoryFormat === "used" ? gib.toFixed(root.vertical && gib >= 10 ? 0 : 1) + "G" : `${SystemManager.memUsage}%`,
           "widest": p.memoryFormat === "used" ? "00.0G" : "00%",
           "level": SystemManager.memUsage
         };

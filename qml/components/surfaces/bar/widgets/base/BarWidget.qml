@@ -169,22 +169,22 @@ Item {
   // Kept at the start of its drawn size while that catches up with a new
   // one, rather than centred in it: for a widget that grows and shrinks at
   // its end, whose start shouldn't drift meanwhile (Workspaces' strip)
-  property bool pinStart: false
+  property bool startPinned: false
   // With a background, it lays its own parts out as segments of the bar's
   // run (Workspaces' cells with its Background off): its background draws
   // no box, its host keeps no cap room for it, and it's told its place in
   // the run (`runPlace`), from which its parts take their shapes
   // (BarCells.cellShape, cellRoom)
   property bool segmented: false
-  readonly property bool isVertical: barConfig.vertical
+  readonly property bool vertical: barConfig.vertical
   // Where a point `along` the bar from `item`'s start (an item inside it)
   // sits along the bar (0-1), or -1 without a gradient. Read when what
   // places the point changes: mapping isn't a binding.
   function barSpotOf(item: Item, along: real): real {
     if (root.barLength <= 0)
       return -1;
-    const point = item.mapToItem(root, root.isVertical ? 0 : along, root.isVertical ? along : 0);
-    return BarGradient.spot(root.isVertical ? point.y : point.x, 0, root.barOffset, root.barLength);
+    const point = item.mapToItem(root, root.vertical ? 0 : along, root.vertical ? along : 0);
+    return BarGradient.spot(root.vertical ? point.y : point.x, 0, root.barOffset, root.barLength);
   }
 
   // The colors it draws in (WidgetLook): `colors` as they are (muted and
@@ -196,12 +196,12 @@ Item {
   readonly property var paint: look.paint
   // How its value is drawn: the display style of `appearance` as it can
   // draw it now (ValueGraphics.resolvedStyle), "label" with none
-  readonly property string valueStyle: root.appearance ? ValueGraphics.resolvedStyle(root.appearance.style, root.isVertical, root.history !== null, root.ratio) : "label"
+  readonly property string valueStyle: root.appearance ? ValueGraphics.resolvedStyle(root.appearance.style, root.vertical, root.history !== null, root.ratio) : "label"
   // Its row's, in the widget's coordinates, and its smallest main-axis size
   // (down to its icon in a row; else the size it takes)
   readonly property alias iconRect: row.iconRect
   readonly property alias iconMiddle: row.iconMiddle
-  readonly property real minimumSize: root._mode === "row" ? row.minimumSize : root.isVertical ? root.implicitHeight : root.implicitWidth
+  readonly property real minimumSize: root._mode === "row" ? row.minimumSize : root.vertical ? root.implicitHeight : root.implicitWidth
   // 0-1, how far it has pulsed toward its muted self (while `pulsing`)
   property real pulse: 0
 
@@ -246,16 +246,16 @@ Item {
   property rect splitPart: root._mode === "own" ? head.splitPart : root._mode === "segments" ? ((segments.item as WidgetSegments)?.splitPart ?? Qt.rect(0, 0, 0, 0)) : root._mode === "row" ? row.splitPart : Qt.rect(0, 0, 0, 0)
   property var innerSplits: root._mode === "segments" ? ((segments.item as WidgetSegments)?.innerSplits ?? []) : []
   // The room its row keeps for a graphic before its icon, or a spinner
-  property real leadLength: root.busy ? (root.isVertical ? spinner.implicitHeight : spinner.implicitWidth) : graphic.drawn ? graphic.length : 0
+  property real leadLength: root.busy ? (root.vertical ? spinner.implicitHeight : spinner.implicitWidth) : graphic.drawn ? graphic.length : 0
   // The color its row's icon draws in: its icon field's, else its colors'
   property color _rowIconColor: root.iconField !== "" ? root.paint.field(root.iconField, "icon") : root.paint.icon
 
   // Its own content's place along it, centred with its head, and its length
-  readonly property real _ownLength: root.isVertical ? ((own.item as Item)?.implicitHeight ?? 0) : ((own.item as Item)?.implicitWidth ?? 0)
-  readonly property real _ownStart: Math.round(((root.isVertical ? root.height : root.width) - head.length - root._ownLength) / 2)
+  readonly property real _ownLength: root.vertical ? ((own.item as Item)?.implicitHeight ?? 0) : ((own.item as Item)?.implicitWidth ?? 0)
+  readonly property real _ownStart: Math.round(((root.vertical ? root.height : root.width) - head.length - root._ownLength) / 2)
 
-  implicitWidth: root._mode === "own" ? (root.isVertical ? root.barConfig.thickness : head.length + root._ownLength + root.barConfig.innerPadding * 2) : root._mode === "segments" ? ((segments.item as WidgetSegments)?.implicitWidth ?? 0) : row.implicitWidth
-  implicitHeight: root._mode === "own" ? (root.isVertical ? head.length + root._ownLength + root.barConfig.innerPadding * 2 : root.barConfig.thickness) : root._mode === "segments" ? ((segments.item as WidgetSegments)?.implicitHeight ?? 0) : row.implicitHeight
+  implicitWidth: root._mode === "own" ? (root.vertical ? root.barConfig.thickness : head.length + root._ownLength + root.barConfig.innerPadding * 2) : root._mode === "segments" ? ((segments.item as WidgetSegments)?.implicitWidth ?? 0) : row.implicitWidth
+  implicitHeight: root._mode === "own" ? (root.vertical ? head.length + root._ownLength + root.barConfig.innerPadding * 2 : root.barConfig.thickness) : root._mode === "segments" ? ((segments.item as WidgetSegments)?.implicitHeight ?? 0) : row.implicitHeight
 
   WidgetLook {
     id: look
@@ -269,7 +269,7 @@ Item {
     pulse: root.pulse
     splits: root.splits
     level: root.backgroundLevel >= 0
-    length: root.isVertical ? root.height : root.width
+    length: root.vertical ? root.height : root.width
     hovered: root.fillsOnHover && (root.hitArea?.hovered ?? false)
   }
 
@@ -281,7 +281,7 @@ Item {
     hidden: root.hidden || root._mode !== "row"
     padding: root.barConfig.innerPadding
     thickness: root.barConfig.thickness
-    isVertical: root.isVertical
+    vertical: root.vertical
     fontSize: root.barConfig.fontSize
     // The icon's gap to its label (6 px at the default inner spacing of 4)
     spacing: root.barConfig.iconGap
@@ -321,7 +321,7 @@ Item {
     minimumText: root.minimumText
     segmentCount: root.appearance?.segments ?? 5
     preferredLength: root.appearance?.width ?? 0
-    vertical: root.isVertical
+    vertical: root.vertical
     thickness: root.barConfig.thickness
     room: ValueGraphics.boxRoom(root.barConfig.thickness, BarShapes.boxBand(root.barConfig.look.shape))
     fontSize: root.barConfig.fontSize
@@ -359,8 +359,8 @@ Item {
     id: own
     active: root._mode === "own"
     sourceComponent: root.ownContent
-    x: root.isVertical ? Math.round((root.width - width) / 2) : root._ownStart + head.length
-    y: root.isVertical ? root._ownStart + head.length : Math.round((root.height - height) / 2)
+    x: root.vertical ? Math.round((root.width - width) / 2) : root._ownStart + head.length
+    y: root.vertical ? root._ownStart + head.length : Math.round((root.height - height) / 2)
   }
 
   // Several values, each its own row
@@ -374,7 +374,7 @@ Item {
       dataOf: root.segmentData
       paint: root.paint
       appearance: root.appearance
-      isVertical: root.isVertical
+      vertical: root.vertical
     }
   }
 

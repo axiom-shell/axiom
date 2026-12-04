@@ -19,9 +19,9 @@ BarWidget {
   // No laptop battery: the lowest peripheral stands in
   readonly property var stand: BatteryManager.isAvailable || !root.peripheralsShown ? null : BatteryManager.lowestPeripheral
   // From UPower's display device (services/system/BatteryManager.qml)
-  readonly property bool isCharging: root.stand === null && BatteryManager.isCharging
+  readonly property bool charging: root.stand === null && BatteryManager.isCharging
   readonly property int percentage: root.stand?.percentage ?? BatteryManager.percentage
-  readonly property string timeRemaining: root.stand !== null ? "" : isCharging ? BatteryManager.timeToFull : BatteryManager.timeRemaining
+  readonly property string timeRemaining: root.stand !== null ? "" : charging ? BatteryManager.timeToFull : BatteryManager.timeRemaining
   readonly property string level: root.stand?.level ?? BatteryManager.level
   // No battery at all (a desktop with none connected): collapse to
   // nothing, so a default bar can carry the widget on any machine
@@ -34,7 +34,7 @@ BarWidget {
   ratio: percentage / 100
   subtext: timeRemaining
 
-  accentField: isCharging ? "chargingColor" : root.level === "critical" ? "criticalColor" : root.level === "low" ? "lowColor" : "backgroundColor"
+  accentField: charging ? "chargingColor" : root.level === "critical" ? "criticalColor" : root.level === "low" ? "lowColor" : "backgroundColor"
 
   iconScale: 1.1
   textScale: 0.9
@@ -42,10 +42,10 @@ BarWidget {
   function getBatteryStatus() {
     const lines = [];
     if (BatteryManager.isAvailable) {
-      let status = I18n.tr(isCharging ? "Charging" : "Discharging");
+      let status = I18n.tr(charging ? "Charging" : "Discharging");
       let details = I18n.tr("{0}: {1}%", status, percentage);
       if (timeRemaining) {
-        details += " " + (isCharging ? I18n.tr("({0} to full)", timeRemaining) : I18n.tr("({0} remaining)", timeRemaining));
+        details += " " + (charging ? I18n.tr("({0} to full)", timeRemaining) : I18n.tr("({0} remaining)", timeRemaining));
       }
       lines.push(details);
     }
@@ -68,7 +68,7 @@ BarWidget {
   }
 
   // Charging: a slow colour pulse
-  pulsing: root.isCharging
+  pulsing: root.charging
 
   clickable: true
   // An answer: a toast that isn't kept

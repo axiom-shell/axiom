@@ -163,7 +163,7 @@ PopoutWrapperBase {
       layer: menuSlot.layer
       edge: root.edge
     }
-    readonly property bool backed: BlurManager.backsOn(root.screen, menuSlot.onOverlayLayer) && placeOnScreen.origin !== null
+    readonly property bool backed: BlurManager.backsOn(root.screen, menuSlot.inOverlayLayer) && placeOnScreen.origin !== null
     // Its top-left on its screen, or null while unknown (a wallpaper
     // picker's click point)
     readonly property var screenOrigin: placeOnScreen.origin

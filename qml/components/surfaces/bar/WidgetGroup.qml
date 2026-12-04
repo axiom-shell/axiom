@@ -31,7 +31,7 @@ Item {
   // A powerline's widgets touch (BarEngine.model)
   readonly property int spacing: root.barConfig.groupSpacing
 
-  readonly property bool isVertical: barConfig.vertical
+  readonly property bool vertical: barConfig.vertical
 
   // Tabs (the look's shape tab): backgrounds reach `tabReach` past the
   // widgets' outer side, out to the edge they hang from, their ends
@@ -101,7 +101,7 @@ Item {
   // the section by its `widget:<id>` key: what the bar's drawing follows
   readonly property var gliding: Object.assign({}, ...root._modules.map(m => ({
         ["widget:" + m.layoutMeasure.widgetId]: {
-          "start": root.isVertical ? m.y : m.x,
+          "start": root.vertical ? m.y : m.x,
           "length": m.drawnLength
         }
       })))
@@ -109,8 +109,8 @@ Item {
   // past its last (set by BarContainer): the separator mark in that gap
   property real endJoinReach: 0
 
-  implicitWidth: isVertical ? root.barConfig.thickness : root.solvedSection.usedLength
-  implicitHeight: isVertical ? root.solvedSection.usedLength : root.barConfig.thickness
+  implicitWidth: vertical ? root.barConfig.thickness : root.solvedSection.usedLength
+  implicitHeight: vertical ? root.solvedSection.usedLength : root.barConfig.thickness
 
   // Under its widgets: the merged runs' backgrounds, the separator marks
   // and each widget's background
@@ -192,8 +192,8 @@ Item {
       ready: root.solvedSection.sizes[module.index] !== undefined
       mainSize: root.solvedSection.sizes[module.index] ?? 0
       shown: root.solvedSection.visible[module.index] ?? false
-      x: root.isVertical ? 0 : module._offset
-      y: root.isVertical ? module._offset : 0
+      x: root.vertical ? 0 : module._offset
+      y: root.vertical ? module._offset : 0
     }
   }
 }

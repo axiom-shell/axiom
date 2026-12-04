@@ -40,8 +40,8 @@ Loader {
   property int chainFirst: 0
   property int chainCount: cells
 
-  readonly property bool isVertical: barConfig.vertical
-  readonly property real cell: cellLook.thickness
+  readonly property bool vertical: barConfig.vertical
+  readonly property real thickness: cellLook.thickness
   readonly property bool stripVertical: stripDirection === "vertical"
   // Its windows a rule doesn't hide from workspace icons
   readonly property var _strip: root.active ? WindowRulesManager.shownIn("workspaces", CompositorManager.stripWindows(root.workspaceId, root.stripVertical)) : []
@@ -60,14 +60,14 @@ Loader {
 
   sourceComponent: Grid {
     // Only what's shown: a Grid keeps spacing for an empty column or row
-    rows: root.isVertical && root._divided ? 2 : 1
-    columns: !root.isVertical && root._divided ? 2 : 1
+    rows: root.vertical && root._divided ? 2 : 1
+    columns: !root.vertical && root._divided ? 2 : 1
     spacing: root.barConfig.innerGap
 
     StripDivider {
       visible: root._divided
       barConfig: root.barConfig
-      cell: root.cell
+      cell: root.thickness
     }
 
     // Clipped: a longer strip fading out is held to the new one's length,
@@ -75,7 +75,7 @@ Loader {
     // back under the one before, a flared tab's fillets past its ends, out
     // to a tab's edge)
     MarginClip {
-      readonly property var _margins: BarCells.cellMargins(root._shapeOf(root.chainFirst), root._shapeOf(root.chainFirst + root.cells - 1), root.isVertical)
+      readonly property var _margins: BarCells.cellMargins(root._shapeOf(root.chainFirst), root._shapeOf(root.chainFirst + root.cells - 1), root.vertical)
 
       implicitWidth: fade.implicitWidth
       implicitHeight: fade.implicitHeight
@@ -108,7 +108,7 @@ Loader {
       cellLook: root.cellLook
       workspaceId: value
       stripVertical: root.stripVertical
-      isVertical: root.isVertical
+      vertical: root.vertical
       placed: root.x + root.y
       clickable: root.clickable
       hitArea: root.hitArea
@@ -126,7 +126,7 @@ Loader {
       cellLook: root.cellLook
       workspaceId: value
       stripVertical: root.stripVertical
-      isVertical: root.isVertical
+      vertical: root.vertical
       placed: root.x + root.y
       clickable: root.clickable
       hitArea: root.hitArea

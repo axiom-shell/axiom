@@ -39,9 +39,9 @@ Item {
   property int chainFirst: 0
   property int chainCount: ids.length
 
-  readonly property bool isVertical: barConfig.vertical
+  readonly property bool vertical: barConfig.vertical
   // Between cells, chained in a powerline as segments
-  readonly property real spacing: cellLook.gap
+  readonly property real gap: cellLook.gap
   // Each cell's shape as a segment of the run and the room it keeps clear
   // of its caps, else null. A cell after the widget's first starts square
   // beneath the one before where their boxes hide what's under them (drawn
@@ -59,13 +59,12 @@ Item {
   // What each cell shows (CellContents.of), in `ids` order
   readonly property var _contents: ids.map(id => contents.of(id, root.activeIcons || id !== root.activeId))
   readonly property var _lengths: WorkspaceCells.roomed(_contents.map(c => c.length), _rooms)
-  readonly property var _layout: WorkspaceCells.layout(_lengths, spacing, _activeIndex, properties.wideActive ? cellLook.length : 0)
+  readonly property var _layout: WorkspaceCells.layout(_lengths, gap, _activeIndex, properties.wideActive ? cellLook.length : 0)
   // Measured from the cells' lengths to be, never their gliding ones
   // (docs/dev/bar.md › Invariants), and clipped to it: a cell that left the
   // active state still shrinking, the active box wrapping past an end
-  readonly property real _measured: _layout.total
-  implicitWidth: isVertical ? cells.implicitWidth : _measured
-  implicitHeight: isVertical ? _measured : cells.implicitHeight
+  implicitWidth: vertical ? cells.implicitWidth : _layout.total
+  implicitHeight: vertical ? _layout.total : cells.implicitHeight
 
   // A step past one end is coming: the active box leaves that end and
   // comes in at the other
@@ -129,7 +128,7 @@ Item {
   // segments (BarCells.cellMargins): back under the one before, a flared
   // tab's fillets past its ends, out to a tab's edge
   MarginClip {
-    readonly property var _margins: BarCells.cellMargins(root._shapes?.[0] ?? null, root._shapes?.[root.ids.length - 1] ?? null, root.isVertical)
+    readonly property var _margins: BarCells.cellMargins(root._shapes?.[0] ?? null, root._shapes?.[root.ids.length - 1] ?? null, root.vertical)
 
     anchors.fill: parent
     leftMargin: _margins.left
@@ -155,12 +154,12 @@ Item {
           z: -index
           barConfig: root.barConfig
           cellLook: root.cellLook
-          isActive: wsId === root.activeId
+          active: wsId === root.activeId
           indicated: indicator.slides
           lit: wsId === root.hoveredId
-          look: root._look(index, isActive && !indicator.slides, backgroundCell.lit)
+          look: root._look(index, active && !indicator.slides, backgroundCell.lit)
           urgent: root._contents[index]?.urgent ?? false
-          pulsing: (root._contents[index]?.urgent ?? false) && !isActive && urgentPulse.pulsing
+          pulsing: (root._contents[index]?.urgent ?? false) && !active && urgentPulse.pulsing
           pulse: pulsing ? urgentPulse.value : 0
           mutedLook: pulsing ? root._look(index, false, backgroundCell.lit, true) : null
           thickness: root.cellLook.thickness
@@ -181,7 +180,7 @@ Item {
       thickness: root.cellLook.thickness
       lengths: root._lengths
       extra: root.properties.wideActive ? root.cellLook.length : 0
-      spacing: root.spacing
+      spacing: root.gap
       shape: indicator.index >= 0 ? root.cellLook.shapeOf(root.chainFirst + indicator.index, root.chainCount, false, root.cellLook.content) : null
       slice: root._activeSlice(indicator.look, indicator.index)
     }
@@ -191,9 +190,9 @@ Item {
       // -1: as many as there are cells, so a cell added before a count
       // would follow can't overflow the grid. Each 1 waits for the other to
       // leave it, so a bar turning never makes it 1 by 1
-      rows: !root.isVertical && columns === -1 ? 1 : -1
-      columns: root.isVertical && rows === -1 ? 1 : -1
-      spacing: root.spacing
+      rows: !root.vertical && columns === -1 ? 1 : -1
+      columns: root.vertical && rows === -1 ? 1 : -1
+      spacing: root.gap
 
       Repeater {
         model: root.ids.length
@@ -208,10 +207,10 @@ Item {
           hitArea: root.hitArea
           barConfig: root.barConfig
           cellLook: root.cellLook
-          isActive: wsId === root.activeId
-          look: root._look(index, isActive, contentCell.lit)
+          active: wsId === root.activeId
+          look: root._look(index, active, contentCell.lit)
           urgent: _content?.urgent ?? false
-          pulsing: (_content?.urgent ?? false) && !isActive && urgentPulse.pulsing
+          pulsing: (_content?.urgent ?? false) && !active && urgentPulse.pulsing
           pulse: pulsing ? urgentPulse.value : 0
           mutedLook: pulsing ? root._look(index, false, contentCell.lit, true) : null
           thickness: root.cellLook.thickness

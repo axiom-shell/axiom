@@ -749,8 +749,8 @@ TestCase {
   // How cells show: a box of their own off a run, in a merged run on the
   // bar only where they still box themselves; framed by a box or a line
   function test_cell_look() {
-    const flags = (look, solid, onBar) => {
-      const c = BarCells.cellLook(look, solid, onBar);
+    const flags = (look, solid, inBarWidget) => {
+      const c = BarCells.cellLook(look, solid, inBarWidget);
       return [c.boxedInRun, c.opaque, c.boxes, c.boxed, c.framed, c.slides, c.clearsActive];
     };
     const filled = cellLookOf("separate", {});

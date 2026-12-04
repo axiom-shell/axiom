@@ -325,17 +325,8 @@
       "OverlayPanel:keptTimer"
     ]
   },
-  "qml/components/hosts/popout/BarPopouts.qml": {
-    "handler-shaped-property": [
-      "onOverlayLayer:onOverlayLayer"
-    ],
-    "spelling": [
-      "anchorCentre:anchorCentre"
-    ]
-  },
   "qml/components/hosts/popout/EdgePlacement.qml": {
     "handler-shaped-property": [
-      "onOverlayLayer:onOverlayLayer",
       "onPill:onPill"
     ],
     "retired": [
@@ -347,9 +338,6 @@
     ]
   },
   "qml/components/hosts/popout/EdgePopout.qml": {
-    "handler-shaped-property": [
-      "onOverlayLayer:onOverlayLayer"
-    ],
     "retired": [
       "startInset:insetStart",
       "startStrokeInset:strokeInsetStart"
@@ -391,11 +379,6 @@
       "ShapeShadow:bakeTimer"
     ]
   },
-  "qml/components/hosts/popout/SubPopout.qml": {
-    "handler-shaped-property": [
-      "SubPopout:onOverlayLayer"
-    ]
-  },
   "qml/components/hosts/popout/SubmenuSide.qml": {
     "spelling": [
       "boxCentreX:boxCentreX",
@@ -405,11 +388,6 @@
   "qml/components/hosts/window/LayerOrigin.qml": {
     "timer-name": [
       "_timeout:_timeout"
-    ]
-  },
-  "qml/components/hosts/window/LayerSlot.qml": {
-    "handler-shaped-property": [
-      "onOverlayLayer:onOverlayLayer"
     ]
   },
   "qml/components/methods/AudioDevices.qml": {
@@ -1246,76 +1224,9 @@
       "iconOf:iconOf"
     ]
   },
-  "qml/components/surfaces/bar/BarContainer.qml": {
-    "bool-is-prefix": [
-      "isVertical:isVertical"
-    ],
-    "collection-suffix": [
-      "_endReachList:_endReachList",
-      "_openingList:_openingList"
-    ],
-    "forward-rename": [
-      "isVertical:isVertical",
-      "islands:islands"
-    ],
-    "getter-pairs": [
-      "barAt:barAt"
-    ]
-  },
-  "qml/components/surfaces/bar/BarWidgetHost.qml": {
-    "bool-is-prefix": [
-      "isVertical:isVertical"
-    ],
-    "forward-rename": [
-      "isVertical:isVertical"
-    ]
-  },
-  "qml/components/surfaces/bar/BarWindow.qml": {
-    "handler-shaped-property": [
-      "onOverlayLayer:onOverlayLayer"
-    ]
-  },
-  "qml/components/surfaces/bar/WidgetDecorations.qml": {
-    "forward-rename": [
-      "_vertical:_vertical"
-    ]
-  },
-  "qml/components/surfaces/bar/WidgetGroup.qml": {
-    "bool-is-prefix": [
-      "isVertical:isVertical"
-    ],
-    "forward-rename": [
-      "isVertical:isVertical"
-    ]
-  },
-  "qml/components/surfaces/bar/look/CellLook.qml": {
-    "handler-shaped-property": [
-      "onBar:onBar"
-    ]
-  },
-  "qml/components/surfaces/bar/look/OutlineStroke.qml": {
-    "forward-rename": [
-      "_length:_length",
-      "_tab:_tab",
-      "_vertical:_vertical"
-    ]
-  },
-  "qml/components/surfaces/bar/look/WidgetBackground.qml": {
-    "forward-rename": [
-      "_look:_look"
-    ]
-  },
   "qml/components/surfaces/bar/widgets/Battery/Battery.qml": {
-    "bool-is-prefix": [
-      "isCharging:isCharging"
-    ],
     "unit-suffix": [
       "Battery:/ 100"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Button/Button.qml": {
-    "timer-name": [
-      "Button:labelRefresh"
     ]
   },
   "qml/components/surfaces/bar/widgets/ClaudeUsage/ClaudeUsage.qml": {
@@ -1326,11 +1237,6 @@
   "qml/components/surfaces/bar/widgets/Network/Network.qml": {
     "unit-suffix": [
       "Network:/ 100"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Notifications/Notifications.qml": {
-    "forward-rename": [
-      "labelKind:labelKind"
     ]
   },
   "qml/components/surfaces/bar/widgets/Separator/Separator.qml": {
@@ -1344,126 +1250,10 @@
       "SystemStats:/ 100#2"
     ]
   },
-  "qml/components/surfaces/bar/widgets/SystemTray/SystemTray.qml": {
-    "forward-rename": [
-      "spacing:spacing"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Tailscale/Tailscale.qml": {
-    "bool-is-prefix": [
-      "isConnected:isConnected"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Workspaces/ActiveCellIndicator.qml": {
-    "bool-is-prefix": [
-      "isVertical:isVertical"
-    ],
-    "forward-rename": [
-      "boxed:boxed",
-      "isVertical:isVertical"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Workspaces/ActiveStrip.qml": {
-    "bool-is-prefix": [
-      "isVertical:isVertical"
-    ],
-    "forward-rename": [
-      "cell:cell",
-      "isVertical:isVertical"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Workspaces/SpecialCells.qml": {
-    "bool-is-prefix": [
-      "isVertical:isVertical"
-    ],
-    "forward-rename": [
-      "isVertical:isVertical"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Workspaces/StripWindows.qml": {
-    "bool-is-prefix": [
-      "isVertical:isVertical"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Workspaces/StripWindowsBox.qml": {
-    "bool-is-prefix": [
-      "StripWindowsBox:isFocused",
-      "isVertical:isVertical"
-    ],
-    "forward-rename": [
-      "_iconRoom:_iconRoom",
-      "_iconSpacing:_iconSpacing"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Workspaces/WorkspaceCell.qml": {
-    "bool-is-prefix": [
-      "isActive:isActive",
-      "isVertical:isVertical"
-    ],
-    "forward-rename": [
-      "_framed:_framed",
-      "isVertical:isVertical"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Workspaces/WorkspaceCellRow.qml": {
-    "bool-is-prefix": [
-      "isVertical:isVertical"
-    ],
-    "forward-rename": [
-      "_measured:_measured",
-      "isVertical:isVertical",
-      "spacing:spacing"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Workspaces/WorkspaceGridStrip.qml": {
-    "bool-is-prefix": [
-      "isVertical:isVertical"
-    ],
-    "forward-rename": [
-      "isVertical:isVertical"
-    ],
-    "getter-pairs": [
-      "placeOf:placeOf"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Workspaces/WorkspaceStrip.qml": {
-    "bool-is-prefix": [
-      "isVertical:isVertical"
-    ],
-    "forward-rename": [
-      "isVertical:isVertical"
-    ]
-  },
   "qml/components/surfaces/bar/widgets/base/AudioLevelWidget.qml": {
     "unit-suffix": [
       "AudioLevelWidget:/ 100",
       "maxVolume:/ 100"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/base/BarWidget.qml": {
-    "bool-is-prefix": [
-      "isVertical:isVertical"
-    ],
-    "forward-rename": [
-      "isVertical:isVertical"
-    ],
-    "side-order": [
-      "pinStart:pinStart"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/base/IconTextRow.qml": {
-    "bool-is-prefix": [
-      "isVertical:isVertical"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/base/ValueGraphic.qml": {
-    "spelling": [
-      "ValueGraphic:centre"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/base/WidgetSegments.qml": {
-    "bool-is-prefix": [
-      "isVertical:isVertical"
     ]
   },
   "qml/components/surfaces/border/RoundedBorders.qml": {
@@ -1516,10 +1306,6 @@
     ]
   },
   "qml/components/surfaces/menu/FreeMenu.qml": {
-    "handler-shaped-property": [
-      "FreeMenu:onOverlayLayer",
-      "onOverlayLayer:onOverlayLayer"
-    ],
     "timer-name": [
       "graceTimer:graceTimer"
     ]
@@ -2612,7 +2398,6 @@
   },
   "qml/services/ui/ScreenEdgeManager.qml": {
     "getter-pairs": [
-      "barOn:barOn",
       "edgeOn:edgeOn"
     ]
   },

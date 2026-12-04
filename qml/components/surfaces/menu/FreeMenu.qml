@@ -72,7 +72,7 @@ PopoutWrapperBase {
   // box was (an instant fade)
   readonly property string animation: root.popped ? "fade" : root.menu.animation
   // Its window is on the Overlay layer now (SubPopout reads it)
-  readonly property bool onOverlayLayer: menuSlot.onOverlayLayer
+  readonly property bool inOverlayLayer: menuSlot.inOverlayLayer
 
   // What's kept clear at each screen edge: what's reserved there, and the
   // gap windows keep from it
@@ -287,9 +287,9 @@ PopoutWrapperBase {
     readonly property bool startStraightJoin: false
     readonly property bool endStraightJoin: false
     readonly property int backfill: root._free.backfill
-    readonly property bool onOverlayLayer: root.onOverlayLayer
+    readonly property bool inOverlayLayer: root.inOverlayLayer
     readonly property var origin: placeOnScreen.origin
-    readonly property bool backed: BlurManager.backsOn(root.screen, root.onOverlayLayer) && placeOnScreen.origin !== null && !root.scaling
+    readonly property bool backed: BlurManager.backsOn(root.screen, root.inOverlayLayer) && placeOnScreen.origin !== null && !root.scaling
     readonly property bool opaque: BlurManager.opaqueOn(root.screen)
     readonly property var shadowLook: BarStyle.look
     readonly property var submenuJoin: null

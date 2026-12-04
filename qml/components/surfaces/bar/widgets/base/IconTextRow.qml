@@ -22,7 +22,7 @@ Item {
   // Set from the bar's barConfig: its padding, the orientation and the
   // thickness across the bar
   property int padding: 0
-  property bool isVertical: false
+  property bool vertical: false
   property int thickness: 0
   // Content never draws outside it
   clip: true
@@ -62,7 +62,7 @@ Item {
   // On a vertical bar, the label upright under the icon instead of turned
   // along the bar (SystemStats' small values)
   property bool uprightLabel: false
-  readonly property bool _turned: isVertical && !uprightLabel
+  readonly property bool _turned: vertical && !uprightLabel
 
   readonly property bool _hasIcon: !hidden && showIcon && (iconSource !== "" || icon !== "")
   readonly property var _iconLines: iconSource !== "" ? [] : icon.split("\n")
@@ -89,7 +89,7 @@ Item {
   readonly property real iconMiddle: _hasIcon ? iconLabel.y + iconLabel.height / 2 : run.height / 2
 
   // Icon footprint along the main axis; the label's is its (unrotated) width
-  readonly property real iconLength: _hasIcon ? (isVertical ? iconLabel.implicitHeight : iconLabel.implicitWidth) : 0
+  readonly property real iconLength: _hasIcon ? (vertical ? iconLabel.implicitHeight : iconLabel.implicitWidth) : 0
   // Where the icon is drawn, in the widget's coordinates (for a badge on
   // it); empty with no icon
   readonly property rect iconRect: _hasIcon ? Qt.rect(run.x + iconLabel.x, run.y + iconLabel.y, iconLabel.width, iconLabel.height) : Qt.rect(0, 0, 0, 0)
@@ -116,13 +116,13 @@ Item {
       return null;
     // Across, the icon's middle (the run's, with none), in the run's
     // coordinates
-    const middle = _hasIcon ? (isVertical ? iconLabel.x + iconLabel.width / 2 : iconLabel.y + iconLabel.height / 2) : (isVertical ? run.width : run.height) / 2;
+    const middle = _hasIcon ? (vertical ? iconLabel.x + iconLabel.width / 2 : iconLabel.y + iconLabel.height / 2) : (vertical ? run.width : run.height) / 2;
     return BarShapes.splitPart({
-      "vertical": isVertical,
-      "start": isVertical ? run.y : run.x,
+      "vertical": vertical,
+      "start": vertical ? run.y : run.x,
       "head": leadAfterIcon ? _iconStart + iconLength : textSlot.start - splitRoom,
       "room": splitRoom,
-      "middle": (isVertical ? run.x : run.y) + middle,
+      "middle": (vertical ? run.x : run.y) + middle,
       "size": fontSize * iconScale
     });
   }
@@ -131,7 +131,7 @@ Item {
   // widget's coordinates: along the bar from its start to the gap, across
   // it the icon's size round its middle (the run's, with none)
   readonly property rect splitPart: _splitPlace?.part ?? Qt.rect(0, 0, 0, 0)
-  readonly property real _textLength: isVertical && uprightLabel ? textLabel.implicitHeight : Math.ceil(Math.max(textLabel.implicitWidth, steadyMetrics.advanceWidth, minimumMetrics.advanceWidth))
+  readonly property real _textLength: vertical && uprightLabel ? textLabel.implicitHeight : Math.ceil(Math.max(textLabel.implicitWidth, steadyMetrics.advanceWidth, minimumMetrics.advanceWidth))
   readonly property real _naturalLength: _leadRoom + iconLength + _gap + _splitExtra + (_hasText ? _textLength : 0)
 
   readonly property real _padding: hidden ? 0 : padding
@@ -139,25 +139,25 @@ Item {
   // elastic widget (Media, Window) is squeezed to
   readonly property real minimumSize: _iconStart + iconLength + _padding * 2
 
-  implicitWidth: isVertical ? root.thickness : _naturalLength + _padding * 2
-  implicitHeight: isVertical ? _naturalLength + _padding * 2 : root.thickness
+  implicitWidth: vertical ? root.thickness : _naturalLength + _padding * 2
+  implicitHeight: vertical ? _naturalLength + _padding * 2 : root.thickness
 
   // Centered run of icon + label, at most the space inside the padding
   Item {
     id: run
     anchors.centerIn: parent
-    readonly property real available: (root.isVertical ? root.height : root.width) - root.padding * 2
+    readonly property real available: (root.vertical ? root.height : root.width) - root.padding * 2
     readonly property real length: Math.max(0, Math.min(root._naturalLength, available))
-    width: root.isVertical ? root.width : length
-    height: root.isVertical ? length : root.height
+    width: root.vertical ? root.width : length
+    height: root.vertical ? length : root.height
 
     Item {
       id: leadSlot
       visible: root._leadRoom > 0
-      x: root.isVertical ? 0 : root._leadStart
-      y: root.isVertical ? root._leadStart : 0
-      width: root.isVertical ? run.width : root.leadLength
-      height: root.isVertical ? root.leadLength : run.height
+      x: root.vertical ? 0 : root._leadStart
+      y: root.vertical ? root._leadStart : 0
+      width: root.vertical ? run.width : root.leadLength
+      height: root.vertical ? root.leadLength : run.height
     }
 
     // One Text per line, a column on a vertical bar and a row on a
@@ -165,13 +165,13 @@ Item {
     // widest line's width
     Grid {
       id: iconLabel
-      columns: root.isVertical ? 1 : Math.max(1, root._iconLines.length)
+      columns: root.vertical ? 1 : Math.max(1, root._iconLines.length)
       columnSpacing: root.iconSpacing
       horizontalItemAlignment: Grid.AlignHCenter
       verticalItemAlignment: Grid.AlignVCenter
       visible: root._hasIcon
-      x: root.isVertical ? Math.round((run.width - width) / 2) : root._iconStart
-      y: root.isVertical ? root._iconStart : Math.round((run.height - height) / 2)
+      x: root.vertical ? Math.round((run.width - width) / 2) : root._iconStart
+      y: root.vertical ? root._iconStart : Math.round((run.height - height) / 2)
 
       // Modelled by line count, so a changing icon (battery level, volume)
       // updates the text instead of recreating the delegates
@@ -203,10 +203,10 @@ Item {
       id: textSlot
       visible: root._hasText
       readonly property real start: root._leadRoom + root.iconLength + root._gap + root._splitExtra
-      x: root.isVertical ? 0 : start
-      y: root.isVertical ? start : 0
-      width: root.isVertical ? run.width : Math.max(0, run.length - start)
-      height: root.isVertical ? Math.max(0, run.length - start) : run.height
+      x: root.vertical ? 0 : start
+      y: root.vertical ? start : 0
+      width: root.vertical ? run.width : Math.max(0, run.length - start)
+      height: root.vertical ? Math.max(0, run.length - start) : run.height
 
       Text {
         id: textLabel
@@ -217,7 +217,7 @@ Item {
         // (TextBandPadding), not on its line, which holds the descent.
         // Upright under the icon it centres across nothing
         readonly property TextBandPadding _band: TextBandPadding {
-          enabled: !(root.isVertical && root.uprightLabel)
+          enabled: !(root.vertical && root.uprightLabel)
           label: textLabel
           text: steadyMetrics.text
         }
@@ -228,15 +228,15 @@ Item {
         // it fills the room and elides. Turned, its x is across the bar
         // (its lines' down is the bar's right), less its band's offset too
         readonly property real _slotLength: root._turned ? textSlot.height : textSlot.width
-        x: root._turned ? (textSlot.width - width) / 2 - _band.offset : root.isVertical ? 0 : Math.round((textSlot.width - width) / 2)
-        y: root._turned ? (textSlot.height - height) / 2 : root.isVertical ? 0 : Math.round(root.iconMiddle - height / 2 - _band.offset)
-        width: root.isVertical && root.uprightLabel ? textSlot.width : Math.min(Math.ceil(implicitWidth), _slotLength)
+        x: root._turned ? (textSlot.width - width) / 2 - _band.offset : root.vertical ? 0 : Math.round((textSlot.width - width) / 2)
+        y: root._turned ? (textSlot.height - height) / 2 : root.vertical ? 0 : Math.round(root.iconMiddle - height / 2 - _band.offset)
+        width: root.vertical && root.uprightLabel ? textSlot.width : Math.min(Math.ceil(implicitWidth), _slotLength)
         rotation: root._turned ? -90 : 0
-        horizontalAlignment: root.isVertical && root.uprightLabel ? Text.AlignHCenter : Text.AlignLeft
+        horizontalAlignment: root.vertical && root.uprightLabel ? Text.AlignHCenter : Text.AlignLeft
         color: root.textColor
         text: root.displayText
         textFormat: root.textFormat
-        elide: root.isVertical && root.uprightLabel ? Text.ElideNone : Text.ElideRight
+        elide: root.vertical && root.uprightLabel ? Text.ElideNone : Text.ElideRight
         font.family: Appearance.fontFamily
         font.pixelSize: root.fontSize * root.textScale
         font.features: {

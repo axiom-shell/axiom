@@ -282,7 +282,7 @@ WIDGET_ROOTS = {"BarWidget", "AudioLevelWidget"}
 # What the base computes: a widget declares data, never these (base-output)
 WIDGET_OUTPUTS = ("colors drawnColors paint shownItems backgroundLevel backgroundLevelColor splits splitAt "
                   "splitPart innerSplits contentDepth leadLength minimumSize pulse box hitArea autoColors "
-                  "barOffset barLength runPlace segmented pinStart fillsOnHover").split()
+                  "barOffset barLength runPlace segmented startPinned fillsOnHover").split()
 WIDGET_COLOR_CALLS = qml_modules.WIDGET_COLOR_CALLS
 
 BAR_ENRICH = "qml/components/methods/bar/BarEnrich.qml"
@@ -557,7 +557,7 @@ def layer_service(sources, errors):
             if "WlrLayer." in line and not path.startswith(WLR_LAYER_SCOPES):
                 errors.append(f"{path}:{n}: layer-slot-binding: reads WlrLayer: only the layer service, components/hosts/window/ and the windows with no layer service do")
             if re.search(r"\bbacksOn\([^,()]+,\s*(?:true|false)\s*\)", line):
-                errors.append(f"{path}:{n}: layer-slot-binding: backsOn takes a literal layer: pass the slot's onOverlayLayer")
+                errors.append(f"{path}:{n}: layer-slot-binding: backsOn takes a literal layer: pass the slot's inOverlayLayer")
 
 
 def popout_modules(schema, sources, errors):

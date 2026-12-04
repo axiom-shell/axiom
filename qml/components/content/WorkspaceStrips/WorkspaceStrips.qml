@@ -63,7 +63,7 @@ WorkspacePopoutPanel {
           id: stripCell
           barConfig: root.barConfig
           cellLook: root.cellLook
-          isActive: line.isActive
+          active: line.isActive
           // Every workspace shown has windows or is the active one
           look: root.cellLook.workspaceColorsOf(line.isActive, true, line.shows.urgent, {
             "hovered": stripCell.lit
@@ -93,7 +93,7 @@ WorkspacePopoutPanel {
           cellLook: root.cellLook
           workspaceId: line.wsId
           stripVertical: root.stripVertical
-          isVertical: root.vertical
+          vertical: root.vertical
           clickable: root.properties.clickToSwitch
           animated: root._settled
         }

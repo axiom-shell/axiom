@@ -47,13 +47,13 @@ Item {
   // box `look.gradient` names, or null
   property var slice: null
 
-  readonly property bool isVertical: barConfig.vertical
+  readonly property bool vertical: barConfig.vertical
   // A box (a solid one on every bar style), whatever the run
-  readonly property bool boxed: cellLook.boxes
+  readonly property bool boxes: cellLook.boxes
   // Whether there's anything to slide: a box, or an underline
   readonly property bool slides: cellLook.slides
   readonly property real _along: _alongAt(index)
-  readonly property real _rowLength: isVertical ? height : width
+  readonly property real _rowLength: vertical ? height : width
 
   // Slides only between cells, never in from the start when it first shows
   property bool _placed: false
@@ -155,21 +155,21 @@ Item {
   // tab's fillets past its ends, which the box passing out would paint
   // over the cap or fillet there. Across it still reaches a tab's edge.
   MarginClip {
-    readonly property var _margins: BarCells.cellMargins(root.shape, root.shape, root.isVertical)
+    readonly property var _margins: BarCells.cellMargins(root.shape, root.shape, root.vertical)
 
     anchors.fill: parent
     clipped: wrapAnimation.running
-    leftMargin: root.isVertical ? _margins.left : 0
-    topMargin: root.isVertical ? 0 : _margins.top
-    rightMargin: root.isVertical ? _margins.right : 0
-    bottomMargin: root.isVertical ? 0 : _margins.bottom
+    leftMargin: root.vertical ? _margins.left : 0
+    topMargin: root.vertical ? 0 : _margins.top
+    rightMargin: root.vertical ? _margins.right : 0
+    bottomMargin: root.vertical ? 0 : _margins.bottom
 
     Item {
       id: box
-      x: root.isVertical ? 0 : root._along + root._shift
-      y: root.isVertical ? root._along + root._shift : 0
-      width: root.isVertical ? root.thickness : root.activeLength
-      height: root.isVertical ? root.activeLength : root.thickness
+      x: root.vertical ? 0 : root._along + root._shift
+      y: root.vertical ? root._along + root._shift : 0
+      width: root.vertical ? root.thickness : root.activeLength
+      height: root.vertical ? root.activeLength : root.thickness
 
       Glide on x {
         enabled: root._placed && !root._wrapPending && !wrapAnimation.running
@@ -194,7 +194,7 @@ Item {
         readonly property var _box: BarCells.cellBox(root.barConfig.look, root.shape, root.radius)
 
         bar: root.barConfig
-        boxed: root.boxed
+        boxed: root.boxes
         outline: _box.outline
         reach: _box.reach
         strokeWidth: _box.strokeWidth

@@ -47,7 +47,6 @@ Item {
   required property bool graded
   required property var barSpot
 
-  readonly property bool _vertical: barConfig.vertical
   readonly property bool _outerFar: barConfig.right || barConfig.bottom
 
   anchors.fill: parent
@@ -89,20 +88,20 @@ Item {
         "rect": {
           "x": first?.x ?? 0,
           "y": first?.y ?? 0,
-          "width": root._vertical ? (first?.width ?? 0) : (last?.x ?? 0) + (last?.width ?? 0) - (first?.x ?? 0),
-          "height": root._vertical ? (last?.y ?? 0) + (last?.height ?? 0) - (first?.y ?? 0) : (first?.height ?? 0)
+          "width": root.barConfig.vertical ? (first?.width ?? 0) : (last?.x ?? 0) + (last?.width ?? 0) - (first?.x ?? 0),
+          "height": root.barConfig.vertical ? (last?.y ?? 0) + (last?.height ?? 0) - (first?.y ?? 0) : (first?.height ?? 0)
         },
         "back": 0,
         "reachNear": root.reachAcross.near,
         "reachFar": root.reachAcross.far,
-        "vertical": root._vertical,
+        "vertical": root.barConfig.vertical,
         "onward": _run.reach
       })
       x: _box.x
       y: _box.y
       width: _box.width
       height: _box.height
-      tabLimits: root.tabLimitsOf(root._vertical ? (first?.y ?? 0) : (first?.x ?? 0), root._vertical ? height : width)
+      tabLimits: root.tabLimitsOf(root.barConfig.vertical ? (first?.y ?? 0) : (first?.x ?? 0), root.barConfig.vertical ? height : width)
     }
   }
 
@@ -120,18 +119,18 @@ Item {
       }
       // From its widget as drawn, so it moves with it
       readonly property var host: root.hosts[index] ?? null
-      readonly property real center: (host ? (root._vertical ? host.y + host.height : host.x + host.width) : 0) + (_slot.joined ? root.endJoinReach : root.spacing) / 2
+      readonly property real center: (host ? (root.barConfig.vertical ? host.y + host.height : host.x + host.width) : 0) + (_slot.joined ? root.endJoinReach : root.spacing) / 2
 
       visible: _slot.shown
       style: root.barConfig.look.separators.style
       color: root.barConfig.palette.separator
       thickness: root.barConfig.look.separators.thickness
       length: BarShapes.dividerDepth(mark.style, root.barConfig.thickness)
-      vertical: root._vertical
+      vertical: root.barConfig.vertical
       // Across, centred as the tabs' content is (BarTabs.tabShift)
       readonly property real _shift: BarTabs.tabShift(root.tabReach, root._outerFar)
-      x: root._vertical ? Math.round((root.width - width) / 2) + _shift : mark.center - width / 2
-      y: root._vertical ? mark.center - height / 2 : Math.round((root.height - height) / 2) + _shift
+      x: root.barConfig.vertical ? Math.round((root.width - width) / 2) + _shift : mark.center - width / 2
+      y: root.barConfig.vertical ? mark.center - height / 2 : Math.round((root.height - height) / 2) + _shift
     }
   }
 
@@ -185,11 +184,11 @@ Item {
       readonly property var _split: host?.split ?? null
       splitAt: _split ? _split.at + segment.back : -1
       // (and across, past a tab's reach on the near side)
-      splitPart: _split ? Qt.rect(_split.part.x + (root._vertical ? root.reachAcross.near : segment.back), _split.part.y + (root._vertical ? segment.back : root.reachAcross.near), _split.part.width, _split.part.height) : Qt.rect(0, 0, 0, 0)
+      splitPart: _split ? Qt.rect(_split.part.x + (root.barConfig.vertical ? root.reachAcross.near : segment.back), _split.part.y + (root.barConfig.vertical ? segment.back : root.reachAcross.near), _split.part.width, _split.part.height) : Qt.rect(0, 0, 0, 0)
       splitInner: _split ? _split.inner.map(s => ({
             "from": s.from + segment.back,
             "at": s.at + segment.back,
-            "part": Qt.rect(s.part.x + (root._vertical ? root.reachAcross.near : segment.back), s.part.y + (root._vertical ? segment.back : root.reachAcross.near), s.part.width, s.part.height)
+            "part": Qt.rect(s.part.x + (root.barConfig.vertical ? root.reachAcross.near : segment.back), s.part.y + (root.barConfig.vertical ? segment.back : root.reachAcross.near), s.part.width, s.part.height)
           })) : []
       visible: place !== null
       opacity: host?.opacity ?? 1
@@ -204,13 +203,13 @@ Item {
         "back": segment.back,
         "reachNear": root.reachAcross.near,
         "reachFar": root.reachAcross.far,
-        "vertical": root._vertical
+        "vertical": root.barConfig.vertical
       })
       x: _box.x
       y: _box.y
       width: _box.width
       height: _box.height
-      tabLimits: root.tabLimitsOf(root._vertical ? y : x, root._vertical ? height : width)
+      tabLimits: root.tabLimitsOf(root.barConfig.vertical ? y : x, root.barConfig.vertical ? height : width)
     }
   }
 }

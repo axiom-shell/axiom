@@ -19,8 +19,8 @@ BarWidget {
   sizePolicy: "fixed"
   preferredSize: properties.size
 
-  implicitWidth: isVertical ? root.barConfig.thickness : properties.size
-  implicitHeight: isVertical ? properties.size : root.barConfig.thickness
+  implicitWidth: vertical ? root.barConfig.thickness : properties.size
+  implicitHeight: vertical ? properties.size : root.barConfig.thickness
 
   // Across the bar, so it divides the modules on either side
   SeparatorMark {
@@ -29,6 +29,6 @@ BarWidget {
     color: root.paint.line("color")
     thickness: root.properties.thickness
     length: root.barConfig.thickness * root.properties.length / 100
-    vertical: root.isVertical
+    vertical: root.vertical
   }
 }

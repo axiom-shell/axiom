@@ -15,18 +15,18 @@ import qs.components.surfaces.bar.widgets.base
 BarWidget {
   id: root
 
-  readonly property bool isConnected: TailscaleManager.connected
+  readonly property bool connected: TailscaleManager.connected
   readonly property string tailnetName: TailscaleManager.tailnetName
 
   Component.onCompleted: TailscaleManager.acquire(root)
   Component.onDestruction: TailscaleManager.release(root)
 
-  icon: isConnected ? properties.connectedIcon : properties.disconnectedIcon
-  text: isConnected ? (properties.label || tailnetName) : ""
+  icon: connected ? properties.connectedIcon : properties.disconnectedIcon
+  text: connected ? (properties.label || tailnetName) : ""
   labelShown: properties.showLabel
-  subtext: isConnected ? TailscaleManager.ip : ""
+  subtext: connected ? TailscaleManager.ip : ""
 
-  accentField: isConnected ? "connectedColor" : "disconnectedColor"
+  accentField: connected ? "connectedColor" : "disconnectedColor"
 
   iconScale: 1.1
   textScale: 0.9

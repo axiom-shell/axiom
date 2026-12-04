@@ -15,7 +15,7 @@ BarWidget {
   // Each icon the size of every other bar widget's
   readonly property int iconSize: Math.round(barConfig.fontSize)
   readonly property bool showPassive: properties.showPassive
-  readonly property real spacing: barConfig.iconGap
+  readonly property real iconGap: barConfig.iconGap
   // No item showing (none, or only passive ones while those are hidden): it
   // draws nothing and takes no room
   hidden: !SystemTray.items.values.some(item => root.showPassive || item.status !== Status.Passive)
@@ -25,9 +25,9 @@ BarWidget {
     Grid {
       // One line of the shown icons (-1: counted by the Grid); each 1 waits
       // for the other to leave it, so a bar turning never makes it 1 by 1
-      rows: !root.isVertical && columns === -1 ? 1 : -1
-      columns: root.isVertical && rows === -1 ? 1 : -1
-      spacing: root.spacing
+      rows: !root.vertical && columns === -1 ? 1 : -1
+      columns: root.vertical && rows === -1 ? 1 : -1
+      spacing: root.iconGap
 
       // An app's icon arriving (or a passive one showing) grows in; the
       // others make room for it

@@ -117,7 +117,7 @@ QtObject {
 
   // How a Workspaces widget's cells show on a bar's `look` (null: none
   // yet, all false), every cell a filled box (`solid`: solidBoxes), drawn
-  // in the widget on the bar (`onBar`, not a popout): { boxedInRun,
+  // in the widget on the bar (`inBarWidget`, not a popout): { boxedInRun,
   // opaque (their cell traits, BarLook.cellTraits), boxes (a box of their
   // own off a run: the sliding active box's), boxed (a box of their own
   // where they are: in a merged run on the bar, which draws their box,
@@ -125,7 +125,7 @@ QtObject {
   // else in their content), slides (the active box has something to
   // slide: a box or a line), clearsActive (the active cell clears its own
   // box under the sliding one, which a tint would show through) }
-  function cellLook(look, solid, onBar) {
+  function cellLook(look, solid, inBarWidget) {
     if (!look)
       return {
         "boxedInRun": false,
@@ -137,7 +137,7 @@ QtObject {
         "clearsActive": false
       };
     const traits = BarLook.cellTraits(look, solid);
-    const inGroup = onBar && look.grouping === "merged";
+    const inGroup = inBarWidget && look.grouping === "merged";
     const boxes = look.traits.boxed || solid;
     const boxed = inGroup ? traits.boxedInRun : boxes;
     const line = look.traits.line;

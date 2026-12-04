@@ -15,7 +15,7 @@ import qs.services.ui
 //   PopoutAnchor {
 //     id: anchor
 //     popoutName: "WorkspaceGrid"
-//     extraData: ({ output: root.output, vertical: root.isVertical })
+//     extraData: ({ output: root.output, vertical: root.vertical })
 //   }
 // A popout that shows an overlay module (a widget with x-popoutModule) hands
 // the module's keys the widget supplies itself by `fromWidget` instead, in

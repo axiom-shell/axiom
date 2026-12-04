@@ -34,7 +34,7 @@ Item {
   required property CellLook cellLook
   // BarsConfig.cellColors for its state (CellLook.workspaceColorsOf)
   required property var look
-  required property bool isActive
+  required property bool active
   // Across the bar, and along it (`restLength` when not widened)
   required property real thickness
   required property real length
@@ -50,7 +50,7 @@ Item {
   // nor line to show: `none`'s option is hidden there, but the bar's style
   // can change after)
   property string cellLabels: "numbers"
-  readonly property bool _dot: cellLabels === "dots" || cellLabels === "none" && !_framed
+  readonly property bool _dot: cellLabels === "dots" || cellLabels === "none" && !cellLook.framed
   property string label: ""
   // A label of one's own or the compositor's name; `textPlain` (a name, or
   // a label that isn't an icon the font has: CellContents.plain) in the
@@ -123,18 +123,17 @@ Item {
   readonly property bool _drawsContent: part !== "background"
   // Its box while the indicator stands for it stays at rest under the
   // indicator, unless its tint would show through
-  readonly property bool _clearActive: root.isActive && root.indicated && root.cellLook.clearsActive
+  readonly property bool _clearActive: root.active && root.indicated && root.cellLook.clearsActive
   // Its look as its box draws it: cleared under the indicator
   readonly property var _drawn: root._clearActive ? root.cellLook.cleared(root._shown) : root._shown
 
   signal clicked
 
-  readonly property bool isVertical: barConfig.vertical
+  readonly property bool vertical: barConfig.vertical
   // A box of its own (in a merged run, which draws its box, only where it
   // still draws one: CellLook.boxed); its state shows in a box or a line,
   // without either in its content
   readonly property bool boxed: cellLook.boxed
-  readonly property bool _framed: cellLook.framed
   // On the bar, the widget's hit area (BarWidget.hitArea) sits over the
   // cells and takes the hover, so it's asked whether the pointer is in
   // the cell's pointer area (its box as drawn); elsewhere (a popout), that
@@ -142,8 +141,8 @@ Item {
   property var hitArea: null
   readonly property bool hovered: hitArea ? hitArea.hovers(cellArea) : cellArea.containsMouse
 
-  width: isVertical ? thickness : length
-  height: isVertical ? length : thickness
+  width: vertical ? thickness : length
+  height: vertical ? length : thickness
 
   // Its box (BarCells.cellBox) and the look's line. Lit, in the hover
   // color, unless its look is filled for the hover already ("Fill on
@@ -157,7 +156,7 @@ Item {
     reach: _box.reach
     strokeWidth: _box.strokeWidth
     strokeStyle: _box.strokeStyle
-    fill: root.lit && !root.isActive && !root._shown.showsHover ? root._shown.hover : root._drawn.fill
+    fill: root.lit && !root.active && !root._shown.showsHover ? root._shown.hover : root._drawn.fill
     stroke: root._drawn.stroke
     line: root._drawn.indicator
     fillSlice: !root._clearActive && root._shown.gradient?.part === "fill" ? root.slice : null
@@ -172,10 +171,10 @@ Item {
     readonly property real _trail: root.room?.trail ?? 0
 
     anchors.fill: parent
-    anchors.leftMargin: root.isVertical ? 0 : _lead
-    anchors.rightMargin: root.isVertical ? 0 : _trail
-    anchors.topMargin: root.isVertical ? _lead : 0
-    anchors.bottomMargin: root.isVertical ? _trail : 0
+    anchors.leftMargin: root.vertical ? 0 : _lead
+    anchors.rightMargin: root.vertical ? 0 : _trail
+    anchors.topMargin: root.vertical ? _lead : 0
+    anchors.bottomMargin: root.vertical ? _trail : 0
     visible: root._drawsContent
 
     // A dot (a pill when widened), smaller inside a box
@@ -185,8 +184,8 @@ Item {
 
       anchors.centerIn: parent
       visible: root._dot && root._shows === "labels"
-      width: root.isVertical ? size : length
-      height: root.isVertical ? length : size
+      width: root.vertical ? size : length
+      height: root.vertical ? length : size
       radius: size / 2
       color: root._shown.content
 
@@ -197,8 +196,8 @@ Item {
 
     StyledIcon {
       anchors.centerIn: parent
-      anchors.horizontalCenterOffset: root.isVertical ? 0 : root._shift
-      anchors.verticalCenterOffset: root.isVertical ? root._shift : 0
+      anchors.horizontalCenterOffset: root.vertical ? 0 : root._shift
+      anchors.verticalCenterOffset: root.vertical ? root._shift : 0
       visible: root._shows === "glyph"
       text: root.glyph
       font.pixelSize: root.cellLook.symbolSize
@@ -212,11 +211,11 @@ Item {
     Row {
       id: textRow
       anchors.centerIn: parent
-      anchors.horizontalCenterOffset: root.isVertical ? 0 : root._shift
-      anchors.verticalCenterOffset: root.isVertical ? root._shift : 0
+      anchors.horizontalCenterOffset: root.vertical ? 0 : root._shift
+      anchors.verticalCenterOffset: root.vertical ? root._shift : 0
       visible: root._shows === "text"
       spacing: WorkspaceCells.iconGap(root.thickness)
-      rotation: root.isVertical && !textLabel.symbol && textRow.implicitWidth > root.thickness * 0.8 ? -90 : 0
+      rotation: root.vertical && !textLabel.symbol && textRow.implicitWidth > root.thickness * 0.8 ? -90 : 0
       // What's drawn as words, the two on one band (TextBand: a plain
       // lead and its text share a baseline)
       readonly property string words: (leadLabel.symbol ? "" : root.leadIcon) + (textLabel.symbol ? "" : root.text)
@@ -243,7 +242,7 @@ Item {
         textFamily: leadLabel.symbol ? Appearance.iconFamily : Appearance.fontFamily
         textSize: leadLabel.symbol ? root.cellLook.symbolSize : root.cellLook.labelSize
         textColor: root._shown.content
-        font.weight: (!leadLabel.symbol && root.isActive && !root.boxed) ? Font.Bold : Font.Normal
+        font.weight: (!leadLabel.symbol && root.active && !root.boxed) ? Font.Bold : Font.Normal
 
         ColorGlide on color {
           enabled: root.animated
@@ -268,7 +267,7 @@ Item {
         textFamily: textLabel.symbol ? Appearance.iconFamily : Appearance.fontFamily
         textSize: textLabel.symbol ? root.cellLook.symbolSize : root.cellLook.labelSize
         textColor: root._shown.content
-        font.weight: (!textLabel.symbol && root.isActive && !root.boxed) ? Font.Bold : Font.Normal
+        font.weight: (!textLabel.symbol && root.active && !root.boxed) ? Font.Bold : Font.Normal
 
         ColorGlide on color {
           enabled: root.animated
@@ -282,17 +281,17 @@ Item {
       id: tail
 
       visible: root._tailed
-      x: root.isVertical ? 0 : parent.width - root.tailEdge - width
-      y: root.isVertical ? parent.height - root.tailEdge - height : 0
-      width: root.isVertical ? root.thickness : root.tailLength
-      height: root.isVertical ? root.tailLength : root.thickness
+      x: root.vertical ? 0 : parent.width - root.tailEdge - width
+      y: root.vertical ? parent.height - root.tailEdge - height : 0
+      width: root.vertical ? root.thickness : root.tailLength
+      height: root.vertical ? root.tailLength : root.thickness
 
       Grid {
-        anchors.right: root.isVertical ? undefined : parent.right
-        anchors.bottom: root.isVertical ? parent.bottom : undefined
-        flow: root.isVertical ? Grid.TopToBottom : Grid.LeftToRight
-        rows: root.isVertical ? -1 : 1
-        columns: root.isVertical ? 1 : -1
+        anchors.right: root.vertical ? undefined : parent.right
+        anchors.bottom: root.vertical ? parent.bottom : undefined
+        flow: root.vertical ? Grid.TopToBottom : Grid.LeftToRight
+        rows: root.vertical ? -1 : 1
+        columns: root.vertical ? 1 : -1
         spacing: WorkspaceCells.iconGap(root.thickness)
         verticalItemAlignment: Grid.AlignVCenter
         horizontalItemAlignment: Grid.AlignHCenter
@@ -302,12 +301,12 @@ Item {
         // spacing, which comes next)
         Item {
           readonly property real _length: root.dividerLength + root.tailEdge - WorkspaceCells.iconGap(root.thickness)
-          width: root.isVertical ? root.thickness : _length
-          height: root.isVertical ? _length : root.thickness
+          width: root.vertical ? root.thickness : _length
+          height: root.vertical ? _length : root.thickness
 
           Item {
-            width: root.isVertical ? root.thickness : root.dividerLength
-            height: root.isVertical ? root.dividerLength : root.thickness
+            width: root.vertical ? root.thickness : root.dividerLength
+            height: root.vertical ? root.dividerLength : root.thickness
 
             StripDivider {
               anchors.centerIn: parent
@@ -328,7 +327,7 @@ Item {
             height: width
             sourceSize: Qt.size(64, 64)
             source: root.tailPaths[index] ?? ""
-            opacity: root.boxed || root.isActive ? 1 : 0.7
+            opacity: root.boxed || root.active ? 1 : 0.7
           }
         }
       }
@@ -346,9 +345,9 @@ Item {
 
       anchors.centerIn: parent
       visible: root._shows === "icons" && root.iconLayout !== "square"
-      flow: root.isVertical ? Grid.TopToBottom : Grid.LeftToRight
-      rows: root.isVertical ? -1 : 1
-      columns: root.isVertical ? 1 : -1
+      flow: root.vertical ? Grid.TopToBottom : Grid.LeftToRight
+      rows: root.vertical ? -1 : 1
+      columns: root.vertical ? 1 : -1
       spacing: WorkspaceCells.iconGap(root.thickness)
 
       Repeater {
@@ -361,7 +360,7 @@ Item {
           sourceSize: Qt.size(64, 64)
           source: root._shows === "icons" ? (root.iconPaths[index] ?? "") : ""
           visible: index < iconRow._shown && index < root.iconPaths.length
-          opacity: root.boxed || root.isActive ? 1 : 0.7
+          opacity: root.boxed || root.active ? 1 : 0.7
         }
       }
     }
@@ -387,7 +386,7 @@ Item {
           height: width
           sourceSize: Qt.size(64, 64)
           source: slot ? root.iconPaths[index] : ""
-          opacity: root.boxed || root.isActive ? 1 : 0.7
+          opacity: root.boxed || root.active ? 1 : 0.7
         }
       }
     }
@@ -400,7 +399,7 @@ Item {
       text: root.label
       textColor: root._shown.content
       textSize: root.cellLook.labelSize
-      font.weight: (root.isActive && !root.boxed) ? Font.Bold : Font.Normal
+      font.weight: (root.active && !root.boxed) ? Font.Bold : Font.Normal
 
       ColorGlide on color {
         enabled: root.animated
@@ -411,7 +410,7 @@ Item {
     Rectangle {
       readonly property real size: Math.max(4, Math.round(root.thickness * 0.22))
 
-      visible: root.urgent && !root.isActive && !root._framed && root._shows === "icons"
+      visible: root.urgent && !root.active && !root.cellLook.framed && root._shows === "icons"
       x: parent.width - size
       y: 0
       width: size
@@ -426,7 +425,7 @@ Item {
   CellHitArea {
     id: cellArea
     shape: root.shape
-    vertical: root.isVertical
+    vertical: root.vertical
     enabled: root.clickable && root._drawsContent
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor

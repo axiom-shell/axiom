@@ -31,7 +31,7 @@ BarWidget {
   readonly property real inset: boxed ? barConfig.innerGap : 0
 
   // Its cells stay put while the strip after them comes and goes
-  pinStart: true
+  startPinned: true
   hasBackground: true
   // Its cells across the bar, in from its box by the inset, which its
   // background's caps keep clear of (a cell's thickness, CellLook's)
@@ -58,7 +58,7 @@ BarWidget {
   readonly property CellLook _cellLook: CellLook {
     barConfig: root.barConfig
     properties: root.properties
-    onBar: root.hitArea !== null
+    inBarWidget: root.hitArea !== null
     run: root._run
     inset: root.inset
     under: root.colors.textBack
@@ -72,13 +72,13 @@ BarWidget {
   // The head's room before the cells: in from the box's edge by the bar's
   // padding, as an icon is, rather than the cells' inset
   readonly property real _leadRoom: lead.shown ? barConfig.innerPadding - inset + lead.length : 0
-  readonly property real _cellsLength: isVertical ? loader.implicitHeight : loader.implicitWidth
+  readonly property real _cellsLength: vertical ? loader.implicitHeight : loader.implicitWidth
   // Where the cells' room starts (the inset before them), centred in the
   // widget with the head's
-  readonly property real _start: Math.round(((isVertical ? height : width) - _leadRoom - _cellsLength) / 2)
+  readonly property real _start: Math.round(((vertical ? height : width) - _leadRoom - _cellsLength) / 2)
 
-  implicitWidth: loader.implicitWidth + (isVertical ? 0 : inset * 2 + _leadRoom)
-  implicitHeight: loader.implicitHeight + (isVertical ? inset * 2 + _leadRoom : 0)
+  implicitWidth: loader.implicitWidth + (vertical ? 0 : inset * 2 + _leadRoom)
+  implicitHeight: loader.implicitHeight + (vertical ? inset * 2 + _leadRoom : 0)
 
   splits: lead.splits
   splitAt: lead.splitAt
@@ -104,12 +104,12 @@ BarWidget {
     "base": CompositorManager.workspaceBase(_monitor?.name ?? ""),
     "columns": WorkspacesConfig.columns,
     "rows": WorkspacesConfig.rows,
-    "vertical": isVertical
+    "vertical": vertical
   }) : null
   readonly property var _positionHead: _grid ? GridPosition.head({
     "count": _position.count,
     "active": _position.line,
-    "vertical": isVertical,
+    "vertical": vertical,
     "thickness": _cellLook.thickness,
     "fontSize": barConfig.fontSize
   }) : null
@@ -121,7 +121,7 @@ BarWidget {
       properties: root.properties
       color: root.paint.icon
       dimColor: root.paint.muted("icon")
-      vertical: root.isVertical
+      vertical: root.vertical
       line: root._position.line
       count: root._position.count
       head: root._positionHead
@@ -130,8 +130,8 @@ BarWidget {
 
   Loader {
     id: loader
-    x: root.isVertical ? Math.round((root.width - width) / 2) : root._start + root._leadRoom
-    y: root.isVertical ? root._start + root._leadRoom : Math.round((root.height - height) / 2)
+    x: root.vertical ? Math.round((root.width - width) / 2) : root._start + root._leadRoom
+    y: root.vertical ? root._start + root._leadRoom : Math.round((root.height - height) / 2)
     sourceComponent: CompositorManager.workspaceGrid ? gridStrip : strip
   }
 

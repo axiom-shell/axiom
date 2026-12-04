@@ -33,7 +33,7 @@ Loader {
   property int chainFirst: 0
   property int chainCount: cells
 
-  readonly property bool isVertical: barConfig.vertical
+  readonly property bool vertical: barConfig.vertical
   readonly property var _cells: SpecialWorkspaces.cells(CompositorManager.knownSpecials, CompositorManager.specials, root.properties.specialWorkspaces)
   // A string, so the cells are only rebuilt when the set of names changes,
   // not on every compositor event
@@ -49,8 +49,8 @@ Loader {
 
   sourceComponent: Grid {
     // Only what's shown: a Grid keeps spacing for an empty column or row
-    rows: root.isVertical && root._divided ? 2 : 1
-    columns: !root.isVertical && root._divided ? 2 : 1
+    rows: root.vertical && root._divided ? 2 : 1
+    columns: !root.vertical && root._divided ? 2 : 1
     spacing: root.barConfig.innerGap
 
     StripDivider {
@@ -61,9 +61,9 @@ Loader {
 
     Grid {
       id: cellGrid
-      flow: root.isVertical ? Grid.TopToBottom : Grid.LeftToRight
-      rows: root.isVertical ? Math.max(1, root.cells) : 1
-      columns: root.isVertical ? 1 : Math.max(1, root.cells)
+      flow: root.vertical ? Grid.TopToBottom : Grid.LeftToRight
+      rows: root.vertical ? Math.max(1, root.cells) : 1
+      columns: root.vertical ? 1 : Math.max(1, root.cells)
       // Between its cells: chained in a powerline as segments
       spacing: root.cellLook.gap
 
@@ -97,19 +97,19 @@ Loader {
           barConfig: root.barConfig
           cellLook: root.cellLook
           hitArea: root.hitArea
-          isActive: root.monitorName !== "" && special?.output === root.monitorName
-          look: root.cellLook.workspaceColorsOf(isActive, _content?.occupied ?? false, _content?.urgent ?? false, {
+          active: root.monitorName !== "" && special?.output === root.monitorName
+          look: root.cellLook.workspaceColorsOf(active, _content?.occupied ?? false, _content?.urgent ?? false, {
             "hovered": cell.lit,
-            "spot": isActive ? root.cellLook.spotAt(cell, cell.length / 2, cell.x + cell.y + root.x + root.y) : -1
+            "spot": active ? root.cellLook.spotAt(cell, cell.length / 2, cell.x + cell.y + root.x + root.y) : -1
           })
           pulse: pulsing ? urgentPulse.value : 0
           mutedLook: pulsing ? root.cellLook.workspaceColorsOf(false, _content?.occupied ?? false, true, {
             "hovered": cell.lit,
             "muted": true
           }) : null
-          slice: isActive ? root.cellLook.sliceOf(cell.look, cell, -(cell.shape?.segment.back ?? 0), cell.length, cell.x + cell.y + root.x + root.y) : null
+          slice: active ? root.cellLook.sliceOf(cell.look, cell, -(cell.shape?.segment.back ?? 0), cell.length, cell.x + cell.y + root.x + root.y) : null
           urgent: _content?.urgent ?? false
-          pulsing: (_content?.urgent ?? false) && !isActive && urgentPulse.pulsing
+          pulsing: (_content?.urgent ?? false) && !active && urgentPulse.pulsing
           thickness: root.cellLook.thickness
           // Drawn over the next, which may start beneath it
           z: -index

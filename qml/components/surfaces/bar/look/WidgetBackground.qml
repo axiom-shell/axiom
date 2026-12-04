@@ -66,7 +66,6 @@ Item {
   // own, only its states (the hover outline, the highlight)
   property bool bare: false
 
-  readonly property var _look: barConfig.look
   // A tab's shape (BarTabs.tab), or null
   readonly property var _tab: BarTabs.barTab(barConfig, tabLimits)
   // What of it draws the bar's gradient (its colors' `gradient`: its fill,
@@ -93,7 +92,7 @@ Item {
   LookBox {
     visible: root.colors !== null
     bar: root.barConfig
-    boxed: root._look.traits.boxed && !root.bare
+    boxed: root.barConfig.look.traits.boxed && !root.bare
     outline: ({
         "startCap": root.levelStartCap,
         "endCap": root.levelEndCap,
@@ -106,8 +105,8 @@ Item {
     fill: root.colors?.fill ?? "transparent"
     stroke: root.colors?.stroke ?? "transparent"
     line: root.colors?.indicator ?? "transparent"
-    strokeWidth: root._look.outline?.width ?? 0
-    strokeStyle: root._look.outline?.stroke ?? "solid"
+    strokeWidth: root.barConfig.look.outline?.width ?? 0
+    strokeStyle: root.barConfig.look.outline?.stroke ?? "solid"
     fillSlice: root._gradientPart === "fill" ? root._slice : null
     strokeSlice: root._gradientPart === "stroke" ? root._slice : null
     lineSlice: root._gradientPart === "indicator" ? root._slice : null

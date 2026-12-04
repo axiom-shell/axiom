@@ -34,7 +34,7 @@ PopoutWrapperBase {
   // screen, over the bars (EdgePlacement.slideFrom)
   // Over the overlay and fullscreen windows (BlurManager.backsOn), the box
   // and a submenu in its window
-  readonly property bool onOverlayLayer: layerSlot.onOverlayLayer
+  readonly property bool inOverlayLayer: layerSlot.inOverlayLayer
   window: mainPopup
   // Content box in its window's coordinates (see AttachedSurface.boxRect)
   readonly property rect boxRect: Qt.rect(surface.x + surface.boxRect.x, surface.y + surface.boxRect.y, surface.boxRect.width, surface.boxRect.height)
@@ -225,7 +225,7 @@ PopoutWrapperBase {
   // detached box past a transparent bar; joining the perpendicular edges
   // where it reaches them (their stroke, or a pill bar's far side), with
   // the strokes it covers left open
-  readonly property real anchorCentre: root.barConfig.vertical ? root.anchorRect.y + root.anchorRect.height / 2 : root.anchorRect.x + root.anchorRect.width / 2
+  readonly property real anchorCenter: root.barConfig.vertical ? root.anchorRect.y + root.anchorRect.height / 2 : root.anchorRect.x + root.anchorRect.width / 2
   // Out and granted: what the openings and the joined pill bars follow
   readonly property bool _out: root.occupied && root.claimed && root.window.visible
   EdgePlacement {
@@ -235,7 +235,7 @@ PopoutWrapperBase {
     edge: ScreenEdge.fromName(root.barConfig.edgeName)
     followWindow: root.barWindow
     alongStart: root.barConfig.vertical ? mainPopup.barOrigin.y : mainPopup.barOrigin.x
-    centre: root.anchorCentre
+    centre: root.anchorCenter
     aligned: mainPopup.alignedBoxStart
     contentLength: mainPopup.boxLength
     probeStart: mainPopup.alignedBoxStart
@@ -247,7 +247,7 @@ PopoutWrapperBase {
     owner: "barPopout:" + root.barConfig.id
     showing: root.occupied && root.claimed
     open: still.showing && !root.isClosing && root.claimed
-    onOverlayLayer: root.onOverlayLayer
+    inOverlayLayer: root.inOverlayLayer
     origin: slot.popupScreenOrigin
     attachedSurface: surface
     opens: root._out

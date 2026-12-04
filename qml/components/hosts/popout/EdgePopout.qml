@@ -96,7 +96,7 @@ PopoutWrapperBase {
   readonly property real slideDistance: (root._fromEdge.value ?? false) ? placement.slideFrom : 0
   // Over the overlay and fullscreen windows (BlurManager.backsOn), it and
   // a submenu in its window
-  readonly property bool onOverlayLayer: layerSlot.onOverlayLayer
+  readonly property bool inOverlayLayer: layerSlot.inOverlayLayer
   property color fillColor: Style.surfacePage
   property color strokeColor: Style.frameStroke
   // No box of its own drawn, only its content (AttachedSurface.hollow: a
@@ -356,7 +356,7 @@ PopoutWrapperBase {
     owner: "edgePopout:" + root
     showing: root.occupied && root.contentItem !== null && root.claimed
     open: root.isOpen && root.claimed
-    onOverlayLayer: root.onOverlayLayer
+    inOverlayLayer: root.inOverlayLayer
     origin: placeOnScreen.origin
     attachedSurface: surface
     opens: surfaceWindow.visible && root.claimed

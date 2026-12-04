@@ -22,7 +22,7 @@ PillStretch {
 
   readonly property var _rects: root.bar.pillRects
   readonly property var _pill: root.atStart ? root._rects[0] : root._rects[root._rects.length - 1]
-  // The pill bar there is BarContainer.barAt's: one this bar makes way for
+  // The pill bar there is BarContainer.barMetAt's: one this bar makes way for
   readonly property bool _joins: !!root._pill && (root.atStart ? root._pill.startJoined : root._pill.endJoined)
   readonly property var _origin: root.bar.blurOrigin
   readonly property var _otherOrigin: root.container?.blurOrigin ?? null
@@ -32,7 +32,7 @@ PillStretch {
   // On a right or bottom bar the other bar's end is its far one
   readonly property bool _right: root.bar.barConfig.right || root.bar.barConfig.bottom
   // Along the other bar: across this one
-  readonly property bool _vertical: root.bar.isVertical
+  readonly property bool _vertical: root.bar.vertical
   readonly property real _thickness: root._vertical ? root.bar.width : root.bar.height
   readonly property real _otherAt: !root._otherOrigin ? 0 : root._vertical ? root._otherOrigin.x : root._otherOrigin.y
   // Its pills' far edge, across the screen

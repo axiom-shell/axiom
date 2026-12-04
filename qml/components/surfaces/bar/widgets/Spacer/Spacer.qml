@@ -22,6 +22,6 @@ BarWidget {
   sizePolicy: "fixed"
   preferredSize: properties.minGap
 
-  implicitWidth: isVertical ? root.barConfig.thickness : properties.minGap
-  implicitHeight: isVertical ? properties.minGap : root.barConfig.thickness
+  implicitWidth: vertical ? root.barConfig.thickness : properties.minGap
+  implicitHeight: vertical ? properties.minGap : root.barConfig.thickness
 }
