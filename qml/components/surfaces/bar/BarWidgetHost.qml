@@ -67,6 +67,10 @@ Item {
   // popout. Its host puts it under an `enabled: false` item, so it takes
   // no input either; `window` may be null (no bar window).
   property bool preview: false
+  // Its section's name (set by WidgetGroup; "" in a chip's preview) and its
+  // place in the section (the Repeater's)
+  property string zone: ""
+  required property int index
 
   readonly property bool isVertical: barConfig.vertical
 
@@ -152,24 +156,25 @@ Item {
   readonly property real naturalSize: _item ? Math.ceil(isVertical ? _item.implicitHeight : _item.implicitWidth) : 0
   readonly property string sizePolicy: BarsConfig.isElastic(root.widget.type ?? "") ? "elastic" : _item ? _item.sizePolicy : "content"
 
-  // The module's own sizes, then with the insets
-  readonly property real _preferred: {
+  // The module's own sizes, without the insets (the layout adds them from
+  // its neighbours)
+  readonly property real preferredSize: {
     if (sizePolicy === "fixed")
       return _item ? _item.preferredSize : naturalSize;
     if (sizePolicy === "elastic")
       return Math.min(naturalSize, layoutOverrides?.maxSize ?? (_item && _item.preferredSize >= 0 ? _item.preferredSize : naturalSize));
     return naturalSize;
   }
-  readonly property real preferredSize: _preferred + _insets
   readonly property real minimumSize: {
     const min = sizePolicy === "elastic" ? layoutOverrides?.minSize ?? (_item ? _item.minimumSize : undefined) : undefined;
-    return (min === undefined ? _preferred : Math.min(min, _preferred)) + _insets;
+    return min === undefined ? preferredSize : Math.min(min, preferredSize);
   }
   // Its type's own priority (BarsConfig.defaultPriority, the schema's
   // `x-priority`), which the widget's `layout.priority` overrides
   readonly property int defaultPriority: BarsConfig.defaultPriority(root.widget.type ?? "")
   readonly property int priority: layoutOverrides?.priority ?? defaultPriority
-  // Its sizing as laid out, for the bar editor's inspector
+  // Its sizing as laid out, for the bar editor's inspector: preferred and
+  // minimum without the insets, as layoutMeasure's, and the insets apart
   readonly property var measure: ({
       "policy": root.sizePolicy,
       "size": Math.round(root.shown ? root.mainSize : 0),
@@ -180,9 +185,28 @@ Item {
       "insets": Math.round(root._insets)
     })
 
+  // What the bar layout measures of it (ScreenEdgeManager.setMeasure): its
+  // sizes without the insets, which the layout adds from its neighbours
+  readonly property var layoutMeasure: ({
+      "screenName": root.barConfig.screenName,
+      "barId": root.barConfig.id,
+      "widgetId": root.zone + ":" + (root.widget.configIndex ?? -1) + (root.widget.box ? ":" + root.widget.box : ""),
+      "section": root.zone,
+      "index": root.index,
+      "preferred": root.preferredSize,
+      "minimum": root.minimumSize,
+      "priority": root.priority,
+      "divides": root.divides,
+      "fills": root.fills,
+      "hasContent": root.naturalSize > 0,
+      "hasBackground": root.hasBackground,
+      "segments": root.segments,
+      "contentAcross": root.contentAcross
+    })
+
   // Assigned by WidgetGroup; standalone hosts just
   // get their preferred size
-  property real mainSize: preferredSize
+  property real mainSize: preferredSize + _insets
 
   // Set by WidgetGroup when the bar is too crowded for this module. It must
   // not become `visible: false`: positioners inside modules (Row/Column)
@@ -192,8 +216,8 @@ Item {
   opacity: shown ? 1 : 0
   enabled: shown
 
-  implicitWidth: isVertical ? root.barConfig.thickness : preferredSize
-  implicitHeight: isVertical ? preferredSize : root.barConfig.thickness
+  implicitWidth: isVertical ? root.barConfig.thickness : preferredSize + _insets
+  implicitHeight: isVertical ? preferredSize + _insets : root.barConfig.thickness
   width: isVertical ? root.barConfig.thickness : mainSize
   height: isVertical ? mainSize : root.barConfig.thickness
 
@@ -202,36 +226,52 @@ Item {
   // itself is measured from the module, never from these, so it can't
   // chase its own animation. Off until first placed, so a new bar (or an
   // editor rebuild) doesn't fly its widgets in from the start.
-  property bool _settled: false
+  // Whether its section's layout has its size (set by WidgetGroup; a host
+  // outside a group is placed as it is)
+  property bool ready: true
+  FirstPlaced {
+    id: placing
+    ready: root.ready
+  }
   // Set on completion: a delegate's binding sets `widget` during creation
   // and runs onWidgetChanged before it; the module loads once, on completion
   // (docs/dev/qml-pitfalls.md, on<Prop>Changed before onCompleted)
   property bool _completed: false
+  // Set first on destruction: the dying host's last changes (its module
+  // going, `_item` turning null) must not send its measure again, which
+  // dropMeasure has dropped (an owner that never drops stays held)
+  property bool _gone: false
   Component.onCompleted: {
     root._completed = true;
     _load();
-    // A method, not a closure: the call is dropped if the host is gone
-    // by then (a bar rebuilt)
-    Qt.callLater(root._settle);
+    root._report();
   }
-  function _settle() {
-    root._settled = true;
+  Component.onDestruction: {
+    root._gone = true;
+    ScreenEdgeManager.dropMeasure(root);
   }
-  readonly property real _drawnMain: isVertical ? height : width
-  readonly property bool _resizing: Math.abs(_drawnMain - mainSize) > 0.5
+  // Not before completion: a change runs during creation, when `preview`
+  // (a bar editor chip's) may not be set yet
+  function _report() {
+    if (root._completed && !root.preview && !root._gone)
+      ScreenEdgeManager.setMeasure(root, root.layoutMeasure);
+  }
+  onLayoutMeasureChanged: root._report()
+  readonly property real drawnLength: isVertical ? height : width
+  readonly property bool resizing: Math.abs(drawnLength - mainSize) > 0.5
 
   Glide on opacity {}
   Glide on x {
-    enabled: root._settled
+    enabled: placing.settled
   }
   Glide on y {
-    enabled: root._settled
+    enabled: placing.settled
   }
   Glide on width {
-    enabled: root._settled
+    enabled: placing.settled
   }
   Glide on height {
-    enabled: root._settled
+    enabled: placing.settled
   }
 
   // The type loaded
@@ -333,7 +373,7 @@ Item {
   // (BarCells.runDraws) and out to a tab's edge: kept while it resizes
   MarginClip {
     anchors.fill: parent
-    clipped: root._resizing
+    clipped: root.resizing
     readonly property var _draws: root._moduleRun ? BarCells.runDraws(root.barConfig, root._moduleRun) : null
     // What it draws past its own bounds, as a box round none
     readonly property var _box: BarShapes.boxRect({
@@ -350,7 +390,7 @@ Item {
     Loader {
       id: contentLoader
       readonly property real length: Math.max(0, root.mainSize - root.leadInset - root.trailInset)
-      readonly property real start: (root._item && root._item.pinStart ? 0 : Math.round((root._drawnMain - root.mainSize) / 2)) + root.leadInset
+      readonly property real start: (root._item && root._item.pinStart ? 0 : Math.round((root.drawnLength - root.mainSize) / 2)) + root.leadInset
       x: root.isVertical ? root._tabShift : start
       y: root.isVertical ? start : root._tabShift
       width: root.isVertical ? root.width : length

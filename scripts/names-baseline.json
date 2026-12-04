@@ -1367,16 +1367,13 @@
     ],
     "collection-suffix": [
       "_endReachList:_endReachList",
-      "_openingList:_openingList",
-      "_stretchList:_stretchList"
+      "_openingList:_openingList"
     ],
     "forward-rename": [
       "BarContainer:corner",
-      "BarContainer:drawnLength",
       "BarContainer:drawnPos",
       "isVertical:isVertical",
-      "islands:islands",
-      "pillConnector:pillConnector"
+      "islands:islands"
     ],
     "getter-pairs": [
       "barAt:barAt"

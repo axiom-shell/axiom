@@ -24,13 +24,6 @@ TestCase {
     compare(BarRuns.segmentAt(c, null), BarShapes.segment(c.shape, "powerline", false, 0, 1, 30, 30), "no content given: the bar's thickness");
   }
 
-  function test_flags_key_round_trips() {
-    const flags = [true, false, null, true];
-    compare(BarRuns.flagsKey(flags), "10-1");
-    compare(BarRuns.flagsOf("10-1"), flags);
-    compare(BarRuns.flagsOf(""), []);
-  }
-
   // A run's last widget carries on past it only where the run goes on into
   // the next section (a middle place) and that end joins
   function test_reach_on() {

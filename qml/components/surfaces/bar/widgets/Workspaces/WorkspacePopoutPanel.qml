@@ -49,5 +49,5 @@ Panel {
   readonly property UrgentPulse pulse: UrgentPulse {
     running: root.properties.urgentPulse && CompositorManager.workspaces.some(ws => ws.urgent)
   }
-  Component.onCompleted: Qt.callLater(() => root._settled = true)
+  Component.onCompleted: Qt.callLater(() => root._settled = true) // allowed: settle first frame
 }

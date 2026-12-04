@@ -37,9 +37,9 @@ Item {
     if (!measure)
       return BarsConfig.widgetLayoutSchema.description ? I18n.tr(BarsConfig.widgetLayoutSchema.description) : "";
     if (measure.policy === "fixed")
-      return I18n.tr("A fixed {0} px long.", measure.preferred);
+      return I18n.tr("A fixed {0} px long.", measure.preferred + measure.insets);
     if (measure.policy === "elastic")
-      return I18n.tr("Up to {0} px long, shrinking to {1} px when the bar is crowded; {2} px now.", measure.preferred, measure.minimum, measure.size);
+      return I18n.tr("Up to {0} px long, shrinking to {1} px when the bar is crowded; {2} px now.", measure.preferred + measure.insets, measure.minimum + measure.insets, measure.size);
     return I18n.tr("As long as its content: {0} px now.", measure.size);
   }
 
@@ -214,7 +214,7 @@ Item {
                 return root.measure?.priority ?? BarManager.priorityOf(editorRoot.widget);
               if (!root.measure)
                 return modelData === "maxSize" ? 100 : 0;
-              return Math.max(0, root.measure[modelData === "maxSize" ? "preferred" : "minimum"] - root.measure.insets);
+              return Math.max(0, root.measure[modelData === "maxSize" ? "preferred" : "minimum"]);
             }
             fieldSchema: BarsConfig.widgetLayoutSchema.properties?.[modelData] ?? ({})
             value: editorRoot.widget.layout?.[modelData]

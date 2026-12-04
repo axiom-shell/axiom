@@ -65,7 +65,8 @@ QtObject {
       run.bars.forEach(bar => byId.set(bar.id, bar));
       problems = problems.concat(run.problems);
     });
-    Qt.callLater(root._logProblems, problems);
+    root._pendingProblems.model = problems;
+    Qt.callLater(root._logProblems);
     return expanded.map(bar => byId.get(bar.id));
   }
 
@@ -120,10 +121,11 @@ QtObject {
   // out in an env apart from the bars it reads
   readonly property var _freshResults: root._freshResultsFor(root._barEnvFor(CompositorManager.backend, CompositorManager.gapsOut), root.bars, root.barPanels, root._measures.values)
   // One solve per bar with a window, its result with the bar's `id`, and
-  // what it read and answered kept in the EngineTrace. Not logged: the
-  // problems stay in the trace (_freshBarsFor logs the model's).
+  // what it read and answered kept in the EngineTrace, its problems logged
+  // as the model's are (_logProblems).
   function _freshResultsFor(env, bars, panels, measures) {
-    return [].concat(...bars.map(bar => {
+    const problems = [];
+    const results = [].concat(...bars.map(bar => {
       const panel = root._panelOf(panels, bar.screenName, bar.edgeName, bar.id);
       if (!panel)
         return [];
@@ -143,10 +145,14 @@ QtObject {
         "input": input,
         "output": output
       });
+      problems.push(...output.problems);
       return [Object.assign({
           "id": bar.id
         }, output)];
     }));
+    root._pendingProblems.solve = problems;
+    Qt.callLater(root._logProblems);
+    return results;
   }
   // A bar's request from its window: the length its container has (the
   // compositor decides it) and where the container starts along the edge in
@@ -164,16 +170,23 @@ QtObject {
     };
   }
 
-  // What BarEngine.model reported of its runs, warned once per problem until
-  // it clears; deferred a turn (Qt.callLater) so the binding that runs the
-  // model writes nothing
+  // What BarEngine.model and BarEngine.solve reported, warned once per
+  // problem until it clears. The stages' bindings put their problems in
+  // _pendingProblems (`{model: [...], solve: [...]}`) in place, notifying
+  // nothing, and the one deferred call (Qt.callLater, once per turn) warns them.
+  property var _pendingProblems: ({})
   property var _warnedProblems: ({})
-  function _logProblems(problems) {
+  function _logProblems() {
     const keyOf = problem => problem.code + " " + problem.key;
-    problems.filter(problem => !root._warnedProblems[keyOf(problem)]).forEach(problem => console.warn("[BarEngine] " + keyOf(problem) + ": " + problem.detail));
-    root._warnedProblems = problems.reduce((seen, problem) => Object.assign(seen, {
-        [keyOf(problem)]: true
-      }), {});
+    Object.keys(root._pendingProblems).forEach(stage => {
+      const problems = root._pendingProblems[stage];
+      const warned = root._warnedProblems[stage] ?? {};
+      problems.filter(problem => !warned[keyOf(problem)]).forEach(problem => console.warn("[BarEngine] " + keyOf(problem) + ": " + problem.detail));
+      root._warnedProblems[stage] = problems.reduce((seen, problem) => Object.assign(seen, {
+          [keyOf(problem)]: true
+        }), {});
+      delete root._pendingProblems[stage];
+    });
   }
 
   // What the wallpaper is under a bar that needs it (one with no surface, or

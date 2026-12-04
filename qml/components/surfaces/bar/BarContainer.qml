@@ -3,20 +3,18 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.config
+import qs.services.core
 import qs.services.ui
 import qs.components.methods
 import qs.components.methods.bar
 import qs.components.hosts.popout
 import qs.components.reusable
 
-// Lays out a bar's three widget sections along its main axis in one pass,
-// so they can never overlap: `left`/`right` hug the ends, `center` stays
-// centered on the bar. When the
-// side sections crowd it, the center block slides towards the roomier side
-// (unless the bar's `lockCenter` pins it, making each side make room on its
-// own half instead); then elastic widgets shrink, and if even their minimum sizes don't fit,
-// the lowest-priority widgets anywhere on the bar are hidden (see
-// WidgetGroup for how a section fits itself into what it's given).
+// Draws a bar's three widget sections along its main axis where the bar
+// engine's `solve` put them (each WidgetGroup reads its own section of that
+// result), so they can never overlap: `left`/`right` hug the ends, `center`
+// stays centered on the bar, and the engine slides, shrinks and hides widgets
+// as the bar crowds.
 //
 // In pill mode the bar window is `borderRadius` thicker than `depth`, for
 // the join fillet, and masked to the bar itself. Each pill's box starts half
@@ -46,155 +44,79 @@ Rectangle {
   readonly property bool islands: barConfig.island
   // What each end meets (BarEnds): the frame, or a bar it makes way for
   readonly property var ends: barConfig.ends
-  // How far in from an end islands may reach: where windows start there
-  // (BarEnds.windowInset: the frame or the bars it makes way for, and the
-  // compositor's gaps_out on that side), or held clear of a bar it makes
-  // way for, as a surface held off an edge
-  function _islandInset(end, atStart) {
-    return end.held ? end.over + end.gap : BarEnds.windowInset(root.barConfig, end, atStart, ScreenEdgeManager.endsOptions);
-  }
-  // Where islands may reach along the bar, from its start
-  readonly property real islandStart: root._islandInset(root.ends.start, true)
-  readonly property real islandEnd: root.length - root._islandInset(root.ends.end, false)
-  // Fillet room each side of a pill, as for popouts (AttachedSurface)
-  readonly property int pillConnector: Appearance.connectorGap
-  // A pill's fillets off the bar's outer edge and its far corners: at a
-  // high radius both don't fit across its depth (from the stroke it hangs
-  // off to its far stroke), so they scale down by the same ratio until
-  // they meet as one curve (SurfaceOutline.fitRadii). Joined ends keep
-  // the full radius.
-  readonly property var pillRadii: SurfaceOutline.fitRadii(root.pillReach - Appearance.borderWidth, Appearance.borderRadius, Math.max(0, Appearance.borderRadius - Appearance.borderWidth / 2))
-  // A pill's depth from the stroke it hangs off (the window's outer edge,
-  // or past the frame a pill bar on the border reaches back over:
-  // stripCover)
-  readonly property real pillReach: Math.max(0, root.barConfig.pillDepth - root.barConfig.stripCover)
-  // Kept clear at each end. A solid or pill bar, part of the frame, has
-  // its widgets the screen margin in (BarEnds.endInset): an end pill fills
-  // the corner, joining the frame squarely as a solid bar does. An
-  // island's widgets sit inside its stroke and padding. A transparent
-  // bar's, not part of the frame, line up with the windows
-  // (BarEnds.windowInset). At an end held clear of another bar, a pill's
-  // free end and its fillet stay past the held gap, and a plain bar's
-  // widgets at least its padding past that bar.
-  function _endMargin(end, atStart) {
-    if (root.islands)
-      return root._islandInset(end, atStart) + root.barConfig.islandGap;
-    if (end.held) {
-      if (!root.pills)
-        return end.over + Math.max(end.gap, root.barConfig.edgePadding);
-      const fillet = Appearance.screenBorder ? EdgeAttach.filletMargin(Appearance.borderWidth, root.pillRadii.fillet) : 0;
-      return end.over + end.gap + fillet + root.barConfig.pillGap;
-    }
-    if (root.pills || root.barConfig.solid)
-      return BarEnds.endInset(root.barConfig, end, ScreenEdgeManager.endsOptions);
-    return BarEnds.windowInset(root.barConfig, end, atStart, ScreenEdgeManager.endsOptions);
-  }
-  readonly property var endMargins: [root._endMargin(root.ends.start, true), root._endMargin(root.ends.end, false)]
-  // How near a pill's end may come to an unheld end of the bar and still
-  // run on to it and join it: its widgets' inset there less the pill gap
-  // (on the stroke it covers, at least)
-  readonly property real _pillJoinReach: Math.max(root.barConfig.overlap, ...[root.ends.start, root.ends.end].map((end, i) => end.held ? 0 : root.endMargins[i] - root.barConfig.pillGap)) + 0.5
-
+  // Where islands may reach along the bar, from its start (the whole bar
+  // before it is placed)
+  readonly property real islandStart: root._barResult?.islandStart ?? 0
+  readonly property real islandEnd: root._barResult?.islandEnd ?? root.length
   // Tabs (the look's shape tab) reach out to the outer edge of what the
   // widgets sit on, this far in from the window's outer edge
   // (BarTabs.tabEdge), an end by an island's or the rounded border's
-  // corner taking its curve (BarEnds.tabBounds)
+  // corner taking its curve: as the bar's layout gives them, an island
+  // bar's re-bounded by the islands as drawn
   readonly property bool tabs: root.barConfig.look.shape.name === "tab"
   readonly property real tabEdge: BarTabs.tabEdge(root.barConfig, Appearance.borderWidth)
-  readonly property var tabBounds: root.tabs ? BarEnds.tabBounds(root.barConfig, root.length, root.islands ? root.pillShapes : [], {
-    "border": Appearance.screenBorder,
-    "borderWidth": Appearance.borderWidth,
-    "radius": Appearance.borderRadius
-  }) : []
+  readonly property var tabBounds: root.islands ? (root.drawn?.tabs ?? []) : (root._barResult?.tabs ?? [])
 
-  // One { start, length, startJoined, endJoined } per pill along the bar: one
-  // per joined group (BarPills.mergeGroups, pillRects): grown by the pill
-  // gap, those reaching an end stretched onto it and joining it. On a
-  // floating bar, its islands (BarPills.islandRects): one along it, or
-  // one per joined group. Pills asked to reach an end run there, or a
-  // stub grows there for them (BarPills.endReaches, setRequest).
-  readonly property var pillRects: {
-    if (islands)
-      return BarPills.islandRects(root.mergedGroups, root.barConfig.islandGap, root.islandStart, root.islandEnd, !root.barConfig.islandPills);
-    return root.pills ? root._endReach.rects : [];
-  }
-  readonly property var _endReach: BarPills.endReaches(root.groupPills, root._endReachList, root.length, root.barConfig.mergeGap, root.pillConnector)
-  // The pills of its own groups, before any end reach or stretch. A free
-  // end sits the pill gap out from its widgets; an end that would reach
-  // the frame (the end sections, which sit endMargin in) joins it, the
-  // frame standing in for the gap; not a bar it makes way for, which has
-  // no stroke to join (BarEnds): within the stroke it covers there, or on
-  // a bare edge, the room the end widgets keep past the pill's gap. Pills
-  // too close for the fillets between them draw as one.
-  readonly property var groupPills: root.pills ? BarPills.pillRects(root.mergedGroups, root.barConfig.pillGap, 2 * root.pillConnector, root._pillJoinReach, root.length, [root.ends.start.joinable, root.ends.end.joinable]) : []
-
-  // Each section's groups of widgets as drawn, along the bar ({ start,
-  // end, section }). Dividers at a section's end facing another section
-  // stand in the gap between them, outside its group (BarSizes.edgeHang);
-  // at the first and last sections showing, they stay in it, as padding.
-  readonly property var groupSpans: {
-    const shown = root._groups.map((g, s) => ({
-          "g": g,
-          "s": s
-        })).filter(e => e.g.drawnLength > 0.5 && e.g.drawnGroups.length > 0).sort((a, b) => a.g.drawnPos - b.g.drawnPos);
-    return [].concat(...shown.map((e, i) => {
-      const groups = e.g.drawnGroups;
-      return groups.map((group, k) => ({
-            "start": e.g.drawnPos + group.start + (i > 0 && k === 0 ? e.g.drawnHang.lead : 0),
-            "end": e.g.drawnPos + group.end - (i < shown.length - 1 && k === groups.length - 1 ? e.g.drawnHang.trail : 0),
-            "section": e.s
-          }));
-    }));
-  }
-  // The groups joined where they're at most mergeGap apart: one pill or one
-  // island each
-  readonly property var mergedGroups: BarPills.mergeGroups(root.groupSpans, root.barConfig.mergeGap)
-  // Which section boundaries join: where a side's spacer pushed a widget
-  // against the next section (BarSections.sectionJoins). Decided from the
-  // config's shape, never from where things land, so a crowded side
-  // never joins and the center never moves for it. A joined boundary
-  // keeps the gap between a section's widgets (`groupSpacing`) instead
-  // of the gap between sections.
-  readonly property var _joins: BarSections.sectionJoins(root._groups.map(g => g.joinMeasures), root.barConfig.lockCenter)
-  readonly property var _sectionGaps: BarSections.boundaryGaps(root._joins, root.barConfig.widgetGap, root.barConfig.groupSpacing)
-  // The joined boundaries, as [before, after] section pairs
-  readonly property var _joinedPairs: [[0, 1, root._joins.leftCenter], [1, 2, root._joins.centerRight], [0, 2, root._joins.leftRight]].filter(pair => pair[2])
-  // Per section, whether its start and end join the sections beside it,
-  // and whether its run carries on there (`startChain`/`endChain`: both
-  // widgets facing it have backgrounds: one merged background, one
-  // powerline chain) (WidgetGroup's startJoined, endJoined, startChain,
-  // endChain). From content alone: the insets follow it.
-  readonly property var sectionJoins: {
-    const joins = root._groups.map(() => ({
-          "start": false,
-          "end": false,
-          "startChain": false,
-          "endChain": false
-        }));
-    root._joinedPairs.forEach(([a, b]) => {
-      const chain = root._groups[a].endsInRun && root._groups[b].startsInRun;
-      joins[a].end = true;
-      joins[a].endChain = chain;
-      joins[b].start = true;
-      joins[b].startChain = chain;
-    });
-    return joins;
-  }
-  // Per section, how far past its last group the one it joins after it
-  // starts, as drawn (WidgetGroup's endJoinReach)
-  readonly property var sectionReaches: {
-    const reaches = root._groups.map(() => 0);
-    root._joinedPairs.forEach(([a, b]) => {
-      const before = root.groupSpans.filter(span => span.section === a).pop();
-      const after = root.groupSpans.find(span => span.section === b);
-      reaches[a] = before && after ? Math.max(0, after.start - before.end) : 0;
-    });
-    return reaches;
-  }
-
+  // This bar's layout at rest (null until its window is placed), and the
+  // bar as this frame draws it: that layout with the sections and widgets
+  // where they glide to, the requests made of it (setRequest) and the
+  // popouts lying over it. Each part read outside the container is kept by
+  // itself below, so one changing never re-runs what reads the others.
+  readonly property var _barResult: ScreenEdgeManager.barResults[root.barConfig.id] ?? null
+  readonly property var _drawnInputs: root._barResult?.drawnInputs ?? null
+  readonly property var drawn: root._barResult ? BarEngine.drawn({
+    "result": root._barResult,
+    "motion": {
+      "gliding": root._groups.reduce((out, g) => Object.assign(out, g.gliding, {
+          ["section:" + g.zone]: {
+            "start": g.drawnPos,
+            "length": g.drawnLength
+          }
+        }), {})
+    },
+    "state": {
+      "requests": {
+        "stretches": Object.keys(root._stretches).map(k => root._stretches[k]),
+        "endReaches": root._endReachList,
+        "openings": root._openingList
+      },
+      "covered": ScreenEdgeManager.coveredOn(root.window?.screen ?? null, root.barConfig)
+    },
+    "tuning": BarEngine.tuning
+  }) : null
+  // One { start, length, startJoined, endJoined } per pill (or island) along
+  // the bar, with the end reaches asked of it but no stretch
+  readonly property string _pillRectsKey: JSON.stringify(root.drawn?.pillRects ?? [])
+  readonly property var pillRects: JSON.parse(root._pillRectsKey)
+  // The pills of its own groups, before any end reach or stretch
+  readonly property string _groupPillsKey: JSON.stringify(root.drawn?.groupPills ?? [])
+  readonly property var groupPills: JSON.parse(root._groupPillsKey)
   // The pills (or islands) as drawn: stretched to carry the surfaces open
   // on them, and joining any they then reach, while those are open
-  readonly property var pillShapes: BarPills.stretchIslands(root.pillRects, root._shownStretches, root.barConfig.mergeGap)
+  readonly property var pillShapes: root.drawn?.pillShapes ?? []
+  // Whether an end reach asked for its end pill to run straight off the bar
+  readonly property bool startStraight: root.drawn?.startStraight ?? false
+  readonly property bool endStraight: root.drawn?.endStraight ?? false
+  // The stretches as drawn: as their owners send them, already paced (a pill
+  // grows out to carry a surface before it slides out, and draws back after
+  // it; one joining from the perpendicular edge follows it along)
+  readonly property string _stretchesKey: JSON.stringify(root.drawn?.stretches ?? [])
+  readonly property var stretches: JSON.parse(root._stretchesKey)
+  readonly property string _openingsKey: JSON.stringify(root.drawn?.openings ?? [])
+  readonly property var openings: JSON.parse(root._openingsKey)
+  // The sections, islands and accent lines (by index) an outer bar's popout lies over
+  readonly property string _givingWayKey: JSON.stringify(root.drawn?.givingWay ?? {
+    "sections": [],
+    "islands": [],
+    "lines": []
+  })
+  readonly property var givingWay: JSON.parse(root._givingWayKey)
+  // The accent lines' spans along the bar, { start, end } each
+  readonly property string _accentSpansKey: JSON.stringify(root.drawn?.accentSpans ?? [])
+  readonly property var accentSpans: JSON.parse(root._accentSpansKey)
+  // Per section, how far past its last group the one it joins after it
+  // starts, as drawn (WidgetGroup's endJoinReach)
+  readonly property var sectionReaches: root.drawn?.sectionReaches ?? []
 
   // What the surfaces standing on or joining this bar ask of it, by owner
   // (PillStretch: a bar popout, an edge popout, a dock, a submenu, a pill
@@ -210,13 +132,11 @@ Rectangle {
   //   straight }, BarPills.endReaches), by a surface joining this bar from
   //   the perpendicular edge: a pill bar merging into this one's corner
   //   (CornerMerge), a popout whose side joins it (PillBarJoin)
-  // Each part is kept by itself, so one changing never re-runs what reads
-  // the others: a stretch sent as drawn reads the pills, which end reaches
-  // shape (pillRects).
+  // The requests by owner, as sent (drawn's `state.requests`); `stretches`
+  // and `openings` above are what `drawn` shows of them.
   property var _stretches: ({})
   property var _endReaches: ({})
   property var _openings: ({})
-  readonly property var _stretchList: BarPills.onPills(root.pillRects, Object.keys(root._stretches).map(k => root._stretches[k])).concat(root.pills ? root._endReach.stretches : [])
   readonly property var _endReachList: Object.keys(root._endReaches).map(k => root._endReaches[k])
   readonly property var _openingList: Object.keys(root._openings).map(k => root._openings[k])
   // `map` with `owner`'s entry set to `value` (or with null cleared), or
@@ -247,8 +167,8 @@ Rectangle {
   // after a stretch or an opening changes, the bar draws a frame of its
   // own (an invisible pixel flipping), and the last one shown is the right
   // one: an opening follows a surface sliding in another window.
-  on_ShownStretchesChanged: repaint.burst()
-  on_OpeningListChanged: repaint.burst()
+  onStretchesChanged: repaint.burst()
+  onOpeningsChanged: repaint.burst()
 
   // A stretch along the bar (from..to, in this item's coordinates) that a
   // surface joined to the border's inner stroke covers there, as
@@ -340,26 +260,11 @@ Rectangle {
     atStart: false
   }
 
-  // The stretches as drawn (BarPills.shownStretches): as their owners
-  // send them, already paced (a pill grows out to carry a surface before
-  // it slides out, and draws back after it; one joining from the
-  // perpendicular edge follows it along). The pill itself follows its
-  // sections as drawn (Section.drawnPos).
-  readonly property var _shownStretches: BarPills.shownStretches(root.pillRects, root._stretchList, root.length)
   FrameNudge {
     id: repaint
   }
 
   readonly property var _groups: [leftGroup, centerGroup, rightGroup]
-  // Per section, the model indices hidden so the minimum sizes fit
-  // (as a string key and back: `hiddenIndices` follows only a change of who
-  // is hidden, not each new size, as BarRuns.flagsKey)
-  readonly property string _hiddenKey: JSON.stringify(BarSections.overflowHidden(root._groups.map(g => g.measures), root.length, root.endMargins, root._sectionGaps, root.barConfig.groupSpacing, root.barConfig.lockCenter))
-  readonly property var hidden: JSON.parse(root._hiddenKey)
-  // Each section's room along the bar; a side with spacers stretches to
-  // the center (BarSections.layoutSections)
-  readonly property var slots: BarSections.layoutSections(root._groups.map(g => g.preferredLength), root._groups.map(g => g.minimumLength), root.length, root.endMargins, root._sectionGaps, root.barConfig.lockCenter, centerGroup.layoutHang, root._groups.map(g => g.fillCount), centerGroup.centerParts)
-
   // A section's shown widgets; `configIndex` is each one's place in the
   // section's config, which hidden widgets leave out. A widget drawn one
   // box per item is one entry per item (BarBoxes.expand), each with its
@@ -372,19 +277,18 @@ Rectangle {
   // BarManager.live): the widgets hidden for want of room, by section;
   // how the selected widget is sized; and per section (`sections`, by
   // name) how long its widgets want to be, none hidden (`used`), and the
-  // most room it could have, the others as they are (`room`,
-  // BarSections.sectionRooms)
+  // most room it could have, the others as they are (`room`), from the
+  // solved sections
   readonly property var editorReport: BarManager.editing ? {
     "source": root.barConfig.sourceId,
     "screen": root.screen?.name ?? "",
-    "hidden": root._groups.reduce((out, g) => Utils.withEntry(out, g.zone, g.crowdedOut), {}),
+    "hidden": root._groups.reduce((out, g) => Utils.withEntry(out, g.zone, g.solvedSection.crowdedOut.map(i => g.widgets[i]?.configIndex).filter(i => i !== undefined)), {}),
     "selected": root._groups.map(g => g.selectedMeasure).find(m => m !== null) ?? null,
-    "sections": root._groups.reduce((out, g, s) => Utils.withEntry(out, g.zone, {
-        "used": Math.round(g.wantedLength),
-        "room": Math.round(root._sectionRooms[s])
+    "sections": root._groups.reduce((out, g) => Utils.withEntry(out, g.zone, {
+        "used": Math.round(g.solvedSection.wantedLength),
+        "room": Math.round(g.solvedSection.room)
       }), {})
   } : null
-  readonly property var _sectionRooms: BarSections.sectionRooms(root._groups.map(g => g.preferredLength), root.length, root.endMargins, root._sectionGaps, root.barConfig.lockCenter, centerGroup.layoutHang, centerGroup.centerParts)
   property string _reportedId: ""
   readonly property string _reportKey: JSON.stringify(root.editorReport)
   on_ReportKeyChanged: root._report()
@@ -392,7 +296,13 @@ Rectangle {
   // handler never sees a first value
   Component.onCompleted: if (root.editorReport)
     root._report()
-  Component.onDestruction: BarManager.clearLive(root._reportedId, root.screen?.name ?? "")
+  Component.onDestruction: {
+    BarManager.clearLive(root._reportedId, root.screen?.name ?? "");
+    EngineTrace.forget({
+      "engine": "bar",
+      "id": root.barConfig.id
+    });
+  }
 
   function _report() {
     const id = root.editorReport ? root.barConfig.id : "";
@@ -403,34 +313,23 @@ Rectangle {
   }
 
   // A section (`slotIndex` in BarsConfig.sectionNames: left, center,
-  // right): the group sits inside its slot at its `align` (start, middle,
-  // end), which only matters once hidden modules leave it spare room.
-  // Inline components can't see this file's ids, hence `bar`.
+  // right): the group sits where the result puts it (`mainPos`). Inline
+  // components can't see this file's ids, hence `bar`.
   component Section: WidgetGroup {
     id: section
-    required property Item bar
+    required property var bar
     required property int slotIndex
 
-    readonly property var slot: section.bar.slots[section.slotIndex]
     zone: BarsConfig.sectionNames[section.slotIndex]
-    align: section.slotIndex / 2
     // The widgets as a string key and back: they follow only a change of
-    // content, not each new config object of equal content (as _hiddenKey)
+    // content, not each new config object of equal content (as _pillRectsKey)
     readonly property string _widgetsKey: JSON.stringify(section.bar.widgetModel(section.bar.barConfig.widgets?.[section.zone]))
     widgets: JSON.parse(section._widgetsKey)
     // A powerline segment reaches back under the one before it, across
     // sections too: the earlier section is drawn over the later
     z: 2 - section.slotIndex
-    // A locked center's spacers take the room the layout gives them on
-    // each side of its centered group; otherwise they share its room
-    // equally
-    fillWeights: section.slotIndex === 1 && section.slot.leadShare !== undefined ? BarSizes.centerFillWeights(section.measures, section.slot.leadShare, section.slot.trailShare) : undefined
-    startJoined: section.bar.sectionJoins[section.slotIndex].start
-    endJoined: section.bar.sectionJoins[section.slotIndex].end
-    startChain: section.bar.sectionJoins[section.slotIndex].startChain
-    endChain: section.bar.sectionJoins[section.slotIndex].endChain
-    endJoinReach: section.bar.sectionReaches[section.slotIndex]
-    readonly property real mainPos: Math.round(section.slot.offset + (section.slot.length - section.usedLength) * section.align)
+    endJoinReach: section.bar.sectionReaches[section.slotIndex] ?? 0
+    readonly property real mainPos: section.solvedSection.mainPos
     // The bar's gradient runs along its whole length, wherever widgets are,
     // so a widget coming or going never shifts its colors
     barStart: section.mainPos
@@ -439,8 +338,6 @@ Rectangle {
     barConfig: section.bar.barConfig
     window: section.bar.window
     screen: section.bar.screen
-    maxLength: section.slot.length
-    hiddenIndices: section.bar.hidden[section.slotIndex]
 
     // crossStart in from the bar's outer edge (see BarEngine.model)
     readonly property real crossPos: {
@@ -464,25 +361,22 @@ Rectangle {
     // (as its widgets do, BarWidgetHost), which pills follow. Off until
     // first placed, so a new bar doesn't slide its sections in.
     property real drawnPos: section.mainPos
-    property real drawnLength: section.usedLength
-    property bool _settled: false
-    // A method, not a closure: the call is dropped if the section is gone
-    // by then (a bar rebuilt)
-    Component.onCompleted: Qt.callLater(section._settle)
-    function _settle() {
-      section._settled = true;
+    property real drawnLength: section.solvedSection.usedLength
+    FirstPlaced {
+      id: placing
+      ready: section.ready
     }
     Glide on drawnPos {
-      enabled: section._settled
+      enabled: placing.settled
     }
     Glide on drawnLength {
-      enabled: section._settled
+      enabled: placing.settled
     }
 
     x: section.bar.isVertical ? section.crossPos : section.drawnPos
     y: section.bar.isVertical ? section.drawnPos : section.crossPos
-    // Gives way under an outer bar's popout (coveredSpans)
-    opacity: section.bar.covers(section.drawnPos, section.drawnPos + section.drawnLength) ? 0 : 1
+    // Gives way under an outer bar's popout (givingWay)
+    opacity: section.bar.givingWay.sections.includes(section.slotIndex) ? 0 : 1
     Behavior on opacity {
       NumberAnimation {
         duration: Appearance.animFast
@@ -501,25 +395,6 @@ Rectangle {
   readonly property var blurOrigin: root.window?.screenOrigin ? Qt.point(root.window.screenOrigin.x + root.x, root.window.screenOrigin.y + root.y) : null
   readonly property string blurScreen: root.window?.screen?.name ?? ""
   readonly property bool backed: BlurManager.backsOn(root.blurScreen, root.window?.onOverlayLayer ?? false) && root.blurOrigin !== null
-
-  // Where the open popouts of the bars outside it on its edge lie over it,
-  // along it in its own coordinates (ScreenEdgeManager.coveredOn): the
-  // islands and sections there give way (fade out) while they're open, as
-  // a popout's fill, drawn in the blur window under every bar, can't
-  // cover them
-  readonly property var coveredSpans: {
-    const placed = root.window?.screenPlaced ?? null;
-    if (!placed)
-      return [];
-    const at = (root.isVertical ? placed.y : placed.x) + (root.isVertical ? root.y : root.x);
-    return ScreenEdgeManager.coveredOn(root.window.screen, root.barConfig).map(c => ({
-          "start": c.start - at,
-          "end": c.end - at
-        }));
-  }
-  function covers(start, end) {
-    return root.coveredSpans.some(c => c.start < end && c.end > start);
-  }
 
   // What the bar paints under its widgets: its background, inner stroke
   // and pills, which the shadow follows
@@ -600,7 +475,7 @@ Rectangle {
       y: root.isVertical ? 0 : (root.barConfig.top ? root.height - height : 0)
       // The openings along it, across its whole width (the spans the pieces
       // leave out)
-      readonly property var strokeHoles: root._openingList.map(o => {
+      readonly property var strokeHoles: root.openings.map(o => {
         const start = Math.max(0, o.start), end = Math.min(root.length, o.end);
         if (end <= start)
           return null;
@@ -638,9 +513,9 @@ Rectangle {
         readonly property real depth: root.barConfig.depth - root.barConfig.islandNear
         readonly property real across: root.barConfig.right || root.barConfig.bottom ? (root.isVertical ? root.width : root.height) - root.barConfig.islandNear - depth : root.barConfig.islandNear
         readonly property real corner: Appearance.borderRadius
-        // Under an outer bar's popout it gives way (coveredSpans): faded,
+        // Under an outer bar's popout it gives way (givingWay): faded,
         // its fill and shadow left out of the blur window
-        readonly property bool covered: root.covers(rect.start, rect.start + rect.length)
+        readonly property bool covered: root.givingWay.islands.includes(index)
         opacity: covered ? 0 : 1
         Behavior on opacity {
           NumberAnimation {
@@ -662,7 +537,7 @@ Rectangle {
         // On the inner side, the stroke and its fringe under each opening (a
         // pixel past the island's wall where the opening reaches it,
         // EdgeAttach.strokeHoleAlong): read by its copy
-        readonly property var strokeHoles: root._openingList.map(o => {
+        readonly property var strokeHoles: root.openings.map(o => {
           const along = root.isVertical ? island.y : island.x;
           const start = Math.max(0, o.start - along);
           const end = Math.min(root.isVertical ? island.height : island.width, o.end - along);
@@ -735,12 +610,12 @@ Rectangle {
         // the box then starts at the pill's far side, never past it (which
         // drew the far stroke deeper than pillDepth, where what stands on
         // it and its openings take it to be)
-        readonly property real depthBox: root.pillReach - pill.boxStart
-        boxStart: Math.min(connectorGap / 2, root.pillReach)
+        readonly property real depthBox: (root._drawnInputs?.pillReach ?? 0) - pill.boxStart
+        boxStart: Math.min(connectorGap / 2, root._drawnInputs?.pillReach ?? 0)
 
         edge: ScreenEdge.fromName(root.barConfig.edgeName)
         active: true
-        connectorGap: root.pillConnector
+        connectorGap: root._drawnInputs?.connectorGap ?? 0
         boxWidth: root.isVertical ? depthBox : span.length
         boxHeight: root.isVertical ? span.length : depthBox
         startJoined: span.startJoined
@@ -749,14 +624,14 @@ Rectangle {
         // and an end pill runs straight off a bare one, or curves into a
         // solid bar's stroke there as into the border's (BarEnds)
         straight: !Appearance.screenBorder
-        startStraightJoin: root.ends.start.straight || (index === 0 && root._endReach.startStraight)
-        endStraightJoin: root.ends.end.straight || (index === root.pillShapes.length - 1 && root._endReach.endStraight)
+        startStraightJoin: root.ends.start.straight || (index === 0 && root.startStraight)
+        endStraightJoin: root.ends.end.straight || (index === root.pillShapes.length - 1 && root.endStraight)
         // Its fillets off the outer edge and its far corners, scaled
-        // alike to meet across its depth (pillRadii); square where a
+        // alike to meet across its depth (drawnInputs.radii); square where a
         // popout runs flush into it
-        attachFilletRadius: root.pillRadii.fillet
-        startCornerRadius: span.startSquare ? 0 : root.pillRadii.corner
-        endCornerRadius: span.endSquare ? 0 : root.pillRadii.corner
+        attachFilletRadius: root._drawnInputs?.radii.fillet ?? 0
+        startCornerRadius: span.startSquare ? 0 : (root._drawnInputs?.radii.corner ?? 0)
+        endCornerRadius: span.endSquare ? 0 : (root._drawnInputs?.radii.corner ?? 0)
 
         Glide on startCornerRadius {}
         Glide on endCornerRadius {}
@@ -800,7 +675,7 @@ Rectangle {
         // stops a pixel (its fringe) short of the wall and the corner piece starts
         // with it, as at a fractional scale the band's last device row would be the
         // wall's first
-        strokeHoles: [].concat(...root._openingList.map(o => {
+        strokeHoles: [].concat(...root.openings.map(o => {
           const along = root.isVertical ? pill.y : pill.x;
           const start = Math.max(o.start, along);
           const end = Math.min(o.end, along + pill.alongLength);
