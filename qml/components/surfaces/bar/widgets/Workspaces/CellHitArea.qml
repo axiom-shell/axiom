@@ -33,7 +33,14 @@ MouseArea {
       if (point.x < 0 || point.y < 0 || point.x >= root.width || point.y >= root.height || !root.boxItem)
         return false;
       const at = root.mapToItem(root.boxItem, point.x, point.y);
-      return BarCells.cellContains(root.shape, at.x, at.y, root.boxItem.width, root.boxItem.height, root.vertical);
+      return BarCells.cellContains({
+        "shape": root.shape,
+        "x": at.x,
+        "y": at.y,
+        "width": root.boxItem.width,
+        "height": root.boxItem.height,
+        "vertical": root.vertical
+      });
     }
   }
 }

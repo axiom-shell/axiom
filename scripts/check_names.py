@@ -68,6 +68,7 @@ FORWARD = re.compile(r"\breadonly\s+property\s+(?!alias\b)\S+\s+(\w+)\s*:\s*([A-
 TIMER = re.compile(r"\bTimer\s*\{")
 BANNER = re.compile(r"^[ \t]*//[ \t]*(?:([=#*~-]{3,}).*|.*[^-](-{3,}))[ \t]*$", re.M)
 SIDE_KEY = re.compile(r'"(\w+(?:Start|End))"\s*:\s*(?:true|false)\b')
+SIDE_OK = re.compile(r"(?:^_*(?:at|from)|(?:At|From))(?:Start|End)$|^_*can[A-Z]")
 
 
 def _bool_is_prefix(src, facts):
@@ -78,8 +79,8 @@ def _bool_is_prefix(src, facts):
 def _side_order(src, facts):
     return ([(at, name) for typ, name, at in src.properties
              if typ == "bool" and re.fullmatch(r"\w+(?:Start|End)", name)
-             and not re.search(r"(?:^_*(?:at|from)|(?:At|From))(?:Start|End)$|^_*can[A-Z]", name)]
-            + [(m.start(), m.group(1)) for m in SIDE_KEY.finditer(src.stripped)])
+             and not SIDE_OK.search(name)]
+            + [(m.start(), m.group(1)) for m in SIDE_KEY.finditer(src.stripped) if not SIDE_OK.search(m.group(1))])
 
 
 def _getter_pairs(src, facts):

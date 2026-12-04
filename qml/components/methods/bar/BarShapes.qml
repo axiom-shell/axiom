@@ -6,11 +6,11 @@ import QtQuick
 // grouping): which cap each end of a widget gets, how much room its
 // content keeps clear of them, where a box lies past its item (boxRect),
 // and whether a point lies in it, and where a bar's accent line starts
-// across it (accentInset). Lengths run along the bar, `across` is the
-// widget's thickness. Tabs are BarTabs, outlines as SVG paths
-// BarOutlines, a widget's parts laid out as cells BarCells. Shape helpers
-// read the look's resolved fields (look.shape, look.grouping, its traits),
-// never its style's name.
+// across it (accentInset). Lengths run along the bar, `depth` is the
+// widget's thickness across it. Tabs and a cap's points are BarTabs,
+// outlines as SVG paths BarOutlines, a widget's parts laid out as cells
+// BarCells. Shape helpers read the look's resolved fields (look.shape,
+// look.grouping, its traits), never its style's name.
 //
 // Caps: flat, round (the widget radius), capsule (half the thickness),
 // arrowOut/arrowIn (a point or a notch), slant (a parallelogram's side),
@@ -62,7 +62,15 @@ QtObject {
   // joined, its padding either side of the divider (`cap`, dividerCap)
   // and the divider's depth; a badge (`icon` "badge") reaches `badgePad`
   // round the icon, then the usual `spacing`
-  function splitRoom(icon, cap, thickness, padding, spacing, badgePad) {
+  function splitRoom(input) {
+    const {
+      icon,
+      cap,
+      thickness,
+      padding,
+      spacing,
+      badgePad
+    } = input;
     return icon === "badge" ? spacing + badgePad : padding * 2 + root.capLength(cap, thickness);
   }
 
@@ -73,7 +81,14 @@ QtObject {
   // is the text, or a lead graphic drawn after the icon (`leadAfterIcon`:
   // ticker and stacked text). `leadRoom` is the lead graphic's room (0 for
   // none).
-  function iconTextSplit(hasIcon, hasText, leadRoom, leadAfterIcon, splitRoom) {
+  function iconTextSplit(input) {
+    const {
+      hasIcon,
+      hasText,
+      leadRoom,
+      leadAfterIcon,
+      splitRoom
+    } = input;
     const hasIconPart = hasIcon || (leadRoom > 0 && !leadAfterIcon);
     const hasLabelPart = hasText || (leadRoom > 0 && leadAfterIcon);
     return splitRoom >= 0 && hasLabelPart && hasIconPart;
@@ -83,7 +98,15 @@ QtObject {
   // the gap of `room` after it: { at: the gap's middle along the bar,
   // part: what the icon part holds, `size` across round `middle` }, in the
   // widget's coordinates (BarWidgetHost.split)
-  function splitPart(vertical, start, head, room, middle, size) {
+  function splitPart(input) {
+    const {
+      vertical,
+      start,
+      head,
+      room,
+      middle,
+      size
+    } = input;
     return {
       "at": start + head + room / 2,
       "part": vertical ? Qt.rect(middle - size / 2, start, size, head) : Qt.rect(start, middle - size / 2, head, size)
@@ -216,7 +239,16 @@ QtObject {
   // its first `join` px, to its own end cap: on average half a join
   // earlier than its box at each joined end. Its content keeps that much
   // more room at the end, so it sits centred on what shows.
-  function segment(shape, grouping, opaque, index, count, thickness, content) {
+  function segment(input) {
+    const {
+      shape,
+      grouping,
+      opaque,
+      index,
+      count,
+      thickness,
+      content
+    } = input;
     const ends = root._ends(shape);
     const joins = root._joins(shape.name);
     const alone = grouping === "separate";
@@ -259,65 +291,6 @@ QtObject {
     };
   }
 
-  // A point of a cap's line (capPoints'): { x, y, arc }, arc null when it has none
-  function capPoint(x, y, arc) {
-    return {
-      "x": x,
-      "y": y,
-      "arc": arc ?? null
-    };
-  }
-
-  // A cap's points down one end, top to bottom: { x, y, arc } with x in
-  // from that end and arc { r, sweep } (sweep as drawn at the far end of
-  // a horizontal bar) on the way into the point, for a cap `depth` across and `capLength` long
-  // with round corners of `radius`. A slant is the one cap that differs
-  // at the start: a parallelogram leans the same way at both.
-  function capPoints(cap, atStart, depth, capLength, radius) {
-    const p = root.capPoint;
-    switch (cap) {
-    case "round":
-      if (radius <= 0)
-        return [p(0, 0), p(0, depth)];
-      return [p(radius, 0), p(0, radius, {
-          "r": radius,
-          "sweep": 1
-        }), p(0, depth - radius), p(radius, depth, {
-          "r": radius,
-          "sweep": 1
-        })];
-    case "capsule":
-      return [p(depth / 2, 0), p(depth / 2, depth, {
-          "r": depth / 2,
-          "sweep": 1
-        })];
-    case "arrowOut":
-      return [p(capLength, 0), p(0, depth / 2), p(capLength, depth)];
-    case "arrowIn":
-      return [p(0, 0), p(capLength, depth / 2), p(0, depth)];
-    case "slant":
-      return atStart ? [p(capLength, 0), p(0, depth)] : [p(0, 0), p(capLength, depth)];
-    case "roundOut":
-      return [p(capLength, 0), p(capLength, depth, {
-          "r": depth / 2,
-          "sweep": 1
-        })];
-    case "roundIn":
-      return [p(0, 0), p(0, depth, {
-          "r": depth / 2,
-          "sweep": 0
-        })];
-    case "curve":
-      // An arc through both corners bulging `capLength` out at the middle
-      return [p(capLength, 0), p(capLength, depth, {
-          "r": capLength > 0 ? (depth * depth / 4 + capLength * capLength) / (2 * capLength) : depth,
-          "sweep": 1
-        })];
-    default:
-      return [p(0, 0), p(0, depth)];
-    }
-  }
-
   // An outline spec (what BarOutlines draws and BarTabs' sides lie in):
   // a background `length` along the bar and `depth` across it (on a vertical bar
   // the length runs down), round caps of `radius`, its `startCap` and
@@ -350,7 +323,15 @@ QtObject {
   // tab's reach to its edge): { x, y, width, height }. A widget's or run's
   // background, a widget's hit area and its parts' clip, and a cell's box
   // as a segment are each this rect.
-  function boxRect(rect, back, reachNear, reachFar, vertical, onward) {
+  function boxRect(input) {
+    const {
+      rect,
+      back,
+      reachNear,
+      reachFar,
+      vertical,
+      onward
+    } = input;
     const on = onward ?? 0;
     return {
       "x": rect.x - (vertical ? reachNear : back),
@@ -390,7 +371,15 @@ QtObject {
 
   // Whether a point `along` along and `acrossAt` across a background `length` by
   // `depth` lies inside its caps (corners of round caps count as inside)
-  function contains(along, acrossAt, length, depth, startCap, endCap) {
+  function contains(input) {
+    const {
+      along,
+      acrossAt,
+      length,
+      depth,
+      startCap,
+      endCap
+    } = input;
     if (acrossAt < 0 || acrossAt > depth || along < 0 || along > length)
       return false;
     return along >= root._reach(startCap, true, acrossAt, depth) && along <= length - root._reach(endCap, false, acrossAt, depth);

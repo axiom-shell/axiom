@@ -17,13 +17,13 @@ QtObject {
     return barLength > 0 ? (barStart + offset + length / 2) / barLength : -1;
   }
 
-  // The bar gradient's color `t` along it (0 its start, 1 its end), its
+  // The bar gradient's color `spot` along it (0 its start, 1 its end), its
   // `stops` (colors, from first to last) spread evenly
-  function gradientAt(stops, t) {
+  function gradientAt(stops, spot) {
     const n = stops.length - 1;
     if (n <= 0)
       return Qt.color(stops[0]);
-    const x = Math.max(0, Math.min(1, t)) * n;
+    const x = Math.max(0, Math.min(1, spot)) * n;
     const k = Math.min(n - 1, Math.floor(x));
     return Tone.mix(stops[k], stops[k + 1], x - k);
   }

@@ -45,7 +45,13 @@ Item {
   readonly property string stripDirection: CompositorManager.stripDirection(root.screen?.name ?? "")
   // The row (column on a vertical bar) the bar shows: the active
   // workspace's, the first when the monitor is outside the grid
-  readonly property var _position: GridPosition.line(root.activeId, root.base, root.columns, root.rows, root.isVertical)
+  readonly property var _position: GridPosition.line({
+    "activeId": root.activeId,
+    "base": root.base,
+    "columns": root.columns,
+    "rows": root.rows,
+    "vertical": root.isVertical
+  })
   readonly property int activeLine: root._position.line
 
   // Between the row and the strip after it (a powerline's segments chain

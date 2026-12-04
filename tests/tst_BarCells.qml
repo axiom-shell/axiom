@@ -11,22 +11,52 @@ TestCase {
   // Background off): separate, each alone in the shape's ends
   function test_separate_cells_are_each_alone() {
     const s = BarCells.cellSegment({
-      "name": "arrow",
-      "ends": "shaped"
-    }, "separate", false, {
-      "index": 1,
-      "count": 3
-    }, 1, 3, 30, false, 20);
+      "shape": {
+        "name": "arrow",
+        "ends": "shaped"
+      },
+      "grouping": "separate",
+      "boxed": false,
+      "place": {
+        "index": 1,
+        "count": 3
+      },
+      "cell": 1,
+      "cells": 3,
+      "thickness": 30,
+      "opaque": false,
+      "content": 20
+    });
     compare([s.startCap, s.endCap, s.back, s.lead, s.trail], ["arrowIn", "arrowOut", 0, 15, 10]);
     const r = BarCells.cellSegment({
-      "name": "rounded",
-      "ends": "shaped"
-    }, "separate", false, null, 0, 2, 30, false, 20);
+      "shape": {
+        "name": "rounded",
+        "ends": "shaped"
+      },
+      "grouping": "separate",
+      "boxed": false,
+      "place": null,
+      "cell": 0,
+      "cells": 2,
+      "thickness": 30,
+      "opaque": false,
+      "content": 20
+    });
     compare([r.startCap, r.endCap, r.lead, r.trail], ["round", "round", 0, 0]);
     compare(BarCells.cellSegment({
-      "name": "tab",
-      "ends": "shaped"
-    }, "separate", false, null, 0, 2, 30, false, 20).startCap, "tab");
+      "shape": {
+        "name": "tab",
+        "ends": "shaped"
+      },
+      "grouping": "separate",
+      "boxed": false,
+      "place": null,
+      "cell": 0,
+      "cells": 2,
+      "thickness": 30,
+      "opaque": false,
+      "content": 20
+    }).startCap, "tab");
   }
 
   // Powerline: the cells chain on in the bar's chain, as one run with the
@@ -40,41 +70,101 @@ TestCase {
       "count": 3
     };
     const first = BarCells.cellSegment({
-      "name": "arrow",
-      "ends": "shaped"
-    }, "powerline", true, place, 0, 2, 30, false, 20);
+      "shape": {
+        "name": "arrow",
+        "ends": "shaped"
+      },
+      "grouping": "powerline",
+      "boxed": true,
+      "place": place,
+      "cell": 0,
+      "cells": 2,
+      "thickness": 30,
+      "opaque": false,
+      "content": 20
+    });
     const last = BarCells.cellSegment({
-      "name": "arrow",
-      "ends": "shaped"
-    }, "powerline", true, place, 1, 2, 30, false, 20);
+      "shape": {
+        "name": "arrow",
+        "ends": "shaped"
+      },
+      "grouping": "powerline",
+      "boxed": true,
+      "place": place,
+      "cell": 1,
+      "cells": 2,
+      "thickness": 30,
+      "opaque": false,
+      "content": 20
+    });
     compare([first.startCap, first.endCap, first.back, first.lead, first.trail, first.startSeam], ["arrowIn", "arrowOut", 15, 0, 15, true]);
     compare([last.startCap, last.endCap, last.back, last.lead, last.trail], ["arrowIn", "arrowOut", 15, 0, 15]);
     // Alone, the first cell takes the run's start and the last its end
     const a = BarCells.cellSegment({
-      "name": "slant",
-      "ends": "shaped"
-    }, "powerline", true, null, 0, 3, 30, false, 20);
+      "shape": {
+        "name": "slant",
+        "ends": "shaped"
+      },
+      "grouping": "powerline",
+      "boxed": true,
+      "place": null,
+      "cell": 0,
+      "cells": 3,
+      "thickness": 30,
+      "opaque": false,
+      "content": 20
+    });
     const z = BarCells.cellSegment({
-      "name": "slant",
-      "ends": "shaped"
-    }, "powerline", true, null, 2, 3, 30, false, 20);
+      "shape": {
+        "name": "slant",
+        "ends": "shaped"
+      },
+      "grouping": "powerline",
+      "boxed": true,
+      "place": null,
+      "cell": 2,
+      "cells": 3,
+      "thickness": 30,
+      "opaque": false,
+      "content": 20
+    });
     compare([a.startCap, a.back, a.lead], ["slant", 0, 9]);
     compare([z.endCap, z.back, z.trail], ["slant", 10, 5 + 9]);
     // The run's last widget: its last cell gives the run's end cap
     const end = BarCells.cellSegment({
-      "name": "arrow",
-      "ends": "pointed"
-    }, "powerline", false, {
-      "index": 2,
-      "count": 3
-    }, 2, 3, 30, false, 20);
+      "shape": {
+        "name": "arrow",
+        "ends": "pointed"
+      },
+      "grouping": "powerline",
+      "boxed": false,
+      "place": {
+        "index": 2,
+        "count": 3
+      },
+      "cell": 2,
+      "cells": 3,
+      "thickness": 30,
+      "opaque": false,
+      "content": 20
+    });
     compare([end.endCap, end.endSeam], ["arrowOut", false]);
     // Opaque cells: a later one starts square beneath the one before; the
     // widget's first still fits against the cap before it
     const opaque = cell => BarCells.cellSegment({
-        "name": "arrow",
-        "ends": "shaped"
-      }, "powerline", false, place, cell, 2, 30, true, 20);
+        "shape": {
+          "name": "arrow",
+          "ends": "shaped"
+        },
+        "grouping": "powerline",
+        "boxed": false,
+        "place": place,
+        "cell": cell,
+        "cells": 2,
+        "thickness": 30,
+        "opaque": true,
+        "content": 20
+      });
     compare([opaque(0).startCap, opaque(0).startSeam], ["arrowIn", true]);
     compare([opaque(1).startCap, opaque(1).back, opaque(1).startSeam], ["flat", 15, false]);
   }
@@ -87,21 +177,51 @@ TestCase {
       "count": 2
     };
     const first = BarCells.cellSegment({
-      "name": "slant",
-      "ends": "shaped"
-    }, "merged", false, place, 0, 3, 30, false, 20);
+      "shape": {
+        "name": "slant",
+        "ends": "shaped"
+      },
+      "grouping": "merged",
+      "boxed": false,
+      "place": place,
+      "cell": 0,
+      "cells": 3,
+      "thickness": 30,
+      "opaque": false,
+      "content": 20
+    });
     const middle = BarCells.cellSegment({
-      "name": "slant",
-      "ends": "shaped"
-    }, "merged", false, place, 1, 3, 30, false, 20);
+      "shape": {
+        "name": "slant",
+        "ends": "shaped"
+      },
+      "grouping": "merged",
+      "boxed": false,
+      "place": place,
+      "cell": 1,
+      "cells": 3,
+      "thickness": 30,
+      "opaque": false,
+      "content": 20
+    });
     compare([first.lead, first.trail, first.back], [9, 0, 0]);
     compare([middle.lead, middle.trail], [0, 0]);
     compare([middle.startCap, middle.endCap], ["slant", "slant"], "a box of its own: the caps it has alone");
     compare(middle.shownStart, "slant", "shown from its own start");
     const boxed = BarCells.cellSegment({
-      "name": "slant",
-      "ends": "shaped"
-    }, "merged", true, place, 1, 3, 30, false, 20);
+      "shape": {
+        "name": "slant",
+        "ends": "shaped"
+      },
+      "grouping": "merged",
+      "boxed": true,
+      "place": place,
+      "cell": 1,
+      "cells": 3,
+      "thickness": 30,
+      "opaque": false,
+      "content": 20
+    });
     compare([boxed.lead, boxed.trail, boxed.startSeam, boxed.endSeam], [9, 9, false, false]);
   }
 
@@ -114,23 +234,59 @@ TestCase {
   // Tab cells: the bar's fillet at the widget's ends, between cells no
   // more than half the gap, and the widget's bounds at its two ends
   function test_cell_tab() {
-    const first = BarCells.cellTab(6, 30, 5, 4, true, [null, null], 0, 3);
+    const first = BarCells.cellTab({
+      "radius": 6,
+      "thickness": 30,
+      "fillet": 5,
+      "gap": 4,
+      "outerStart": true,
+      "limits": [null, null],
+      "cell": 0,
+      "cells": 3
+    });
     compare([first.start.fillet, first.end.fillet], [5, 2]);
-    const middle = BarCells.cellTab(6, 30, 5, 4, true, [null, null], 1, 3);
+    const middle = BarCells.cellTab({
+      "radius": 6,
+      "thickness": 30,
+      "fillet": 5,
+      "gap": 4,
+      "outerStart": true,
+      "limits": [null, null],
+      "cell": 1,
+      "cells": 3
+    });
     compare([middle.start.fillet, middle.end.fillet], [2, 2]);
-    const bound = BarCells.cellTab(6, 30, 5, 20, true, [
-      {
-        "gap": 2,
-        "radius": 10
-      },
-      {
-        "gap": 2,
-        "radius": 10
-      }
-    ], 2, 3);
+    const bound = BarCells.cellTab({
+      "radius": 6,
+      "thickness": 30,
+      "fillet": 5,
+      "gap": 20,
+      "outerStart": true,
+      "limits": [
+        {
+          "gap": 2,
+          "radius": 10
+        },
+        {
+          "gap": 2,
+          "radius": 10
+        }
+      ],
+      "cell": 2,
+      "cells": 3
+    });
     compare(bound.start.corner, null, "the bound is the widget's start, not this cell's");
     compare(bound.end.corner.radius, 10, "its end is the widget's");
-    compare(BarCells.cellTab(6, 30, 5, 0, true, null, 1, 2).start.fillet, 0, "no gap: square");
+    compare(BarCells.cellTab({
+      "radius": 6,
+      "thickness": 30,
+      "fillet": 5,
+      "gap": 0,
+      "outerStart": true,
+      "limits": null,
+      "cell": 1,
+      "cells": 2
+    }).start.fillet, 0, "no gap: square");
   }
 
   // An enriched bar as cellShape reads it: its look's shape and grouping,
@@ -163,12 +319,36 @@ TestCase {
       "reachFar": 2,
       "tabLimits": [null, null]
     };
-    const shape = BarCells.cellShape(look, run, false, false, 0, 0, 2, 20);
+    const shape = BarCells.cellShape({
+      "barConfig": look,
+      "run": run,
+      "boxed": false,
+      "opaque": false,
+      "gap": 0,
+      "cell": 0,
+      "cells": 2,
+      "content": 20
+    });
     compare([shape.segment.startCap, shape.segment.back, shape.tab, shape.reachNear, shape.reachFar], ["arrowIn", 15, null, 1, 2]);
-    compare(BarCells.cellRoom(look, run, false, 0, 2, 20).lead, 15, "room from what's shown");
-    const tab = BarCells.cellShape(cellBar("tab", "separate", 0, {
-      "bottom": true
-    }), null, false, false, 4, 0, 1);
+    compare(BarCells.cellRoom({
+      "barConfig": look,
+      "run": run,
+      "boxed": false,
+      "cell": 0,
+      "cells": 2,
+      "content": 20
+    }).lead, 15, "room from what's shown");
+    const tab = BarCells.cellShape({
+      "barConfig": cellBar("tab", "separate", 0, {
+        "bottom": true
+      }),
+      "run": null,
+      "boxed": false,
+      "opaque": false,
+      "gap": 4,
+      "cell": 0,
+      "cells": 1
+    });
     compare([tab.segment.startCap, tab.tab.outerStart, tab.reachNear], ["tab", false, 0]);
   }
 
@@ -186,8 +366,24 @@ TestCase {
       "tabLimits": [null, null]
     };
     // The widget's ends take the bar's fillet, between cells half the gap
-    const first = BarCells.cellShape(look, run, false, false, 4, 0, 3);
-    const last = BarCells.cellShape(look, run, false, false, 4, 2, 3);
+    const first = BarCells.cellShape({
+      "barConfig": look,
+      "run": run,
+      "boxed": false,
+      "opaque": false,
+      "gap": 4,
+      "cell": 0,
+      "cells": 3
+    });
+    const last = BarCells.cellShape({
+      "barConfig": look,
+      "run": run,
+      "boxed": false,
+      "opaque": false,
+      "gap": 4,
+      "cell": 2,
+      "cells": 3
+    });
     compare([first.drawStart, first.drawEnd, last.drawStart, last.drawEnd], [5, 2, 2, 5]);
     compare(BarCells.cellMargins(first, last, false), {
       "left": 5,
@@ -244,31 +440,146 @@ TestCase {
     };
     // Two opaque cells 40 long: the second starts square beneath the
     // first, yet shows from the first's arrow
-    const a = BarCells.cellShape(look, run, false, true, 0, 0, 2);
-    const b = BarCells.cellShape(look, run, false, true, 0, 1, 2);
+    const a = BarCells.cellShape({
+      "barConfig": look,
+      "run": run,
+      "boxed": false,
+      "opaque": true,
+      "gap": 0,
+      "cell": 0,
+      "cells": 2
+    });
+    const b = BarCells.cellShape({
+      "barConfig": look,
+      "run": run,
+      "boxed": false,
+      "opaque": true,
+      "gap": 0,
+      "cell": 1,
+      "cells": 2
+    });
     compare([b.segment.startCap, b.segment.shownStart], ["flat", "arrowIn"]);
     // Near the shared end's edge (a at 39, b at -1): the arrow's point is a's, its corners b's
-    verify(BarCells.cellContains(a, 39, 15, 40, 30, false), "the arrow's point");
-    verify(!BarCells.cellContains(a, 39, 1, 40, 30, false), "a corner beside it isn't a's");
-    verify(BarCells.cellContains(b, -1, 1, 40, 30, false), "it's the next cell's");
-    verify(!BarCells.cellContains(b, -1, 15, 40, 30, false), "the point isn't the next cell's");
+    verify(BarCells.cellContains({
+      "shape": a,
+      "x": 39,
+      "y": 15,
+      "width": 40,
+      "height": 30,
+      "vertical": false
+    }), "the arrow's point");
+    verify(!BarCells.cellContains({
+      "shape": a,
+      "x": 39,
+      "y": 1,
+      "width": 40,
+      "height": 30,
+      "vertical": false
+    }), "a corner beside it isn't a's");
+    verify(BarCells.cellContains({
+      "shape": b,
+      "x": -1,
+      "y": 1,
+      "width": 40,
+      "height": 30,
+      "vertical": false
+    }), "it's the next cell's");
+    verify(!BarCells.cellContains({
+      "shape": b,
+      "x": -1,
+      "y": 15,
+      "width": 40,
+      "height": 30,
+      "vertical": false
+    }), "the point isn't the next cell's");
     // The first cell, back under the widget before, beside its cap
-    verify(BarCells.cellContains(a, -14, 1, 40, 30, false));
-    verify(!BarCells.cellContains(a, -14, 15, 40, 30, false));
-    verify(!BarCells.cellContains(a, -16, 1, 40, 30, false), "no further back than it reaches");
+    verify(BarCells.cellContains({
+      "shape": a,
+      "x": -14,
+      "y": 1,
+      "width": 40,
+      "height": 30,
+      "vertical": false
+    }));
+    verify(!BarCells.cellContains({
+      "shape": a,
+      "x": -14,
+      "y": 15,
+      "width": 40,
+      "height": 30,
+      "vertical": false
+    }));
+    verify(!BarCells.cellContains({
+      "shape": a,
+      "x": -16,
+      "y": 1,
+      "width": 40,
+      "height": 30,
+      "vertical": false
+    }), "no further back than it reaches");
     // Vertical: the same along y
-    verify(BarCells.cellContains(b, 1, -1, 30, 40, true));
-    verify(!BarCells.cellContains(a, 1, 39, 30, 40, true));
+    verify(BarCells.cellContains({
+      "shape": b,
+      "x": 1,
+      "y": -1,
+      "width": 30,
+      "height": 40,
+      "vertical": true
+    }));
+    verify(!BarCells.cellContains({
+      "shape": a,
+      "x": 1,
+      "y": 39,
+      "width": 30,
+      "height": 40,
+      "vertical": true
+    }));
     // A tab cell reaches across out to its edge (4 before it), not along
     // into its fillets
-    const tab = BarCells.cellShape(cellBar("tab", "separate", 5), Object.assign({}, run, {
-      "reachNear": 4
-    }), false, false, 4, 0, 2);
-    verify(BarCells.cellContains(tab, 1, -3, 40, 30, false));
-    verify(!BarCells.cellContains(tab, -1, -3, 40, 30, false));
+    const tab = BarCells.cellShape({
+      "barConfig": cellBar("tab", "separate", 5),
+      "run": Object.assign({}, run, {
+        "reachNear": 4
+      }),
+      "boxed": false,
+      "opaque": false,
+      "gap": 4,
+      "cell": 0,
+      "cells": 2
+    });
+    verify(BarCells.cellContains({
+      "shape": tab,
+      "x": 1,
+      "y": -3,
+      "width": 40,
+      "height": 30,
+      "vertical": false
+    }));
+    verify(!BarCells.cellContains({
+      "shape": tab,
+      "x": -1,
+      "y": -3,
+      "width": 40,
+      "height": 30,
+      "vertical": false
+    }));
     // No shape: its own box
-    verify(BarCells.cellContains(null, 0, 0, 40, 30, false));
-    verify(!BarCells.cellContains(null, 40, 0, 40, 30, false));
+    verify(BarCells.cellContains({
+      "shape": null,
+      "x": 0,
+      "y": 0,
+      "width": 40,
+      "height": 30,
+      "vertical": false
+    }));
+    verify(!BarCells.cellContains({
+      "shape": null,
+      "x": 40,
+      "y": 0,
+      "width": 40,
+      "height": 30,
+      "vertical": false
+    }));
   }
 
   // A cell's own box's outline: a double one in half-width lines
@@ -309,7 +620,17 @@ TestCase {
       "index": 0,
       "count": 2
     };
-    const lead = (stroke, grouping, boxed) => BarCells.cellSegment(shape(stroke), grouping, boxed, place, 0, 3, 30, false, 20).lead;
+    const lead = (stroke, grouping, boxed) => BarCells.cellSegment({
+        "shape": shape(stroke),
+        "grouping": grouping,
+        "boxed": boxed,
+        "place": place,
+        "cell": 0,
+        "cells": 3,
+        "thickness": 30,
+        "opaque": false,
+        "content": 20
+      }).lead;
     // Separate: its own box, a double's three 1 px lines (8 - sqrt(5² - 3²))
     compare(lead("double", "separate", false), 4);
     compare(lead("solid", "separate", false), 3);
@@ -323,11 +644,41 @@ TestCase {
     compare(lead("double", "powerline", false), 4);
     compare(lead("solid", "powerline", true), 1);
     // The run's middle keeps none
-    compare(BarCells.cellSegment(shape("solid"), "merged", false, place, 1, 3, 30, false, 20).lead, 0);
+    compare(BarCells.cellSegment({
+      "shape": shape("solid"),
+      "grouping": "merged",
+      "boxed": false,
+      "place": place,
+      "cell": 1,
+      "cells": 3,
+      "thickness": 30,
+      "opaque": false,
+      "content": 20
+    }).lead, 0);
     // Content 14 across (a number) lies inside the corner's straight
     // side: the stroke's band alone, a merged run's or its own box's
-    compare(BarCells.cellSegment(shape("double"), "merged", false, place, 0, 3, 30, false, 14).lead, 6);
-    compare(BarCells.cellSegment(shape("double"), "separate", false, place, 0, 3, 30, false, 14).lead, 3);
+    compare(BarCells.cellSegment({
+      "shape": shape("double"),
+      "grouping": "merged",
+      "boxed": false,
+      "place": place,
+      "cell": 0,
+      "cells": 3,
+      "thickness": 30,
+      "opaque": false,
+      "content": 14
+    }).lead, 6);
+    compare(BarCells.cellSegment({
+      "shape": shape("double"),
+      "grouping": "separate",
+      "boxed": false,
+      "place": place,
+      "cell": 0,
+      "cells": 3,
+      "thickness": 30,
+      "opaque": false,
+      "content": 14
+    }).lead, 3);
   }
 
   // A cell's box: round caps of its own radius alone, a segment's caps,
@@ -446,10 +797,40 @@ TestCase {
     const bare = cellLookOf("separate", {
       "boxed": false
     });
-    compare(BarCells.cellLength(cellLookOf("separate", {}), false, "dots", false, 26), 26, "boxed");
-    compare(BarCells.cellLength(bare, true, "dots", false, 26), 26, "solid boxes");
-    compare(BarCells.cellLength(bare, false, "numbers", false, 26), 26, "numbers");
-    compare(BarCells.cellLength(bare, false, "dots", true, 26), 26, "app icons");
-    compare(BarCells.cellLength(bare, false, "dots", false, 26), 16, "a dot on the bar");
+    compare(BarCells.cellLength({
+      "look": cellLookOf("separate", {}),
+      "solid": false,
+      "cellLabels": "dots",
+      "appIcons": false,
+      "thickness": 26
+    }), 26, "boxed");
+    compare(BarCells.cellLength({
+      "look": bare,
+      "solid": true,
+      "cellLabels": "dots",
+      "appIcons": false,
+      "thickness": 26
+    }), 26, "solid boxes");
+    compare(BarCells.cellLength({
+      "look": bare,
+      "solid": false,
+      "cellLabels": "numbers",
+      "appIcons": false,
+      "thickness": 26
+    }), 26, "numbers");
+    compare(BarCells.cellLength({
+      "look": bare,
+      "solid": false,
+      "cellLabels": "dots",
+      "appIcons": true,
+      "thickness": 26
+    }), 26, "app icons");
+    compare(BarCells.cellLength({
+      "look": bare,
+      "solid": false,
+      "cellLabels": "dots",
+      "appIcons": false,
+      "thickness": 26
+    }), 16, "a dot on the bar");
   }
 }

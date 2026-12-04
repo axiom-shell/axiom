@@ -559,7 +559,14 @@ TestCase {
       readonly property string _runKey: JSON.stringify({
         "sized": rig.solvedSection?.places[1] ?? null
       })
-      readonly property var room: BarCells.cellRoom(rig.barConfig, JSON.parse(rig._runKey), true, 0, 1, 14)
+      readonly property var room: BarCells.cellRoom({
+        "barConfig": rig.barConfig,
+        "run": JSON.parse(rig._runKey),
+        "boxed": true,
+        "cell": 0,
+        "cells": 1,
+        "content": 14
+      })
       readonly property real cellLength: 40 + rig.room.lead + rig.room.trail
       // What the result sizes the widget to
       readonly property real mainSize: rig.solvedSection?.sizes[1] ?? 0

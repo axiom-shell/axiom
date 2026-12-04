@@ -40,7 +40,14 @@ Item {
   readonly property real gap: !shown || !hasLabel ? 0 : splits ? barConfig.splitRoom : barConfig.iconGap
   // The room it takes along the widget, its gap included
   readonly property real length: headLength + gap
-  readonly property var _place: splits ? BarShapes.splitPart(vertical, start, headLength, gap, barConfig.thickness / 2, barConfig.fontSize) : null
+  readonly property var _place: splits ? BarShapes.splitPart({
+    "vertical": vertical,
+    "start": start,
+    "head": headLength,
+    "room": gap,
+    "middle": barConfig.thickness / 2,
+    "size": barConfig.fontSize
+  }) : null
   readonly property real splitAt: _place?.at ?? -1
   readonly property rect splitPart: _place?.part ?? Qt.rect(0, 0, 0, 0)
 

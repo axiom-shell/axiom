@@ -7,7 +7,9 @@ import QtQuick
 // (tabFillet), a tab's shape (tab), what bounds its ends (tabLimits), how
 // far its content moves across (tabShift), and its two sides' points
 // (sides), which BarOutlines draws, and where they reach across a bar
-// (tabEdge).
+// (tabEdge). A cap's points down one end (capPoints, capPoint) are here
+// too: a tab's side where its cap isn't a tab's is them, and BarOutlines
+// draws every background's caps from them.
 QtObject {
   id: root
 
@@ -18,7 +20,14 @@ QtObject {
   // then meet in it, never crossing) nor the room at the ends where a
   // fillet sits (`endRoom`, BarEnds.tabEndRoom). From config alone, never
   // the gaps as drawn: a gap a spacer widens changes nothing.
-  function tabFillet(radius, thickness, corners, spacing, endRoom) {
+  function tabFillet(input) {
+    const {
+      radius,
+      thickness,
+      corners,
+      spacing,
+      endRoom
+    } = input;
     if (corners !== "flared")
       return 0;
     return Math.max(0, Math.min(radius, thickness / 2, spacing / 2, endRoom));
@@ -29,7 +38,13 @@ QtObject {
   // or null where the look's shape isn't a tab
   function barTab(barConfig, limits) {
     const shape = barConfig.look.shape;
-    return shape.name === "tab" ? root.tab(barConfig.radius, barConfig.thickness, shape.tabFillet, !(barConfig.right || barConfig.bottom), limits) : null;
+    return shape.name === "tab" ? root.tab({
+      "radius": barConfig.radius,
+      "thickness": barConfig.thickness,
+      "fillet": shape.tabFillet,
+      "outerStart": !(barConfig.right || barConfig.bottom),
+      "limits": limits
+    }) : null;
   }
 
   // A tab (widgetShape tab) reaches from the widget out to the outer edge
@@ -42,7 +57,14 @@ QtObject {
   // is at the start of `across` (a top or left bar).
   // -> { outerStart, radius, start: { fillet, corner }, end } (corner:
   // { radius, gap } or null), an outline spec's `tab` (BarShapes.outline)
-  function tab(radius, thickness, fillet, outerStart, limits) {
+  function tab(input) {
+    const {
+      radius,
+      thickness,
+      fillet,
+      outerStart,
+      limits
+    } = input;
     const r = Math.max(0, Math.min(radius, thickness / 2));
     const end = limit => {
       const gap = Math.max(0, limit?.gap ?? 0);
@@ -105,14 +127,86 @@ QtObject {
     return [limit(start - bound.start, bound.startCornerRadius), limit(bound.end - end, bound.endCornerRadius)];
   }
 
+  // A point of a cap's line (capPoints'): { x, y, arc }, arc null when it has none
+  function capPoint(x, y, arc) {
+    return {
+      "x": x,
+      "y": y,
+      "arc": arc ?? null
+    };
+  }
+
+  // A cap's points down one end, top to bottom: { x, y, arc } with x in
+  // from that end and arc { r, sweep } (sweep as drawn at the far end of
+  // a horizontal bar) on the way into the point, for a cap `depth` across and `capLength` long
+  // with round corners of `radius`. A slant is the one cap that differs
+  // at the start: a parallelogram leans the same way at both.
+  function capPoints(input) {
+    const {
+      cap,
+      atStart,
+      depth,
+      capLength,
+      radius
+    } = input;
+    const p = root.capPoint;
+    switch (cap) {
+    case "round":
+      if (radius <= 0)
+        return [p(0, 0), p(0, depth)];
+      return [p(radius, 0), p(0, radius, {
+          "r": radius,
+          "sweep": 1
+        }), p(0, depth - radius), p(radius, depth, {
+          "r": radius,
+          "sweep": 1
+        })];
+    case "capsule":
+      return [p(depth / 2, 0), p(depth / 2, depth, {
+          "r": depth / 2,
+          "sweep": 1
+        })];
+    case "arrowOut":
+      return [p(capLength, 0), p(0, depth / 2), p(capLength, depth)];
+    case "arrowIn":
+      return [p(0, 0), p(capLength, depth / 2), p(0, depth)];
+    case "slant":
+      return atStart ? [p(capLength, 0), p(0, depth)] : [p(0, 0), p(capLength, depth)];
+    case "roundOut":
+      return [p(capLength, 0), p(capLength, depth, {
+          "r": depth / 2,
+          "sweep": 1
+        })];
+    case "roundIn":
+      return [p(0, 0), p(0, depth, {
+          "r": depth / 2,
+          "sweep": 0
+        })];
+    case "curve":
+      // An arc through both corners bulging `capLength` out at the middle
+      return [p(capLength, 0), p(capLength, depth, {
+          "r": capLength > 0 ? (depth * depth / 4 + capLength * capLength) / (2 * capLength) : depth,
+          "sweep": 1
+        })];
+    default:
+      return [p(0, 0), p(0, depth)];
+    }
+  }
+
   // A side of a tab that isn't a tab's (a merged run's flat middle,
   // split's divider), as sides' points from its outer edge in: the cap's
-  // (BarShapes.capPoints),
+  // (capPoints),
   // a cap `depth` across and `capLength` long, turned over when the outer edge is at the
   // far side (`flip`), each arc kept on the later point with its sweep as
   // drawn down the item (`down`)
   function _sideCap(cap, atStart, depth, capLength, flip) {
-    const pts = BarShapes.capPoints(cap, atStart, depth, capLength, 0);
+    const pts = root.capPoints({
+      "cap": cap,
+      "atStart": atStart,
+      "depth": depth,
+      "capLength": capLength,
+      "radius": 0
+    });
     // capPoints' sweeps: a tail's as drawn down it, a head's as drawn up
     const downOf = sweep => atStart ? 1 - sweep : sweep;
     const arcs = pts.map(q => q.arc ? {
@@ -201,7 +295,7 @@ QtObject {
   function _side(g, cap, end, atStart) {
     if (cap !== "tab")
       return root._sideCap(cap, atStart, g.depth, BarShapes.capLength(cap, g.thickness), g.flip);
-    const p = BarShapes.capPoint;
+    const p = root.capPoint;
     const out = [];
     const corner = end.corner;
     if (corner) {

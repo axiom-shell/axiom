@@ -185,7 +185,15 @@ ColumnLayout {
     property var barConfig: null
     readonly property bool vertical: preview.barConfig?.vertical ?? false
     readonly property var item: widget.item
-    readonly property var segment: preview.barConfig ? BarShapes.segment(preview.barConfig.look.shape, "separate", true, 0, 1, preview.barConfig.thickness, preview.item?.contentDepth) : null
+    readonly property var segment: preview.barConfig ? BarShapes.segment({
+      "shape": preview.barConfig.look.shape,
+      "grouping": "separate",
+      "opaque": true,
+      "index": 0,
+      "count": 1,
+      "thickness": preview.barConfig.thickness,
+      "content": preview.item?.contentDepth
+    }) : null
     // The room its caps keep clear of its content (BarWidget's
     // contentDepth), as its BarWidgetHost adds
     readonly property real ends: preview.segment ? preview.segment.lead + preview.segment.trail : 0

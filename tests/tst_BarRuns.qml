@@ -19,9 +19,33 @@ TestCase {
       "index": 1,
       "count": 3
     };
-    compare(BarRuns.segmentAt(c, place, 14), BarShapes.segment(c.shape, "powerline", false, 1, 3, 30, 14));
-    compare(BarRuns.segmentAt(c, null, 14), BarShapes.segment(c.shape, "powerline", false, 0, 1, 30, 14), "alone");
-    compare(BarRuns.segmentAt(c, null), BarShapes.segment(c.shape, "powerline", false, 0, 1, 30, 30), "no content given: the bar's thickness");
+    compare(BarRuns.segmentAt(c, place, 14), BarShapes.segment({
+      "shape": c.shape,
+      "grouping": "powerline",
+      "opaque": false,
+      "index": 1,
+      "count": 3,
+      "thickness": 30,
+      "content": 14
+    }));
+    compare(BarRuns.segmentAt(c, null, 14), BarShapes.segment({
+      "shape": c.shape,
+      "grouping": "powerline",
+      "opaque": false,
+      "index": 0,
+      "count": 1,
+      "thickness": 30,
+      "content": 14
+    }), "alone");
+    compare(BarRuns.segmentAt(c, null), BarShapes.segment({
+      "shape": c.shape,
+      "grouping": "powerline",
+      "opaque": false,
+      "index": 0,
+      "count": 1,
+      "thickness": 30,
+      "content": 30
+    }), "no content given: the bar's thickness");
   }
 
   // A run's last widget carries on past it only where the run goes on into

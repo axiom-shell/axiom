@@ -100,7 +100,13 @@ Item {
   // It shows an icon part and a label apart (BarShapes.iconTextSplit): it
   // has a splitRoom, an icon part (the icon, or a lead graphic before it)
   // and a label part (the text, or a lead graphic after the icon)
-  readonly property bool splits: BarShapes.iconTextSplit(_hasIcon, _hasText, _leadRoom, leadAfterIcon, splitRoom)
+  readonly property bool splits: BarShapes.iconTextSplit({
+    "hasIcon": _hasIcon,
+    "hasText": _hasText,
+    "leadRoom": _leadRoom,
+    "leadAfterIcon": leadAfterIcon,
+    "splitRoom": splitRoom
+  })
   readonly property real _splitExtra: splits ? splitRoom - spacing : 0
   // Where the middle of the gap between the two parts is along the bar
   // (splitAt, -1 when it doesn't split), and what the icon part holds
@@ -111,7 +117,14 @@ Item {
     // Across, the icon's middle (the run's, with none), in the run's
     // coordinates
     const middle = _hasIcon ? (isVertical ? iconLabel.x + iconLabel.width / 2 : iconLabel.y + iconLabel.height / 2) : (isVertical ? run.width : run.height) / 2;
-    return BarShapes.splitPart(isVertical, isVertical ? run.y : run.x, leadAfterIcon ? _iconStart + iconLength : textSlot.start - splitRoom, splitRoom, (isVertical ? run.x : run.y) + middle, fontSize * iconScale);
+    return BarShapes.splitPart({
+      "vertical": isVertical,
+      "start": isVertical ? run.y : run.x,
+      "head": leadAfterIcon ? _iconStart + iconLength : textSlot.start - splitRoom,
+      "room": splitRoom,
+      "middle": (isVertical ? run.x : run.y) + middle,
+      "size": fontSize * iconScale
+    });
   }
   readonly property real splitAt: _splitPlace?.at ?? -1
   // What the icon part holds (the lead graphic and the icon) in the

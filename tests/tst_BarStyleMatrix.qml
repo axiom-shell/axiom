@@ -179,11 +179,27 @@ TestCase {
 
   // A cell's content across: its label (no app icons)
   function cellShape(bar, run, boxed, opaque, gap, cell, cells) {
-    return BarCells.cellShape(bar, run, boxed, opaque, gap, cell, cells, WorkspaceCells.contentSize(bar.thickness, bar.fontSize, false));
+    return BarCells.cellShape({
+      "barConfig": bar,
+      "run": run,
+      "boxed": boxed,
+      "opaque": opaque,
+      "gap": gap,
+      "cell": cell,
+      "cells": cells,
+      "content": WorkspaceCells.contentSize(bar.thickness, bar.fontSize, false)
+    });
   }
 
   function cellRoom(bar, run, boxed, cell, cells) {
-    return BarCells.cellRoom(bar, run, boxed, cell, cells, WorkspaceCells.contentSize(bar.thickness, bar.fontSize, false));
+    return BarCells.cellRoom({
+      "barConfig": bar,
+      "run": run,
+      "boxed": boxed,
+      "cell": cell,
+      "cells": cells,
+      "content": WorkspaceCells.contentSize(bar.thickness, bar.fontSize, false)
+    });
   }
 
   function runDraws(bar, run) {
@@ -210,7 +226,13 @@ TestCase {
   }
 
   function tab(radius, thickness, fillet, outerStart, limits) {
-    return BarTabs.tab(radius, thickness, fillet, outerStart, limits);
+    return BarTabs.tab({
+      "radius": radius,
+      "thickness": thickness,
+      "fillet": fillet,
+      "outerStart": outerStart,
+      "limits": limits
+    });
   }
 
   // -- Inputs --

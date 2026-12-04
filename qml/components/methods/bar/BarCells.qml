@@ -47,11 +47,30 @@ QtObject {
   // run the run's (the look's outline), else the cell's own box's
   // (cellOutline); a box of its own in a run (`boxed`) draws its stroke
   // in its fill's color, so only its caps count.
-  function cellSegment(shape, grouping, boxed, place, cell, cells, thickness, opaque, content) {
+  function cellSegment(input) {
+    const {
+      shape,
+      grouping,
+      boxed,
+      place,
+      cell,
+      cells,
+      thickness,
+      opaque,
+      content
+    } = input;
     const own = Object.assign({}, shape, {
       "outline": boxed ? null : root.cellOutline(shape.outline ?? null)
     });
-    const lone = BarShapes.segment(own, "separate", false, 0, 1, thickness, content);
+    const lone = BarShapes.segment({
+      "shape": own,
+      "grouping": "separate",
+      "opaque": false,
+      "index": 0,
+      "count": 1,
+      "thickness": thickness,
+      "content": content
+    });
     const pick = (s, startCap, endCap, lead, trail) => ({
           "startCap": startCap,
           "endCap": endCap,
@@ -68,7 +87,15 @@ QtObject {
       return pick(lone, lone.startCap, lone.endCap, lone.lead, lone.trail);
     const index = (place?.index ?? 0) + cell;
     const count = (place?.count ?? 1) + Math.max(1, cells) - 1;
-    const s = BarShapes.segment(grouping === "powerline" ? own : shape, grouping, opaque === true && cell > 0, index, count, thickness, content);
+    const s = BarShapes.segment({
+      "shape": grouping === "powerline" ? own : shape,
+      "grouping": grouping,
+      "opaque": opaque === true && cell > 0,
+      "index": index,
+      "count": count,
+      "thickness": thickness,
+      "content": content
+    });
     if (grouping === "powerline")
       return pick(s, s.startCap, s.endCap, s.lead, s.trail);
     const lead = boxed ? lone.lead : s.lead;
@@ -129,7 +156,14 @@ QtObject {
   // on `look`: square where it's boxed (`solid` too), shows numbers
   // (`cellLabels`) or app icons (`appIcons`), else narrower, for a dot or
   // nothing straight on the bar
-  function cellLength(look, solid, cellLabels, appIcons, thickness) {
+  function cellLength(input) {
+    const {
+      look,
+      solid,
+      cellLabels,
+      appIcons,
+      thickness
+    } = input;
     return look.traits.boxed || solid || cellLabels === "numbers" || appIcons ? thickness : Math.round(thickness * 0.6);
   }
 
@@ -175,11 +209,27 @@ QtObject {
   // bar's one fillet at the widget's two ends, where `limits` (tabLimits,
   // the widget's) bound them, and between cells no more than half the
   // `gap` between them, so neighbours' fillets never cross
-  function cellTab(radius, thickness, fillet, gap, outerStart, limits, cell, cells) {
+  function cellTab(input) {
+    const {
+      radius,
+      thickness,
+      fillet,
+      gap,
+      outerStart,
+      limits,
+      cell,
+      cells
+    } = input;
     const first = cell === 0, last = cell === cells - 1;
     const startLimit = first ? limits?.[0] ?? null : null;
     const endLimit = last ? limits?.[1] ?? null : null;
-    const t = BarTabs.tab(radius, thickness, fillet, outerStart, [startLimit, endLimit]);
+    const t = BarTabs.tab({
+      "radius": radius,
+      "thickness": thickness,
+      "fillet": fillet,
+      "outerStart": outerStart,
+      "limits": [startLimit, endLimit]
+    });
     const inner = Math.max(0, Math.min(fillet, gap / 2));
     if (!first && !t.start.corner)
       t.start.fillet = inner;
@@ -201,10 +251,39 @@ QtObject {
   // past its bounds is what every clip holding it keeps (cellMargins)
   // and, but for the fillets, where it's hovered and clicked
   // (cellContains).
-  function cellShape(barConfig, run, boxed, opaque, gap, cell, cells, content) {
+  function cellShape(input) {
+    const {
+      barConfig,
+      run,
+      boxed,
+      opaque,
+      gap,
+      cell,
+      cells,
+      content
+    } = input;
     const shape = barConfig.look.shape;
-    const segment = root.cellSegment(shape, barConfig.look.grouping, boxed, run?.drawn ?? null, cell, cells, barConfig.thickness, opaque, content);
-    const tab = shape.name === "tab" ? root.cellTab(barConfig.radius, barConfig.thickness, shape.tabFillet, gap, !(barConfig.right || barConfig.bottom), run?.tabLimits ?? null, cell, cells) : null;
+    const segment = root.cellSegment({
+      "shape": shape,
+      "grouping": barConfig.look.grouping,
+      "boxed": boxed,
+      "place": run?.drawn ?? null,
+      "cell": cell,
+      "cells": cells,
+      "thickness": barConfig.thickness,
+      "opaque": opaque,
+      "content": content
+    });
+    const tab = shape.name === "tab" ? root.cellTab({
+      "radius": barConfig.radius,
+      "thickness": barConfig.thickness,
+      "fillet": shape.tabFillet,
+      "gap": gap,
+      "outerStart": !(barConfig.right || barConfig.bottom),
+      "limits": run?.tabLimits ?? null,
+      "cell": cell,
+      "cells": cells
+    }) : null;
     return {
       "segment": segment,
       "tab": tab,
@@ -237,7 +316,15 @@ QtObject {
   // cell's reach back and its last's on, as one cell alone there would
   // draw them (cellShape's drawStart, drawEnd): { start, end }
   function runDraws(barConfig, run) {
-    const s = root.cellShape(barConfig, run, false, false, 0, 0, 1);
+    const s = root.cellShape({
+      "barConfig": barConfig,
+      "run": run,
+      "boxed": false,
+      "opaque": false,
+      "gap": 0,
+      "cell": 0,
+      "cells": 1
+    });
     return {
       "start": s.drawStart,
       "end": s.drawEnd
@@ -251,7 +338,15 @@ QtObject {
   // corners, so neighbours never answer for each other (a flared tab's
   // fillets don't count: BarShapes.contains); with no shape, its own
   // bounds
-  function cellContains(shape, x, y, width, height, vertical) {
+  function cellContains(input) {
+    const {
+      shape,
+      x,
+      y,
+      width,
+      height,
+      vertical
+    } = input;
     if (!shape)
       return x >= 0 && y >= 0 && x < width && y < height;
     const s = shape.segment;
@@ -260,15 +355,40 @@ QtObject {
     const v = (vertical ? x : y) + near;
     const length = (vertical ? height : width) + s.back;
     const depth = (vertical ? width : height) + near + far;
-    return BarShapes.contains(u, v, length, depth, s.shownStart, s.endCap);
+    return BarShapes.contains({
+      "along": u,
+      "acrossAt": v,
+      "length": length,
+      "depth": depth,
+      "startCap": s.shownStart,
+      "endCap": s.endCap
+    });
   }
 
   // The room cell `cell` of `cells` keeps clear of its caps along the bar
   // (cellSegment's lead and trail), from what its widget shows (`run.sized`,
   // never the room it's given, which this helps decide), its content
   // `content` high across (WorkspaceCells.contentSize): { lead, trail }
-  function cellRoom(barConfig, run, boxed, cell, cells, content) {
-    const s = root.cellSegment(barConfig.look.shape, barConfig.look.grouping, boxed, run?.sized ?? null, cell, cells, barConfig.thickness, false, content);
+  function cellRoom(input) {
+    const {
+      barConfig,
+      run,
+      boxed,
+      cell,
+      cells,
+      content
+    } = input;
+    const s = root.cellSegment({
+      "shape": barConfig.look.shape,
+      "grouping": barConfig.look.grouping,
+      "boxed": boxed,
+      "place": run?.sized ?? null,
+      "cell": cell,
+      "cells": cells,
+      "thickness": barConfig.thickness,
+      "opaque": false,
+      "content": content
+    });
     return {
       "lead": s.lead,
       "trail": s.trail

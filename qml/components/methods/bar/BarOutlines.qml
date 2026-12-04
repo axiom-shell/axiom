@@ -5,8 +5,8 @@ import QtQuick
 // (BarShapes.outline: its length, thickness, radius, caps, seams, tab and
 // open ends): the outline (path), a double outline's lines moved in
 // (offsetPath), a dash pattern's halves (dashPath), Ends only's marks
-// (marks) and a flared tab's fillets (fillets). Caps' points are
-// BarShapes', a tab's sides BarTabs'.
+// (marks) and a flared tab's fillets (fillets). A cap's points (capPoints,
+// capPoint) and a tab's sides are BarTabs'.
 QtObject {
   id: root
 
@@ -206,7 +206,7 @@ QtObject {
     return (half(t.head, false, outline.startOpen, t.headFillet) + half(t.tail, true, outline.endOpen, t.tailFillet)).trim();
   }
 
-  // A background's two caps' points (BarShapes.capPoints) in item coordinates,
+  // A background's two caps' points (BarTabs.capPoints) in item coordinates,
   // for outline spec `outline` at `inset` (path's): { head, tail }, each end's
   // line along the bar keeping no inset at a seam or an open end
   function _capsOf(outline, inset) {
@@ -220,12 +220,24 @@ QtObject {
           "y": inset + q.y
         });
     return {
-      "head": BarShapes.capPoints(outline.startCap, true, h, BarShapes.capLength(outline.startCap, depth), r).map(shift(along0)),
-      "tail": BarShapes.capPoints(outline.endCap, false, h, BarShapes.capLength(outline.endCap, depth), r).map(shift(along1))
+      "head": BarTabs.capPoints({
+        "cap": outline.startCap,
+        "atStart": true,
+        "depth": h,
+        "capLength": BarShapes.capLength(outline.startCap, depth),
+        "radius": r
+      }).map(shift(along0)),
+      "tail": BarTabs.capPoints({
+        "cap": outline.endCap,
+        "atStart": false,
+        "depth": h,
+        "capLength": BarShapes.capLength(outline.endCap, depth),
+        "radius": r
+      }).map(shift(along1))
     };
   }
 
-  // A closed path from a start cap's and an end cap's points (capPoints', x
+  // A closed path from a start cap's and an end cap's points (BarTabs.capPoints', x
   // in from their own end, y across the whole thickness), or left open
   // at its start or end (`startOpen`/`endOpen`): no line across that end,
   // only the long sides running to it
@@ -268,14 +280,14 @@ QtObject {
     };
   }
 
-  // A cap's line moved in from the edge it outlines, as capPoints' (x
+  // A cap's line moved in from the edge it outlines, as BarTabs.capPoints' (x
   // in from its end, y across the whole thickness `depth`): `inset` in
   // from the long sides and `along` square to the cap's own edge, so a
   // slant or an arrow's line runs parallel to it (a double outline's
   // lines, an Ends only mark). A round cap's radius `radius` shrinks by the
   // inset, a capsule's or a half circle's by what's square to it.
   function _offsetCap(cap, atStart, depth, radius, inset, along) {
-    const p = BarShapes.capPoint;
+    const p = BarTabs.capPoint;
     const d = BarShapes.capLength(cap, depth);
     const half = depth / 2;
     const bottom = depth - inset;
@@ -325,7 +337,7 @@ QtObject {
 
   // _offsetCap's points for a half-circle cap (capsule, roundOut, roundIn)
   function _offsetHalfCircle(cap, depth, inset, along) {
-    const p = BarShapes.capPoint;
+    const p = BarTabs.capPoint;
     const half = depth / 2;
     const bottom = depth - inset;
     if (cap === "capsule")

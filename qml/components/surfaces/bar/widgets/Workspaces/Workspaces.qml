@@ -99,8 +99,20 @@ BarWidget {
   // The grid's position head: dots for the shown row (column on a
   // vertical bar), else an arrow
   readonly property bool _grid: CompositorManager.workspaceGrid
-  readonly property var _position: _grid ? GridPosition.line(_monitor?.activeWorkspaceId ?? -1, CompositorManager.workspaceBase(_monitor?.name ?? ""), WorkspacesConfig.columns, WorkspacesConfig.rows, isVertical) : null
-  readonly property var _positionHead: _grid ? GridPosition.head(_position.count, _position.line, isVertical, _cellLook.thickness, barConfig.fontSize) : null
+  readonly property var _position: _grid ? GridPosition.line({
+    "activeId": _monitor?.activeWorkspaceId ?? -1,
+    "base": CompositorManager.workspaceBase(_monitor?.name ?? ""),
+    "columns": WorkspacesConfig.columns,
+    "rows": WorkspacesConfig.rows,
+    "vertical": isVertical
+  }) : null
+  readonly property var _positionHead: _grid ? GridPosition.head({
+    "count": _position.count,
+    "active": _position.line,
+    "vertical": isVertical,
+    "thickness": _cellLook.thickness,
+    "fontSize": barConfig.fontSize
+  }) : null
   Loader {
     id: positionHead
     active: root._positionHead !== null && root._positionHead.kind !== "none"

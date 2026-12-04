@@ -69,16 +69,23 @@ QtObject {
   // merged bar)
   function cellColors(barConfig, color, own, state, cell) {
     const palette = barConfig.palette;
-    return BarWidgetStyle.cell(barConfig.look, palette, BarPalette.state(palette, {
-      "hovered": cell?.hovered,
-      "spot": cell?.spot,
-      "auto": cell?.auto === true,
-      "solid": cell?.solid,
-      "under": cell?.under,
-      "muted": cell?.muted,
-      "hover": cell?.hover,
-      "group": cell?.onBar === true && barConfig.look.grouping === "merged"
-    }), color, own, state);
+    return BarWidgetStyle.cell({
+      "look": barConfig.look,
+      "palette": palette,
+      "state": BarPalette.state(palette, {
+        "hovered": cell?.hovered,
+        "spot": cell?.spot,
+        "auto": cell?.auto === true,
+        "solid": cell?.solid,
+        "under": cell?.under,
+        "muted": cell?.muted,
+        "hover": cell?.hover,
+        "group": cell?.onBar === true && barConfig.look.grouping === "merged"
+      }),
+      "color": color,
+      "own": own,
+      "cellState": state
+    });
   }
 
   // A Workspaces cell's colors (cellColors) by its state, in the widget's

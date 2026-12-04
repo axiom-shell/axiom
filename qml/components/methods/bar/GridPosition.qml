@@ -11,7 +11,14 @@ QtObject {
   // `{ line, count }` for workspace `activeId` in a `columns` × `rows`
   // grid starting at `base`: the column (vertical bar) or row it's in
   // (the first when it's outside the grid), and how many there are
-  function line(activeId, base, columns, rows, vertical) {
+  function line(input) {
+    const {
+      activeId,
+      base,
+      columns,
+      rows,
+      vertical
+    } = input;
     const place = activeId - base;
     const index = place >= 0 && place < columns * rows ? place : 0;
     return {
@@ -35,12 +42,19 @@ QtObject {
     return vertical ? "keyboard_arrow_right" : "keyboard_arrow_down";
   }
 
-  // The head for line `active` of `count`, across a bar `across` px thick
+  // The head for line `active` of `count`, across a bar `thickness` px thick
   // with text `fontSize`: `{ kind: "none" | "pips" | "arrow", dot, gap,
   // length, glyph }`. Pips are the biggest whole-pixel dots (3 px or more)
   // that fit with a margin; none fit: the arrow's glyph. A single line
   // has no position to show.
-  function head(count, active, vertical, thickness, fontSize) {
+  function head(input) {
+    const {
+      count,
+      active,
+      vertical,
+      thickness,
+      fontSize
+    } = input;
     if (count < 2)
       return {
         "kind": "none"

@@ -37,7 +37,15 @@ QtObject {
   // across the bar (its widget's contentDepth; left out, the bar's whole
   // thickness)
   function segmentAt(ctx, place, content) {
-    return BarShapes.segment(ctx.shape, ctx.grouping, ctx.opaque, place?.index ?? 0, place?.count ?? 1, ctx.thickness, content ?? ctx.thickness);
+    return BarShapes.segment({
+      "shape": ctx.shape,
+      "grouping": ctx.grouping,
+      "opaque": ctx.opaque,
+      "index": place?.index ?? 0,
+      "count": place?.count ?? 1,
+      "thickness": ctx.thickness,
+      "content": content ?? ctx.thickness
+    });
   }
 
   // How far a run's last widget at `place` carries on past it into the

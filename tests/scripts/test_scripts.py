@@ -1907,7 +1907,7 @@ class CheckNames(unittest.TestCase):
             c = "qml/components"
             files = [
                 (f"{c}/NameBool.qml", self.named("  property bool isVisibleNow: true\n  property bool isColor: true")),
-                (f"{c}/NameSide.qml", self.named('  property bool joinStart: true\n  property bool atStart: true\n  property bool canStart: true\n  readonly property var fillet: ({"filletStart": true, "filletOpen": true})')),
+                (f"{c}/NameSide.qml", self.named('  property bool joinStart: true\n  property bool atStart: true\n  property bool canStart: true\n  readonly property var fillet: ({"filletStart": true, "filletOpen": true, "atStart": false})')),
                 (f"{c}/NameGetter.qml", self.named("  function iconFor(name) { return 1; }\n  function iconOf(name) { return 2; }\n  function shapeOf(name) { return 3; }\n"
                                                     "  function _screenAt(i) { return 4; }\n  function screenOf(i) { return 5; }")),
                 (f"{c}/NameSignal.qml", self.named("  property int selection: 0\n  signal togglePowerMenu()\n  signal showRequested()\n"

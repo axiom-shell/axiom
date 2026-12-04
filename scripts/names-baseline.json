@@ -1112,24 +1112,6 @@
       "resizeEdges:r"
     ]
   },
-  "qml/components/methods/bar/BarAutoColors.qml": {
-    "short-params": [
-      "distance:a",
-      "distance:b",
-      "similarity:a",
-      "similarity:b"
-    ]
-  },
-  "qml/components/methods/bar/BarCells.qml": {
-    "positional-args": [
-      "cellContains:cellContains",
-      "cellLength:cellLength",
-      "cellRoom:cellRoom",
-      "cellSegment:cellSegment",
-      "cellShape:cellShape",
-      "cellTab:cellTab"
-    ]
-  },
   "qml/components/methods/bar/BarEnds.qml": {
     "object-keys": [
       "endsOf:from"
@@ -1138,11 +1120,6 @@
   "qml/components/methods/bar/BarEnrich.qml": {
     "unit-suffix": [
       "fontSize:/ 100"
-    ]
-  },
-  "qml/components/methods/bar/BarGradient.qml": {
-    "short-params": [
-      "gradientAt:t"
     ]
   },
   "qml/components/methods/bar/BarLook.qml": {
@@ -1159,16 +1136,6 @@
     "object-keys": [
       "palette:from",
       "palette:to"
-    ],
-    "positional-args": [
-      "fieldColor:fieldColor"
-    ],
-    "short-params": [
-      "mixColors:a",
-      "mixColors:b",
-      "mixColors:t",
-      "pulseLadder:a",
-      "pulseLadder:b"
     ]
   },
   "qml/components/methods/bar/BarPills.qml": {
@@ -1198,17 +1165,6 @@
       "sectionRooms:sectionRooms"
     ]
   },
-  "qml/components/methods/bar/BarShapes.qml": {
-    "positional-args": [
-      "boxRect:boxRect",
-      "capPoints:capPoints",
-      "contains:contains",
-      "iconTextSplit:iconTextSplit",
-      "segment:segment",
-      "splitPart:splitPart",
-      "splitRoom:splitRoom"
-    ]
-  },
   "qml/components/methods/bar/BarSizes.qml": {
     "positional-args": [
       "allocate:allocate",
@@ -1230,22 +1186,6 @@
   "qml/components/methods/bar/BarTabs.qml": {
     "object-keys": [
       "sides:to"
-    ],
-    "positional-args": [
-      "tab:tab",
-      "tabFillet:tabFillet"
-    ]
-  },
-  "qml/components/methods/bar/BarWidgetStyle.qml": {
-    "positional-args": [
-      "cell:cell",
-      "colors:colors"
-    ]
-  },
-  "qml/components/methods/bar/GridPosition.qml": {
-    "positional-args": [
-      "head:head",
-      "line:line"
     ]
   },
   "qml/components/methods/layer/LayerArrange.qml": {
@@ -1437,11 +1377,6 @@
   "qml/components/surfaces/bar/widgets/ClaudeUsage/ClaudeUsage.qml": {
     "unit-suffix": [
       "ClaudeUsage:/ 100"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Markets/Markets.qml": {
-    "short-params": [
-      "valueText:f"
     ]
   },
   "qml/components/surfaces/bar/widgets/Network/Network.qml": {

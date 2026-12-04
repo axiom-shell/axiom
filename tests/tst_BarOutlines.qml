@@ -516,7 +516,13 @@ TestCase {
   }
 
   function test_dashed_tab_sides_mirror_its_fillets_apart() {
-    const t = BarTabs.tab(6, 26, 6, true, [null, null]);
+    const t = BarTabs.tab({
+      "radius": 6,
+      "thickness": 26,
+      "fillet": 6,
+      "outerStart": true,
+      "limits": [null, null]
+    });
     const parts = subpaths(BarOutlines.dashPath(BarShapes.outline({
       "length": 100,
       "depth": 30,
@@ -550,7 +556,13 @@ TestCase {
       "radius": 6,
       "startCap": "tab",
       "endCap": "tab",
-      "tab": BarTabs.tab(6, 26, 0, true, [null, null])
+      "tab": BarTabs.tab({
+        "radius": 6,
+        "thickness": 26,
+        "fillet": 0,
+        "outerStart": true,
+        "limits": [null, null]
+      })
     }), 1));
     compare(square[0][square[0].length - 1][1], 0);
     compare(BarOutlines.fillets(BarShapes.outline({
@@ -558,7 +570,13 @@ TestCase {
       "depth": 30,
       "startCap": "tab",
       "endCap": "tab",
-      "tab": BarTabs.tab(6, 26, 0, true, [null, null])
+      "tab": BarTabs.tab({
+        "radius": 6,
+        "thickness": 26,
+        "fillet": 0,
+        "outerStart": true,
+        "limits": [null, null]
+      })
     }), 1), "");
     // An open end: the inner side to it alone, and no fillet
     const open = subpaths(BarOutlines.dashPath(BarShapes.outline({
@@ -602,9 +620,30 @@ TestCase {
     // corners stop that far in
     const d = BarShapes.capLength("curve", 40);
     compare(d, 10);
-    verify(BarShapes.contains(99.5, 20, 100, 40, "flat", "curve"));
-    verify(!BarShapes.contains(95, 0.5, 100, 40, "flat", "curve"));
-    verify(BarShapes.contains(89, 0.5, 100, 40, "flat", "curve"));
+    verify(BarShapes.contains({
+      "along": 99.5,
+      "acrossAt": 20,
+      "length": 100,
+      "depth": 40,
+      "startCap": "flat",
+      "endCap": "curve"
+    }));
+    verify(!BarShapes.contains({
+      "along": 95,
+      "acrossAt": 0.5,
+      "length": 100,
+      "depth": 40,
+      "startCap": "flat",
+      "endCap": "curve"
+    }));
+    verify(BarShapes.contains({
+      "along": 89,
+      "acrossAt": 0.5,
+      "length": 100,
+      "depth": 40,
+      "startCap": "flat",
+      "endCap": "curve"
+    }));
     const b = bounds(BarOutlines.path(BarShapes.outline({
       "length": 100,
       "depth": 40,
@@ -618,7 +657,13 @@ TestCase {
   // Tabs (widgetShape tab): a widget's background out to the edge it
   // hangs from
   function square(outerStart) {
-    return BarTabs.tab(6, 26, 0, outerStart, [null, null]);
+    return BarTabs.tab({
+      "radius": 6,
+      "thickness": 26,
+      "fillet": 0,
+      "outerStart": outerStart,
+      "limits": [null, null]
+    });
   }
 
   function test_square_tab_reaches_its_outer_edge() {
@@ -666,7 +711,13 @@ TestCase {
   }
 
   function test_flared_tab_curves_out_into_the_edge() {
-    const t = BarTabs.tab(6, 26, 6, true, [null, null]);
+    const t = BarTabs.tab({
+      "radius": 6,
+      "thickness": 26,
+      "fillet": 6,
+      "outerStart": true,
+      "limits": [null, null]
+    });
     const path = BarOutlines.path(BarShapes.outline({
       "length": 100,
       "depth": 30,
@@ -682,7 +733,13 @@ TestCase {
   }
 
   function test_tab_vertical_swaps_the_axes_and_flips_arcs() {
-    const t = BarTabs.tab(6, 26, 6, true, [null, null]);
+    const t = BarTabs.tab({
+      "radius": 6,
+      "thickness": 26,
+      "fillet": 6,
+      "outerStart": true,
+      "limits": [null, null]
+    });
     const across = BarOutlines.path(BarShapes.outline({
       "length": 100,
       "depth": 30,
@@ -707,12 +764,18 @@ TestCase {
   // At an island's end the tab's outer corner follows the island's curve:
   // from the outer edge at radius − gap in, round to its side
   function test_tab_takes_a_bounds_corner_curve() {
-    const t = BarTabs.tab(6, 26, "square", true, [
-      {
-        "gap": 4,
-        "radius": 10
-      },
-      null]);
+    const t = BarTabs.tab({
+      "radius": 6,
+      "thickness": 26,
+      "fillet": "square",
+      "outerStart": true,
+      "limits": [
+        {
+          "gap": 4,
+          "radius": 10
+        },
+        null]
+    });
     const path = BarOutlines.path(BarShapes.outline({
       "length": 100,
       "depth": 30,
@@ -781,7 +844,13 @@ TestCase {
   // The end side mirrors the start side, drawn back out: each of its arcs
   // turns as the start's, in reverse order, on every side of the bar
   function test_tab_end_side_mirrors_the_start() {
-    const t = outerStart => BarTabs.tab(6, 26, 6, outerStart, [null, null]);
+    const t = outerStart => BarTabs.tab({
+        "radius": 6,
+        "thickness": 26,
+        "fillet": 6,
+        "outerStart": outerStart,
+        "limits": [null, null]
+      });
     for (const outerStart of [true, false])
       for (const vertical of [false, true]) {
         const sw = sweeps(BarOutlines.path(BarShapes.outline({
@@ -800,7 +869,13 @@ TestCase {
 
   // Outline strokes on a tab: open along the edge it hangs from
   function test_tab_double_lines_both_reach_the_edge() {
-    const t = BarTabs.tab(6, 26, 6, true, [null, null]);
+    const t = BarTabs.tab({
+      "radius": 6,
+      "thickness": 26,
+      "fillet": 6,
+      "outerStart": true,
+      "limits": [null, null]
+    });
     const outer = BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
       "depth": 30,
@@ -832,7 +907,13 @@ TestCase {
   }
 
   function test_tab_ends_marks_its_two_sides() {
-    const t = BarTabs.tab(6, 26, 0, true, [null, null]);
+    const t = BarTabs.tab({
+      "radius": 6,
+      "thickness": 26,
+      "fillet": 0,
+      "outerStart": true,
+      "limits": [null, null]
+    });
     const marks = BarOutlines.marks(BarShapes.outline({
       "length": 100,
       "depth": 30,

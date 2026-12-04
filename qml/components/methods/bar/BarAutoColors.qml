@@ -74,15 +74,15 @@ QtObject {
   }
 
   // 0 (alike) to 1 (black against white)
-  function distance(a, b) {
-    const ca = Qt.color(a);
-    const cb = Qt.color(b);
+  function distance(color, other) {
+    const ca = Qt.color(color);
+    const cb = Qt.color(other);
     return Math.sqrt(((ca.r - cb.r) ** 2 + (ca.g - cb.g) ** 2 + (ca.b - cb.b) ** 2) / 3);
   }
 
   // 1 for the same color, falling to 0 at 15% of the way to its opposite
-  function similarity(a, b) {
-    return b === null ? 0 : Math.max(0, 1 - root.distance(a, b) / 0.15);
+  function similarity(color, other) {
+    return other === null ? 0 : Math.max(0, 1 - root.distance(color, other) / 0.15);
   }
 
   // The field a widget's accent is in, or null

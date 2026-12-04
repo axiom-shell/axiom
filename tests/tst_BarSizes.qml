@@ -265,7 +265,15 @@ TestCase {
       "index": 0,
       "count": 2
     };
-    const s = BarShapes.segment(c.shape, "powerline", false, 0, 2, 30, 14);
+    const s = BarShapes.segment({
+      "shape": c.shape,
+      "grouping": "powerline",
+      "opaque": false,
+      "index": 0,
+      "count": 2,
+      "thickness": 30,
+      "content": 14
+    });
     compare(BarSizes.insets(c, place, {
       "background": true,
       "segments": false,

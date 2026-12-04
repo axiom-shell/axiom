@@ -327,17 +327,30 @@ Item {
         if (!shape)
           return point.x >= 0 && point.y >= 0 && point.x < hitArea.width && point.y < hitArea.height;
         const v = root.isVertical;
-        return BarShapes.contains(v ? point.y : point.x, v ? point.x : point.y, v ? hitArea.height : hitArea.width, v ? hitArea.width : hitArea.height, shape.shownStart, shape.endCap);
+        return BarShapes.contains({
+          "along": v ? point.y : point.x,
+          "acrossAt": v ? point.x : point.y,
+          "length": v ? hitArea.height : hitArea.width,
+          "depth": v ? hitArea.width : hitArea.height,
+          "startCap": shape.shownStart,
+          "endCap": shape.endCap
+        });
       }
     }
 
     // Back under the one before, out to a tab's edge
     readonly property var _box: BarShapes.boxRect({
-      "x": 0,
-      "y": 0,
-      "width": root.width,
-      "height": root.height
-    }, back, root._reach.near, root._reach.far, root.isVertical)
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": root.width,
+        "height": root.height
+      },
+      "back": back,
+      "reachNear": root._reach.near,
+      "reachFar": root._reach.far,
+      "vertical": root.isVertical
+    })
 
     z: 1
     x: _box.x
@@ -375,11 +388,18 @@ Item {
     readonly property var _draws: root._moduleRun ? BarCells.runDraws(root.barConfig, root._moduleRun) : null
     // What it draws past its own bounds, as a box round none
     readonly property var _box: BarShapes.boxRect({
-      "x": 0,
-      "y": 0,
-      "width": 0,
-      "height": 0
-    }, _draws?.start ?? 0, root.segments ? root._reach.near : 0, root.segments ? root._reach.far : 0, root.isVertical, _draws?.end ?? 0)
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      "back": _draws?.start ?? 0,
+      "reachNear": root.segments ? root._reach.near : 0,
+      "reachFar": root.segments ? root._reach.far : 0,
+      "vertical": root.isVertical,
+      "onward": _draws?.end ?? 0
+    })
     leftMargin: -_box.x
     topMargin: -_box.y
     rightMargin: _box.x + _box.width

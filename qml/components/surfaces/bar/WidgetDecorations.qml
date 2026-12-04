@@ -78,11 +78,18 @@ Item {
       // From its first widget to its last, on past a joined end, and out
       // to a tab's edge
       readonly property var _box: BarShapes.boxRect({
-        "x": first?.x ?? 0,
-        "y": first?.y ?? 0,
-        "width": root._vertical ? (first?.width ?? 0) : (last?.x ?? 0) + (last?.width ?? 0) - (first?.x ?? 0),
-        "height": root._vertical ? (last?.y ?? 0) + (last?.height ?? 0) - (first?.y ?? 0) : (first?.height ?? 0)
-      }, 0, root.reachAcross.near, root.reachAcross.far, root._vertical, _run.reach)
+        "rect": {
+          "x": first?.x ?? 0,
+          "y": first?.y ?? 0,
+          "width": root._vertical ? (first?.width ?? 0) : (last?.x ?? 0) + (last?.width ?? 0) - (first?.x ?? 0),
+          "height": root._vertical ? (last?.y ?? 0) + (last?.height ?? 0) - (first?.y ?? 0) : (first?.height ?? 0)
+        },
+        "back": 0,
+        "reachNear": root.reachAcross.near,
+        "reachFar": root.reachAcross.far,
+        "vertical": root._vertical,
+        "onward": _run.reach
+      })
       x: _box.x
       y: _box.y
       width: _box.width
@@ -180,11 +187,17 @@ Item {
       opacity: host?.opacity ?? 1
       // A tab reaches out past the widget (tabReach)
       readonly property var _box: BarShapes.boxRect({
-        "x": host?.x ?? 0,
-        "y": host?.y ?? 0,
-        "width": host?.width ?? 0,
-        "height": host?.height ?? 0
-      }, segment.back, root.reachAcross.near, root.reachAcross.far, root._vertical)
+        "rect": {
+          "x": host?.x ?? 0,
+          "y": host?.y ?? 0,
+          "width": host?.width ?? 0,
+          "height": host?.height ?? 0
+        },
+        "back": segment.back,
+        "reachNear": root.reachAcross.near,
+        "reachFar": root.reachAcross.far,
+        "vertical": root._vertical
+      })
       x: _box.x
       y: _box.y
       width: _box.width

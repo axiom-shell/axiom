@@ -59,7 +59,13 @@ QtObject {
   // A cell's corners (BarsConfig.cellRadius; a popout's, from the bar's
   // payload) and its length at rest (BarCells.cellLength)
   property real radius: barConfig ? BarsConfig.cellRadius(barConfig, thickness, inset) : 0
-  readonly property real length: _look ? BarCells.cellLength(_look, solid, properties?.cellLabels, properties?.showAppIcons, thickness) : thickness
+  readonly property real length: _look ? BarCells.cellLength({
+    "look": _look,
+    "solid": solid,
+    "cellLabels": properties?.cellLabels,
+    "appIcons": properties?.showAppIcons,
+    "thickness": thickness
+  }) : thickness
   // Between cells (BarsConfig.workspaceCellSpacing), chained in a
   // powerline as segments (BarCells.cellGap), and between a row and the
   // strip after it
@@ -77,10 +83,26 @@ QtObject {
   // box `opaque` or not), and the room it keeps clear of its caps
   // (cellRoom); null off the run
   function shapeOf(cell, cells, opaque, content) {
-    return root.run ? BarCells.cellShape(root.barConfig, root.run, root.boxedInRun, opaque, root.gap, cell, cells, content) : null;
+    return root.run ? BarCells.cellShape({
+      "barConfig": root.barConfig,
+      "run": root.run,
+      "boxed": root.boxedInRun,
+      "opaque": opaque,
+      "gap": root.gap,
+      "cell": cell,
+      "cells": cells,
+      "content": content
+    }) : null;
   }
   function roomOf(cell, cells, content) {
-    return root.run ? BarCells.cellRoom(root.barConfig, root.run, root.boxedInRun, cell, cells, content) : null;
+    return root.run ? BarCells.cellRoom({
+      "barConfig": root.barConfig,
+      "run": root.run,
+      "boxed": root.boxedInRun,
+      "cell": cell,
+      "cells": cells,
+      "content": content
+    }) : null;
   }
 
   // A workspace's cell colors by its state (BarsConfig.workspaceCellColors)
@@ -145,6 +167,12 @@ QtObject {
   // focus mark): the gradient's there where it gives way, else its own; a
   // line, never nudged or overridden
   function activeAt(item, along, moved) {
-    return BarPalette.fieldColor(root.barConfig.palette, root.spotAt(item, along), root.colors.activeColor, true, "");
+    return BarPalette.fieldColor({
+      "palette": root.barConfig.palette,
+      "spot": root.spotAt(item, along),
+      "color": root.colors.activeColor,
+      "givesWay": true,
+      "role": ""
+    });
   }
 }

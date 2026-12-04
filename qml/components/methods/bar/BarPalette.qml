@@ -129,29 +129,30 @@ QtObject {
     return Tone.nudged(backs, Tone.toward(color, backs[0], root.mutedMix), root.mutedContrast);
   }
 
-  // `a` mixed `t` of the way to `b`, each color in them (colors() or
-  // cell() results: a pulse between a widget and its muted self); the
-  // rest of `a` kept. Their backdrops (lists of colors) are mixed too.
-  // Content that differs is nudged again to mutedContrast on those, as a
-  // mix of two colors that read can fall short. `keys` (a list, or null for
-  // all of them) limits it to those fields of `a`, which a caller drawing
+  // `colors` mixed `amount` of the way to `toward`, each color in them
+  // (colors() or cell() results: a pulse between a widget and its muted
+  // self); the rest of `colors` kept. Their backdrops (lists of colors) are
+  // mixed too. Content that differs is nudged again to mutedContrast on
+  // those, as a mix of two colors that read can fall short. `keys` (a list,
+  // or null for all of them) limits it to those fields of `colors`, which a
+  // caller drawing
   // only some of them mixes each frame without the rest's cost.
-  function mixColors(a, b, t, keys = null) {
-    if (t <= 0)
-      return a;
-    if (t >= 1)
-      return b;
+  function mixColors(colors, toward, amount, keys = null) {
+    if (amount <= 0)
+      return colors;
+    if (amount >= 1)
+      return toward;
     const isColor = v => (typeof v === "string" && /^(#[0-9a-fA-F]+|transparent)$/.test(v)) || (typeof v === "object" && v !== null && v.r !== undefined);
     const out = {};
-    for (const key of keys ?? Object.keys(a)) {
-      const x = a[key];
-      const y = b[key];
+    for (const key of keys ?? Object.keys(colors)) {
+      const x = colors[key];
+      const y = toward[key];
       if (isColor(x) && isColor(y))
-        out[key] = Qt.colorEqual(x, y) ? x : Tone.mix(x, y, t);
+        out[key] = Qt.colorEqual(x, y) ? x : Tone.mix(x, y, amount);
       else if (Array.isArray(x) && Array.isArray(y) && x.length === y.length && x.every(isColor))
-        out[key] = x.map((c, i) => Tone.mix(c, y[i], t));
+        out[key] = x.map((c, i) => Tone.mix(c, y[i], amount));
       else if (x !== null && typeof x === "object" && !Array.isArray(x) && y !== null && typeof y === "object" && x.r === undefined)
-        out[key] = root.mixColors(x, y, t, null);
+        out[key] = root.mixColors(x, y, amount, null);
       else
         out[key] = x;
     }
@@ -163,10 +164,10 @@ QtObject {
       "content": "back"
     };
     for (const key in backs)
-      if (key in out && out[backs[key]] && !Qt.colorEqual(out[key], a[key]) && !Qt.colorEqual(out[key], b[key]))
+      if (key in out && out[backs[key]] && !Qt.colorEqual(out[key], colors[key]) && !Qt.colorEqual(out[key], toward[key]))
         out[key] = Tone.nudged(out[backs[key]], out[key], root.mutedContrast);
-    if (a.gradient && b.gradient && (keys === null || "gradient" in out))
-      out.gradient = root.gradientPart(a.gradient.part, a.gradient.alpha + (b.gradient.alpha - a.gradient.alpha) * t);
+    if (colors.gradient && toward.gradient && (keys === null || "gradient" in out))
+      out.gradient = root.gradientPart(colors.gradient.part, colors.gradient.alpha + (toward.gradient.alpha - colors.gradient.alpha) * amount);
     if (out.graphic && out.iconBack) {
       out.graphic.line = Tone.nudged(out.iconBack, out.graphic.line, root.mutedContrast);
       out.graphic.subcaption = Tone.nudged(out.iconBack, out.graphic.subcaption, root.mutedContrast);
@@ -178,18 +179,19 @@ QtObject {
   // glide between them
   readonly property int pulseSteps: 16
 
-  // The steps of a pulse from `a` to `b`: `steps + 1` entries, [0] being `a`
-  // and [steps] `b` (with `keys`, `a` with `b`'s fields over it), between them
-  // mixColors(a, b, k / steps, keys) (with `keys`, over `a`'s other fields)
-  function pulseLadder(a, b, steps, keys = null) {
+  // The steps of a pulse from `colors` to `toward`: `steps + 1` entries, [0]
+  // being `colors` and [steps] `toward` (with `keys`, `colors` with
+  // `toward`'s fields over it), between them mixColors(colors, toward,
+  // k / steps, keys) (with `keys`, over `colors`'s other fields)
+  function pulseLadder(colors, toward, steps, keys = null) {
     const ladder = [];
     for (let k = 0; k <= steps; k++) {
       if (k === 0)
-        ladder.push(a);
+        ladder.push(colors);
       else if (k === steps)
-        ladder.push(keys === null ? b : Object.assign({}, a, b));
+        ladder.push(keys === null ? toward : Object.assign({}, colors, toward));
       else
-        ladder.push(keys === null ? root.mixColors(a, b, k / steps) : Object.assign({}, a, root.mixColors(a, b, k / steps, keys)));
+        ladder.push(keys === null ? root.mixColors(colors, toward, k / steps) : Object.assign({}, colors, root.mixColors(colors, toward, k / steps, keys)));
     }
     return ladder;
   }
@@ -201,7 +203,14 @@ QtObject {
   // Auto field (its `role`: accent, alt, off or neutral) takes it; a state
   // color (warning, critical, rise, fall), which keeps its state meaning,
   // and one the user set (role "") keep their own. The caller nudges it (content()).
-  function fieldColor(palette, spot, color, givesWay, role) {
+  function fieldColor(input) {
+    const {
+      palette,
+      spot,
+      color,
+      givesWay,
+      role
+    } = input;
     if (palette.override !== null && role !== "" && role !== "warning" && role !== "critical" && role !== "rise" && role !== "fall")
       return palette.override;
     if (givesWay && spot >= 0 && palette.gradientStops)
