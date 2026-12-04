@@ -100,7 +100,7 @@ for f in "${changed[@]}"; do
   case "$f" in
   # Files tst_EngineTrace loads besides its own
   qml/services/core/IpcTarget.qml | tests-layout/stubs/qs/services/core/BackendManager.qml) tests+=(EngineTrace) ;;&
-  # The helpers the placement golden runs (its own until PL.4's manifest maps them)
+  # The helpers the placement golden runs (its own until the engine manifest maps them)
   qml/components/methods/SurfaceContext.qml | qml/components/methods/EdgeAttach.qml | qml/components/methods/SurfaceOutline.qml | qml/components/methods/PopoutGeometry.qml | qml/components/methods/ScreenEdge.qml | qml/components/methods/bar/*.qml) tests+=(PlacementMatrix) ;;&
   # (`*` crosses `/`: a domain helper under methods/<domain>/ matches too)
   qml/components/methods/*.qml)

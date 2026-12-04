@@ -13,7 +13,7 @@
 //                   Fixtures.env's default: radius 12, screenMargin 8,
 //                   borderWidth 1, screenBorder false, gaps 10 on every edge
 //   screenName      the screen (DP-1, 2560x1440: barSet's default output)
-//   zones           { [owner]: { screenName, edgeName, size } (the plan's zone record, S04; today's ScreenEdgeManager.zones entry names them screen and edge) }: a `menu:*`
+//   zones           { [owner]: { screenName, edgeName, size } (the target zone record's names; today's ScreenEdgeManager.zones entry names them screen and edge) }: a `menu:*`
 //                   owner is an integrated menu's zone (ScreenEdgeManager.zones),
 //                   a `dock:*` one a dock's (DockManager.zones), which no
 //                   placement helper reads today
