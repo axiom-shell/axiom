@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.config
-import qs.components.methods
+import qs.components.methods.placement
 import qs.components.reusable
 
 // A small screen showing where something sits (`spot`, 0-1 from the top
@@ -77,8 +77,6 @@ Rectangle {
   // Placed anywhere (`detached` with a `distance` across, as the launcher):
   // a drag sets those too; else only `edge` and `position`
   property bool floats: false
-  // How near an edge (0-1 of the screen) a floating drag attaches it
-  readonly property real snap: 0.04
   readonly property real dot: Widget.px(14)
   property string _lastDrag: ""
 
@@ -87,13 +85,20 @@ Rectangle {
 
   // The values for a spot dragged to (0-1 from the top left)
   function _dragValues(x, y) {
-    const place = ScreenEdge.spotPlace(x, y, root.edge);
+    const place = PlacementEngine.attachedAt({
+      "edgeName": root.edge,
+      "spot": {
+        "x": x,
+        "y": y
+      },
+      "floats": root.floats
+    });
     const values = {
-      "edge": place.edge,
+      "edge": place.edgeName,
       "position": Math.round(place.along * 100)
     };
     if (root.floats) {
-      values.detached = place.across >= root.snap;
+      values.detached = place.detached;
       if (values.detached)
         values.distance = Math.round(place.across * 100);
     }
