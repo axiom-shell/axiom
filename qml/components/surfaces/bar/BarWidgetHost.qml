@@ -204,9 +204,8 @@ Item {
       "contentAcross": root.contentAcross
     })
 
-  // Assigned by WidgetGroup; standalone hosts just
-  // get their preferred size
-  property real mainSize: preferredSize + _insets
+  // Its size along the bar, set by WidgetGroup from its section's solve
+  required property real mainSize
 
   // Set by WidgetGroup when the bar is too crowded for this module. It must
   // not become `visible: false`: positioners inside modules (Row/Column)
@@ -226,9 +225,8 @@ Item {
   // itself is measured from the module, never from these, so it can't
   // chase its own animation. Off until first placed, so a new bar (or an
   // editor rebuild) doesn't fly its widgets in from the start.
-  // Whether its section's layout has its size (set by WidgetGroup; a host
-  // outside a group is placed as it is)
-  property bool ready: true
+  // Whether its section's solve result is there (set by WidgetGroup)
+  required property bool ready
   FirstPlaced {
     id: placing
     ready: root.ready
