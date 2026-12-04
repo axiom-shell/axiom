@@ -3,308 +3,60 @@ import QtQuick
 
 // A bar's widget style resolved once (`resolve`: barConfig.look): the
 // shared BarStyle and the bar's own style merged, every "as drawn" rule
-// applied, and the style's traits from one table (`table`). What a style
-// is lives here alone: nothing else compares a widgetStyle name. No
-// colors (BarWidgetStyle, BarPalette) and no geometry beyond what the look's own
-// fields need (BarShapes). As drawn: an unboxed style draws rounded and
-// separate; a powerline draws as separate where there's nothing to chain (a
-// badge, tabs); a separate badge saved as a tab draws rounded; the
-// separators draw none in a powerline, where widgets touch; plain text has
-// no gradient. The shadow stays flat on barConfig (shadow / shadowColor /
-// shadowSize, `merge`): popouts, the border, the blur backing and
-// WindowLookConfig read it, and it isn't widget styling.
+// applied, and the style's traits from its trait tables (BarLookFlags,
+// BarLookPaints). What a style is lives here alone: nothing else compares
+// a widgetStyle name. No colors (BarWidgetStyle, BarPalette) and no
+// geometry beyond what the look's own fields need (BarShapes). As drawn:
+// an unboxed style draws rounded and separate; a powerline draws as
+// separate where there's nothing to chain (a badge, tabs); a separate
+// badge saved as a tab draws rounded; the separators draw none in a
+// powerline, where widgets touch; plain text has no gradient. The shadow
+// stays flat on barConfig (shadow / shadowColor / shadowSize, `merge`):
+// popouts, the border, the blur backing and WindowLookConfig read it, and
+// it isn't widget styling.
 QtObject {
   id: root
 
-  // The traits of each widget style (BarStyle.widgetStyle's enum), and of
-  // a Workspaces cell's solid box (`solid`). A trait that depends on the
-  // look's other keys is a function of the look (traitsOf evaluates them):
-  //   boxed           each widget sits on a box of its own: only these
-  //                   styles have shapes, grouping and runs
-  //   hasBox(look)    that box can chain in a powerline or hang from the
-  //                   edge as a tab (split's badge has none)
-  //   hoverFills      "Fill on hover" applies: a boxed style that isn't
-  //                   filled already
-  //   opaque(look)    a powerline segment's fill hides what's under it, so
-  //                   the next starts square beneath its end cap
-  //   cellOpaque      a cell's box hides what's under it (cells chained in
-  //                   a powerline)
-  //   boxedInRun      a widget or cell in a merged run still draws a box of
-  //                   its own (split's: a widget that doesn't split, and a
-  //                   cell; solid's)
-  //   groupCell       a cell in a merged run draws no box: its color moves
-  //                   to its content
-  //   box             what a box of the style paints each part in ({ fill,
-  //                   stroke, indicator, text, icon }): "color" (its own
-  //                   color), "tint" (that at the look's tint), "unfilled"
-  //                   (clear: its color cleared where it fills on hover),
-  //                   "own" (what reads on its color: its content reads on
-  //                   its own fill), "bar" (the bar's text), or null
-  //                   (nothing); `keepsIcon`, the icon keeps its color under
-  //                   the bar's text color (it carries the state). Null for
-  //                   a style that draws parts apart instead (iconPart)
-  //   iconPart        draws an icon part filled in its color and a label
-  //                   apart (split: the label's fill is the look's
-  //                   split.label)
-  //   runTints        a merged run's strip of the bar gradient is a tint
-  //                   (its labels'), under icon parts in their own slices
-  //   colored         its widgets' own colors show at all: plain text tells
-  //                   a cell's states apart by fading alone, and has
-  //                   nothing for the bar gradient to color
-  //   tints           its box is a see-through tint of its color (a box
-  //                   at rest under another shows through it)
-  //   line            draws a line along one side (underline)
-  //   stroke          draws an outline (outline)
-  //   gradientPart(look)  what of a widget's background takes the bar's
-  //                   gradient ({ part, alpha }), or null: none
-  //   autoContrast(look)  what an Auto color is seen against and how much
-  //                   it must stand out ({ onRun, minContrast }): onRun,
-  //                   a merged run's background instead of the bar; a
-  //                   fill need only show (1.3), text, strokes and icons
-  //                   must read (3)
-  //   fallback        the style a widget that can't draw this one draws
-  //                   in (split's, for a widget that doesn't split), or null
-  readonly property var table: ({
-      "filled": {
-        "boxed": true,
-        "hasBox": look => true,
-        "hoverFills": false,
-        "opaque": look => true,
-        "cellOpaque": true,
-        "boxedInRun": false,
-        "groupCell": true,
-        "box": {
-          "fill": "color",
-          "stroke": null,
-          "indicator": null,
-          "text": "own",
-          "icon": "own",
-          "keepsIcon": false
-        },
-        "iconPart": false,
-        "runTints": false,
-        "colored": true,
-        "tints": false,
-        "line": false,
-        "stroke": false,
-        "gradientPart": look => root._part("fill", 1),
-        "autoContrast": look => look.grouping === "merged" ? root._contrast(true, 3) : root._contrast(false, 1.3),
-        "fallback": null
-      },
-      "tinted": {
-        "boxed": true,
-        "hasBox": look => true,
-        "hoverFills": true,
-        "opaque": look => false,
-        "cellOpaque": false,
-        "boxedInRun": false,
-        "groupCell": true,
-        "box": {
-          "fill": "tint",
-          "stroke": null,
-          "indicator": null,
-          "text": "color",
-          "icon": "color",
-          "keepsIcon": false
-        },
-        "iconPart": false,
-        "runTints": false,
-        "colored": true,
-        "tints": true,
-        "line": false,
-        "stroke": false,
-        "gradientPart": look => root._part("fill", look.tint),
-        "autoContrast": look => root._contrast(false, 3),
-        "fallback": null
-      },
-      "outline": {
-        "boxed": true,
-        "hasBox": look => true,
-        "hoverFills": true,
-        "opaque": look => false,
-        "cellOpaque": false,
-        "boxedInRun": false,
-        "groupCell": true,
-        "box": {
-          "fill": "unfilled",
-          "stroke": "color",
-          "indicator": null,
-          "text": "color",
-          "icon": "color",
-          "keepsIcon": false
-        },
-        "iconPart": false,
-        "runTints": false,
-        "colored": true,
-        "tints": false,
-        "line": false,
-        "stroke": true,
-        "gradientPart": look => root._part("stroke", 1),
-        "autoContrast": look => root._contrast(false, 3),
-        "fallback": null
-      },
-      // The icon part filled, the label apart: on a tint, a color of its
-      // own or the bar. Split's color is its icon part's fill, and the
-      // label's text too where the label sits on a tint of it or the bar.
-      "split": {
-        "boxed": true,
-        "hasBox": look => look.split.icon !== "badge",
-        "hoverFills": false,
-        "opaque": look => look.split.label === "color",
-        "cellOpaque": true,
-        "boxedInRun": true,
-        "groupCell": false,
-        "box": null,
-        "iconPart": true,
-        "runTints": true,
-        "colored": true,
-        "tints": false,
-        "line": false,
-        "stroke": false,
-        "gradientPart": look => root._part("iconFill", 1),
-        "autoContrast": look => root._splitContrast(look),
-        "fallback": "filled"
-      },
-      "underline": {
-        "boxed": false,
-        "hasBox": look => false,
-        "hoverFills": false,
-        "opaque": look => false,
-        "cellOpaque": false,
-        "boxedInRun": false,
-        "groupCell": false,
-        "box": {
-          "fill": null,
-          "stroke": null,
-          "indicator": "color",
-          "text": "bar",
-          "icon": "bar",
-          "keepsIcon": false
-        },
-        "iconPart": false,
-        "runTints": false,
-        "colored": true,
-        "tints": false,
-        "line": true,
-        "stroke": false,
-        "gradientPart": look => root._part("indicator", 1),
-        "autoContrast": look => root._contrast(false, 3),
-        "fallback": null
-      },
-      // Colored icons: the icon carries the state, the label the bar's text
-      "accentText": {
-        "boxed": false,
-        "hasBox": look => false,
-        "hoverFills": false,
-        "opaque": look => false,
-        "cellOpaque": false,
-        "boxedInRun": false,
-        "groupCell": false,
-        "box": {
-          "fill": null,
-          "stroke": null,
-          "indicator": null,
-          "text": "bar",
-          "icon": "color",
-          "keepsIcon": true
-        },
-        "iconPart": false,
-        "runTints": false,
-        "colored": true,
-        "tints": false,
-        "line": false,
-        "stroke": false,
-        "gradientPart": look => null,
-        "autoContrast": look => root._contrast(false, 3),
-        "fallback": null
-      },
-      "plain": {
-        "boxed": false,
-        "hasBox": look => false,
-        "hoverFills": false,
-        "opaque": look => false,
-        "cellOpaque": false,
-        "boxedInRun": false,
-        "groupCell": false,
-        "box": {
-          "fill": null,
-          "stroke": null,
-          "indicator": null,
-          "text": "bar",
-          "icon": "bar",
-          "keepsIcon": false
-        },
-        "iconPart": false,
-        "runTints": false,
-        "colored": false,
-        "tints": false,
-        "line": false,
-        "stroke": false,
-        "gradientPart": look => null,
-        "autoContrast": look => root._contrast(false, 3),
-        "fallback": null
-      },
-      // A Workspaces cell's solid box (`solidBoxes`): filled whatever the
-      // bar's style, its outline and line (where the bar draws them) in
-      // its color too. Never a bar's style: its widget traits are a
-      // filled box's.
-      "solid": {
-        "boxed": true,
-        "hasBox": look => true,
-        "hoverFills": false,
-        "opaque": look => true,
-        "cellOpaque": true,
-        "boxedInRun": true,
-        "groupCell": false,
-        "box": {
-          "fill": "color",
-          "stroke": "color",
-          "indicator": "color",
-          "text": "own",
-          "icon": "own",
-          "keepsIcon": false
-        },
-        "iconPart": false,
-        "runTints": false,
-        "colored": true,
-        "tints": false,
-        "line": false,
-        "stroke": false,
-        "gradientPart": look => root._part("fill", 1),
-        "autoContrast": look => root._contrast(false, 1.3),
-        "fallback": null
-      }
-    })
+  // The style whose rows decide `name`'s traits: an unknown style is
+  // filled's
+  function _traitStyleOf(name) {
+    return BarLookFlags.axes.style.indexOf(name) >= 0 ? name : "filled";
+  }
 
-  // A style's traits (table) for `look`, its functions evaluated: an
-  // unknown style is filled's
-  function traitsOf(name, look) {
-    const t = root.table[name] ?? root.table.filled;
+  // One trait of a style on `look`: `{ value, rule }` from the row of its
+  // trait tables that holds the cell. A `then` naming a function of the
+  // row's file is called with `look`, any other is the value
+  function _traitOf(style, trait, look) {
+    const flag = BarLookFlags.axes.trait.indexOf(trait) >= 0;
+    const file = flag ? BarLookFlags : BarLookPaints;
+    const rows = flag ? BarLookFlags.flagRows : BarLookPaints.paintRows;
+    const row = rows.find(candidate => candidate.when.trait === trait && [].concat(candidate.when.style).indexOf(style) >= 0);
     return {
-      "boxed": t.boxed,
-      "hasBox": t.hasBox(look),
-      "hoverFills": t.hoverFills,
-      "opaque": t.opaque(look),
-      "cellOpaque": t.cellOpaque,
-      "boxedInRun": t.boxedInRun,
-      "groupCell": t.groupCell,
-      "box": t.box,
-      "iconPart": t.iconPart,
-      "runTints": t.runTints,
-      "colored": t.colored,
-      "tints": t.tints,
-      "line": t.line,
-      "stroke": t.stroke,
-      "gradientPart": t.gradientPart(look),
-      "autoContrast": t.autoContrast(look),
-      "fallback": t.fallback
+      "value": typeof row.then === "string" && typeof file[row.then] === "function" ? file[row.then](look) : row.then,
+      "rule": row.id
     };
   }
 
-  // A Workspaces cell's traits on `look`: a solid box's (`solid`), else
-  // the look's own
+  // A style's traits for `look` (every trait of BarLookFlags and
+  // BarLookPaints, their functions evaluated), and `rules`: the id of the
+  // row that decided each. An unknown style is filled's
+  function traitsOf(name, look) {
+    const style = root._traitStyleOf(name);
+    const traits = {};
+    const rules = {};
+    for (const trait of BarLookFlags.axes.trait.concat(BarLookPaints.axes.trait)) {
+      const decided = root._traitOf(style, trait, look);
+      traits[trait] = decided.value;
+      rules[trait] = decided.rule;
+    }
+    traits.rules = rules;
+    return traits;
+  }
+
+  // A Workspaces cell's traits on `look`: a solid box's (`solidTraits`),
+  // else the look's own
   function cellTraits(look, solid) {
-    return solid ? root.traitsOf("solid", look) : look.traits;
+    return solid ? look.solidTraits : look.traits;
   }
 
   // A bar's BarStyle values: its own style's (`own`), each key it leaves
@@ -333,6 +85,8 @@ QtObject {
   //   values      the merged BarStyle values, as saved
   //   style       widgetStyle
   //   traits      its traits (traitsOf)
+  //   solidTraits a Workspaces cell's solid box's traits on this look
+  //               (traitsOf)
   //   radius      the widgets' corner radius
   //   textScale   the text size (%)
   //   tint        a tint's opacity (0-1)
@@ -367,7 +121,7 @@ QtObject {
   function resolve(section, own, barConfig) {
     const values = root.merge(section, own);
     const style = values.widgetStyle;
-    const table = root.table[style] ?? root.table.filled;
+    const traitStyle = root._traitStyleOf(style);
     const look = {
       "values": values,
       "style": style,
@@ -375,12 +129,12 @@ QtObject {
       "textScale": values.textScale,
       "tint": values.tintOpacity / 100,
       "textColor": values.widgetTextColor,
-      "split": root._splitOf(values, table, barConfig),
+      "split": root._splitOf(values, traitStyle, barConfig),
       "group": {
         "color": values.groupColor,
         "strokeColor": values.groupStrokeColor
       },
-      "gradient": root._gradientColors(values, table),
+      "gradient": root._gradientColors(values, traitStyle),
       "accentLine": values.accentLine !== "none" ? {
         "side": values.accentLine,
         "color": values.accentLineColor,
@@ -388,9 +142,9 @@ QtObject {
         "width": values.accentLineWidth
       } : null
     };
-    look.grouping = root._groupingOf(look, table);
+    look.grouping = root._groupingOf(look, traitStyle);
     look.shape = {
-      "name": table.boxed ? root._shapeOf(look, table) : "rounded",
+      "name": root._traitOf(traitStyle, "boxed", look).value ? root._shapeOf(look, traitStyle) : "rounded",
       "ends": values.widgetEnds,
       "tabCorners": values.tabCorners,
       "tabFillet": 0,
@@ -399,6 +153,7 @@ QtObject {
       "capped": false
     };
     look.traits = root.traitsOf(style, look);
+    look.solidTraits = root.traitsOf("solid", look);
     look.hoverFill = values.hoverFill && look.traits.hoverFills;
     look.outline = look.traits.stroke ? {
       "width": values.outlineWidth,
@@ -423,27 +178,27 @@ QtObject {
   // Grouping as drawn: a powerline draws as separate where there's
   // nothing to chain: an unboxed style, a split badge (no box), tabs
   // (each hangs from the edge; the option is hidden for them)
-  function _groupingOf(look, table) {
+  function _groupingOf(look, style) {
     const grouping = look.values.widgetGrouping;
-    if (!table.boxed)
+    if (!root._traitOf(style, "boxed", look).value)
       return "separate";
     if (grouping !== "powerline")
       return grouping;
-    return !table.hasBox(look) || look.values.widgetShape === "tab" ? "separate" : "powerline";
+    return !root._traitOf(style, "hasBox", look).value || look.values.widgetShape === "tab" ? "separate" : "powerline";
   }
 
   // The shape as drawn of a boxed look: a separate split badge has no box
   // to hang from the edge, so a tab saved with it draws rounded (the
   // option is hidden there); a merged run of badges is one tab still
-  function _shapeOf(look, table) {
+  function _shapeOf(look, style) {
     const shape = look.values.widgetShape;
-    return !table.hasBox(look) && table.boxed && look.values.widgetGrouping !== "merged" && shape === "tab" ? "rounded" : shape;
+    return !root._traitOf(style, "hasBox", look).value && root._traitOf(style, "boxed", look).value && look.values.widgetGrouping !== "merged" && shape === "tab" ? "rounded" : shape;
   }
 
   // A split look's icon part and label (look.split) on a bar of
   // `barConfig`'s geometry, or null for a style with no icon part
-  function _splitOf(values, table, barConfig) {
-    if (!table.iconPart)
+  function _splitOf(values, style, barConfig) {
+    if (!root._traitOf(style, "iconPart", null).value)
       return null;
     const thickness = barConfig?.thickness ?? null;
     const splitCap = BarShapes.dividerCap(values.widgetShape, values.splitDivider);
@@ -466,32 +221,10 @@ QtObject {
 
   // The bar gradient's colors (look.gradient), start to end, or null: none,
   // or a style with no color of its own to show
-  function _gradientColors(values, table) {
-    if (!values.gradient || !table.colored)
+  function _gradientColors(values, style) {
+    if (!values.gradient || !root._traitOf(style, "colored", null).value)
       return null;
     const via = values.gradientVia ? [values.gradientVia] : [];
     return [values.gradientFrom].concat(via, [values.gradientTo]);
-  }
-
-  // What an Auto color on a split look is seen against: a merged run, or the
-  // bar, and how much it must stand out (the label's fill is a color of its
-  // own when it is "color")
-  function _splitContrast(look) {
-    const mergedLook = look.grouping === "merged";
-    return root._contrast(mergedLook, mergedLook || look.split.label === "color" ? 1.3 : 3);
-  }
-
-  function _part(part, alpha) {
-    return {
-      "part": part,
-      "alpha": alpha
-    };
-  }
-
-  function _contrast(onRun, minContrast) {
-    return {
-      "onRun": onRun,
-      "minContrast": minContrast
-    };
   }
 }

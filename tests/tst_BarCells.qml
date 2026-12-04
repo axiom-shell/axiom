@@ -736,6 +736,7 @@ TestCase {
   function cellLookOf(grouping, traits) {
     return {
       "grouping": grouping,
+      "solidTraits": BarLook.traitsOf("solid", {}),
       "traits": Object.assign({
         "boxed": true,
         "line": false,

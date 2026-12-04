@@ -35,7 +35,7 @@ Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `B
 
 ### The style system
 A bar's widget style is built in five layers; each layer reads the one before, and none re-derives what another decides. `BarEngine`'s purpose comment holds which part of each layer its `model` stage runs; the rest is drawing.
-- **Look** (`methods/bar/BarLook`): the bar's style resolved once into `barConfig.look`: inheritance, every "as drawn" rule, the trait table.
+- **Look** (`methods/bar/BarLook`): the bar's style resolved once into `barConfig.look`: inheritance, every "as drawn" rule, the trait tables (`BarLookFlags`, `BarLookPaints`).
 - **Paint** (`BarWidgetStyle`, `BarPalette`, `BarGradient`): which colour each part of a widget or cell takes, for a look and a state.
 - **Shape** (`BarShapes` and its siblings): caps, segments, tabs, outline paths, hit tests, box rects.
 - **Kit** (`surfaces/bar/look/`): the QML pieces that draw a box, line, split part and level from paint and shape, and `MarginClip`, the clip a widget's parts draw past their box in.
@@ -103,11 +103,11 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 
 ### Adding a widget style
 1. The enum value: `widgetStyle`'s `enum` and `x-enumLabels` in `qml/config/schema/definitions/widgets/BarStyle.yaml`, and any settings of its own there, shown by sibling conditions on `widgetStyle`. `tst_BarLook` checks each style list in those conditions is one trait's styles, so add the style to the lists its traits put it in.
-2. One trait record in `BarLook.table`, every field filled. New settings of its own become look fields in `resolve` (as `outline` and `line` are), null on other styles.
-3. A rule the traits can't state becomes a new trait field on every record, read where it's needed.
+2. The style in both files' `axes.style` and in a row of every trait (`check_engines` › `tables` fails a cell left out). New settings of its own become look fields in `resolve` (as `outline` and `line` are), null on other styles.
+3. A rule the traits can't state becomes a new trait: an `axes.trait` value with its rows (a flag in `BarLookFlags`, a paint record in `BarLookPaints`), read where it's needed.
 4. Drawing code only if it draws something new: a piece in `qml/components/surfaces/bar/look/`, composed into `LookBox` or `WidgetBackground`, its shapes from the shape helpers and its colours from paint.
 5. Widgets' colour fields follow by themselves: they ask `$bar.<trait>` (`BarLookContext.contextTraits`), so a boxed, underlined or label-filling style shows the right fields. A new question a widget needs is a new context trait.
-6. Tests: `tst_BarLook` rows for its traits, `tst_BarLookContext` rows for its context traits, `tst_BarWidgetStyle` rows for what it paints, the shape tests for any new shape (`tst_BarStyleMatrix`: › Testing).
+6. Tests: `tst_BarLook` rows for its traits, a `tests/bar/Rows.js` row for its look's traits and rules, `tst_BarLookContext` rows for its context traits, `tst_BarWidgetStyle` rows for what it paints, the shape tests for any new shape (`tst_BarStyleMatrix`: › Testing).
 
 ## Known gaps
 - A bar reserving no space is laid over what the reserving bars leave, so it ends the connected run (`BarStacks.joinedFrom`) and an outer bar's popout covers it, pills included: that layout is the user's to avoid (reserve its space).

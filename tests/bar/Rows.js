@@ -1225,5 +1225,547 @@ var rows = [
       "left": 8,
       "rule": "islandGapsFromMargin"
     }
+  },
+  {
+    "id": "BAR-43",
+    "why": "a filled look's traits and the rows that decide them (and a Workspaces cell's solid box's)",
+    "call": "model",
+    "fixture": "topSolid",
+    "with": {
+      "env": {
+        "barStyle": {
+          "widgetStyle": "filled"
+        }
+      }
+    },
+    "expect": {
+      "bars": [
+        {
+          "look": {
+            "traits": {
+              "boxed": true,
+              "hasBox": true,
+              "hoverFills": false,
+              "opaque": true,
+              "cellOpaque": true,
+              "boxedInRun": false,
+              "groupCell": true,
+              "iconPart": false,
+              "runTints": false,
+              "colored": true,
+              "tints": false,
+              "line": false,
+              "stroke": false,
+              "fallback": null,
+              "box": {
+                "fill": "color",
+                "icon": "own",
+                "indicator": null,
+                "keepsIcon": false,
+                "stroke": null,
+                "text": "own"
+              },
+              "gradientPart": {
+                "alpha": 1,
+                "part": "fill"
+              },
+              "autoContrast": {
+                "minContrast": 1.3,
+                "onRun": false
+              },
+              "rules": {
+                "boxed": "boxedStylesSitOnBoxes",
+                "hasBox": "boxesChainAndHang",
+                "hoverFills": "noFillOnHover",
+                "opaque": "filledSegmentsHideBeneath",
+                "cellOpaque": "filledCellsHideBeneath",
+                "boxedInRun": "runDrawsOneBox",
+                "groupCell": "runCellsGiveUpTheirBox",
+                "iconPart": "noIconPart",
+                "runTints": "runsTakeNoTint",
+                "colored": "stylesShowTheirColor",
+                "tints": "boxesDoNotTint",
+                "line": "noLine",
+                "stroke": "noStroke",
+                "fallback": "noFallback",
+                "box": "filledBoxPaintsItsColor",
+                "gradientPart": "gradientOnTheFill",
+                "autoContrast": "filledAutoOnRunOrFill"
+              }
+            },
+            "solidTraits": {
+              "boxed": true,
+              "hasBox": true,
+              "hoverFills": false,
+              "opaque": true,
+              "cellOpaque": true,
+              "boxedInRun": true,
+              "groupCell": false,
+              "iconPart": false,
+              "runTints": false,
+              "colored": true,
+              "tints": false,
+              "line": false,
+              "stroke": false,
+              "fallback": null,
+              "box": {
+                "fill": "color",
+                "icon": "own",
+                "indicator": "color",
+                "keepsIcon": false,
+                "stroke": "color",
+                "text": "own"
+              },
+              "gradientPart": {
+                "alpha": 1,
+                "part": "fill"
+              },
+              "autoContrast": {
+                "minContrast": 1.3,
+                "onRun": false
+              },
+              "rules": {
+                "boxed": "boxedStylesSitOnBoxes",
+                "hasBox": "boxesChainAndHang",
+                "hoverFills": "noFillOnHover",
+                "opaque": "filledSegmentsHideBeneath",
+                "cellOpaque": "filledCellsHideBeneath",
+                "boxedInRun": "runKeepsEachBox",
+                "groupCell": "runCellsKeepTheirBox",
+                "iconPart": "noIconPart",
+                "runTints": "runsTakeNoTint",
+                "colored": "stylesShowTheirColor",
+                "tints": "boxesDoNotTint",
+                "line": "noLine",
+                "stroke": "noStroke",
+                "fallback": "noFallback",
+                "box": "solidBoxPaintsEveryPart",
+                "gradientPart": "gradientOnTheFill",
+                "autoContrast": "solidAutoFillShows"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-44",
+    "why": "a tinted look's traits and the rows that decide them",
+    "call": "model",
+    "fixture": "topSolid",
+    "with": {
+      "env": {
+        "barStyle": {
+          "widgetStyle": "tinted"
+        }
+      }
+    },
+    "expect": {
+      "bars": [
+        {
+          "look": {
+            "traits": {
+              "boxed": true,
+              "hasBox": true,
+              "hoverFills": true,
+              "opaque": false,
+              "cellOpaque": false,
+              "boxedInRun": false,
+              "groupCell": true,
+              "iconPart": false,
+              "runTints": false,
+              "colored": true,
+              "tints": true,
+              "line": false,
+              "stroke": false,
+              "fallback": null,
+              "box": {
+                "fill": "tint",
+                "icon": "color",
+                "indicator": null,
+                "keepsIcon": false,
+                "stroke": null,
+                "text": "color"
+              },
+              "gradientPart": {
+                "alpha": 0.2,
+                "part": "fill"
+              },
+              "autoContrast": {
+                "minContrast": 3,
+                "onRun": false
+              },
+              "rules": {
+                "boxed": "boxedStylesSitOnBoxes",
+                "hasBox": "boxesChainAndHang",
+                "hoverFills": "unfilledBoxesFillOnHover",
+                "opaque": "segmentsShowThrough",
+                "cellOpaque": "cellsShowThrough",
+                "boxedInRun": "runDrawsOneBox",
+                "groupCell": "runCellsGiveUpTheirBox",
+                "iconPart": "noIconPart",
+                "runTints": "runsTakeNoTint",
+                "colored": "stylesShowTheirColor",
+                "tints": "tintedBoxesShowThrough",
+                "line": "noLine",
+                "stroke": "noStroke",
+                "fallback": "noFallback",
+                "box": "tintedBoxPaintsATint",
+                "gradientPart": "gradientOnTheTint",
+                "autoContrast": "autoTextReadsOnTheBar"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-45",
+    "why": "an outline look's traits and the rows that decide them",
+    "call": "model",
+    "fixture": "topSolid",
+    "with": {
+      "env": {
+        "barStyle": {
+          "widgetStyle": "outline"
+        }
+      }
+    },
+    "expect": {
+      "bars": [
+        {
+          "look": {
+            "traits": {
+              "boxed": true,
+              "hasBox": true,
+              "hoverFills": true,
+              "opaque": false,
+              "cellOpaque": false,
+              "boxedInRun": false,
+              "groupCell": true,
+              "iconPart": false,
+              "runTints": false,
+              "colored": true,
+              "tints": false,
+              "line": false,
+              "stroke": true,
+              "fallback": null,
+              "box": {
+                "fill": "unfilled",
+                "icon": "color",
+                "indicator": null,
+                "keepsIcon": false,
+                "stroke": "color",
+                "text": "color"
+              },
+              "gradientPart": {
+                "alpha": 1,
+                "part": "stroke"
+              },
+              "autoContrast": {
+                "minContrast": 3,
+                "onRun": false
+              },
+              "rules": {
+                "boxed": "boxedStylesSitOnBoxes",
+                "hasBox": "boxesChainAndHang",
+                "hoverFills": "unfilledBoxesFillOnHover",
+                "opaque": "segmentsShowThrough",
+                "cellOpaque": "cellsShowThrough",
+                "boxedInRun": "runDrawsOneBox",
+                "groupCell": "runCellsGiveUpTheirBox",
+                "iconPart": "noIconPart",
+                "runTints": "runsTakeNoTint",
+                "colored": "stylesShowTheirColor",
+                "tints": "boxesDoNotTint",
+                "line": "noLine",
+                "stroke": "outlineDrawsAStroke",
+                "fallback": "noFallback",
+                "box": "outlineBoxPaintsItsStroke",
+                "gradientPart": "gradientOnTheStroke",
+                "autoContrast": "autoTextReadsOnTheBar"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-46",
+    "why": "a split look's traits and the rows that decide them",
+    "call": "model",
+    "fixture": "topSolid",
+    "with": {
+      "env": {
+        "barStyle": {
+          "widgetStyle": "split"
+        }
+      }
+    },
+    "expect": {
+      "bars": [
+        {
+          "look": {
+            "traits": {
+              "boxed": true,
+              "hasBox": true,
+              "hoverFills": false,
+              "opaque": false,
+              "cellOpaque": true,
+              "boxedInRun": true,
+              "groupCell": false,
+              "iconPart": true,
+              "runTints": true,
+              "colored": true,
+              "tints": false,
+              "line": false,
+              "stroke": false,
+              "fallback": "filled",
+              "box": null,
+              "gradientPart": {
+                "alpha": 1,
+                "part": "iconFill"
+              },
+              "autoContrast": {
+                "minContrast": 3,
+                "onRun": false
+              },
+              "rules": {
+                "boxed": "boxedStylesSitOnBoxes",
+                "hasBox": "splitBadgeHasNoBox",
+                "hoverFills": "noFillOnHover",
+                "opaque": "splitHidesBeneathOnAColor",
+                "cellOpaque": "filledCellsHideBeneath",
+                "boxedInRun": "runKeepsEachBox",
+                "groupCell": "runCellsKeepTheirBox",
+                "iconPart": "splitDrawsAnIconPart",
+                "runTints": "splitRunsTint",
+                "colored": "stylesShowTheirColor",
+                "tints": "boxesDoNotTint",
+                "line": "noLine",
+                "stroke": "noStroke",
+                "fallback": "splitFallsBackToFilled",
+                "box": "splitPaintsItsParts",
+                "gradientPart": "gradientOnTheIconPart",
+                "autoContrast": "splitAutoOnRunOrLabel"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-47",
+    "why": "an underline look's traits and the rows that decide them",
+    "call": "model",
+    "fixture": "topSolid",
+    "with": {
+      "env": {
+        "barStyle": {
+          "widgetStyle": "underline"
+        }
+      }
+    },
+    "expect": {
+      "bars": [
+        {
+          "look": {
+            "traits": {
+              "boxed": false,
+              "hasBox": false,
+              "hoverFills": false,
+              "opaque": false,
+              "cellOpaque": false,
+              "boxedInRun": false,
+              "groupCell": false,
+              "iconPart": false,
+              "runTints": false,
+              "colored": true,
+              "tints": false,
+              "line": true,
+              "stroke": false,
+              "fallback": null,
+              "box": {
+                "fill": null,
+                "icon": "bar",
+                "indicator": "color",
+                "keepsIcon": false,
+                "stroke": null,
+                "text": "bar"
+              },
+              "gradientPart": {
+                "alpha": 1,
+                "part": "indicator"
+              },
+              "autoContrast": {
+                "minContrast": 3,
+                "onRun": false
+              },
+              "rules": {
+                "boxed": "unboxedStylesDrawNoBox",
+                "hasBox": "noBoxToChain",
+                "hoverFills": "noFillOnHover",
+                "opaque": "segmentsShowThrough",
+                "cellOpaque": "cellsShowThrough",
+                "boxedInRun": "runDrawsOneBox",
+                "groupCell": "runCellsKeepTheirBox",
+                "iconPart": "noIconPart",
+                "runTints": "runsTakeNoTint",
+                "colored": "stylesShowTheirColor",
+                "tints": "boxesDoNotTint",
+                "line": "underlineDrawsALine",
+                "stroke": "noStroke",
+                "fallback": "noFallback",
+                "box": "underlinePaintsItsLine",
+                "gradientPart": "gradientOnTheLine",
+                "autoContrast": "autoTextReadsOnTheBar"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-48",
+    "why": "an accent text look's traits and the rows that decide them",
+    "call": "model",
+    "fixture": "topSolid",
+    "with": {
+      "env": {
+        "barStyle": {
+          "widgetStyle": "accentText"
+        }
+      }
+    },
+    "expect": {
+      "bars": [
+        {
+          "look": {
+            "traits": {
+              "boxed": false,
+              "hasBox": false,
+              "hoverFills": false,
+              "opaque": false,
+              "cellOpaque": false,
+              "boxedInRun": false,
+              "groupCell": false,
+              "iconPart": false,
+              "runTints": false,
+              "colored": true,
+              "tints": false,
+              "line": false,
+              "stroke": false,
+              "fallback": null,
+              "box": {
+                "fill": null,
+                "icon": "color",
+                "indicator": null,
+                "keepsIcon": true,
+                "stroke": null,
+                "text": "bar"
+              },
+              "gradientPart": null,
+              "autoContrast": {
+                "minContrast": 3,
+                "onRun": false
+              },
+              "rules": {
+                "boxed": "unboxedStylesDrawNoBox",
+                "hasBox": "noBoxToChain",
+                "hoverFills": "noFillOnHover",
+                "opaque": "segmentsShowThrough",
+                "cellOpaque": "cellsShowThrough",
+                "boxedInRun": "runDrawsOneBox",
+                "groupCell": "runCellsKeepTheirBox",
+                "iconPart": "noIconPart",
+                "runTints": "runsTakeNoTint",
+                "colored": "stylesShowTheirColor",
+                "tints": "boxesDoNotTint",
+                "line": "noLine",
+                "stroke": "noStroke",
+                "fallback": "noFallback",
+                "box": "accentTextPaintsItsIcon",
+                "gradientPart": "noGradientPart",
+                "autoContrast": "autoTextReadsOnTheBar"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-49",
+    "why": "a plain look's traits and the rows that decide them",
+    "call": "model",
+    "fixture": "topSolid",
+    "with": {
+      "env": {
+        "barStyle": {
+          "widgetStyle": "plain"
+        }
+      }
+    },
+    "expect": {
+      "bars": [
+        {
+          "look": {
+            "traits": {
+              "boxed": false,
+              "hasBox": false,
+              "hoverFills": false,
+              "opaque": false,
+              "cellOpaque": false,
+              "boxedInRun": false,
+              "groupCell": false,
+              "iconPart": false,
+              "runTints": false,
+              "colored": false,
+              "tints": false,
+              "line": false,
+              "stroke": false,
+              "fallback": null,
+              "box": {
+                "fill": null,
+                "icon": "bar",
+                "indicator": null,
+                "keepsIcon": false,
+                "stroke": null,
+                "text": "bar"
+              },
+              "gradientPart": null,
+              "autoContrast": {
+                "minContrast": 3,
+                "onRun": false
+              },
+              "rules": {
+                "boxed": "unboxedStylesDrawNoBox",
+                "hasBox": "noBoxToChain",
+                "hoverFills": "noFillOnHover",
+                "opaque": "segmentsShowThrough",
+                "cellOpaque": "cellsShowThrough",
+                "boxedInRun": "runDrawsOneBox",
+                "groupCell": "runCellsKeepTheirBox",
+                "iconPart": "noIconPart",
+                "runTints": "runsTakeNoTint",
+                "colored": "plainShowsNoColor",
+                "tints": "boxesDoNotTint",
+                "line": "noLine",
+                "stroke": "noStroke",
+                "fallback": "noFallback",
+                "box": "plainPaintsTheBarText",
+                "gradientPart": "noGradientPart",
+                "autoContrast": "autoTextReadsOnTheBar"
+              }
+            }
+          }
+        }
+      ]
+    }
   }
 ];
