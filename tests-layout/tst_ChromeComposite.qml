@@ -2173,6 +2173,13 @@ TestCase {
           "detached": true,
           "detachedOffset": 10
         }
+      },
+      {
+        "tag": "per-end fillets",
+        "props": {
+          "startAttachFilletRadius": 12,
+          "endAttachFilletRadius": 26
+        }
       }
     ];
   }

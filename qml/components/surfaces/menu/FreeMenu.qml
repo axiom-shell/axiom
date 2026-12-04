@@ -286,6 +286,8 @@ PopoutWrapperBase {
     readonly property var place: root._free.place
     readonly property bool startStraightJoin: false
     readonly property bool endStraightJoin: false
+    readonly property real startFillet: Appearance.borderRadius
+    readonly property real endFillet: Appearance.borderRadius
     readonly property int backfill: root._free.backfill
     readonly property bool inOverlayLayer: root.inOverlayLayer
     readonly property var origin: placeOnScreen.origin

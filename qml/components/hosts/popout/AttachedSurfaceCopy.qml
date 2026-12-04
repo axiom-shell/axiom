@@ -46,6 +46,8 @@ AttachedSurface {
   startStraightJoin: root.source?.startStraightJoin ?? straightJoins
   endStraightJoin: root.source?.endStraightJoin ?? straightJoins
   attachFilletRadius: root.source?.attachFilletRadius ?? filletRadius
+  startAttachFilletRadius: root.source?.startAttachFilletRadius ?? attachFilletRadius
+  endAttachFilletRadius: root.source?.endAttachFilletRadius ?? attachFilletRadius
   startCornerRadius: root.source?.startCornerRadius ?? 0
   endCornerRadius: root.source?.endCornerRadius ?? 0
   startNearRadius: root.source?.startNearRadius ?? 0

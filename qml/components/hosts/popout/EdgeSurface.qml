@@ -43,6 +43,8 @@ AttachedSurface {
   endFlush: root.geometry.place.endFlush
   startStraightJoin: root.geometry.startStraightJoin
   endStraightJoin: root.geometry.endStraightJoin
+  startAttachFilletRadius: root.geometry.startFillet
+  endAttachFilletRadius: root.geometry.endFillet
   backfill: root.geometry.backfill
 
   // Over the bars it draws its box itself, in its coordinates: the split's

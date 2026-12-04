@@ -8,6 +8,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 
 ### One rule set
 - Bar popouts, edge popouts (OSDs, floating edge menus, the attached launcher), docks and submenus all ask `methods/SurfaceContext` what each end meets. An intersection that fillets for one does for all.
+- Each end of a surface draws its own fillet radius (`SurfaceContext.wallFillet` → `EdgePlacement.startFillet`/`endFillet` → `AttachedSurface`).
 - `endKind` classifies what an end meets on the perpendicular edge (its kinds: `SurfaceContext.endKind`'s comment; a bar's own ends are `BarEnds`' kinds, a separate set). Its input is `ScreenEdgeManager.surfaceEnd`, the one place the bars, the border and integrated menus' zones are read for this. At a bare edge (no border and no bar there) surfaces run straight off it, with no fillets and no `-borderWidth` margin.
 - Surfaces arranged after every bar (edge popouts, docks, floating menus, the OSD) meet the innermost bar in place. A bar's own popouts grow out of their bar wherever it lies, or past the connected bars inside it.
 - What each host kind keeps:
@@ -75,7 +76,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 
 ## Invariants
 - The content does not move to make its box fit. It sits at its anchor or its `position` and moves only to stay on the screen or on its island; a box that must reach a joined stroke, an island's end or a pill stroke it would just miss grows around it. Hosts place it at `contentOffset`, never centred or stretched.
-- No radius shrinks: a wall end sits in line with the windows, and when room runs out the box moves in, so fillets and corners are always whole.
+- A wall end stands on the windows line; its fillet shrinks to the room left before the frame's corner, never below two border widths (then it runs that much under the bar). Corners and every other fillet are whole, but a pill's fillets and far corners, which scale together to fit its depth (`SurfaceOutline.fitRadii`).
 - The owner sets the pace of a pill stretch and the bar draws what it's sent, as sent. The bar animates none of it, so a surface and the pill it stands on can't drift apart.
 - Decisions (whether an end fillets, which pill it lands on) are made from where things rest, never from what's drawn. What moves with the surface:
   - Context across the slide grows first, then the surface slides; closing mirrors it.

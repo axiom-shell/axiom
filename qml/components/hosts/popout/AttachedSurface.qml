@@ -166,10 +166,10 @@ Item {
   // How far in from the surface's end the fillet shows at the edge, with
   // `hidden` of the surface still behind it (see SurfaceOutline._outline: a line along
   // the edge at v = half to sideU - R, an arc of radius R up to the wall)
-  function _filletIn(margin, hidden) {
+  function _filletIn(margin, hidden, R) {
     if (margin <= 0)
       return 0;
-    const R = attachFilletRadius, h = half;
+    const h = half;
     // The stroke along the edge is a full stroke wide
     if (hidden <= strokeWidth)
       return 0;
@@ -184,9 +184,9 @@ Item {
   // fillet as it landed. Within a stroke of the edge the fillet's own
   // stroke lies over the one it opens, so opening it early shows nothing.
   readonly property real _filletHidden: Math.max(0, root.hiddenNow - root.strokeWidth)
-  readonly property real coverStart: root._filletIn(root.startMargin, root._filletHidden)
+  readonly property real coverStart: root._filletIn(root.startMargin, root._filletHidden, root.startAttachFilletRadius)
   // ...to where it ends (at its start, so nothing, once it's all behind the edge)
-  readonly property real coverEnd: root.hiddenNow >= root.depth ? root.coverStart : root.alongLength - root._filletIn(root.endMargin, root._filletHidden)
+  readonly property real coverEnd: root.hiddenNow >= root.depth ? root.coverStart : root.alongLength - root._filletIn(root.endMargin, root._filletHidden, root.endAttachFilletRadius)
   // How much of that is the fillet curving up into each wall from the
   // attach edge (0 at a joined, flush or straight end): what it covers
   // shows round its curve, not across its square (a solid bar's shadow)
@@ -213,6 +213,10 @@ Item {
   // The attach side's fillets alone: a pill, too shallow for both a full
   // fillet and its far corners, scales them alike (SurfaceOutline.fitRadii)
   property real attachFilletRadius: filletRadius
+  // ...and each end's own (a wall end's shrunk to the room there,
+  // EdgePlacement.startFillet), as the far corners have theirs
+  property real startAttachFilletRadius: attachFilletRadius
+  property real endAttachFilletRadius: attachFilletRadius
   // The far corners at each end of the attach edge: 0 squares one, where a
   // box runs flush into this surface (a pill stretched to carry it)
   property real startCornerRadius: cornerRadius
@@ -237,6 +241,8 @@ Item {
       "strokeWidth": root.strokeWidth,
       "filletRadius": root.filletRadius,
       "attachFilletRadius": root.attachFilletRadius,
+      "startAttachFilletRadius": root.startAttachFilletRadius,
+      "endAttachFilletRadius": root.endAttachFilletRadius,
       "startCornerRadius": root.startCornerRadius,
       "endCornerRadius": root.endCornerRadius,
       "connectorGap": root.connectorGap,
@@ -332,7 +338,7 @@ Item {
   // stroke it grows from) runs on along that stroke, over the fillet
   function attachFilletHole(atStart) {
     const along = (atStart ? root.startMargin : root.endMargin) + root.strokeWidth + 1;
-    return root.rectFrom(atStart ? 0 : root.alongLength - along, -1, along, root.attachFilletRadius + root.strokeWidth + 2);
+    return root.rectFrom(atStart ? 0 : root.alongLength - along, -1, along, (atStart ? root.startAttachFilletRadius : root.endAttachFilletRadius) + root.strokeWidth + 2);
   }
   // Its stroke holes under a submenu (SubPopout): `hole`, the stroke the
   // submenu covers on the box's side (in the window's coordinates, or
