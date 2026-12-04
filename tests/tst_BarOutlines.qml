@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import qs.components.methods
+import qs.components.methods.bar
 
 // Outlines as SVG paths from one outline spec (BarOutlines)
 TestCase {
@@ -140,7 +140,7 @@ TestCase {
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat",
-      "seamStart": true
+      "startSeam": true
     }), 1));
     compare([b.minX, b.maxX, b.minY, b.maxY], [0, 99, 1, 29]);
   }
@@ -322,7 +322,7 @@ TestCase {
       "radius": 6,
       "startCap": "round",
       "endCap": "flat",
-      "openEnd": true
+      "endOpen": true
     }), 1, true);
     verify(!end.includes("Z"), end);
     const ep = points(end);
@@ -337,7 +337,7 @@ TestCase {
       "radius": 6,
       "startCap": "flat",
       "endCap": "round",
-      "openStart": true
+      "startOpen": true
     }), 1, true));
     compare(start[0], [0, 1]);
     compare(start[start.length - 1], [0, 29]);
@@ -349,8 +349,8 @@ TestCase {
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat",
-      "openStart": true,
-      "openEnd": true
+      "startOpen": true,
+      "endOpen": true
     }), 1, true)), [[0, 1], [100, 1], [100, 29], [0, 29]]);
     // The fill stays closed, reaching the open end
     const fill = BarOutlines.path(BarShapes.outline({
@@ -359,7 +359,7 @@ TestCase {
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat",
-      "openEnd": true
+      "endOpen": true
     }), 1, false);
     verify(fill.endsWith("Z"));
     compare(bounds(fill).maxX, 100);
@@ -370,7 +370,7 @@ TestCase {
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat",
-      "openEnd": true
+      "endOpen": true
     }), 3, 3, 3);
     verify(!double.includes("Z"));
     compare(bounds(double).maxX, 100);
@@ -380,7 +380,7 @@ TestCase {
       "radius": 0,
       "startCap": "round",
       "endCap": "flat",
-      "openEnd": true
+      "endOpen": true
     }), 1).split("M").length - 1, 1);
     compare(BarOutlines.marks(BarShapes.outline({
       "length": 100,
@@ -388,8 +388,8 @@ TestCase {
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat",
-      "openStart": true,
-      "openEnd": true
+      "startOpen": true,
+      "endOpen": true
     }), 1), "");
     // Slanted runs meet flat at a join too
     verify(!BarOutlines.path(BarShapes.outline({
@@ -398,7 +398,7 @@ TestCase {
       "radius": 0,
       "startCap": "slant",
       "endCap": "flat",
-      "openEnd": true
+      "endOpen": true
     }), 1, true).includes("Z"));
   }
 
@@ -412,7 +412,7 @@ TestCase {
       "startCap": "tab",
       "endCap": "flat",
       "tab": t,
-      "openEnd": true
+      "endOpen": true
     }), 1, true));
     compare(end[end.length - 1][0], 100);
     compare(end[end.length - 1][1], 29);
@@ -424,7 +424,7 @@ TestCase {
       "startCap": "flat",
       "endCap": "tab",
       "tab": t,
-      "openStart": true
+      "startOpen": true
     }), 1, true));
     compare(start[0], [0, 29]);
     // Both: the inner side alone
@@ -435,8 +435,8 @@ TestCase {
       "startCap": "flat",
       "endCap": "flat",
       "tab": t,
-      "openStart": true,
-      "openEnd": true
+      "startOpen": true,
+      "endOpen": true
     }), 1, true)), [[0, 29], [100, 29]]);
     // Marks: none at an open end
     compare(BarOutlines.marks(BarShapes.outline({
@@ -446,8 +446,8 @@ TestCase {
       "startCap": "flat",
       "endCap": "flat",
       "tab": t,
-      "openStart": true,
-      "openEnd": true
+      "startOpen": true,
+      "endOpen": true
     }), 1), "");
     // A double's lines too
     const double = points(BarOutlines.offsetPath(BarShapes.outline({
@@ -457,8 +457,8 @@ TestCase {
       "startCap": "flat",
       "endCap": "flat",
       "tab": t,
-      "openStart": true,
-      "openEnd": true
+      "startOpen": true,
+      "endOpen": true
     }), 3, 3, 3));
     compare(double.map(p => p[0]), [0, 100]);
   }
@@ -507,7 +507,7 @@ TestCase {
       "radius": 0,
       "startCap": "round",
       "endCap": "flat",
-      "openEnd": true
+      "endOpen": true
     }), 1));
     compare(parts.length, 3);
     // (the middle between the start's inset and the open end)
@@ -568,7 +568,7 @@ TestCase {
       "startCap": "tab",
       "endCap": "flat",
       "tab": t,
-      "openEnd": true
+      "endOpen": true
     }), 1));
     compare(open[1], [[50.5, 29], [100, 29]]);
     compare(subpaths(BarOutlines.fillets(BarShapes.outline({
@@ -577,7 +577,7 @@ TestCase {
       "startCap": "tab",
       "endCap": "flat",
       "tab": t,
-      "openEnd": true
+      "endOpen": true
     }), 1)).length, 1);
   }
 
@@ -589,8 +589,8 @@ TestCase {
       "radius": 0,
       "startCap": "arrowIn",
       "endCap": "arrowOut",
-      "seamStart": true,
-      "seamEnd": true
+      "startSeam": true,
+      "endSeam": true
     }), 1);
     compare(mid.split("M").length - 1, 1);
     // ...which lies on the seam

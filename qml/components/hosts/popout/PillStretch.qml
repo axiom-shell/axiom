@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.components.methods
+import qs.components.methods.bar
 import qs.components.reusable
 
 // Puts a surface's pill (or island) stretch (EdgeAttach.place's `stretch`)

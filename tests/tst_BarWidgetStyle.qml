@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import qs.components.methods
+import qs.components.methods.bar
 import "bar/Fixtures.js" as Fixtures
 
 // What a bar widget or a Workspaces cell paints each part in
@@ -1017,7 +1018,7 @@ TestCase {
         const shaded = name === "checker" || name === "busy";
         compare(bar.palette.scrim > 0, shaded, `${themeKey} ${name}: scrim ${bar.palette.scrim}`);
         compare(bar.scrim, bar.palette.scrim, "the bar carries it");
-        compare(bar.scrimReach, Math.ceil(bar.extent / 2), "its fade room is reserved");
+        compare(bar.scrimReach, Math.ceil(bar.depth / 2), "its fade room is reserved");
         // The shade's own backs are the wallpaper under it: never lighter or
         // darker than the theme background allows
         verify(bar.palette.scrim <= 1);

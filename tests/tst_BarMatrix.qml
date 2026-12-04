@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import qs.components.methods
+import qs.components.methods.bar
 import "bar/Fixtures.js" as Fixtures
 import "bar/BarMatrix.js" as Matrix
 
@@ -53,12 +53,12 @@ TestCase {
       "pref": [342, 164, 156],
       "min": [222, 164, 156],
       "fills": [0, 0, 0],
-      "parts": {
+      "centerParts": {
         "lead": 0,
         "core": 164,
-        "tail": 0,
+        "trail": 0,
         "leadFills": 0,
-        "tailFills": 0
+        "trailFills": 0
       }
     },
     {
@@ -66,12 +66,12 @@ TestCase {
       "pref": [1500, 800, 1500],
       "min": [900, 500, 900],
       "fills": [0, 0, 0],
-      "parts": {
+      "centerParts": {
         "lead": 0,
         "core": 800,
-        "tail": 0,
+        "trail": 0,
         "leadFills": 0,
-        "tailFills": 0
+        "trailFills": 0
       }
     },
     {
@@ -79,12 +79,12 @@ TestCase {
       "pref": [2000, 800, 2000],
       "min": [1600, 700, 1600],
       "fills": [0, 0, 0],
-      "parts": {
+      "centerParts": {
         "lead": 0,
         "core": 800,
-        "tail": 0,
+        "trail": 0,
         "leadFills": 0,
-        "tailFills": 0
+        "trailFills": 0
       }
     },
     {
@@ -92,12 +92,12 @@ TestCase {
       "pref": [1900, 164, 156],
       "min": [1200, 164, 156],
       "fills": [0, 0, 0],
-      "parts": {
+      "centerParts": {
         "lead": 0,
         "core": 164,
-        "tail": 0,
+        "trail": 0,
         "leadFills": 0,
-        "tailFills": 0
+        "trailFills": 0
       }
     },
     {
@@ -105,12 +105,12 @@ TestCase {
       "pref": [342, 164, 156],
       "min": [222, 164, 156],
       "fills": [1, 0, 0],
-      "parts": {
+      "centerParts": {
         "lead": 0,
         "core": 164,
-        "tail": 0,
+        "trail": 0,
         "leadFills": 0,
-        "tailFills": 0
+        "trailFills": 0
       }
     },
     {
@@ -118,12 +118,12 @@ TestCase {
       "pref": [342, 284, 156],
       "min": [222, 284, 156],
       "fills": [0, 1, 0],
-      "parts": {
+      "centerParts": {
         "lead": 0,
         "core": 120,
-        "tail": 164,
+        "trail": 164,
         "leadFills": 0,
-        "tailFills": 1
+        "trailFills": 1
       }
     },
     {
@@ -131,12 +131,12 @@ TestCase {
       "pref": [342, 0, 156],
       "min": [222, 0, 156],
       "fills": [0, 0, 0],
-      "parts": {
+      "centerParts": {
         "lead": 0,
         "core": 0,
-        "tail": 0,
+        "trail": 0,
         "leadFills": 0,
-        "tailFills": 0
+        "trailFills": 0
       }
     }
   ]
@@ -145,7 +145,7 @@ TestCase {
   // every chain bar (the insets from the default look: BarRuns.insets over
   // each widget's contentAcross; the rest from BarContainer and WidgetGroup):
   // per section (left, center, right), WidgetGroup.measures, _shown,
-  // preferredLength, minimumLength, fillCount, the slot's extent
+  // preferredLength, minimumLength, fillCount, the slot's length
   // (BarContainer.slots, the widgets all fit), _drawn, and the center's
   // centerParts
   readonly property var chain: ({
@@ -192,14 +192,14 @@ TestCase {
       "preferredLength": [342, 164, 156],
       "minimumLength": [222, 164, 156],
       "fillCount": [0, 0, 0],
-      "extent": [342, 164, 156],
+      "length": [342, 164, 156],
       "drawn": [[true, true], [true], [false, true]],
       "centerParts": {
         "lead": 0,
         "core": 164,
-        "tail": 0,
+        "trail": 0,
         "leadFills": 0,
-        "tailFills": 0
+        "trailFills": 0
       }
     })
 
@@ -326,7 +326,7 @@ TestCase {
     // end); lockCenter: the bar's
     for (const set of ["topSolid", "topSlidingCenter"])
       for (const c of root.sectionInputs)
-        out[`${set}/top/${c.name}`] = JSON.stringify(BarLayout.layoutSections(c.pref, c.min, 2560, [8, 8], root.sectionGaps, root.barOf(set, "top").lockCenter, root.noHang, c.fills, c.parts));
+        out[`${set}/top/${c.name}`] = JSON.stringify(BarLayout.layoutSections(c.pref, c.min, 2560, [8, 8], root.sectionGaps, root.barOf(set, "top").lockCenter, root.noHang, c.fills, c.centerParts));
     // chain: Fixtures.chainWidgets() on each chain bar; the lengths, the margins and the sections' values as the host has them at rest
     for (const c of root.chainBars)
       out[`${c.key}/chain`] = JSON.stringify(BarLayout.layoutSections(root.chain.preferredLength, root.chain.minimumLength, Fixtures.chainLengths()[c.key], c.margin, root.sectionGaps, root.barOf(c.set, c.id).lockCenter, root.noHang, root.chain.fillCount, root.chain.centerParts));
@@ -338,7 +338,7 @@ TestCase {
     // as layoutSections: the same lengths, margins and sections
     for (const set of ["topSolid", "topSlidingCenter"])
       for (const c of root.sectionInputs)
-        out[`${set}/top/${c.name}`] = JSON.stringify(BarLayout.sectionRooms(c.pref, 2560, [8, 8], root.sectionGaps, root.barOf(set, "top").lockCenter, root.noHang, c.parts));
+        out[`${set}/top/${c.name}`] = JSON.stringify(BarLayout.sectionRooms(c.pref, 2560, [8, 8], root.sectionGaps, root.barOf(set, "top").lockCenter, root.noHang, c.centerParts));
     for (const c of root.chainBars)
       out[`${c.key}/chain`] = JSON.stringify(BarLayout.sectionRooms(root.chain.preferredLength, Fixtures.chainLengths()[c.key], c.margin, root.sectionGaps, root.barOf(c.set, c.id).lockCenter, root.noHang, root.chain.centerParts));
     return out;
@@ -373,8 +373,8 @@ TestCase {
 
   function allocateCases() {
     const out = {};
-    // One section's WidgetGroup.measures, _shown and maxExtent (the slot's
-    // extent), with the fill weights a center's spacers get (unset
+    // One section's WidgetGroup.measures, _shown and maxLength (the slot's
+    // length), with the fill weights a center's spacers get (unset
     // otherwise); spacing: the bar's groupSpacing
     const measure = (pref, min, priority, fill) => ({
           "pref": pref,
@@ -387,44 +387,44 @@ TestCase {
       "room": {
         "measures": [measure(100, 100, 5, false), measure(150, 60, 3, false)],
         "shown": [true, true],
-        "maxExtent": 400,
+        "maxLength": 400,
         "weights": undefined
       },
       "squeezedElastic": {
         "measures": [measure(100, 100, 5, false), measure(150, 60, 3, false)],
         "shown": [true, true],
-        "maxExtent": 200,
+        "maxLength": 200,
         "weights": undefined
       },
       "dropsLowestPriority": {
         "measures": [measure(100, 100, 5, false), measure(150, 150, 3, false)],
         "shown": [true, true],
-        "maxExtent": 160,
+        "maxLength": 160,
         "weights": undefined
       },
       "spacerShare": {
         "measures": [measure(100, 100, 5, false), measure(0, 0, 0, true), measure(100, 100, 5, false)],
         "shown": [true, true, true],
-        "maxExtent": 400,
+        "maxLength": 400,
         "weights": undefined
       },
       "weights": {
         "measures": [measure(80, 80, 5, false), measure(0, 0, 0, true), measure(80, 80, 5, false), measure(0, 0, 0, true), measure(80, 80, 5, false)],
         "shown": [true, true, true, true, true],
-        "maxExtent": 500,
+        "maxLength": 500,
         "weights": [0, 3, 0, 1, 0]
       }
     };
     const spacing = root.barOf("topSolid", "top").groupSpacing;
     for (const name in cases)
-      out[`topSolid/top/${name}`] = JSON.stringify(BarLayout.allocate(cases[name].measures, cases[name].shown, cases[name].maxExtent, spacing, cases[name].weights));
+      out[`topSolid/top/${name}`] = JSON.stringify(BarLayout.allocate(cases[name].measures, cases[name].shown, cases[name].maxLength, spacing, cases[name].weights));
     // chain: each non-empty section of Fixtures.chainWidgets() on each chain bar, its fill weights unset
     for (const c of root.chainBars)
-      ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chain-${section}`] = JSON.stringify(BarLayout.allocate(root.chain.measures[s], root.chain.shown[s], root.chain.extent[s], root.barOf(c.set, c.id).groupSpacing, undefined)));
+      ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chain-${section}`] = JSON.stringify(BarLayout.allocate(root.chain.measures[s], root.chain.shown[s], root.chain.length[s], root.barOf(c.set, c.id).groupSpacing, undefined)));
     return out;
   }
 
-  function joinGroupsCases() {
+  function mergeGroupsCases() {
     const out = {};
     // Spans along the bar, { start, end, section } as BarContainer.groupSpans;
     // the join gap: the bar's
@@ -435,16 +435,16 @@ TestCase {
           }));
     const cases = {
       "apart": spans([[20, 300, 0], [700, 900, 1]]),
-      "withinJoinGap": spans([[20, 300, 0], [303, 400, 1]]),
-      "atJoinGap": spans([[20, 300, 0], [304, 400, 1]]),
+      "withinMergeGap": spans([[20, 300, 0], [303, 400, 1]]),
+      "atMergeGap": spans([[20, 300, 0], [304, 400, 1]]),
       "unsorted": spans([[700, 900, 2], [20, 300, 0], [303, 400, 1]])
     };
     for (const [set, id] of [["twoTop", "inner"], ["topIsland", "top"]])
       for (const name in cases)
-        out[`${set}/${id}/${name}`] = JSON.stringify(BarLayout.joinGroups(cases[name], root.barOf(set, id).joinGap));
+        out[`${set}/${id}/${name}`] = JSON.stringify(BarLayout.mergeGroups(cases[name], root.barOf(set, id).mergeGap));
     // chain: BarContainer.groupSpans on each chain bar
     for (const c of root.chainBars)
-      out[`${c.key}/chain`] = JSON.stringify(BarLayout.joinGroups(c.spans, root.barOf(c.set, c.id).joinGap));
+      out[`${c.key}/chain`] = JSON.stringify(BarLayout.mergeGroups(c.spans, root.barOf(c.set, c.id).mergeGap));
     return out;
   }
 
@@ -508,7 +508,7 @@ TestCase {
       for (const name in cases)
         out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarLayout.pillRects(cases[name], bar.pillGap, 48, b.reach, b.length, [bar.ends.start.joinable, bar.ends.end.joinable]));
     }
-    // chain: BarContainer.joinedGroups of twoTop/inner at rest (its pill bar's one call)
+    // chain: BarContainer.mergedGroups of twoTop/inner at rest (its pill bar's one call)
     const inner = root.barOf("twoTop", "inner");
     out["twoTop/inner/chain"] = JSON.stringify(BarLayout.pillRects([
       {
@@ -532,7 +532,7 @@ TestCase {
 
   function islandRectsCases() {
     const out = {};
-    // Per bar: limitStart and limitEnd: BarContainer.islandFrom and
+    // Per bar: limitStart and limitEnd: BarContainer.islandStart and
     // islandEnd (where windows start, past the frame and the gaps); gap and
     // whole: the bar's islandGap and not islandPills
     const bars = [
@@ -586,7 +586,7 @@ TestCase {
       for (const name in cases)
         out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarLayout.islandRects(cases[name], bar.islandGap, b.from, b.end, !bar.islandPills));
     }
-    // chain: BarContainer.joinedGroups of topIsland/top at rest
+    // chain: BarContainer.mergedGroups of topIsland/top at rest
     const island = root.barOf("topIsland", "top");
     out["topIsland/top/chain"] = JSON.stringify(BarLayout.islandRects([
       {
@@ -610,7 +610,7 @@ TestCase {
 
   function endReachesCases() {
     const out = {};
-    // Per bar: length: BarContainer.length; merge: the bar's joinGap; stub:
+    // Per bar: length: BarContainer.length; merge: the bar's mergeGap; stub:
     // Appearance.connectorGap (the fixture's surface radius, 12, doubled);
     // the rects, a pill bar's groupPills; the requests, what a surface
     // joining from the perpendicular edge asks ({ atStart, to, straight,
@@ -634,28 +634,28 @@ TestCase {
         {
           "start": 200,
           "length": 300,
-          "joinStart": false,
-          "joinEnd": false
+          "startJoined": false,
+          "endJoined": false
         },
         {
           "start": 900,
           "length": 200,
-          "joinStart": false,
-          "joinEnd": false
+          "startJoined": false,
+          "endJoined": false
         }
       ];
       const joined = [
         {
           "start": 0,
           "length": 348,
-          "joinStart": true,
-          "joinEnd": false
+          "startJoined": true,
+          "endJoined": false
         },
         {
           "start": 900,
           "length": 200,
-          "joinStart": false,
-          "joinEnd": true
+          "startJoined": false,
+          "endJoined": true
         }
       ];
       const cases = {
@@ -703,7 +703,7 @@ TestCase {
           ]]
       };
       for (const name in cases)
-        out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarLayout.endReaches(cases[name][0], cases[name][1], b.length, root.barOf(b.set, b.id).joinGap, 24));
+        out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarLayout.endReaches(cases[name][0], cases[name][1], b.length, root.barOf(b.set, b.id).mergeGap, 24));
     }
     return out;
   }
@@ -735,10 +735,10 @@ TestCase {
     const island = (start, length) => ({
           "start": start,
           "length": length,
-          "joinStart": false,
-          "joinEnd": false,
-          "squareStart": false,
-          "squareEnd": false
+          "startJoined": false,
+          "endJoined": false,
+          "startSquare": false,
+          "endSquare": false
         });
     const bars = [
       {
@@ -801,8 +801,8 @@ TestCase {
       {
         "start": -10,
         "end": 2550,
-        "startRadius": 11,
-        "endRadius": 11
+        "startCornerRadius": 11,
+        "endCornerRadius": 11
       }
     ];
     const cases = {
@@ -826,7 +826,7 @@ TestCase {
       "sectionRooms": root.sectionRoomsCases(),
       "overflowHidden": root.overflowHiddenCases(),
       "allocate": root.allocateCases(),
-      "joinGroups": root.joinGroupsCases(),
+      "mergeGroups": root.mergeGroupsCases(),
       "pillRects": root.pillRectsCases(),
       "islandRects": root.islandRectsCases(),
       "endReaches": root.endReachesCases(),
@@ -838,7 +838,7 @@ TestCase {
 
   function test_groups_cover_every_set() {
     const all = root.groups();
-    compare(Object.keys(all).join(","), "withEnds,layoutSections,sectionRooms,overflowHidden,allocate,joinGroups,pillRects,islandRects,endReaches,runs,tabBounds,tabLimits");
+    compare(Object.keys(all).join(","), "withEnds,layoutSections,sectionRooms,overflowHidden,allocate,mergeGroups,pillRects,islandRects,endReaches,runs,tabBounds,tabLimits");
     for (const group in all)
       verify(Object.keys(all[group]).length > 0, `${group} has cases`);
     compare(root.barSets.join(","), "topSolid,topSolidHidden,topSlidingCenter,twoTop,leftPillsTopTransparent,autoHidePinned,twoScreens,topIsland,topIslandPills,topTransparentBorder");
@@ -856,7 +856,7 @@ TestCase {
       }
     const sections = ["left", "center", "right"];
     for (const c of root.chainBars) {
-      for (const group of ["layoutSections", "sectionRooms", "overflowHidden", "joinGroups"])
+      for (const group of ["layoutSections", "sectionRooms", "overflowHidden", "mergeGroups"])
         verify(`${c.key}/chain` in all[group], `${group} has ${c.key}/chain`);
       for (const group of ["allocate", "runs"])
         for (const section of sections)

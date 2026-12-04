@@ -3,7 +3,7 @@ import QtQuick
 
 import qs.services.compositor
 import qs.config
-import qs.components.bar.widgets.Workspaces
+import qs.components.surfaces.bar.widgets.Workspaces
 
 // The Workspaces bar widget's popout in the grid layout: the monitor's
 // whole columns × rows grid, with the row (or column, on a vertical bar)

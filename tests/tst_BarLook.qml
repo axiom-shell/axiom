@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import qs.components.methods
+import qs.components.methods.bar
 
 TestCase {
   id: root
@@ -380,10 +381,10 @@ TestCase {
   }
 
   // The traits a widget's options ask of its bar (`$bar.<trait>`), per
-  // style: [boxed, merged, underlined, ownColorShows, textColorShows,
+  // style: [boxed, mergedLook, underlined, ownColorShows, textColorShows,
   // cellsFilled]
   function test_context_traits() {
-    const names = ["boxed", "merged", "underlined", "ownColorShows", "textColorShows", "cellsFilled"];
+    const names = ["boxed", "mergedLook", "underlined", "ownColorShows", "textColorShows", "cellsFilled"];
     compare(Object.keys(BarLook.contextTraits).sort(), names.slice().sort());
     const row = (style, own) => {
       const context = BarLook.context(root.look(Object.assign({

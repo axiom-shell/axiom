@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import qs.components.methods
+import qs.components.methods.bar
 import "bar/Fixtures.js" as Fixtures
 import "bar/Matrix.js" as Matrix
 
@@ -194,14 +195,14 @@ TestCase {
   }
 
   // The outline family for one outline `o` ({ length, across, radius,
-  // startCap, endCap, vertical, seamStart, seamEnd, tab, openStart,
-  // openEnd }) at `inset`
+  // startCap, endCap, vertical, startSeam, endSeam, tab, startOpen,
+  // endOpen }) at `inset`
   function outlines(o, inset) {
     const spec = BarShapes.outline(o);
     return {
       "fill": BarOutlines.path(spec, 0, false),
       "stroke": BarOutlines.path(spec, inset, true),
-      "offset": BarOutlines.offsetPath(spec, inset * 3, o.seamStart ? 0 : inset * 3, o.seamEnd ? 0 : inset * 3),
+      "offset": BarOutlines.offsetPath(spec, inset * 3, o.startSeam ? 0 : inset * 3, o.endSeam ? 0 : inset * 3),
       "dash": BarOutlines.dashPath(spec, inset),
       "marks": BarOutlines.marks(spec, inset),
       "fillets": BarOutlines.fillets(spec, inset)
@@ -335,7 +336,7 @@ TestCase {
   }
 
   function segmentRow(s) {
-    return JSON.stringify([s.startCap, s.shownStart, s.endCap, s.levelStartCap, s.levelEndCap, s.back, s.lead, s.trail, s.seamStart, s.seamEnd]);
+    return JSON.stringify([s.startCap, s.shownStart, s.endCap, s.levelStartCap, s.levelEndCap, s.back, s.lead, s.trail, s.startSeam, s.endSeam]);
   }
 
   function cellShapeCases() {
@@ -351,8 +352,8 @@ TestCase {
             "count": 1
           },
           "tabLimits": [null, null],
-          "reachStart": 0,
-          "reachEnd": 0
+          "reachNear": 0,
+          "reachFar": 0
         }
       ], ["middle",
         {
@@ -370,8 +371,8 @@ TestCase {
               "radius": 6
             },
             null],
-          "reachStart": 3,
-          "reachEnd": 0
+          "reachNear": 3,
+          "reachFar": 0
         }
       ]];
     for (const [shape, ends] of root.shapeEnds)
@@ -397,7 +398,7 @@ TestCase {
                 "shapes": [first, second].map(s => [JSON.parse(root.segmentRow(Object.assign({
                       "levelStartCap": null,
                       "levelEndCap": null
-                    }, s.segment))), s.tab, s.reachStart, s.reachEnd, s.drawStart, s.drawEnd]),
+                    }, s.segment))), s.tab, s.reachNear, s.reachFar, s.drawStart, s.drawEnd]),
                 "rooms": [root.cellRoom(bar, run, boxed, 0, 2), root.cellRoom(bar, run, boxed, 1, 2)],
                 "margins": root.cellMargins(first, second, bar.vertical),
                 "draws": root.runDraws(bar, run)
@@ -417,11 +418,11 @@ TestCase {
           "startCap": caps[0],
           "endCap": caps[1],
           "vertical": false,
-          "seamStart": false,
-          "seamEnd": false,
+          "startSeam": false,
+          "endSeam": false,
           "tab": null,
-          "openStart": false,
-          "openEnd": false
+          "startOpen": false,
+          "endOpen": false
         });
     const variants = [["plain",
         {}
@@ -429,26 +430,26 @@ TestCase {
         {
           "vertical": true
         }
-      ], ["seamStart",
+      ], ["startSeam",
         {
-          "seamStart": true
+          "startSeam": true
         }
-      ], ["seamEnd",
+      ], ["endSeam",
         {
-          "seamEnd": true
+          "endSeam": true
         }
-      ], ["openStart",
+      ], ["startOpen",
         {
-          "openStart": true
+          "startOpen": true
         }
-      ], ["openEnd",
+      ], ["endOpen",
         {
-          "openEnd": true
+          "endOpen": true
         }
       ], ["openBoth",
         {
-          "openStart": true,
-          "openEnd": true
+          "startOpen": true,
+          "endOpen": true
         }
       ]];
     for (const caps of root.capPairs) {
@@ -466,9 +467,9 @@ TestCase {
       for (const [tKey, t] of tabs)
         for (const [vKey, over] of [["plain",
             {}
-          ], ["openEnd",
+          ], ["endOpen",
             {
-              "openEnd": true
+              "endOpen": true
             }
           ], ["vertical",
             {

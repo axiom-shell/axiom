@@ -42,7 +42,7 @@ PillStretch {
   property real joinReach: 0
   property real hidden: 0
 
-  readonly property var _panel: ScreenEdgeManager.barOn(root.screen, root.side)
+  readonly property var _window: ScreenEdgeManager.barOn(root.screen, root.side)
 
   // Along that bar, this edge is its start (left, top) or its end
   readonly property bool _atStart: root.edge === ScreenEdge.Left || root.edge === ScreenEdge.Top
@@ -51,7 +51,7 @@ PillStretch {
   // Where the surface's far wall meets that bar (its coordinates) at
   // `reach` from the surface's edge; null while the surface doesn't show
   function _wallAt(reach) {
-    const origin = root._panel?.container?.blurOrigin;
+    const origin = root._window?.container?.blurOrigin;
     if (!origin || !root.showing || !root.joined)
       return null;
     const span = (root._vertical ? root.screen?.width : root.screen?.height) ?? 0;
@@ -64,12 +64,12 @@ PillStretch {
   // Whether one of the bar's own pills shows past the wall near enough to
   // be carried on past a fillet: the end then curves into it rather than
   // squaring a stub at the wall (EdgeAttach.pillJoinFilleted)
-  readonly property bool filleted: root._wall !== null && EdgeAttach.pillJoinFilleted(root._panel.container.groupPills, root._wall, root._atStart, root._radius, root._panel.barConfig.joinGap ?? 0, Appearance.borderWidth)
+  readonly property bool filleted: root._wall !== null && EdgeAttach.pillJoinFilleted(root._window.container.groupPills, root._wall, root._atStart, root._radius, root._window.barConfig.mergeGap ?? 0, Appearance.borderWidth)
   // Where the joined end covers that bar's far stroke to, as drawn: the
   // fillet's tip, or the wall
   readonly property var _reach: root._drawnWall === null ? null : !root.filleted ? root._drawnWall : root._atStart ? root._drawnWall + root._radius : root._drawnWall - root._radius
 
-  container: root.joined ? (root._panel?.container ?? null) : null
+  container: root.joined ? (root._window?.container ?? null) : null
   // Filleted, past the fillet by the pill's own corner; else out to the
   // wall's outer edge, squared there
   endReach: root._reach === null ? null : root.filleted ? {
@@ -91,9 +91,9 @@ PillStretch {
     if (root._reach === null || root.hollow)
       return null;
     if (!root.filleted)
-      return Object.assign(SurfaceContext.opening(root._atStart ? 0 : root._reach + Appearance.borderWidth / 2, root._atStart ? root._reach - Appearance.borderWidth / 2 : root._panel.container.length), root.drawnStart === null ? {} : {
-        "coverStart": root.drawnStart - (root._vertical ? root._panel.container.blurOrigin.y : root._panel.container.blurOrigin.x)
+      return Object.assign(SurfaceContext.opening(root._atStart ? 0 : root._reach + Appearance.borderWidth / 2, root._atStart ? root._reach - Appearance.borderWidth / 2 : root._window.container.length), root.drawnStart === null ? {} : {
+        "coverStart": root.drawnStart - (root._vertical ? root._window.container.blurOrigin.y : root._window.container.blurOrigin.x)
       });
-    return SurfaceContext.opening(root._atStart ? 0 : root._reach, root._atStart ? root._reach : root._panel.container.length, root._atStart ? 0 : root._radius, root._atStart ? root._radius : 0);
+    return SurfaceContext.opening(root._atStart ? 0 : root._reach, root._atStart ? root._reach : root._window.container.length, root._atStart ? 0 : root._radius, root._atStart ? root._radius : 0);
   }
 }

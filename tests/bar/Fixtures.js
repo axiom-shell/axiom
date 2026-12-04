@@ -540,11 +540,31 @@ var modelInputs = {
       "gapsKnown": false,
       "screenMargin": 8
     })
-  }), "DP-1")
+  }), "DP-1"),
+  // An island bar on the top, an island pill bar on the bottom and a bar with
+  // no surface on the left, border off
+  "topIslandBottomIslandPillsLeftTransparent": () => modelInput(_barSet([
+    {
+      "id": "top",
+      "surface": "bar",
+      "floating": true
+    },
+    {
+      "id": "bottom",
+      "edge": "bottom",
+      "surface": "pills",
+      "floating": true
+    },
+    {
+      "id": "left",
+      "edge": "left",
+      "surface": "none"
+    }
+  ]), "DP-1")
 };
 
 // The fields of a placed bar the golden records, and of each of its ends
-var _barFields = ["stackIndex", "innermost", "facesWindows", "trim", "offBorder", "zone", "taken", "outer", "frame", "outerReach", "stripCover", "layerRank", "attachId", "sourceId", "enabled", "monitor", "kind", "solid", "island", "vertical", "shortEdge", "extent", "thickness", "edgePadding", "crossStart", "insideBorder", "islandStart", "floatingGap", "floatingGapAuto", "joinGap", "pillGap", "islandGap", "reserveSpace", "autoHide", "autoHiding", "pinned", "hiddenByRule"];
+var _barFields = ["stackIndex", "innermost", "facesWindows", "trim", "offBorder", "zone", "taken", "outer", "frame", "outerReach", "stripCover", "layerRank", "attachId", "sourceId", "enabled", "screenName", "kind", "solid", "island", "vertical", "shortEdge", "depth", "thickness", "edgePadding", "crossStart", "insideBorder", "islandNear", "floatingGap", "floatingGapAuto", "mergeGap", "pillGap", "islandGap", "reserveSpace", "autoHide", "autoHiding", "pinned", "hiddenByRule"];
 var _endFields = ["kind", "joinable", "straight", "held", "reach", "over", "gap", "barId", "from"];
 
 // What the withEnds group records for one placed bar: those fields, by name

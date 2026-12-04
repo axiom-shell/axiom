@@ -3,7 +3,7 @@
 A service is a singleton that owns one domain's state and every side effect that goes with it: running commands, polling, writing files, answering IPC. The UI reads a service and never does those things itself. At the end you have `qml/services/<group>/<Name>Manager.qml` and whatever uses it.
 
 **Copy from:**
-- `qml/services/apps/TailscaleManager.qml` with `backend/internal/tailscale/`: state polled by the axiom daemon through an `OwnerRegistry`; the consumer is `qml/components/bar/widgets/Tailscale/Tailscale.qml`. This is the preferred shape for anything polled.
+- `qml/services/apps/TailscaleManager.qml` with `backend/internal/tailscale/`: state polled by the axiom daemon through an `OwnerRegistry`; the consumer is `qml/components/surfaces/bar/widgets/Tailscale/Tailscale.qml`. This is the preferred shape for anything polled.
 - `qml/services/session/IdleManager.qml`: an `IpcTarget`, state kept across reloads in `PersistentProperties`, and a daemon push (`idle.state`).
 - The skeleton below: the same API polled in QML, with its command through `CommandManager.run`, for what the daemon doesn't poll.
 

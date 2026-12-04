@@ -3,8 +3,9 @@ import QtQuick
 import qs.config
 import qs.services.ui
 import qs.components.methods
+import qs.components.methods.bar
 import qs.components.reusable
-import qs.components.bar.look
+import qs.components.surfaces.bar.look
 
 // What the Bar style block draws of bars, the one file of it that draws
 // them (so when the bar's drawing code moves, only this changes): a tile's
@@ -234,8 +235,8 @@ Item {
         colors: background.sample?.colors ?? null
         startCap: background.segment.startCap
         endCap: background.segment.endCap
-        seamStart: background.segment.seamStart
-        seamEnd: background.segment.seamEnd
+        startSeam: background.segment.startSeam
+        endSeam: background.segment.endSeam
         shownStart: background.segment.shownStart
         levelStartCap: background.segment.levelStartCap
         levelEndCap: background.segment.levelEndCap

@@ -108,7 +108,7 @@ def qml(body="", imports="", head="pragma ComponentBehavior: Bound", purpose="//
 
 
 def widget(body):
-    return f"pragma ComponentBehavior: Bound\nimport QtQuick\nimport qs.components.bar.widgets.base\n// A fixture.\nBarWidget {{\n  {body}\n}}\n"
+    return f"pragma ComponentBehavior: Bound\nimport QtQuick\nimport qs.components.surfaces.bar.widgets.base\n// A fixture.\nBarWidget {{\n  {body}\n}}\n"
 
 
 def planted(path, line):
@@ -357,7 +357,7 @@ class ConfigUsage(unittest.TestCase):
             return self.ref.leaf_line(path, {"type": "string"}, "leaf")
         for path in ("Bars.style.widgetStyle", "Bars.items[].style.tintOpacity"):
             self.assertIn("`barConfig.look`", read(path), path)
-            self.assertIn("qml/components/methods/BarLook.qml", read(path), path)
+            self.assertIn("qml/components/methods/bar/BarLook.qml", read(path), path)
         self.assertIn("`barConfig.shadowColor`", read("Bars.style.shadow.color"))
         self.assertIn("`barConfig.thickness`", read("Bars.items[].thickness"))
 
@@ -413,8 +413,8 @@ class ConfigUsage(unittest.TestCase):
         self.assertEqual(usage.missing({"R": {"members": {"x": {}}}}), ["a.qml: R.gone", "a.qml: R.inTpl"])
 
 
-DEV_MODE, DEV_MODE_AT = planted("qml/components/bar/widgets/DevMode/DevMode.qml", "  property color planted: Theme.error\n")
-LOCK_KEYS, LOCK_KEYS_AT = planted("qml/components/bar/widgets/LockKeys/LockKeys.qml", "  opacity: .4\n")
+DEV_MODE, DEV_MODE_AT = planted("qml/components/surfaces/bar/widgets/DevMode/DevMode.qml", "  property color planted: Theme.error\n")
+LOCK_KEYS, LOCK_KEYS_AT = planted("qml/components/surfaces/bar/widgets/LockKeys/LockKeys.qml", "  opacity: .4\n")
 
 
 class CheckStructure(unittest.TestCase):
@@ -484,10 +484,6 @@ class CheckStructure(unittest.TestCase):
          "qml/shell/Toggle.qml:6: NotificationManager.toggleDnd: run the action through ActionsManager.run"),
         ("qml/shell/Corner.qml", qml('function f() { ShellManager.runAction("lock", "", "toggle") }'),
          "qml/shell/Corner.qml:6: ShellManager.runAction: run the action through ActionsManager.run"),
-        ("qml/shell/StyleName.qml", qml('property bool boxed: barConfig.look.style === "filled"'),
-         "qml/shell/StyleName.qml:6: reads `look.style`: a style is BarLook's alone"),
-        ("qml/shell/SavedStyle.qml", qml('property bool boxed: BarStyle.values.widgetStyle !== "plain"'),
-         "qml/shell/SavedStyle.qml:6: reads `widgetStyle`: a style is BarLook's alone"),
         ("qml/components/content/ColorSwatch/ColorSwatch.qml", qml('Component.onCompleted: CommandManager.run(["true"])'),
          "qml/components/content/ColorSwatch/ColorSwatch.qml:6: CommandManager.run on the lock screen"),
         ("qml/components/dupa/Dup.qml", qml(), None),
@@ -516,18 +512,18 @@ class CheckStructure(unittest.TestCase):
         ("qml/components/content/Local/InRow.qml", qml("SegmentRow {\n      SegmentButton {}\n    }"), None),
         # The bar widget template (check_structure.bar_widget_template): resolved-color and opacity-fade are
         # planted in copies of real widgets
-        ("qml/components/bar/widgets/WidgetRoot/WidgetRoot.qml", qml(), "WidgetRoot/WidgetRoot.qml: widget-root"),
-        ("qml/components/bar/widgets/DevMode/DevMode.qml", DEV_MODE, f"DevMode/DevMode.qml:{DEV_MODE_AT}: resolved-color"),
-        ("qml/components/bar/widgets/LockKeys/LockKeys.qml", LOCK_KEYS, f"LockKeys/LockKeys.qml:{LOCK_KEYS_AT}: opacity-fade"),
-        ("qml/components/bar/widgets/BaseOutput/BaseOutput.qml", widget("colors: ({})"), "BaseOutput/BaseOutput.qml:6: base-output"),
-        ("qml/components/bar/widgets/Button/Helper.qml", qml(), "Button/: folder-files"),
-        ("qml/components/bar/widgets/BoxRead/BoxRead.qml", widget("id: root\n  text: root.box"), "BoxRead/BoxRead.qml:7: box-read"),
-        ("qml/components/bar/widgets/ResolvedColor/ResolvedColor.qml", widget("property var c: '#fff'"), "ResolvedColor/ResolvedColor.qml:6: resolved-color"),
-        ("qml/components/bar/widgets/ResolvedColorB/ResolvedColorB.qml", widget('property var c: "red"'), "ResolvedColorB/ResolvedColorB.qml:6: resolved-color"),
-        ("qml/components/bar/widgets/ResolvedColorC/ResolvedColorC.qml", widget("property var c: Qt.rgba (1, 0, 0, 1)"), "ResolvedColorC/ResolvedColorC.qml:6: resolved-color"),
-        ("qml/components/bar/widgets/BaseOutputB/BaseOutputB.qml", widget("onClicked: pulse = 1"), "BaseOutputB/BaseOutputB.qml:6: base-output"),
-        ("qml/components/bar/widgets/BoxReadB/BoxReadB.qml", widget("text: box"), "BoxReadB/BoxReadB.qml:6: box-read"),
-        ("qml/components/bar/widgets/StateColorName/StateColorName.qml", widget('stateColorName: "error"'), "StateColorName/StateColorName.qml:6: state-color-name"),
+        ("qml/components/surfaces/bar/widgets/WidgetRoot/WidgetRoot.qml", qml(), "WidgetRoot/WidgetRoot.qml: widget-root"),
+        ("qml/components/surfaces/bar/widgets/DevMode/DevMode.qml", DEV_MODE, f"DevMode/DevMode.qml:{DEV_MODE_AT}: resolved-color"),
+        ("qml/components/surfaces/bar/widgets/LockKeys/LockKeys.qml", LOCK_KEYS, f"LockKeys/LockKeys.qml:{LOCK_KEYS_AT}: opacity-fade"),
+        ("qml/components/surfaces/bar/widgets/BaseOutput/BaseOutput.qml", widget("colors: ({})"), "BaseOutput/BaseOutput.qml:6: base-output"),
+        ("qml/components/surfaces/bar/widgets/Button/Helper.qml", qml(), "Button/: folder-files"),
+        ("qml/components/surfaces/bar/widgets/BoxRead/BoxRead.qml", widget("id: root\n  text: root.box"), "BoxRead/BoxRead.qml:7: box-read"),
+        ("qml/components/surfaces/bar/widgets/ResolvedColor/ResolvedColor.qml", widget("property var c: '#fff'"), "ResolvedColor/ResolvedColor.qml:6: resolved-color"),
+        ("qml/components/surfaces/bar/widgets/ResolvedColorB/ResolvedColorB.qml", widget('property var c: "red"'), "ResolvedColorB/ResolvedColorB.qml:6: resolved-color"),
+        ("qml/components/surfaces/bar/widgets/ResolvedColorC/ResolvedColorC.qml", widget("property var c: Qt.rgba (1, 0, 0, 1)"), "ResolvedColorC/ResolvedColorC.qml:6: resolved-color"),
+        ("qml/components/surfaces/bar/widgets/BaseOutputB/BaseOutputB.qml", widget("onClicked: pulse = 1"), "BaseOutputB/BaseOutputB.qml:6: base-output"),
+        ("qml/components/surfaces/bar/widgets/BoxReadB/BoxReadB.qml", widget("text: box"), "BoxReadB/BoxReadB.qml:6: box-read"),
+        ("qml/components/surfaces/bar/widgets/StateColorName/StateColorName.qml", widget('stateColorName: "error"'), "StateColorName/StateColorName.qml:6: state-color-name"),
     ]
     # A BarEnrich with only a layerNamespaceOf, whose body is the format argument
     BAR_ENRICH_NAMESPACE = "pragma Singleton\nimport QtQuick\n// A fixture.\nQtObject {{\n  function layerNamespaceOf(barConfig) {{\n    {}\n  }}\n}}\n"
@@ -548,8 +544,8 @@ class CheckStructure(unittest.TestCase):
          "qml/shell/Wlr.qml:6: layer-slot-binding: reads WlrLayer"),
         ("qml/shell/Backs.qml", qml("property bool b: BlurManager.backsOn(screen, true)"),
          "qml/shell/Backs.qml:6: layer-slot-binding: backsOn takes a literal layer"),
-        ("qml/components/methods/BarEnrich.qml", BAR_ENRICH_NAMESPACE.format('return "axiom-bar-bogus";'),
-         "qml/components/methods/BarEnrich.qml: layer-namespace-row: axiom-bar-bogus has no LayerStack.layers row"),
+        ("qml/components/methods/bar/BarEnrich.qml", BAR_ENRICH_NAMESPACE.format('return "axiom-bar-bogus";'),
+         "qml/components/methods/bar/BarEnrich.qml: layer-namespace-row: axiom-bar-bogus has no LayerStack.layers row"),
     ]
     # A window on its slot with a namespace that has a row breaks neither rule
     LAYER_GOOD = ("qml/shell/GoodWindow.qml", qml(
@@ -560,7 +556,7 @@ class CheckStructure(unittest.TestCase):
     EDITS = [
         "chrome-drawing-allowlist.json: qml/services/core/Gone.qml no longer uses HoledCopy",
         "qml/components/views/Reach/: not a OverlayView type and not used anywhere",
-        "BarWidget type 'Ghost' has no qml/components/bar/widgets/Ghost/Ghost.qml",
+        "BarWidget type 'Ghost' has no qml/components/surfaces/bar/widgets/Ghost/Ghost.qml",
         "x-libraryGroup 'Nope' isn't one of the schema's x-libraryGroups",
         "OverlayModule Calculator: has a text field but no x-keyboard",
         "OverlayModule Power: x-lockActions 'ghost' isn't one of",
@@ -581,12 +577,12 @@ class CheckStructure(unittest.TestCase):
         "Time names ghost-rule, not a rule",
         "Weather lists fieldsReadIn, which supplies none of its otherwise-unused colour fields",
         # x-popoutModule: (a) names a popoutName the widget opens (Volume's is in its base file), (b) declared when the popout is a module
-        "bar/widgets/Volume: x-popoutModule.type Caffeine is not a popoutName it opens (AudioMixer)",
-        "bar/widgets/Todo: its popoutName Todo is an overlay module: declare popoutModule in its schema.yaml",
+        "surfaces/bar/widgets/Volume: x-popoutModule.type Caffeine is not a popoutName it opens (AudioMixer)",
+        "surfaces/bar/widgets/Todo: its popoutName Todo is an overlay module: declare popoutModule in its schema.yaml",
         # (c) an anchor's fromWidget keys are the widget's, a module widget's anchor has no extraData, a widget without popoutModule has no fromWidget
         "SystemStats/SystemStats.qml: a PopoutAnchor's fromWidget keys (memoryFormat, metrics, units) differ from SystemStats's popoutModule.fromWidget (memoryFormat, metrics)",
         "Weather/Weather.qml: a PopoutAnchor in a widget with popoutModule hands its values by fromWidget, not extraData",
-        "base/AudioLevelWidget.qml: a PopoutAnchor has fromWidget, but qml/components/bar/widgets/Microphone declares no popoutModule",
+        "base/AudioLevelWidget.qml: a PopoutAnchor has fromWidget, but qml/components/surfaces/bar/widgets/Microphone declares no popoutModule",
     ]
 
     def test_each_rule_fails(self):
@@ -649,10 +645,10 @@ class CheckStructure(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = fixture_root(tmp, "qml")
             code, out = run_check(root, "check_structure.py", files=[
-                ("qml/components/methods/BarEnrich.qml", qml(head="pragma Singleton"))])
+                ("qml/components/methods/bar/BarEnrich.qml", qml(head="pragma Singleton"))])
         self.assertEqual(code, 1)
         self.assertEqual(missed(out, [
-            "qml/components/methods/BarEnrich.qml: layer-namespace-row: BarEnrich.layerNamespaceOf not found"]), [], out)
+            "qml/components/methods/bar/BarEnrich.qml: layer-namespace-row: BarEnrich.layerNamespaceOf not found"]), [], out)
 
     # What a fixture of the naming rules copies: the tests the baseline lists
     NAMING_PATHS = ("tests", "tests-layout")
@@ -1322,6 +1318,10 @@ def demo_engine(root):
             '  function test_rows_data() {\n    return rows.data();\n  }\n  function test_rows(data) {\n    rows.run(data);\n  }\n}\n',
         "docs/dev/core/demo-engine.md": "# Demo engine\n\nAny text.\n",
     }
+    # the copied tree's real engine folders are no fixture engine's: a folder under methods/ that no entry lists fails `placed`
+    for entry in manifests.engines()[0].values():
+        if entry["folder"]:
+            shutil.rmtree(root / entry["folder"], ignore_errors=True)
     for path, text in files.items():
         write(root, path, text)
     sink = demo_entry(prefix="DEMOS", facade="SinkEngine", folder=f"{methods}/sink", files=[], helpers=[], owners=[],
@@ -1331,7 +1331,8 @@ def demo_engine(root):
                       tables={"DemoRules.rows": {"kind": "cell"}},
                       editPoints={"case": "DemoRules.rows", "rule": ["DemoRules", "DemoRules.boxOf"], "input": "DemoOwner",
                                   "output": "DemoEngine.api", "consumer": "DemoAdapter", "tuning": "DemoEngine.tuning"},
-                      alone=[{"regex": "\\bdemoKindOf\\b", "only": [f"{methods}/demo/DemoRules.qml"], "why": "the kind lookup lives in the rules file"}])
+                      alone=[{"regex": "\\bdemoKindOf\\b", "only": [f"{methods}/demo/DemoRules.qml"], "why": "the kind lookup lives in the rules file"},
+                            {"regex": "\\bwidgetStyle\\b|\\blook\\.style\\b", "only": [f"{methods}/demo/DemoRules.qml"], "why": "a style is the rules file's alone"}])
     # the copied tree has the real domain folders (qml/components/methods/layer/ …), so their entries stay
     text = json.loads(manifest_text(demo, **{"$domains": manifests.domains()}))
     text["sink"] = sink
@@ -1778,6 +1779,8 @@ class CheckEngines(unittest.TestCase):
                 ("qml/components/DemoItem.qml", "import QtQuick\n// A fixture.\nItem {\n  function size() { return DemoKit.size; }\n"
                  "  function kindOf() { return demoKindOf; }\n}\n"),
                 ("qml/components/DemoPlugin.qml", "import QtQuick\n// A fixture.\nItem {\n  function hook() { DemoEngine.pick({}); }\n}\n"),
+                ("qml/components/DemoStyleName.qml", "import QtQuick\n// A fixture.\nItem {\n  function boxed() { return barConfig.look.style === \"filled\"; }\n}\n"),
+                ("qml/components/DemoSavedStyle.qml", "import QtQuick\n// A fixture.\nItem {\n  function boxed() { return values.widgetStyle !== \"plain\"; }\n}\n"),
                 ("tests/demo/Rows.js", ".pragma library\n// The demo rows.\nvar rows = " + json.dumps(kept) + ";\n"),
                 ("tests/sink/Rows.js", "var rows = [{"),
             ]
@@ -1803,6 +1806,7 @@ class CheckEngines(unittest.TestCase):
             "scripts/engines.json: tables demo.tables:DemoInternal.idRanks", f"{m}/demo/DemoKit.qml: tables grid:axes not literal",
             f"{m}/demo/DemoEngine.qml: shape api.drawnX:['x']",
             f"{m}/DemoFlat.qml: tables ranks:a no why", "qml/components/DemoItem.qml: alone kindOf:demoKindOf",
+            "qml/components/DemoStyleName.qml: alone boxed:look.style", "qml/components/DemoSavedStyle.qml: alone boxed:widgetStyle",
             "tests/demo/Rows.js: contract api.pick:no row", "tests/demo/Rows.js: contract rule.kindB:no row",
             "tests/demo/Rows.js: contract DEMO-20:call nope", "tests/demo/Rows.js: contract DEMO-21:args",
             "tests/sink/Rows.js: contract sink.rows:unreadable",
@@ -1830,6 +1834,63 @@ class CheckEngines(unittest.TestCase):
                         "tests": {"rows": "tests/lone/Rows.js"}, "doc": "docs/dev/core/gone.md",
                         "editPoints": [], "alone": {}}
         data["sink"]["tables"] = []
+
+
+    def test_newly_internal_facade_hits_are_new(self):
+        """A `facade-only` hit on a stem that became internal since the base (the helper listing dropped, the entry
+        flat, or no manifest at all) is written and taken; one on a stem that was internal at the base is refused,
+        and so is a hand-written entry for it."""
+        reader = ("qml/components/DemoReader.qml", "import QtQuick\n// A fixture.\nItem {\n  function read() { return DemoInternal.box; }\n}\n")
+        hit = "qml/components/DemoReader.qml: facade-only read:DemoInternal"
+        baseline = "scripts/engines-baseline.json"
+        manifest = "scripts/engines.json"
+
+        def helper_at_base(root):
+            demo_engine(root)
+            edit_json(root / manifest, lambda d: d["demo"]["helpers"].append("DemoInternal"))
+
+        def flat_at_base(root):
+            demo_engine(root)
+
+            def flatten(d):
+                files = sorted(f.relative_to(root).as_posix() for f in (root / "qml/components/methods/demo").glob("*.qml"))
+                d["demo"].update({"folder": "", "files": [*files, "qml/components/methods/DemoRoot.qml"]})
+            edit_json(root / manifest, flatten)
+
+        def no_manifest_at_base(root):
+            demo_engine(root)
+            (root / manifest).unlink()
+
+        def restore(root):
+            demo_engine(root)
+
+        def head_helper(root):
+            edit_json(root / manifest, lambda d: d["demo"]["helpers"].remove("DemoInternal"))
+        for plant, head in ((demo_engine, None), (helper_at_base, head_helper), (flat_at_base, restore),
+                            (no_manifest_at_base, restore)):
+            with tempfile.TemporaryDirectory() as tmp:
+                root, base = fixture_repo(tmp, plant=plant)
+                if head:
+                    head(root)
+                write(root, *reader)
+                code, out = run_check(root, "check_engines.py", "--base", base, "--update-baseline")
+                self.assertEqual(code, 0, out)
+                data = json.loads((root / baseline).read_text())
+                code, out = run_check(root, "check_engines.py", "--base", base)
+                if head:
+                    self.assertEqual(data[reader[0]], {"facade-only": ["read:DemoInternal"]})
+                    self.assertEqual((code, out), (0, "engines ok\n"))
+                    continue
+                self.assertNotIn(reader[0], data)
+                self.assertEqual(code, 1, out)
+                self.assertIn(f"{hit}: not in the baseline", out)
+        with tempfile.TemporaryDirectory() as tmp:
+            root, base = fixture_repo(tmp, plant=demo_engine)
+            write(root, *reader)
+            (root / baseline).write_text(json.dumps({reader[0]: {"facade-only": ["read:DemoInternal"]}}))
+            code, out = run_check(root, "check_engines.py", "--base", base)
+            self.assertEqual(code, 1, out)
+            self.assertIn(f"{hit}: added to the baseline since {base}", out)
 
 
 class CheckNames(unittest.TestCase):
@@ -1997,7 +2058,7 @@ class CheckNames(unittest.TestCase):
 
     def test_a_new_engines_forwards_are_new(self):
         adapter = "qml/components/DemoAdapter.qml"
-        forwards = self.named("  property real near: shape.reachStart\n  property real centreY: 0")
+        forwards = self.named("  property real near: shape.reachNear\n  property real centreY: 0")
 
         def add_demo(root):
             edit_json(root / "scripts/engines.json", lambda d: d.update({"demo": demo_entry()}))
@@ -2023,6 +2084,32 @@ class CheckNames(unittest.TestCase):
                 lines = [l for l in out.splitlines() if "DemoAdapter.qml" in l]
                 self.assertEqual(len(lines), 1, out)
                 self.assertIn("spelling centreY:centreY: not in the baseline", lines[0])
+
+    def test_a_file_moved_into_a_forwarder_is_new(self):
+        outside, adapter, item = "qml/components/Outside.qml", "qml/components/DemoAdapter.qml", "qml/components/DemoItem.qml"
+        forwards = self.named("  property real near: shape.reachNear")
+        for source, moved in ((outside, True), (adapter, True), (item, False)):
+            def plant(root):
+                edit_json(root / "scripts/engines.json", lambda d: d.update({"demo": demo_entry()}))
+                if moved:
+                    write(root, source, forwards)
+            with tempfile.TemporaryDirectory() as tmp:
+                root, base = fixture_repo(tmp, plant=plant)
+                if moved:
+                    git(root, tmp, "mv", source, item)
+                else:
+                    write(root, item, forwards)
+                code, out = run_check(root, "check_names.py", "--base", base, "--update-baseline")
+                self.assertEqual(code, 0, out)
+                data = json.loads((root / "scripts/names-baseline.json").read_text())
+                code, out = run_check(root, "check_names.py", "--base", base)
+                if source == outside:
+                    self.assertEqual(data[item], {"forward-rename": ["near:near"]})
+                    self.assertEqual((code, out), (0, "names ok\n"))
+                    continue
+                self.assertNotIn(item, data)
+                self.assertEqual(code, 1, out)
+                self.assertIn(f"{item}: forward-rename near:near: not in the baseline", out)
 
     def test_files_reports_only_the_named_files(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -2621,8 +2708,8 @@ class CheckStyle(unittest.TestCase):
         self.assertEqual(self.rule("  font.weight: x ? Style.weightMedium : Style.weightNormal", "font-weight"), 0)
         self.assertEqual(self.rule("  font.weight: x ? Style.weightMedium : Font.Bold", "font-weight"), 1)
         self.assertEqual(self.rule("  font.weight: Style.roleLabel.weight", "font-weight"), 0)
-        self.assertEqual(self.rule("  font.bold: true", "font-weight", path="qml/components/bar/widgets/base/X.qml"), 1)
-        self.assertEqual(self.rule("  font.bold: true", "font-weight", path="qml/components/bar/widgets/Clock/X.qml"), 0)
+        self.assertEqual(self.rule("  font.bold: true", "font-weight", path="qml/components/surfaces/bar/widgets/base/X.qml"), 1)
+        self.assertEqual(self.rule("  font.bold: true", "font-weight", path="qml/components/surfaces/bar/widgets/Clock/X.qml"), 0)
 
     def test_color_function(self):
         self.assertEqual(self.rule("  property var x: Tone.mix(a, b, 0.5)", "color-function"), 1)
@@ -2700,7 +2787,7 @@ class CheckStyle(unittest.TestCase):
         self.assertEqual(self.rule("  StyledText { font { bold: true } }", "bold-styled-text", extra=self.STYLED), 1)
         self.assertEqual(self.rule("  Text { font.bold: true }", "bold-styled-text", extra=self.STYLED), 0)
         self.assertEqual(self.rule("  FontMetrics { font.bold: true }", "bold-styled-text", extra=self.STYLED), 0)
-        self.assertEqual(self.rule("  StyledLabel { font.bold: true }", "bold-styled-text", extra=self.STYLED, path="qml/components/bar/widgets/Clock/X.qml"), 1)
+        self.assertEqual(self.rule("  StyledLabel { font.bold: true }", "bold-styled-text", extra=self.STYLED, path="qml/components/surfaces/bar/widgets/Clock/X.qml"), 1)
 
     def test_styled_text_overflow(self):
         self.assertEqual(self.rule("  StyledLabel { wrapMode: Text.WordWrap }", "styled-text-overflow", extra=self.STYLED), 1)
@@ -2722,7 +2809,7 @@ class CheckStyle(unittest.TestCase):
         self.assertEqual(self.rule("  Text {\n  }", "text-render-type"), 1)
         self.assertEqual(self.rule(f"  Text {{\n    {line}\n  }}", "text-render-type"), 0)
         self.assertEqual(self.rule("  Text {\n    renderType: Text.NativeRendering\n  }", "text-render-type"), 2)
-        self.assertEqual(self.rule("  Text {\n  }", "text-render-type", path="qml/components/bar/widgets/Clock/X.qml"), 1)
+        self.assertEqual(self.rule("  Text {\n  }", "text-render-type", path="qml/components/surfaces/bar/widgets/Clock/X.qml"), 1)
         # an inline definition counts once, its uses not at all
         self.assertEqual(self.rule("  component D: Text {\n  }\n  D {}\n  D {}", "text-render-type"), 1)
         # StyledText's own root states it from its zoom walk
@@ -2812,7 +2899,7 @@ class CheckStyle(unittest.TestCase):
 
     def test_scope(self):
         for path in ("qml/config/Style.qml", "qml/components/methods/X.qml", "qml/components/reusable/Surface.qml",
-                     "qml/components/bar/widgets/Clock/X.qml", "qml/components/bar/widgets/base/X.qml"):
+                     "qml/components/surfaces/bar/widgets/Clock/X.qml", "qml/components/surfaces/bar/widgets/base/X.qml"):
             self.assertEqual(self.rule("  property var x: Theme.accent", "theme-read", path=path), 0, path)
         self.assertEqual(self.rule("  property var x: Theme.a", "theme-read", path="qml/services/core/Y.qml"), 1)
         self.assertEqual(self.rule("  font.bold: true", "bold-styled-text", path="qml/config/Style.qml"), 0)
@@ -2900,7 +2987,7 @@ class CheckStyle(unittest.TestCase):
                 continue
             if rel.startswith("qml/components/reusable/") and path.stem in check_style.STYLE_LAYER_PIECES:
                 continue
-            m = re.match(r"qml/components/bar/widgets/([^/]+)/", rel)
+            m = re.match(r"qml/components/surfaces/bar/widgets/([^/]+)/", rel)
             if m and m.group(1) != "base":
                 continue
             expected.add(rel)

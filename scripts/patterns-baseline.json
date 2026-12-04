@@ -1,57 +1,4 @@
 {
-  "qml/components/bar/BarContainer.qml": {
-    "layering": [
-      "cycle:AttachedSurface",
-      "cycle:BlurShape",
-      "cycle:BorderOpening",
-      "cycle:PillStretch"
-    ]
-  },
-  "qml/components/bar/BarPanel.qml": {
-    "layering": [
-      "cycle:BarPopouts",
-      "cycle:LayerOrigin",
-      "cycle:LayerSlot"
-    ]
-  },
-  "qml/components/bar/BarWidgetHost.qml": {
-    "layering": [
-      "cycle:BarWidget",
-      "cycle:PopoutAnchor",
-      "cycle:Workspaces"
-    ]
-  },
-  "qml/components/bar/CornerMerge.qml": {
-    "layering": [
-      "cycle:PillStretch"
-    ]
-  },
-  "qml/components/bar/widgets/Workspaces/WorkspaceGridStrip.qml": {
-    "layering": [
-      "cycle:PopoutAnchor"
-    ]
-  },
-  "qml/components/bar/widgets/Workspaces/WorkspaceStrip.qml": {
-    "layering": [
-      "cycle:PopoutAnchor"
-    ]
-  },
-  "qml/components/bar/widgets/Workspaces/Workspaces.qml": {
-    "layering": [
-      "cycle:BarWidget",
-      "cycle:WidgetHead"
-    ]
-  },
-  "qml/components/bar/widgets/base/AudioLevelWidget.qml": {
-    "layering": [
-      "cycle:PopoutAnchor"
-    ]
-  },
-  "qml/components/bar/widgets/base/BarWidget.qml": {
-    "pressable": [
-      "BarWidget:MouseArea"
-    ]
-  },
   "qml/components/content/AudioMixer/AudioMixer.qml": {
     "pressable": [
       "AudioMixer:MouseArea"
@@ -1096,11 +1043,6 @@
       "ListEntryRow:views"
     ]
   },
-  "qml/components/reusable/MarginClip.qml": {
-    "piece-home": [
-      "MarginClip:bar"
-    ]
-  },
   "qml/components/reusable/MenuRow.qml": {
     "pressable": [
       "MenuRow:MouseArea"
@@ -1206,6 +1148,59 @@
   "qml/components/surfaces/backdrop/ScreenBackdrop.qml": {
     "pressable": [
       "ScreenBackdrop:MouseArea"
+    ]
+  },
+  "qml/components/surfaces/bar/BarContainer.qml": {
+    "layering": [
+      "cycle:AttachedSurface",
+      "cycle:BlurShape",
+      "cycle:BorderOpening",
+      "cycle:PillStretch"
+    ]
+  },
+  "qml/components/surfaces/bar/BarWidgetHost.qml": {
+    "layering": [
+      "cycle:BarWidget",
+      "cycle:PopoutAnchor",
+      "cycle:Workspaces"
+    ]
+  },
+  "qml/components/surfaces/bar/BarWindow.qml": {
+    "layering": [
+      "cycle:BarPopouts",
+      "cycle:LayerOrigin",
+      "cycle:LayerSlot"
+    ]
+  },
+  "qml/components/surfaces/bar/CornerMerge.qml": {
+    "layering": [
+      "cycle:PillStretch"
+    ]
+  },
+  "qml/components/surfaces/bar/widgets/Workspaces/WorkspaceGridStrip.qml": {
+    "layering": [
+      "cycle:PopoutAnchor"
+    ]
+  },
+  "qml/components/surfaces/bar/widgets/Workspaces/WorkspaceStrip.qml": {
+    "layering": [
+      "cycle:PopoutAnchor"
+    ]
+  },
+  "qml/components/surfaces/bar/widgets/Workspaces/Workspaces.qml": {
+    "layering": [
+      "cycle:BarWidget",
+      "cycle:WidgetHead"
+    ]
+  },
+  "qml/components/surfaces/bar/widgets/base/AudioLevelWidget.qml": {
+    "layering": [
+      "cycle:PopoutAnchor"
+    ]
+  },
+  "qml/components/surfaces/bar/widgets/base/BarWidget.qml": {
+    "pressable": [
+      "BarWidget:MouseArea"
     ]
   },
   "qml/components/surfaces/greeter/GreeterPreviewWindow.qml": {

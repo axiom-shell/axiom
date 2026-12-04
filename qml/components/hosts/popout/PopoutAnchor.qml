@@ -33,10 +33,10 @@ Item {
   // floating one stays open while this is hovered
   property string menu: ""
   // The window it's in, and the popouts host showing what it opens there
-  // (BarPanel.popoutHost): found by itself, so anything in a bar can open
+  // (BarWindow.popoutHost): found by itself, so anything in a bar can open
   // a popout without being handed either
-  readonly property var panel: root.QsWindow.window
-  readonly property var popouts: root.panel?.popoutHost ?? null
+  readonly property var window: root.QsWindow.window
+  readonly property var popouts: root.window?.popoutHost ?? null
 
   property var extraData: ({})
   // A module popout's settings the widget supplies itself (its
@@ -84,7 +84,7 @@ Item {
       MenuManager.open(root.menu, root, "bar");
       return;
     }
-    if (!root.popouts || !root.panel)
+    if (!root.popouts || !root.window)
       return;
 
     let parentPosition = root.mapToItem(null, 0, 0);
@@ -113,7 +113,7 @@ Item {
       payload[key] = root.extraData[key];
     }
 
-    root.popouts.safeOpenPopout(root.panel, payload);
+    root.popouts.safeOpenPopout(root.window, payload);
   }
 
   // The bar widget (BarWidgetHost, which declares `popoutSizing`) this is
@@ -131,7 +131,7 @@ Item {
   // (for an edge menu opened as its popout that places itself here)
   function screenRect() {
     try {
-      const origin = root.panel?.screenPlaced;
+      const origin = root.window?.screenPlaced;
       if (!origin)
         return null;
       const pos = root.mapToItem(null, 0, 0);
@@ -140,8 +140,8 @@ Item {
         "y": origin.y + pos.y,
         "width": root.width,
         "height": root.height,
-        "edge": ScreenEdge.fromName(root.panel.barConfig.edgeName),
-        "screen": root.panel.screen
+        "edge": ScreenEdge.fromName(root.window.barConfig.edgeName),
+        "screen": root.window.screen
       };
     } catch (e) {
       // Destroyed (the bar rebuilt on a config reload)

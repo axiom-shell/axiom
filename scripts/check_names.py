@@ -7,18 +7,19 @@ file's name) with a repeat numbered `#2`... A hit is waived by an entry in scrip
 (a file glob, or a name: the hit's token, or `Owner.member`; rules and reason; an entry that waives nothing fails).
 
 Every hit is held to scripts/names-baseline.json, which only shrinks: a hit not in it fails, a fixed entry left
-behind fails, and an entry added since the base fails unless its rule is new there, it is a `forward-rename` hit in a file an engine new there forwards through (`adapters`, `itemPaths`), or it moved to another file.
+behind fails, and an entry added since the base fails unless its rule is new there, it is a `forward-rename` hit in a file an engine new there forwards through (`adapters`, `itemPaths`) or a file moved there from outside every such path of the base, or it moved to another file.
 
   scripts/check_names.py                        every hit; exit 1 on any
   scripts/check_names.py --files F...           the hits and baseline entries of these files only
   scripts/check_names.py --base REF             read the base from REF (default: HEAD^1 in CI, else the merge-base
                                                 with origin/main)
-  scripts/check_names.py --update-baseline      add the hits of a rule the same change adds or the `forward-rename` hits of an engine it lists, re-key a moved entry,
+  scripts/check_names.py --update-baseline      add the hits of a rule the same change adds or the `forward-rename` hits of an engine it lists or of a file moved into its forwarder paths, re-key a moved entry,
                                                 drop the fixed ones
 """
 import argparse
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -242,8 +243,19 @@ def retired_sites():
 
 
 def _newly_forwarding(base):
-    """The files an engine absent from the base's manifest forwards through: its `adapters` and `itemPaths`, expanded."""
-    return qml_modules.new_listed(base, MANIFEST, manifests.engines, lambda entry: manifests.adapter_paths({"": entry}))
+    """The files an engine absent from the base's manifest forwards through (its `adapters` and `itemPaths`, expanded), and
+    the forwarder files a rename pair against the base moved in from outside every forwarder path the base lists."""
+    newly = qml_modules.new_listed(base, MANIFEST, manifests.engines, lambda entry: manifests.adapter_paths({"": entry}))
+    text = qml_modules.file_at(base, MANIFEST)
+    if text is None:
+        return newly
+    held = manifests.adapter_paths(manifests.engines(text=text)[0])
+    pairs = subprocess.run(["git", "diff", "-M", "--name-status", base, "--"], cwd=ROOT, capture_output=True, text=True)
+    if pairs.returncode:
+        raise ValueError(f"can't list the renames since {base}: {pairs.stderr.strip()}")
+    moved = {line.split("\t")[2] for line in pairs.stdout.splitlines()
+             if line.startswith("R") and not any(manifests.within(line.split("\t")[1], p) for p in held)}
+    return newly | moved & set(qml_modules.expand(manifests.adapter_paths(manifests.engines()[0]), ".qml"))
 
 
 def check(base, files=None):

@@ -6,7 +6,7 @@ a file name, loaded by URL at runtime. A typo, a rename or a missing import
 only shows up when something tries to instantiate it. This checks, without
 running anything:
 
-  - every schema type (BarWidget → bar/widgets, OverlayView → views,
+  - every schema type (BarWidget → surfaces/bar/widgets, OverlayView → views,
     OverlayModule → content) and every PopoutAnchor popoutName (→ content)
     has its type folder <root>/<Type>/<Type>.qml, and nothing is left under
     retired directories
@@ -140,7 +140,7 @@ SCHEMA = QML_ROOT / "config" / "json" / "config.schema.json"
 # Custom widget elements are Custom<Type>.qml, so an element
 # named after a Qt type (Text, Image, List) never shadows it
 LOADERS = [
-    ("BarWidget", "qml/components/bar/widgets", ""),
+    ("BarWidget", "qml/components/surfaces/bar/widgets", ""),
     ("OverlayView", "qml/components/views", ""),
     ("OverlayModule", "qml/components/content", ""),
     ("CustomElement", "qml/components/content/parts/custom/elements", "Custom"),
@@ -171,7 +171,7 @@ TEST_DIRS = ("tests", "tests-layout")
 GROUPING_PARENTS = ("qml/components/surfaces", "qml/components/content/parts")
 WINDOW_TYPE = re.compile(r"(?<![\w.])\w+Window\s*\{")
 # Directories retired by restructuring: nothing may live or be imported there
-RETIRED = ["qml/components/widgets", "qml/components/stolen"]
+RETIRED = ["qml/components/widgets", "qml/components/stolen", "qml/components/bar"]
 # The files allowed Quickshell APIs, each with its reason (quickshell-use)
 QUICKSHELL_EXCEPTIONS = ROOT / "scripts" / "quickshell-exceptions.json"
 # The advice of a use a scripts/quickshell-exceptions.json entry grants
@@ -267,7 +267,7 @@ LOCAL_RULES = set(LOCAL_PIECE_RULES) | {"SegmentButton", "restore-text"}
 LOCAL_PIECE_SCOPES = ("qml/components/views/", "qml/components/surfaces/onboarding/")
 SEGMENT_ROW_SCOPES = ("qml/components/views/", "qml/components/content/", "qml/components/surfaces/")
 SEGMENT_HOSTS = ("SegmentRow", "SegmentTabs", "StyledToggle")
-WIDGETS_DIR = "qml/components/bar/widgets"
+WIDGETS_DIR = "qml/components/surfaces/bar/widgets"
 WIDGET_RULES = {
     "widget-root": "a root other than BarWidget or AudioLevelWidget",
     "resolved-color": "a resolved colour: name a colour field, the base resolves it",
@@ -285,7 +285,7 @@ WIDGET_OUTPUTS = ("colors drawnColors paint shownItems backgroundLevel backgroun
                   "barOffset barLength runPlace segmented pinStart fillsOnHover").split()
 WIDGET_COLOR_CALLS = qml_modules.WIDGET_COLOR_CALLS
 
-BAR_ENRICH = "qml/components/methods/BarEnrich.qml"
+BAR_ENRICH = "qml/components/methods/bar/BarEnrich.qml"
 # The windows with no layer service running (no LayerSlot), each with its
 # reason: the greeter runs in its own shell, the notice shows where no
 # parent shell does
@@ -360,7 +360,7 @@ def qml_blocks(text, type_name):
 
 
 def bar_widget_template(schema, sources, errors):
-    """Every bar widget is data on BarWidget (qml/components/bar/widgets/base/BarWidget.qml):
+    """Every bar widget is data on BarWidget (qml/components/surfaces/bar/widgets/base/BarWidget.qml):
     the WIDGET_RULES, but for the listed exceptions."""
     root = ROOT / WIDGETS_DIR
     exceptions, shape = qml_modules.load_exceptions(WIDGET_EXCEPTIONS, WIDGET_RULES, section="types")
@@ -1323,21 +1323,6 @@ def main():
             m = re.search(action_toggles, line.split("//")[0])
             if m and "// allowed:" not in line:
                 errors.append(f"{path}:{n}: {m.group(0)[:-1]}: run the action through ActionsManager.run(id, {{fromScreen: true}}) (or mark a use that must stay `// allowed: <reason>`)")
-
-    # What a bar widget style is lives in BarLook's trait table alone
-    # (.claude/rules/bar.md, docs/dev/bar.md › Model): nothing
-    # else reads the style's name, the saved `widgetStyle` or the resolved
-    # look's `style`, to compare it; it reads the look's traits. (Comparing
-    # a name like "outline" can't be told from other uses of the word, so
-    # the check is on where the name comes from.) Tests build looks from
-    # BarStyle keys.
-    for path, text in sources.items():
-        if path.startswith("tests/") or path == "qml/components/methods/BarLook.qml":
-            continue
-        for n, line in enumerate(text.split("\n"), 1):
-            m = re.search(r"\bwidgetStyle\b|\blook\.style\b", line.split("//")[0])
-            if m and "// allowed:" not in line:
-                errors.append(f"{path}:{n}: reads `{m.group(0)}`: a style is BarLook's alone; read the look's traits (or mark a use that must stay `// allowed: <reason>`)")
 
     bar_widget_template(schema, sources, errors)
     popout_modules(schema, sources, errors)

@@ -25,8 +25,8 @@ QtObject {
   property real attachLine: 0
   property real backfill: 0
   // The parent's joined ends (along its edge)
-  property bool joinStart: false
-  property bool joinEnd: false
+  property bool startJoined: false
+  property bool endJoined: false
   // The parent's box centre and its window's size: which half it's in
   property real boxCentreX: 0
   property real boxCentreY: 0
@@ -51,8 +51,8 @@ QtObject {
   // The ends of the side it may run flush to: the far edge's, not a
   // joined end, and on a top or bottom edge its bar side's where nothing's
   // joined there
-  readonly property bool freeTop: root.vertical ? !root.joinStart : root.edge === ScreenEdge.Bottom || !root._joins
-  readonly property bool freeBottom: root.vertical ? !root.joinEnd : root.edge === ScreenEdge.Top || !root._joins
+  readonly property bool freeTop: root.vertical ? !root.startJoined : root.edge === ScreenEdge.Bottom || !root._joins
+  readonly property bool freeBottom: root.vertical ? !root.endJoined : root.edge === ScreenEdge.Top || !root._joins
   // Longer than the side, it hangs past its far end: up on a bottom edge,
   // and on a side edge towards the screen's middle
   readonly property bool growsUp: root.vertical ? root.boxCentreY > root.windowHeight / 2 : root.edge === ScreenEdge.Bottom

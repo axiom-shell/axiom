@@ -685,7 +685,7 @@ hl.dispatch(hl.dsp.submap("${_captureSubmap}"))`
   onDynamicByLayoutChanged: _compaction.restart()
 
   // Hyprland's general:gaps_out per side, which it adds after every
-  // reserved zone (transparent bars subtract it, see BarPanel)
+  // reserved zone (transparent bars subtract it, see BarWindow)
   property var gapsOut: ({
       "top": 0,
       "right": 0,

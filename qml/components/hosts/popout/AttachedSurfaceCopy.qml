@@ -29,10 +29,10 @@ AttachedSurface {
   boxHeight: root.source?.boxHeight ?? 0
   boxStart: root.source?.boxStart ?? 0
   connectorGap: root.source?.connectorGap ?? 0
-  joinStart: root.source?.joinStart ?? false
-  joinEnd: root.source?.joinEnd ?? false
-  flushStart: root.source?.flushStart ?? false
-  flushEnd: root.source?.flushEnd ?? false
+  startJoined: root.source?.startJoined ?? false
+  endJoined: root.source?.endJoined ?? false
+  startFlush: root.source?.startFlush ?? false
+  endFlush: root.source?.endFlush ?? false
   flushStartThrough: root.source?.flushStartThrough ?? true
   flushEndThrough: root.source?.flushEndThrough ?? true
   detached: root.source?.detached ?? false
@@ -43,8 +43,8 @@ AttachedSurface {
   joinBackfill: root.source?.joinBackfill ?? 0
   straight: root.source?.straight ?? false
   straightJoins: root.source?.straightJoins ?? false
-  straightJoinStart: root.source?.straightJoinStart ?? straightJoins
-  straightJoinEnd: root.source?.straightJoinEnd ?? straightJoins
+  startStraightJoin: root.source?.startStraightJoin ?? straightJoins
+  endStraightJoin: root.source?.endStraightJoin ?? straightJoins
   attachFilletRadius: root.source?.attachFilletRadius ?? filletRadius
   startCornerRadius: root.source?.startCornerRadius ?? 0
   endCornerRadius: root.source?.endCornerRadius ?? 0

@@ -3,6 +3,7 @@ import QtQuick
 
 import qs.config
 import qs.components.methods
+import qs.components.methods.bar
 import qs.services.core
 
 // What the shown wallpaper is under a surface: theme.backdrop's luminance

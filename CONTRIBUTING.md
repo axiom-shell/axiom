@@ -81,8 +81,7 @@ qml/              # the shell: what Quickshell runs (qs -p qml)
     content/      # loadable panels by name: overlay modules and bar popouts
     hosts/        # where content appears: popouts, overlay pages and slots
     views/        # overlay pages by type, with their pieces in subfolders
-    bar/          # the bar; bar/widgets/ holds the bar widget types
-    surfaces/     # standalone windows (launcher, lock screen, toasts, dock, power menu, …)
+    surfaces/     # standalone windows (the bar, whose widget types are in surfaces/bar/widgets/; launcher, lock screen, toasts, dock, power menu, …)
   services/       # *Manager singletons: state and every side effect (processes, files, the compositor),
                   # grouped core/ compositor/ session/ system/ ui/ apps/ (one QML module each)
   config/         # config readers; schema/ (the config schema's YAML source), themes/, i18n/

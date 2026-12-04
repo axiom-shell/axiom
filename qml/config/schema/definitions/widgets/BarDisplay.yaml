@@ -1,5 +1,5 @@
 # The BarDisplay definition: how a bar widget draws its value
-# (components/bar/widgets/base/BarWidget, qml/components/methods/ValueGraphics.qml).
+# (components/surfaces/bar/widgets/base/BarWidget, qml/components/methods/bar/ValueGraphics.qml).
 # A built-in widget's `appearance` (WidgetBase's appearance part) narrows `style`
 # to the styles it can draw; a custom widget's `bar` offers them all.
 

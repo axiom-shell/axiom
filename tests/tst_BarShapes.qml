@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import qs.components.methods
+import qs.components.methods.bar
 
 // Caps, segments, hit tests, outline specs and box rects (BarShapes)
 TestCase {
@@ -142,13 +142,13 @@ TestCase {
       "name": "rounded",
       "ends": "shaped"
     }, "powerline", false, 1, 3, 30, 20);
-    compare([opaque.seamStart, opaque.seamEnd], [false, false]);
-    compare([clear.seamStart, clear.seamEnd], [true, true]);
+    compare([opaque.startSeam, opaque.endSeam], [false, false]);
+    compare([clear.startSeam, clear.endSeam], [true, true]);
     const alone = BarShapes.segment({
       "name": "rounded",
       "ends": "shaped"
     }, "separate", false, 0, 1, 30, 20);
-    compare([alone.seamStart, alone.seamEnd], [false, false]);
+    compare([alone.startSeam, alone.endSeam], [false, false]);
   }
 
   function test_shown_start_follows_the_cap_before() {
@@ -293,11 +293,11 @@ TestCase {
       "startCap": "slant",
       "endCap": "flat",
       "vertical": false,
-      "seamStart": false,
-      "seamEnd": false,
+      "startSeam": false,
+      "endSeam": false,
       "tab": null,
-      "openStart": false,
-      "openEnd": false
+      "startOpen": false,
+      "endOpen": false
     });
     const t = BarTabs.tab(6, 26, 0, true, [null, null]);
     const o = BarShapes.outline({
@@ -307,13 +307,13 @@ TestCase {
       "startCap": "tab",
       "endCap": "tab",
       "vertical": true,
-      "seamStart": true,
-      "seamEnd": true,
+      "startSeam": true,
+      "endSeam": true,
       "tab": t,
-      "openStart": true,
-      "openEnd": true
+      "startOpen": true,
+      "endOpen": true
     });
-    compare([o.radius, o.vertical, o.seamStart, o.seamEnd, o.openStart, o.openEnd], [6, true, true, true, true, true]);
+    compare([o.radius, o.vertical, o.startSeam, o.endSeam, o.startOpen, o.endOpen], [6, true, true, true, true, true]);
     compare(o.tab, t);
   }
 
@@ -374,6 +374,38 @@ TestCase {
       "width": 3,
       "stroke": "ends"
     }), 3);
+  }
+
+  // The band a widget's box room keeps clear of: its outline's, 0 where
+  // no box is drawn or it has no outline
+  function test_box_band() {
+    const shape = (outline, capped) => ({
+          "name": "capsule",
+          "outline": outline,
+          "capped": capped ?? true
+        });
+    compare(BarShapes.boxBand(shape({
+      "width": 2,
+      "stroke": "solid"
+    })), 2, "a 2 px solid outline");
+    compare(BarShapes.boxBand(shape({
+      "width": 1,
+      "stroke": "double"
+    })), 3, "a double's three lines");
+    compare(BarShapes.boxBand(shape(null)), 0, "no outline");
+    compare(BarShapes.boxBand({
+      "name": "tab",
+      "outline": {
+        "width": 2,
+        "stroke": "solid"
+      },
+      "capped": true
+    }), 2, "a tab: its lines are centred across, so clearing its inner stroke takes the band on both sides");
+    compare(BarShapes.boxBand(shape({
+      "width": 2,
+      "stroke": "solid"
+    }, false)), 0, "no box drawn (an unboxed style)");
+    compare(BarShapes.boxBand(null), 0, "no shape");
   }
 
   // A run's ends keep their content (here 20 px across, centred: a

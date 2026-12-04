@@ -370,7 +370,6 @@
     "members": [
       "qml/shell/",
       "qml/components/surfaces/",
-      "qml/components/bar/",
       "qml/components/hosts/window/",
       "qml/components/hosts/overlay/ReservedAreaWindow.qml",
       "qml/services/apps/ScreenshotPickState.qml",
@@ -433,7 +432,6 @@
   "$roots": [
     "qml/services",
     "qml/config",
-    "qml/components/bar",
     "qml/components/content",
     "qml/components/forms",
     "qml/components/hosts",

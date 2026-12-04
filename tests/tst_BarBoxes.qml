@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import qs.components.methods
+import qs.components.methods.bar
 
 // A widget's items as boxes of their own (BarBoxes)
 TestCase {

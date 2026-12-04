@@ -26,7 +26,7 @@ PopoutWrapperBase {
 
   required property ShellScreen screen
   required property var barConfig
-  required property QtObject panel
+  required property var barWindow
 
   // The window showing the popout, a layer surface along the bar's edge,
   // on the Overlay layer, over the bar: a detached box (a transparent
@@ -130,7 +130,7 @@ PopoutWrapperBase {
 
   FocusGrab {
     id: focusGrab
-    windows: [root.window, root.panel].concat(SurfaceManager.modalWindows)
+    windows: [root.window, root.barWindow].concat(SurfaceManager.modalWindows)
     active: root.wantsKeyboardFocus
     onCleared: root.currentItem?.focusLost?.()
   }
@@ -233,7 +233,7 @@ PopoutWrapperBase {
     screen: root.screen
     claim: root.claim
     edge: ScreenEdge.fromName(root.barConfig.edgeName)
-    followPanel: root.panel
+    followWindow: root.barWindow
     alongStart: root.barConfig.vertical ? mainPopup.barOrigin.y : mainPopup.barOrigin.x
     centre: root.anchorCentre
     aligned: mainPopup.alignedBoxStart
@@ -260,10 +260,8 @@ PopoutWrapperBase {
   // Where the popout attaches, measured from the bar's outer edge
   // (EdgePlacement.attachFromBar)
   readonly property real attachAt: placement.attachFromBar
-  // Read through a var: screenOrigin is BarPanel's, not QtObject's
-  readonly property var _panel: root.panel
   // The bar window's thickness (more than the bar's extent with pills)
-  readonly property real panelThickness: root.panel?.thickness ?? root.barConfig.extent
+  readonly property real barWindowThickness: root.barWindow?.thickness ?? root.barConfig.depth
   // How far back from its attach edge a detached box's window edge lies:
   // the screen edge (EdgePlacement.slideFrom)
   readonly property real slideDistance: surface.detached ? placement.slideFrom : 0
@@ -368,7 +366,7 @@ PopoutWrapperBase {
   onScreenChanged: _registerGrabPartners()
 
   // Ignoring what others reserve, it starts at the screen's edge, so where
-  // things are in it follows from where the bar is (BarPanel.screenPlaced)
+  // things are in it follows from where the bar is (BarWindow.screenPlaced)
   // alone: along the bar it spans the whole screen, and across it reaches
   // from the screen's edge past the box.
   PanelWindow {
@@ -400,7 +398,7 @@ PopoutWrapperBase {
     readonly property var popoutHost: root.submenu
 
     // Where the bar window is on the screen, else where it most likely is
-    readonly property point barOrigin: root._panel?.screenPlaced ?? Qt.point(0, 0)
+    readonly property point barOrigin: root.barWindow?.screenPlaced ?? Qt.point(0, 0)
     // Where this window is on the screen: at its edge
     readonly property point windowOrigin: Qt.point(root.barConfig.right ? root.screen.width - width : 0, root.barConfig.bottom ? root.screen.height - height : 0)
     // Along the bar, bar-window coordinates to this window's
@@ -449,7 +447,7 @@ PopoutWrapperBase {
       } else if (root.barConfig.right) {
         // Mirror of the left case: measured from the bar's outer edge,
         // not relative to the anchor (tray icons are narrower than modules)
-        return root.panelThickness - root.surfaceFrom + surface.backfill - surface.implicitWidth;
+        return root.barWindowThickness - root.surfaceFrom + surface.backfill - surface.implicitWidth;
       } else {
         return mainPopup.shownAlongPos;
       }
@@ -461,7 +459,7 @@ PopoutWrapperBase {
       if (root.barConfig.top) {
         return root.surfaceFrom - surface.backfill;
       } else if (root.barConfig.bottom) {
-        return root.panelThickness - root.surfaceFrom + surface.backfill - surface.implicitHeight;
+        return root.barWindowThickness - root.surfaceFrom + surface.backfill - surface.implicitHeight;
       } else {
         return mainPopup.shownAlongPos;
       }
@@ -492,7 +490,7 @@ PopoutWrapperBase {
     // from the bar, and a window growing while it shows is drawn for a
     // frame with its old contents squeezed into the new size
     readonly property bool wholeDepth: root.spareBefore || !root.barConfig.vertical
-    readonly property real _barNear: root.barConfig.vertical ? (root.barConfig.right ? root.screen.width - barOrigin.x - root.panelThickness : barOrigin.x) : (root.barConfig.bottom ? root.screen.height - barOrigin.y - root.panelThickness : barOrigin.y)
+    readonly property real _barNear: root.barConfig.vertical ? (root.barConfig.right ? root.screen.width - barOrigin.x - root.barWindowThickness : barOrigin.x) : (root.barConfig.bottom ? root.screen.height - barOrigin.y - root.barWindowThickness : barOrigin.y)
     readonly property real depth: wholeDepth ? (root.barConfig.vertical ? root.screen.width : root.screen.height) : _barNear + root.surfaceFrom - surface.backfill + (root.barConfig.vertical ? surface.implicitWidth : surface.implicitHeight) + root.spareAcross
     implicitWidth: root.barConfig.vertical ? depth : 0
     implicitHeight: root.barConfig.vertical ? 0 : depth
@@ -561,7 +559,7 @@ PopoutWrapperBase {
     active: still.showing && !root.isClosing && root.claimed && placement.stretchReady
     // Where the bar window is on screen (null until known): the surface is
     // at (barX, barY) in its coordinates, in either window
-    readonly property var barOrigin: root._panel?.screenOrigin ?? null
+    readonly property var barOrigin: root.barWindow?.screenOrigin ?? null
     boxWidth: root.shownBoxWidth
     // A submenu's stretch: along the bar on a vertical one, away from it
     // on a horizontal one

@@ -44,7 +44,7 @@ var rows = [
     "expect": {
       "bars": [
         {
-          "extent": 34,
+          "depth": 34,
           "zone": 27,
           "kind": "solid",
           "edgeName": "top",
@@ -71,7 +71,7 @@ var rows = [
     "expect": {
       "bars": [
         {
-          "extent": 34,
+          "depth": 34,
           "zone": 27,
           "kind": "solid",
           "edgeName": "top",
@@ -238,7 +238,7 @@ var rows = [
           "id": "top",
           "ends": {
             "start": {
-              "kind": "solidBar",
+              "kind": "solid",
               "joinable": true,
               "held": false,
               "reach": 1,
@@ -329,7 +329,7 @@ var rows = [
       "bars": [
         {
           "id": "all@DP-1",
-          "monitor": "DP-1"
+          "screenName": "DP-1"
         }
       ]
     }
@@ -364,6 +364,57 @@ var rows = [
           "layerRank": 0,
           "attachId": "inner",
           "layerNamespace": "axiom-bar-pill-long"
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-15",
+    "why": "a bar names its kind and its depth, and the depth is not called extent",
+    "call": "model",
+    "fixture": "topIslandBottomIslandPillsLeftTransparent",
+    "expect": {
+      "bars": [
+        {
+          "id": "top",
+          "kind": "island",
+          "depth": 46,
+          "extent": {
+            "$absent": true
+          }
+        },
+        {
+          "id": "bottom",
+          "kind": "islandPills",
+          "depth": 46,
+          "extent": {
+            "$absent": true
+          }
+        },
+        {
+          "id": "left",
+          "kind": "none",
+          "depth": 34,
+          "extent": {
+            "$absent": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-16",
+    "why": "a bar names its screen screenName, and the config's monitor key is not carried",
+    "call": "model",
+    "fixture": "topIsland",
+    "expect": {
+      "bars": [
+        {
+          "id": "top",
+          "screenName": "DP-1",
+          "monitor": {
+            "$absent": true
+          }
         }
       ]
     }

@@ -123,7 +123,7 @@ OnboardingPage {
         "description": I18n.tr("One bar along the edge")
       },
       {
-        "value": "transparent",
+        "value": "none",
         "surface": "none",
         "floating": false,
         "icon": "blur_on",
@@ -131,7 +131,7 @@ OnboardingPage {
         "description": I18n.tr("Widgets on the wallpaper")
       },
       {
-        "value": "floating",
+        "value": "island",
         "surface": "bar",
         "floating": true,
         "icon": "toolbar",
@@ -139,7 +139,7 @@ OnboardingPage {
         "description": I18n.tr("One bar held off the edge")
       },
       {
-        "value": "floatingPills",
+        "value": "islandPills",
         "surface": "pills",
         "floating": true,
         "icon": "more_horiz",

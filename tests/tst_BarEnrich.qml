@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import qs.components.methods
+import qs.components.methods.bar
 import "bar/Fixtures.js" as Fixtures
 
 // BarEnrich's pure rules: a type's Auto color fields from the schema, the
@@ -201,12 +201,12 @@ TestCase {
         "surface": surface,
         "floating": floating
       });
-    compare(kind("none", true), "transparent", "no surface never floats");
-    compare(kind("none", false), "transparent");
+    compare(kind("none", true), "none", "no surface never floats");
+    compare(kind("none", false), "none");
     compare(kind("pills", false), "pills");
-    compare(kind("pills", true), "floatingPills");
+    compare(kind("pills", true), "islandPills");
     compare(kind("bar", false), "solid");
-    compare(kind("bar", true), "floating");
+    compare(kind("bar", true), "island");
   }
 
   function test_reserve_trim() {
@@ -218,9 +218,9 @@ TestCase {
             } : null
           }
         });
-    compare(BarEnrich.reserveTrim(bar("transparent", ""), 10), 10, "transparent: its gaps_out");
-    compare(BarEnrich.reserveTrim(bar("transparent", "outer"), 10), 10, "an outer line is no inner edge");
-    compare(BarEnrich.reserveTrim(bar("transparent", "inner"), 10), 0, "an inner line is the edge");
+    compare(BarEnrich.reserveTrim(bar("none", ""), 10), 10, "transparent: its gaps_out");
+    compare(BarEnrich.reserveTrim(bar("none", "outer"), 10), 10, "an outer line is no inner edge");
+    compare(BarEnrich.reserveTrim(bar("none", "inner"), 10), 0, "an inner line is the edge");
     compare(BarEnrich.reserveTrim(bar("solid", ""), 10), 0, "a surface reserves its extent");
   }
 
@@ -324,7 +324,7 @@ TestCase {
     const bar = Fixtures.bar({
       "surface": "none"
     }, env);
-    compare(bar.scrimReach, Math.ceil(bar.extent / 2));
+    compare(bar.scrimReach, Math.ceil(bar.depth / 2));
     verify(bar.scrim > 0, "a checker wallpaper is shaded");
     const solid = Fixtures.bar({
       "surface": "solid"

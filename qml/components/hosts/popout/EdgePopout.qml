@@ -301,20 +301,20 @@ PopoutWrapperBase {
 
   // The natural box centred at `position`: an end joins when the box would
   // be pushed back from that edge, or leave less than a connector gap
-  // between its fillet and it (EdgePlacement.joinStart/joinEnd)
+  // between its fillet and it (EdgePlacement.startJoined/endJoined)
   readonly property real naturalBox: reachLength + contentPadding * 2
-  readonly property bool joinStart: placement.joinStart
-  readonly property bool joinEnd: placement.joinEnd
+  readonly property bool startJoined: placement.startJoined
+  readonly property bool endJoined: placement.endJoined
 
   // Largest content box that fits along the edge: from stroke to stroke
   // when both ends join, else keeping its inset from each end that
   // doesn't, as the clamp in place does; on a floating bar's island, no
   // further than islands reach (the box starts where they do)
   readonly property real maxBoxLength: {
-    const start = root.joinStart ? placement.joinFrom : placement.lo;
-    const end = root.joinEnd ? placement.joinTo : placement.hi;
+    const start = root.startJoined ? placement.joinStart : placement.lo;
+    const end = root.endJoined ? placement.joinEnd : placement.hi;
     if (placement.atIsland)
-      return Math.min(end, placement.islandTo) - Math.max(start, placement.islandFrom);
+      return Math.min(end, placement.islandEnd) - Math.max(start, placement.islandStart);
     return end - start;
   }
 

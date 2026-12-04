@@ -116,7 +116,7 @@ QtObject {
   // a type is a folder <root>/<Type>/ with <Type>.qml. A content name with
   // a slash names another file in a type's folder ("Submenu/MenuSubmenu").
   function widgetUrl(type) {
-    return "file://" + root.axiomPath + "components/bar/widgets/" + type + "/" + type + ".qml";
+    return "file://" + root.axiomPath + "components/surfaces/bar/widgets/" + type + "/" + type + ".qml";
   }
   function contentUrl(name) {
     const file = String(name).includes("/") ? name : name + "/" + name;

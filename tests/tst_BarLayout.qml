@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import qs.components.methods
+import qs.components.methods.bar
 
 TestCase {
   name: "BarLayout"
@@ -32,28 +32,28 @@ TestCase {
     compare(s[1].offset, 400, "the center stays centered on the bar");
     // Squeezed into what both margins leave
     const t = BarLayout.layoutSections([300, 0, 300], [100, 0, 100], 600, [10, 70], 0, false);
-    compare(t[0].extent + t[2].extent, 520);
-    compare(t[2].offset + t[2].extent, 530);
+    compare(t[0].length + t[2].length, 520);
+    compare(t[2].offset + t[2].length, 530);
     // Overflow measures the same room
     compare(BarLayout.overflowHidden([[m(300)], [], [m(230)]], 600, [10, 70], 0, 0, false)[2].length, 1);
     compare(BarLayout.overflowHidden([[m(300)], [], [m(230)]], 600, 10, 0, 0, false)[2].length, 0);
   }
 
   function test_span() {
-    compare(BarLayout.span([], 4), 0);
-    compare(BarLayout.span([10], 4), 10);
-    compare(BarLayout.span([10, 20, 30], 4), 68);
+    compare(BarLayout.lengthOf([], 4), 0);
+    compare(BarLayout.lengthOf([10], 4), 10);
+    compare(BarLayout.lengthOf([10, 20, 30], 4), 68);
     // Zero sizes take no spacing
-    compare(BarLayout.span([10, 0, 30, 0], 4), 44);
+    compare(BarLayout.lengthOf([10, 0, 30, 0], 4), 44);
   }
 
   function test_span_spacers() {
     // A spacer lies in the gap between two widgets: collapsed, one gap
-    compare(BarLayout.span([10, 0, 30], 4, [false, true, false]), 44);
-    compare(BarLayout.span([10, 20, 30], 4, [false, true, false]), 64);
+    compare(BarLayout.lengthOf([10, 0, 30], 4, [false, true, false]), 44);
+    compare(BarLayout.lengthOf([10, 20, 30], 4, [false, true, false]), 64);
     // At an end it takes its own size, no gap
-    compare(BarLayout.span([5, 10], 4, [true, false]), 15);
-    compare(BarLayout.span([10, 0], 4, [false, true]), 10);
+    compare(BarLayout.lengthOf([5, 10], 4, [true, false]), 15);
+    compare(BarLayout.lengthOf([10, 0], 4, [false, true]), 10);
   }
 
   function test_divider_gap() {
@@ -71,11 +71,11 @@ TestCase {
     // 1000 long, margin 10, gap 5: ends hug the margins, center centered
     const s = BarLayout.layoutSections([100, 200, 100], [100, 200, 100], 1000, 10, 5, false);
     compare(s[0].offset, 10);
-    compare(s[0].extent, 100);
+    compare(s[0].length, 100);
     compare(s[1].offset, 400);
-    compare(s[1].extent, 200);
+    compare(s[1].length, 200);
     compare(s[2].offset, 890);
-    compare(s[2].extent, 100);
+    compare(s[2].length, 100);
   }
 
   function test_layout_sections_center_slides() {
@@ -88,7 +88,7 @@ TestCase {
     // Locked, the center stays dead center and the left squeezes instead
     const s = BarLayout.layoutSections([500, 200, 0], [100, 200, 0], 1000, 0, 10, true);
     compare(s[1].offset, 400);
-    compare(s[0].extent, 390);
+    compare(s[0].length, 390);
   }
 
   function test_layout_sections_spacers_reach_the_center() {
@@ -96,15 +96,15 @@ TestCase {
     // the right one without keeps its own length
     const s = BarLayout.layoutSections([100, 200, 100], [100, 200, 100], 1000, 10, 5, true, undefined, [1, 0, 0]);
     compare(s[0].offset, 10);
-    compare(s[0].extent, 385);
+    compare(s[0].length, 385);
     compare(s[1].offset, 400);
     compare(s[2].offset, 890);
-    compare(s[2].extent, 100);
+    compare(s[2].length, 100);
     // Both sides: each reaches the center
     const both = BarLayout.layoutSections([100, 200, 100], [100, 200, 100], 1000, 10, 5, true, undefined, [1, 0, 2]);
-    compare(both[0].extent, 385);
+    compare(both[0].length, 385);
     compare(both[2].offset, 605);
-    compare(both[2].extent, 385);
+    compare(both[2].length, 385);
   }
 
   // Unlocked, with spacers: nothing is centered; every spacer on the bar
@@ -112,11 +112,11 @@ TestCase {
   function test_layout_sections_unlocked_spacers_share_the_bar() {
     // 1000 - 2 × 10 margin - 400 - 2 × 5 gap = 570 free: 190 each
     const s = BarLayout.layoutSections([100, 200, 100], [100, 200, 100], 1000, 10, 5, false, undefined, [1, 1, 1]);
-    compare(s[0].extent, 290);
+    compare(s[0].length, 290);
     compare(s[1].offset, 305);
-    compare(s[1].extent, 390);
+    compare(s[1].length, 390);
     compare(s[2].offset, 700);
-    compare(s[2].offset + s[2].extent, 990);
+    compare(s[2].offset + s[2].length, 990);
     // No spacers: the center is centered as ever
     compare(BarLayout.layoutSections([100, 200, 100], [100, 200, 100], 1000, 10, 5, false, undefined, [0, 0, 0])[1].offset, 400);
   }
@@ -126,26 +126,26 @@ TestCase {
     // the side only reaching it
     const s = BarLayout.layoutSections([300, 200, 0], [300, 200, 0], 1000, 0, 10, true, undefined, [1, 0, 0]);
     compare(s[1].offset, 400);
-    compare(s[0].extent, 390);
+    compare(s[0].length, 390);
     // Unlocked, nothing is centered: the left spacer takes the room and
     // the center packs against the end
     const t = BarLayout.layoutSections([500, 200, 0], [500, 200, 0], 1000, 0, 10, false, undefined, [1, 0, 0]);
     compare(t[1].offset, 800);
-    compare(t[0].extent, 790);
+    compare(t[0].length, 790);
   }
 
   function test_layout_sections_spacers_share_with_no_center() {
     // 1000 - 2 × 10 margin - 100 - 100 - a 5 gap = 775 free: one spacer
     // left and three right share it 1:3
     const s = BarLayout.layoutSections([100, 0, 100], [100, 0, 100], 1000, 10, 5, false, undefined, [1, 0, 3]);
-    compare(s[0].extent, 100 + 775 / 4);
+    compare(s[0].length, 100 + 775 / 4);
     compare(s[2].offset, 10 + 100 + 775 / 4 + 5);
-    compare(s[2].offset + s[2].extent, 990);
+    compare(s[2].offset + s[2].length, 990);
     // A spacer on one side only: that side takes it all
     const one = BarLayout.layoutSections([100, 0, 100], [100, 0, 100], 1000, 10, 5, false, undefined, [0, 0, 1]);
-    compare(one[0].extent, 100);
+    compare(one[0].length, 100);
     compare(one[2].offset, 115);
-    compare(one[2].extent, 875);
+    compare(one[2].length, 875);
   }
 
   function test_section_rooms() {
@@ -188,17 +188,17 @@ TestCase {
     // Locked: centered too, the right half losing the divider's room
     const locked = BarLayout.layoutSections([0, 200, 600], [0, 200, 0], 1000, 0, 10, true, hang);
     compare(locked[1].offset, 415);
-    compare(locked[2].extent, 375);
+    compare(locked[2].length, 375);
   }
 
   function test_layout_sections_squeeze_and_scale() {
     // 300 of room: 400 preferred squeezed halfway to the 200 minimum
     const squeezed = BarLayout.layoutSections([200, 0, 200], [100, 0, 100], 300, 0, 0, false);
-    compare(squeezed[0].extent, 150);
-    compare(squeezed[2].extent, 150);
+    compare(squeezed[0].length, 150);
+    compare(squeezed[2].length, 150);
     // 100 of room: even the minimums don't fit, so they're scaled down
     const scaled = BarLayout.layoutSections([200, 0, 200], [100, 0, 100], 100, 0, 0, false);
-    compare(scaled[0].extent, 50);
+    compare(scaled[0].length, 50);
   }
 
   function test_overflow_hidden_nothing_when_it_fits() {
@@ -357,7 +357,7 @@ TestCase {
   }
 
   function test_run_places() {
-    const places = BarLayout.runPlaces([true, false, true, true]);
+    const places = BarLayout.runPositions([true, false, true, true]);
     compare(places[1], null);
     compare(places[0], {
       "run": 0,
@@ -372,7 +372,7 @@ TestCase {
   }
 
   function test_run_places_skip_widgets_showing_nothing() {
-    const places = BarLayout.runPlaces([true, null, true]);
+    const places = BarLayout.runPositions([true, null, true]);
     compare(places[1], null);
     compare(places[2], {
       "run": 0,
@@ -384,7 +384,7 @@ TestCase {
   // A section end joining the next section's run: the run reaching it
   // counts one more member there, so its widget takes a middle place
   function test_run_places_joined_ends() {
-    const places = BarLayout.runPlaces([null, true, true, false, true, null], true, true);
+    const places = BarLayout.runPositions([null, true, true, false, true, null], true, true);
     compare(places[1], {
       "run": 0,
       "index": 1,
@@ -398,7 +398,7 @@ TestCase {
     });
     // A run not reaching the joined end (a widget with no background
     // faces it) stays as it is
-    const loose = BarLayout.runPlaces([false, true, true, false], true, true);
+    const loose = BarLayout.runPositions([false, true, true, false], true, true);
     compare(loose[1], {
       "run": 0,
       "index": 0,
@@ -460,11 +460,11 @@ TestCase {
     });
     const s = BarLayout.layoutSections([300, 200, 100], [300, 200, 100], 1000, 0, gaps, true, undefined, [1, 0, 1]);
     compare(s[1].offset, 400);
-    compare(s[0].extent, 400);
+    compare(s[0].length, 400);
     compare(s[2].offset, 610);
     compare(BarLayout.sectionRooms([300, 200, 100], 1000, 0, gaps, true), [400, 1000, 390]);
     // A number is every boundary's gap, as before
-    compare(BarLayout.layoutSections([300, 200, 100], [300, 200, 100], 1000, 0, 10, true, undefined, [1, 0, 1])[0].extent, 390);
+    compare(BarLayout.layoutSections([300, 200, 100], [300, 200, 100], 1000, 0, 10, true, undefined, [1, 0, 1])[0].length, 390);
   }
 
   // Which center group stays centered: between the outer spacers, else
@@ -474,26 +474,26 @@ TestCase {
       "start": 0,
       "end": 1,
       "leadFills": 0,
-      "tailFills": 0
+      "trailFills": 0
     });
     compare(BarLayout.centerSplit([m(10), m(10), m(10), spacer(), m(10)]), {
       "start": 0,
       "end": 2,
       "leadFills": 0,
-      "tailFills": 1
+      "trailFills": 1
     });
     compare(BarLayout.centerSplit([m(10), spacer(), m(10), m(10)]), {
       "start": 2,
       "end": 3,
       "leadFills": 1,
-      "tailFills": 0
+      "trailFills": 0
     });
-    compare(BarLayout.centerSplit([m(10), spacer(), m(10)]).tailFills, 1);
+    compare(BarLayout.centerSplit([m(10), spacer(), m(10)]).trailFills, 1);
     compare(BarLayout.centerSplit([m(10), spacer(), m(10), spacer(), m(10)]), {
       "start": 2,
       "end": 2,
       "leadFills": 1,
-      "tailFills": 1
+      "trailFills": 1
     });
   }
 
@@ -504,9 +504,9 @@ TestCase {
     compare(BarLayout.centerParts(measures, [true, true, true, true], 5, "pref"), {
       "lead": 0,
       "core": 85,
-      "tail": 49,
+      "trail": 49,
       "leadFills": 0,
-      "tailFills": 1
+      "trailFills": 1
     });
     // Its spacers' weights: the share after the pinned group to the spacer
     // after it
@@ -516,41 +516,41 @@ TestCase {
   // A center spacer pushes the center's outer group to the side; the
   // pinned group stays dead center
   function test_layout_sections_center_spacers() {
-    const parts = {
+    const centerParts = {
       "lead": 0,
       "core": 120,
-      "tail": 40,
+      "trail": 40,
       "leadFills": 0,
-      "tailFills": 1
+      "trailFills": 1
     };
-    const s = BarLayout.layoutSections([100, 160, 100], [100, 160, 100], 1000, 0, 10, true, undefined, [0, 0, 0], parts);
-    compare(s[0].extent, 100);
+    const s = BarLayout.layoutSections([100, 160, 100], [100, 160, 100], 1000, 0, 10, true, undefined, [0, 0, 0], centerParts);
+    compare(s[0].length, 100);
     compare(s[1].offset, 440);
-    compare(s[1].tailShare, 290);
-    compare(s[1].extent, 450);
+    compare(s[1].trailShare, 290);
+    compare(s[1].length, 450);
     compare(s[2].offset, 900);
     // The editor's rooms: each side's half beside the pinned group and the
     // outer group pushed onto it
-    compare(BarLayout.sectionRooms([100, 160, 100], 1000, 0, 10, true, undefined, parts), [430, 1000, 390]);
+    compare(BarLayout.sectionRooms([100, 160, 100], 1000, 0, 10, true, undefined, centerParts), [430, 1000, 390]);
     // Unlocked: the center's spacer shares the bar's room with any others
-    const u = BarLayout.layoutSections([100, 160, 100], [100, 160, 100], 1000, 0, 10, false, undefined, [0, 1, 0], parts);
+    const u = BarLayout.layoutSections([100, 160, 100], [100, 160, 100], 1000, 0, 10, false, undefined, [0, 1, 0], centerParts);
     compare(u[1].offset, 110);
-    compare(u[1].extent, 780);
+    compare(u[1].length, 780);
     compare(u[1].leadShare, undefined);
     compare(u[2].offset, 900);
   }
 
   // A side's spacer and the center's beside it share the half equally
   function test_layout_sections_center_and_side_spacers_share() {
-    const parts = {
+    const centerParts = {
       "lead": 0,
       "core": 100,
-      "tail": 0,
+      "trail": 0,
       "leadFills": 1,
-      "tailFills": 0
+      "trailFills": 0
     };
-    const s = BarLayout.layoutSections([100, 100, 0], [100, 100, 0], 1000, 0, 10, true, undefined, [1, 0, 0], parts);
-    compare(s[0].extent, 270);
+    const s = BarLayout.layoutSections([100, 100, 0], [100, 100, 0], 1000, 0, 10, true, undefined, [1, 0, 0], centerParts);
+    compare(s[0].length, 270);
     compare(s[1].offset, 280);
     compare(s[1].leadShare, 170);
     compare(s[1].offset + s[1].leadShare, 450);
@@ -591,7 +591,7 @@ TestCase {
     const gaps = BarLayout.boundaryGaps(BarLayout.sectionJoins(measures, true), 10, 0);
     compare(gaps.lr, 0);
     const s = BarLayout.layoutSections([495, 0, 500], [495, 0, 500], 1000, 0, gaps, true, undefined, [1, 0, 0]);
-    compare([s[0].extent, s[2].extent], [500, 500]);
+    compare([s[0].length, s[2].length], [500, 500]);
     compare(BarLayout.overflowHidden(measures, 1000, 0, gaps, 0, true), [[], [], []]);
     compare(BarLayout.sectionRooms([495, 0, 500], 1000, 0, gaps, true), [500, 1000, 500]);
   }
@@ -607,10 +607,10 @@ TestCase {
   }
 
   function test_join_groups() {
-    compare(BarLayout.joinGroups([], 4), []);
+    compare(BarLayout.mergeGroups([], 4), []);
     // Out of order; 100..150 and 154..200 are 4 apart (joined), 260 is
     // 60 past: its own
-    compare(BarLayout.joinGroups([
+    compare(BarLayout.mergeGroups([
       {
         "start": 260,
         "end": 300
@@ -635,8 +635,8 @@ TestCase {
         "members": [0]
       }
     ]);
-    // 5 apart is past a joinGap of 4
-    compare(BarLayout.joinGroups([
+    // 5 apart is past a mergeGap of 4
+    compare(BarLayout.mergeGroups([
       {
         "start": 0,
         "end": 10
@@ -664,9 +664,9 @@ TestCase {
       }
     ];
     // Grown by 5; the end ones reach within 1.5 of the ends and join them
-    compare(BarLayout.pillRects(groups, 5, 20, 1.5, 1000, [true, true]).map(r => [r.start, r.length, r.joinStart, r.joinEnd]), [[0, 105, true, false], [395, 110, false, false], [895, 105, false, true]]);
+    compare(BarLayout.pillRects(groups, 5, 20, 1.5, 1000, [true, true]).map(r => [r.start, r.length, r.startJoined, r.endJoined]), [[0, 105, true, false], [395, 110, false, false], [895, 105, false, true]]);
     // An end held clear of another bar (not joinable): a free end there
-    compare(BarLayout.pillRects(groups, 5, 20, 1.5, 1000, [false, true]).map(r => [r.start, r.length, r.joinStart, r.joinEnd]), [[0, 105, false, false], [395, 110, false, false], [895, 105, false, true]]);
+    compare(BarLayout.pillRects(groups, 5, 20, 1.5, 1000, [false, true]).map(r => [r.start, r.length, r.startJoined, r.endJoined]), [[0, 105, false, false], [395, 110, false, false], [895, 105, false, true]]);
     // Pills less than `apart` apart (no room for their fillets) are one
     const close = BarLayout.pillRects([
       {
@@ -696,8 +696,8 @@ TestCase {
       {
         "start": 10,
         "length": 980,
-        "joinStart": false,
-        "joinEnd": false
+        "startJoined": false,
+        "endJoined": false
       }
     ]);
   }
@@ -724,8 +724,8 @@ TestCase {
       }
     ], 6, 10, 990, false);
     compare(rects.map(r => [r.start, r.start + r.length]), [[10, 81], [109, 166], [894, 990]]);
-    // 81 to 109 is 28 apart: they stay apart (joining is joinGroups')
-    verify(rects.every(r => !r.joinStart && !r.joinEnd));
+    // 81 to 109 is 28 apart: they stay apart (joining is mergeGroups')
+    verify(rects.every(r => !r.startJoined && !r.endJoined));
   }
 
   function test_stretch_islands_stretched_back_over_others_joins_the_edge() {
@@ -750,11 +750,11 @@ TestCase {
         "index": 1,
         "start": 0,
         "end": 1000,
-        "joinStart": true,
-        "joinEnd": true
+        "startJoined": true,
+        "endJoined": true
       }
     ], 10);
-    compare(shapes.map(r => [r.start, r.length, r.joinStart, r.joinEnd, r.squareStart, r.squareEnd]), [[0, 1000, true, true, false, false]]);
+    compare(shapes.map(r => [r.start, r.length, r.startJoined, r.endJoined, r.startSquare, r.endSquare]), [[0, 1000, true, true, false, false]]);
   }
 
   function test_stretch_islands_grows_squares_and_merges() {
@@ -775,20 +775,20 @@ TestCase {
         "index": 0,
         "start": 80,
         "end": 250,
-        "squareStart": true
+        "startSquare": true
       }
     ], 10);
-    compare(apart.map(r => [r.start, r.length, r.squareStart, r.squareEnd]), [[80, 170, true, false], [300, 100, false, false]]);
+    compare(apart.map(r => [r.start, r.length, r.startSquare, r.endSquare]), [[80, 170, true, false], [300, 100, false, false]]);
     // Stretched to 295: within 10 of the next, so they draw as one
     const joined = BarLayout.stretchIslands(rects, [
       {
         "index": 0,
         "start": 100,
         "end": 295,
-        "squareEnd": true
+        "endSquare": true
       }
     ], 10);
-    compare(joined.map(r => [r.start, r.length, r.squareStart, r.squareEnd]), [[100, 300, false, false]]);
+    compare(joined.map(r => [r.start, r.length, r.startSquare, r.endSquare]), [[100, 300, false, false]]);
   }
 
   function test_stretch_of_combines_owners() {
@@ -800,8 +800,8 @@ TestCase {
         "index": 0,
         "start": 90,
         "end": 200,
-        "squareStart": true,
-        "squareEnd": false
+        "startSquare": true,
+        "endSquare": false
       },
       {
         "index": 1,
@@ -812,19 +812,19 @@ TestCase {
         "index": 0,
         "start": 120,
         "end": 260,
-        "squareStart": false,
-        "squareEnd": true
+        "startSquare": false,
+        "endSquare": true
       }
     ], 0);
-    compare([both.start, both.end, both.squareStart, both.squareEnd], [90, 260, true, true]);
+    compare([both.start, both.end, both.startSquare, both.endSquare], [90, 260, true, true]);
   }
   function test_end_reaches_nothing_asked() {
     const rects = [
       {
         "start": 0,
         "length": 50,
-        "joinStart": true,
-        "joinEnd": false
+        "startJoined": true,
+        "endJoined": false
       }
     ];
     const r = BarLayout.endReaches(rects, [], 1000, 12, 20);
@@ -838,14 +838,14 @@ TestCase {
       {
         "start": 0,
         "length": 50,
-        "joinStart": true,
-        "joinEnd": false
+        "startJoined": true,
+        "endJoined": false
       },
       {
         "start": 900,
         "length": 100,
-        "joinStart": false,
-        "joinEnd": true
+        "startJoined": false,
+        "endJoined": true
       }
     ];
     const r = BarLayout.endReaches(rects, [
@@ -863,11 +863,11 @@ TestCase {
     compare(r.stretches[0].index, 0);
     compare(r.stretches[0].start, 0);
     compare(r.stretches[0].end, 80, "on to where it's asked");
-    verify(r.stretches[0].joinStart);
+    verify(r.stretches[0].startJoined);
     compare(r.stretches[1].index, 1);
     compare(r.stretches[1].start, 900, "already past it");
     compare(r.stretches[1].end, 1000);
-    verify(r.stretches[1].joinEnd);
+    verify(r.stretches[1].endJoined);
     verify(r.straightStart && !r.straightEnd);
   }
 
@@ -876,8 +876,8 @@ TestCase {
       {
         "start": 90,
         "length": 50,
-        "joinStart": false,
-        "joinEnd": false
+        "startJoined": false,
+        "endJoined": false
       }
     ];
     const r = BarLayout.endReaches(rects, [
@@ -889,7 +889,7 @@ TestCase {
     compare(r.rects.length, 1, "within merge of the reach: no stub");
     compare(r.stretches[0].start, 0);
     compare(r.stretches[0].end, 140, "keeping its own end");
-    verify(r.stretches[0].joinStart);
+    verify(r.stretches[0].startJoined);
   }
 
   function test_end_reaches_adds_stubs() {
@@ -897,8 +897,8 @@ TestCase {
       {
         "start": 400,
         "length": 200,
-        "joinStart": false,
-        "joinEnd": false
+        "startJoined": false,
+        "endJoined": false
       }
     ];
     const r = BarLayout.endReaches(rects, [
@@ -918,10 +918,10 @@ TestCase {
     compare(r.rects.length, 3);
     compare(r.rects[0].start, 0);
     compare(r.rects[0].length, 20);
-    verify(r.rects[0].joinStart);
+    verify(r.rects[0].startJoined);
     compare(r.rects[1].start, 400, "the pill between keeps its place");
     compare(r.rects[2].start, 980);
-    verify(r.rects[2].joinEnd);
+    verify(r.rects[2].endJoined);
     compare(r.stretches[0].end, 80);
     compare(r.stretches[1].index, 2);
     compare(r.stretches[1].start, 850, "as far as the furthest asks");
@@ -930,9 +930,9 @@ TestCase {
     const drawn = BarLayout.stretchIslands(r.rects, r.stretches, 12);
     compare(drawn.length, 3);
     compare(drawn[0].length, 80);
-    verify(drawn[0].joinStart);
+    verify(drawn[0].startJoined);
     compare(drawn[2].start, 850);
-    verify(drawn[2].joinEnd);
+    verify(drawn[2].endJoined);
   }
 
   function test_end_reaches_stub_grows_with_the_request() {
@@ -942,8 +942,8 @@ TestCase {
       {
         "start": 400,
         "length": 200,
-        "joinStart": false,
-        "joinEnd": false
+        "startJoined": false,
+        "endJoined": false
       }
     ];
     const r = BarLayout.endReaches(rects, [
@@ -999,30 +999,30 @@ TestCase {
         "index": 1,
         "start": 380,
         "end": 650,
-        "squareEnd": true
+        "endSquare": true
       },
       {
         "index": 0,
         "start": 0,
         "end": 140,
-        "joinStart": true
+        "startJoined": true
       }
     ], 1000);
     compare(shown.length, 2);
     compare(shown[0].index, 0);
-    verify(shown[0].joinStart, "joined once it reaches the end");
+    verify(shown[0].startJoined, "joined once it reaches the end");
     compare(shown[1].start, 380);
     compare(shown[1].end, 650);
-    verify(shown[1].squareEnd);
+    verify(shown[1].endSquare);
     // Joining an end it hasn't reached yet: not joined
     verify(!BarLayout.shownStretches(rects, [
       {
         "index": 1,
         "start": 380,
         "end": 980,
-        "joinEnd": true
+        "endJoined": true
       }
-    ], 1000)[0].joinEnd);
+    ], 1000)[0].endJoined);
   }
 
   function test_pill_index() {
@@ -1129,8 +1129,8 @@ TestCase {
       {
         "start": 900,
         "length": 100,
-        "joinStart": false,
-        "joinEnd": true
+        "startJoined": false,
+        "endJoined": true
       }
     ];
     const r = BarLayout.endReaches(rects, [
@@ -1140,7 +1140,7 @@ TestCase {
         "square": true
       }
     ], 1000, 12, 20);
-    verify(r.stretches[0].squareStart, "a wall runs straight into it");
+    verify(r.stretches[0].startSquare, "a wall runs straight into it");
     const past = BarLayout.endReaches(rects, [
       {
         "atStart": false,
@@ -1148,7 +1148,7 @@ TestCase {
         "square": true
       }
     ], 1000, 12, 20);
-    verify(!past.stretches[0].squareStart, "not where the pill already reaches past it");
+    verify(!past.stretches[0].startSquare, "not where the pill already reaches past it");
   }
 
   function test_drop_order() {

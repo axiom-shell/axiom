@@ -3,6 +3,7 @@ import QtQuick
 
 import qs.services.core
 import qs.components.methods
+import qs.components.methods.bar
 
 // Reader for the Bars section and the bar look helpers: the env the bar
 // model reads (enrichEnv, envWithoutGaps), the empty state a model run without
@@ -160,7 +161,7 @@ QtObject {
   // clears the whole stack, never covering a bar. Negative when they
   // start nearer than half a connector gap: its attach edge moves in.
   function detachedPush(barConfig, windowsPast, connectorGap) {
-    if (barConfig.kind !== "transparent")
+    if (barConfig.kind !== "none")
       return 0;
     return windowsPast - connectorGap / 2;
   }
@@ -197,7 +198,7 @@ QtObject {
   // ScreenTarget): the primary monitor, every monitor, or those named
   // (the primary monitor when none of them is connected). A bar whose
   // mode isn't primary (inherit included) gets an id per screen, even on
-  // one (keying its BarPanel, so it depends only on its screen: a monitor
+  // one (keying its BarWindow, so it depends only on its screen: a monitor
   // plugged in or out leaves the others' windows), `sourceId` its own;
   // `monitor` is the screen's name.
   function expandBars(bars) {

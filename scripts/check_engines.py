@@ -8,9 +8,10 @@ else the file's name) with a repeat numbered `#2`... Every hit is held to
 scripts/engines-baseline.json, which only shrinks: a hit not in it fails, a baselined hit that's
 gone fails (delete the entry), an entry added since the base fails unless its rule or its file is
 new there (the rule absent from the base's RULES, a file of an engine absent from the base's
-manifest) or it moved: the same rule and symbol was listed at the base under a file where it no
-longer is, and their count doesn't grow. --update-baseline writes entries only in those cases (a
-move re-keys the entry) and otherwise only removes entries whose hit is gone; nobody writes the file
+manifest, a `facade-only` token that is a file internal to its engine now and wasn't at the base) or
+it moved: the same rule and symbol was listed at the base under a file where it no longer is, and
+their count doesn't grow. --update-baseline writes entries only in those cases (a move re-keys the
+entry) and otherwise only removes entries whose hit is gone; nobody writes the file
 by hand. The base is read on every run. A hit is waived by an entry in
 scripts/engines-exceptions.json (rules and reason; an entry that waives nothing fails).
 
@@ -25,6 +26,7 @@ import collections
 import itertools
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -131,9 +133,33 @@ def _engine_files(entry):
     return qml_modules.expand([p for p in (entry["folder"], *entry["files"]) if p], ".qml")
 
 
-def _facade(entry):
-    """The facade's repo-relative path: the .qml under the engine's folder and files named for it, else None."""
-    return next((f for f in _engine_files(entry) if Path(f).stem == entry["facade"]), None)
+def _facade(entry, files=None):
+    """The facade's repo-relative path: the one of `files` (default: the engine's own .qml) named for it, else None."""
+    return next((f for f in (_engine_files(entry) if files is None else files) if Path(f).stem == entry["facade"]), None)
+
+
+def _internal(entry, files):
+    """The stems of `files` under the engine's folder that are not its facade, a helper or a kit."""
+    main = _facade(entry, files)
+    return [Path(f).stem for f in sorted(files) if f != main and manifests.within(f, entry["folder"])
+            and Path(f).stem not in (*entry["helpers"], *entry["kits"])]
+
+
+def _newly_internal(base):
+    """The stems internal to an engine at the head and not at the base (absent there, the entry flat, or a kit or
+    helper); every internal when the base has no manifest; ValueError when the base can't be read."""
+    text = qml_modules.file_at(base, MANIFEST)
+    at_base = manifests.engines(text=text)[0] if text is not None else {}
+    newly = set()
+    for name, entry in manifests.engines()[0].items():
+        old = at_base.get(name)
+        listed = subprocess.run(["git", "ls-tree", "-r", "--name-only", base, "--", old["folder"]],
+                                cwd=ROOT, capture_output=True, text=True) if old and old["folder"] else None
+        if listed and listed.returncode:
+            raise ValueError(f"{MANIFEST}: can't list {old['folder']} at the base {base}: {listed.stderr.strip()}")
+        files = [f for f in listed.stdout.splitlines() if f.endswith(".qml")] if listed else []
+        newly |= set(_internal(entry, _engine_files(entry))) - (set(_internal(old, files)) if old else set())
+    return newly
 
 
 def _api_of(facade):
@@ -374,10 +400,9 @@ def _table_entries(tables, files=None, folder=""):
 
 def _facade_only(hits, engines):
     for entry in engines.values():
-        facade, main, folder, mine = entry["facade"], _facade(entry), entry["folder"], set(_engine_files(entry))
+        facade, main, mine = entry["facade"], _facade(entry), set(_engine_files(entry))
         api = (_api_of(main) if main else {}) or {}
-        internal = [Path(f).stem for f in sorted(mine) if f != main and manifests.within(f, folder)
-                    and Path(f).stem not in (*entry["helpers"], *entry["kits"])]
+        internal = _internal(entry, mine)
         callers = {"model": entry["owners"], "reduce": entry["owners"],
                    "solve": [*entry["owners"], *entry["adapters"]], "drawn": entry["adapters"]}
         extras = [x for x, v in api.items() if isinstance(v, dict) and v.get("extra") and not v.get("plugins")]
@@ -646,8 +671,10 @@ def survey():
 
 def check(base):
     new_rules = _new_rules(base)
+    newly = _newly_internal(base)
     found, errors = survey()
-    return errors + qml_modules.ratchet(found, BASELINE, base, new_rules)
+    return errors + qml_modules.ratchet(found, BASELINE, base, new_rules,
+                                        new_entry=lambda file, rule, symbol: rule == "facade-only" and re.sub(r"#\d+$", "", symbol.rpartition(":")[2]) in newly)
 
 
 def main():
@@ -659,9 +686,12 @@ def main():
     try:
         if args.update_baseline:
             new_rules = _new_rules(base)
+            newly = _newly_internal(base)
             found, errors = survey()
             if not errors:
-                print(f"{qml_modules.add_to_baseline(found, BASELINE, new_rules, base=base)} entries in {BASELINE}")
+                count = qml_modules.add_to_baseline(found, BASELINE, new_rules, base=base,
+                                                    new_entry=lambda file, rule, symbol: rule == "facade-only" and re.sub(r"#\d+$", "", symbol.rpartition(":")[2]) in newly)
+                print(f"{count} entries in {BASELINE}")
                 return
         else:
             errors = check(base)

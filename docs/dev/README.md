@@ -25,7 +25,7 @@ The tree itself is `generated/files.md` (grep it). Where a file goes:
 - `qml/services/`, one job per folder: `core/` plumbing and data owners (backend calls, commands, files, state, config, themes, secrets); `compositor/` the compositor contract, its backends, keybinds, monitors, layers and window rules; `session/` login, lock, idle, the greeter, accounts, polkit, onboarding; `system/` the machine (audio, battery, Bluetooth, brightness, networking, notifications, time, drives, updates); `ui/` the state of the shell's own surfaces (bars, popouts, menus, the overlay, the launcher, wallpaper, settings, editors); `apps/` what the user runs in it (calendar, chat, notes, todo, markets, screenshots, file search).
 - Other top-level folders: `data/` runtime files that aren't QML (custom-widgets, greeter, templates, examples); `backend/` the axiom binary (Go); `scripts/` dev tooling only (the checks, generators, `scripts/dev/`); `tests/` qmltestrunner tests, fixtures, `tests/scripts/`; `docs/` user docs, `dev/` developer docs, `recipes/`; `packaging/` the AUR packages (install.sh stays at the root).
 - Imports use the `qs.` namespace (`import qs.services.core`); no qmldir files. Every file starts with `pragma ComponentBehavior: Bound` or `pragma Singleton` (`check_structure`).
-- Types are loaded by name (under `qml/components/`): `bar/widgets/<type>/<type>.qml`, `content/<Name>/<Name>.qml`, `views/<type>/<type>.qml`; a new one is the file plus its `schema.yaml` beside it (config.md › Model).
+- Types are loaded by name (under `qml/components/`): `surfaces/bar/widgets/<type>/<type>.qml`, `content/<Name>/<Name>.qml`, `views/<type>/<type>.qml`; a new one is the file plus its `schema.yaml` beside it (config.md › Model).
 
 ## Naming
 
@@ -50,7 +50,7 @@ One row per area doc and the folders it covers.
 | [services.md](services.md) | `qml/services/` |
 | [ui.md](ui.md) | `qml/components/reusable/`, `qml/components/forms/`, `qml/components/views/Settings/`, `qml/config/i18n/`, `qml/assets/` |
 | [engines.md](engines.md) | `qml/components/methods/`, `tests/enginerows/` |
-| [bar.md](bar.md) | `qml/components/bar/`, `qml/components/views/BarEditor/` |
+| [bar.md](bar.md) | `qml/components/surfaces/bar/`, `qml/components/views/BarEditor/` |
 | [popouts.md](popouts.md) | `qml/components/hosts/popout/`, `qml/components/surfaces/menu/` |
 | [overlay.md](overlay.md) | `qml/components/hosts/overlay/`, `qml/components/content/`, `qml/components/views/` except `Settings/` and `BarEditor/`, `qml/components/hosts/window/PageWindow.qml` |
 | [osd.md](osd.md) | `qml/components/surfaces/osd/`, `tests/osd/` |

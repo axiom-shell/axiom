@@ -20,7 +20,7 @@ import qs.services.compositor
 // once as that starts (hideNow: a pin or a moment from before doesn't
 // keep it shown); its edge, holds, the IPC reveal and a pin made then
 // show it, and nothing is undone as the hold ends. The bars themselves
-// (BarPanel) report hover, holds and coverage, and slide in and out by
+// (BarWindow) report hover, holds and coverage, and slide in and out by
 // `shownOf`.
 QtObject {
   id: root
@@ -59,7 +59,7 @@ QtObject {
     return ScreenEdgeManager.bars.find(bar => bar.id === id) ?? null;
   }
 
-  // A bar was made (BarPanel), or gone
+  // A bar was made (BarWindow), or gone
   function register(id) {
     root._born = Utils.withEntry(root._born, id, Date.now());
   }
@@ -222,7 +222,7 @@ QtObject {
     Object.keys(now).forEach(name => {
       if (before[name] === undefined || before[name] === now[name])
         return;
-      ScreenEdgeManager.bars.filter(bar => bar.monitor === name && bar.enabled && bar.autoHiding && bar.revealOnWorkspace).forEach(bar => root.reveal(bar.id, bar.revealFor));
+      ScreenEdgeManager.bars.filter(bar => bar.screenName === name && bar.enabled && bar.autoHiding && bar.revealOnWorkspace).forEach(bar => root.reveal(bar.id, bar.revealFor));
     });
   }
 
@@ -279,7 +279,7 @@ QtObject {
   function _barsFor(id) {
     const auto = ScreenEdgeManager.bars.filter(bar => bar.enabled && bar.autoHiding);
     if (id === "" || id === "focused")
-      return auto.filter(bar => bar.monitor === CompositorManager.focusedOutput);
+      return auto.filter(bar => bar.screenName === CompositorManager.focusedOutput);
     const bars = auto.filter(bar => bar.sourceId === id);
     if (bars.length === 0)
       throw {

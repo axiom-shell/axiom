@@ -6,10 +6,11 @@ import qs.services.core
 import qs.services.ui
 import qs.services.apps
 import qs.components.methods
+import qs.components.methods.bar
 import qs.components.reusable
 import qs.components.forms
 import qs.components.views.base
-import qs.components.bar.look
+import qs.components.surfaces.bar.look
 
 // Custom widgets page, Bar tab: one banner across the page holding the
 // widget as it's drawn on a bar across and on one down the side (the real
@@ -211,10 +212,10 @@ ColumnLayout {
       id: widget
       anchors.centerIn: parent
       active: preview.barConfig !== null && root.editor.selectedId !== ""
-      Component.onCompleted: widget.setSource(Qt.resolvedUrl("../../bar/widgets/CustomWidget/CustomWidget.qml"), {
+      Component.onCompleted: widget.setSource(Paths.widgetUrl("CustomWidget"), {
         "barConfig": Qt.binding(() => preview.barConfig),
         "properties": Qt.binding(() => root.widgetProperties),
-        "panel": null,
+        "window": null,
         "screen": null
       })
     }

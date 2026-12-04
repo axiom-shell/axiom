@@ -1,37 +1,15 @@
 {
-  "qml/components/bar/BarContainer.qml": {
-    "apply": [
-      "BarContainer:Qt.callLater",
-      "setRequest:setRequest"
+  "qml/components/hosts/popout/PillStretch.qml": {
+    "facade-only": [
+      "_drawn:BarLayout"
     ]
   },
-  "qml/components/bar/BarPanel.qml": {
-    "apply": [
-      "BarPanel:Qt.callLater"
-    ]
-  },
-  "qml/components/bar/BarWidgetHost.qml": {
-    "apply": [
-      "BarWidgetHost:Qt.callLater"
-    ]
-  },
-  "qml/components/bar/widgets/Workspaces/ActiveCellIndicator.qml": {
-    "apply": [
-      "ActiveCellIndicator:Qt.callLater",
-      "ActiveCellIndicator:Qt.callLater#2"
-    ]
-  },
-  "qml/components/bar/widgets/Workspaces/WorkspacePopoutPanel.qml": {
-    "apply": [
-      "WorkspacePopoutPanel:Qt.callLater"
-    ]
-  },
-  "qml/components/methods/BarAutoColors.qml": {
+  "qml/components/methods/bar/BarAutoColors.qml": {
     "shape": [
       "assign:ternary"
     ]
   },
-  "qml/components/methods/BarCells.qml": {
+  "qml/components/methods/bar/BarCells.qml": {
     "shape": [
       "cellContains:ternary",
       "cellContains:ternary#2",
@@ -40,7 +18,7 @@
       "innerEdges:ternary"
     ]
   },
-  "qml/components/methods/BarEnds.qml": {
+  "qml/components/methods/bar/BarEnds.qml": {
     "shape": [
       "BarEnds:lines",
       "_edgeName:ternary",
@@ -50,14 +28,14 @@
       "placeStack:ternary"
     ]
   },
-  "qml/components/methods/BarEnrich.qml": {
+  "qml/components/methods/bar/BarEnrich.qml": {
     "shape": [
       "enrich:lines",
       "enrich:ternary",
       "withAutoColors:ternary"
     ]
   },
-  "qml/components/methods/BarLayout.qml": {
+  "qml/components/methods/bar/BarLayout.qml": {
     "shape": [
       "BarLayout:lines",
       "allocate:lines",
@@ -68,12 +46,11 @@
       "overflowHidden:ternary",
       "overflowHidden:ternary#2",
       "pillRects:ternary",
-      "runPlaces:ternary",
       "sectionRooms:ternary",
       "stretchIslands:ternary"
     ]
   },
-  "qml/components/methods/BarLook.qml": {
+  "qml/components/methods/bar/BarLook.qml": {
     "shape": [
       "BarLook:lines",
       "resolve:lines",
@@ -81,7 +58,7 @@
       "table:ternary"
     ]
   },
-  "qml/components/methods/BarOutlines.qml": {
+  "qml/components/methods/bar/BarOutlines.qml": {
     "shape": [
       "_offsetCap:lines",
       "_tabMarks:ternary",
@@ -91,12 +68,12 @@
       "path:ternary"
     ]
   },
-  "qml/components/methods/BarRuns.qml": {
+  "qml/components/methods/bar/BarRuns.qml": {
     "shape": [
       "flagsKey:ternary"
     ]
   },
-  "qml/components/methods/BarShapes.qml": {
+  "qml/components/methods/bar/BarShapes.qml": {
     "shape": [
       "segment:ternary",
       "segment:ternary#2",
@@ -104,7 +81,7 @@
       "segment:ternary#4"
     ]
   },
-  "qml/components/methods/BarTabs.qml": {
+  "qml/components/methods/bar/BarTabs.qml": {
     "shape": [
       "_sideCap:ternary",
       "sides:lines",
@@ -114,7 +91,7 @@
       "sides:ternary#4"
     ]
   },
-  "qml/components/methods/BarWidgetStyle.qml": {
+  "qml/components/methods/bar/BarWidgetStyle.qml": {
     "shape": [
       "BarWidgetStyle:lines",
       "_cell:ternary",
@@ -124,6 +101,133 @@
       "_widget:ternary#4",
       "_widgetGradient:ternary",
       "content:ternary"
+    ]
+  },
+  "qml/components/surfaces/bar/AccentLines.qml": {
+    "facade-only": [
+      "inset:BarEnds"
+    ]
+  },
+  "qml/components/surfaces/bar/BarContainer.qml": {
+    "apply": [
+      "BarContainer:Qt.callLater",
+      "setRequest:setRequest"
+    ],
+    "facade-only": [
+      "BarContainer:BarLayout",
+      "_endMargin:BarEnds",
+      "_endMargin:BarEnds#2",
+      "_endReach:BarLayout",
+      "_hiddenKey:BarLayout",
+      "_islandInset:BarEnds",
+      "_joins:BarLayout",
+      "_sectionGaps:BarLayout",
+      "_sectionRooms:BarLayout",
+      "_shownStretches:BarLayout",
+      "_stretchList:BarLayout",
+      "groupPills:BarLayout",
+      "mergedGroups:BarLayout",
+      "pillRects:BarLayout",
+      "pillShapes:BarLayout",
+      "slots:BarLayout",
+      "tabBounds:BarEnds",
+      "tabEdge:BarEnds"
+    ]
+  },
+  "qml/components/surfaces/bar/BarWidgetHost.qml": {
+    "apply": [
+      "BarWidgetHost:Qt.callLater"
+    ],
+    "facade-only": [
+      "_reach:BarTabs",
+      "_tabShift:BarTabs"
+    ]
+  },
+  "qml/components/surfaces/bar/BarWindow.qml": {
+    "apply": [
+      "BarWindow:Qt.callLater"
+    ]
+  },
+  "qml/components/surfaces/bar/WidgetDecorations.qml": {
+    "facade-only": [
+      "WidgetDecorations:BarLayout",
+      "WidgetDecorations:BarRuns",
+      "WidgetDecorations:BarRuns#2",
+      "WidgetDecorations:BarTabs"
+    ]
+  },
+  "qml/components/surfaces/bar/WidgetGroup.qml": {
+    "facade-only": [
+      "WidgetGroup:BarRuns",
+      "WidgetGroup:BarRuns#2",
+      "WidgetGroup:BarRuns#3",
+      "_ctx:BarRuns",
+      "_drawPlaces:BarLayout",
+      "_drawRuns:BarLayout",
+      "_drawn:BarRuns",
+      "_drawnKey:BarRuns",
+      "_insetFlags:BarRuns",
+      "_insetKey:BarRuns",
+      "_insetPlaces:BarLayout",
+      "_reachAcross:BarTabs",
+      "_shown:BarRuns",
+      "_shownKey:BarRuns",
+      "allocation:BarLayout",
+      "centerParts:BarLayout",
+      "drawnHang:BarLayout",
+      "layoutHang:BarLayout",
+      "minimumLength:BarLayout",
+      "preferredLength:BarLayout",
+      "tabLimitsOf:BarTabs",
+      "usedLength:BarLayout",
+      "wantedLength:BarLayout"
+    ]
+  },
+  "qml/components/surfaces/bar/look/WidgetBackground.qml": {
+    "facade-only": [
+      "_tab:BarTabs"
+    ]
+  },
+  "qml/components/surfaces/bar/widgets/Workspaces/ActiveCellIndicator.qml": {
+    "apply": [
+      "ActiveCellIndicator:Qt.callLater",
+      "ActiveCellIndicator:Qt.callLater#2"
+    ]
+  },
+  "qml/components/surfaces/bar/widgets/Workspaces/WorkspacePopoutPanel.qml": {
+    "apply": [
+      "WorkspacePopoutPanel:Qt.callLater"
+    ]
+  },
+  "qml/components/views/Settings/BarLookSample.qml": {
+    "facade-only": [
+      "BarLookSample:BarLayout",
+      "_ctx:BarRuns",
+      "_segments:BarRuns",
+      "_shift:BarTabs"
+    ]
+  },
+  "qml/config/BarsConfig.qml": {
+    "facade-only": [
+      "autoColorFields:BarEnrich",
+      "lookContext:BarLook",
+      "lookContext:BarLook#2",
+      "lookOf:BarLook",
+      "referenceThickness:BarEnrich",
+      "sectionNames:BarEnrich",
+      "withAutoColors:BarEnrich"
+    ]
+  },
+  "qml/services/ui/ScreenEdgeManager.qml": {
+    "facade-only": [
+      "_barEnvFor:BarEnrich",
+      "awayOn:BarEnds",
+      "barStartOn:BarEnds",
+      "coveredOn:BarEnds",
+      "edgeOn:BarEnds",
+      "edgesFor:BarEnds",
+      "endsOptions:BarEnrich",
+      "stackOn:BarEnds"
     ]
   }
 }

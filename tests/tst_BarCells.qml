@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import qs.components.methods
+import qs.components.methods.bar
 import "bar/Fixtures.js" as Fixtures
 
 // A widget's parts laid out as cells of the bar's run (BarCells)
@@ -47,7 +47,7 @@ TestCase {
       "name": "arrow",
       "ends": "shaped"
     }, "powerline", true, place, 1, 2, 30, false, 20);
-    compare([first.startCap, first.endCap, first.back, first.lead, first.trail, first.seamStart], ["arrowIn", "arrowOut", 15, 0, 15, true]);
+    compare([first.startCap, first.endCap, first.back, first.lead, first.trail, first.startSeam], ["arrowIn", "arrowOut", 15, 0, 15, true]);
     compare([last.startCap, last.endCap, last.back, last.lead, last.trail], ["arrowIn", "arrowOut", 15, 0, 15]);
     // Alone, the first cell takes the run's start and the last its end
     const a = BarCells.cellSegment({
@@ -68,15 +68,15 @@ TestCase {
       "index": 2,
       "count": 3
     }, 2, 3, 30, false, 20);
-    compare([end.endCap, end.seamEnd], ["arrowOut", false]);
+    compare([end.endCap, end.endSeam], ["arrowOut", false]);
     // Opaque cells: a later one starts square beneath the one before; the
     // widget's first still fits against the cap before it
     const opaque = cell => BarCells.cellSegment({
         "name": "arrow",
         "ends": "shaped"
       }, "powerline", false, place, cell, 2, 30, true, 20);
-    compare([opaque(0).startCap, opaque(0).seamStart], ["arrowIn", true]);
-    compare([opaque(1).startCap, opaque(1).back, opaque(1).seamStart], ["flat", 15, false]);
+    compare([opaque(0).startCap, opaque(0).startSeam], ["arrowIn", true]);
+    compare([opaque(1).startCap, opaque(1).back, opaque(1).startSeam], ["flat", 15, false]);
   }
 
   // Merged: the run draws the background, a cell keeps the run's end
@@ -102,7 +102,7 @@ TestCase {
       "name": "slant",
       "ends": "shaped"
     }, "merged", true, place, 1, 3, 30, false, 20);
-    compare([boxed.lead, boxed.trail, boxed.seamStart, boxed.seamEnd], [9, 9, false, false]);
+    compare([boxed.lead, boxed.trail, boxed.startSeam, boxed.endSeam], [9, 9, false, false]);
   }
 
   function test_cell_gap() {
@@ -115,9 +115,9 @@ TestCase {
   // more than half the gap, and the widget's bounds at its two ends
   function test_cell_tab() {
     const first = BarCells.cellTab(6, 30, 5, 4, true, [null, null], 0, 3);
-    compare([first.start.flare, first.end.flare], [5, 2]);
+    compare([first.start.fillet, first.end.fillet], [5, 2]);
     const middle = BarCells.cellTab(6, 30, 5, 4, true, [null, null], 1, 3);
-    compare([middle.start.flare, middle.end.flare], [2, 2]);
+    compare([middle.start.fillet, middle.end.fillet], [2, 2]);
     const bound = BarCells.cellTab(6, 30, 5, 20, true, [
       {
         "gap": 2,
@@ -130,7 +130,7 @@ TestCase {
     ], 2, 3);
     compare(bound.start.corner, null, "the bound is the widget's start, not this cell's");
     compare(bound.end.corner.radius, 10, "its end is the widget's");
-    compare(BarCells.cellTab(6, 30, 5, 0, true, null, 1, 2).start.flare, 0, "no gap: square");
+    compare(BarCells.cellTab(6, 30, 5, 0, true, null, 1, 2).start.fillet, 0, "no gap: square");
   }
 
   // An enriched bar as cellShape reads it: its look's shape and grouping,
@@ -159,17 +159,17 @@ TestCase {
         "index": 1,
         "count": 2
       },
-      "reachStart": 1,
-      "reachEnd": 2,
+      "reachNear": 1,
+      "reachFar": 2,
       "tabLimits": [null, null]
     };
     const shape = BarCells.cellShape(look, run, false, false, 0, 0, 2, 20);
-    compare([shape.segment.startCap, shape.segment.back, shape.tab, shape.reachStart, shape.reachEnd], ["arrowIn", 15, null, 1, 2]);
+    compare([shape.segment.startCap, shape.segment.back, shape.tab, shape.reachNear, shape.reachFar], ["arrowIn", 15, null, 1, 2]);
     compare(BarCells.cellRoom(look, run, false, 0, 2, 20).lead, 15, "room from what's shown");
     const tab = BarCells.cellShape(cellBar("tab", "separate", 0, {
       "bottom": true
     }), null, false, false, 4, 0, 1);
-    compare([tab.segment.startCap, tab.tab.outerStart, tab.reachStart], ["tab", false, 0]);
+    compare([tab.segment.startCap, tab.tab.outerStart, tab.reachNear], ["tab", false, 0]);
   }
 
   // What a cell draws past its own bounds along the bar: back under the
@@ -181,8 +181,8 @@ TestCase {
     const run = {
       "sized": null,
       "drawn": null,
-      "reachStart": 4,
-      "reachEnd": 0,
+      "reachNear": 4,
+      "reachFar": 0,
       "tabLimits": [null, null]
     };
     // The widget's ends take the bar's fillet, between cells half the gap
@@ -212,7 +212,7 @@ TestCase {
         "index": 1,
         "count": 3
       },
-      "reachStart": 0
+      "reachNear": 0
     });
     compare(BarCells.runDraws(chain, placed), {
       "start": 15,
@@ -238,8 +238,8 @@ TestCase {
         "index": 1,
         "count": 3
       },
-      "reachStart": 0,
-      "reachEnd": 0,
+      "reachNear": 0,
+      "reachFar": 0,
       "tabLimits": [null, null]
     };
     // Two opaque cells 40 long: the second starts square beneath the
@@ -262,7 +262,7 @@ TestCase {
     // A tab cell reaches across out to its edge (4 before it), not along
     // into its fillets
     const tab = BarCells.cellShape(cellBar("tab", "separate", 5), Object.assign({}, run, {
-      "reachStart": 4
+      "reachNear": 4
     }), false, false, 4, 0, 2);
     verify(BarCells.cellContains(tab, 1, -3, 40, 30, false));
     verify(!BarCells.cellContains(tab, -1, -3, 40, 30, false));
@@ -353,13 +353,13 @@ TestCase {
       "segment": {
         "startCap": "arrowIn",
         "endCap": "arrowOut",
-        "seamStart": true,
-        "seamEnd": false,
+        "startSeam": true,
+        "endSeam": false,
         "back": 13
       },
       "tab": null,
-      "reachStart": 1,
-      "reachEnd": 2
+      "reachNear": 1,
+      "reachFar": 2
     };
     compare(BarCells.cellBox({
       "outline": null
@@ -367,8 +367,8 @@ TestCase {
       "outline": {
         "startCap": "arrowIn",
         "endCap": "arrowOut",
-        "seamStart": true,
-        "seamEnd": false,
+        "startSeam": true,
+        "endSeam": false,
         "tab": null
       },
       "reach": {

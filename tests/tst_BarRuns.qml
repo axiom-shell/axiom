@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import qs.components.methods
+import qs.components.methods.bar
 import "bar/Fixtures.js" as Fixtures
 
 // Where a bar section's backgrounds and marks go, and the room its widgets
@@ -76,14 +76,14 @@ TestCase {
           "count": 5
         }));
     const b = BarRuns.runBackground(c, run, places, [0, 40, 90], [36, 46, 30], true, 8);
-    compare([b.first, b.last, b.startCap, b.endCap, b.openStart, b.openEnd, b.reach, b.from, b.to], [0, 2, "flat", "flat", true, true, 8, 0, 128]);
+    compare([b.first, b.last, b.startCap, b.endCap, b.startOpen, b.endOpen, b.reach, b.from, b.to], [0, 2, "flat", "flat", true, true, 8, 0, 128]);
     // A run alone in its section: its own caps, closed, no reach
     const alone = [0, 1, 2].map(i => ({
           "index": i,
           "count": 3
         }));
     const a = BarRuns.runBackground(c, run, alone, [0, 40, 90], [36, 46, 30], true, 8);
-    compare([a.startCap, a.endCap, a.openStart, a.openEnd, a.reach, a.to], ["slant", "slant", false, false, 0, 120]);
+    compare([a.startCap, a.endCap, a.startOpen, a.endOpen, a.reach, a.to], ["slant", "slant", false, false, 0, 120]);
   }
 
   // A mark in each gap between shown widgets, and after the last where the
@@ -104,8 +104,8 @@ TestCase {
     const section = {
       "first": 0,
       "last": 2,
-      "joinStart": false,
-      "joinEnd": false
+      "startJoined": false,
+      "endJoined": false
     };
     const place = {
       "index": 0,
@@ -219,7 +219,7 @@ TestCase {
       "trail": 6
     }, "none at the section's start");
     compare(BarRuns.insets(c, null, loose, 0, Object.assign({}, section, {
-      "joinStart": true
+      "startJoined": true
     })), {
       "lead": 6,
       "trail": 6

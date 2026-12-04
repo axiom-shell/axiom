@@ -37,7 +37,7 @@ Traps of QML, Qt's JS engine and Quickshell that have each cost a debugging sess
 
 ### URL-loaded files
 Bar widgets, content and views are loaded by URL.
-- They see sibling types only because some loaded file imports their directory by name (`BarWidgetHost` → `qs.components.bar.widgets`, `BarPopouts`/`OverlaySlot` → `qs.components.content`, `OverlayPanel` → `qs.components.views`).
+- They see sibling types only because some loaded file imports their directory by name (`BarWidgetHost` → `qs.components.surfaces.bar.widgets`, `BarPopouts`/`OverlaySlot` → `qs.components.content`, `OverlayPanel` → `qs.components.views`).
 - A new directory imported only from URL-loaded files isn't scanned until qs restarts (`module "qs.…" is not installed`): ask the user to restart. New singletons are picked up by a hot reload (qs 0.3.1).
 - An inline `component A` using another inline `component B` of the same file fails with "A is not a type": inline B's body.
 - `FolderListModel` reads a `#` or `?` in a folder's name as a URL's fragment or query, and no escaping reaches every name: list a folder through the daemon instead.

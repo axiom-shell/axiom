@@ -149,7 +149,7 @@ Item {
           // How deep the size settings make the bar (its extent)
           StyledText {
             visible: "thickness" in group.modelData.schema
-            text: I18n.tr("The bar is {0} px deep", Math.round(BarManager.selectedConfig?.extent ?? 0))
+            text: I18n.tr("The bar is {0} px deep", Math.round(BarManager.selectedConfig?.depth ?? 0))
             role: "caption"
             tone: "muted"
             overflow: "wrap"
