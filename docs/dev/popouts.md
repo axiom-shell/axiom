@@ -1,13 +1,13 @@
 # Popouts
 
 ## Purpose
-Every surface that grows out of a screen edge or a bar: bar popouts, edge popouts (OSDs, floating edge menus, the launcher), docks, submenus and menus.
+Every surface that grows out of a screen edge or a bar: bar popouts, edge popouts (OSDs, free menus, the launcher), docks, submenus and menus.
 This doc holds what spans them: how each end meets what is there, where a box goes along its edge, when a surface is held off its edge, how a popout's window is built, and the one blurred backing window under the chrome.
 
 ## Model
 
 ### One rule set
-- Bar popouts, edge popouts (OSDs, floating edge menus, the attached launcher), docks and submenus all ask `methods/SurfaceContext` what each end meets. An intersection that fillets for one does for all.
+- Bar popouts, edge popouts (OSDs, floating edge menus, the attached launcher), docks and submenus all ask `methods/placement/SurfaceContext` what each end meets. An intersection that fillets for one does for all.
 - Each end of a surface draws its own fillet radius (`SurfaceContext.wallFillet` → `EdgePlacement.startFillet`/`endFillet` → `AttachedSurface`).
 - `endKind` classifies what an end meets on the perpendicular edge (its kinds: `SurfaceContext.endKind`'s comment; a bar's own ends are `BarEnds`' kinds, a separate set). Its input is `ScreenEdgeManager.surfaceEnd`, the one place the bars, the border and integrated menus' zones are read for this. At a bare edge (no border and no bar there) surfaces run straight off it, with no fillets and no `-borderWidth` margin.
 - Surfaces arranged after every bar (edge popouts, docks, floating menus, the OSD) meet the innermost bar in place. A bar's own popouts grow out of their bar wherever it lies, or past the connected bars inside it.
@@ -109,7 +109,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 - On SwayFX, which blurs every pixel that isn't clear (no `supports.blurThreshold`), shadows cast in a blurred window mean it would frost the whole halo, so they are cast from a window beside each backing window, in a namespace nothing blurs.
 
 ## Engines and patterns
-`SurfaceContext` is the root helper that holds every surface's rules; it has its own `$flat` entry in `scripts/engines.json`, its rows are `tests/flat/SurfaceContext.js`, run by `tst_SurfaceContext`, and its purpose comment states its rules.
+Placement is an engine: `PlacementEngine` in `methods/placement/` (`SurfaceContext`, `EdgeAttach`, `FreeMenuPlace`, `ToastMotion`), its rows `tests/placement/Rows.js` and its golden `PlacementMatrix` in its `scripts/engines.json` entry. Hosts still call those four helpers directly rather than the facade (a known gap). `SurfaceContext` also keeps its `$flat` entry, with rows `tests/flat/SurfaceContext.js` run by `tst_SurfaceContext`; its purpose comment states its rules. The menu's hosting rules are `methods/menu/MenuHosting`.
 
 ## Testing
 Checks for fullscreen and layer changes: [testing.md](testing.md) › Popout and layering checks.

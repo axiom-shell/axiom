@@ -24,7 +24,7 @@ A helper is a singleton in `qml/components/methods/` holding pure functions: geo
 - **No Quickshell.** `run_tests.sh` builds a `--pure` module tree (`scripts/qml_modules.py --pure`) that leaves out every file importing Quickshell, so a helper importing it is left out and its test fails at import. A helper importing anything outside that list (`qs.services.*`, `qs.config`) fails `check_engines` › `purity`. Pass values in as arguments.
 - **JS engine gaps:** no `Array.prototype.flatMap` (use `[].concat(...arr.map(...))`), no `Object.fromEntries` (use `reduce`), both refused by `check_structure`; no `Intl` (time zones go through `TimeZoneManager` and `TimeZones.shift`).
 - **Don't mutate arguments.** Return new objects (`Utils.clone` makes deep copies).
-- **Geometry decisions** (`SurfaceContext`, `EdgeAttach`, `PopoutGeometry`, `BarEnds`, `GridPlacement`) have one source for every host.
+- **Geometry decisions** (`SurfaceContext`, `EdgeAttach`, `PopoutGeometry`, `BarEnds`, `GridPlacement`) have one source for every host (placement's is `PlacementEngine` and `methods/placement/`).
 - A domain helper's rows are `tests/<domain>/<Name>.js` and run through `tests/tst_<Name>.qml`.
 - A changed helper gets a test case for the change, even a small one.
 
