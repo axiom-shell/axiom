@@ -59,10 +59,10 @@ QtObject {
   }
 
   // Room a side wall's fillet takes along the edge: none on a bare screen
-  // edge, which the surface runs straight off, else EdgeAttach's (none
+  // edge, which the surface runs straight off, else SurfaceOutline's (none
   // with a radius too tight for one)
   function filletMargin(ownBare, stroke, radius) {
-    return ownBare ? 0 : EdgeAttach.filletMargin(stroke, radius);
+    return ownBare ? 0 : SurfaceOutline.filletMargin(stroke, radius);
   }
 
   // The least room a box keeps from an end it doesn't join: its fillet's,
@@ -666,7 +666,7 @@ QtObject {
    * corner clear of it. Returns EdgeAttach.place's result.
    */
   function submenuPlace(p) {
-    const need = EdgeAttach.filletMargin(p.stroke, p.radius) + p.radius;
+    const need = SurfaceOutline.filletMargin(p.stroke, p.radius) + p.radius;
     const top = p.joinTop ? p.joinLine : p.attach.start + (p.freeTop ? 0 : need);
     const bottom = p.joinBottom ? p.joinLine : p.attach.start + p.attach.length - (p.freeBottom ? 0 : need);
     let aligned = p.wanted;

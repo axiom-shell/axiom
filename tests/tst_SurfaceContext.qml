@@ -1508,7 +1508,7 @@ TestCase {
   // A submenu along its parent's side (100..500 at rest; radius 14, so a
   // fillet and the parent's corner take `need`), on a screen 0..1000
   function test_submenu_place() {
-    const need = EdgeAttach.filletMargin(2, 14) + 14;
+    const need = SurfaceOutline.filletMargin(2, 14) + 14;
     const at = extra => SurfaceContext.submenuPlace(Object.assign({
         "attach": {
           "start": 100,
@@ -1636,6 +1636,6 @@ TestCase {
     });
     compare(m.startMargin, 12);
     compare(m.endMargin, 26);
-    compare(m.endMargin, EdgeAttach.filletMargin(1, 26));
+    compare(m.endMargin, SurfaceOutline.filletMargin(1, 26));
   }
 }

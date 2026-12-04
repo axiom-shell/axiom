@@ -93,16 +93,6 @@ TestCase {
     compare(run.end, data.want[1]);
   }
 
-  function test_fillet_margin() {
-    compare(EdgeAttach.filletMargin(2, 28), 27);
-    // Too tight a radius for a fillet
-    compare(EdgeAttach.filletMargin(2, 0), 0);
-    // Rounded up to a whole pixel with an odd stroke
-    compare(EdgeAttach.filletMargin(1, 26), 26);
-    compare(EdgeAttach.filletMargin(3, 10), 9);
-    compare(EdgeAttach.filletMargin(1, 0.4), 0);
-  }
-
   function test_place_whole_pixels_odd_stroke() {
     const r = EdgeAttach.place(spec({
       "stroke": 1,

@@ -50,24 +50,12 @@ import QtQuick
 QtObject {
   id: root
 
-  // Room a side wall's fillet takes along the edge: its arc's run, from
-  // where it leaves the stroke it grows from to the wall's stroke centre
-  // (SurfaceOutline), so nothing straight of its own runs on along that
-  // stroke past it; 0 when the radius is too tight for one (see
-  // SurfaceOutline.metrics' `sharp`). Rounded up to a whole pixel so a
-  // surface's item, fillet ends and walls sit on whole pixels with its
-  // content; the arc keeps its place, a straight run of under a pixel
-  // leading into it
-  function filletMargin(stroke, radius) {
-    return radius < stroke / 2 ? 0 : Math.ceil(radius - stroke / 2);
-  }
-
   // Each end's fillet margin, from the end's own fillet radius
   // (`startFillet`/`endFillet`, else `radius`)
   function _filletMargins(s) {
     return {
-      "start": root.filletMargin(s.stroke, s.startFillet ?? s.radius),
-      "end": root.filletMargin(s.stroke, s.endFillet ?? s.radius)
+      "start": SurfaceOutline.filletMargin(s.stroke, s.startFillet ?? s.radius),
+      "end": SurfaceOutline.filletMargin(s.stroke, s.endFillet ?? s.radius)
     };
   }
 
@@ -181,7 +169,7 @@ QtObject {
       return root._offPills(s, modes[0], modes[0] === "merged" ? !!s.straightMerged : !!s.straight);
     if (modes[0] === "between") {
       const free = root._offPills(s, "between", !!s.straightMerged);
-      if (root._clearOf(pills, free, root.filletMargin(s.stroke, s.radius) * 2, s.merge ?? 0))
+      if (root._clearOf(pills, free, SurfaceOutline.filletMargin(s.stroke, s.radius) * 2, s.merge ?? 0))
         return free;
     }
     return root._onPill(s, pills, root.pillAt(pills, s.centre, true), !s.island);

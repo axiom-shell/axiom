@@ -267,7 +267,7 @@ Item {
   readonly property var _m: SurfaceOutline.withBoxStart(root._spec, SurfaceOutline.metrics(root._spec), root.boxStart)
   readonly property bool _startStraightJoin: _m.startStraightJoin
   readonly property bool _endStraightJoin: _m.endStraightJoin
-  // Room each end for its fillet: the arc's run (EdgeAttach.filletMargin)
+  // Room each end for its fillet: the arc's run (SurfaceOutline.filletMargin)
   readonly property real startMargin: _natural.startMargin
   readonly property real endMargin: _natural.endMargin
   readonly property real alongLength: _natural.alongLength
