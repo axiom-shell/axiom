@@ -5,8 +5,8 @@ import QtQuick
 // A bar's pills and islands (pure): its widgets' groups (groupSpans, from
 // the sections' widgets as laid out, at rest or gliding) merged into pills,
 // their rects, end reaches and stretches, and the island shapes drawn from
-// them; at rest, its pills and their shapes (restPills, restShapes), as
-// drawn the shapes of its stretched pills or islands (drawnShapes).
+// them; at rest, its pills and their shapes (restPills, shapesOf), as
+// drawn the shapes of its stretched pills or islands (shapesOf).
 QtObject {
   id: root
 
@@ -230,12 +230,16 @@ QtObject {
     });
   }
 
-  // A pill bar's pills at rest, `{ id, start, end, island }` in screen px
-  // along its edge: `rects` (pillRects over `groups`) from where the bar
-  // starts, `{ rects, groups, spans, start }`
+  // A bar's pills at rest, `{ id, start, end, island }` in screen px along
+  // its edge: `rects` (pillRects over `groups`, or islandRects of an island
+  // bar, whose pills have `island` true) from where the bar starts, `{
+  // rects, groups, spans, start, island }`
   function restPills(input) {
+    const {
+      island
+    } = input;
     return root._restSpansOf(input).map(span => Object.assign(span, {
-        "island": false
+        "island": island
       }));
   }
 
@@ -252,23 +256,24 @@ QtObject {
     };
   }
 
-  // The shapes a bar's pills or islands have at rest, `{ pillId, start, end,
-  // near, far, radii }` along its edge and across it in screen px: `rects`
-  // are those drawn (stretchIslands) and `inputs` the bar's `drawnInputs`. A
+  // The shapes a bar's pills or islands have, `{ pillId, start, end, near,
+  // far, radii }` along its edge and across it in screen px: `rects` are
+  // those drawn (stretchIslands, with no stretch at rest) and `inputs` the
+  // bar's `drawnInputs`. A
   // pill reaches `pillReach` in from the band's outer side with its corner
   // radius, an island from its own near side to the bar's depth with the
   // surfaces' radius, `0` at an end the rect squares; `{ rects, groups, spans,
   // inputs }`
-  function restShapes(input) {
+  function shapesOf(input) {
     const {
       barConfig,
-      islands,
+      island,
       pillReach,
       radii,
       tabOpts
     } = input.inputs;
-    const radius = islands ? tabOpts.radius : radii.corner;
-    const [near, far] = islands ? [barConfig.islandNear, barConfig.depth] : [0, pillReach];
+    const radius = island ? tabOpts.radius : radii.corner;
+    const [near, far] = island ? [barConfig.islandNear, barConfig.depth] : [0, pillReach];
     return root._restSpansOf(Object.assign({
       "start": input.inputs.start
     }, input)).map((span, i) => ({
@@ -282,17 +287,6 @@ QtObject {
             "radius": radius
           })
         }));
-  }
-
-  // The shapes a bar draws this frame, `{ pills, islands }` (restShapes of
-  // the drawn `rects`, stretchIslands'): those of a pill bar's pills or an
-  // island bar's islands, the other `[]`; `{ rects, groups, spans, inputs }`
-  function drawnShapes(input) {
-    const shapes = root.restShapes(input);
-    return {
-      "pills": input.inputs.pills ? shapes : [],
-      "islands": input.inputs.islands ? shapes : []
-    };
   }
 
   // The stretches as drawn on `rects` (the pills along a bar `length`

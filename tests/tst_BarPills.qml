@@ -211,7 +211,7 @@ TestCase {
     ]);
   }
 
-  // The input restPills and restShapes share, less `start`/`inputs`: the rest
+  // The input restPills and shapesOf share, less `start`/`inputs`: the rest
   // groups of _sections() (groupSpans, mergeGroups within 4) and one rect per
   // group, each grown by 5 as pillRects grows them
   function _restInput() {
@@ -246,7 +246,8 @@ TestCase {
   function test_rest_pills_are_screen_spans_named_for_their_first_widget() {
     const input = root._restInput();
     compare(BarPills.restPills(Object.assign({
-      "start": 100
+      "start": 100,
+      "island": false
     }, input)), [
       {
         "id": "a",
@@ -289,7 +290,8 @@ TestCase {
         }
       ],
       "spans": input.spans,
-      "start": 0
+      "start": 0,
+      "island": false
     })[0].id, "a");
     // One with no group has no id
     compare(BarPills.restPills({
@@ -301,8 +303,14 @@ TestCase {
       ],
       "groups": input.groups,
       "spans": input.spans,
-      "start": 0
+      "start": 0,
+      "island": false
     })[0].id, "");
+    // An island bar's islands are flagged
+    compare(BarPills.restPills(Object.assign({
+      "start": 100,
+      "island": true
+    }, input)).map(pill => pill.island), [true, true, true, true]);
   }
 
   function test_rest_shapes_reach_across_the_edge_by_kind() {
@@ -317,7 +325,7 @@ TestCase {
     const inputs = {
       "barConfig": barConfig,
       "start": 100,
-      "islands": false,
+      "island": false,
       "pillReach": 35,
       "radii": {
         "corner": 11.5
@@ -326,7 +334,7 @@ TestCase {
         "radius": 12
       }
     };
-    const pill = BarPills.restShapes(Object.assign({
+    const pill = BarPills.shapesOf(Object.assign({
       "inputs": inputs
     }, input))[2];
     compare(pill, {
@@ -340,12 +348,12 @@ TestCase {
         "end": 11.5
       }
     });
-    compare(BarPills.restShapes({
+    compare(BarPills.shapesOf({
       "rects": [input.rects[0]],
       "groups": input.groups,
       "spans": input.spans,
       "inputs": Object.assign({}, inputs, {
-        "islands": true
+        "island": true
       })
     }), [
       {
@@ -378,7 +386,7 @@ TestCase {
       },
       "start": 100,
       "pills": true,
-      "islands": false,
+      "island": false,
       "pillReach": 35,
       "radii": {
         "corner": 11.5
@@ -387,27 +395,23 @@ TestCase {
         "radius": 12
       }
     };
-    const shape = (rects, extra) => BarPills.drawnShapes({
+    const shape = (rects, extra) => BarPills.shapesOf({
         "rects": rects,
         "groups": input.groups,
         "spans": input.spans,
         "inputs": Object.assign({}, inputs, extra)
       });
-    const pills = shape([rect], {});
-    compare(pills.pills[0].radii, {
+    compare(shape([rect], {})[0].radii, {
       "start": 0,
       "end": 11.5
     });
-    compare(pills.islands, []);
-    const islands = shape([rect], {
+    compare(shape([rect], {
       "pills": false,
-      "islands": true
-    });
-    compare(islands.islands[0].radii, {
+      "island": true
+    })[0].radii, {
       "start": 0,
       "end": 12
     });
-    compare(islands.pills, []);
   }
 
   function test_pill_rects_free_and_joined_ends() {

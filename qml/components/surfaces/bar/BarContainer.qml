@@ -40,7 +40,7 @@ Rectangle {
 
   readonly property bool pills: barConfig.pills
   // A floating bar: islands held off the edge, read like pills by the
-  // popouts (pillRects), but drawn on their own (as boxes, from pillShapes)
+  // popouts (pillRects), but drawn on their own (as boxes, from stretchedRects)
   readonly property bool islands: barConfig.island
   // What each end meets (BarEnds): the frame, or a bar it makes way for
   readonly property var ends: barConfig.ends
@@ -89,11 +89,11 @@ Rectangle {
   readonly property string _pillRectsKey: JSON.stringify(root.drawn?.pillRects ?? [])
   readonly property var pillRects: JSON.parse(root._pillRectsKey)
   // The pills of its own groups, before any end reach or stretch
-  readonly property string _groupPillsKey: JSON.stringify(root.drawn?.groupPills ?? [])
-  readonly property var groupPills: JSON.parse(root._groupPillsKey)
+  readonly property string _groupRectsKey: JSON.stringify(root.drawn?.groupRects ?? [])
+  readonly property var groupRects: JSON.parse(root._groupRectsKey)
   // The pills (or islands) as drawn: stretched to carry the surfaces open
   // on them, and joining any they then reach, while those are open
-  readonly property var pillShapes: root.drawn?.pillShapes ?? []
+  readonly property var stretchedRects: root.drawn?.stretchedRects ?? []
   // Whether an end reach asked for its end pill to run straight off the bar
   readonly property bool startStraight: root.drawn?.startStraight ?? false
   readonly property bool endStraight: root.drawn?.endStraight ?? false
@@ -499,12 +499,12 @@ Rectangle {
     // Islands: rounded boxes in from the edge, an inner corner squared
     // where a popout runs flush into that end. Modelled by count, as pills.
     Repeater {
-      model: root.islands ? root.pillShapes.length : 0
+      model: root.islands ? root.stretchedRects.length : 0
 
       Rectangle {
         id: island
         required property int index
-        readonly property var rect: root.pillShapes[index] ?? {
+        readonly property var rect: root.stretchedRects[index] ?? {
           "start": 0,
           "length": 0,
           "startSquare": false,
@@ -590,13 +590,13 @@ Rectangle {
     // border's stroke where it joins. Modelled by count, so a clock changing
     // width moves its pill without rebuilding it.
     Repeater {
-      model: root.pills ? root.pillShapes.length : 0
+      model: root.pills ? root.stretchedRects.length : 0
 
       AttachedSurface {
         id: pill
         required property int index
         // Stretched to carry the surfaces open on it, as islands are
-        readonly property var span: root.pillShapes[index] ?? {
+        readonly property var span: root.stretchedRects[index] ?? {
           "start": 0,
           "length": 0,
           "startJoined": false,
@@ -625,7 +625,7 @@ Rectangle {
         // solid bar's stroke there as into the border's (BarEnds)
         straight: !Appearance.screenBorder
         startStraightJoin: root.ends.start.straight || (index === 0 && root.startStraight)
-        endStraightJoin: root.ends.end.straight || (index === root.pillShapes.length - 1 && root.endStraight)
+        endStraightJoin: root.ends.end.straight || (index === root.stretchedRects.length - 1 && root.endStraight)
         // Its fillets off the outer edge and its far corners, scaled
         // alike to meet across its depth (drawnInputs.radii); square where a
         // popout runs flush into it
@@ -722,7 +722,7 @@ Rectangle {
           shown: root.backed
           shadow: root.barConfig
           // A pill merging into another bar's (CornerMerge) stands over it
-          paintRank: PaintOrder.rankOf((pill.index === 0 && root.ends.start.kind === "pillBar") || (pill.index === root.pillShapes.length - 1 && root.ends.end.kind === "pillBar") ? "cornerJoin" : "bar")
+          paintRank: PaintOrder.rankOf((pill.index === 0 && root.ends.start.kind === "pillBar") || (pill.index === root.stretchedRects.length - 1 && root.ends.end.kind === "pillBar") ? "cornerJoin" : "bar")
           clipRect: root.blurClip
         }
       }
