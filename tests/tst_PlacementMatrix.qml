@@ -299,7 +299,10 @@ TestCase {
   }
 
   // A record as a string, its keys sorted at every depth (a key valued
-  // `undefined` is absent, as JSON.stringify drops it)
+  // `undefined` is absent, as JSON.stringify drops it). The records are the
+  // helpers' own objects, whose key order may change as PL.4 moves them, so
+  // the keys are sorted to hold the golden identical across those moves
+  // (Shared.canonical keeps key order)
   function _sorted(value) {
     if (Array.isArray(value))
       return value.map(root._sorted);
