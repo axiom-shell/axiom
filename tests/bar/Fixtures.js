@@ -17,6 +17,8 @@
 //   Fixtures.topSolid() … topTransparentBorder()   a bar set: { bars (raw
 //     Bar entries), env (overrides for Fixtures.env), gapsOut, islandGaps
 //     (px per edge name), hiddenOn (screen names), pinned ({ [barId]: true }) }
+//   Fixtures.barSet(entries, over)   a bar set of raw entries (the builders
+//     above, and the placement fixtures: tests/placement/Fixtures.js)
 //   Fixtures.withEndsInput(set)   { bars, options }: BarEnds.withEnds' arguments
 //   Fixtures.withEndsOf(set)   the set's placed bars (BarEnds.withEnds)
 //   Fixtures.modelInput(set, screenName)   BarEngine.model's input for a
@@ -233,7 +235,7 @@ function _edges(px) {
 // screens a window rule hides bars on, and the pinned bars. `over` replaces
 // any of them (its `env` adds to the default one); the default is one
 // 2560x1440 screen, DP-1, border off, 10 px gaps.
-function _barSet(entries, over) {
+function barSet(entries, over) {
   return Object.assign({
     "bars": entries.map(own => _entry(Object.assign({
       "monitor": "DP-1"
@@ -257,7 +259,7 @@ function _barSet(entries, over) {
 
 // One solid bar on the top edge, inside the screen border
 function topSolid() {
-  return _barSet([
+  return barSet([
     {
       "id": "top",
       "surface": "bar"
@@ -278,7 +280,7 @@ function topSolidHidden() {
 
 // One solid bar whose center slides (lockCenter off)
 function topSlidingCenter() {
-  return _barSet([
+  return barSet([
     {
       "id": "top",
       "surface": "bar",
@@ -289,7 +291,7 @@ function topSlidingCenter() {
 
 // A solid bar and a pill bar on the same edge, inside the screen border
 function twoTop() {
-  return _barSet([
+  return barSet([
     {
       "id": "outer",
       "surface": "bar"
@@ -307,7 +309,7 @@ function twoTop() {
 
 // A pill bar on the left and a bar with no surface on the top
 function leftPillsTopTransparent() {
-  return _barSet([
+  return barSet([
     {
       "id": "left",
       "edge": "left",
@@ -322,7 +324,7 @@ function leftPillsTopTransparent() {
 
 // An auto-hiding solid bar the user has pinned
 function autoHidePinned() {
-  return _barSet([
+  return barSet([
     {
       "id": "top",
       "surface": "bar",
@@ -346,7 +348,7 @@ function twoScreens() {
     "surface": "bar",
     "monitor": monitor
   });
-  return _barSet([all("DP-1"), all("HDMI-1")], {
+  return barSet([all("DP-1"), all("HDMI-1")], {
     "env": {
       "outputs": [
         {
@@ -366,7 +368,7 @@ function twoScreens() {
 
 // A floating solid bar (one island) with tab-shaped widgets, inside the border
 function topIsland() {
-  return _barSet([
+  return barSet([
     {
       "id": "top",
       "surface": "bar",
@@ -385,7 +387,7 @@ function topIsland() {
 // A floating pill bar (an island per group) on an Automatic floating gap: no
 // compositor backend, so the gaps it keeps are the screen margin
 function topIslandPills() {
-  return _barSet([
+  return barSet([
     {
       "id": "top",
       "surface": "pills",
@@ -399,7 +401,7 @@ function topIslandPills() {
 
 // A bar with no surface, tab-shaped widgets, inside the border
 function topTransparentBorder() {
-  return _barSet([
+  return barSet([
     {
       "id": "top",
       "surface": "none",
@@ -711,7 +713,7 @@ var modelInputs = {
     "pinned": {}
   }), "DP-1"),
   // A solid bar on the left and a bar with no surface on the top, border off
-  "leftSolidTopTransparent": () => modelInput(_barSet([
+  "leftSolidTopTransparent": () => modelInput(barSet([
     {
       "id": "left",
       "edge": "left",
@@ -723,7 +725,7 @@ var modelInputs = {
     }
   ]), "DP-1"),
   // A pill bar on the left and one on the top, border off
-  "leftPillsTopPills": () => modelInput(_barSet([
+  "leftPillsTopPills": () => modelInput(barSet([
     {
       "id": "left",
       "edge": "left",
@@ -746,7 +748,7 @@ var modelInputs = {
   }), "DP-1"),
   // An island bar on the top, an island pill bar on the bottom and a bar with
   // no surface on the left, border off
-  "topIslandBottomIslandPillsLeftTransparent": () => modelInput(_barSet([
+  "topIslandBottomIslandPillsLeftTransparent": () => modelInput(barSet([
     {
       "id": "top",
       "surface": "bar",

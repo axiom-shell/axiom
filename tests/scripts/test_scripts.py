@@ -3788,8 +3788,9 @@ class FixturesGolden(unittest.TestCase):
 
     def test_a_name_in_both_homes_is_refused(self):
         fixtures = self.root / "scripts/dev/fixtures.py"
-        self.assertIn("GOLDENS = {}", fixtures.read_text())
-        fixtures.write_text(fixtures.read_text().replace("GOLDENS = {}", f'GOLDENS = {{"{self.NAME}": "{self.PATH}"}}'))
+        text, n = re.subn(r"^GOLDENS = \{", f'GOLDENS = {{"{self.NAME}": "{self.PATH}", ', fixtures.read_text(), flags=re.M)
+        self.assertEqual(n, 1)
+        fixtures.write_text(text)
         write(self.root, "scripts/engines.json",
               manifest_text(demo_entry(tests={"rows": "tests/demo/Rows.js", "golden": {self.NAME: "tests/demo/golden.json"},
                                               "sweep": [], "pixel": []})))
