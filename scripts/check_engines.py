@@ -162,6 +162,11 @@ def _newly_internal(base):
     return newly
 
 
+def _new_entry(newly):
+    """The ratchet's `new_entry` predicate: a `facade-only` finding that `newly` holds."""
+    return lambda file, rule, symbol: rule == "facade-only" and re.sub(r"#\d+$", "", symbol.rpartition(":")[2]) in newly
+
+
 def _api_of(facade):
     """The `api` object of a facade (a repo-relative path): {} when it has none, None when it isn't a JSON object."""
     try:
@@ -674,7 +679,7 @@ def check(base):
     newly = _newly_internal(base)
     found, errors = survey()
     return errors + qml_modules.ratchet(found, BASELINE, base, new_rules,
-                                        new_entry=lambda file, rule, symbol: rule == "facade-only" and re.sub(r"#\d+$", "", symbol.rpartition(":")[2]) in newly)
+                                        new_entry=_new_entry(newly))
 
 
 def main():
@@ -690,7 +695,7 @@ def main():
             found, errors = survey()
             if not errors:
                 count = qml_modules.add_to_baseline(found, BASELINE, new_rules, base=base,
-                                                    new_entry=lambda file, rule, symbol: rule == "facade-only" and re.sub(r"#\d+$", "", symbol.rpartition(":")[2]) in newly)
+                                                    new_entry=_new_entry(newly))
                 print(f"{count} entries in {BASELINE}")
                 return
         else:

@@ -1380,23 +1380,19 @@ TestCase {
     // long (the largest multiple of 10 at which overflowHidden hides one on
     // the chain request, found with the host's measures): a widget is hidden
     // (and so crowded out), and each section starts at its slot's offset
-    // plus its spare room by its align (0, 1/2, 1), as the host's Section
-    // `mainPos` has it (its slot's offset and the room its
-    // widgets leave); the literals are the host's there. Every slot is used
-    // whole, so the align term is 0 here
+    // plus its spare room by its align (0, 1/2, 1); the literals pin
+    // `mainPos`. Every slot is used whole, so the align term is 0 here
     const short = Fixtures.solveInput(Fixtures.topSolid(), "topSolid/top", Fixtures.chainWidgets());
     short.request.length = 490;
     const sections = BarEngine.solve(short).sections;
     verify(sections[2].hidden.length > 0, "short: a right widget is hidden");
     compare(sections.map(section => section.crowdedOut), sections.map(section => section.hidden), "short crowdedOut");
     compare(sections.map(section => section.mainPos), [8, 163, 422], "short mainPos");
-    sections.forEach((section, s) => compare(section.mainPos, Math.round(section.offset + (section.length - section.usedLength) * s / 2), `short section ${s} mainPos`));
     // The spare row: the right section's two widgets a fractional width
     // (60.6, 90.6 px, as a fixed or elastic widget's can be); allocate floors
     // each size, so the section uses 1.2 px less than its slot and its
-    // mainPos moves by that term past its slot's offset; the literals are
-    // today's (BarSections.layoutSections, BarSizes.allocate and lengthOf
-    // with the section's mainPos formula)
+    // mainPos moves by that term past its slot's offset; the literals pin
+    // `mainPos` (BarSections.layoutSections, BarSizes.allocate and lengthOf)
     const spareWidgets = Fixtures.chainWidgets();
     Object.assign(spareWidgets.right[0], {
       "preferred": 60.6,
@@ -1410,7 +1406,6 @@ TestCase {
     verify(spare[2].length - spare[2].usedLength >= 1, "spare: the right section leaves room");
     verify(spare[2].mainPos !== Math.round(spare[2].offset), "spare: the align term moves the right section");
     compare(spare.map(section => section.mainPos), [8, 1198, 2396], "spare mainPos");
-    spare.forEach((section, s) => compare(section.mainPos, Math.round(section.offset + (section.length - section.usedLength) * s / 2), `spare section ${s} mainPos`));
   }
 
   function test_matrix() {

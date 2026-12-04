@@ -258,12 +258,17 @@ def _newly_forwarding(base):
     return newly | moved & set(qml_modules.expand(manifests.adapter_paths(manifests.engines()[0]), ".qml"))
 
 
+def _new_entry(newly):
+    """The ratchet's `new_entry` predicate: a `forward-rename` finding that `newly` holds."""
+    return lambda file, rule, symbol: rule == "forward-rename" and file in newly
+
+
 def check(base, files=None):
     new_rules = qml_modules.new_rules(base, SELF, RULES)
     newly = _newly_forwarding(base)
     found, errors = survey(files=files)
     return errors + qml_modules.ratchet(found, BASELINE, base, new_rules, files=files,
-                                        new_entry=lambda file, rule, symbol: rule == "forward-rename" and file in newly)
+                                        new_entry=_new_entry(newly))
 
 
 def main():
@@ -281,7 +286,7 @@ def main():
             found, errors = survey()
             if not errors:
                 count = qml_modules.add_to_baseline(found, BASELINE, new_rules, base=base,
-                                                    new_entry=lambda file, rule, symbol: rule == "forward-rename" and file in newly)
+                                                    new_entry=_new_entry(newly))
                 print(f"{count} entries in {BASELINE}")
                 return
         else:
