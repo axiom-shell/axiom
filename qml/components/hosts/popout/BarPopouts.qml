@@ -299,29 +299,29 @@ PopoutWrapperBase {
   }
 
   // (a submenu's stretch included, so the window keeps room for it too)
-  readonly property real _boxAcross: root.barConfig.vertical ? root.targetBoxWidth : root.targetBoxHeight + slot.stretchAcross
-  readonly property real _shownBoxAcross: root.barConfig.vertical ? root.shownBoxWidth : root.shownBoxHeight + slot.shownStretchAcross
+  readonly property real _boxDepth: root.barConfig.vertical ? root.targetBoxWidth : root.targetBoxHeight + slot.stretchAcross
+  readonly property real _shownBoxDepth: root.barConfig.vertical ? root.shownBoxWidth : root.shownBoxHeight + slot.shownStretchAcross
   // Read through a var: content declares it on Panel, not Item
   readonly property var _content: root.currentItem
-  readonly property real _declaredAcross: {
+  readonly property real _declaredDepth: {
     const item = root._content;
     const declared = root.barConfig.vertical ? item?.maxImplicitWidth ?? 0 : item?.maxImplicitHeight ?? 0;
     const content = root.barConfig.vertical ? mainPopup.drawnWidth : mainPopup.drawnHeight;
-    return root._boxAcross + Math.max(0, Math.ceil(declared * root.zoom) - content);
+    return root._boxDepth + Math.max(0, Math.ceil(declared * root.zoom) - content);
   }
-  property real _peakAcross: 0
+  property real _peakDepth: 0
   function _notePeak() {
     if (root.occupied && root.contentReady)
-      root._peakAcross = Math.max(root._peakAcross, root._boxAcross);
+      root._peakDepth = Math.max(root._peakDepth, root._boxDepth);
   }
-  on_BoxAcrossChanged: _notePeak()
+  on_BoxDepthChanged: _notePeak()
   onContentReadyChanged: {
     _notePeak();
     root._openLength = root.contentReady ? mainPopup.boxLength : 0;
   }
   onOccupiedChanged: {
     if (!root.occupied)
-      root._peakAcross = 0;
+      root._peakDepth = 0;
   }
 
   // -- Growing while open --
@@ -332,7 +332,7 @@ PopoutWrapperBase {
   // length once its content is ready (again after a switch in place) and
   // the most its content declares it can take (Panel.maxImplicitHeight).
   property real _openLength: 0
-  readonly property real _maxAlong: {
+  readonly property real _maxLength: {
     const declared = root.barConfig.vertical ? root._content?.maxImplicitHeight ?? 0 : 0;
     return declared > 0 ? Math.ceil(declared * root.zoom) + surface.contentInset * 2 : 0;
   }
@@ -342,7 +342,7 @@ PopoutWrapperBase {
     "anchorStart": root.barConfig.vertical ? root.anchorRect.y : root.anchorRect.x,
     "anchorLength": root.barConfig.vertical ? root.anchorRect.height : root.anchorRect.width,
     "openLength": root._openLength,
-    "maxLength": root._maxAlong,
+    "maxLength": root._maxLength,
     "lo": placement.lo,
     "hi": placement.hi
   })
@@ -351,7 +351,7 @@ PopoutWrapperBase {
   // The room past the drawn box, on the side away from the bar: the
   // window's depth stays put while the box animates within it
   // (and room for the shadow the surface casts, see SurfaceShadow)
-  readonly property real spareAcross: Math.max(0, Math.max(root._peakAcross, root._declaredAcross, root._boxAcross) - root._shownBoxAcross) + surface.shadowReach
+  readonly property real spareDepth: Math.max(0, Math.max(root._peakDepth, root._declaredDepth, root._boxDepth) - root._shownBoxDepth) + surface.shadowReach
   // On a bottom or right bar the room lies before the surface
   readonly property bool spareBefore: root.barConfig.vertical ? root.barConfig.right : root.barConfig.bottom
 
@@ -481,7 +481,7 @@ PopoutWrapperBase {
     }
 
     // Across the bar, from the screen's edge to past the box and the room
-    // it may grow into (see spareAcross). On a bottom or right bar the
+    // it may grow into (see spareDepth). On a bottom or right bar the
     // window instead takes the screen's whole depth: one growing there
     // would also have to move, and the compositor shows a resize a frame
     // or more before the move, flashing the new size in the old place
@@ -491,24 +491,24 @@ PopoutWrapperBase {
     // frame with its old contents squeezed into the new size
     readonly property bool wholeDepth: root.spareBefore || !root.barConfig.vertical
     readonly property real _barNear: root.barConfig.vertical ? (root.barConfig.right ? root.screen.width - barOrigin.x - root.barWindowThickness : barOrigin.x) : (root.barConfig.bottom ? root.screen.height - barOrigin.y - root.barWindowThickness : barOrigin.y)
-    readonly property real depth: wholeDepth ? (root.barConfig.vertical ? root.screen.width : root.screen.height) : _barNear + root.surfaceFrom - surface.backfill + (root.barConfig.vertical ? surface.implicitWidth : surface.implicitHeight) + root.spareAcross
+    readonly property real depth: wholeDepth ? (root.barConfig.vertical ? root.screen.width : root.screen.height) : _barNear + root.surfaceFrom - surface.backfill + (root.barConfig.vertical ? surface.implicitWidth : surface.implicitHeight) + root.spareDepth
     implicitWidth: root.barConfig.vertical ? depth : 0
     implicitHeight: root.barConfig.vertical ? 0 : depth
 
     // The screen's px across the bar from past it to the far side's frame
     // line, read from neither the box nor the zoom
-    readonly property real _screenAcross: {
+    readonly property real _screenDepth: {
       if (!root.screen)
         return 0;
       if (root.barConfig.vertical)
         return root.screen.width - ScreenEdgeManager.frameLineOn(root.screen, root.barConfig.left ? ScreenEdge.Right : ScreenEdge.Left) - mainPopup._barNear;
       return root.screen.height - ScreenEdgeManager.frameLineOn(root.screen, root.barConfig.top ? ScreenEdge.Bottom : ScreenEdge.Top) - mainPopup._barNear;
     }
-    // ...less where the popout attaches (`_roomAcross`: what the box has
+    // ...less where the popout attaches (`_roomDepth`: what the box has
     // left, read imperatively by popoutRoom), and along the bar the screen
-    // between its frame lines (`_screenAlong`)
-    readonly property real _roomAcross: mainPopup._screenAcross - root.attachAt
-    readonly property real _screenAlong: {
+    // between its frame lines (`_screenLength`)
+    readonly property real _roomDepth: mainPopup._screenDepth - root.attachAt
+    readonly property real _screenLength: {
       if (!root.screen)
         return 0;
       if (root.barConfig.vertical)
@@ -522,11 +522,11 @@ PopoutWrapperBase {
     // BarPopouts._layout). A submenu's stretch (slot.stretchAcross) is left
     // out: it follows the box, and so the zoom
     readonly property var contentRoom: {
-      const across = mainPopup._screenAcross - placement.contentFromBar - surface.contentInset * 2;
-      const along = mainPopup._screenAlong - surface.contentInset * 2;
+      const depth = mainPopup._screenDepth - placement.contentFromBar - surface.contentInset * 2;
+      const length = mainPopup._screenLength - surface.contentInset * 2;
       return {
-        "width": root.barConfig.vertical ? across : along,
-        "height": root.barConfig.vertical ? along : across
+        "width": root.barConfig.vertical ? depth : length,
+        "height": root.barConfig.vertical ? length : depth
       };
     }
     // How much more the box can grow before it meets what's on the
@@ -534,7 +534,7 @@ PopoutWrapperBase {
     // content's px (it's drawn at the zoom). Content that grows on its own
     // reads it through its window: StyledComboEntry opens its list inline
     // here, no taller than this
-    readonly property real popoutRoom: (root.barConfig.vertical ? mainPopup._screenAlong - root.targetBoxHeight : mainPopup._roomAcross - root._boxAcross) / root.zoom
+    readonly property real popoutRoom: (root.barConfig.vertical ? mainPopup._screenLength - root.targetBoxHeight : mainPopup._roomDepth - root._boxDepth) / root.zoom
     // The surface in this window: where it is in the bar's, moved by where
     // the bar is on the screen
     readonly property real surfaceX: barOrigin.x - windowOrigin.x + barX

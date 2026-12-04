@@ -20,23 +20,23 @@ import QtQuick
 // overlap: each after the first reaches back under the one before it (or,
 // when fills don't hide what's under them, meets its cap edge to edge).
 // The content's extent across the bar is declared from config
-// (`contentAcross`), never measured from the live item, so it can't feed
+// (`contentDepth`), never measured from the live item, so it can't feed
 // back into the layout.
 QtObject {
   id: root
 
   // How far a cap reaches in along the bar
-  function depth(cap, across) {
+  function capLength(cap, depth) {
     switch (cap) {
     case "arrowOut":
     case "arrowIn":
     case "roundOut":
     case "roundIn":
-      return across / 2;
+      return depth / 2;
     case "slant":
-      return across / 3;
+      return depth / 3;
     case "curve":
-      return across / 4;
+      return depth / 4;
     default:
       return 0;
     }
@@ -62,8 +62,8 @@ QtObject {
   // joined, its padding either side of the divider (`cap`, dividerCap)
   // and the divider's depth; a badge (`icon` "badge") reaches `badgePad`
   // round the icon, then the usual `spacing`
-  function splitRoom(icon, cap, across, padding, spacing, badgePad) {
-    return icon === "badge" ? spacing + badgePad : padding * 2 + root.depth(cap, across);
+  function splitRoom(icon, cap, thickness, padding, spacing, badgePad) {
+    return icon === "badge" ? spacing + badgePad : padding * 2 + root.capLength(cap, thickness);
   }
 
   // Whether an icon-and-label widget shows an icon part and a label part
@@ -148,22 +148,22 @@ QtObject {
   }
 
   // Room content `content` high across, centred, keeps clear of a run's
-  // end `cap` on a widget `across` thick (round caps of `radius`): how far
+  // end `cap` on a widget `thickness` thick (round caps of `radius`): how far
   // in from the end the inner edge of what's drawn there lies (the cap,
   // inset by an outline's `band`, strokeBand) at the content's edges
   // across, where it reaches furthest into the content's rows. In whole
   // pixels, so content inset by it stays on whole pixels.
-  function _clearOf(cap, across, radius, band, content) {
-    return Math.ceil(root._innerEdge(cap, across, radius, band, content) - 1e-6);
+  function _clearOf(cap, thickness, radius, band, content) {
+    return Math.ceil(root._innerEdge(cap, thickness, radius, band, content) - 1e-6);
   }
 
   // _clearOf's inner edge, unrounded. A slant's or arrow's inset side
   // lies `band` square to it, further along the bar.
-  function _innerEdge(cap, across, radius, band, content) {
-    const half = across / 2;
+  function _innerEdge(cap, thickness, radius, band, content) {
+    const half = thickness / 2;
     // From the middle out to the content's edge
-    const off = Math.min(across, Math.max(0, content)) / 2;
-    const d = root.depth(cap, across);
+    const off = Math.min(thickness, Math.max(0, content)) / 2;
+    const d = root.capLength(cap, thickness);
     switch (cap) {
     case "round":
     case "tab":
@@ -179,7 +179,7 @@ QtObject {
         return past < inner ? r - Math.sqrt(inner * inner - past * past) : r;
       }
     case "slant":
-      return d * (half + off) / across + band * Math.hypot(across, d) / across;
+      return d * (half + off) / thickness + band * Math.hypot(thickness, d) / thickness;
     case "arrowOut":
       return d * off / half + band * Math.hypot(half, d) / half;
     case "arrowIn":
@@ -189,7 +189,7 @@ QtObject {
     }
   }
 
-  // Widget `index` of a run of `count`, `across` thick, its content
+  // Widget `index` of a run of `count`, `thickness` thick, its content
   // `content` high across (the tallest it shows, from the bar's sizes,
   // never measured: the whole thickness left out), in a look's `shape`
   // (look.shape: { name, ends, radius (its round caps'), outline
@@ -216,14 +216,14 @@ QtObject {
   // its first `join` px, to its own end cap: on average half a join
   // earlier than its box at each joined end. Its content keeps that much
   // more room at the end, so it sits centred on what shows.
-  function segment(shape, grouping, opaque, index, count, across, content) {
+  function segment(shape, grouping, opaque, index, count, thickness, content) {
     const ends = root._ends(shape);
     const joins = root._joins(shape.name);
     const alone = grouping === "separate";
     const first = alone || index === 0;
     const last = alone || index === count - 1;
     const powerline = grouping === "powerline";
-    const join = root.depth(joins[0], across);
+    const join = root.capLength(joins[0], thickness);
     let shift = 0;
     if (powerline && !first)
       shift += join / 2;
@@ -244,7 +244,7 @@ QtObject {
       endCap = joins[0];
     const mergedLook = grouping === "merged";
     const band = root.strokeBand(shape.outline ?? null);
-    const clear = cap => shape.capped === false ? 0 : root._clearOf(cap, across, shape.radius, band, content ?? across);
+    const clear = cap => shape.capped === false ? 0 : root._clearOf(cap, thickness, shape.radius, band, content ?? thickness);
     return {
       "startCap": startCap,
       "shownStart": shownStart,
@@ -270,56 +270,56 @@ QtObject {
 
   // A cap's points down one end, top to bottom: { x, y, arc } with x in
   // from that end and arc { r, sweep } (sweep as drawn at the far end of
-  // a horizontal bar) on the way into the point, for a cap `across` across and `depth` deep
+  // a horizontal bar) on the way into the point, for a cap `depth` across and `capLength` long
   // with round corners of `radius`. A slant is the one cap that differs
   // at the start: a parallelogram leans the same way at both.
-  function capPoints(cap, atStart, across, depth, radius) {
+  function capPoints(cap, atStart, depth, capLength, radius) {
     const p = root.capPoint;
     switch (cap) {
     case "round":
       if (radius <= 0)
-        return [p(0, 0), p(0, across)];
+        return [p(0, 0), p(0, depth)];
       return [p(radius, 0), p(0, radius, {
           "r": radius,
           "sweep": 1
-        }), p(0, across - radius), p(radius, across, {
+        }), p(0, depth - radius), p(radius, depth, {
           "r": radius,
           "sweep": 1
         })];
     case "capsule":
-      return [p(across / 2, 0), p(across / 2, across, {
-          "r": across / 2,
+      return [p(depth / 2, 0), p(depth / 2, depth, {
+          "r": depth / 2,
           "sweep": 1
         })];
     case "arrowOut":
-      return [p(depth, 0), p(0, across / 2), p(depth, across)];
+      return [p(capLength, 0), p(0, depth / 2), p(capLength, depth)];
     case "arrowIn":
-      return [p(0, 0), p(depth, across / 2), p(0, across)];
+      return [p(0, 0), p(capLength, depth / 2), p(0, depth)];
     case "slant":
-      return atStart ? [p(depth, 0), p(0, across)] : [p(0, 0), p(depth, across)];
+      return atStart ? [p(capLength, 0), p(0, depth)] : [p(0, 0), p(capLength, depth)];
     case "roundOut":
-      return [p(depth, 0), p(depth, across, {
-          "r": across / 2,
+      return [p(capLength, 0), p(capLength, depth, {
+          "r": depth / 2,
           "sweep": 1
         })];
     case "roundIn":
-      return [p(0, 0), p(0, across, {
-          "r": across / 2,
+      return [p(0, 0), p(0, depth, {
+          "r": depth / 2,
           "sweep": 0
         })];
     case "curve":
-      // An arc through both corners bulging `depth` out at the middle
-      return [p(depth, 0), p(depth, across, {
-          "r": depth > 0 ? (across * across / 4 + depth * depth) / (2 * depth) : across,
+      // An arc through both corners bulging `capLength` out at the middle
+      return [p(capLength, 0), p(capLength, depth, {
+          "r": capLength > 0 ? (depth * depth / 4 + capLength * capLength) / (2 * capLength) : depth,
           "sweep": 1
         })];
     default:
-      return [p(0, 0), p(0, across)];
+      return [p(0, 0), p(0, depth)];
     }
   }
 
   // An outline spec (what BarOutlines draws and BarTabs' sides lie in):
-  // a background `length` along the bar and `across` it (on a vertical bar
+  // a background `length` along the bar and `depth` across it (on a vertical bar
   // the length runs down), round caps of `radius`, its `startCap` and
   // `endCap`; `startSeam`/`endSeam`: that end meets a powerline
   // neighbour edge to edge (segment's); `tab`: a tab's shape (BarTabs.tab)
@@ -329,7 +329,7 @@ QtObject {
   function outline(options) {
     return {
       "length": options.length ?? 0,
-      "across": options.across ?? 0,
+      "depth": options.depth ?? 0,
       "radius": options.radius ?? 0,
       "startCap": options.startCap ?? "flat",
       "endCap": options.endCap ?? "flat",
@@ -360,15 +360,15 @@ QtObject {
     };
   }
 
-  // How far in from its end a cap's edge lies at `acrossAt` across (0 to `across`)
-  function _reach(cap, atStart, acrossAt, across) {
-    const d = root.depth(cap, across);
-    const r = across / 2;
+  // How far in from its end a cap's edge lies at `acrossAt` across (0 to `depth`)
+  function _reach(cap, atStart, acrossAt, depth) {
+    const d = root.capLength(cap, depth);
+    const r = depth / 2;
     const off = Math.abs(acrossAt - r);
     const chord = Math.sqrt(Math.max(0, r * r - off * off));
     switch (cap) {
     case "slant":
-      return atStart ? d * (1 - acrossAt / across) : d * acrossAt / across;
+      return atStart ? d * (1 - acrossAt / depth) : d * acrossAt / depth;
     case "arrowOut":
       return d * off / r;
     case "arrowIn":
@@ -389,16 +389,16 @@ QtObject {
   }
 
   // Whether a point `along` along and `acrossAt` across a background `length` by
-  // `across` lies inside its caps (corners of round caps count as inside)
-  function contains(along, acrossAt, length, across, startCap, endCap) {
-    if (acrossAt < 0 || acrossAt > across || along < 0 || along > length)
+  // `depth` lies inside its caps (corners of round caps count as inside)
+  function contains(along, acrossAt, length, depth, startCap, endCap) {
+    if (acrossAt < 0 || acrossAt > depth || along < 0 || along > length)
       return false;
-    return along >= root._reach(startCap, true, acrossAt, across) && along <= length - root._reach(endCap, false, acrossAt, across);
+    return along >= root._reach(startCap, true, acrossAt, depth) && along <= length - root._reach(endCap, false, acrossAt, depth);
   }
 
   // How far a divider drawn between a section's widgets (WidgetGroup's
   // SeparatorMark) reaches across the bar
-  function dividerLength(style, thickness) {
+  function dividerDepth(style, thickness) {
     return thickness * (style === "chevron" ? 0.6 : 0.5);
   }
 
@@ -407,15 +407,15 @@ QtObject {
   // about 0.3 of its size), with `margin` to the widget either side.
   // `stroke` is the divider's own thickness, `thickness` the bar's.
   function dividerGap(style, stroke, thickness, margin) {
-    const length = root.dividerLength(style, thickness);
+    const depth = root.dividerDepth(style, thickness);
     const lean = 20 * Math.PI / 180;
-    const along = {
+    const length = {
       "line": stroke,
       "dot": stroke * 2,
-      "slash": length * Math.sin(lean) + stroke * Math.cos(lean),
-      "chevron": length * 0.3
+      "slash": depth * Math.sin(lean) + stroke * Math.cos(lean),
+      "chevron": depth * 0.3
     }[style] ?? 0;
-    return Math.ceil(along) + 2 * margin;
+    return Math.ceil(length) + 2 * margin;
   }
 
   /**

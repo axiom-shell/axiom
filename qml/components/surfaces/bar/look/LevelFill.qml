@@ -39,21 +39,21 @@ Item {
     id: window
     readonly property bool vertical: root.bar.vertical
     readonly property real share: Math.max(0, Math.min(1, root.level))
-    readonly property real across: vertical ? root.width : root.height
+    readonly property real depth: vertical ? root.width : root.height
     // The cap at the far end, where a full level ends
     readonly property string farCap: vertical ? root.startCap : root.endCap
     readonly property real room: vertical ? root.height : root.width
-    readonly property real shown: room * share + (share >= 1 && farCap !== "flat" ? across : 0)
+    readonly property real shown: room * share + (share >= 1 && farCap !== "flat" ? depth : 0)
 
     visible: root.level >= 0 && window.share > 0
     color: "transparent"
     // A Rectangle keeps it to half the thickness, which the window never
     // drops below
-    radius: root.bar.look.shape.name === "capsule" ? across / 2 : root.bar.radius
-    x: vertical ? 0 : -across
+    radius: root.bar.look.shape.name === "capsule" ? depth / 2 : root.bar.radius
+    x: vertical ? 0 : -depth
     y: vertical ? root.height - shown : 0
-    width: vertical ? root.width : shown + across
-    height: vertical ? shown + across : root.height
+    width: vertical ? root.width : shown + depth
+    height: vertical ? shown + depth : root.height
 
     Glide on width {
       duration: Appearance.animNormal

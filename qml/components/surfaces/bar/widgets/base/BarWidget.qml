@@ -125,7 +125,7 @@ Item {
   property string headText: ""
   property Item headItem: null
   property Component ownContent: null
-  property real ownAcross: -1
+  property real ownDepth: -1
 
   // Clicks and wheel: a clickable one shows a pointer and does nothing
   // while hidden; filled while its hit area is hovered, with the bar's
@@ -225,12 +225,12 @@ Item {
   // Whether its WidgetGroup draws a background under it
   property bool hasBackground: !root.hidden && root._mode !== "none"
   // Its content's extent across the bar (px), which its background's caps
-  // keep clear of (BarWidgetHost.contentAcross): from config, never
+  // keep clear of (BarWidgetHost.contentDepth): from config, never
   // measured. Its icon at the bar's font size, at its scale where its type
   // draws it larger (iconScale), or the graphic reaching further across (a
   // ring, a sparkline, stacked's two lines); its own content's; its
   // segments' (the furthest graphic of their styles).
-  property real contentAcross: root._mode === "row" ? Math.max(root.barConfig.fontSize * Math.max(1, root.iconScale), graphic.across) : root._mode === "own" ? (root.ownAcross >= 0 ? root.ownAcross : root.barConfig.fontSize) : root._mode === "segments" ? ((segments.item as WidgetSegments)?.across ?? root.barConfig.fontSize) : root.barConfig.fontSize
+  property real contentDepth: root._mode === "row" ? Math.max(root.barConfig.fontSize * Math.max(1, root.iconScale), graphic.depth) : root._mode === "own" ? (root.ownDepth >= 0 ? root.ownDepth : root.barConfig.fontSize) : root._mode === "segments" ? ((segments.item as WidgetSegments)?.depth ?? root.barConfig.fontSize) : root.barConfig.fontSize
   // A level (0-1) its WidgetGroup fills its background's shape to, along
   // the bar (up a vertical one), in backgroundLevelColor; -1 for none (the
   // pill style fills it to its value)

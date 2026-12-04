@@ -270,7 +270,7 @@ TestCase {
       "background": true,
       "segments": false,
       "fills": false,
-      "contentAcross": 14
+      "contentDepth": 14
     }, 0, section), {
       "lead": s.lead,
       "trail": s.trail
@@ -290,14 +290,14 @@ TestCase {
       "background": true,
       "segments": false,
       "fills": false,
-      "contentAcross": 14 * 1.1
+      "contentDepth": 14 * 1.1
     };
     compare(BarSizes.insets(capsule, null, tall, 0, section), {
       "lead": 3,
       "trail": 3
     }, "a larger icon: its caps' room at its height");
     compare(BarSizes.insets(capsule, null, Object.assign({}, tall, {
-      "contentAcross": 14
+      "contentDepth": 14
     }), 0, section), {
       "lead": 2,
       "trail": 2
@@ -311,7 +311,7 @@ TestCase {
           "background": true,
           "segments": false,
           "fills": false,
-          "contentAcross": 26 - 2 * gap
+          "contentDepth": 26 - 2 * gap
         });
     compare(BarSizes.insets(arrow, null, cells(0), 0, section), {
       "lead": 13,
@@ -322,7 +322,7 @@ TestCase {
       "trail": 11
     }, "cells inset by an inner gap of 2");
     compare(BarSizes.insets(arrow, null, Object.assign({}, cells(0), {
-      "contentAcross": 14
+      "contentDepth": 14
     }), 0, section).trail, 7, "a label at the font size: less");
     // On a vertical bar a label is turned along it: one line across, as
     // on a horizontal bar, so a capsule's end keeps what it keeps there
@@ -331,17 +331,23 @@ TestCase {
       "background": true,
       "segments": false,
       "fills": false,
-      "contentAcross": 14
+      "contentDepth": 14
     };
     compare(BarSizes.insets(capsule26, null, label, 0, section), {
       "lead": 3,
       "trail": 3
     }, "a vertical bar's label: a horizontal one's room, not the thickness's");
     // A display style's graphic reaching further across than a line
-    // (ValueGraphics.across, as BarWidget's contentAcross takes it)
+    // (ValueGraphics.depth, as BarWidget's contentDepth takes it)
     // keeps its caps' room at its extent: 26 px bars at a 14 px font
     const graphic = style => Object.assign({}, label, {
-        "contentAcross": Math.max(14, ValueGraphics.across(style, false, 26, 14, 26))
+        "contentDepth": Math.max(14, ValueGraphics.depth({
+          "style": style,
+          "vertical": false,
+          "thickness": 26,
+          "fontSize": 14,
+          "room": 26
+        }))
       });
     compare(BarSizes.insets(arrow, null, graphic("fill"), 0, section).trail, 7, "a fill: no taller than a line, a label's room");
     compare(BarSizes.insets(arrow, null, graphic("ring"), 0, section).trail, 9, "a ring, 0.62 of the thickness: clear of the arrow's side");
@@ -354,7 +360,7 @@ TestCase {
     // A module declaring nothing fills the thickness (BarWidgetHost's
     // fallback): the capsule's whole curve
     compare(BarSizes.insets(capsule26, null, Object.assign({}, label, {
-      "contentAcross": undefined
+      "contentDepth": undefined
     }), 0, section), {
       "lead": 13,
       "trail": 13

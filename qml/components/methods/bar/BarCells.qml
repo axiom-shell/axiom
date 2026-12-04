@@ -47,11 +47,11 @@ QtObject {
   // run the run's (the look's outline), else the cell's own box's
   // (cellOutline); a box of its own in a run (`boxed`) draws its stroke
   // in its fill's color, so only its caps count.
-  function cellSegment(shape, grouping, boxed, place, cell, cells, across, opaque, content) {
+  function cellSegment(shape, grouping, boxed, place, cell, cells, thickness, opaque, content) {
     const own = Object.assign({}, shape, {
       "outline": boxed ? null : root.cellOutline(shape.outline ?? null)
     });
-    const lone = BarShapes.segment(own, "separate", false, 0, 1, across, content);
+    const lone = BarShapes.segment(own, "separate", false, 0, 1, thickness, content);
     const pick = (s, startCap, endCap, lead, trail) => ({
           "startCap": startCap,
           "endCap": endCap,
@@ -68,7 +68,7 @@ QtObject {
       return pick(lone, lone.startCap, lone.endCap, lone.lead, lone.trail);
     const index = (place?.index ?? 0) + cell;
     const count = (place?.count ?? 1) + Math.max(1, cells) - 1;
-    const s = BarShapes.segment(grouping === "powerline" ? own : shape, grouping, opaque === true && cell > 0, index, count, across, content);
+    const s = BarShapes.segment(grouping === "powerline" ? own : shape, grouping, opaque === true && cell > 0, index, count, thickness, content);
     if (grouping === "powerline")
       return pick(s, s.startCap, s.endCap, s.lead, s.trail);
     const lead = boxed ? lone.lead : s.lead;
@@ -258,9 +258,9 @@ QtObject {
     const near = shape.reachNear, far = shape.reachFar;
     const u = (vertical ? y : x) + s.back;
     const v = (vertical ? x : y) + near;
-    const alongBar = (vertical ? height : width) + s.back;
-    const acrossBar = (vertical ? width : height) + near + far;
-    return BarShapes.contains(u, v, alongBar, acrossBar, s.shownStart, s.endCap);
+    const length = (vertical ? height : width) + s.back;
+    const depth = (vertical ? width : height) + near + far;
+    return BarShapes.contains(u, v, length, depth, s.shownStart, s.endCap);
   }
 
   // The room cell `cell` of `cells` keeps clear of its caps along the bar

@@ -99,7 +99,7 @@ QtObject {
         "background": measure.hasBackground,
         "segments": measure.segments,
         "fills": measure.fills,
-        "contentAcross": measure.contentAcross
+        "contentDepth": measure.contentDepth
       }, i, section));
   }
 

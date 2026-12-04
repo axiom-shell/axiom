@@ -194,7 +194,7 @@ TestCase {
     return BarCells.cellMargins(first, last, vertical);
   }
 
-  // The outline family for one outline `o` ({ length, across, radius,
+  // The outline family for one outline `o` ({ length, depth, radius,
   // startCap, endCap, vertical, startSeam, endSeam, tab, startOpen,
   // endOpen }) at `inset`
   function outlines(o, inset) {
@@ -413,7 +413,7 @@ TestCase {
     const out = {};
     const base = (caps, size) => ({
           "length": size[0],
-          "across": size[1],
+          "depth": size[1],
           "radius": size[2],
           "startCap": caps[0],
           "endCap": caps[1],

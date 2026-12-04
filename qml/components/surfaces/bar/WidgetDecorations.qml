@@ -111,7 +111,7 @@ Item {
       style: root.barConfig.look.separators.style
       color: root.barConfig.palette.separator
       thickness: root.barConfig.look.separators.thickness
-      length: BarShapes.dividerLength(mark.style, root.barConfig.thickness)
+      length: BarShapes.dividerDepth(mark.style, root.barConfig.thickness)
       vertical: root._vertical
       // Across, centred as the tabs' content is (BarTabs.tabShift)
       readonly property real _shift: BarTabs.tabShift(root.tabReach, root._outerFar)

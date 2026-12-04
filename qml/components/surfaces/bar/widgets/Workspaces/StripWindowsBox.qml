@@ -78,12 +78,12 @@ Item {
   readonly property string _key: root.windows.map(w => w.id).join(",")
   readonly property var addresses: root._key === "" ? [] : root._key.split(",")
   readonly property string focused: CompositorManager.lastFocused(root.windows)?.id ?? ""
-  readonly property real _along: root.addresses.length > 0 ? root.addresses.length * root._iconRoom + (root.addresses.length - 1) * root._iconSpacing + root._lead + (root._room?.trail ?? 0) : 0
+  readonly property real _length: root.addresses.length > 0 ? root.addresses.length * root._iconRoom + (root.addresses.length - 1) * root._iconSpacing + root._lead + (root._room?.trail ?? 0) : 0
 
   // Nothing (not even a gap beside it) on an empty workspace
   visible: root.addresses.length > 0
-  implicitWidth: root.isVertical ? root.thickness : root._along
-  implicitHeight: root.isVertical ? root._along : root.thickness
+  implicitWidth: root.isVertical ? root.thickness : root._length
+  implicitHeight: root.isVertical ? root._length : root.thickness
 
   // The box: a workspace cell's, without content, unlit (its icons light
   // their own rooms)
@@ -96,7 +96,7 @@ Item {
     isActive: false
     look: root.cellLook.workspaceColorsOf(false, true, false, {})
     thickness: root.thickness
-    length: root._along
+    length: root._length
     shape: root._shape
     hitArea: root.hitArea
     animated: root.animated

@@ -31,6 +31,6 @@ A bar widget is a type users add to a bar from the bar editor's library. You wri
 ## Watch out for
 1. **The popout gate:** an anchor's `active` goes through `MenusConfig.opensOwnPopout(root.properties)`, never `properties.popout.enabled` alone.
 2. **Resizing:** a value that gains or loses digits sets `minimumText` to its widest usual form (`"00%"`).
-3. **Own content taller than a line** declares `ownAcross` from config, never measured.
+3. **Own content taller than a line** declares `ownDepth` from config, never measured.
 4. **Layout:** a widget sends no measure itself: its host (`BarWidgetHost`) sends what it measures to the bar's owner (`ScreenEdgeManager.setMeasure`). A widget calls the bar engine's kits and helpers (the `kits` and `helpers` of the `bar` entry in `scripts/engines.json`: `LockKeys` calls `BarBoxes.fromList`, Workspaces `BarCells` and `GridPosition`), never one of `BarEngine`'s stages or another file of `qml/components/methods/bar/`; `check_engines` › `facade-only` holds it.
 5. **Room from the run place:** a widget whose parts take room from its run place (`segmented`, told its place in `runPlace`) lays them out in a positioner (a `Grid`, as the Workspaces strips do), never with a size bound straight from `runPlace`: that is a binding loop.

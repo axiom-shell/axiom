@@ -94,7 +94,7 @@ QtObject {
 
   // A widget's measure (`{screenName, barId, widgetId, section, index,
   // preferred, minimum, priority, divides, fills, hasContent, hasBackground,
-  // segments, contentAcross}`, px), again whenever it changes
+  // segments, contentDepth}`, px), again whenever it changes
   function setMeasure(owner, measure) {
     root._measures.set(owner, measure);
   }

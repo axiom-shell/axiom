@@ -145,7 +145,7 @@ TestCase {
 
   // Fixtures.chainWidgets() laid out at rest, as `solve` computes it on
   // every chain bar (the insets from the default look: BarSizes.insets over
-  // each widget's contentAcross): per section (left, center, right), the
+  // each widget's contentDepth): per section (left, center, right), the
   // measures, which are shown, preferredLength, minimumLength, fillCount,
   // the slot's length (the widgets all fit), the drawn flags, and the
   // center's centerParts
@@ -304,7 +304,7 @@ TestCase {
 
   // Fixtures.chainEdgeWidgets() laid out at rest, as `solve` computes it on
   // each chainEdge bar (the insets from the default look: BarSizes.insets
-  // over each widget's contentAcross): per section (left, center, right),
+  // over each widget's contentDepth): per section (left, center, right),
   // the measures, which are shown, preferredLength, minimumLength,
   // fillCount, the drawn flags, the run places and the insets' inputs; the
   // center's hang and centerParts; and per bar (by key) its end margins,
@@ -1194,7 +1194,7 @@ TestCase {
             "background": w.hasBackground,
             "segments": w.segments,
             "fills": w.fills,
-            "contentAcross": w.contentAcross
+            "contentDepth": w.contentDepth
           }, i, root.chainEdge.sections[s]))));
     return out;
   }
@@ -1251,7 +1251,7 @@ TestCase {
       for (const widget of widgets[section]) {
         verify(widget.hasContent === true, `${section} widget has content`);
         verify(widget.segments === false, `${section} widget has no segments`);
-        verify(typeof widget.contentAcross === "number", `${section} widget declares contentAcross`);
+        verify(typeof widget.contentDepth === "number", `${section} widget declares contentDepth`);
       }
     const sections = ["left", "center", "right"];
     for (const c of root.chainBars) {

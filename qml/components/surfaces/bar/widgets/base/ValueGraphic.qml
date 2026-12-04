@@ -57,8 +57,14 @@ Item {
   readonly property bool afterIcon: ["ticker", "stacked"].includes(root.style)
   // How far across the bar it reaches (px), from config and its style,
   // never measured: the ring, the sparkline and stacked's two lines; 0 for
-  // one no taller than a line (ValueGraphics.across)
-  readonly property real across: ValueGraphics.across(root.style, root.vertical, root.thickness, root.fontSize, root.room)
+  // one no taller than a line (ValueGraphics.depth)
+  readonly property real depth: ValueGraphics.depth({
+    "style": root.style,
+    "vertical": root.vertical,
+    "thickness": root.thickness,
+    "fontSize": root.fontSize,
+    "room": root.room
+  })
   readonly property real length: {
     switch (root.style) {
     case "ring":

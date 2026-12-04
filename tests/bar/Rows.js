@@ -873,7 +873,7 @@ var rows = [
                 "hasContent": true,
                 "hasBackground": true,
                 "segments": false,
-                "contentAcross": 14
+                "contentDepth": 14
               },
               {
                 "screenName": "DP-1",
@@ -889,7 +889,7 @@ var rows = [
                 "hasContent": true,
                 "hasBackground": true,
                 "segments": true,
-                "contentAcross": 26
+                "contentDepth": 26
               },
               {
                 "screenName": "DP-1",
@@ -905,7 +905,7 @@ var rows = [
                 "hasContent": true,
                 "hasBackground": true,
                 "segments": false,
-                "contentAcross": 14
+                "contentDepth": 14
               },
               {
                 "screenName": "DP-1",
@@ -921,7 +921,7 @@ var rows = [
                 "hasContent": false,
                 "hasBackground": false,
                 "segments": false,
-                "contentAcross": 26
+                "contentDepth": 26
               }
             ]
           }

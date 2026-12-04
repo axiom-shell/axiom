@@ -38,7 +38,7 @@ TestCase {
   function test_flat_is_a_rectangle() {
     compare(BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 6,
       "startCap": "flat",
       "endCap": "flat"
@@ -48,7 +48,7 @@ TestCase {
   function test_zero_radius_round_is_square() {
     compare(BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "round",
       "endCap": "round"
@@ -66,7 +66,7 @@ TestCase {
     for (const vertical of [false, true]) {
       const b = bounds(BarOutlines.path(BarShapes.outline({
         "length": 120,
-        "across": 30,
+        "depth": 30,
         "radius": 6,
         "startCap": data.cap,
         "endCap": data.cap,
@@ -80,14 +80,14 @@ TestCase {
   function test_vertical_swaps_the_axes_and_flips_arcs() {
     const across = BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 6,
       "startCap": "round",
       "endCap": "round"
     }), 0);
     const down = BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 6,
       "startCap": "round",
       "endCap": "round",
@@ -101,7 +101,7 @@ TestCase {
   function test_inset_shrinks_all_round() {
     const b = bounds(BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 6,
       "startCap": "round",
       "endCap": "round"
@@ -112,7 +112,7 @@ TestCase {
   function test_arrow_points_at_the_end() {
     const pts = points(BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "arrowOut"
@@ -125,7 +125,7 @@ TestCase {
     // Both sides lean the same way: top inset at the start, bottom at the end
     const pts = points(BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "slant",
       "endCap": "slant"
@@ -136,7 +136,7 @@ TestCase {
   function test_seam_keeps_the_inset_off_that_end() {
     const b = bounds(BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat",
@@ -149,7 +149,7 @@ TestCase {
     // Flat ends: the inset all round, or at a seam the end's own
     const b = bounds(BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat"
@@ -157,7 +157,7 @@ TestCase {
     compare([b.minX, b.maxX, b.minY, b.maxY], [3, 97, 3, 27]);
     const seam = bounds(BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat"
@@ -166,20 +166,20 @@ TestCase {
     // A round corner keeps its centre: its radius less the inset
     verify(BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 8,
       "startCap": "round",
       "endCap": "round"
     }), 3, 3, 3).includes("A 5 5 0 0 1"));
     compare(BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 2,
       "startCap": "round",
       "endCap": "round"
     }), 3, 3, 3), BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat"
@@ -187,14 +187,14 @@ TestCase {
     // A capsule's half circle shrinks about its centre
     verify(BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "capsule",
       "endCap": "capsule"
     }), 3, 3, 3).includes("A 12 12 0 0 1"));
     compare(BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat"
@@ -229,14 +229,14 @@ TestCase {
     // from the outer cap's line beside it
     const outer = points(BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": data.cap
     }), 0, 0, 0)).filter(p => p[0] > 50);
     const inner = points(BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": data.cap
@@ -251,14 +251,14 @@ TestCase {
     // circle the seam lies on
     verify(BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "roundOut"
     }), 3, 0, 3).includes("A 12 12 0 0 1"));
     verify(BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "roundIn",
       "endCap": "flat"
@@ -269,7 +269,7 @@ TestCase {
     // Two open paths: no close, one move per end
     const both = BarOutlines.marks(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "round",
       "endCap": "round"
@@ -283,14 +283,14 @@ TestCase {
     // A slant's or an arrow's line, with arms from its corners: a bracket
     compare(points(BarOutlines.marks(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "arrowOut"
     }), 0)).slice(4), [[77.5, 0], [85, 0], [100, 15], [85, 30], [77.5, 30]]);
     compare(points(BarOutlines.marks(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "slant",
       "endCap": "flat"
@@ -298,7 +298,7 @@ TestCase {
     // A capsule's half circle alone
     verify(BarOutlines.marks(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "capsule",
       "endCap": "capsule"
@@ -310,7 +310,7 @@ TestCase {
   function test_open_ends_leave_the_join_unlined() {
     const closed = BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat"
@@ -318,7 +318,7 @@ TestCase {
     verify(closed.endsWith("Z"));
     const end = BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 6,
       "startCap": "round",
       "endCap": "flat",
@@ -333,7 +333,7 @@ TestCase {
     verify(!ep.slice(1, -1).some(p => p[0] === 100), "nothing across the end: " + end);
     const start = points(BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 6,
       "startCap": "flat",
       "endCap": "round",
@@ -345,7 +345,7 @@ TestCase {
     // Both: the two long sides alone
     compare(points(BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat",
@@ -355,7 +355,7 @@ TestCase {
     // The fill stays closed, reaching the open end
     const fill = BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat",
@@ -366,7 +366,7 @@ TestCase {
     // Every other stroke: a double's lines run to it, a mark is left out
     const double = BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat",
@@ -376,7 +376,7 @@ TestCase {
     compare(bounds(double).maxX, 100);
     compare(BarOutlines.marks(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "round",
       "endCap": "flat",
@@ -384,7 +384,7 @@ TestCase {
     }), 1).split("M").length - 1, 1);
     compare(BarOutlines.marks(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat",
@@ -394,7 +394,7 @@ TestCase {
     // Slanted runs meet flat at a join too
     verify(!BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "slant",
       "endCap": "flat",
@@ -407,7 +407,7 @@ TestCase {
     // The start side drawn, the inner side running on to the end, no side there
     const end = points(BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "tab",
       "endCap": "flat",
@@ -419,7 +419,7 @@ TestCase {
     compare(end.filter(p => p[0] === 100).length, 1);
     const start = points(BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "tab",
@@ -430,7 +430,7 @@ TestCase {
     // Both: the inner side alone
     compare(points(BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat",
@@ -441,7 +441,7 @@ TestCase {
     // Marks: none at an open end
     compare(BarOutlines.marks(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat",
@@ -452,7 +452,7 @@ TestCase {
     // A double's lines too
     const double = points(BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "flat",
@@ -488,7 +488,7 @@ TestCase {
   function test_dash_path_mirrors_its_halves(data) {
     const parts = subpaths(BarOutlines.dashPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 6,
       "startCap": data.cap,
       "endCap": data.cap
@@ -503,7 +503,7 @@ TestCase {
   function test_dash_path_open_ends_run_out_from_the_middle() {
     const parts = subpaths(BarOutlines.dashPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "round",
       "endCap": "flat",
@@ -519,7 +519,7 @@ TestCase {
     const t = BarTabs.tab(6, 26, 6, true, [null, null]);
     const parts = subpaths(BarOutlines.dashPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 6,
       "startCap": "tab",
       "endCap": "tab",
@@ -533,7 +533,7 @@ TestCase {
     verify(!parts[0].some(p => p[1] === 0), "no dash on the fillet");
     const fillets = subpaths(BarOutlines.fillets(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "startCap": "tab",
       "endCap": "tab",
       "tab": t
@@ -546,7 +546,7 @@ TestCase {
     // Square: the sides run to the edge, no fillets
     const square = subpaths(BarOutlines.dashPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 6,
       "startCap": "tab",
       "endCap": "tab",
@@ -555,7 +555,7 @@ TestCase {
     compare(square[0][square[0].length - 1][1], 0);
     compare(BarOutlines.fillets(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "startCap": "tab",
       "endCap": "tab",
       "tab": BarTabs.tab(6, 26, 0, true, [null, null])
@@ -563,7 +563,7 @@ TestCase {
     // An open end: the inner side to it alone, and no fillet
     const open = subpaths(BarOutlines.dashPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 6,
       "startCap": "tab",
       "endCap": "flat",
@@ -573,7 +573,7 @@ TestCase {
     compare(open[1], [[50.5, 29], [100, 29]]);
     compare(subpaths(BarOutlines.fillets(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "startCap": "tab",
       "endCap": "flat",
       "tab": t,
@@ -585,7 +585,7 @@ TestCase {
     // A powerline segment's start at a seam is the one before's end mark
     const mid = BarOutlines.marks(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "arrowIn",
       "endCap": "arrowOut",
@@ -600,14 +600,14 @@ TestCase {
   function test_curve_is_a_shallow_arc_to_the_end() {
     // Bulging a quarter of the thickness: its middle reaches the end, its
     // corners stop that far in
-    const d = BarShapes.depth("curve", 40);
+    const d = BarShapes.capLength("curve", 40);
     compare(d, 10);
     verify(BarShapes.contains(99.5, 20, 100, 40, "flat", "curve"));
     verify(!BarShapes.contains(95, 0.5, 100, 40, "flat", "curve"));
     verify(BarShapes.contains(89, 0.5, 100, 40, "flat", "curve"));
     const b = bounds(BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 40,
+      "depth": 40,
       "radius": 0,
       "startCap": "flat",
       "endCap": "curve"
@@ -625,7 +625,7 @@ TestCase {
     // Outer edge on top: square corners there, rounded below
     const top = BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "tab",
       "endCap": "tab",
@@ -638,7 +638,7 @@ TestCase {
     // On the far side, flipped
     const bottom = points(BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "tab",
       "endCap": "tab",
@@ -650,7 +650,7 @@ TestCase {
   function test_tab_outline_is_open_along_its_outer_edge() {
     const open = BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "tab",
       "endCap": "tab",
@@ -669,7 +669,7 @@ TestCase {
     const t = BarTabs.tab(6, 26, 6, true, [null, null]);
     const path = BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "tab",
       "endCap": "tab",
@@ -685,7 +685,7 @@ TestCase {
     const t = BarTabs.tab(6, 26, 6, true, [null, null]);
     const across = BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "tab",
       "endCap": "tab",
@@ -693,7 +693,7 @@ TestCase {
     }), 0);
     const down = BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "tab",
       "endCap": "tab",
@@ -715,7 +715,7 @@ TestCase {
       null]);
     const path = BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "tab",
       "endCap": "tab",
@@ -732,7 +732,7 @@ TestCase {
     const d = 26 / 3;
     const top = points(BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "tab",
       "endCap": "slant",
@@ -742,7 +742,7 @@ TestCase {
     // A bottom bar's: the same slant as on a bar without tabs
     const bottom = points(BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "tab",
       "endCap": "slant",
@@ -752,7 +752,7 @@ TestCase {
     // A curve bulges out, as drawn without tabs, on both sides
     const plain = BarOutlines.path(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 0,
       "startCap": "flat",
       "endCap": "curve"
@@ -761,7 +761,7 @@ TestCase {
     for (const outerStart of [true, false]) {
       const curve = BarOutlines.path(BarShapes.outline({
         "length": 100,
-        "across": 30,
+        "depth": 30,
         "radius": 0,
         "startCap": "tab",
         "endCap": "curve",
@@ -786,7 +786,7 @@ TestCase {
       for (const vertical of [false, true]) {
         const sw = sweeps(BarOutlines.path(BarShapes.outline({
           "length": 100,
-          "across": 30,
+          "depth": 30,
           "radius": 0,
           "startCap": "tab",
           "endCap": "tab",
@@ -803,7 +803,7 @@ TestCase {
     const t = BarTabs.tab(6, 26, 6, true, [null, null]);
     const outer = BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 6,
       "startCap": "tab",
       "endCap": "tab",
@@ -811,7 +811,7 @@ TestCase {
     }), 1, 1, 1);
     const inner = BarOutlines.offsetPath(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 6,
       "startCap": "tab",
       "endCap": "tab",
@@ -835,7 +835,7 @@ TestCase {
     const t = BarTabs.tab(6, 26, 0, true, [null, null]);
     const marks = BarOutlines.marks(BarShapes.outline({
       "length": 100,
-      "across": 30,
+      "depth": 30,
       "radius": 6,
       "startCap": "tab",
       "endCap": "tab",

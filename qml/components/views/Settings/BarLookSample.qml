@@ -266,7 +266,7 @@ Item {
         style: root._look.separators.style
         color: root._barConfig.palette.separator
         thickness: root._look.separators.thickness
-        length: BarShapes.dividerLength(mark.style, root._thickness)
+        length: BarShapes.dividerDepth(mark.style, root._thickness)
         x: mark.center - width / 2
         y: root._rowTop + Math.round((root._thickness - height) / 2) + root._shift
       }

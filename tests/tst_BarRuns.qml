@@ -9,7 +9,7 @@ TestCase {
 
   function test_context() {
     const c = Fixtures.runContext("slant", "powerline", true);
-    compare([c.grouping, c.opaque, c.across, c.looseGap], ["powerline", true, 30, 6]);
+    compare([c.grouping, c.opaque, c.thickness, c.looseGap], ["powerline", true, 30, 6]);
     compare(Fixtures.runContext("slant", "merged").looseGap, 0, "no loose gap off a powerline");
   }
 

@@ -311,8 +311,8 @@ QtObject {
   // and end ({ lead, trail }), at `place` in its run (from what it shows):
   // `host` { background (it has one), segments (it lays its parts out as
   // the run's segments, which keep their own), fills (a spacer),
-  // contentAcross (its content's extent across the bar, px:
-  // BarWidgetHost.contentAcross; the bar's thickness when left out) };
+  // contentDepth (its content's extent across the bar, px:
+  // BarWidgetHost.contentDepth; the bar's thickness when left out) };
   // `section` { first,
   // last (its first and last widgets with something to show), startJoined,
   // endJoined (its ends join the next sections) }. With a background, the
@@ -325,7 +325,7 @@ QtObject {
         "trail": 0
       };
     if (host.background) {
-      const s = BarRuns.segmentAt(ctx, place, host.contentAcross);
+      const s = BarRuns.segmentAt(ctx, place, host.contentDepth);
       return {
         "lead": s.lead,
         "trail": s.trail

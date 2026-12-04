@@ -281,7 +281,7 @@ WIDGET_RULES = {
 WIDGET_ROOTS = {"BarWidget", "AudioLevelWidget"}
 # What the base computes: a widget declares data, never these (base-output)
 WIDGET_OUTPUTS = ("colors drawnColors paint shownItems backgroundLevel backgroundLevelColor splits splitAt "
-                  "splitPart innerSplits contentAcross leadLength minimumSize pulse box hitArea autoColors "
+                  "splitPart innerSplits contentDepth leadLength minimumSize pulse box hitArea autoColors "
                   "barOffset barLength runPlace segmented pinStart fillsOnHover").split()
 WIDGET_COLOR_CALLS = qml_modules.WIDGET_COLOR_CALLS
 

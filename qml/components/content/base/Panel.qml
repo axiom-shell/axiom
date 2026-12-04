@@ -78,7 +78,7 @@ Item {
 
   // Bar popout only: the largest implicit size content that changes size
   // while open can take (0: undeclared), so the popout's window is made
-  // that big from the start rather than resized (see BarPopouts.spareAcross)
+  // that big from the start rather than resized (see BarPopouts.spareDepth)
   property real maxImplicitWidth: 0
   property real maxImplicitHeight: 0
 

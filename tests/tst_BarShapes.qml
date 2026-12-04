@@ -285,11 +285,11 @@ TestCase {
   function test_outline_spec_fills_its_defaults() {
     compare(BarShapes.outline({
       "length": 80,
-      "across": 26,
+      "depth": 26,
       "startCap": "slant"
     }), {
       "length": 80,
-      "across": 26,
+      "depth": 26,
       "radius": 0,
       "startCap": "slant",
       "endCap": "flat",
@@ -303,7 +303,7 @@ TestCase {
     const t = BarTabs.tab(6, 26, 0, true, [null, null]);
     const o = BarShapes.outline({
       "length": 80,
-      "across": 26,
+      "depth": 26,
       "radius": 6,
       "startCap": "tab",
       "endCap": "tab",
@@ -512,8 +512,8 @@ TestCase {
   }
 
   function test_divider_gap() {
-    compare(BarShapes.dividerLength("line", 20), 10);
-    compare(BarShapes.dividerLength("chevron", 20), 12);
+    compare(BarShapes.dividerDepth("line", 20), 10);
+    compare(BarShapes.dividerDepth("chevron", 20), 12);
     // The divider's room along the bar, the margin either side
     compare(BarShapes.dividerGap("line", 2, 20, 2), 6);
     compare(BarShapes.dividerGap("dot", 2, 20, 3), 10);

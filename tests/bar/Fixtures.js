@@ -785,14 +785,14 @@ function withEndsValue(bar) {
 
 // The widgets the chain cases lay out, bare as BarWidgetHost measures them
 // (preferred as preferredSize, minimum without the insets, hasContent as a
-// natural size above 0, hasBackground, segments, contentAcross in px), by
+// natural size above 0, hasBackground, segments, contentDepth in px), by
 // section: what a layout request carries per widget. Every widget has
 // content and no segments; one is elastic (minimum below preferred); the
-// three contentAcross values are a text row's (the bar's font size), one
+// three contentDepth values are a text row's (the bar's font size), one
 // between and the bar's thickness, which a widget declaring none takes. The
 // insets they get on the default look are in tst_BarMatrix's chain cases.
 function chainWidgets() {
-  const widget = (preferred, minimum, priority, hasBackground, contentAcross) => ({
+  const widget = (preferred, minimum, priority, hasBackground, contentDepth) => ({
     "preferred": preferred,
     "minimum": minimum,
     "priority": priority,
@@ -801,7 +801,7 @@ function chainWidgets() {
     "hasContent": true,
     "hasBackground": hasBackground,
     "segments": false,
-    "contentAcross": contentAcross
+    "contentDepth": contentDepth
   });
   return {
     "left": [widget(120, 120, 5, true, 14), widget(200, 80, 3, true, 26)],
@@ -820,7 +820,7 @@ function chainWidgets() {
 // pinned widget leaves (centerFillWeights), a spacer given room splits a
 // group, and the right section's divider faces the center.
 function chainEdgeWidgets() {
-  const widget = (preferred, minimum, priority, hasBackground, contentAcross) => ({
+  const widget = (preferred, minimum, priority, hasBackground, contentDepth) => ({
     "preferred": preferred,
     "minimum": minimum,
     "priority": priority,
@@ -829,7 +829,7 @@ function chainEdgeWidgets() {
     "hasContent": true,
     "hasBackground": hasBackground,
     "segments": false,
-    "contentAcross": contentAcross
+    "contentDepth": contentDepth
   });
   const spacer = {
     "preferred": 0,
@@ -840,7 +840,7 @@ function chainEdgeWidgets() {
     "hasContent": false,
     "hasBackground": false,
     "segments": false,
-    "contentAcross": 26
+    "contentDepth": 26
   };
   const divider = {
     "preferred": 8,
@@ -851,7 +851,7 @@ function chainEdgeWidgets() {
     "hasContent": true,
     "hasBackground": false,
     "segments": false,
-    "contentAcross": 26
+    "contentDepth": 26
   };
   const empty = {
     "preferred": 0,
@@ -862,7 +862,7 @@ function chainEdgeWidgets() {
     "hasContent": false,
     "hasBackground": true,
     "segments": false,
-    "contentAcross": 14
+    "contentDepth": 14
   };
   const segmented = {
     "preferred": 100,
@@ -873,7 +873,7 @@ function chainEdgeWidgets() {
     "hasContent": true,
     "hasBackground": true,
     "segments": true,
-    "contentAcross": 26
+    "contentDepth": 26
   };
   return {
     "left": [widget(120, 120, 5, true, 14), spacer, widget(90, 90, 4, true, 14)],

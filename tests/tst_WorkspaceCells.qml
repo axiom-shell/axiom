@@ -88,14 +88,14 @@ TestCase {
     }
   }
 
-  function test_divider_along() {
-    compare(WorkspaceCells.dividerAlong(28, "line", 1), 1);
-    compare(WorkspaceCells.dividerAlong(28, "none", 2), 2, "none draws a line");
-    compare(WorkspaceCells.dividerAlong(28, "dot", 2), 4);
-    compare(WorkspaceCells.dividerAlong(28, "slash", 2), 7, "its lean: 14 across at 0.35");
-    compare(WorkspaceCells.dividerAlong(28, "chevron", 2), 17, "the glyph, 0.6 of the cell");
-    compare(WorkspaceCells.dividerLength("line", 28), 14);
-    compare(WorkspaceCells.dividerLength("chevron", 20), 12);
+  function test_divider_length() {
+    compare(WorkspaceCells.dividerLength(28, "line", 1), 1);
+    compare(WorkspaceCells.dividerLength(28, "none", 2), 2, "none draws a line");
+    compare(WorkspaceCells.dividerLength(28, "dot", 2), 4);
+    compare(WorkspaceCells.dividerLength(28, "slash", 2), 7, "its lean: 14 across at 0.35");
+    compare(WorkspaceCells.dividerLength(28, "chevron", 2), 17, "the glyph, 0.6 of the cell");
+    compare(WorkspaceCells.dividerDepth("line", 28), 14);
+    compare(WorkspaceCells.dividerDepth("chevron", 20), 12);
   }
 
   // [pad][label][pad] divider [pad][icons][pad]: the label side of the

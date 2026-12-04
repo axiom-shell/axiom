@@ -16,7 +16,7 @@ import qs.components.methods.bar
 // hidden (false: not drawn, in no length or gap), small (true: the value
 // small and upright under its icon on a vertical bar, as System Stats' is) }.
 // `appearance` may be null (a plain label). A segment with no text is its
-// icon alone. `across` is how far its segments reach across the bar. Where
+// icon alone. `depth` is how far its segments reach across the bar. Where
 // the segments split into an icon part and a label each (a split bar), it
 // reports their places: the first as `splitAt` / `splitPart` and the rest as
 // `innerSplits`, in its own coordinates (as WidgetBackground reads them).
@@ -96,10 +96,16 @@ Item {
   }
   // The room across inside its box, which stacked's lines fit in
   readonly property real _room: ValueGraphics.boxRoom(root.barConfig.thickness, BarShapes.boxBand(root.barConfig.look.shape))
-  // How far across the bar its segments reach (BarWidget.contentAcross): a
+  // How far across the bar its segments reach (BarWidget.contentDepth): a
   // line, or the furthest graphic of their styles; from config and the
   // styles, never measured
-  readonly property real across: Math.max(root.barConfig.fontSize, ...root.keys.map(k => root._seg(k)).filter(s => !s.hidden).map(s => ValueGraphics.across(root._styleOf(s), root.isVertical, root.barConfig.thickness, root.barConfig.fontSize, root._room)))
+  readonly property real depth: Math.max(root.barConfig.fontSize, ...root.keys.map(k => root._seg(k)).filter(s => !s.hidden).map(s => ValueGraphics.depth({
+      "style": root._styleOf(s),
+      "vertical": root.isVertical,
+      "thickness": root.barConfig.thickness,
+      "fontSize": root.barConfig.fontSize,
+      "room": root._room
+    })))
 
   readonly property real _padding: root.keys.length > 0 ? root.barConfig.innerPadding : 0
   clip: true

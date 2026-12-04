@@ -110,7 +110,7 @@ QtObject {
     shown.written = mode !== "icon" && shown.kind === "text";
     const tail = shown.tail ? icons : [];
     const sep = root.barConfig.look.separators;
-    const along = WorkspaceCells.dividerAlong(root.thickness, sep.style, sep.thickness);
+    const dividerLength = WorkspaceCells.dividerLength(root.thickness, sep.style, sep.thickness);
     const label = tail.length > 0 ? root._labelLength(shown) : null;
     return {
       "kind": shown.kind,
@@ -120,12 +120,12 @@ QtObject {
       "leadPlain": !root._drawsIcon(shown.lead),
       "icons": shown.kind === "icons" ? icons : [],
       "tail": tail,
-      "tailLength": WorkspaceCells.splitTail(tail.length, root.thickness, along),
+      "tailLength": WorkspaceCells.splitTail(tail.length, root.thickness, dividerLength),
       "tailEdge": WorkspaceCells.splitPad(root.thickness),
-      "tailShift": WorkspaceCells.splitShift(tail.length, root.thickness, along, label?.start ?? 0, label?.end ?? 0),
-      "dividerAlong": along,
+      "tailShift": WorkspaceCells.splitShift(tail.length, root.thickness, dividerLength, label?.start ?? 0, label?.end ?? 0),
+      "dividerLength": dividerLength,
       "number": "",
-      "length": tail.length > 0 ? WorkspaceCells.splitLength(label.length, tail.length, root.thickness, along) : root._length(shown, icons),
+      "length": tail.length > 0 ? WorkspaceCells.splitLength(label.length, tail.length, root.thickness, dividerLength) : root._length(shown, icons),
       "occupied": special.windowCount > 0,
       "urgent": special.urgent === true
     };

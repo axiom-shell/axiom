@@ -40,12 +40,12 @@ QtObject {
   // length, glyph }`. Pips are the biggest whole-pixel dots (3 px or more)
   // that fit with a margin; none fit: the arrow's glyph. A single line
   // has no position to show.
-  function head(count, active, vertical, across, fontSize) {
+  function head(count, active, vertical, thickness, fontSize) {
     if (count < 2)
       return {
         "kind": "none"
       };
-    const room = across - 2 * Math.max(2, Math.round(across * 0.1));
+    const room = thickness - 2 * Math.max(2, Math.round(thickness * 0.1));
     const maxDot = Math.max(3, Math.round(fontSize * 0.4));
     for (let dot = maxDot; dot >= 3; dot--) {
       const gap = Math.max(1, Math.floor(dot / 2));

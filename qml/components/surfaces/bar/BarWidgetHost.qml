@@ -123,11 +123,11 @@ Item {
   // Hovered, on a module that shows an outline then (its hoverOutline)
   readonly property bool outlined: _item !== null && _item.hoverOutline && _item.hovered
   // Its content's extent across the bar, in px: the module's
-  // `contentAcross` (BarWidget's: from config, never
+  // `contentDepth` (BarWidget's: from config, never
   // measured from the live item, so it can't feed back into the layout).
   // A module declaring none is taken to fill the bar's thickness. Its
   // caps' room is kept clear of content that tall (BarSizes.insets).
-  readonly property real contentAcross: _item ? _item.contentAcross : barConfig.thickness
+  readonly property real contentDepth: _item ? _item.contentDepth : barConfig.thickness
   // Room along the bar kept clear of its background's caps, at its start
   // and end (set by WidgetGroup): added to its sizes, the module inside
   property real leadInset: 0
@@ -201,7 +201,7 @@ Item {
       "hasContent": root.naturalSize > 0,
       "hasBackground": root.hasBackground,
       "segments": root.segments,
-      "contentAcross": root.contentAcross
+      "contentDepth": root.contentDepth
     })
 
   // Its size along the bar, set by WidgetGroup from its section's solve

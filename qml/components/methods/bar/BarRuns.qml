@@ -27,17 +27,17 @@ QtObject {
       "shape": look.shape,
       "grouping": look.grouping,
       "opaque": look.traits.opaque,
-      "across": barConfig.thickness,
+      "thickness": barConfig.thickness,
       "looseGap": look.grouping === "powerline" ? barConfig.widgetGap : 0
     };
   }
 
   // The caps and room at `place` in a run (BarSizes.runPositions' { index,
   // count }, null alone): BarShapes.segment's, for content `content` px
-  // across the bar (its widget's contentAcross; left out, the bar's whole
+  // across the bar (its widget's contentDepth; left out, the bar's whole
   // thickness)
   function segmentAt(ctx, place, content) {
-    return BarShapes.segment(ctx.shape, ctx.grouping, ctx.opaque, place?.index ?? 0, place?.count ?? 1, ctx.across, content ?? ctx.across);
+    return BarShapes.segment(ctx.shape, ctx.grouping, ctx.opaque, place?.index ?? 0, place?.count ?? 1, ctx.thickness, content ?? ctx.thickness);
   }
 
   // How far a run's last widget at `place` carries on past it into the

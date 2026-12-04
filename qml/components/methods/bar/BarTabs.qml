@@ -108,11 +108,11 @@ QtObject {
   // A side of a tab that isn't a tab's (a merged run's flat middle,
   // split's divider), as sides' points from its outer edge in: the cap's
   // (BarShapes.capPoints),
-  // a cap `across` across and `depth` deep, turned over when the outer edge is at the
+  // a cap `depth` across and `capLength` long, turned over when the outer edge is at the
   // far side (`flip`), each arc kept on the later point with its sweep as
   // drawn down the item (`down`)
-  function _sideCap(cap, atStart, across, depth, flip) {
-    const pts = BarShapes.capPoints(cap, atStart, across, depth, 0);
+  function _sideCap(cap, atStart, depth, capLength, flip) {
+    const pts = BarShapes.capPoints(cap, atStart, depth, capLength, 0);
     // capPoints' sweeps: a tail's as drawn down it, a head's as drawn up
     const downOf = sweep => atStart ? 1 - sweep : sweep;
     const arcs = pts.map(q => q.arc ? {
@@ -121,7 +121,7 @@ QtObject {
       } : null);
     const out = pts.map((q, k) => ({
           "x": q.x,
-          "y": flip ? across - q.y : q.y,
+          "y": flip ? depth - q.y : q.y,
           "arc": null
         }));
     if (!flip) {
@@ -145,15 +145,15 @@ QtObject {
   // their centres (a double outline's lines, BarOutlines.offsetPath): the inner
   // corners' radius less it, a fillet's or a bound's curve's more or less.
   function sides(outline, inset, grow) {
-    const length = outline.length, across = outline.across, vertical = outline.vertical, tab = outline.tab;
-    const h = Math.max(0, across - inset);
+    const length = outline.length, depth = outline.depth, vertical = outline.vertical, tab = outline.tab;
+    const h = Math.max(0, depth - inset);
     const along0 = outline.startOpen ? 0 : inset;
     const along1 = outline.endOpen ? 0 : inset;
     const room = Math.max(0, length - along0 - along1);
     const r = Math.max(0, Math.min(tab.radius - grow, room / 2, h / 2));
     const flip = !tab.outerStart;
     const geometry = {
-      "across": h,
+      "depth": h,
       "r": r,
       "grow": grow,
       "flip": flip,
@@ -163,7 +163,7 @@ QtObject {
     const pt = uv => vertical ? `${uv[1]} ${uv[0]}` : `${uv[0]} ${uv[1]}`;
     const fillet = (cap, end) => cap === "tab" && !end.corner && end.fillet > 0;
     const alongAt = (q, atEnd) => atEnd ? length - along1 - q.x : along0 + q.x;
-    const acrossAt = q => flip ? across - q.y : q.y;
+    const acrossAt = q => flip ? depth - q.y : q.y;
     const at = (q, atEnd) => pt([alongAt(q, atEnd), acrossAt(q)]);
     return {
       "head": root._side(geometry, outline.startCap, tab.start, true),
@@ -196,11 +196,11 @@ QtObject {
 
   // One side of a tab (sides') at the start (`atStart`) or the end, ending
   // in the cap `cap` and the tab's `end` ({ fillet, corner }): its points
-  // from the outer edge in, in the geometry `g` sides works out ({ across, r,
+  // from the outer edge in, in the geometry `g` sides works out ({ depth, r,
   // grow, flip, room, thickness })
   function _side(g, cap, end, atStart) {
     if (cap !== "tab")
-      return root._sideCap(cap, atStart, g.across, BarShapes.depth(cap, g.thickness), g.flip);
+      return root._sideCap(cap, atStart, g.depth, BarShapes.capLength(cap, g.thickness), g.flip);
     const p = BarShapes.capPoint;
     const out = [];
     const corner = end.corner;
@@ -211,7 +211,7 @@ QtObject {
       const R = Math.max(0, corner.radius - g.grow);
       const off = R - corner.gap;
       const along = Math.min(off, g.room / 2);
-      const down = Math.min(g.across - g.r, R - Math.sqrt(Math.max(0, R * R - off * off)));
+      const down = Math.min(g.depth - g.r, R - Math.sqrt(Math.max(0, R * R - off * off)));
       out.push(p(along, 0), p(0, down, {
         "r": R,
         "convex": true
@@ -220,7 +220,7 @@ QtObject {
       // A concave fillet: a quarter circle out into the outer edge, or
       // with `grow` its centre's circle that much wider, from where it
       // crosses that edge
-      const f = Math.min(end.fillet, g.across - g.r);
+      const f = Math.min(end.fillet, g.depth - g.r);
       const F = f + g.grow;
       out.push(p(-F + Math.sqrt(Math.max(0, F * F - f * f)), 0), p(0, f, {
         "r": F,
@@ -230,12 +230,12 @@ QtObject {
       out.push(p(0, 0));
     }
     if (g.r > 0)
-      out.push(p(0, g.across - g.r), p(g.r, g.across, {
+      out.push(p(0, g.depth - g.r), p(g.r, g.depth, {
         "r": g.r,
         "convex": true
       }));
     else
-      out.push(p(0, g.across));
+      out.push(p(0, g.depth));
     return out;
   }
 

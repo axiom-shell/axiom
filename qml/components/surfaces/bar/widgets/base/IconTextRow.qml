@@ -214,10 +214,10 @@ Item {
         // minimum or its zeros measure wider), on a whole pixel; given less,
         // it fills the room and elides. Turned, its x is across the bar
         // (its lines' down is the bar's right), less its band's offset too
-        readonly property real _alongRoom: root._turned ? textSlot.height : textSlot.width
+        readonly property real _slotLength: root._turned ? textSlot.height : textSlot.width
         x: root._turned ? (textSlot.width - width) / 2 - _band.offset : root.isVertical ? 0 : Math.round((textSlot.width - width) / 2)
         y: root._turned ? (textSlot.height - height) / 2 : root.isVertical ? 0 : Math.round(root.iconMiddle - height / 2 - _band.offset)
-        width: root.isVertical && root.uprightLabel ? textSlot.width : Math.min(Math.ceil(implicitWidth), _alongRoom)
+        width: root.isVertical && root.uprightLabel ? textSlot.width : Math.min(Math.ceil(implicitWidth), _slotLength)
         rotation: root._turned ? -90 : 0
         horizontalAlignment: root.isVertical && root.uprightLabel ? Text.AlignHCenter : Text.AlignLeft
         color: root.textColor

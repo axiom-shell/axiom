@@ -27,7 +27,7 @@ Item {
   property var paint: ({})
 
   readonly property bool vertical: bar.vertical
-  readonly property real across: vertical ? width : height
+  readonly property real depth: vertical ? width : height
   readonly property real length: vertical ? height : width
   readonly property color _fill: paint.fill ?? "transparent"
   readonly property color _stroke: paint.stroke ?? "transparent"
@@ -38,7 +38,7 @@ Item {
   // What it draws (BarShapes.outline)
   readonly property var _outline: BarShapes.outline(Object.assign({}, box.outline, {
     "length": box.length,
-    "across": box.across,
+    "depth": box.depth,
     "vertical": box.vertical,
     "radius": box.outline.radius ?? box.bar.radius
   }))
@@ -56,7 +56,7 @@ Item {
     case "round":
       return o.radius;
     case "capsule":
-      return across / 2;
+      return depth / 2;
     case "flat":
       return 0;
     default:

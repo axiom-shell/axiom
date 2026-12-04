@@ -73,13 +73,13 @@ Item {
   // App icons after a short divider at the end of a glyph or text label (a
   // special workspace with `specialWorkspaceSplit`), `tailLength` along the bar of
   // `length` (WorkspaceCells.splitTail); `tailEdge` the padding after it,
-  // `tailShift` how far the label sits off the centre, `dividerAlong` the
+  // `tailShift` how far the label sits off the centre, `dividerLength` the
   // divider's size along the bar (all CellContents.ofSpecial's)
   property var tailPaths: []
   property real tailLength: 0
   property real tailEdge: 0
   property real tailShift: 0
-  property real dividerAlong: 0
+  property real dividerLength: 0
   readonly property bool _tailed: tailPaths.length > 0 && (_shows === "glyph" || _shows === "text")
   readonly property real _shift: _tailed ? tailShift : 0
   // What it shows: "glyph", "text", "icons" or its "labels"
@@ -181,12 +181,12 @@ Item {
     // A dot (a pill when widened), smaller inside a box
     Rectangle {
       readonly property real size: Math.max(4, Math.round(root.thickness * (root.boxed ? 0.28 : 0.35)))
-      readonly property real along: size + root.length - root.restLength
+      readonly property real length: size + root.length - root.restLength
 
       anchors.centerIn: parent
       visible: root._dot && root._shows === "labels"
-      width: root.isVertical ? size : along
-      height: root.isVertical ? along : size
+      width: root.isVertical ? size : length
+      height: root.isVertical ? length : size
       radius: size / 2
       color: root._shown.content
 
@@ -301,13 +301,13 @@ Item {
         // size along it at its start and the pad after it (less the Grid's
         // spacing, which comes next)
         Item {
-          readonly property real _along: root.dividerAlong + root.tailEdge - WorkspaceCells.iconGap(root.thickness)
-          width: root.isVertical ? root.thickness : _along
-          height: root.isVertical ? _along : root.thickness
+          readonly property real _length: root.dividerLength + root.tailEdge - WorkspaceCells.iconGap(root.thickness)
+          width: root.isVertical ? root.thickness : _length
+          height: root.isVertical ? _length : root.thickness
 
           Item {
-            width: root.isVertical ? root.thickness : root.dividerAlong
-            height: root.isVertical ? root.dividerAlong : root.thickness
+            width: root.isVertical ? root.thickness : root.dividerLength
+            height: root.isVertical ? root.dividerLength : root.thickness
 
             StripDivider {
               anchors.centerIn: parent

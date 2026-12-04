@@ -35,7 +35,7 @@ BarWidget {
   hasBackground: true
   // Its cells across the bar, in from its box by the inset, which its
   // background's caps keep clear of (a cell's thickness, CellLook's)
-  contentAcross: barConfig.thickness - inset * 2
+  contentDepth: barConfig.thickness - inset * 2
   // No box: its cells are the bar's segments
   segmented: barConfig.look.traits.boxed && !properties.showBackground
   // Its place in the bar's run for its cells (alone where it has none: a

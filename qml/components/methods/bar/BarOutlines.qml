@@ -40,10 +40,10 @@ QtObject {
   function offsetPath(outline, inset, alongStart, alongEnd) {
     if (outline.tab)
       return root._tabPath(outline, inset, true, inset);
-    if (outline.across - inset * 2 <= 0)
+    if (outline.depth - inset * 2 <= 0)
       return "";
-    const head = root._offsetCap(outline.startCap, true, outline.across, outline.radius, inset, outline.startOpen ? 0 : alongStart);
-    const tail = root._offsetCap(outline.endCap, false, outline.across, outline.radius, inset, outline.endOpen ? 0 : alongEnd);
+    const head = root._offsetCap(outline.startCap, true, outline.depth, outline.radius, inset, outline.startOpen ? 0 : alongStart);
+    const tail = root._offsetCap(outline.endCap, false, outline.depth, outline.radius, inset, outline.endOpen ? 0 : alongEnd);
     return root._outline(outline.length, head, tail, outline.vertical, outline.startOpen, outline.endOpen);
   }
 
@@ -98,16 +98,16 @@ QtObject {
   function marks(outline, inset) {
     if (outline.tab)
       return root._tabMarks(outline, inset, outline.tab.thickness / 4);
-    const across = outline.across, radius = outline.radius;
+    const depth = outline.depth, radius = outline.radius;
     const pen = root._pen(outline.length, outline.vertical);
-    const arm = across / 4;
+    const arm = depth / 4;
     // Brackets: every mark but a capsule's or a half circle's has arms
     const armed = cap => ["round", "flat", "slant", "arrowOut", "arrowIn"].includes(cap);
     // The mark down one end, top to bottom: each arc is the one into the
     // point it reaches, as drawn at the end; down the start, mirrored, it
     // sweeps the other way
     const mark = (cap, atStart, seam) => {
-      const pts = root._offsetCap(cap, atStart, across, radius, inset, seam ? 0 : inset);
+      const pts = root._offsetCap(cap, atStart, depth, radius, inset, seam ? 0 : inset);
       const place = atStart ? pen.atStart : pen.atEnd;
       const first = pts[0], last = pts[pts.length - 1];
       let d = "M " + pen.pt(place(armed(cap) ? {
@@ -210,8 +210,8 @@ QtObject {
   // for outline spec `outline` at `inset` (path's): { head, tail }, each end's
   // line along the bar keeping no inset at a seam or an open end
   function _capsOf(outline, inset) {
-    const across = outline.across;
-    const h = Math.max(0, across - inset * 2);
+    const depth = outline.depth;
+    const h = Math.max(0, depth - inset * 2);
     const r = Math.min(outline.radius, h / 2);
     const along0 = outline.startSeam || outline.startOpen ? 0 : inset;
     const along1 = outline.endSeam || outline.endOpen ? 0 : inset;
@@ -220,8 +220,8 @@ QtObject {
           "y": inset + q.y
         });
     return {
-      "head": BarShapes.capPoints(outline.startCap, true, h, BarShapes.depth(outline.startCap, across), r).map(shift(along0)),
-      "tail": BarShapes.capPoints(outline.endCap, false, h, BarShapes.depth(outline.endCap, across), r).map(shift(along1))
+      "head": BarShapes.capPoints(outline.startCap, true, h, BarShapes.capLength(outline.startCap, depth), r).map(shift(along0)),
+      "tail": BarShapes.capPoints(outline.endCap, false, h, BarShapes.capLength(outline.endCap, depth), r).map(shift(along1))
     };
   }
 
@@ -269,16 +269,16 @@ QtObject {
   }
 
   // A cap's line moved in from the edge it outlines, as capPoints' (x
-  // in from its end, y across the whole thickness `across`): `inset` in
+  // in from its end, y across the whole thickness `depth`): `inset` in
   // from the long sides and `along` square to the cap's own edge, so a
   // slant or an arrow's line runs parallel to it (a double outline's
   // lines, an Ends only mark). A round cap's radius `radius` shrinks by the
   // inset, a capsule's or a half circle's by what's square to it.
-  function _offsetCap(cap, atStart, across, radius, inset, along) {
+  function _offsetCap(cap, atStart, depth, radius, inset, along) {
     const p = BarShapes.capPoint;
-    const d = BarShapes.depth(cap, across);
-    const half = across / 2;
-    const bottom = across - inset;
+    const d = BarShapes.capLength(cap, depth);
+    const half = depth / 2;
+    const bottom = depth - inset;
     // How far along a line square to an edge `step` along per `rise`
     // across moves to lie `along` from it
     const shifted = (step, rise) => along * Math.sqrt(step * step + rise * rise) / rise;
@@ -299,7 +299,7 @@ QtObject {
     case "capsule":
     case "roundOut":
     case "roundIn":
-      return root._offsetHalfCircle(cap, across, inset, along);
+      return root._offsetHalfCircle(cap, depth, inset, along);
     case "arrowOut":
       {
         const a = shifted(d, half);
@@ -314,8 +314,8 @@ QtObject {
       }
     case "slant":
       {
-        const a = shifted(d, across);
-        const at = y => a + d * (atStart ? 1 - y / across : y / across);
+        const a = shifted(d, depth);
+        const at = y => a + d * (atStart ? 1 - y / depth : y / depth);
         return [p(at(inset), inset), p(at(bottom), bottom)];
       }
     default:
@@ -324,16 +324,16 @@ QtObject {
   }
 
   // _offsetCap's points for a half-circle cap (capsule, roundOut, roundIn)
-  function _offsetHalfCircle(cap, across, inset, along) {
+  function _offsetHalfCircle(cap, depth, inset, along) {
     const p = BarShapes.capPoint;
-    const half = across / 2;
-    const bottom = across - inset;
+    const half = depth / 2;
+    const bottom = depth - inset;
     if (cap === "capsule")
       return [p(half, inset), p(half, bottom, {
           "r": half - inset,
           "sweep": 1
         })];
-    const d = BarShapes.depth(cap, across);
+    const d = BarShapes.capLength(cap, depth);
     if (cap === "roundOut") {
       // A half circle about (d, half), its radius less `along`
       const rr = half - along;

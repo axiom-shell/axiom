@@ -341,11 +341,11 @@ Rectangle {
 
     // crossStart in from the bar's outer edge (see BarEngine.model)
     readonly property real crossPos: {
-      const across = section.bar.isVertical ? section.bar.width : section.bar.height;
+      const depth = section.bar.isVertical ? section.bar.width : section.bar.height;
       const size = section.bar.isVertical ? width : height;
       const start = Math.round(section.barConfig.crossStart);
       const farSide = section.barConfig.right || section.barConfig.bottom;
-      return farSide ? across - start - size : start;
+      return farSide ? depth - start - size : start;
     }
     // Tabs reach from the widgets out to the bar's tabEdge, their ends
     // bounded as the bar's, in the section's own coordinates
