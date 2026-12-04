@@ -72,6 +72,14 @@
       "new": "mergeGap",
       "why": "groups merge; sides join"
     },
+    "SurfaceContext.frame": {
+      "new": "sides",
+      "why": "the per-side record is named for its sides"
+    },
+    "SurfaceContext.filletMargin": {
+      "new": "ownFilletMargin",
+      "why": "the own-edge-aware margin; `filletMargin` is SurfaceOutline's"
+    },
     "insetStart": {
       "new": "startInset",
       "why": "a side's attribute puts the side first"

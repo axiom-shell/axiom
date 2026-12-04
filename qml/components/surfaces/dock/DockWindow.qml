@@ -104,15 +104,15 @@ Scope {
   // inner side. The window reaches onto their strokes where an end may
   // join one (EdgePlacement): where edge coordinates start in it, at each
   // end.
-  readonly property real startStrokeInset: placement.strokeInsetStart
-  readonly property real endStrokeInset: placement.strokeInsetEnd
+  readonly property real startStrokeInset: placement.startStrokeInset
+  readonly property real endStrokeInset: placement.endStrokeInset
   readonly property real length: placement.innerEnd - placement.innerStart
   readonly property real restLength: root.count * root.base + Math.max(0, root.count - 1) * root.spacing + root.separatorLength + root.pad * 2
   // The least room from the box to each end that isn't joined: held, its
   // gaps from the frame lines there; at a wall, up to where windows
   // start; else its fillet's past the corner (EdgePlacement)
-  readonly property real startInset: placement.insetStart
-  readonly property real endInset: placement.insetEnd
+  readonly property real startInset: placement.startInset
+  readonly property real endInset: placement.endInset
   readonly property real _wanted: root.length * root.dock.position / 100
   // The box's centre at rest, kept within those
   readonly property real centre: {

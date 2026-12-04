@@ -39,7 +39,7 @@ import qs.components.methods
 // - At an end with nothing to join (another bar on the perpendicular
 //   edge, an integrated menu's strip) the caller may set a wall: where
 //   the surface stops, its fillet included, and it never joins that
-//   edge. SurfaceContext.frame puts it a fillet short of where windows
+//   edge. SurfaceContext.sides puts it a fillet short of where windows
 //   start, so the box stands on the windows line, its fillet past it,
 //   shrunk to the room left before the frame's corner
 //   (SurfaceContext.wallFillet).

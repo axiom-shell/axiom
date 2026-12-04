@@ -335,19 +335,11 @@
     "handler-shaped-property": [
       "onPill:onPill"
     ],
-    "retired": [
-      "insetStart:insetStart",
-      "strokeInsetStart:strokeInsetStart"
-    ],
     "spelling": [
       "centre:centre"
     ]
   },
   "qml/components/hosts/popout/EdgePopout.qml": {
-    "retired": [
-      "startInset:insetStart",
-      "startStrokeInset:strokeInsetStart"
-    ],
     "spelling": [
       "triggerCentre:triggerCentre"
     ],
@@ -1106,8 +1098,6 @@
   },
   "qml/components/methods/placement/SurfaceContext.qml": {
     "object-keys": [
-      "frame:hi",
-      "frame:lo",
       "layout:hi",
       "layout:lo"
     ],
@@ -1116,7 +1106,6 @@
       "end:e",
       "end:s",
       "endKind:p",
-      "frame:p",
       "joinsOf:f",
       "layout:f",
       "layout:p",
@@ -1263,10 +1252,6 @@
   "qml/components/surfaces/dock/DockWindow.qml": {
     "collection-suffix": [
       "DockWindow:_zoneSet"
-    ],
-    "retired": [
-      "startInset:insetStart",
-      "startStrokeInset:strokeInsetStart"
     ],
     "spelling": [
       "centre:centre"

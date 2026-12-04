@@ -259,7 +259,7 @@ TestCase {
     const he = barPopout ? barStart + barLength : span - params.end.reserved;
     return {
       "params": params,
-      "frame": SurfaceContext.frame(params),
+      "frame": SurfaceContext.sides(params),
       "hs": hs,
       "he": he,
       "pills": pills,
@@ -411,13 +411,13 @@ TestCase {
             "wallEnd": frame.wallEnd
           });
           all.room[key] = _record({
-            "startLimit": frame.lo,
-            "endLimit": frame.hi,
+            "startLimit": frame.startLimit,
+            "endLimit": frame.endLimit,
             "joinStart": frame.joinStart,
             "joinEnd": frame.joinEnd,
             "contentFromBar": contentFrom + p.attachShift,
-            "startInset": frame.lo - p.params.start.reserved,
-            "endInset": p.params.span - p.params.end.reserved - frame.hi
+            "startInset": frame.startLimit - p.params.start.reserved,
+            "endInset": p.params.span - p.params.end.reserved - frame.endLimit
           });
           all.box[key] = _record({
             "mode": layout.mode,
