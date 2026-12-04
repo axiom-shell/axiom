@@ -6,9 +6,9 @@ import QtQuick
 // corner (pure). The compositor hands a corner to the bar it arranges first,
 // the one mapped first, which LayerStack's order decides (LayerManager maps
 // the bars in it):
-// solid bars, then the border, then pill bars (`pills`), then `island` bars,
-// then `islandPills`, then bars with no surface (`none`: BarStacks'
-// stackRanks); between two of a kind the bar on the screen's shorter
+// solid bars, then the border, then pill bars (`pills`), then `island` and
+// `islandPills` bars alike (one rank: `cornerRankOf`), then bars with no
+// surface (`none`); between two of a kind the bar on the screen's shorter
 // edge first (`shortEdge`: the side bars on a landscape monitor), so the
 // longer bar gives up its length. The other bar's window then ends at the
 // owner's reserved line.
@@ -19,7 +19,7 @@ import QtQuick
 // A bar is an enriched bar entry (BarEngine.model): `id`,
 // `vertical`, `shortEdge`, `solid`, `kind`, `insideBorder`, `island`,
 // `depth`, `floatingGap`, `floatingGapAuto`, `trim` (how much less than its
-// extent it reserves, alone on its edge), `enabled`, `reserveSpace` (as
+// depth it reserves, alone on its edge), `enabled`, `reserveSpace` (as
 // configured: never for an auto-hiding bar), `pinned` (an auto-hiding bar
 // pinned shown, which reserves too: BarStacks' `reserves`), `screenName`,
 // `top`/`bottom`/`left`/`right`, `edgeName`, `layerNamespace`.
@@ -51,7 +51,7 @@ QtObject {
   id: root
 
   // Who wins a shared corner, lowest first: solid, then pills, then
-  // floating (bars and pills held off the edge, alike), then transparent
+  // `island` and `islandPills` bars alike (both held off the edge), then `none`
   function cornerRankOf(barConfig) {
     return barConfig.island ? BarStacks.rankOf({
       "kind": "island"

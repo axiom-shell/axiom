@@ -146,7 +146,7 @@ Item {
             onDiscardAt: path => BarManager.discardBarField(path[0])
           }
 
-          // How deep the size settings make the bar (its extent)
+          // How deep the size settings make the bar (its `depth`)
           StyledText {
             visible: "thickness" in group.modelData.schema
             text: I18n.tr("The bar is {0} px deep", Math.round(BarManager.selectedConfig?.depth ?? 0))

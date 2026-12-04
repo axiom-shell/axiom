@@ -17,7 +17,7 @@ import QtQuick
 // groups, pills, runs, tabs, a lone preview section), `drawn` (a frame's).
 // What a widget style is: BarLook's trait table alone (engines.json `alone`).
 //
-// Invariants: solid bars first, then the border, pill, island, islandPills
+// Invariants: solid bars first, then pill, island, islandPills
 // and unbacked ones (BarStacks.stackRanks); of one kind, the shorter edge's
 // first. An end meets the frame, the stroke of the bar it makes way for, or
 // is held clear (BarEnds.endRows; each carries its `rule`). Stacks, corners
@@ -34,7 +34,6 @@ QtObject {
         "in": ["config", "env", "state", "tuning"],
         "out": {
           "bars": "BarEnds.withEnds",
-          "islandGaps": "BarEnrich.islandGapsFromMargin",
           "bars.*.kind": "BarEnrich.kindOf",
           "bars.*.edgeName": "BarEnrich.enrich",
           "bars.*.look": "BarLook.resolve",
@@ -113,7 +112,7 @@ QtObject {
         "extra": true
       }
     })
-  // The bar engine has no product constants of its own yet
+  // No stage reads a tuning value: the bar's constants are written in the functions that use them
   readonly property var tuning: ({})
 
   // The bars of `config.bars` as records, in input order
@@ -141,7 +140,6 @@ QtObject {
       }));
     return {
       "bars": state.preview === true ? BarEnds.withEndsAlone(enriched, options) : BarEnds.withEnds(enriched, options),
-      "islandGaps": env.islandGaps,
       "problems": problems
     };
   }

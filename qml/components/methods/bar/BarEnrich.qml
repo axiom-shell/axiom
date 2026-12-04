@@ -49,7 +49,7 @@ QtObject {
       bar.scrim = basis.backdrop.scrim;
       bar.scrimReach = Math.ceil(bar.depth / 2);
     }
-    // How much less than its extent it reserves alone on its edge
+    // How much less than its depth it reserves alone on its edge
     // (reserveTrim). Where it lies among the other bars on its edge, what
     // it reserves there and what its ends meet depend on the other bars on
     // its screen: BarEngine.model adds them (BarEnds.withEnds).
@@ -136,7 +136,7 @@ QtObject {
     };
   }
 
-  // `enrich`'s record for its place and extent, from its basis (_basisOf): its
+  // `enrich`'s record for its place and depth, from its basis (_basisOf): its
   // ids, depth, where its widgets start, its kind, islands and pills
   function _geometryOf(basis) {
     // Every bar but a solid one sits inside the screen border
@@ -144,7 +144,7 @@ QtObject {
     // What covers the bar's own pixels: the outer edge of a bar inside the
     // border lies on the border's stroke.
     const outerCover = insideBorder ? basis.env.borderWidth : 0;
-    // Across: a full bar's extent, where its widgets start and how deep
+    // Across: a full bar's depth, where its widgets start and how deep
     // its pills reach (BarEnds.crossGeometry: pills and solid alike; an
     // island's are its own, below)
     const cross = BarEnds.crossGeometry(basis.kind, basis.thickness, basis.edgePadding, root.endsOptions({}, {}, basis.env));
