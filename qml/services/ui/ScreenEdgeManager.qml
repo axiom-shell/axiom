@@ -330,7 +330,7 @@ QtObject {
   // (a ScreenEdge), in px: past the solid bars there its strip, else the
   // frame's own width, any other bar sitting inside it; 0 with the border
   // off. What an end with nothing to join keeps its fillet clear of
-  // (SurfaceContext.wallAt).
+  // (SurfaceContext.wallFillet).
   function cornerLine(screen, location) {
     return root.edgeOn(screen, location).corner;
   }

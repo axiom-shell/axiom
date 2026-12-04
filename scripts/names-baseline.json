@@ -883,8 +883,7 @@
       "overBars:p",
       "shadow:s",
       "submenuJoin:p",
-      "submenuPlace:p",
-      "wallAt:fm"
+      "submenuPlace:p"
     ]
   },
   "qml/components/methods/SurfaceOutline.qml": {
