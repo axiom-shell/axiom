@@ -71,7 +71,7 @@ var rows = [
       { "at": 0, "state": start({ "camera": cap([m(61, "Firefox")]) }) }
     ]
   },
-  // ---- Starting ----
+  // -- Starting --
   {
     "name": "an app starts using the camera: its card, the tile lit",
     "options": opts,
@@ -138,7 +138,7 @@ var rows = [
       { "at": 3000, "state": { "screenShare": cap([m(80, "Firefox")]), "micUse": cap([m(70, "OBS")]) } }
     ]
   },
-  // ---- Stopping ----
+  // -- Stopping --
   {
     "name": "the last one stopping: just the unlit icon",
     "options": opts,
@@ -273,7 +273,7 @@ var rows = [
         "expect": { "key": "micUse", "show": "tile", "still": false, "host": "suppress" } }
     ]
   },
-  // ---- Under its card ----
+  // -- Under its card --
   {
     "name": "a picker's preview stopping under its card: suppressed, the card still naming the app",
     "options": opts,

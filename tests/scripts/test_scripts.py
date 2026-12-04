@@ -1922,9 +1922,15 @@ class CheckNames(unittest.TestCase):
                 (f"{c}/NameRetired.qml", self.named("  property var opts: null\n  property var other: thing.ctx\n  property var folded: SectionFolds.isOpen(a, b)\n  property var okay: ctx\n  property var d: schema.definitions.Bar")),
                 (f"{c}/methods/NameKeys.qml", self.named('  function span(first, second) { return {"lo": first, hi: second, "start": first, extent: 1, end: second}; }\n  function four(first, second, third, fourth) { return first; }')),
                 (f"{c}/methods/demo/NameArgs.qml", self.named("  function five(first, second, third, fourth, fifth) { return first; }\n  function _five(first, second, third, fourth, fifth) { return first; }")),
-                (f"{c}/DemoAdapter.qml", self.named("  property real pillClearance: placement.attachClearance\n  property real attachClearance: placement.attachClearance\n  property real sum: placement.a + 1\n  property real scale: 1.0\n  property int textFormat: Text.AutoText")),
+                (f"{c}/DemoAdapter.qml", self.named("  readonly property real pillClearance: placement.attachClearance\n  readonly property real demoSolved: DemoEngine.solved\n  readonly property real demoRan: DemoOwner.ran\n"
+                                                      "  property real heldClearance: placement.attachClearance\n  readonly property real attachClearance: placement.attachClearance\n"
+                                                      "  readonly property real sum: placement.a + 1\n  readonly property real scale: 1.0\n  readonly property int textFormat: Text.AutoText\n"
+                                                      "  default property alias content: inner.data\n  Item { id: inner }\n"
+                                                      "  readonly property real corner: Appearance.borderRadius\n  readonly property var focused: ToplevelManager.activeToplevel\n"
+                                                      "  readonly property bool pointerHovered: area.hovered\n  MouseArea { id: area }")),
                 (f"{c}/NameTimer.qml", self.named("  property Timer _timer: Timer {}\n  property Timer doneTimeout: Timer {}\n  Timer { id: closeDelay }\n  Timer { id: openSoon }\n  Timer { id: pollTick }")),
                 (f"{c}/NameTimerRoot.qml", "import QtQuick\n// A fixture.\nTimer {\n  id: root\n}\n"),
+                ("tests/demo/Banner.js", "// A fixture.\n// ---- Hit ----\n// -- Quiet --\n"),
                 (f"{c}/NameBanner.qml", "import QtQuick\n// A fixture.\n// ==== Public ====\n// -- Public --\nItem {\n  // ---- x\n  // ~~~ x\n  // a === b\n  // (\"~~~~\")\n}\n"),
             ]
             code, out = run_check(root, "check_names.py", "--base", base, files=files)
@@ -1958,6 +1964,9 @@ class CheckNames(unittest.TestCase):
             f"{c}/methods/NameKeys.qml: object-keys span:extent",
             f"{c}/methods/demo/NameArgs.qml: positional-args five:five",
             f"{c}/DemoAdapter.qml: forward-rename pillClearance:pillClearance",
+            f"{c}/DemoAdapter.qml: forward-rename demoSolved:demoSolved",
+            f"{c}/DemoAdapter.qml: forward-rename demoRan:demoRan",
+            "tests/demo/Banner.js: banner-style Banner:----",
             f"{n}Timer.qml: timer-name _timer:_timer",
             f"{n}Timer.qml: timer-name NameTimer:closeDelay",
             f"{n}Banner.qml: banner-style NameBanner:====",
@@ -1965,7 +1974,8 @@ class CheckNames(unittest.TestCase):
             f"{n}Banner.qml: banner-style NameBanner:~~~",
         ]), [], out)
         lines = out.splitlines()
-        self.assertEqual([l for l in lines if "DemoAdapter.qml: forward-rename" in l and ("scale" in l or "textFormat" in l)], [], out)
+        self.assertEqual([l for l in lines if "DemoAdapter.qml: forward-rename" in l and any(q in l for q in ("scale", "textFormat", "heldClearance", "attachClearance", "sum", "content", "corner", "focused", "pointerHovered"))], [], out)
+        self.assertEqual([l.split(": not in")[0] for l in lines if "Banner.js" in l], ["tests/demo/Banner.js: banner-style Banner:----"], out)
         for quiet in ("isColor", "filletOpen", "shapeOf", "showRequested", "closed", "selectionChanged", "kilo", "items",
                       "px", "at:", "OSDTile", "authUrl", "okay", "atStart", "canStart", "saveRefused", "r:/ 100", "itemLength",
                       "showList", "find:", "_inner:", "accentRest", "d:Bar", "span:start", "span:end", "four:", "attachClearance",
@@ -2058,7 +2068,7 @@ class CheckNames(unittest.TestCase):
 
     def test_a_new_engines_forwards_are_new(self):
         adapter = "qml/components/DemoAdapter.qml"
-        forwards = self.named("  property real near: shape.reachNear\n  property real centreY: 0")
+        forwards = self.named("  readonly property real near: shape.reachNear\n  property real centreY: 0")
 
         def add_demo(root):
             edit_json(root / "scripts/engines.json", lambda d: d.update({"demo": demo_entry()}))
@@ -2087,7 +2097,7 @@ class CheckNames(unittest.TestCase):
 
     def test_a_file_moved_into_a_forwarder_is_new(self):
         outside, adapter, item = "qml/components/Outside.qml", "qml/components/DemoAdapter.qml", "qml/components/DemoItem.qml"
-        forwards = self.named("  property real near: shape.reachNear")
+        forwards = self.named("  readonly property real near: shape.reachNear")
         for source, moved in ((outside, True), (adapter, True), (item, False)):
             def plant(root):
                 edit_json(root / "scripts/engines.json", lambda d: d.update({"demo": demo_entry()}))

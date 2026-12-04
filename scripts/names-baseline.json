@@ -1370,8 +1370,6 @@
       "_openingList:_openingList"
     ],
     "forward-rename": [
-      "BarContainer:corner",
-      "BarContainer:drawnPos",
       "isVertical:isVertical",
       "islands:islands"
     ],
@@ -1384,24 +1382,12 @@
       "isVertical:isVertical"
     ],
     "forward-rename": [
-      "isVertical:isVertical",
-      "pointerHovered:pointerHovered"
+      "isVertical:isVertical"
     ]
   },
   "qml/components/surfaces/bar/BarWindow.qml": {
-    "forward-rename": [
-      "BarWindow:size",
-      "_popoutOpen:_popoutOpen",
-      "screenOrigin:screenOrigin",
-      "screenPlaced:screenPlaced"
-    ],
     "handler-shaped-property": [
       "onOverlayLayer:onOverlayLayer"
-    ]
-  },
-  "qml/components/surfaces/bar/CornerMerge.qml": {
-    "forward-rename": [
-      "_radius:_radius"
     ]
   },
   "qml/components/surfaces/bar/WidgetDecorations.qml": {
@@ -1428,26 +1414,11 @@
       "onBar:onBar"
     ]
   },
-  "qml/components/surfaces/bar/look/MarginClip.qml": {
-    "forward-rename": [
-      "content:content"
-    ]
-  },
   "qml/components/surfaces/bar/look/OutlineStroke.qml": {
     "forward-rename": [
       "_length:_length",
       "_tab:_tab",
       "_vertical:_vertical"
-    ]
-  },
-  "qml/components/surfaces/bar/look/ShapeOverlay.qml": {
-    "forward-rename": [
-      "duration:duration"
-    ]
-  },
-  "qml/components/surfaces/bar/look/SliceMasked.qml": {
-    "forward-rename": [
-      "content:content"
     ]
   },
   "qml/components/surfaces/bar/look/WidgetBackground.qml": {
@@ -1463,11 +1434,6 @@
       "Battery:/ 100"
     ]
   },
-  "qml/components/surfaces/bar/widgets/Bluetooth/Bluetooth.qml": {
-    "forward-rename": [
-      "connected:connected"
-    ]
-  },
   "qml/components/surfaces/bar/widgets/Button/Button.qml": {
     "timer-name": [
       "Button:labelRefresh"
@@ -1478,20 +1444,12 @@
       "ClaudeUsage:/ 100"
     ]
   },
-  "qml/components/surfaces/bar/widgets/CustomWidget/CustomWidget.qml": {
-    "forward-rename": [
-      "widgetId:widgetId"
-    ]
-  },
   "qml/components/surfaces/bar/widgets/Markets/Markets.qml": {
     "short-params": [
       "valueText:f"
     ]
   },
   "qml/components/surfaces/bar/widgets/Network/Network.qml": {
-    "forward-rename": [
-      "kind:kind"
-    ],
     "unit-suffix": [
       "Network:/ 100"
     ]
@@ -1520,19 +1478,6 @@
   "qml/components/surfaces/bar/widgets/Tailscale/Tailscale.qml": {
     "bool-is-prefix": [
       "isConnected:isConnected"
-    ],
-    "forward-rename": [
-      "isConnected:isConnected"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Vpn/Vpn.qml": {
-    "forward-rename": [
-      "vpn:vpn"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Window/Window.qml": {
-    "forward-rename": [
-      "focused:focused"
     ]
   },
   "qml/components/surfaces/bar/widgets/Workspaces/ActiveCellIndicator.qml": {
@@ -1564,9 +1509,6 @@
   "qml/components/surfaces/bar/widgets/Workspaces/StripWindows.qml": {
     "bool-is-prefix": [
       "isVertical:isVertical"
-    ],
-    "forward-rename": [
-      "chainCount:chainCount"
     ]
   },
   "qml/components/surfaces/bar/widgets/Workspaces/StripWindowsBox.qml": {
@@ -1577,11 +1519,6 @@
     "forward-rename": [
       "_iconRoom:_iconRoom",
       "_iconSpacing:_iconSpacing"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Workspaces/UrgentPulse.qml": {
-    "forward-rename": [
-      "pulsing:pulsing"
     ]
   },
   "qml/components/surfaces/bar/widgets/Workspaces/WorkspaceCell.qml": {
@@ -1600,7 +1537,6 @@
     ],
     "forward-rename": [
       "_measured:_measured",
-      "chainCount:chainCount",
       "isVertical:isVertical",
       "spacing:spacing"
     ]
@@ -1616,23 +1552,12 @@
       "placeOf:placeOf"
     ]
   },
-  "qml/components/surfaces/bar/widgets/Workspaces/WorkspacePopoutPanel.qml": {
-    "forward-rename": [
-      "cellSize:cellSize",
-      "cellSpacing:cellSpacing"
-    ]
-  },
   "qml/components/surfaces/bar/widgets/Workspaces/WorkspaceStrip.qml": {
     "bool-is-prefix": [
       "isVertical:isVertical"
     ],
     "forward-rename": [
       "isVertical:isVertical"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/Workspaces/Workspaces.qml": {
-    "forward-rename": [
-      "_grid:_grid"
     ]
   },
   "qml/components/surfaces/bar/widgets/base/AudioLevelWidget.qml": {
@@ -1646,8 +1571,7 @@
       "isVertical:isVertical"
     ],
     "forward-rename": [
-      "isVertical:isVertical",
-      "styleText:styleText"
+      "isVertical:isVertical"
     ],
     "side-order": [
       "pinStart:pinStart"
@@ -1661,11 +1585,6 @@
   "qml/components/surfaces/bar/widgets/base/ValueGraphic.qml": {
     "spelling": [
       "ValueGraphic:centre"
-    ]
-  },
-  "qml/components/surfaces/bar/widgets/base/WidgetHead.qml": {
-    "forward-rename": [
-      "start:start"
     ]
   },
   "qml/components/surfaces/bar/widgets/base/WidgetSegments.qml": {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The naming check: the identifiers declared under qml/ and the names scripts/names.json retires. Rules: `RULES`
+"""The naming check: the identifiers declared under qml/, the comment banners there and under tests/ and tests-layout/, and the names scripts/names.json retires. Rules: `RULES`
 below, one statement each; a failing rule's statement prints under the failures.
 
 A hit is `<file>: <rule> <symbol>`, the symbol `<member>:<token>` (the root member enclosing it, else the
@@ -33,6 +33,7 @@ SELF = "scripts/check_names.py"
 BASELINE = "scripts/names-baseline.json"
 MANIFEST = manifests.ENGINES.relative_to(ROOT).as_posix()
 EXCEPTIONS = ROOT / "scripts" / "names-exceptions.json"
+TEST_DIRS = ("tests/", "tests-layout/")  # read for `banner-style` only: test code keeps its own conventions
 
 RULES = {
     "bool-is-prefix": "a bool is the bare state word (`dirty`, `visible`); `is<Noun>` only for a kind test",
@@ -48,7 +49,7 @@ RULES = {
     "spelling": "American spelling in identifiers (`center`, `color`, `canceled`, `behavior`, `gray`)",
     "retired": "a retired name (scripts/names.json > retired): use its `new`",
     "object-keys": "rects are `{x, y, width, height}`, spans `{start, end}` or `{near, far}`; never `w`, `h`, `lo`, `hi`, `from`, `to` or `extent` keys",
-    "forward-rename": "a forwarded output keeps the output's name",
+    "forward-rename": "a read-only property that only forwards an output of an input, record or engine owner keeps the output's name",
     "timer-name": "timers are named for what they fire: `…Soon`, `…Tick` or `…Timeout`",
     "banner-style": "one banner style: `// -- Name --`",
     "positional-args": "at most 4 positional parameters; a stage takes one object",
@@ -63,7 +64,7 @@ SHORT_PARAMS_OK = set("ijknxy") | {"id", "on", "to", "at", "by", "up", "ok"}
 
 GETTER = re.compile(r"([a-z]\w*?)(Of|For|On|At)")
 OBJECT_KEY = re.compile(r'[{,]\s*"?(w|h|lo|hi|from|to|extent)"?\s*:')
-FORWARD = re.compile(r"\bproperty\s+\S+\s+(\w+)\s*:\s*([A-Za-z_]\w*)\.([a-z_]\w*)\s*;?\s*$", re.M)
+FORWARD = re.compile(r"\breadonly\s+property\s+(?!alias\b)\S+\s+(\w+)\s*:\s*([A-Za-z_]\w*)\.([a-z_]\w*)\s*;?\s*$", re.M)
 TIMER = re.compile(r"\bTimer\s*\{")
 BANNER = re.compile(r"^[ \t]*//[ \t]*(?:([=#*~-]{3,}).*|.*[^-](-{3,}))[ \t]*$", re.M)
 SIDE_KEY = re.compile(r'"(\w+(?:Start|End))"\s*:\s*(?:true|false)\b')
@@ -169,7 +170,10 @@ def _object_keys(src, facts):
 def _forward_rename(src, facts):
     if not any(manifests.within(src.rel, p) for p in facts["forwarders"]):
         return []
-    return [(src.at(m.start()), m.group(1)) for m in FORWARD.finditer(src.code) if m.group(1) != m.group(3)]
+    own = set(qml_modules.ID.findall(src.code))
+    return [(src.at(m.start()), m.group(1)) for m in FORWARD.finditer(src.code)
+            if m.group(1) != m.group(3) and m.group(2) not in own
+            and (not m.group(2)[0].isupper() or m.group(2) in facts["owners"])]
 
 
 def _timer_name(src, facts):
@@ -211,19 +215,25 @@ def survey(only=None, files=None):
     with `files` the exceptions that waive nothing aren't reported (that is a whole-tree fact)."""
     retired, errors = manifests.retired()
     sources = [qml_modules.Source(f.relative_to(ROOT).as_posix(), f.read_text()) for f in qml_modules.qml_files() if f.is_file()]
+    sources += [qml_modules.Source(f.relative_to(ROOT).as_posix(), f.read_text()) for d in TEST_DIRS
+                for f in sorted((ROOT / d).rglob("*")) if f.suffix in (".qml", ".js") and f.is_file()]
     suffixes = {}
     for src in sources:
+        if src.rel.startswith(TEST_DIRS):
+            continue
         for name, _, _ in src.functions:
             if m := GETTER.fullmatch(name.lstrip("_")):
                 suffixes.setdefault(m.group(1), set()).add(m.group(2))
     forwarders = manifests.adapter_paths(manifests.engines()[0])
-    facts = {"retired": retired, "suffixes": suffixes, "forwarders": forwarders}
+    engines = manifests.engines()[0].values()
+    owners = {e["facade"] for e in engines} | {Path(o).stem for e in engines for o in e["owners"]}
+    facts = {"retired": retired, "suffixes": suffixes, "forwarders": forwarders, "owners": owners}
     hits = qml_modules.Hits()
     for src in sources:
         if files is not None and src.rel not in files:
             continue
         for rule, detect in DETECTIONS.items():
-            if only is None or rule in only:
+            if (only is None or rule in only) and (rule == "banner-style" or not src.rel.startswith(TEST_DIRS)):
                 found = detect(src, facts)
                 hits.add_at(src.rel, rule, src.text, [(at, token) for at, token in found if at is not None])
                 for at, token in found:

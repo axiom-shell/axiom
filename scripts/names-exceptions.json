@@ -7,5 +7,9 @@
   "qml/shell/Bar.qml": {
     "rules": ["retired"],
     "reason": "the bars' wiring file took the name after the old bars reader became `BarsConfig`"
+  },
+  "CustomWidget.widgetId": {
+    "rules": ["forward-rename"],
+    "reason": "the widget's config key `definition` holds the definition's id; the file's `definition` is the resolved definition record"
   }
 }

@@ -51,7 +51,7 @@ var rows = [
         "expect": { "show": "tile", "host": "beside" } }
     ]
   },
-  // ---- Airplane mode's knock-ons ----
+  // -- Airplane mode's knock-ons --
   {
     "name": "airplane mode's knock-on keeps the ring",
     "systems": ["Airplane", "Wifi"],
@@ -142,7 +142,7 @@ var rows = [
         "expect": { "show": "tile", "host": "retract" } }
     ]
   },
-  // ---- Retracting is by the card's own key ----
+  // -- Retracting is by the card's own key --
   {
     "name": "Wi-Fi off beside a VPN's card: beside it, the card stays",
     "systems": ["Vpn", "Wifi"],
@@ -168,7 +168,7 @@ var rows = [
         "expect": { "show": "tile", "host": "beside" } }
     ]
   },
-  // ---- A device's late level ----
+  // -- A device's late level --
   {
     "name": "a device's own level arriving late after its card: no bars beside it",
     "systems": ["Audio"],
@@ -235,7 +235,7 @@ var rows = [
         "expect": { "key": "master", "show": "level", "host": "beside" } }
     ]
   },
-  // ---- Captures and devices ----
+  // -- Captures and devices --
   {
     "name": "a microphone mute beside a capture's card: not a device switch, beside it",
     "systems": ["Privacy", "Audio"],
@@ -262,7 +262,7 @@ var rows = [
         "expect": { "key": "microphone", "show": "card", "host": "replace" } }
     ]
   },
-  // ---- Bluetooth takes in Audio's switch ----
+  // -- Bluetooth takes in Audio's switch --
   {
     "name": "a headset connecting, then the output switching to it: its card says it",
     "systems": ["Bluetooth", "Audio"],
@@ -372,7 +372,7 @@ var rows = [
         "expect": { "key": "master", "show": "level", "host": "beside" } }
     ]
   },
-  // ---- A message's card ----
+  // -- A message's card --
   {
     "name": "a message's card: a tile shows beside it, even just after",
     "systems": ["Message", "LockKeys"],
@@ -422,7 +422,7 @@ var rows = [
         "expect": { "key": "wifi", "show": "card", "host": "open" } }
     ]
   },
-  // ---- Now playing's card yields ----
+  // -- Now playing's card yields --
   {
     "name": "a device switch pausing the music: the device's card stays out",
     "systems": ["Audio", "Media"],
@@ -454,7 +454,7 @@ var rows = [
         "expect": { "key": "wifi", "show": "card", "host": "replace" } }
     ]
   },
-  // ---- A window rule pauses OSDs ----
+  // -- A window rule pauses OSDs --
   {
     "name": "a window rule pauses the OSD: only alerts open it",
     "systems": ["Audio", "Bluetooth", "Battery", "Message"],
