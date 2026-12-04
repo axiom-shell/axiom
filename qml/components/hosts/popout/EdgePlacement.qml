@@ -6,6 +6,7 @@ import qs.config
 import qs.services.compositor
 import qs.services.ui
 import qs.components.methods
+import qs.components.methods.placement
 
 // Where a surface growing out of a screen edge goes along it, and
 // everything that follows from what it meets there, for every host alike:

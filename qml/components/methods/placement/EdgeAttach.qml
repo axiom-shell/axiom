@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import qs.components.methods
 
 // Where a box that grows out of a screen edge goes along it: bar popouts,
 // edge popouts (the launcher, OSDs, floating edge menus) and anything else
@@ -467,6 +468,18 @@ QtObject {
         "startJoined": startJoined,
         "endJoined": endJoined
       } : null
+    };
+  }
+
+  // Where a spot dragged to (0-1 from the top left) attaches: the edge nearest it as `edgeName` (the input's, while the spot is as near it), `along` and `across` (0-0.5) it, and `detached` once `across` reaches `tuning.attachSnap`, for a surface that floats: `{ edgeName, along, across, detached, rule }`
+  function attachSnap(input, tuning) {
+    const p = ScreenEdge.spotPlace(input.spot.x, input.spot.y, input.edgeName);
+    return {
+      "edgeName": p.edge,
+      "along": p.along,
+      "across": p.across,
+      "detached": input.floats && p.across >= tuning.attachSnap,
+      "rule": "attachSnap"
     };
   }
 }

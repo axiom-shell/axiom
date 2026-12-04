@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 
 import qs.components.methods
+import qs.components.methods.placement
 import qs.services.ui
 
 // A stretch of a stroke a surface covers, left open there, whatever draws

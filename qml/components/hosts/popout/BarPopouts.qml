@@ -7,6 +7,7 @@ import qs.services.compositor
 import qs.services.ui
 import qs.config
 import qs.components.methods
+import qs.components.methods.placement
 import qs.components.reusable
 import qs.components.hosts.window
 // Imported (though loaded by URL) so qs scans the content folders whose

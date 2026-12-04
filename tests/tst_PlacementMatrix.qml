@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import qs.components.methods
+import qs.components.methods.placement
 import qs.components.methods.bar
 import "bar/Fixtures.js" as BarFixtures
 import "placement/Fixtures.js" as Fixtures

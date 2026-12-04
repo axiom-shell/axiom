@@ -325,6 +325,12 @@
       "OverlayPanel:keptTimer"
     ]
   },
+  "qml/components/hosts/popout/AttachedSurface.qml": {
+    "forward-rename": [
+      "_endStraightJoin:_endStraightJoin",
+      "_startStraightJoin:_startStraightJoin"
+    ]
+  },
   "qml/components/hosts/popout/EdgePlacement.qml": {
     "handler-shaped-property": [
       "onPill:onPill"
@@ -524,23 +530,6 @@
       "compaction:to#2"
     ]
   },
-  "qml/components/methods/EdgeAttach.qml": {
-    "positional-args": [
-      "joinOpening:joinOpening",
-      "joins:joins",
-      "pillJoinFilleted:pillJoinFilleted"
-    ],
-    "short-params": [
-      "growth:s",
-      "joins:hi",
-      "joins:lo",
-      "modesAt:s",
-      "place:s"
-    ],
-    "spelling": [
-      "pillAt:centre"
-    ]
-  },
   "qml/components/methods/FieldFit.qml": {
     "positional-args": [
       "place:place"
@@ -580,26 +569,6 @@
       "innerPath:w",
       "strokePixels:r",
       "windowPixels:r"
-    ]
-  },
-  "qml/components/methods/FreeMenuPlace.qml": {
-    "getter-pairs": [
-      "shownOn:shownOn"
-    ],
-    "positional-args": [
-      "hosts:hosts"
-    ],
-    "short-params": [
-      "keepsDrag:p",
-      "openAction:p",
-      "openedOn:p",
-      "place:p",
-      "shownOn:p",
-      "spot:p"
-    ],
-    "unit-suffix": [
-      "place:/ 100",
-      "place:/ 100#2"
     ]
   },
   "qml/components/methods/GridPlacement.qml": {
@@ -864,28 +833,6 @@
       "textPx:textPx"
     ]
   },
-  "qml/components/methods/SurfaceContext.qml": {
-    "object-keys": [
-      "frame:hi",
-      "frame:lo",
-      "layout:hi",
-      "layout:lo"
-    ],
-    "short-params": [
-      "contentFrom:p",
-      "end:e",
-      "end:s",
-      "endKind:p",
-      "frame:p",
-      "joinsOf:f",
-      "layout:f",
-      "layout:p",
-      "overBars:p",
-      "shadow:s",
-      "submenuJoin:p",
-      "submenuPlace:p"
-    ]
-  },
   "qml/components/methods/SurfaceOutline.qml": {
     "positional-args": [
       "blurRegion:blurRegion",
@@ -964,11 +911,6 @@
     "short-params": [
       "commonLabel:a",
       "commonLabel:b"
-    ]
-  },
-  "qml/components/methods/ToastMotion.qml": {
-    "short-params": [
-      "slideEdge:p"
     ]
   },
   "qml/components/methods/Tone.qml": {
@@ -1119,6 +1061,70 @@
   "qml/components/methods/layer/LayerStack.qml": {
     "getter-pairs": [
       "layerOf:layerOf"
+    ]
+  },
+  "qml/components/methods/placement/EdgeAttach.qml": {
+    "positional-args": [
+      "joinOpening:joinOpening",
+      "joins:joins",
+      "pillJoinFilleted:pillJoinFilleted"
+    ],
+    "short-params": [
+      "growth:s",
+      "joins:hi",
+      "joins:lo",
+      "modesAt:s",
+      "place:s"
+    ],
+    "spelling": [
+      "pillAt:centre"
+    ]
+  },
+  "qml/components/methods/placement/FreeMenuPlace.qml": {
+    "getter-pairs": [
+      "shownOn:shownOn"
+    ],
+    "positional-args": [
+      "hosts:hosts"
+    ],
+    "short-params": [
+      "keepsDrag:p",
+      "openAction:p",
+      "openedOn:p",
+      "place:p",
+      "shownOn:p",
+      "spot:p"
+    ],
+    "unit-suffix": [
+      "place:/ 100",
+      "place:/ 100#2"
+    ]
+  },
+  "qml/components/methods/placement/SurfaceContext.qml": {
+    "object-keys": [
+      "frame:hi",
+      "frame:lo",
+      "layout:hi",
+      "layout:lo"
+    ],
+    "short-params": [
+      "contentFrom:p",
+      "end:e",
+      "end:s",
+      "endKind:p",
+      "frame:p",
+      "joinsOf:f",
+      "layout:f",
+      "layout:p",
+      "overBars:p",
+      "shadow:s",
+      "submenuJoin:p",
+      "submenuPlace:p"
+    ]
+  },
+  "qml/components/methods/placement/ToastMotion.qml": {
+    "short-params": [
+      "slideEdge:p"
     ]
   },
   "qml/components/reusable/CornerPiece.qml": {

@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import qs.components.methods
 
 // What a surface growing out of a screen edge touches, and every rule that
 // follows from it, for each kind of surface alike: bar popouts, edge popouts

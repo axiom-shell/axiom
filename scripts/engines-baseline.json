@@ -1,12 +1,163 @@
 {
-  "qml/components/hosts/popout/PillStretch.qml": {
+  "qml/components/hosts/popout/BarPopouts.qml": {
     "facade-only": [
-      "_drawn:BarPills"
+      "_growth:EdgeAttach"
+    ]
+  },
+  "qml/components/hosts/popout/EdgePlacement.qml": {
+    "facade-only": [
+      "_joinSpan:EdgeAttach",
+      "_joins:SurfaceContext",
+      "_layout:SurfaceContext",
+      "_side:SurfaceContext",
+      "_stretch:SurfaceContext",
+      "_submenuStretch:SurfaceContext",
+      "contentFromBar:SurfaceContext",
+      "frame:SurfaceContext",
+      "overBars:SurfaceContext",
+      "slideFrom:SurfaceContext",
+      "submenuJoin:SurfaceContext"
+    ]
+  },
+  "qml/components/hosts/popout/EdgePopout.qml": {
+    "apply": [
+      "EdgePopout:Qt.callLater",
+      "_jump:Qt.callLater",
+      "_snap:Qt.callLater"
+    ]
+  },
+  "qml/components/hosts/popout/PillBarJoin.qml": {
+    "facade-only": [
+      "PillBarJoin:SurfaceContext",
+      "PillBarJoin:SurfaceContext#2",
+      "filleted:EdgeAttach"
+    ]
+  },
+  "qml/components/hosts/popout/PillStretch.qml": {
+    "apply": [
+      "PillStretch:Qt.callLater",
+      "PillStretch:Qt.callLater#2",
+      "PillStretch:Qt.callLater#3",
+      "PillStretch:Qt.callLater#4",
+      "PillStretch:onStretchChanged",
+      "_clear:setRequest",
+      "_push:setRequest"
+    ],
+    "facade-only": [
+      "_drawn:BarPills",
+      "_drawn:EdgeAttach"
+    ]
+  },
+  "qml/components/hosts/popout/StrokeOpening.qml": {
+    "facade-only": [
+      "_border:SurfaceContext",
+      "_solid:SurfaceContext"
+    ]
+  },
+  "qml/components/hosts/popout/SubPopout.qml": {
+    "apply": [
+      "SubPopout:Qt.callLater"
+    ],
+    "facade-only": [
+      "SubPopout:EdgeAttach",
+      "SubPopout:SurfaceContext"
+    ]
+  },
+  "qml/components/hosts/popout/SubmenuHost.qml": {
+    "apply": [
+      "SubmenuHost:onStretchChanged"
+    ]
+  },
+  "qml/components/hosts/popout/SwitchStill.qml": {
+    "apply": [
+      "SwitchStill:Qt.callLater"
+    ]
+  },
+  "qml/components/methods/placement/EdgeAttach.qml": {
+    "shape": [
+      "_islandReach:ternary",
+      "_offPills:ternary",
+      "_offPills:ternary#2",
+      "_onPill:ternary",
+      "_onPillAt:lines",
+      "_onPillAt:ternary",
+      "_onPillAt:ternary#2",
+      "_onPillAt:ternary#3",
+      "_onPillAt:ternary#4",
+      "_onPillAt:ternary#5",
+      "joinOpening:ternary"
+    ]
+  },
+  "qml/components/methods/placement/SurfaceContext.qml": {
+    "shape": [
+      "SurfaceContext:lines",
+      "_attachFor:ternary",
+      "_attachFor:ternary#2",
+      "end:ternary",
+      "frame:lines",
+      "frame:ternary",
+      "frame:ternary#2",
+      "layout:lines",
+      "layout:ternary",
+      "layout:ternary#2",
+      "submenuJoin:ternary",
+      "submenuPlace:ternary",
+      "submenuPlace:ternary#2"
+    ],
+    "tables": [
+      "wallFillet:rule wallFilletFloorWins"
     ]
   },
   "qml/components/surfaces/bar/BarContainer.qml": {
     "apply": [
       "setRequest:setRequest"
+    ],
+    "facade-only": [
+      "BarContainer:EdgeAttach",
+      "BarContainer:EdgeAttach#2",
+      "BarContainer:EdgeAttach#3",
+      "BarContainer:EdgeAttach#4",
+      "_joinStretch:EdgeAttach",
+      "_solidJoinOf:SurfaceContext",
+      "borderOpening:SurfaceContext",
+      "joinOpening:SurfaceContext"
+    ]
+  },
+  "qml/components/surfaces/bar/CornerMerge.qml": {
+    "facade-only": [
+      "CornerMerge:SurfaceContext"
+    ]
+  },
+  "qml/components/surfaces/menu/FreeMenu.qml": {
+    "facade-only": [
+      "FreeMenu:FreeMenuPlace",
+      "_free:SurfaceContext",
+      "canDrag:FreeMenuPlace",
+      "claim:FreeMenuPlace",
+      "place:FreeMenuPlace",
+      "spot:FreeMenuPlace"
+    ]
+  },
+  "qml/components/surfaces/menu/MenuHosts.qml": {
+    "facade-only": [
+      "_locate:FreeMenuPlace",
+      "freeScreen:FreeMenuPlace",
+      "hosts:FreeMenuPlace"
+    ]
+  },
+  "qml/components/surfaces/notifications/ToastItem.qml": {
+    "facade-only": [
+      "_hidden:ToastMotion",
+      "dismiss:ToastMotion"
+    ]
+  },
+  "qml/components/surfaces/notifications/ToastStack.qml": {
+    "facade-only": [
+      "ToastStack:SurfaceContext",
+      "_offsets:ToastMotion",
+      "_pickSlideEdge:ToastMotion",
+      "grow:ToastMotion",
+      "stackLength:ToastMotion"
     ]
   },
   "qml/config/BarsConfig.qml": {
@@ -20,6 +171,12 @@
       "withAutoColors:BarAutoFields"
     ]
   },
+  "qml/services/ui/MenuManager.qml": {
+    "facade-only": [
+      "open:FreeMenuPlace",
+      "storePosition:FreeMenuPlace"
+    ]
+  },
   "qml/services/ui/ScreenEdgeManager.qml": {
     "facade-only": [
       "awayOn:BarStacks",
@@ -28,7 +185,14 @@
       "edgeOn:BarStacks",
       "edgesFor:BarStacks",
       "endsOptions:BarEnrich",
-      "stackOn:BarStacks"
+      "stackOn:BarStacks",
+      "surfaceEnd:SurfaceContext"
+    ]
+  },
+  "tests/placement/Rows.js": {
+    "contract": [
+      "rule.wallFillet:no row",
+      "rule.wallFilletFloorWins:no row"
     ]
   }
 }

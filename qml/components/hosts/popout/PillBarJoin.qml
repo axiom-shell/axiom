@@ -5,6 +5,7 @@ import Quickshell
 import qs.config
 import qs.services.ui
 import qs.components.methods
+import qs.components.methods.placement
 
 // A surface's end joining a pill bar on a perpendicular screen edge: its
 // end sits on that bar's far stroke, and the bar's pill at this edge's end

@@ -4,6 +4,7 @@ import Quickshell
 
 import qs.config
 import qs.components.methods
+import qs.components.methods.placement
 import qs.services.core
 
 // Which menus (MenusConfig) are open and which are pinned. The

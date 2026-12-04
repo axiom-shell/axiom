@@ -106,6 +106,44 @@
       }
     ]
   },
+  "placement": {
+    "prefix": "PL",
+    "facade": "PlacementEngine",
+    "folder": "qml/components/methods/placement",
+    "files": [],
+    "helpers": [],
+    "kits": [],
+    "uses": [],
+    "owners": [
+      "qml/services/ui/ScreenEdgeManager.qml"
+    ],
+    "adapters": [
+      "qml/components/hosts/popout/EdgePlacement.qml"
+    ],
+    "itemPaths": [
+      "qml/components/hosts/popout"
+    ],
+    "pluginPaths": [],
+    "tables": {},
+    "tests": {
+      "rows": "tests/placement/Rows.js",
+      "golden": {
+        "PlacementMatrix": "tests/placement/PlacementMatrix.js"
+      },
+      "sweep": [],
+      "pixel": []
+    },
+    "doc": "docs/dev/popouts.md",
+    "editPoints": {
+      "rule": [
+        "SurfaceContext",
+        "EdgeAttach"
+      ],
+      "output": "PlacementEngine.api",
+      "consumer": "EdgePlacement",
+      "tuning": "PlacementEngine.tuning"
+    }
+  },
   "$flat": {
     "SurfaceContext": {
       "prefix": "SCTX",

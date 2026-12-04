@@ -5,7 +5,7 @@ import Quickshell
 import qs.config
 import qs.services.compositor
 import qs.services.ui
-import qs.components.methods
+import qs.components.methods.placement
 import qs.components.hosts.popout
 
 // One menu from MenusConfig, on its screen, at its placement. The

@@ -4,6 +4,7 @@ import Quickshell
 import qs.config
 import qs.services.ui
 import qs.components.methods
+import qs.components.methods.placement
 import qs.components.reusable
 
 // A popout's submenu, one level deep: each popout host has one
