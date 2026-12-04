@@ -246,6 +246,50 @@ TestCase {
     compare(bar.fontSize, BarEnrich.fontSize(Fixtures.env({}).baseFontSize, 40, 120), "enrich takes the same size");
   }
 
+  function test_font_scales_with_thickness_names_its_rule() {
+    compare(BarEnrich.fontScalesWithThickness({
+      "baseFontSize": 14,
+      "thickness": 40,
+      "textScale": 120
+    }), {
+      "size": 26,
+      "rule": "fontScalesWithThickness"
+    });
+  }
+
+  // The islands' gaps are the compositor's when a backend answered them
+  // (BarEngine.model's feeder passes them on whole), else the screen margin
+  function test_island_gaps_from_margin_keeps_known_gaps() {
+    const gapsOut = {
+      "top": 10,
+      "right": 10,
+      "bottom": 10,
+      "left": 10
+    };
+    compare(BarEnrich.islandGapsFromMargin({
+      "gapsOut": gapsOut,
+      "gapsKnown": true,
+      "screenMargin": 8
+    }), {
+      "top": 10,
+      "right": 10,
+      "bottom": 10,
+      "left": 10,
+      "rule": "islandGapsFromMargin"
+    });
+    compare(BarEnrich.islandGapsFromMargin({
+      "gapsOut": {},
+      "gapsKnown": false,
+      "screenMargin": 8
+    }), {
+      "top": 8,
+      "right": 8,
+      "bottom": 8,
+      "left": 8,
+      "rule": "islandGapsFromMargin"
+    });
+  }
+
   // No wallpaper backdrop (an opaque bar, or one not asked): today's object,
   // with none of the backdrop's keys
   function test_without_a_backdrop_no_backs_or_scrim_keys() {

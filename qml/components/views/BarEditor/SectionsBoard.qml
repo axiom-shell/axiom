@@ -70,14 +70,16 @@ FocusScope {
   }
 
   // Per section (BarsConfig.sectionNames), each widget's drop order
-  // (BarLayout.dropOrder): a widget hidden in config or a spacer never
+  // (BarEngine.dropOrder): a widget hidden in config or a spacer never
   // drops
   readonly property var dropOrders: {
     if (!root.showDropOrder)
       return ({});
     const widgets = BarManager.selectedBar()?.widgets ?? {};
     const names = BarsConfig.sectionNames;
-    const orders = BarLayout.dropOrder(names.map(zone => (widgets[zone] ?? []).map(w => w.visible === false || w.type === "Spacer" ? null : BarManager.priorityOf(w))));
+    const orders = BarEngine.dropOrder({
+      "sections": names.map(zone => (widgets[zone] ?? []).map(w => w.visible === false || w.type === "Spacer" ? null : BarManager.priorityOf(w)))
+    }).orders;
     return names.reduce((out, zone, s) => {
       out[zone] = orders[s];
       return out;

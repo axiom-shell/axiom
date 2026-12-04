@@ -1,1 +1,27 @@
-{}
+{
+  "_comment": "Calls of a bar kit or helper from outside the bar's files, each waived with its reason. scripts/check_engines.py fails on an entry that waives nothing.",
+  "BarsConfig.cellColors": {
+    "rules": [
+      "facade-only"
+    ],
+    "reason": "the Bars reader's cell and run colours and box items call the bar's paint kit until a step moves them to the kit's own items"
+  },
+  "BarsConfig.groupColors": {
+    "rules": [
+      "facade-only"
+    ],
+    "reason": "the Bars reader's cell and run colours and box items call the bar's paint kit until a step moves them to the kit's own items"
+  },
+  "BarsConfig.boxItems": {
+    "rules": [
+      "facade-only"
+    ],
+    "reason": "the Bars reader's cell and run colours and box items call the bar's paint kit until a step moves them to the kit's own items"
+  },
+  "ValueGraphics.boxRoom": {
+    "rules": [
+      "facade-only"
+    ],
+    "reason": "a capped box's stroke band; ValueGraphics joins the bar's helpers when the bar's pure code moves to its folder"
+  }
+}

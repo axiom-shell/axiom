@@ -17,7 +17,7 @@ declared as such, which qs's own VFS leaves out). Point a tool at it with
                                      stubs in tests-layout/stubs
 
 As a library it also holds the checks' shared pieces: `baseline_diff` for counted
-baselines, `ratchet` and `add_to_baseline` for symbol baselines that only shrink,
+baselines, `ratchet` and `add_to_baseline` (both take a `new_entry` predicate) for symbol baselines that only shrink,
 `Source` (one QML file's code and declarations), `Hits` (with `MEMBER`, a root declaration, `DECLARATION`, one at any depth, `blank_comments`,
 `blank_strings`) for a run's hits,
 `new_rules`, `waive` and `rule_statements` for a check's `RULES` and exceptions, `expand` for the files
@@ -182,19 +182,20 @@ def _moved(before, listed, added):
     return {e for e in added if count[rule_symbol(e)] <= gone[rule_symbol(e)]}
 
 
-def _old(new_rules, entries):
-    """The entries whose rule and file are not in `new_rules`."""
-    return {e for e in entries if e[1] not in new_rules and e[0] not in new_rules}
+def _old(new_rules, entries, new_entry=None):
+    """The entries whose rule and file are not in `new_rules`, and that `new_entry(file, rule, symbol)`, when given, doesn't hold for."""
+    return {e for e in entries if e[1] not in new_rules and e[0] not in new_rules and not (new_entry and new_entry(*e))}
 
 
-def ratchet(found, path, base, new_rules, root=ROOT, files=None, unlisted=None):
+def ratchet(found, path, base, new_rules, root=ROOT, files=None, unlisted=None, new_entry=None):
     """Hold found {file: {rule: [symbol]}} to the baseline at `path` (repo-relative) in `root`:
     error lines for a hit not in the baseline, a baselined one that's gone, and an entry added
     since `base` whose rule and file aren't in `new_rules` and that isn't a move. The base is read
     on every call. With `files` (repo-relative paths) every compare keeps only the entries of those
     files. A move is an entry whose rule and symbol the base listed under a file where it no longer
     is, while the count of that rule and symbol doesn't grow (the pairing reads the whole baseline).
-    A hit not in the baseline prints `unlisted(file, rule, symbol)` when that returns a line, else the generic one."""
+    A hit not in the baseline prints `unlisted(file, rule, symbol)` when that returns a line, else the generic one.
+    An entry for which `new_entry(file, rule, symbol)` holds counts as new too, like one of a rule in `new_rules`."""
     try:
         before = _entries_at(base, path, root)
     except ValueError as e:
@@ -208,7 +209,7 @@ def ratchet(found, path, base, new_rules, root=ROOT, files=None, unlisted=None):
     if files is not None:
         hits, listed, before = ({e for e in entries if e[0] in files} for entries in (hits, listed, before))
     added = (listed & hits) - before
-    old = _old(new_rules, added)
+    old = _old(new_rules, added, new_entry)
     moved = _moved(whole_before, whole_listed, old)
     errors = []
     for f, r, s in sorted(hits - listed):
@@ -221,15 +222,15 @@ def ratchet(found, path, base, new_rules, root=ROOT, files=None, unlisted=None):
     return errors
 
 
-def add_to_baseline(found, path, new_rules, root=ROOT, base=None):
+def add_to_baseline(found, path, new_rules, root=ROOT, base=None, new_entry=None):
     """Write the baseline at `path`: its entries still found, plus found ones whose rule or file
     is in `new_rules`, plus with `base` the found ones that moved (paired against the base's
-    entries as `ratchet` does). Returns the entry count; ValueError when the base can't be read."""
+    entries as `ratchet` does), plus those `new_entry(file, rule, symbol)` holds for. Returns the entry count; ValueError when the base can't be read."""
     file = Path(root) / path
     old = (_baseline(file.read_text()) if file.exists() else None) or {}
     keep = _baseline_entries(old)
     entries = _baseline_entries(found)
-    kept = {e for e in entries if e in keep} | (entries - _old(new_rules, entries))
+    kept = {e for e in entries if e in keep} | (entries - _old(new_rules, entries, new_entry))
     if base is not None:
         kept |= _moved(_entries_at(base, path, root), kept, entries - kept)
     out = {}

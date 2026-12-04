@@ -1,5 +1,5 @@
 // The bar fixture for the bar tests: an enriched bar (BarEnrich.enrich, the
-// real path BarsConfig.enrichBarConfig takes) from the schema's defaults
+// per-bar step of BarEngine.model) from the schema's defaults
 // with `rawOver` on top. Not a pragma library: BarEnrich is the importing
 // test's. QML_XHR_ALLOW_FILE_READ (scripts/run_tests.sh) lets it read the
 // built schema, as RepoFiles does.
@@ -18,6 +18,10 @@
 //     Bar entries), env (overrides for Fixtures.env), gapsOut, islandGaps
 //     (px per edge name), hiddenOn (screen names), pinned ({ [barId]: true }) }
 //   Fixtures.withEndsInput(set)   { bars, opts }: BarEnds.withEnds' arguments
+//   Fixtures.modelInput(set, screenName)   BarEngine.model's input for a
+//     set's run on one screen; Fixtures.modelInputs the rows' inputs by name
+//   Fixtures.sampleInput(rawOver, envOver)   its input for a lone sample bar
+//   Fixtures.barConfigOf(rawOver, envOver)   { barConfig, env } of bar()
 //   Fixtures.withEndsValue(bar)   the string the withEnds group records
 //   Fixtures.chainWidgets()   the widget measures the chain cases lay out
 //   Fixtures.chainLengths()   each chain bar's length at rest
@@ -162,19 +166,33 @@ function _entry(own) {
   }, own);
 }
 
-function bar(rawOver, envOver) {
+// The config entry and env of bar(): { barConfig, env }, `rawOver` and
+// `envOver` as bar() takes them
+function barConfigOf(rawOver, envOver) {
   const styleKeys = Object.keys(schema().definitions.BarStyle.properties);
   const section = {};
   const own = {};
   Object.keys(rawOver ?? {}).forEach(key => (styleKeys.includes(key) ? section : own)[key] = rawOver[key]);
   const base = env();
-  const config = _entry(own);
-  return BarEnrich.enrich(config, {}, {}, env(Object.assign({
-    "barStyle": Object.assign({}, base.barStyle, section)
-  }, envOver)));
+  return {
+    "barConfig": _entry(own),
+    "env": env(Object.assign({
+      "barStyle": Object.assign({}, base.barStyle, section)
+    }, envOver))
+  };
 }
 
-// The same px on every edge name, as the compositor's gaps and the float gaps are
+function bar(rawOver, envOver) {
+  const input = barConfigOf(rawOver, envOver);
+  return BarEnrich.enrich({
+    "barConfig": input.barConfig,
+    "gapsOut": {},
+    "islandGaps": {},
+    "env": input.env
+  });
+}
+
+// The same px on every edge name, as the compositor's gaps and the island gaps are
 function _edges(px) {
   return {
     "top": px,
@@ -380,15 +398,150 @@ function withEndsInput(set) {
   const e = env(set.env);
   return {
     "bars": set.bars.map(entry => {
-      const enriched = BarEnrich.enrich(set.hiddenOn.includes(entry.monitor) ? Object.assign({}, entry, {
-        "hiddenByRule": true
-      }) : entry, set.gapsOut, set.islandGaps, e);
+      const enriched = BarEnrich.enrich({
+        "barConfig": set.hiddenOn.includes(entry.monitor) ? Object.assign({}, entry, {
+          "hiddenByRule": true
+        }) : entry,
+        "gapsOut": set.gapsOut,
+        "islandGaps": set.islandGaps,
+        "env": e
+      });
       enriched.pinned = enriched.autoHiding && set.pinned[enriched.id] === true;
       return enriched;
     }),
     "opts": BarEnrich.endsOptions(set.gapsOut, set.islandGaps, e)
   };
 }
+
+// BarEngine.model's input for a bar set's run on one screen, as the live
+// owner builds it: the set's bars on `screenName`, the env with the set's
+// gaps, the set's window-rule hides and pins, no wallpaper backdrop
+function modelInput(set, screenName) {
+  return {
+    "config": {
+      "bars": set.bars.filter(entry => entry.monitor === screenName)
+    },
+    "env": Object.assign(env(set.env), {
+      "gapsOut": set.gapsOut,
+      "islandGaps": set.islandGaps
+    }),
+    "state": {
+      "hiddenOn": set.hiddenOn,
+      "pinned": set.pinned,
+      "backdrops": {},
+      "edgeAlpha": null,
+      "preview": false
+    }
+  };
+}
+
+// BarEngine.model's input for a lone sample bar (BarManager.sampleOf): a
+// bar entry as bar() builds it, no gaps, standing alone
+function sampleInput(rawOver, envOver) {
+  const input = barConfigOf(rawOver, envOver);
+  return {
+    "config": {
+      "bars": [input.barConfig]
+    },
+    "env": Object.assign(input.env, {
+      "gapsOut": {},
+      "islandGaps": {}
+    }),
+    "state": {
+      "hiddenOn": [],
+      "pinned": {},
+      "backdrops": {},
+      "edgeAlpha": null,
+      "preview": true
+    }
+  };
+}
+
+// topSolid's bar run as the editor's draft: no screen, no state
+function _topSolidDraft() {
+  const input = modelInput(topSolid(), "DP-1");
+  input.config.bars = input.config.bars.map(entry => Object.assign({}, entry, {
+    "monitor": ""
+  }));
+  return input;
+}
+
+// The inputs of tests/bar/Rows.js, each a zero-argument builder run by name
+// (tst_BarEngine's `fixtures`): every bar set on its first bar's screen, and
+// the cases a set can't hold
+var modelInputs = {
+  "topSolid": () => modelInput(topSolid(), "DP-1"),
+  "topSolidHidden": () => modelInput(topSolidHidden(), "DP-1"),
+  "topSlidingCenter": () => modelInput(topSlidingCenter(), "DP-1"),
+  "twoTop": () => modelInput(twoTop(), "DP-1"),
+  "leftPillsTopTransparent": () => modelInput(leftPillsTopTransparent(), "DP-1"),
+  "autoHidePinned": () => modelInput(autoHidePinned(), "DP-1"),
+  "twoScreens": () => modelInput(twoScreens(), "DP-1"),
+  "topIsland": () => modelInput(topIsland(), "DP-1"),
+  "topIslandPills": () => modelInput(topIslandPills(), "DP-1"),
+  "topTransparentBorder": () => modelInput(topTransparentBorder(), "DP-1"),
+  // The draft bar as the editor runs it: unexpanded (no screen)
+  "topSolidDraft": () => _topSolidDraft(),
+  // The editor's live lone bar: 26 px thick, along the top, standing alone
+  "lonePreview": () => {
+    const input = _topSolidDraft();
+    input.config.bars = input.config.bars.map(entry => Object.assign({}, entry, {
+      "thickness": 26,
+      "edge": "top"
+    }));
+    input.state.preview = true;
+    return input;
+  },
+  // topSolid with no compositor gaps (the palette-only owner's env)
+  "topSolidNoGaps": () => modelInput(Object.assign(topSolid(), {
+    "gapsOut": {},
+    "islandGaps": {}
+  }), "DP-1"),
+  // topSolid whose env has no colour resolver
+  "topSolidNoResolve": () => {
+    const input = modelInput(topSolid(), "DP-1");
+    delete input.env.resolve;
+    return input;
+  },
+  // An auto-hiding bar nobody pinned
+  "autoHideUnpinned": () => modelInput(Object.assign(autoHidePinned(), {
+    "pinned": {}
+  }), "DP-1"),
+  // A solid bar on the left and a bar with no surface on the top, border off
+  "leftSolidTopTransparent": () => modelInput(_barSet([
+    {
+      "id": "left",
+      "edge": "left",
+      "surface": "bar"
+    },
+    {
+      "id": "top",
+      "surface": "none"
+    }
+  ]), "DP-1"),
+  // A pill bar on the left and one on the top, border off
+  "leftPillsTopPills": () => modelInput(_barSet([
+    {
+      "id": "left",
+      "edge": "left",
+      "surface": "pills"
+    },
+    {
+      "id": "top",
+      "surface": "pills"
+    }
+  ]), "DP-1"),
+  // topIsland on an Automatic floating gap with no compositor backend: the
+  // gaps the island keeps are the screen margin
+  "topIslandNoBackend": () => modelInput(Object.assign(topIsland(), {
+    "gapsOut": _edges(0),
+    "islandGaps": BarEnrich.islandGapsFromMargin({
+      "gapsOut": _edges(0),
+      "gapsKnown": false,
+      "screenMargin": 8
+    })
+  }), "DP-1")
+};
 
 // The fields of a placed bar the golden records, and of each of its ends
 var _barFields = ["stackIndex", "innermost", "facesWindows", "trim", "offBorder", "zone", "taken", "outer", "frame", "outerReach", "stripCover", "layerRank", "attachId", "sourceId", "enabled", "monitor", "kind", "solid", "island", "vertical", "shortEdge", "extent", "thickness", "edgePadding", "crossStart", "insideBorder", "islandStart", "floatingGap", "floatingGapAuto", "joinGap", "pillGap", "islandGap", "reserveSpace", "autoHide", "autoHiding", "pinned", "hiddenByRule"];

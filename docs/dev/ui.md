@@ -13,7 +13,7 @@ How the UI reads colour, size, text and icons (`Style`, `Widget`, `I18n`, `Style
 ### Sizes
 Everything outside the bars follows the Content size and Density through `Widget` (`qml/config/Widget.qml`): `height`, `padding`, `spacing`, `cardPadding`, `iconButton`, `smallHeight` and `smallPadding` are the density preset's times the Content size (`Widget.contentSize`, a %), which also scales `Appearance.fontSize`. `Widget.px(n)` is any other size at the Content size; `Widget.textPx(n)` is a width that holds text (`px(n)` grown with the font setting).
 - A size setting in px outside the bars (`Launcher.width`, `Notifications.width`, tile sizes, `Popouts.padding`) is scaled in its reader (`Widget.px(_c.width)`), so it follows the Content size too; gaps that line up with the compositor's (the toasts' `gap`) stay as set, and hover strips are a fixed `ScreenEdge.triggerSize` deep.
-- Bars size their own widgets (`BarsConfig.enrichBarConfig`) and never use the table below: a shared piece the bar uses takes its size from the bar (`CountBadge.textSize`, the bar's `iconGap`).
+- Bars size their own widgets (`BarEngine.model`) and never use the table below: a shared piece the bar uses takes its size from the bar (`CountBadge.textSize`, the bar's `iconGap`).
 
 ### Text
 - English is the source: user-visible text is written inline as `I18n.tr("Text")`, with placeholders for values, so a sentence stays one key. Dates go through `I18n.formatDate`, named formats through `I18n.dateFormat`.

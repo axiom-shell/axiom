@@ -347,7 +347,7 @@ QtObject {
   //   shape       { name (as drawn: rounded for an unboxed style, and for
   //               a separate split badge saved as a tab), ends,
   //               tabCorners, tabFillet (BarTabs.tabFillet: the bar
-  //               fills it in, BarsConfig.enrichBarConfig; else 0),
+  //               fills it in, BarEngine.model; else 0),
   //               radius (the look's), outline (the look's), capped (a
   //               box is drawn at a widget's or run's ends: not for an
   //               unboxed style, nor a badge but in a merged run) }: what

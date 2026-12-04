@@ -6,7 +6,7 @@ import QtQuick
 // (OSDs, floating edge menus, the attached launcher), docks and submenus.
 // One answer per intersection, so if a corner fillets (or doesn't) for one
 // of them it does for all (tests/tst_SurfaceContext.qml). Pure: callers pass
-// the bars (BarsConfig.enrichBarConfig entries) and the shape metrics.
+// the bars (BarEngine.model entries) and the shape metrics.
 //
 // EdgeAttach places the box along its edge; this decides what it's given:
 // which ends may join, which are walls, the room kept at each, whether it's

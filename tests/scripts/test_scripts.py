@@ -529,6 +529,8 @@ class CheckStructure(unittest.TestCase):
         ("qml/components/bar/widgets/BoxReadB/BoxReadB.qml", widget("text: box"), "BoxReadB/BoxReadB.qml:6: box-read"),
         ("qml/components/bar/widgets/StateColorName/StateColorName.qml", widget('stateColorName: "error"'), "StateColorName/StateColorName.qml:6: state-color-name"),
     ]
+    # A BarEnrich with only a layerNamespaceOf, whose body is the format argument
+    BAR_ENRICH_NAMESPACE = "pragma Singleton\nimport QtQuick\n// A fixture.\nQtObject {{\n  function layerNamespaceOf(barConfig) {{\n    {}\n  }}\n}}\n"
     # The layer service's structure (check_structure.layer_service): a window with no row
     # and the ways to set a layer or namespace, read a layer fact or WlrLayer, or give backsOn a literal
     LAYER_FILES = [
@@ -546,6 +548,8 @@ class CheckStructure(unittest.TestCase):
          "qml/shell/Wlr.qml:6: layer-slot-binding: reads WlrLayer"),
         ("qml/shell/Backs.qml", qml("property bool b: BlurManager.backsOn(screen, true)"),
          "qml/shell/Backs.qml:6: layer-slot-binding: backsOn takes a literal layer"),
+        ("qml/components/methods/BarEnrich.qml", BAR_ENRICH_NAMESPACE.format('return "axiom-bar-bogus";'),
+         "qml/components/methods/BarEnrich.qml: layer-namespace-row: axiom-bar-bogus has no LayerStack.layers row"),
     ]
     # A window on its slot with a namespace that has a row breaks neither rule
     LAYER_GOOD = ("qml/shell/GoodWindow.qml", qml(
@@ -640,6 +644,15 @@ class CheckStructure(unittest.TestCase):
             root = fixture_root(tmp, "qml")
             code, out = run_check(root, "check_structure.py", files=[self.LAYER_GOOD])
             self.assertEqual([line for line in out.splitlines() if "layer-" in line], [], out)
+
+    def test_layer_namespace_row_needs_layer_namespace_of(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = fixture_root(tmp, "qml")
+            code, out = run_check(root, "check_structure.py", files=[
+                ("qml/components/methods/BarEnrich.qml", qml(head="pragma Singleton"))])
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, [
+            "qml/components/methods/BarEnrich.qml: layer-namespace-row: BarEnrich.layerNamespaceOf not found"]), [], out)
 
     # What a fixture of the naming rules copies: the tests the baseline lists
     NAMING_PATHS = ("tests", "tests-layout")
@@ -991,6 +1004,19 @@ class Ratchet(unittest.TestCase):
         self.assertEqual(hooked(lambda f, r, s: None), [generic, *others])
         self.assertEqual(hooked(None), [generic, *others])
 
+    def test_new_entry_predicate(self):
+        write(self.root, self.PATH, json.dumps({**self.KNOWN, "c.qml": {"dag": ["x:y"]}}))
+        found = {**self.KNOWN, "c.qml": {"dag": ["x:y"]}}
+        self.assertEqual(self.qm.ratchet(found, self.PATH, self.base, set(), root=self.root),
+                         [f"c.qml: dag x:y: added to the baseline since {self.base} (a baseline only shrinks)"])
+        self.assertEqual(self.qm.ratchet(found, self.PATH, self.base, set(), root=self.root,
+                                         new_entry=lambda f, r, s: (f, r) == ("c.qml", "dag")), [])
+        write(self.root, self.PATH, json.dumps(self.KNOWN))
+        self.qm.add_to_baseline(found, self.PATH, set(), root=self.root)
+        self.assertEqual(json.loads((self.root / self.PATH).read_text()), self.KNOWN)
+        self.qm.add_to_baseline(found, self.PATH, set(), root=self.root, new_entry=lambda f, r, s: r == "dag")
+        self.assertEqual(json.loads((self.root / self.PATH).read_text()), found)
+
     def test_malformed_baseline(self):
         write(self.root, self.PATH, json.dumps({"f:Date.now": "tag"}))
         self.assertEqual(self.ratchet({}), [f"{self.PATH}: not a {{file: {{rule: [symbol]}}}} baseline"])
@@ -1259,7 +1285,7 @@ def demo_engine(root):
             '    "drawn": {"in": ["result", "motion"], "out": {"": "DemoRules.boxOf"}},\n'
             '    "pick": {"in": ["spot"], "out": {"": "DemoRules.boxOf"}, "extra": true}\n  })\n\n'
             '  readonly property var tuning: ({"size": 2})\n\n'
-            '  function model(input) {\n    const {config} = input;\n    return {"items": DemoRules.itemsOf({config}), "problems": []};\n  }\n\n'
+            '  function model(input) {\n    const {\n      config\n    } = input;\n    return {"items": DemoRules.itemsOf({config}), "problems": []};\n  }\n\n'
             '  function solve(input) {\n    const {request, model, tuning = root.tuning} = input;\n    return DemoRules.boxOf({request, tuning});\n  }\n\n'
             '  function drawn(input) {\n    const {result, motion} = input;\n    return DemoRules.boxOf({"request": result, "tuning": root.tuning});\n  }\n\n'
             '  function pick(input) {\n    const {spot} = input;\n    return DemoRules.boxOf({"request": spot, "tuning": root.tuning});\n  }\n}\n',
@@ -1312,6 +1338,10 @@ def demo_engine(root):
     text["$seams"] = {"demoFeed": {"field": "The demo's box", "shape": "rect", "rate": "rest", "producer": "demo.solve",
                                    "consumers": ["sink.model"], "ruleOwner": "DemoRules"}}
     (root / "scripts" / "engines.json").write_text(json.dumps(text, indent=2) + "\n")
+    # the manifest's baseline and exceptions go with it: the copied ones are keyed to the tree's engines
+    (root / "scripts" / "engines-baseline.json").write_text("{}\n")
+    comment = json.loads((root / "scripts" / "engines-exceptions.json").read_text())["_comment"]
+    (root / "scripts" / "engines-exceptions.json").write_text(json.dumps({"_comment": comment}, indent=2) + "\n")
     for entry in manifests.engines(text=json.dumps(text))[0].values():
         for path in manifests.held_paths(entry):
             if path.endswith(".qml") and not (root / path).exists():
@@ -1709,8 +1739,8 @@ class CheckEngines(unittest.TestCase):
                       '  function model(input) {\n    const {env} = input;\n    return {};\n  }\n\n'
                       '  function solve(input) {\n    const {request, model, tuning = root.tuning, now} = input;\n    return {};\n  }\n\n'
                       '  function drawn(input) {\n    return {};\n  }\n\n'
-                      '  function pick(input) {\n    const {spot} = input;\n    return {};\n  }\n\n'
-                      '  function other(input) {\n    const {spot} = input;\n    return {};\n  }\n\n'
+                      '  function pick(input) {\n    const {\n      spot\n    } = input;\n    return {};\n  }\n\n'
+                      '  function other(input) {\n    const {\n      spot\n      } = input;\n    return {};\n  }\n\n'
                       '  function drawnX(input) {\n    const {spot} = input;\n    return {};\n  }\n')
             padded += "  // padding\n" * (200 - len(padded.splitlines())) + "}\n"
             body = lambda n: "".join(f"    const v{i} = {i};\n" for i in range(n))
@@ -1761,7 +1791,7 @@ class CheckEngines(unittest.TestCase):
             f"{m}/demo/DemoEngine.qml: api api:not first", f"{m}/demo/DemoEngine.qml: api stray:no api entry",
             f"{m}/demo/DemoEngine.qml: api api.pick:in", f"{m}/demo/DemoEngine.qml: api api.other:unfed", f"{m}/demo/DemoEngine.qml: api api.drawn:DemoRules.nothing",
             f"{m}/demo/DemoEngine.qml: shape api.solve:now", f"{m}/demo/DemoEngine.qml: shape api.model:needs config|state",
-            f"{m}/demo/DemoEngine.qml: shape api.other:not a stage", f"{m}/demo/DemoEngine.qml: shape drawn:form",
+            f"{m}/demo/DemoEngine.qml: shape api.other:not a stage", f"{m}/demo/DemoEngine.qml: shape drawn:form", f"{m}/demo/DemoEngine.qml: shape other:form",
             f"{m}/demo/DemoEngine.qml: shape DemoEngine:lines", f"{m}/lone/LoneEngine.qml: api api:not literal",
             f"{m}/demo/DemoInternal.qml: shape long:lines", f"{m}/demo/DemoInternal.qml: shape twice:ternary",
             f"{m}/demo/DemoInternal.qml: tables cells:#1 bad row", f"{m}/demo/DemoInternal.qml: tables order:#1 bad row",
@@ -1782,7 +1812,7 @@ class CheckEngines(unittest.TestCase):
             "scripts/engines.json: doc lone.doc:docs/dev/core/gone.md"]]), [], out)
         lines = out.splitlines()
         for absent in ("once:", "oldRule", "atLimit:lines", "api api.solve:in", "api api.drawn:in", "dag api:", "api.drawn:no row",
-                       "DemoItem.qml: facade-only", "#1 duplicate", "Traceback", "api api.drawnX"):
+                       "DemoItem.qml: facade-only", "#1 duplicate", "Traceback", "api api.drawnX", "shape pick:form"):
             self.assertEqual([l for l in lines if absent in l], [], out)
         self.assertEqual(len([l for l in lines if "DEMO-21" in l]), 1, out)
         self.assertEqual([l for l in lines if "lone" in l and "contract" in l], [], out)
@@ -1831,7 +1861,7 @@ class CheckNames(unittest.TestCase):
                 (f"{c}/NameRetired.qml", self.named("  property var opts: null\n  property var other: thing.ctx\n  property var folded: SectionFolds.isOpen(a, b)\n  property var okay: ctx\n  property var d: schema.definitions.Bar")),
                 (f"{c}/methods/NameKeys.qml", self.named('  function span(first, second) { return {"lo": first, hi: second, "start": first, extent: 1, end: second}; }\n  function four(first, second, third, fourth) { return first; }')),
                 (f"{c}/methods/demo/NameArgs.qml", self.named("  function five(first, second, third, fourth, fifth) { return first; }\n  function _five(first, second, third, fourth, fifth) { return first; }")),
-                (f"{c}/DemoAdapter.qml", self.named("  property real pillClearance: placement.attachClearance\n  property real attachClearance: placement.attachClearance\n  property real sum: placement.a + 1")),
+                (f"{c}/DemoAdapter.qml", self.named("  property real pillClearance: placement.attachClearance\n  property real attachClearance: placement.attachClearance\n  property real sum: placement.a + 1\n  property real scale: 1.0\n  property int textFormat: Text.AutoText")),
                 (f"{c}/NameTimer.qml", self.named("  property Timer _timer: Timer {}\n  property Timer doneTimeout: Timer {}\n  Timer { id: closeDelay }\n  Timer { id: openSoon }\n  Timer { id: pollTick }")),
                 (f"{c}/NameTimerRoot.qml", "import QtQuick\n// A fixture.\nTimer {\n  id: root\n}\n"),
                 (f"{c}/NameBanner.qml", "import QtQuick\n// A fixture.\n// ==== Public ====\n// -- Public --\nItem {\n  // ---- x\n  // ~~~ x\n  // a === b\n  // (\"~~~~\")\n}\n"),
@@ -1874,6 +1904,7 @@ class CheckNames(unittest.TestCase):
             f"{n}Banner.qml: banner-style NameBanner:~~~",
         ]), [], out)
         lines = out.splitlines()
+        self.assertEqual([l for l in lines if "DemoAdapter.qml: forward-rename" in l and ("scale" in l or "textFormat" in l)], [], out)
         for quiet in ("isColor", "filletOpen", "shapeOf", "showRequested", "closed", "selectionChanged", "kilo", "items",
                       "px", "at:", "OSDTile", "authUrl", "okay", "atStart", "canStart", "saveRefused", "r:/ 100", "itemLength",
                       "showList", "find:", "_inner:", "accentRest", "d:Bar", "span:start", "span:end", "four:", "attachClearance",
@@ -1963,6 +1994,35 @@ class CheckNames(unittest.TestCase):
                                 for rules in data.values() for syms in rules.values()), data)
             code, out = run_check(root, "check_names.py", "--base", base)
             self.assertEqual((code, out), (0, "names ok\n"))
+
+    def test_a_new_engines_forwards_are_new(self):
+        adapter = "qml/components/DemoAdapter.qml"
+        forwards = self.named("  property real near: shape.reachStart\n  property real centreY: 0")
+
+        def add_demo(root):
+            edit_json(root / "scripts/engines.json", lambda d: d.update({"demo": demo_entry()}))
+        for planted in (False, True):
+            with tempfile.TemporaryDirectory() as tmp:
+                root, base = fixture_repo(tmp, plant=add_demo if planted else None)
+                if not planted:
+                    add_demo(root)
+                write(root, adapter, forwards)
+                code, out = run_check(root, "check_names.py", "--base", base, "--update-baseline")
+                self.assertEqual(code, 0, out)
+                data = json.loads((root / "scripts/names-baseline.json").read_text())
+                if planted:
+                    self.assertNotIn(adapter, data)
+                    edit_json(root / "scripts/names-baseline.json", lambda d: d.update({adapter: {"forward-rename": ["near:near"]}}))
+                    code, out = run_check(root, "check_names.py", "--base", base)
+                    self.assertEqual(code, 1, out)
+                    self.assertIn(f"{adapter}: forward-rename near:near: added to the baseline since {base}", out)
+                    continue
+                self.assertEqual(data[adapter], {"forward-rename": ["near:near"]})
+                code, out = run_check(root, "check_names.py", "--base", base)
+                self.assertEqual(code, 1, out)
+                lines = [l for l in out.splitlines() if "DemoAdapter.qml" in l]
+                self.assertEqual(len(lines), 1, out)
+                self.assertIn("spelling centreY:centreY: not in the baseline", lines[0])
 
     def test_files_reports_only_the_named_files(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -3630,6 +3690,9 @@ class FixturesGolden(unittest.TestCase):
             self.assertFalse((self.root / "marker-seen").exists())
 
     def test_a_name_in_both_homes_is_refused(self):
+        fixtures = self.root / "scripts/dev/fixtures.py"
+        self.assertIn("GOLDENS = {}", fixtures.read_text())
+        fixtures.write_text(fixtures.read_text().replace("GOLDENS = {}", f'GOLDENS = {{"{self.NAME}": "{self.PATH}"}}'))
         write(self.root, "scripts/engines.json",
               manifest_text(demo_entry(tests={"rows": "tests/demo/Rows.js", "golden": {self.NAME: "tests/demo/golden.json"},
                                               "sweep": [], "pixel": []})))

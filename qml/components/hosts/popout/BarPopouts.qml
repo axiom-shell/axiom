@@ -46,7 +46,7 @@ PopoutWrapperBase {
     key: "bar:" + root.barConfig.id
     kind: "bar"
     screen: root.screen?.name ?? ""
-    edge: ScreenEdge.name(root.barConfig.location)
+    edge: root.barConfig.edgeName
     barId: root.barConfig.id
     occupied: root.occupied
     closing: root.isClosing
@@ -232,7 +232,7 @@ PopoutWrapperBase {
     id: placement
     screen: root.screen
     claim: root.claim
-    edge: root.barConfig.location
+    edge: ScreenEdge.fromName(root.barConfig.edgeName)
     followPanel: root.panel
     alongStart: root.barConfig.vertical ? mainPopup.barOrigin.y : mainPopup.barOrigin.x
     centre: root.anchorCentre

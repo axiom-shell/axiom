@@ -1,0 +1,433 @@
+.pragma library
+// BarEngine's contract rows (tests/EngineRows.qml): what the bar model
+// answers for each bar set and each extra, one row per decision. Colours and
+// "present" checks are test functions of tests/tst_BarEngine.qml.
+
+var rows = [
+  {
+    "id": "BAR-01",
+    "why": "two bars stacked on one edge touch: the outer bar's band ends where the inner one's begins",
+    "call": "model",
+    "fixture": "twoTop",
+    "expect": {
+      "bars": [
+        {
+          "id": "outer",
+          "zone": 27,
+          "band": {
+            "near": 0,
+            "far": 34
+          },
+          "ends": {
+            "start": {
+              "kind": "border",
+              "rule": "frameEnd"
+            }
+          }
+        },
+        {
+          "id": "inner",
+          "zone": 35,
+          "band": {
+            "near": 34,
+            "far": 69
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-02",
+    "why": "a lone solid bar inside the border is placed, named and says why it reserves",
+    "call": "model",
+    "fixture": "topSolid",
+    "expect": {
+      "bars": [
+        {
+          "extent": 34,
+          "zone": 27,
+          "kind": "solid",
+          "edgeName": "top",
+          "layerNamespace": "axiom-bar-long",
+          "reserves": true,
+          "rules": {
+            "reserves": "reservesAsConfigured"
+          },
+          "ends": {
+            "start": {
+              "kind": "border",
+              "rule": "frameEnd"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-19",
+    "why": "the editor's draft of the same bar runs to the same record",
+    "call": "model",
+    "fixture": "topSolidDraft",
+    "expect": {
+      "bars": [
+        {
+          "extent": 34,
+          "zone": 27,
+          "kind": "solid",
+          "edgeName": "top",
+          "layerNamespace": "axiom-bar-long",
+          "reserves": true,
+          "rules": {
+            "reserves": "reservesAsConfigured"
+          },
+          "ends": {
+            "start": {
+              "kind": "border",
+              "rule": "frameEnd"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-03",
+    "why": "a preview stands alone: bare ends that join nothing, and no place in a stack",
+    "call": "model",
+    "fixture": "lonePreview",
+    "expect": {
+      "bars": [
+        {
+          "ends": {
+            "start": {
+              "kind": "bare",
+              "joinable": false,
+              "reach": 0,
+              "rule": "previewStandsAlone",
+              "barId": {
+                "$absent": true
+              },
+              "from": {
+                "$absent": true
+              },
+              "held": {
+                "$absent": true
+              },
+              "straight": {
+                "$absent": true
+              },
+              "over": {
+                "$absent": true
+              },
+              "gap": {
+                "$absent": true
+              }
+            },
+            "end": {
+              "kind": "bare",
+              "joinable": false,
+              "reach": 0,
+              "rule": "previewStandsAlone",
+              "barId": {
+                "$absent": true
+              },
+              "from": {
+                "$absent": true
+              },
+              "held": {
+                "$absent": true
+              },
+              "straight": {
+                "$absent": true
+              },
+              "over": {
+                "$absent": true
+              },
+              "gap": {
+                "$absent": true
+              }
+            }
+          },
+          "outerReach": 0,
+          "stripCover": 0,
+          "rules": {
+            "outerReach": "previewStandsAlone",
+            "stripCover": "previewStandsAlone"
+          },
+          "zone": {
+            "$absent": true
+          },
+          "band": {
+            "$absent": true
+          },
+          "layerRank": {
+            "$absent": true
+          },
+          "attachId": {
+            "$absent": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-04",
+    "why": "a bar a window rule hides auto-hides and reserves nothing",
+    "call": "model",
+    "fixture": "topSolidHidden",
+    "expect": {
+      "bars": [
+        {
+          "autoHide": "always",
+          "hiddenByRule": true,
+          "reserves": false,
+          "zone": 0,
+          "rules": {
+            "reserves": "hiddenByRuleAutoHides"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-05",
+    "why": "an auto-hiding bar pinned shown reserves its space",
+    "call": "model",
+    "fixture": "autoHidePinned",
+    "expect": {
+      "bars": [
+        {
+          "reserves": true,
+          "pinned": true,
+          "zone": 35,
+          "rules": {
+            "reserves": "pinnedReserves"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-38",
+    "why": "an auto-hiding bar nobody pinned reserves nothing",
+    "call": "model",
+    "fixture": "autoHideUnpinned",
+    "expect": {
+      "bars": [
+        {
+          "reserves": false,
+          "zone": 0,
+          "rules": {
+            "reserves": "autoHidingReservesNothing"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-07",
+    "why": "with the border off, a bar that makes way for a solid bar ends on its inner stroke",
+    "call": "model",
+    "fixture": "leftSolidTopTransparent",
+    "expect": {
+      "bars": [
+        {
+          "id": "left"
+        },
+        {
+          "id": "top",
+          "ends": {
+            "start": {
+              "kind": "solidBar",
+              "joinable": true,
+              "held": false,
+              "reach": 1,
+              "rule": "solidStrokeEnd"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-08",
+    "why": "a pill bar that makes way for a pill bar ends on its far stroke",
+    "call": "model",
+    "fixture": "leftPillsTopPills",
+    "expect": {
+      "bars": [
+        {
+          "id": "left"
+        },
+        {
+          "id": "top",
+          "ends": {
+            "start": {
+              "kind": "pillBar",
+              "joinable": true,
+              "held": false,
+              "reach": 1,
+              "rule": "pillBarMeetsPillBar"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-09",
+    "why": "a bar with no stroke to join is held clear of the bar it makes way for",
+    "call": "model",
+    "fixture": "leftPillsTopTransparent",
+    "expect": {
+      "bars": [
+        {
+          "id": "left"
+        },
+        {
+          "id": "top",
+          "ends": {
+            "start": {
+              "kind": "bar",
+              "held": true,
+              "joinable": false,
+              "over": 0,
+              "gap": 10,
+              "rule": "heldEnd"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-10",
+    "why": "with no compositor backend an Automatic island gap keeps the screen margin",
+    "call": "model",
+    "fixture": "topIslandNoBackend",
+    "expect": {
+      "islandGaps": {
+        "top": 8,
+        "right": 8,
+        "bottom": 8,
+        "left": 8,
+        "rule": "islandGapsFromMargin"
+      },
+      "bars": [
+        {
+          "floatingGap": 8
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-11",
+    "why": "a run holds the bars of its own screen only",
+    "call": "model",
+    "fixture": "twoScreens",
+    "expect": {
+      "bars": [
+        {
+          "id": "all@DP-1",
+          "monitor": "DP-1"
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-12",
+    "why": "a missing color resolver is a problem the run reports, not a throw",
+    "call": "model",
+    "fixture": "topSolidNoResolve",
+    "expect": {
+      "problems": [
+        {
+          "code": "missingResolve",
+          "key": "resolve"
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-13",
+    "why": "bars of two kinds on one edge keep their map rank, their attach bar and their window namespaces",
+    "call": "model",
+    "fixture": "twoTop",
+    "expect": {
+      "bars": [
+        {
+          "layerRank": 0,
+          "attachId": "inner",
+          "layerNamespace": "axiom-bar-long"
+        },
+        {
+          "layerRank": 0,
+          "attachId": "inner",
+          "layerNamespace": "axiom-bar-pill-long"
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-17",
+    "why": "a bar names its edge as a string, and the edge's number is not carried",
+    "call": "model",
+    "fixture": "leftPillsTopTransparent",
+    "expect": {
+      "bars": [
+        {
+          "edgeName": "left",
+          "location": {
+            "$absent": true
+          }
+        },
+        {
+          "edgeName": "top",
+          "location": {
+            "$absent": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-18",
+    "why": "a bar's text scales with its thickness and its text scale",
+    "call": "fontSizeOf",
+    "input": {
+      "baseFontSize": 14,
+      "thickness": 40,
+      "textScale": 120
+    },
+    "expect": {
+      "size": 26,
+      "rule": "fontScalesWithThickness"
+    }
+  },
+  {
+    "id": "BAR-28",
+    "why": "a crowded bar drops the lowest priority first and never a spacer",
+    "call": "dropOrder",
+    "input": {
+      "sections": [
+        [
+          1,
+          3,
+          2,
+          null
+        ]
+      ]
+    },
+    "expect": {
+      "orders": [
+        [
+          1,
+          3,
+          2,
+          0
+        ]
+      ],
+      "rule": "lowestPriorityDrops"
+    }
+  }
+];

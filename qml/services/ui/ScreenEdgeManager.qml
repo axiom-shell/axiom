@@ -8,7 +8,7 @@ import qs.services.compositor
 
 // What's on each screen edge: the running bars (`bars`, while the bar
 // editor has unsaved edits, those), laid out with the compositor's gaps
-// (BarsConfig.enrichBarConfig) and stacked on their edges (BarEnds: bars
+// and stacked on their edges (BarEngine.model, one run per screen: bars
 // on one edge lie one inside the other), their windows (the bar panels),
 // and the zones open integrated edge menus reserve, with what they leave
 // on each edge: which bar is innermost there, where windows start, where
@@ -18,12 +18,11 @@ QtObject {
 
   // The running bars (while the bar editor has unsaved edits, those),
   // each placed in its edge's stack and with what its ends meet among the
-  // bars on its screen (BarEnds.withEnds: where it lies, what it
-  // reserves, which bar a shared corner goes to). An auto-hiding bar
-  // pinned shown (BarRevealManager.pinned, which changes only on a pin,
-  // never on hover) reserves its space. A bar on a monitor a window
-  // rule hides it on is enriched as auto-hiding (`hiddenByRule`,
-  // BarEnrich). Each entry stays the same object while it is equal
+  // bars on its screen (where it lies, what it reserves, which bar a
+  // shared corner goes to). An auto-hiding bar pinned shown
+  // (BarRevealManager.pinned, which changes only on a pin, never on hover)
+  // reserves its space. A bar on a monitor a window rule hides it on runs
+  // as auto-hiding (`hiddenByRule`). Each entry stays the same object while it is equal
   // (a KeptList), so a pass over equal content reaches no reader;
   // [] until this singleton has completed.
   readonly property var bars: root._keptBars.items
@@ -31,20 +30,73 @@ QtObject {
     fresh: root._freshBars
     idOf: b => b.id
   }
-  // Reads the gaps' inputs itself, not through floatGaps/endsOptions: a
-  // binding over those re-runs once per link as a gap change reaches them,
-  // the first with the new gapsOut and the old float gaps (a swap of the
-  // bars that is no input change)
-  readonly property var _freshBars: root._freshBarsFor(CompositorManager.gapsOut, root._floatGapsFor(CompositorManager.backend, CompositorManager.gapsOut), BarsConfig.liveBars, WindowRulesManager.hideBarOn)
-  function _freshBarsFor(gapsOut, floatGaps, items, hiddenOn) {
-    return BarEnds.withEnds(BarsConfig.expandBars(items).map(bar => {
-      const enriched = BarsConfig.enrichBarConfig(hiddenOn.includes(bar.monitor) ? Object.assign({}, bar, {
-        "hiddenByRule": true
-      }) : bar, gapsOut, floatGaps, root._backdropOf(bar));
-      enriched.pinned = enriched.autoHiding && BarRevealManager.pinned[enriched.id] === true;
-      return enriched;
-    }), BarsConfig.endsOptions(gapsOut, floatGaps));
+  // Builds its env with _barEnvFor inline, never through `barEnv`: a binding
+  // over `barEnv` would read the gaps and the screens apart, so a hotplug or
+  // margin change could re-run it with a stale env (a bar on a new screen
+  // laid out for no screen, its window made twice). The per-screen run, the
+  // state it gathers once and the problems it logs are _freshBarsFor's.
+  readonly property var _freshBars: root._freshBarsFor(root._barEnvFor(CompositorManager.backend, CompositorManager.gapsOut), BarsConfig.liveBars, WindowRulesManager.hideBarOn)
+  function _freshBarsFor(env, items, hiddenOn) {
+    const expanded = BarsConfig.expandBars(items);
+    const backdrops = {};
+    expanded.forEach(bar => {
+      const region = root._backdropOf(bar);
+      if (region)
+        backdrops[bar.id] = region;
+    });
+    const state = {
+      "hiddenOn": hiddenOn,
+      "pinned": BarRevealManager.pinned,
+      "backdrops": backdrops,
+      "edgeAlpha": Object.keys(backdrops).length > 0 ? Style.edgeAlphaSettled : null,
+      "preview": false
+    };
+    const byId = new Map();
+    let problems = [];
+    [...new Set(expanded.map(bar => bar.monitor))].forEach(monitor => {
+      const run = BarEngine.model({
+        "config": {
+          "bars": expanded.filter(bar => bar.monitor === monitor)
+        },
+        "env": env,
+        "state": state
+      });
+      run.bars.forEach(bar => byId.set(bar.id, bar));
+      problems = problems.concat(run.problems);
+    });
+    Qt.callLater(root._logProblems, problems);
+    return expanded.map(bar => byId.get(bar.id));
   }
+
+  // The env every bar of the shell is laid out in: the reader's config
+  // values (BarsConfig.enrichEnv), the compositor's gaps_out (`gapsOut`: per
+  // edge name) and the gaps an Automatic island gap keeps (`islandGaps`,
+  // BarEnrich.islandGapsFromMargin: the one place it is decided). `barEnv`
+  // serves what reads it beside `bars`.
+  readonly property var barEnv: root._barEnvFor(CompositorManager.backend, CompositorManager.gapsOut)
+  function _barEnvFor(backend, gapsOut) {
+    return Object.assign(BarsConfig.enrichEnv(), {
+      "gapsOut": gapsOut,
+      "islandGaps": BarEnrich.islandGapsFromMargin({
+        "gapsOut": gapsOut,
+        "gapsKnown": !!backend,
+        "screenMargin": Appearance.screenMargin
+      })
+    });
+  }
+
+  // What BarEngine.model reported of its runs, warned once per problem until
+  // it clears; deferred a turn (Qt.callLater) so the binding that runs the
+  // model writes nothing
+  property var _warnedProblems: ({})
+  function _logProblems(problems) {
+    const keyOf = problem => problem.code + " " + problem.key;
+    problems.filter(problem => !root._warnedProblems[keyOf(problem)]).forEach(problem => console.warn("[BarEngine] " + keyOf(problem) + ": " + problem.detail));
+    root._warnedProblems = problems.reduce((seen, problem) => Object.assign(seen, {
+        [keyOf(problem)]: true
+      }), {});
+  }
+
   // What the wallpaper is under a bar that needs it (one with no surface, or
   // any while the surfaces are translucent), else null: an opaque bar never
   // reads the wallpaper, so a new one re-enriches only the bars that do. The
@@ -58,22 +110,8 @@ QtObject {
       return null;
     return WallpaperToneManager.regionOn(bar.monitor, Backdrop.band(bar.edge, bar.thickness, Appearance.screenMargin, screen), Appearance.blur, false);
   }
-  readonly property var endsOptions: BarsConfig.endsOptions(CompositorManager.gapsOut, root.floatGaps)
-
-  // The gaps a floating bar's Automatic float gap keeps (per edge name):
-  // the compositor's outer gaps, or with no backend to ask, the screen
-  // margin, so it isn't flush on the border (gapsOut stays 0: unknown
-  // gaps aren't the margin)
-  readonly property var floatGaps: root._floatGapsFor(CompositorManager.backend, CompositorManager.gapsOut)
-  function _floatGapsFor(backend, gapsOut) {
-    const m = Appearance.screenMargin;
-    return backend ? gapsOut : ({
-        "top": m,
-        "right": m,
-        "bottom": m,
-        "left": m
-      });
-  }
+  // BarEnds' options from `barEnv` (BarEnrich.endsOptions)
+  readonly property var endsOptions: BarEnrich.endsOptions(root.barEnv.gapsOut, root.barEnv.islandGaps, root.barEnv)
 
   // The innermost enabled bar on each edge of a screen ({ top, bottom,
   // left, right }, null where there is none): what surfaces arranged after
@@ -91,7 +129,7 @@ QtObject {
   // sliding): what surfaces measure past and what re-places them at once
   // as it changes
   function awayOn(screen) {
-    return [].concat(...Object.values(BarEnds.stacksOn(root.bars, screen?.name))).filter(bar => bar.autoHiding && !(root.barOn(screen, bar.location, bar.id)?.inPlace ?? false)).map(bar => bar.id).sort();
+    return [].concat(...Object.values(BarEnds.stacksOn(root.bars, screen?.name))).filter(bar => bar.autoHiding && !(root.barOn(screen, ScreenEdge.fromName(bar.edgeName), bar.id)?.inPlace ?? false)).map(bar => bar.id).sort();
   }
 
   // What a screen edge's bars and the border leave on it (BarEnds.edgeOf:
@@ -115,7 +153,7 @@ QtObject {
   function coveredOn(screen, bar) {
     if (!screen)
       return [];
-    return BarEnds.coveredSpans(bar, root.stackOn(screen, bar.location), PopoutManager.entries, screen.name, root.zoneOn(screen.name, ScreenEdge.name(bar.location)), {
+    return BarEnds.coveredSpans(bar, root.stackOn(screen, ScreenEdge.fromName(bar.edgeName)), PopoutManager.entries, screen.name, root.zoneOn(screen.name, bar.edgeName), {
       "width": screen.width,
       "height": screen.height
     });
@@ -186,7 +224,7 @@ QtObject {
   // stack (BarEnds.placeStack's `frame`), integrated menus on its edge
   // included: what its own popouts grow out of
   function barFrameLineOn(screen, bar) {
-    return bar.frame + root.zoneOn(screen?.name ?? "", ScreenEdge.name(bar.location));
+    return bar.frame + root.zoneOn(screen?.name ?? "", bar.edgeName);
   }
 
   // Where the border frame's rounded inner corner lies from a screen edge
@@ -208,7 +246,7 @@ QtObject {
   // their space. `bare` (over a fullscreen
   // window, which covers the border and the bars): the screen's edges are
   // the frame lines, and Automatic is the gap windows keep from a bare
-  // edge (floatGaps).
+  // edge (barEnv.islandGaps).
   function detachedGaps(screen, location, gap, bare) {
     if (gap !== null)
       return {
@@ -217,7 +255,7 @@ QtObject {
         "end": gap
       };
     const bar = root.edgeOn(screen, location).inner;
-    const windowGap = bare ? side => root.floatGaps[ScreenEdge.name(side)] ?? 0 : side => bar?.island && side === location ? bar.floatingGap : side === location && bar ? Math.max(0, root.windowsPast(screen, side, root.frameLine(screen, side), bar.trim)) : Math.max(0, root.barReservedOn(screen, side) + (bar?.island ? root.floatGaps : CompositorManager.gapsOut)[ScreenEdge.name(side)] - root.frameLine(screen, side));
+    const windowGap = bare ? side => root.barEnv.islandGaps[ScreenEdge.name(side)] ?? 0 : side => bar?.island && side === location ? bar.floatingGap : side === location && bar ? Math.max(0, root.windowsPast(screen, side, root.frameLine(screen, side), bar.trim)) : Math.max(0, root.barReservedOn(screen, side) + (bar?.island ? root.barEnv.islandGaps : CompositorManager.gapsOut)[ScreenEdge.name(side)] - root.frameLine(screen, side));
     const vertical = location === ScreenEdge.Left || location === ScreenEdge.Right;
     return {
       "across": windowGap(location),
@@ -321,6 +359,6 @@ QtObject {
     const id = barId || (root.edgeOn(screen, location).inner?.id ?? "");
     if (id === "")
       return null;
-    return barPanels.find(p => p.barConfig.enabled && p.barConfig.id === id && p.barConfig.location === location && p.screen?.name === screen?.name) ?? null;
+    return barPanels.find(p => p.barConfig.enabled && p.barConfig.id === id && p.barConfig.edgeName === ScreenEdge.name(location) && p.screen?.name === screen?.name) ?? null;
   }
 }

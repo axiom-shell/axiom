@@ -50,7 +50,7 @@ TestCase {
     compare(names.length, new Set(names).size);
   }
 
-  // The order BarEnds.rank assumes: solid, the border, pills, floating,
+  // The order BarEnds.cornerRankOf assumes: solid, the border, pills, floating,
   // transparent, then docks; of a kind, the shorter edge's bar first
   function test_bar_layers_in_corner_order() {
     const chain = ["bar", "bar-long", "border", "bar-pill", "bar-pill-long", "bar-floating", "bar-floating-long", "bar-transparent", "bar-transparent-long", "dock"];

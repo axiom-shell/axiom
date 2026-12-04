@@ -29,23 +29,16 @@ ColumnLayout {
   }) : null
   // The widget's own settings in a bar, with this definition, its Auto
   // colours picked as that bar picks a lone widget's
-  readonly property var widgetProperties: {
-    const widget = ConfigManager.withDefaults({
-      "id": "preview",
-      "type": "CustomWidget",
-      "properties": {
-        "definition": root.editor.selectedId,
-        "popout": {
-          "enabled": false
-        }
+  readonly property var widgetProperties: BarManager.previewWidgetOf(ConfigManager.withDefaults({
+    "id": "preview",
+    "type": "CustomWidget",
+    "properties": {
+      "definition": root.editor.selectedId,
+      "popout": {
+        "enabled": false
       }
-    }, "BarWidget");
-    if (!root.barConfig)
-      return widget.properties;
-    return BarsConfig.withAutoColors({
-      "center": [widget]
-    }, root.barConfig.look).center[0].properties;
-  }
+    }
+  }, "BarWidget"))
 
   width: parent?.width ?? 0
   spacing: Style.cardGap

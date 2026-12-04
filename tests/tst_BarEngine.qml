@@ -1,0 +1,243 @@
+import QtQuick
+import QtTest
+import qs.components.methods
+import "bar/Rows.js" as Rows
+import "bar/Fixtures.js" as Fixtures
+import "bar/BarMatrix.js" as Matrix
+
+// The bar engine's contract (BarEngine): the rows of tests/bar/Rows.js, and
+// the checks a row can't hold: the model's records against the recorded layout
+// golden, the wallpaper backdrop, the preview, the palettes, the layer
+// namespaces and the api's paths.
+TestCase {
+  id: root
+  name: "BarEngine"
+
+  EngineRows {
+    id: rows
+    testCase: root
+    facade: BarEngine
+    fixtures: Fixtures.modelInputs
+    rows: Rows.rows
+  }
+
+  function test_rows_data() {
+    return rows.data();
+  }
+
+  function test_rows(data) {
+    rows.run(data);
+  }
+
+  // The set a golden key names (`<set>/<barId>`) and its bar's screen
+  function _setOf(key) {
+    const [name, id] = key.split("/");
+    const set = Fixtures[name]();
+    return {
+      "set": set,
+      "id": id,
+      "monitor": set.bars.find(entry => entry.id === id).monitor
+    };
+  }
+
+  // The record `model` gives the bar a golden key names, run on its screen
+  function _recordOf(key) {
+    const found = root._setOf(key);
+    return BarEngine.model(Fixtures.modelInput(found.set, found.monitor)).bars.find(bar => bar.id === found.id);
+  }
+
+  // Colours (and lists of them) as strings, so two runs compare
+  function _strings(value) {
+    return JSON.stringify(Array.isArray(value) ? value.map(String) : String(value));
+  }
+
+  // A palette's every key as strings
+  function _paletteOf(palette) {
+    return Object.keys(palette).map(key => [key, root._strings(palette[key])]);
+  }
+
+  // `model` places every bar as the layout golden recorded it, per screen
+  function test_model_matches_the_layout_golden() {
+    const keys = Object.keys(Matrix.expected.withEnds);
+    compare(keys.length, 13);
+    keys.forEach(key => compare(Fixtures.withEndsValue(root._recordOf(key)), Matrix.expected.withEnds[key], key));
+  }
+
+  // One run over every screen's bars (WallpaperToneManager's palettes) keeps their order and places each among its own screen's bars, as the per-screen runs do
+  function test_one_run_over_two_screens() {
+    const input = Fixtures.modelInputs.twoScreens();
+    input.config.bars = Fixtures.twoScreens().bars;
+    const run = BarEngine.model(input).bars;
+    compare(run.map(b => b.id), input.config.bars.map(b => b.id), "BAR-11 one run");
+    run.forEach(record => {
+      compare(Fixtures.withEndsValue(record), Matrix.expected.withEnds["twoScreens/" + record.id], "BAR-11 one run");
+      const alone = BarEngine.model(Fixtures.modelInput(Fixtures.twoScreens(), record.monitor)).bars.find(b => b.id === record.id);
+      compare(root._paletteOf(record.palette), root._paletteOf(alone.palette), "BAR-11 one run");
+    });
+  }
+
+  // A floating bar and a floating pill bar on one edge share a namespace: the floating bar maps first (BAR-13)
+  function test_layer_ranks_of_floating_bars() {
+    const input = Fixtures.modelInputs.topIslandPills();
+    input.config.bars.push(Object.assign({}, Fixtures.topIsland().bars[0], {
+      "id": "island"
+    }));
+    compare(BarEngine.model(input).bars.map(b => b.layerRank), [1, 0], "BAR-13 layer ranks");
+  }
+
+  // A bar over the wallpaper reads it as the enrichment alone does
+  function test_backdrop_matches_enrich() {
+    const region = {
+      "mean": 128,
+      "low": 0,
+      "high": 255
+    };
+    const screens = [
+      {
+        "name": "DP-1",
+        "width": 2560,
+        "height": 1440
+      }
+    ];
+    [["topSolid",
+        {
+          "id": "top",
+          "surface": "bar"
+        },
+        true], ["topTransparentBorder",
+        {
+          "id": "top",
+          "surface": "none",
+          "style": {
+            "widgetShape": "tab"
+          }
+        },
+        true]].forEach(([name, raw, border]) => {
+      const set = Fixtures[name]();
+      set.env = Object.assign({}, set.env, {
+        "margin": 0.05
+      });
+      const input = Fixtures.modelInput(set, "DP-1");
+      input.state.backdrops = {
+        "top": region
+      };
+      input.state.edgeAlpha = 1;
+      const got = BarEngine.model(input).bars[0];
+      const want = Fixtures.bar(Object.assign({
+        "monitor": "DP-1"
+      }, raw), {
+        "screenBorder": border,
+        "outputs": screens,
+        "backdrop": region,
+        "edgeAlpha": 1,
+        "margin": 0.05
+      });
+      compare(root._strings(got.palette.backs), root._strings(want.palette.backs), name + " backs");
+      compare(root._strings(got.palette.scrim), root._strings(want.palette.scrim), name + " palette scrim");
+      compare(got.scrim, want.scrim, name + " scrim");
+      compare(got.scrimReach, want.scrimReach, name + " scrimReach");
+    });
+  }
+
+  // A preview is the enriched bar, with the ends it stands alone by
+  function test_preview_is_the_enriched_bar() {
+    const input = Fixtures.modelInputs.lonePreview();
+    const got = BarEngine.model(input).bars[0];
+    ["ends", "outerReach", "stripCover", "rules"].forEach(key => delete got[key]);
+    const want = BarEnrich.enrich({
+      "barConfig": input.config.bars[0],
+      "gapsOut": input.env.gapsOut,
+      "islandGaps": input.env.islandGaps,
+      "env": input.env
+    });
+    compare(JSON.stringify(got), JSON.stringify(want), "BAR-03");
+  }
+
+  // The palette doesn't depend on the gaps: with none, with the set's, and
+  // through the enrichment alone it is the same
+  function test_palette_without_gaps() {
+    const noGaps = BarEngine.model(Fixtures.modelInputs.topSolidNoGaps()).bars[0];
+    const gapped = BarEngine.model(Fixtures.modelInputs.topSolid()).bars[0];
+    const enriched = Fixtures.bar({
+      "id": "top",
+      "surface": "bar",
+      "monitor": "DP-1"
+    }, {
+      "screenBorder": true,
+      "outputs": [
+        {
+          "name": "DP-1",
+          "width": 2560,
+          "height": 1440
+        }
+      ]
+    });
+    compare(root._paletteOf(noGaps.palette), root._paletteOf(gapped.palette), "BAR-06 with gaps");
+    compare(root._paletteOf(noGaps.palette), root._paletteOf(enriched.palette), "BAR-06 enriched");
+  }
+
+  // With no color resolver the palette falls back: a name starting with
+  // `background` gives the background, any other the foreground
+  function test_missing_resolve_palette() {
+    const input = Fixtures.modelInputs.topSolidNoResolve();
+    const palette = BarEngine.model(input).bars[0].palette;
+    const background = String(input.env.background);
+    const foreground = String(input.env.foreground);
+    // background (passed through), cellHover ("backgroundHighlight",
+    // BarWidgetStyle.palette), group (groupColor's default backgroundAlt,
+    // BarStyle.yaml)
+    ["background", "cellHover", "group"].forEach(key => compare(String(palette[key]), background, "BAR-12 " + key));
+    // barText (passed through), groupStroke (groupStrokeColor's default
+    // accent), separator (separatorColor's default base03), hoverOutline
+    // ("border"), highlight ("accent")
+    ["barText", "groupStroke", "separator", "hoverOutline", "highlight"].forEach(key => compare(String(palette[key]), foreground, "BAR-12 " + key));
+  }
+
+  // Whether `path` ("bars.*.ends.*.rule": `*` is every element or key) is
+  // present on `value`
+  function _present(value, path) {
+    if (path.length === 0)
+      return value !== undefined;
+    const [head, ...rest] = path;
+    if (value === undefined || value === null)
+      return false;
+    if (head === "*")
+      return Object.values(value).every(item => root._present(item, rest));
+    return root._present(value[head], rest);
+  }
+
+  // Every path the api declares is on the output of every bar set but the
+  // preview, and each end says which rule decided it
+  function test_api_paths_present() {
+    Object.keys(Fixtures.modelInputs).filter(name => name !== "lonePreview").forEach(name => {
+      const out = BarEngine.model(Fixtures.modelInputs[name]());
+      Object.keys(BarEngine.api.model.out).forEach(path => verify(root._present(out, path.split(".").filter(part => part !== "")), `BAR-14 ${name}: ${path} is present`));
+      out.bars.forEach(bar => ["start", "end"].forEach(side => verify(typeof bar.ends[side].rule === "string", `BAR-14 ${name}/${bar.id}: ends.${side}.rule is a string`)));
+    });
+  }
+
+  // Each bar's window namespace, as the shell keys its window by: today's
+  // by kind, with -long past the screen's shorter edge (from the golden's
+  // solid, island, kind and shortEdge)
+  readonly property var layerNamespaces: ({
+      "autoHidePinned/top": "axiom-bar-long",
+      "leftPillsTopTransparent/left": "axiom-bar-pill",
+      "leftPillsTopTransparent/top": "axiom-bar-transparent-long",
+      "topIsland/top": "axiom-bar-floating-long",
+      "topIslandPills/top": "axiom-bar-floating-long",
+      "topSlidingCenter/top": "axiom-bar-long",
+      "topSolid/top": "axiom-bar-long",
+      "topSolidHidden/top": "axiom-bar-long",
+      "topTransparentBorder/top": "axiom-bar-transparent-long",
+      "twoScreens/all@DP-1": "axiom-bar-long",
+      "twoScreens/all@HDMI-1": "axiom-bar",
+      "twoTop/inner": "axiom-bar-pill-long",
+      "twoTop/outer": "axiom-bar-long"
+    })
+
+  function test_layer_namespaces() {
+    const keys = Object.keys(Matrix.expected.withEnds);
+    compare(Object.keys(root.layerNamespaces).join(","), keys.join(","));
+    keys.forEach(key => compare(root._recordOf(key).layerNamespace, root.layerNamespaces[key], "A11 " + key));
+  }
+}

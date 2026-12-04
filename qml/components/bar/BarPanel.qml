@@ -43,7 +43,7 @@ PanelWindow {
   // pinned)
   WlrLayershell.exclusiveZone: root.barConfig.zone
   WlrLayershell.namespace: root.layerNamespace
-  readonly property string layerNamespace: BarsConfig.layerNamespace(barConfig)
+  readonly property string layerNamespace: barConfig.layerNamespace
   // The bar container paints the background (or not, when transparent)
   color: "transparent"
 
@@ -74,7 +74,7 @@ PanelWindow {
     id: slot
     window: root
     rank: root.barConfig.layerRank
-    rankGroup: ScreenEdge.name(root.barConfig.location)
+    rankGroup: root.barConfig.edgeName
     wanted: root.barConfig.enabled
   }
   // Its window is on the Overlay layer now (BarContainer.backed)
@@ -204,7 +204,7 @@ PanelWindow {
     id: placeOnScreen
     window: root
     layer: slot.layer
-    edge: root.barConfig.location
+    edge: ScreenEdge.fromName(root.barConfig.edgeName)
     estimatedStart: ScreenEdgeManager.barStartOn(root.screen, root.barConfig, true)
   }
 

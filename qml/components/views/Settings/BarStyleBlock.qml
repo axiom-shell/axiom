@@ -245,7 +245,11 @@ ColumnLayout {
     if (path[0] !== "textScale")
       return "";
     const thickness = root.bar.thickness;
-    return I18n.tr("Text {0} px: {1} px × {2}/{3} thickness × {4}%", BarEnrich.fontSize(Appearance.baseFontSize, thickness, root.values.textScale), Appearance.baseFontSize, thickness, BarEnrich.referenceThickness, root.values.textScale);
+    return I18n.tr("Text {0} px: {1} px × {2}/{3} thickness × {4}%", BarEngine.fontSizeOf({
+      "baseFontSize": Appearance.baseFontSize,
+      "thickness": thickness,
+      "textScale": root.values.textScale
+    }).size, Appearance.baseFontSize, thickness, BarsConfig.referenceThickness, root.values.textScale);
   }
 
   // A jump to a setting in a shut fold (a link, Changed from default)

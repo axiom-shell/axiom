@@ -23,7 +23,7 @@ Surface {
   required property string title
   // The selected bar's running copies (BarManager.liveReports)
   required property var reports
-  // Each widget's drop order (BarLayout.dropOrder), or [] for no badges
+  // Each widget's drop order (BarEngine.dropOrder), or [] for no badges
   property var dropOrders: []
   // How the section fits on the narrowest screen ({used, room}, the
   // running bar's report), or null for no meter; and that screen's name

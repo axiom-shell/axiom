@@ -4,31 +4,12 @@ import QtQuick
 import qs.services.core
 import qs.components.methods
 
-// Reader for the Bars section and the bar look helpers: derived layout
-// values (enrichBarConfig), cell colors (widget colors: BarColors), look
-// groups and autoColor fields.
+// Reader for the Bars section and the bar look helpers: the env the bar
+// model reads (enrichEnv, envWithoutGaps), the empty state a model run without
+// gathered state takes (emptyModelState), cell colors (widget colors:
+// BarColors), look groups and autoColor fields.
 QtObject {
   id: root
-
-  // Adds derived orientation flags to a bar entry from the Bars section
-  // (whose keys are always filled in from the schema defaults), laid out
-  // with the compositor's outer gaps (`gapsOut`: per edge name,
-  // CompositorManager's) and the gaps an Automatic floating gap keeps
-  // (`floatGaps`: ScreenEdgeManager.floatGaps). BarEnrich.enrich does it.
-  // `backdrop`: the grey levels the wallpaper is under the bar's band
-  // (WallpaperToneManager.regionOn), for a bar that needs them (no surface,
-  // or translucent), else null: its palette is then exactly today's. Only
-  // then are Style.edgeAlphaSettled (the wallpaper's edge floor at rest, itself
-  // computed from bars enriched with no backdrop: the glide re-enriches no
-  // bar) and the backdrop read.
-  function enrichBarConfig(barConfig, gapsOut, floatGaps, backdrop = null) {
-    const env = root.enrichEnv();
-    if (backdrop) {
-      env.backdrop = backdrop;
-      env.edgeAlpha = Style.edgeAlphaSettled;
-    }
-    return BarEnrich.enrich(barConfig, gapsOut, floatGaps, env);
-  }
 
   // What BarEnrich reads of the shell (its `env`)
   function enrichEnv() {
@@ -51,27 +32,27 @@ QtObject {
     };
   }
 
-  // What a bar draws as, from its surface and floating: solid, pills,
-  // transparent, floating or floatingPills (BarEnrich.kindOf)
-  function kindOf(barConfig) {
-    return BarEnrich.kindOf(barConfig);
+  // `enrichEnv` with no gaps (`gapsOut` and `islandGaps` empty): the env of
+  // a bar drawn alone, a look sample or a palette (BarManager.sampleOf,
+  // WallpaperToneManager)
+  function envWithoutGaps() {
+    return Object.assign(root.enrichEnv(), {
+      "gapsOut": {},
+      "islandGaps": {}
+    });
   }
 
-  // A bar window's layer namespace, whose rule's `order` decides where
-  // Hyprland arranges it (render.LayerRulesLua): by its kind
-  // (solid, outside the border; pills; floating: bars and pills held off
-  // the edge; transparent) and, for a bar along its screen's longer
-  // edge, a -long one arranged after the shorter edge's bar of that kind
-  // (BarEnds)
-  function layerNamespace(barConfig) {
-    const kind = barConfig.solid ? "axiom-bar" : barConfig.island ? "axiom-bar-floating" : barConfig.kind === "transparent" ? "axiom-bar-transparent" : "axiom-bar-pill";
-    return barConfig.shortEdge ? kind : kind + "-long";
-  }
-
-  // BarEnds' options, from Appearance, the compositor's gaps_out and the
-  // gaps an Automatic floating gap keeps (BarEnrich.endsOptions)
-  function endsOptions(gapsOut, floatGaps) {
-    return BarEnrich.endsOptions(gapsOut, floatGaps, root.enrichEnv());
+  // `BarEngine.model`'s state with nothing gathered: no window rule hides,
+  // pins or backdrops (BarManager's lone bars and samples,
+  // WallpaperToneManager's palettes)
+  function emptyModelState(preview) {
+    return {
+      "hiddenOn": [],
+      "pinned": {},
+      "backdrops": {},
+      "edgeAlpha": null,
+      "preview": preview
+    };
   }
 
   // What a cell inside a widget (a workspace) draws in on its bar ({ fill,

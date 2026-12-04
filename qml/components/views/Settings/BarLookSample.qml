@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.config
+import qs.services.ui
 import qs.components.methods
 import qs.components.reusable
 import qs.components.bar.look
@@ -43,12 +44,12 @@ Item {
   property var _barConfig: root._enriched()
   Component.onCompleted: root._barConfig = root._enriched()
   function _enriched() {
-    return BarsConfig.enrichBarConfig(Object.assign({}, root.bar ?? {}, {
+    return BarManager.sampleOf(Object.assign({}, root.bar ?? {}, {
       "edge": "top",
       "thickness": root._thickness,
       "widgets": {},
       "style": root._style
-    }), {}, {});
+    }));
   }
   function _refresh() {
     const next = root._enriched();

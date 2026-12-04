@@ -46,7 +46,7 @@ RULES = {
     "purity": "in methods/: an import other than QtQuick, qs.components.methods and the folders the file's engine or `$domains` entry `uses` (a root file, and a listed engine's `files`, have no `uses`); Timer, Date.now(, new Date(), Math.random, console., Qt.callLater",
     "facade-only": "outside an engine's files: a use of an internal file; a stage called from a file its Caller column (docs/dev/engines.md › Model › Stages) doesn't allow; a kit used outside `itemPaths`; an extra called from a plug-in folder without `\"plugins\": true`",
     "api": "in a facade: `api` not JSON, not the first member, a function with no key or a key with no function, an `in` that isn't the function's destructure, an `out` producer that isn't an engine file's member",
-    "shape": "in a facade: an `api` key that isn't a stage or an extra, an `in` key a verb doesn't allow or a required one missing, a function not in the one form; in an engine file: more lines than the file shape allows, a function over 60 lines, an expression with two ternaries",
+    "shape": "in a facade: an `api` key that isn't a stage or an extra, an `in` key a verb doesn't allow or a required one missing, a function not in the one form (one statement, on one line or as qmlformat writes it); in an engine file: more lines than the file shape allows, a function over 60 lines, an expression with two ternaries",
     "dag": "a cycle in the forward graph (signature edges model -> solve -> drawn, `fedBy`, api `feeds`), in the `$domains` `uses` or among an engine folder's files (a file naming another's stem and `.` or ` {`); an owner or adapter calling two stages of one engine with no edge or `unfed` between them; an edge from a `drawn` node into another stage; a cross-engine `fedBy` or `intakes` entry whose seam isn't a `$seams` row of the manifest, and a `$seams` row between two listed engines with no such entry; an `intakes` rule no row of the engine's rows file names",
     "tables": "the manifest's `tables` entries, and each table in its file: a row with the wrong keys or no `why`, a repeated id, an uncovered or doubled cell, an ordered table without a catch-all, a `\"rule\": \"<id>\"` literal that names no row or function",
     "alone": "a match of an `alone` entry's regex in a file outside its `only` paths; the key itself not a list",
@@ -303,11 +303,15 @@ def _apply(hits, engines):
 
 
 def _form_keys(lines, member):
-    """The keys a facade function destructures when it is in the one form (`  function <f>(input) {`, then
-    `    const {…} = input;`), else None; `lines` are the file's lines, `member` its parse_qml member."""
+    """The keys a facade function destructures when it is in the one form (`  function <f>(input) {`, then the one
+    statement `    const {…} = input;`, on one line or as qmlformat writes it, one key per line closing at `    } = input;`),
+    else None; `lines` are the file's lines, `member` its parse_qml member."""
     at = member["line"] - 1
-    found = re.fullmatch(r"    const \{(.*)\} = input;", lines[at + 1]) if at + 1 < len(lines) else None
+    body = "\n".join(lines[at + 1:member["end"]]) + "\n"
+    found = re.match(r"    const \{(.*?)\} = input;\n", body, re.S)
     if lines[at] != f"  function {member['name']}(input) {{" or not found:
+        return None
+    if "\n" in found.group(1) and not found.group(1).endswith("\n    "):
         return None
     return {re.split(r"[=:]", part)[0].strip() for part in gen_docs.split_top(found.group(1), 0, len(found.group(1)))}
 

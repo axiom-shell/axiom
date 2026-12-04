@@ -8,6 +8,14 @@
       "_openingList:_openingList",
       "_stretchList:_stretchList"
     ],
+    "forward-rename": [
+      "BarContainer:corner",
+      "BarContainer:drawnLength",
+      "BarContainer:drawnPos",
+      "isVertical:isVertical",
+      "islands:islands",
+      "pillConnector:pillConnector"
+    ],
     "getter-pairs": [
       "barAt:barAt"
     ],
@@ -28,6 +36,12 @@
     ]
   },
   "qml/components/bar/BarPanel.qml": {
+    "forward-rename": [
+      "BarPanel:size",
+      "_popoutOpen:_popoutOpen",
+      "screenOrigin:screenOrigin",
+      "screenPlaced:screenPlaced"
+    ],
     "handler-shaped-property": [
       "onOverlayLayer:onOverlayLayer"
     ]
@@ -35,9 +49,21 @@
   "qml/components/bar/BarWidgetHost.qml": {
     "bool-is-prefix": [
       "isVertical:isVertical"
+    ],
+    "forward-rename": [
+      "isVertical:isVertical",
+      "pointerHovered:pointerHovered"
+    ]
+  },
+  "qml/components/bar/CornerMerge.qml": {
+    "forward-rename": [
+      "_radius:_radius"
     ]
   },
   "qml/components/bar/WidgetDecorations.qml": {
+    "forward-rename": [
+      "_vertical:_vertical"
+    ],
     "retired": [
       "WidgetDecorations:ctx",
       "WidgetDecorations:ctx#2",
@@ -50,6 +76,9 @@
   },
   "qml/components/bar/WidgetGroup.qml": {
     "bool-is-prefix": [
+      "isVertical:isVertical"
+    ],
+    "forward-rename": [
       "isVertical:isVertical"
     ],
     "side-order": [
@@ -70,7 +99,27 @@
       "seamStart:seamStart"
     ]
   },
+  "qml/components/bar/look/OutlineStroke.qml": {
+    "forward-rename": [
+      "_length:_length",
+      "_tab:_tab",
+      "_vertical:_vertical"
+    ]
+  },
+  "qml/components/bar/look/ShapeOverlay.qml": {
+    "forward-rename": [
+      "duration:duration"
+    ]
+  },
+  "qml/components/bar/look/SliceMasked.qml": {
+    "forward-rename": [
+      "content:content"
+    ]
+  },
   "qml/components/bar/look/WidgetBackground.qml": {
+    "forward-rename": [
+      "_look:_look"
+    ],
     "side-order": [
       "openEnd:openEnd",
       "openStart:openStart",
@@ -86,6 +135,11 @@
       "Battery:/ 100"
     ]
   },
+  "qml/components/bar/widgets/Bluetooth/Bluetooth.qml": {
+    "forward-rename": [
+      "connected:connected"
+    ]
+  },
   "qml/components/bar/widgets/Button/Button.qml": {
     "timer-name": [
       "Button:labelRefresh"
@@ -96,14 +150,27 @@
       "ClaudeUsage:/ 100"
     ]
   },
+  "qml/components/bar/widgets/CustomWidget/CustomWidget.qml": {
+    "forward-rename": [
+      "widgetId:widgetId"
+    ]
+  },
   "qml/components/bar/widgets/Markets/Markets.qml": {
     "short-params": [
       "valueText:f"
     ]
   },
   "qml/components/bar/widgets/Network/Network.qml": {
+    "forward-rename": [
+      "kind:kind"
+    ],
     "unit-suffix": [
       "Network:/ 100"
+    ]
+  },
+  "qml/components/bar/widgets/Notifications/Notifications.qml": {
+    "forward-rename": [
+      "labelKind:labelKind"
     ]
   },
   "qml/components/bar/widgets/Separator/Separator.qml": {
@@ -117,59 +184,127 @@
       "SystemStats:/ 100#2"
     ]
   },
+  "qml/components/bar/widgets/SystemTray/SystemTray.qml": {
+    "forward-rename": [
+      "spacing:spacing"
+    ]
+  },
   "qml/components/bar/widgets/Tailscale/Tailscale.qml": {
     "bool-is-prefix": [
       "isConnected:isConnected"
+    ],
+    "forward-rename": [
+      "isConnected:isConnected"
+    ]
+  },
+  "qml/components/bar/widgets/Vpn/Vpn.qml": {
+    "forward-rename": [
+      "vpn:vpn"
+    ]
+  },
+  "qml/components/bar/widgets/Window/Window.qml": {
+    "forward-rename": [
+      "focused:focused"
     ]
   },
   "qml/components/bar/widgets/Workspaces/ActiveCellIndicator.qml": {
     "bool-is-prefix": [
+      "isVertical:isVertical"
+    ],
+    "forward-rename": [
+      "boxed:boxed",
       "isVertical:isVertical"
     ]
   },
   "qml/components/bar/widgets/Workspaces/ActiveStrip.qml": {
     "bool-is-prefix": [
       "isVertical:isVertical"
+    ],
+    "forward-rename": [
+      "cell:cell",
+      "isVertical:isVertical"
     ]
   },
   "qml/components/bar/widgets/Workspaces/SpecialCells.qml": {
     "bool-is-prefix": [
+      "isVertical:isVertical"
+    ],
+    "forward-rename": [
       "isVertical:isVertical"
     ]
   },
   "qml/components/bar/widgets/Workspaces/StripWindows.qml": {
     "bool-is-prefix": [
       "isVertical:isVertical"
+    ],
+    "forward-rename": [
+      "chainCount:chainCount"
     ]
   },
   "qml/components/bar/widgets/Workspaces/StripWindowsBox.qml": {
     "bool-is-prefix": [
       "StripWindowsBox:isFocused",
       "isVertical:isVertical"
+    ],
+    "forward-rename": [
+      "_iconRoom:_iconRoom",
+      "_iconSpacing:_iconSpacing"
+    ]
+  },
+  "qml/components/bar/widgets/Workspaces/UrgentPulse.qml": {
+    "forward-rename": [
+      "pulsing:pulsing"
     ]
   },
   "qml/components/bar/widgets/Workspaces/WorkspaceCell.qml": {
     "bool-is-prefix": [
       "isActive:isActive",
       "isVertical:isVertical"
+    ],
+    "forward-rename": [
+      "_framed:_framed",
+      "isVertical:isVertical"
     ]
   },
   "qml/components/bar/widgets/Workspaces/WorkspaceCellRow.qml": {
     "bool-is-prefix": [
       "isVertical:isVertical"
+    ],
+    "forward-rename": [
+      "_measured:_measured",
+      "chainCount:chainCount",
+      "isVertical:isVertical",
+      "spacing:spacing"
     ]
   },
   "qml/components/bar/widgets/Workspaces/WorkspaceGridStrip.qml": {
     "bool-is-prefix": [
       "isVertical:isVertical"
     ],
+    "forward-rename": [
+      "isVertical:isVertical"
+    ],
     "getter-pairs": [
       "placeOf:placeOf"
+    ]
+  },
+  "qml/components/bar/widgets/Workspaces/WorkspacePopoutPanel.qml": {
+    "forward-rename": [
+      "cellSize:cellSize",
+      "cellSpacing:cellSpacing"
     ]
   },
   "qml/components/bar/widgets/Workspaces/WorkspaceStrip.qml": {
     "bool-is-prefix": [
       "isVertical:isVertical"
+    ],
+    "forward-rename": [
+      "isVertical:isVertical"
+    ]
+  },
+  "qml/components/bar/widgets/Workspaces/Workspaces.qml": {
+    "forward-rename": [
+      "_grid:_grid"
     ]
   },
   "qml/components/bar/widgets/base/AudioLevelWidget.qml": {
@@ -181,6 +316,10 @@
   "qml/components/bar/widgets/base/BarWidget.qml": {
     "bool-is-prefix": [
       "isVertical:isVertical"
+    ],
+    "forward-rename": [
+      "isVertical:isVertical",
+      "styleText:styleText"
     ],
     "side-order": [
       "pinStart:pinStart"
@@ -194,6 +333,11 @@
   "qml/components/bar/widgets/base/ValueGraphic.qml": {
     "spelling": [
       "ValueGraphic:centre"
+    ]
+  },
+  "qml/components/bar/widgets/base/WidgetHead.qml": {
+    "forward-rename": [
+      "start:start"
     ]
   },
   "qml/components/bar/widgets/base/WidgetSegments.qml": {
@@ -697,32 +841,11 @@
     ],
     "positional-args": [
       "coveredSpans:coveredSpans"
-    ],
-    "retired": [
-      "_barStroke:opts",
-      "_frame:opts",
-      "crossGeometry:opts",
-      "edgeOf:opts",
-      "endInset:opts",
-      "endOf:floatGaps",
-      "endOf:opts",
-      "endsOf:opts",
-      "placeStack:opts",
-      "tabBounds:opts",
-      "tabEndRoom:floatGaps",
-      "tabEndRoom:opts",
-      "windowInset:floatGaps",
-      "windowInset:opts",
-      "withEnds:opts"
     ]
   },
   "qml/components/methods/BarEnrich.qml": {
     "object-keys": [
       "enrich:extent"
-    ],
-    "retired": [
-      "endsOptions:floatGaps",
-      "enrich:floatGaps"
     ],
     "unit-suffix": [
       "fontSize:/ 100"
@@ -1823,11 +1946,6 @@
       "WindowPreview:iconDelay"
     ]
   },
-  "qml/components/views/BarEditor/BarsPanel.qml": {
-    "retired": [
-      "BarsPanel:floatGaps"
-    ]
-  },
   "qml/components/views/BarEditor/LayoutOverrideField.qml": {
     "bool-is-prefix": [
       "isSet:isSet"
@@ -2004,12 +2122,6 @@
     "signal-shape": [
       "reset:reset",
       "save:save"
-    ]
-  },
-  "qml/config/BarsConfig.qml": {
-    "retired": [
-      "endsOptions:floatGaps",
-      "enrichBarConfig:floatGaps"
     ]
   },
   "qml/config/DesktopConfig.qml": {
@@ -2686,8 +2798,7 @@
       "applyChanges:isDirty",
       "ensureLoaded:isDirty",
       "isDirty:isDirty",
-      "isDirty:isDirty#2",
-      "previewConfig:floatGaps"
+      "isDirty:isDirty#2"
     ]
   },
   "qml/services/ui/BarRevealManager.qml": {
@@ -2826,13 +2937,6 @@
       "barOn:barOn",
       "edgeOn:edgeOn",
       "edgesFor:edgesFor"
-    ],
-    "retired": [
-      "_freshBarsFor:floatGaps",
-      "detachedGaps:floatGaps",
-      "detachedGaps:floatGaps#2",
-      "endsOptions:floatGaps",
-      "floatGaps:floatGaps"
     ]
   },
   "qml/services/ui/ScreenLayoutEditor.qml": {

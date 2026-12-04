@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 
 import qs.config
+import qs.components.methods
 import qs.services.ui
 
 // Drop this into any bar widget that wants to open a bar popout on hover
@@ -139,7 +140,7 @@ Item {
         "y": origin.y + pos.y,
         "width": root.width,
         "height": root.height,
-        "edge": root.panel.barConfig.location,
+        "edge": ScreenEdge.fromName(root.panel.barConfig.edgeName),
         "screen": root.panel.screen
       };
     } catch (e) {

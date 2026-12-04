@@ -104,7 +104,7 @@ OnboardingPage {
     Layout.fillWidth: true
     visible: root.bar !== null
     layout: "list"
-    // Each a surface and whether it floats (BarsConfig.kindOf's kinds)
+    // Each a surface and whether it floats (BarManager.sampleOf's kinds)
     options: [
       {
         "value": "pills",
@@ -147,7 +147,7 @@ OnboardingPage {
         "description": I18n.tr("A floating pill per group")
       }
     ]
-    value: root.bar !== null ? BarsConfig.kindOf(root.bar) : ""
+    value: root.bar !== null ? BarManager.sampleOf(root.bar).kind : ""
     onPicked: value => {
       const option = kinds.options.find(entry => entry.value === value);
       const values = {};
