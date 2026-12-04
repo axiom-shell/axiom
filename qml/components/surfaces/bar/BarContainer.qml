@@ -53,7 +53,7 @@ Rectangle {
   // (BarTabs.tabEdge), an end by an island's or the rounded border's
   // corner taking its curve: as the bar's layout gives them, an island
   // bar's re-bounded by the islands as drawn
-  readonly property bool tabs: root.barConfig.look.shape.name === "tab"
+  readonly property bool hasTabs: root.barConfig.look.shape.name === "tab"
   readonly property real tabEdge: BarTabs.tabEdge(root.barConfig, Appearance.borderWidth)
   readonly property var tabBounds: root.island ? (root.drawn?.tabs ?? []) : (root._barResult?.tabs ?? [])
 
@@ -349,7 +349,7 @@ Rectangle {
     }
     // Tabs reach from the widgets out to the bar's tabEdge, their ends
     // bounded as the bar's, in the section's own coordinates
-    tabReach: section.bar.tabs ? Math.max(0, Math.round(section.barConfig.crossStart) - section.bar.tabEdge) : 0
+    tabReach: section.bar.hasTabs ? Math.max(0, Math.round(section.barConfig.crossStart) - section.bar.tabEdge) : 0
     tabBounds: section.bar.tabBounds.map(b => ({
           "start": b.start - section.drawnPos,
           "end": b.end - section.drawnPos,
