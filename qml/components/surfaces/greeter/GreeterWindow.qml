@@ -7,7 +7,7 @@ import qs.config
 
 // The greeter on one screen (shell/Greeter): a full-screen Overlay-layer
 // window, the only thing greetd's Hyprland shows. The target screen's
-// (Greeter.monitor) takes the keyboard for its login box.
+// (Greeter.screen) takes the keyboard for its login box.
 PanelWindow {
   id: root
 

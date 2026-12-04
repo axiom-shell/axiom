@@ -31,7 +31,7 @@ Item {
   readonly property int _rowCells: activeStrip.stripOnly ? 0 : root.ids.length
   readonly property int _chainCells: root._rowCells + (activeStrip.visible ? activeStrip.cells : 0) + (specialCells.visible ? specialCells.cells : 0)
 
-  readonly property bool isVertical: barConfig.vertical
+  readonly property bool vertical: barConfig.vertical
 
   readonly property var monitor: CompositorManager.outputFor(root.screen)
   readonly property string output: root.monitor?.name ?? ""
@@ -100,8 +100,8 @@ Item {
     // or row), counted by the Grid itself, so it can't lag a part showing.
     // Each 1 waits for the other to leave it, so a bar turning never makes
     // it 1 by 1
-    rows: !root.isVertical && columns === -1 ? 1 : -1
-    columns: root.isVertical && rows === -1 ? 1 : -1
+    rows: !root.vertical && columns === -1 ? 1 : -1
+    columns: root.vertical && rows === -1 ? 1 : -1
     // A powerline's segments chain on into the strip
     spacing: root.cellLook.partGap
 
@@ -154,7 +154,7 @@ Item {
     active: root.stripDirection !== "" && (CompositorManager.dynamicWorkspaces ? root.ids.length > 1 : WorkspacesConfig.size > 1) && MenusConfig.opensOwnPopout(root.properties)
     extraData: ({
         output: root.output,
-        vertical: root.isVertical,
+        vertical: root.vertical,
         stripVertical: root.stripDirection === "vertical",
         // The cells' own size and corners, as on the bar
         cellSize: root.cellLook.thickness,

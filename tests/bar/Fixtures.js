@@ -31,14 +31,15 @@
 //   Fixtures.sampleInput(rawOver, envOver)   its input for a lone sample bar
 //   Fixtures.barConfigOf(rawOver, envOver)   { barConfig, env } of bar()
 //   Fixtures.withEndsValue(bar)   the string the withEnds group records
+//   Fixtures.solveValue(result)   the string the solve group records
 //   Fixtures.chainWidgets()   the widget measures the chain cases lay out
 //   Fixtures.chainEdgeWidgets()   the second chain set: spacers, a divider,
 //     an empty widget and a segmented one
 //   Fixtures.chainLengths()   each chain bar's length at rest
 //   Fixtures.measure(pref, min, priority), Fixtures.spacer(minGap)   a
 //     widget's measure and a spacer's, as the layout tests lay them out
-//   Fixtures.runContext(name, grouping, opaque, thickness)   a bar's
-//     BarRuns.context for a widget shape and grouping
+//   Fixtures.runLook(name, grouping, opaque, thickness)   a bar's
+//     BarRuns.runLookOf for a widget shape and grouping
 //   Fixtures.colorsClose(a, b)   whether two colours are equal to within
 //     8-bit rounding
 //   Fixtures.same(test, actual, expected, message), Fixtures.close(...)   a
@@ -767,32 +768,47 @@ var modelInputs = {
 
 // The fields of a placed bar the golden records, and of each of its ends
 var _barFields = ["stackIndex", "innermost", "facesWindows", "trim", "offBorder", "zone", "taken", "outer", "frame", "outerReach", "stripCover", "layerRank", "attachId", "sourceId", "enabled", "screenName", "kind", "solid", "island", "vertical", "shortEdge", "depth", "thickness", "edgePadding", "crossStart", "insideBorder", "islandNear", "floatingGap", "floatingGapAuto", "mergeGap", "pillGap", "islandGap", "reserveSpace", "autoHide", "autoHiding", "pinned", "hiddenByRule"];
-var _endFields = ["kind", "joinable", "straight", "held", "reach", "over", "gap", "barId", "from"];
+var _endFields = ["kind", "joinable", "straight", "held", "reach", "over", "gap", "barId", "yieldLine"];
 
-// What the withEnds group records for one placed bar: those fields, by name
-// (so a field a later change adds changes no data), as JSON
-function withEndsValue(bar) {
-  const pick = (from, names) => names.reduce((out, name) => Object.assign(out, {
+// `names` of `from`, by name (so a field a later change adds changes no data)
+function _pick(from, names) {
+  return names.reduce((out, name) => Object.assign(out, {
     [name]: from[name]
   }), {});
-  return JSON.stringify(Object.assign(pick(bar, _barFields), {
+}
+
+// What the withEnds group records for one placed bar: those fields, by name,
+// as JSON
+function withEndsValue(bar) {
+  return JSON.stringify(Object.assign(_pick(bar, _barFields), {
     "ends": {
-      "start": pick(bar.ends.start, _endFields),
-      "end": pick(bar.ends.end, _endFields)
+      "start": _pick(bar.ends.start, _endFields),
+      "end": _pick(bar.ends.end, _endFields)
     }
+  }));
+}
+
+// What the solve group records for one BarEngine.solve result: every output
+// whole, but the bar record in `drawnInputs`, by id (the withEnds group pins
+// its fields), as JSON
+function solveValue(result) {
+  return JSON.stringify(Object.assign({}, result, {
+    "drawnInputs": Object.assign({}, result.drawnInputs, {
+      "barConfig": _pick(result.drawnInputs.barConfig, ["id"])
+    })
   }));
 }
 
 // The widgets the chain cases lay out, bare as BarWidgetHost measures them
 // (preferred as preferredSize, minimum without the insets, hasContent as a
-// natural size above 0, hasBackground, segments, contentAcross in px), by
+// natural size above 0, hasBackground, segments, contentDepth in px), by
 // section: what a layout request carries per widget. Every widget has
 // content and no segments; one is elastic (minimum below preferred); the
-// three contentAcross values are a text row's (the bar's font size), one
+// three contentDepth values are a text row's (the bar's font size), one
 // between and the bar's thickness, which a widget declaring none takes. The
 // insets they get on the default look are in tst_BarMatrix's chain cases.
 function chainWidgets() {
-  const widget = (preferred, minimum, priority, hasBackground, contentAcross) => ({
+  const widget = (preferred, minimum, priority, hasBackground, contentDepth) => ({
     "preferred": preferred,
     "minimum": minimum,
     "priority": priority,
@@ -801,7 +817,7 @@ function chainWidgets() {
     "hasContent": true,
     "hasBackground": hasBackground,
     "segments": false,
-    "contentAcross": contentAcross
+    "contentDepth": contentDepth
   });
   return {
     "left": [widget(120, 120, 5, true, 14), widget(200, 80, 3, true, 26)],
@@ -820,7 +836,7 @@ function chainWidgets() {
 // pinned widget leaves (centerFillWeights), a spacer given room splits a
 // group, and the right section's divider faces the center.
 function chainEdgeWidgets() {
-  const widget = (preferred, minimum, priority, hasBackground, contentAcross) => ({
+  const widget = (preferred, minimum, priority, hasBackground, contentDepth) => ({
     "preferred": preferred,
     "minimum": minimum,
     "priority": priority,
@@ -829,7 +845,7 @@ function chainEdgeWidgets() {
     "hasContent": true,
     "hasBackground": hasBackground,
     "segments": false,
-    "contentAcross": contentAcross
+    "contentDepth": contentDepth
   });
   const spacer = {
     "preferred": 0,
@@ -840,7 +856,7 @@ function chainEdgeWidgets() {
     "hasContent": false,
     "hasBackground": false,
     "segments": false,
-    "contentAcross": 26
+    "contentDepth": 26
   };
   const divider = {
     "preferred": 8,
@@ -851,7 +867,7 @@ function chainEdgeWidgets() {
     "hasContent": true,
     "hasBackground": false,
     "segments": false,
-    "contentAcross": 26
+    "contentDepth": 26
   };
   const empty = {
     "preferred": 0,
@@ -862,7 +878,7 @@ function chainEdgeWidgets() {
     "hasContent": false,
     "hasBackground": true,
     "segments": false,
-    "contentAcross": 14
+    "contentDepth": 14
   };
   const segmented = {
     "preferred": 100,
@@ -873,7 +889,7 @@ function chainEdgeWidgets() {
     "hasContent": true,
     "hasBackground": true,
     "segments": true,
-    "contentAcross": 26
+    "contentDepth": 26
   };
   return {
     "left": [widget(120, 120, 5, true, 14), spacer, widget(90, 90, 4, true, 14)],
@@ -919,10 +935,10 @@ function spacer(minGap = 0) {
   };
 }
 
-// A bar's run context: its look's shape, grouping and opaque trait, its
+// A bar's run look: its look's shape, grouping and opaque trait, its
 // sizes, the loose gap of a powerline
-function runContext(name, grouping, opaque, thickness) {
-  return BarRuns.context(bar({
+function runLook(name, grouping, opaque, thickness) {
+  return BarRuns.runLookOf(bar({
     "widgetShape": name,
     "widgetGrouping": grouping,
     "widgetStyle": opaque ? "filled" : "tinted",

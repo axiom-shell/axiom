@@ -205,8 +205,8 @@ TestCase {
           "depth": pillGeo.depth
         })], opts);
       const name = opts.border ? "border on" : "border off";
-      compare(BarStacks.edgeOf([solid], opts).reserved, 35, name);
-      compare(BarStacks.edgeOf([pills], opts).reserved, 35, name);
+      compare(BarStacks.stackEdgeOf([solid], opts).reserved, 35, name);
+      compare(BarStacks.stackEdgeOf([pills], opts).reserved, 35, name);
       compare(solid.outer + solidGeo.crossStart, 4, name);
       compare(pills.outer + pillGeo.crossStart, 4, name);
       compare(solid.frame, pills.frame, name);
@@ -228,7 +228,7 @@ TestCase {
       "border": false
     });
     // Where the end widgets lie from the screen's left edge
-    const at = (b, opts) => b.ends.start.from - b.ends.start.reach + BarEnds.endInset(b, b.ends.start, opts);
+    const at = (b, opts) => b.ends.start.yieldLine - b.ends.start.reach + BarEnds.endInset(b, b.ends.start, opts);
     const make = (location, kind, opts, padding) => Fixtures.handBar(location, kind, {
         "insideBorder": kind !== "solid" && opts.border,
         "edgePadding": padding ?? 4,
@@ -278,13 +278,13 @@ TestCase {
     // left edge (its start) and right edge (its end)
     const windowsAt = (bars, opts) => {
       const placed = BarEnds.withEnds(bars, opts);
-      const left = BarStacks.edgeOf(placed.filter(b => b.left), opts).reserved + opts.gapsOut.left;
-      const right = BarStacks.edgeOf(placed.filter(b => b.right), opts).reserved + opts.gapsOut.right;
+      const left = BarStacks.stackEdgeOf(placed.filter(b => b.left), opts).reserved + opts.gapsOut.left;
+      const right = BarStacks.stackEdgeOf(placed.filter(b => b.right), opts).reserved + opts.gapsOut.right;
       return [left, right];
     };
     // Where the line lies by the bar's ends: its window's start (past its
     // reach) and the inset
-    const lineAt = (b, opts) => [b.ends.start.from - b.ends.start.reach + BarEnds.windowInset(b, b.ends.start, true, opts), b.ends.end.from - b.ends.end.reach + BarEnds.windowInset(b, b.ends.end, false, opts)];
+    const lineAt = (b, opts) => [b.ends.start.yieldLine - b.ends.start.reach + BarEnds.windowInset(b, b.ends.start, true, opts), b.ends.end.yieldLine - b.ends.end.reach + BarEnds.windowInset(b, b.ends.end, false, opts)];
     const side = (location, kind, opts) => Fixtures.handBar(location, kind, {
         "insideBorder": kind !== "solid" && opts.border,
         "depth": BarEnds.crossGeometry(kind, 26, 4, opts).depth
@@ -324,14 +324,14 @@ TestCase {
     const [top, l1, l2] = BarEnds.withEnds(bars, Fixtures.withBorder);
     compare(top.ends.start.kind, "pillBar");
     compare(top.ends.start.barId, "l1");
-    compare(top.ends.start.from, 8 + 22);
+    compare(top.ends.start.yieldLine, 8 + 22);
     compare(top.ends.end.kind, "border");
     compare(top.ends.end.barId, "");
-    compare(top.ends.end.from, 8);
+    compare(top.ends.end.yieldLine, 8);
     // The transparent bar makes way for the top bar, held clear of it
     compare(l2.ends.start.kind, "bar");
     compare(l2.ends.start.barId, "top:pills");
-    compare(l2.ends.start.from, 8 + 22);
+    compare(l2.ends.start.yieldLine, 8 + 22);
     // A bar making way for the whole stack meets its innermost
     const [side, s1, s2] = BarEnds.withEnds([Fixtures.handBar("left", "none"), Fixtures.handBar("top", "pills", {
         "id": "a"
@@ -340,7 +340,7 @@ TestCase {
       })], Fixtures.withBorder);
     compare(side.ends.start.barId, "b");
     // (the outer one on the border, taking the frame's room back)
-    compare(side.ends.start.from, 8 + 22 + 28);
+    compare(side.ends.start.yieldLine, 8 + 22 + 28);
     // Past solid bars: the border's stroke on the inner one, the window
     // starting past them all
     const [ls] = BarEnds.withEnds([Fixtures.handBar("left", "pills"), Fixtures.handBar("top", "solid", {
@@ -351,14 +351,14 @@ TestCase {
         "insideBorder": false
       })], Fixtures.withBorder);
     compare(ls.ends.start.kind, "border");
-    compare(ls.ends.start.from, 30 + 24 + 8);
+    compare(ls.ends.start.yieldLine, 30 + 24 + 8);
     // A solid bar meets the solid bars it makes way for, before the border
     const [st] = BarEnds.withEnds([Fixtures.handBar("top", "solid", {
         "insideBorder": false
       }), Fixtures.handBar("left", "solid", {
         "insideBorder": false
       })], Fixtures.withBorder);
-    compare(st.ends.start.from, 24);
+    compare(st.ends.start.yieldLine, 24);
     // ...and with the border off, a solid bar meeting a solid bar meets a
     // bare edge, not its stroke: solid bars lie side by side at the edge
     const [sb] = BarEnds.withEnds([Fixtures.handBar("top", "solid", {
@@ -381,7 +381,7 @@ TestCase {
       })], Fixtures.borderless);
     compare(lb.ends.start.kind, "solid");
     compare(lb.ends.start.barId, "s2");
-    compare(lb.ends.start.from, 60);
+    compare(lb.ends.start.yieldLine, 60);
   }
 
   function test_tab_bounds() {

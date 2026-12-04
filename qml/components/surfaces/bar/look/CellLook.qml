@@ -9,7 +9,7 @@ import qs.components.methods.bar
 // WorkspaceGridStrip) or a popout (WorkspacePopoutPanel) and handed to its
 // rows, strips and cells (the cell's counterpart of WidgetLook): how a
 // Workspaces widget's cells draw on its bar, from the bar's look and the widget's
-// options (`properties`), on the bar or not (`onBar`), and its place in
+// options (`properties`), on the bar or not (`inBarWidget`), and its place in
 // the bar's run where its cells are segments of it (`run`). Its rules are
 // BarCells' (cellLook, cellLength, cellShape, cellRoom); a popout's
 // barConfig comes with its payload, null until then.
@@ -21,7 +21,7 @@ QtObject {
   property var properties: ({})
   // Drawn in its widget on the bar, not a popout: in a merged run on a
   // merged bar
-  property bool onBar: false
+  property bool inBarWidget: false
   // The widget's place in the bar's run, its cells being segments of it
   // (Workspaces' `_run`), else null
   property var run: null
@@ -41,7 +41,7 @@ QtObject {
   // hoverColor (null: Auto)
   readonly property var colors: BarsConfig.workspaceColors(properties)
   readonly property var _look: barConfig?.look ?? null
-  readonly property var _flags: BarCells.cellLook(_look, solid, onBar)
+  readonly property var _flags: BarCells.cellLook(_look, solid, inBarWidget)
   // BarCells.cellLook's
   readonly property bool boxedInRun: _flags.boxedInRun
   readonly property bool opaque: _flags.opaque
@@ -59,7 +59,13 @@ QtObject {
   // A cell's corners (BarsConfig.cellRadius; a popout's, from the bar's
   // payload) and its length at rest (BarCells.cellLength)
   property real radius: barConfig ? BarsConfig.cellRadius(barConfig, thickness, inset) : 0
-  readonly property real length: _look ? BarCells.cellLength(_look, solid, properties?.cellLabels, properties?.showAppIcons, thickness) : thickness
+  readonly property real length: _look ? BarCells.cellLength({
+    "look": _look,
+    "solid": solid,
+    "cellLabels": properties?.cellLabels,
+    "appIcons": properties?.showAppIcons,
+    "thickness": thickness
+  }) : thickness
   // Between cells (BarsConfig.workspaceCellSpacing), chained in a
   // powerline as segments (BarCells.cellGap), and between a row and the
   // strip after it
@@ -77,10 +83,26 @@ QtObject {
   // box `opaque` or not), and the room it keeps clear of its caps
   // (cellRoom); null off the run
   function shapeOf(cell, cells, opaque, content) {
-    return root.run ? BarCells.cellShape(root.barConfig, root.run, root.boxedInRun, opaque, root.gap, cell, cells, content) : null;
+    return root.run ? BarCells.cellShape({
+      "barConfig": root.barConfig,
+      "run": root.run,
+      "boxed": root.boxedInRun,
+      "opaque": opaque,
+      "gap": root.gap,
+      "cell": cell,
+      "cells": cells,
+      "content": content
+    }) : null;
   }
   function roomOf(cell, cells, content) {
-    return root.run ? BarCells.cellRoom(root.barConfig, root.run, root.boxedInRun, cell, cells, content) : null;
+    return root.run ? BarCells.cellRoom({
+      "barConfig": root.barConfig,
+      "run": root.run,
+      "boxed": root.boxedInRun,
+      "cell": cell,
+      "cells": cells,
+      "content": content
+    }) : null;
   }
 
   // A workspace's cell colors by its state (BarsConfig.workspaceCellColors)
@@ -90,7 +112,7 @@ QtObject {
     return BarsConfig.workspaceCellColors(root.barConfig, Object.assign({}, root.colors, {
       "solidBoxes": root.solid
     }), active, occupied, urgent, Object.assign({}, cell, {
-      "onBar": root.onBar,
+      "inBarWidget": root.inBarWidget,
       "under": root.under,
       "hover": root.colors.hoverColor,
       // a spot is handed only where the active color is Auto and gives way
@@ -145,6 +167,12 @@ QtObject {
   // focus mark): the gradient's there where it gives way, else its own; a
   // line, never nudged or overridden
   function activeAt(item, along, moved) {
-    return BarPalette.fieldColor(root.barConfig.palette, root.spotAt(item, along), root.colors.activeColor, true, "");
+    return BarPalette.fieldColor({
+      "palette": root.barConfig.palette,
+      "spot": root.spotAt(item, along),
+      "color": root.colors.activeColor,
+      "givesWay": true,
+      "role": ""
+    });
   }
 }

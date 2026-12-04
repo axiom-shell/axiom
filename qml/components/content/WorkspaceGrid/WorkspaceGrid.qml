@@ -56,15 +56,15 @@ WorkspacePopoutPanel {
 
         barConfig: root.barConfig
         cellLook: root.cellLook
-        isActive: wsId === root.activeId
-        look: root.cellLook.workspaceColorsOf(isActive, hasWindows, shows.urgent, {
+        active: wsId === root.activeId
+        look: root.cellLook.workspaceColorsOf(active, hasWindows, shows.urgent, {
           "hovered": wsCell.lit,
           // The rows the bar doesn't show read muted, except an urgent cell
           // (full urgent colour and pulse, as on the bar)
           "muted": !inBar && !shows.urgent
         })
         urgent: shows.urgent
-        pulsing: shows.urgent && !isActive && root.pulse.pulsing
+        pulsing: shows.urgent && !active && root.pulse.pulsing
         pulse: pulsing ? root.pulse.value : 0
         mutedLook: pulsing ? root.cellLook.workspaceColorsOf(false, hasWindows, true, {
           "hovered": wsCell.lit,

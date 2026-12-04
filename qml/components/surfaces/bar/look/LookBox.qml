@@ -35,11 +35,17 @@ Item {
   property bool animated: true
 
   readonly property var _rect: BarShapes.boxRect({
-    "x": 0,
-    "y": 0,
-    "width": root.width,
-    "height": root.height
-  }, root.reach?.back ?? 0, root.reach?.near ?? 0, root.reach?.far ?? 0, root.bar.vertical)
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "width": root.width,
+      "height": root.height
+    },
+    "back": root.reach?.back ?? 0,
+    "reachNear": root.reach?.near ?? 0,
+    "reachFar": root.reach?.far ?? 0,
+    "vertical": root.bar.vertical
+  })
 
   anchors.fill: parent
 

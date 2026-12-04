@@ -129,7 +129,7 @@ QtObject {
   // The innermost enabled bar on each edge of a screen (`screenName`), or
   // null: what surfaces arranged after every bar (edge popouts, docks,
   // floating menus) meet
-  function edgesOn(bars, screenName) {
+  function innerBarsOn(bars, screenName) {
     const stacks = root.stacksOn(bars, screenName);
     const edges = {};
     for (const edge in stacks)
@@ -140,22 +140,22 @@ QtObject {
   // The exclusive zone a bar sets (`zone`): 0 if it reserves nothing, else
   // its depth less `trim`; for the bar the border's strip lies over
   // (`onStrip`), its depth less the margin the strip takes plus the stroke
-  function _exclusiveZone(bar, onStrip, trim, options) {
-    if (!root.reserves(bar))
+  function _exclusiveZone(barConfig, onStrip, trim, options) {
+    if (!root.reserves(barConfig))
       return 0;
-    return Math.max(0, (onStrip ? bar.depth - options.margin + options.borderWidth : bar.depth) - trim);
+    return Math.max(0, (onStrip ? barConfig.depth - options.margin + options.borderWidth : barConfig.depth) - trim);
   }
 
   // A bar's inner side from the screen edge (`frame`): its outer edge and
   // its depth on, but a solid bar with the border on reserving nothing lies
   // inside it, covering it (its outer edge), and the one the border's strip
   // lies over (`onStrip`) reaches the strip's stroke too
-  function _frameOf(bar, outer, onStrip, options) {
-    if (bar.solid && options.border && !bar.reserveSpace)
+  function _frameOf(barConfig, outer, onStrip, options) {
+    if (barConfig.solid && options.border && !barConfig.reserveSpace)
       return outer;
-    if (bar.solid && options.border && onStrip)
-      return outer + bar.depth + options.borderWidth;
-    return outer + bar.depth;
+    if (barConfig.solid && options.border && onStrip)
+      return outer + barConfig.depth + options.borderWidth;
+    return outer + barConfig.depth;
   }
 
   /**
@@ -312,7 +312,15 @@ QtObject {
    * of it or a bar inside it (joinedFrom: their pills stretch to carry
    * them) count, and only where a footprint crosses its band across.
    */
-  function coveredSpans(barConfig, stack, claims, screenName, zone, size) {
+  function coveredSpans(input) {
+    const {
+      barConfig,
+      stack,
+      claims,
+      screenName,
+      zone,
+      size
+    } = input;
     const edge = barConfig.edgeName;
     const index = id => stack.findIndex(other => other.id === id);
     const own = index(barConfig.id);
@@ -367,7 +375,7 @@ QtObject {
    * and the rest from the whole stack, a hidden bar reserving nothing
    * already.
    */
-  function edgeOf(placed, options) {
+  function stackEdgeOf(placed, options) {
     const margin = options.border ? options.margin : 0;
     const inPlace = placed.filter(bar => !(options.away ?? []).includes(bar.id));
     const last = bars => bars.length > 0 ? bars[bars.length - 1] : null;

@@ -75,14 +75,14 @@ BarWidget {
 
   // The value part (price, change or both), the change in its trend's
   // colour when `rich`
-  function valueText(f, rich) {
-    if (!f || isNaN(f.price))
+  function valueText(figures, rich) {
+    if (!figures || isNaN(figures.price))
       return "…";
-    const price = MarketMath.formatPrice(f.price, f.currency);
-    const change = MarketMath.formatChangeAs(f.change, f.percent, f.currency, root.properties.value);
+    const price = MarketMath.formatPrice(figures.price, figures.currency);
+    const change = MarketMath.formatChangeAs(figures.change, figures.percent, figures.currency, root.properties.value);
     let colored = change;
     if (rich && root.properties.colorize) {
-      const field = root.trendField(f.trend);
+      const field = root.trendField(figures.trend);
       const color = field !== "" ? root.paint.field(field, "text") : root.paint.muted("text");
       colored = `<font color="${color}">${change}</font>`;
     }

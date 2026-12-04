@@ -24,7 +24,7 @@ Grid {
   // The strip's own direction, which orders the windows
   required property bool stripVertical
   // Along the bar's direction, which lays the cells out
-  required property bool isVertical
+  required property bool vertical
   // Its part's place in the switcher: spot reads re-read when it moves
   property real placed: 0
   property bool clickable: true
@@ -45,9 +45,9 @@ Grid {
 
   // Nothing (not even a gap beside it) on an empty workspace
   visible: root.addresses.length > 0
-  flow: root.isVertical ? Grid.TopToBottom : Grid.LeftToRight
-  rows: root.isVertical ? Math.max(1, root.addresses.length) : 1
-  columns: root.isVertical ? 1 : Math.max(1, root.addresses.length)
+  flow: root.vertical ? Grid.TopToBottom : Grid.LeftToRight
+  rows: root.vertical ? Math.max(1, root.addresses.length) : 1
+  columns: root.vertical ? 1 : Math.max(1, root.addresses.length)
   // Between its cells: chained in a powerline as segments
   spacing: root.cellLook.gap
 
@@ -62,12 +62,12 @@ Grid {
 
       barConfig: root.barConfig
       cellLook: root.cellLook
-      isActive: address === root.focused
-      look: root.cellLook.workspaceColorsOf(isActive, true, false, {
+      active: address === root.focused
+      look: root.cellLook.workspaceColorsOf(active, true, false, {
         "hovered": windowCell.lit,
-        "spot": isActive ? root.cellLook.spotAt(windowCell, windowCell.length / 2, windowCell.x + windowCell.y + root.placed) : -1
+        "spot": active ? root.cellLook.spotAt(windowCell, windowCell.length / 2, windowCell.x + windowCell.y + root.placed) : -1
       })
-      slice: isActive ? root.cellLook.sliceOf(windowCell.look, windowCell, -(windowCell.shape?.segment.back ?? 0), windowCell.length, windowCell.x + windowCell.y + root.placed) : null
+      slice: active ? root.cellLook.sliceOf(windowCell.look, windowCell, -(windowCell.shape?.segment.back ?? 0), windowCell.length, windowCell.x + windowCell.y + root.placed) : null
       thickness: root.cellLook.thickness
       // Drawn over the next, which may start beneath it (BarCells.cellSegment)
       z: -index

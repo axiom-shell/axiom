@@ -452,7 +452,14 @@ QtObject {
       "label": values.splitIcon === "badge" ? "none" : values.splitLabelFill,
       "labelColor": values.splitLabelColor,
       "cap": splitCap,
-      "room": barConfig ? BarShapes.splitRoom(values.splitIcon, splitCap, thickness, barConfig.innerPadding, barConfig.iconGap, barConfig.innerGap) : -1,
+      "room": barConfig ? BarShapes.splitRoom({
+        "icon": values.splitIcon,
+        "cap": splitCap,
+        "thickness": thickness,
+        "padding": barConfig.innerPadding,
+        "spacing": barConfig.iconGap,
+        "badgePad": barConfig.innerGap
+      }) : -1,
       "badgePad": barConfig?.innerGap ?? null
     };
   }

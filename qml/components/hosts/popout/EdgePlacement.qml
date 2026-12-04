@@ -402,9 +402,9 @@ QtObject {
   // (null until known): the blur window draws its fill and casts its
   // shadow where it backs that layer on its screen; else it fills itself,
   // solid while blur is paused for a fullscreen window there
-  required property bool onOverlayLayer
+  required property bool inOverlayLayer
   property var origin: null
-  readonly property bool backed: BlurManager.backsOn(root.screen, root.onOverlayLayer) && root.origin !== null
+  readonly property bool backed: BlurManager.backsOn(root.screen, root.inOverlayLayer) && root.origin !== null
   readonly property bool opaque: BlurManager.opaqueOn(root.screen)
 
   // -- The strokes it covers --

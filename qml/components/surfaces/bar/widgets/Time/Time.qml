@@ -33,14 +33,14 @@ BarWidget {
   readonly property bool dateAfter: showDate && !dateLeads
 
   headIcon: root.properties.lead === "icon" ? root.properties.leadIcon : ""
-  headText: root.dateLeads && !root.isVertical ? root.dateText : ""
-  headItem: root.dateLeads && root.isVertical ? dateHead : null
-  ownContent: root.isVertical ? verticalClock : horizontalClock
+  headText: root.dateLeads && !root.vertical ? root.dateText : ""
+  headItem: root.dateLeads && root.vertical ? dateHead : null
+  ownContent: root.vertical ? verticalClock : horizontalClock
 
   // The date's stacked lines as the head on a vertical bar
   Loader {
     id: dateHead
-    active: root.dateLeads && root.isVertical
+    active: root.dateLeads && root.vertical
     sourceComponent: Component {
       LineStack {
         lines: root.dateLines

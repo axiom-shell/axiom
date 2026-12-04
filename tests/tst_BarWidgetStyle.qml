@@ -94,7 +94,14 @@ TestCase {
     const bar = Fixtures.bar({
       "widgetStyle": "plain"
     });
-    const c = BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, {}), "#665c54", Fixtures.theme.foreground, "empty");
+    const c = BarWidgetStyle.cell({
+      "look": bar.look,
+      "palette": bar.palette,
+      "state": BarPalette.state(bar.palette, {}),
+      "color": "#665c54",
+      "own": Fixtures.theme.foreground,
+      "cellState": "empty"
+    });
     const back = Tone.over(bar.palette.background, bar.palette.background);
     const want = Tone.nudged([back], Tone.mix(Fixtures.theme.foreground, back, BarPalette.emptyMix), 3);
     Fixtures.same(root, c.content, want, "mixed toward the bar");
@@ -125,7 +132,14 @@ TestCase {
       "widgetStyle": "plain",
       "hoverFill": true
     });
-    const c = BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, {}), "#665c54", Fixtures.theme.foreground, "empty");
+    const c = BarWidgetStyle.cell({
+      "look": bar.look,
+      "palette": bar.palette,
+      "state": BarPalette.state(bar.palette, {}),
+      "color": "#665c54",
+      "own": Fixtures.theme.foreground,
+      "cellState": "empty"
+    });
     root.restsOnHue(c, "#665c54", "cell", ["fill", "stroke", "indicator"]);
   }
 
@@ -134,18 +148,32 @@ TestCase {
     const bar = Fixtures.bar({
       "widgetStyle": "filled"
     });
-    const cell = muted => BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, {
-        "muted": muted
-      }), "#fb4934", "#282828", "urgent");
+    const cell = muted => BarWidgetStyle.cell({
+        "look": bar.look,
+        "palette": bar.palette,
+        "state": BarPalette.state(bar.palette, {
+          "muted": muted
+        }),
+        "color": "#fb4934",
+        "own": "#282828",
+        "cellState": "urgent"
+      });
     Fixtures.same(root, cell(false).fill, "#fb4934", "at rest");
     Fixtures.same(root, BarPalette.mixColors(cell(false), cell(true), 1).fill, cell(true).fill, "fully pulsed is muted");
     const mid = BarPalette.mixColors(cell(false), cell(true), 0.5);
     Fixtures.close(root, mid.fill, Tone.mix(cell(false).fill, cell(true).fill, 0.5), "between");
     mid.back.forEach(back => verify(Tone.contrast(back, mid.content) >= 3, "the mid-point reads"));
     compare(cell(false).hover.toString(), Fixtures.theme.backgroundHighlight, "a cell's hover is the palette's");
-    Fixtures.same(root, BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, {
-      "hover": "#123456"
-    }), "#fb4934", "#282828", "active").hover, "#123456", "or its own");
+    Fixtures.same(root, BarWidgetStyle.cell({
+      "look": bar.look,
+      "palette": bar.palette,
+      "state": BarPalette.state(bar.palette, {
+        "hover": "#123456"
+      }),
+      "color": "#fb4934",
+      "own": "#282828",
+      "cellState": "active"
+    }).hover, "#123456", "or its own");
   }
 
   function test_run_colors() {
@@ -422,7 +450,14 @@ TestCase {
         "tintOpacity": 25
       }, look.over));
       for (const state of ["active", "urgent"]) {
-        const c = BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, {}), "#fb4934", "#282828", state);
+        const c = BarWidgetStyle.cell({
+          "look": bar.look,
+          "palette": bar.palette,
+          "state": BarPalette.state(bar.palette, {}),
+          "color": "#fb4934",
+          "own": "#282828",
+          "cellState": state
+        });
         const tag = `${look.key} ${state}`;
         const key = look.show === "iconFill" ? "fill" : look.show === "icon" ? "content" : look.show;
         const read = Tone.nudged(c.back, "#fb4934", 4.5);
@@ -451,10 +486,17 @@ TestCase {
         "tintOpacity": 25
       }, look.over));
       const key = look.show === "iconFill" ? "fill" : look.show === "icon" ? "content" : look.show;
-      const cellOf = auto => BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, {
-          "spot": 0.3,
-          "auto": auto
-        }), "#fb4934", "#282828", "active");
+      const cellOf = auto => BarWidgetStyle.cell({
+          "look": bar.look,
+          "palette": bar.palette,
+          "state": BarPalette.state(bar.palette, {
+            "spot": 0.3,
+            "auto": auto
+          }),
+          "color": "#fb4934",
+          "own": "#282828",
+          "cellState": "active"
+        });
       const on = cellOf(true);
       const off = cellOf(false);
       const want = look.part === "-" ? "-" : look.part === "iconFill@1" ? "fill@1" : look.part;
@@ -708,10 +750,24 @@ TestCase {
                         "group": grouping === "merged"
                       };
                       const tag = [themeKey, override ? "override" : "", look.key, grouping, hoverFill ? (hovered ? "hovered" : "hover") : "nohover", gradient ? (auto ? "auto" : "set") : "flat", solid ? "solid" : "own", cellState, accent].join(" ");
-                      const rest = BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, state), color, ownColor, cellState);
-                      const dim = BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, Object.assign({
-                        "muted": true
-                      }, state)), color, ownColor, cellState);
+                      const rest = BarWidgetStyle.cell({
+                        "look": bar.look,
+                        "palette": bar.palette,
+                        "state": BarPalette.state(bar.palette, state),
+                        "color": color,
+                        "own": ownColor,
+                        "cellState": cellState
+                      });
+                      const dim = BarWidgetStyle.cell({
+                        "look": bar.look,
+                        "palette": bar.palette,
+                        "state": BarPalette.state(bar.palette, Object.assign({
+                          "muted": true
+                        }, state)),
+                        "color": color,
+                        "own": ownColor,
+                        "cellState": cellState
+                      });
                       const ctx = {
                         "bar": bar,
                         "override": override ? resolve(override) : null
@@ -728,7 +784,14 @@ TestCase {
                         });
                       root.checkMutedGradient(fails, tag, rest, dim, mid);
                       // Under the text color, occupied plain text still differs from the active's
-                      const active = BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, state), color, ownColor, "active");
+                      const active = BarWidgetStyle.cell({
+                        "look": bar.look,
+                        "palette": bar.palette,
+                        "state": BarPalette.state(bar.palette, state),
+                        "color": color,
+                        "own": ownColor,
+                        "cellState": "active"
+                      });
                       if (override && cellState === "occupied" && look.key === "plain" && !solid && Qt.colorEqual(rest.content, active.content))
                         fails.push(`${tag}: occupied reads as active`);
                       cases += 2;

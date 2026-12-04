@@ -19,7 +19,7 @@ Item {
   readonly property var accentLine: root.barConfig.look.accentLine
   readonly property real inset: BarShapes.accentInset(root.barConfig, Appearance.borderWidth)
   readonly property bool pills: root.bar.pills
-  readonly property bool islands: root.bar.islands
+  readonly property bool island: root.bar.island
 
   // A line along the bar (`bar`), from its color fading into another
   // along it, `inset` in from its outer edge. Inline components can't see
@@ -48,11 +48,11 @@ Item {
     readonly property real start: line.span.start
     readonly property real length: line.span.end - line.span.start
 
-    readonly property bool vertical: line.bar.isVertical
+    readonly property bool vertical: line.bar.vertical
     readonly property real thickness: line.accent?.width ?? 0
     readonly property bool far: line.bar.barConfig.right || line.bar.barConfig.bottom
     readonly property real across: line.far ? (line.vertical ? line.bar.width : line.bar.height) - line.inset - line.thickness : line.inset
-    readonly property color from: line.accent ? line.bar.barConfig.palette.accentLine.from : "transparent"
+    readonly property color startColor: line.accent ? line.bar.barConfig.palette.accentLine.startColor : "transparent"
 
     x: line.vertical ? line.across : line.start
     y: line.vertical ? line.start : line.across
@@ -62,11 +62,11 @@ Item {
       orientation: line.vertical ? Gradient.Vertical : Gradient.Horizontal
       GradientStop {
         position: 0
-        color: line.from
+        color: line.startColor
       }
       GradientStop {
         position: 1
-        color: line.accent ? line.bar.barConfig.palette.accentLine.to : "transparent"
+        color: line.accent ? line.bar.barConfig.palette.accentLine.endColor : "transparent"
       }
     }
   }
@@ -74,7 +74,7 @@ Item {
   // Along a plain bar: its whole length, or clear of the border's sides
   // inside the border and of a bar it makes way for
   AccentLine {
-    visible: root.accentLine !== null && !root.pills && !root.islands
+    visible: root.accentLine !== null && !root.pills && !root.island
     lineIndex: 0
     bar: root.bar
     accent: root.accentLine
@@ -83,7 +83,7 @@ Item {
 
   // Along each pill, clear of its rounded corners on the inner side
   Repeater {
-    model: root.accentLine !== null && (root.pills || root.islands) ? root.bar.pillRects.length : 0
+    model: root.accentLine !== null && (root.pills || root.island) ? root.bar.pillRects.length : 0
 
     AccentLine {
       required property int index

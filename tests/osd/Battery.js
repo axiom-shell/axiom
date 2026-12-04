@@ -50,7 +50,7 @@ var rows = [
       { "at": 0, "state": { "charger": ch(true), "battery": bat("low", 18, "", { "level": "low", "kind": "low", "serial": 1 }, 1) } }
     ]
   },
-  // ---- The charger ----
+  // -- The charger --
   {
     "name": "plugged in, charging: its card, the level, Charging and the time to full",
     "options": opts,
@@ -126,7 +126,7 @@ var rows = [
       { "at": 3000, "state": { "charger": ch(true) } }
     ]
   },
-  // ---- The battery ----
+  // -- The battery --
   {
     "name": "dropped to low: its card, the level, Battery low and the time left",
     "options": opts,

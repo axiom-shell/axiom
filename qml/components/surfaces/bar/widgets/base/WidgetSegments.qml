@@ -16,7 +16,7 @@ import qs.components.methods.bar
 // hidden (false: not drawn, in no length or gap), small (true: the value
 // small and upright under its icon on a vertical bar, as System Stats' is) }.
 // `appearance` may be null (a plain label). A segment with no text is its
-// icon alone. `across` is how far its segments reach across the bar. Where
+// icon alone. `depth` is how far its segments reach across the bar. Where
 // the segments split into an icon part and a label each (a split bar), it
 // reports their places: the first as `splitAt` / `splitPart` and the rest as
 // `innerSplits`, in its own coordinates (as WidgetBackground reads them).
@@ -32,7 +32,7 @@ Item {
   // ({ style, segments, width }, or null for a label)
   required property var paint
   required property var appearance
-  required property bool isVertical
+  required property bool vertical
 
   // Each segment's icon part and label set apart on a split bar, as its
   // row reports them (IconTextRow.splits), moved from the row into the
@@ -44,22 +44,22 @@ Item {
   property var _items: []
   // The gap the grid keeps between segments along the bar: a split bar's
   // room for a divider between segments, else the usual
-  readonly property real _gap: root.barConfig.splitRoom >= 0 ? root.barConfig.splitRoom : (root.isVertical ? root.barConfig.innerGap : root.barConfig.innerPadding)
+  readonly property real _gap: root.barConfig.splitRoom >= 0 ? root.barConfig.splitRoom : (root.vertical ? root.barConfig.innerGap : root.barConfig.innerPadding)
   // Per segment, null when it doesn't split: { from, at, part } in the widget
   readonly property var _placed: {
     const items = root._items.filter(item => item !== null && item !== undefined && !item.hidden);
-    const lengthOf = item => root.isVertical ? item.height : item.width;
+    const lengthOf = item => root.vertical ? item.height : item.width;
     const total = items.reduce((sum, item) => sum + lengthOf(item), 0) + Math.max(0, items.length - 1) * root._gap;
-    let start = Math.round(((root.isVertical ? root.height : root.width) - total) / 2);
+    let start = Math.round(((root.vertical ? root.height : root.width) - total) / 2);
     const placed = [];
     for (const item of items) {
       if (item.splits) {
-        const across = Math.round(((root.isVertical ? root.width : root.height) - (root.isVertical ? item.width : item.height)) / 2);
+        const across = Math.round(((root.vertical ? root.width : root.height) - (root.vertical ? item.width : item.height)) / 2);
         const part = item.splitPart;
         placed.push({
           "from": start - root._gap / 2,
           "at": start + item.splitAt,
-          "part": root.isVertical ? Qt.rect(across + part.x, start + part.y, part.width, part.height) : Qt.rect(start + part.x, across + part.y, part.width, part.height)
+          "part": root.vertical ? Qt.rect(across + part.x, start + part.y, part.width, part.height) : Qt.rect(start + part.x, across + part.y, part.width, part.height)
         });
       } else {
         placed.push(null);
@@ -92,24 +92,30 @@ Item {
     }, root.dataOf(key));
   }
   function _styleOf(seg) {
-    return ValueGraphics.resolvedStyle(root.appearance?.style ?? "label", root.isVertical, seg.history !== null, seg.ratio);
+    return ValueGraphics.resolvedStyle(root.appearance?.style ?? "label", root.vertical, seg.history !== null, seg.ratio);
   }
   // The room across inside its box, which stacked's lines fit in
   readonly property real _room: ValueGraphics.boxRoom(root.barConfig.thickness, BarShapes.boxBand(root.barConfig.look.shape))
-  // How far across the bar its segments reach (BarWidget.contentAcross): a
+  // How far across the bar its segments reach (BarWidget.contentDepth): a
   // line, or the furthest graphic of their styles; from config and the
   // styles, never measured
-  readonly property real across: Math.max(root.barConfig.fontSize, ...root.keys.map(k => root._seg(k)).filter(s => !s.hidden).map(s => ValueGraphics.across(root._styleOf(s), root.isVertical, root.barConfig.thickness, root.barConfig.fontSize, root._room)))
+  readonly property real depth: Math.max(root.barConfig.fontSize, ...root.keys.map(k => root._seg(k)).filter(s => !s.hidden).map(s => ValueGraphics.depth({
+      "style": root._styleOf(s),
+      "vertical": root.vertical,
+      "thickness": root.barConfig.thickness,
+      "fontSize": root.barConfig.fontSize,
+      "room": root._room
+    })))
 
   readonly property real _padding: root.keys.length > 0 ? root.barConfig.innerPadding : 0
   clip: true
-  implicitWidth: root.isVertical ? root.barConfig.thickness : grid.implicitWidth + root._padding * 2
-  implicitHeight: root.isVertical ? grid.implicitHeight + root._padding * 2 : root.barConfig.thickness
+  implicitWidth: root.vertical ? root.barConfig.thickness : grid.implicitWidth + root._padding * 2
+  implicitHeight: root.vertical ? grid.implicitHeight + root._padding * 2 : root.barConfig.thickness
 
   Grid {
     id: grid
     anchors.centerIn: parent
-    columns: root.isVertical ? 1 : Math.max(1, root.keys.length)
+    columns: root.vertical ? 1 : Math.max(1, root.keys.length)
     spacing: root._gap
     horizontalItemAlignment: Grid.AlignHCenter
     verticalItemAlignment: Grid.AlignVCenter
@@ -145,12 +151,12 @@ Item {
 
         hidden: segment.seg.hidden
         visible: !segment.seg.hidden
-        isVertical: root.isVertical
+        vertical: root.vertical
         thickness: root.barConfig.thickness
         padding: 0
         fontSize: root.barConfig.fontSize
-        spacing: root.isVertical && segment.seg.small ? 0 : root.barConfig.iconGap
-        textScale: !segment.seg.small ? 1 : root.isVertical ? 0.7 : 0.9
+        spacing: root.vertical && segment.seg.small ? 0 : root.barConfig.iconGap
+        textScale: !segment.seg.small ? 1 : root.vertical ? 0.7 : 0.9
         uprightLabel: segment.seg.small
         // Its icon part and label apart on a split bar
         splitRoom: root.barConfig.splitRoom
@@ -178,7 +184,7 @@ Item {
           subtext: segment.seg.caption
           segmentCount: root.appearance?.segments ?? 5
           preferredLength: root.appearance?.width ?? 0
-          vertical: root.isVertical
+          vertical: root.vertical
           thickness: root.barConfig.thickness
           room: root._room
           fontSize: root.barConfig.fontSize

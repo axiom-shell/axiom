@@ -441,7 +441,7 @@ Scope {
         height: implicitHeight
         screenName: root.screenName
         covered: root.covered
-        backed: BlurManager.backsOn(root.screen, slot.onOverlayLayer) && placeOnScreen.origin !== null
+        backed: BlurManager.backsOn(root.screen, slot.inOverlayLayer) && placeOnScreen.origin !== null
         ownFillRect: toastCard.overBars ? PopoutGeometry.offset([toastCard.overBars.over], {
           "x": -(area.origin.x + toastCard.x),
           "y": -(area.origin.y + toastCard.y)

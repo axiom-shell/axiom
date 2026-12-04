@@ -231,7 +231,7 @@ TestCase {
 
   // The pills a bar draws ignore the stretches asked of them: two `drawn`
   // calls differing only in `state.requests.stretches` give the same `pillRects`
-  // and `groupPills` (the container's readers wait on them), the shown
+  // and `groupRects` (the container's readers wait on them), the shown
   // stretches alone differ
   function test_drawn_pill_rects_ignore_stretches() {
     const plain = Fixtures.modelInputs.twoTopChainAtRest();
@@ -246,12 +246,12 @@ TestCase {
     const a = BarEngine.drawn(plain);
     const b = BarEngine.drawn(stretched);
     compare(JSON.stringify(b.pillRects), JSON.stringify(a.pillRects));
-    compare(JSON.stringify(b.groupPills), JSON.stringify(a.groupPills));
+    compare(JSON.stringify(b.groupRects), JSON.stringify(a.groupRects));
     verify(a.pillRects.length > 0, "the chain has pills");
     verify(JSON.stringify(b.stretches) !== JSON.stringify(a.stretches), "the stretch shows");
   }
 
-  // While sections and widgets glide, `drawn`'s pills, group pills and
+  // While sections and widgets glide, `drawn`'s pills, group rects and
   // section reaches are today's: the group spans the container draws (the
   // literals below, from its code run over the rest result and these glides),
   // merged within the bar's mergeGap, then BarPills.pillRects (an island bar's
@@ -448,13 +448,32 @@ TestCase {
       // islandStart and islandEnd 11 and 2551
       const length = Fixtures.chainLengths()[c.bar];
       const merged = BarPills.mergeGroups(c.spans, 4);
-      const groupPills = c.bar === "topIsland/top" ? [] : BarPills.pillRects(merged, 5, 2 * 24, 1.5, length, [true, true]);
-      const pillRects = c.bar === "topIsland/top" ? BarPills.islandRects(merged, 5, 11, 2551, true) : BarPills.endReaches(groupPills, c.requests, length, 4, 24).rects;
-      compare(JSON.stringify(drawn.groupPills), JSON.stringify(groupPills), `${c.name}: groupPills`);
+      const groupRects = c.bar === "topIsland/top" ? [] : BarPills.pillRects({
+        "groups": merged,
+        "gap": 5,
+        "apart": 2 * 24,
+        "reach": 1.5,
+        "length": length,
+        "joinable": [true, true]
+      });
+      const pillRects = c.bar === "topIsland/top" ? BarPills.islandRects({
+        "groups": merged,
+        "gap": 5,
+        "limitStart": 11,
+        "limitEnd": 2551,
+        "whole": true
+      }) : BarPills.endReaches({
+        "rects": groupRects,
+        "requests": c.requests,
+        "length": length,
+        "merge": 4,
+        "stub": 24
+      }).rects;
+      compare(JSON.stringify(drawn.groupRects), JSON.stringify(groupRects), `${c.name}: groupRects`);
       compare(JSON.stringify(drawn.pillRects), JSON.stringify(pillRects), `${c.name}: pillRects`);
       compare(drawn.sectionReaches, c.reaches, `${c.name}: sectionReaches`);
       verify(pillRects.length > 0, `${c.name}: has pills`);
-      verify(c.requests.length === 0 || pillRects.length > groupPills.length, `${c.name}: the request grows a stub`);
+      verify(c.requests.length === 0 || pillRects.length > groupRects.length, `${c.name}: the request grows a stub`);
     });
   }
 
@@ -559,7 +578,14 @@ TestCase {
       readonly property string _runKey: JSON.stringify({
         "sized": rig.solvedSection?.places[1] ?? null
       })
-      readonly property var room: BarCells.cellRoom(rig.barConfig, JSON.parse(rig._runKey), true, 0, 1, 14)
+      readonly property var room: BarCells.cellRoom({
+        "barConfig": rig.barConfig,
+        "run": JSON.parse(rig._runKey),
+        "boxed": true,
+        "cell": 0,
+        "cells": 1,
+        "content": 14
+      })
       readonly property real cellLength: 40 + rig.room.lead + rig.room.trail
       // What the result sizes the widget to
       readonly property real mainSize: rig.solvedSection?.sizes[1] ?? 0

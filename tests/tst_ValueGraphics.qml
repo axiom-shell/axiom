@@ -31,16 +31,60 @@ TestCase {
     compare(ValueGraphics.stackedFit(0, 14), 1, "no size known");
   }
 
-  function test_across() {
+  function test_depth() {
     // A 26 px bar at a 14 px font
-    fuzzyCompare(ValueGraphics.across("ring", false, 26, 14), 16.12, 1e-9, "the ring: 0.62 of the thickness");
-    fuzzyCompare(ValueGraphics.across("ring", true, 26, 14), 16.12, 1e-9, "on a vertical bar too");
-    fuzzyCompare(ValueGraphics.across("sparkline", false, 26, 14), 15.6, 1e-9, "the sparkline: inset 0.2 either side");
-    compare(ValueGraphics.across("sparkline", true, 26, 14), 26, "inset along a vertical bar: the whole thickness across");
-    fuzzyCompare(ValueGraphics.across("stacked", false, 30, 14, 30), 23.52, 1e-9, "stacked: two lines, 1.68 of the font");
-    fuzzyCompare(ValueGraphics.across("stacked", false, 20, 14, 20), 20, 1e-9, "fitted to a thin bar: its thickness");
-    fuzzyCompare(ValueGraphics.across("stacked", false, 26, 14, 22), 22, 1e-9, "fitted inside a 2 px outline on a 26 px bar");
+    fuzzyCompare(ValueGraphics.depth({
+      "style": "ring",
+      "vertical": false,
+      "thickness": 26,
+      "fontSize": 14
+    }), 16.12, 1e-9, "the ring: 0.62 of the thickness");
+    fuzzyCompare(ValueGraphics.depth({
+      "style": "ring",
+      "vertical": true,
+      "thickness": 26,
+      "fontSize": 14
+    }), 16.12, 1e-9, "on a vertical bar too");
+    fuzzyCompare(ValueGraphics.depth({
+      "style": "sparkline",
+      "vertical": false,
+      "thickness": 26,
+      "fontSize": 14
+    }), 15.6, 1e-9, "the sparkline: inset 0.2 either side");
+    compare(ValueGraphics.depth({
+      "style": "sparkline",
+      "vertical": true,
+      "thickness": 26,
+      "fontSize": 14
+    }), 26, "inset along a vertical bar: the whole thickness across");
+    fuzzyCompare(ValueGraphics.depth({
+      "style": "stacked",
+      "vertical": false,
+      "thickness": 30,
+      "fontSize": 14,
+      "room": 30
+    }), 23.52, 1e-9, "stacked: two lines, 1.68 of the font");
+    fuzzyCompare(ValueGraphics.depth({
+      "style": "stacked",
+      "vertical": false,
+      "thickness": 20,
+      "fontSize": 14,
+      "room": 20
+    }), 20, 1e-9, "fitted to a thin bar: its thickness");
+    fuzzyCompare(ValueGraphics.depth({
+      "style": "stacked",
+      "vertical": false,
+      "thickness": 26,
+      "fontSize": 14,
+      "room": 22
+    }), 22, 1e-9, "fitted inside a 2 px outline on a 26 px bar");
     for (const style of ["label", "icon", "fill", "segments", "pill", "ticker", ""])
-      compare(ValueGraphics.across(style, false, 26, 14, 26), 0, `${style}: a line at most`);
+      compare(ValueGraphics.depth({
+        "style": style,
+        "vertical": false,
+        "thickness": 26,
+        "fontSize": 14,
+        "room": 26
+      }), 0, `${style}: a line at most`);
   }
 }

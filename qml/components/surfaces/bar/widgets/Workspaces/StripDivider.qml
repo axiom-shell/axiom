@@ -18,7 +18,7 @@ SeparatorMark {
   style: root.barConfig.look.separators.style === "none" ? "line" : root.barConfig.look.separators.style
   color: root.barConfig.palette.separator
   thickness: root.barConfig.look.separators.thickness
-  length: WorkspaceCells.dividerLength(style, root.cell)
+  length: WorkspaceCells.dividerDepth(style, root.cell)
   vertical: root.barConfig.vertical
   width: root.barConfig.vertical ? root.cell : implicitWidth
   height: root.barConfig.vertical ? implicitHeight : root.cell

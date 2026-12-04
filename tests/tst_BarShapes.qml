@@ -9,30 +9,70 @@ TestCase {
 
   function test_separate_widgets_have_both_ends() {
     const s = BarShapes.segment({
-      "name": "arrow",
-      "ends": "shaped"
-    }, "separate", true, 1, 3, 30, 20);
+      "shape": {
+        "name": "arrow",
+        "ends": "shaped"
+      },
+      "grouping": "separate",
+      "opaque": true,
+      "index": 1,
+      "count": 3,
+      "thickness": 30,
+      "content": 20
+    });
     compare([s.startCap, s.endCap, s.back, s.lead, s.trail], ["arrowIn", "arrowOut", 0, 15, 10]);
     const r = BarShapes.segment({
-      "name": "rounded",
-      "ends": "shaped"
-    }, "separate", true, 0, 1, 30, 20);
+      "shape": {
+        "name": "rounded",
+        "ends": "shaped"
+      },
+      "grouping": "separate",
+      "opaque": true,
+      "index": 0,
+      "count": 1,
+      "thickness": 30,
+      "content": 20
+    });
     compare([r.startCap, r.endCap, r.lead, r.trail], ["round", "round", 0, 0]);
   }
 
   function test_merged_runs_cap_only_their_ends() {
     const first = BarShapes.segment({
-      "name": "slant",
-      "ends": "shaped"
-    }, "merged", true, 0, 3, 30, 20);
+      "shape": {
+        "name": "slant",
+        "ends": "shaped"
+      },
+      "grouping": "merged",
+      "opaque": true,
+      "index": 0,
+      "count": 3,
+      "thickness": 30,
+      "content": 20
+    });
     const middle = BarShapes.segment({
-      "name": "slant",
-      "ends": "shaped"
-    }, "merged", true, 1, 3, 30, 20);
+      "shape": {
+        "name": "slant",
+        "ends": "shaped"
+      },
+      "grouping": "merged",
+      "opaque": true,
+      "index": 1,
+      "count": 3,
+      "thickness": 30,
+      "content": 20
+    });
     const last = BarShapes.segment({
-      "name": "slant",
-      "ends": "shaped"
-    }, "merged", true, 2, 3, 30, 20);
+      "shape": {
+        "name": "slant",
+        "ends": "shaped"
+      },
+      "grouping": "merged",
+      "opaque": true,
+      "index": 2,
+      "count": 3,
+      "thickness": 30,
+      "content": 20
+    });
     compare([first.startCap, first.lead, first.trail], ["slant", 9, 0]);
     compare([middle.startCap, middle.endCap, middle.lead, middle.trail, middle.back], ["flat", "flat", 0, 0, 0]);
     compare([last.endCap, last.trail], ["slant", 9]);
@@ -40,53 +80,125 @@ TestCase {
 
   function test_levels_keep_their_own_caps() {
     const middle = BarShapes.segment({
-      "name": "capsule",
-      "ends": "shaped"
-    }, "merged", true, 1, 3, 30, 20);
+      "shape": {
+        "name": "capsule",
+        "ends": "shaped"
+      },
+      "grouping": "merged",
+      "opaque": true,
+      "index": 1,
+      "count": 3,
+      "thickness": 30,
+      "content": 20
+    });
     compare([middle.levelStartCap, middle.levelEndCap], ["capsule", "capsule"]);
     const first = BarShapes.segment({
-      "name": "rounded",
-      "ends": "shaped"
-    }, "merged", true, 0, 2, 30, 20);
+      "shape": {
+        "name": "rounded",
+        "ends": "shaped"
+      },
+      "grouping": "merged",
+      "opaque": true,
+      "index": 0,
+      "count": 2,
+      "thickness": 30,
+      "content": 20
+    });
     compare([first.levelStartCap, first.levelEndCap], ["round", "round"]);
     const lone = BarShapes.segment({
-      "name": "arrow",
-      "ends": "shaped"
-    }, "separate", true, 0, 1, 30, 20);
+      "shape": {
+        "name": "arrow",
+        "ends": "shaped"
+      },
+      "grouping": "separate",
+      "opaque": true,
+      "index": 0,
+      "count": 1,
+      "thickness": 30,
+      "content": 20
+    });
     compare([lone.levelStartCap, lone.levelEndCap], ["arrowIn", "arrowOut"]);
     const segment = BarShapes.segment({
-      "name": "arrow",
-      "ends": "shaped"
-    }, "powerline", false, 1, 3, 30, 20);
+      "shape": {
+        "name": "arrow",
+        "ends": "shaped"
+      },
+      "grouping": "powerline",
+      "opaque": false,
+      "index": 1,
+      "count": 3,
+      "thickness": 30,
+      "content": 20
+    });
     compare([segment.levelStartCap, segment.levelEndCap], ["arrowIn", "arrowOut"]);
   }
 
   function test_powerline_segments_overlap() {
     const first = BarShapes.segment({
-      "name": "arrow",
-      "ends": "shaped"
-    }, "powerline", true, 0, 2, 30, 20);
+      "shape": {
+        "name": "arrow",
+        "ends": "shaped"
+      },
+      "grouping": "powerline",
+      "opaque": true,
+      "index": 0,
+      "count": 2,
+      "thickness": 30,
+      "content": 20
+    });
     const second = BarShapes.segment({
-      "name": "arrow",
-      "ends": "shaped"
-    }, "powerline", true, 1, 2, 30, 20);
+      "shape": {
+        "name": "arrow",
+        "ends": "shaped"
+      },
+      "grouping": "powerline",
+      "opaque": true,
+      "index": 1,
+      "count": 2,
+      "thickness": 30,
+      "content": 20
+    });
     compare([first.startCap, first.endCap, first.back, first.lead], ["arrowIn", "arrowOut", 0, 15]);
     // Opaque: square, beneath the arrow before it
     compare([second.startCap, second.back, second.lead], ["flat", 15, 0]);
     compare(second.endCap, "arrowOut");
     // See-through: fitted against it instead
     compare(BarShapes.segment({
-      "name": "arrow",
-      "ends": "shaped"
-    }, "powerline", false, 1, 2, 30, 20).startCap, "arrowIn");
+      "shape": {
+        "name": "arrow",
+        "ends": "shaped"
+      },
+      "grouping": "powerline",
+      "opaque": false,
+      "index": 1,
+      "count": 2,
+      "thickness": 30,
+      "content": 20
+    }).startCap, "arrowIn");
     compare(BarShapes.segment({
-      "name": "rounded",
-      "ends": "shaped"
-    }, "powerline", false, 1, 2, 30, 20).startCap, "roundIn");
+      "shape": {
+        "name": "rounded",
+        "ends": "shaped"
+      },
+      "grouping": "powerline",
+      "opaque": false,
+      "index": 1,
+      "count": 2,
+      "thickness": 30,
+      "content": 20
+    }).startCap, "roundIn");
     compare(BarShapes.segment({
-      "name": "slant",
-      "ends": "shaped"
-    }, "powerline", false, 1, 2, 30, 20).startCap, "slant");
+      "shape": {
+        "name": "slant",
+        "ends": "shaped"
+      },
+      "grouping": "powerline",
+      "opaque": false,
+      "index": 1,
+      "count": 2,
+      "thickness": 30,
+      "content": 20
+    }).startCap, "slant");
   }
 
   // Content sits centred on what shows of a segment: from half a join
@@ -95,9 +207,17 @@ TestCase {
   function test_powerline_content_is_centred_on_what_shows() {
     const join = 15;
     const at = index => BarShapes.segment({
-        "name": "arrow",
-        "ends": "shaped"
-      }, "powerline", true, index, 3, 30, 20);
+        "shape": {
+          "name": "arrow",
+          "ends": "shaped"
+        },
+        "grouping": "powerline",
+        "opaque": true,
+        "index": index,
+        "count": 3,
+        "thickness": 30,
+        "content": 20
+      });
     const first = at(0), middle = at(1), last = at(2);
     compare([first.lead, first.trail], [15, join / 2]);
     compare([middle.lead, middle.trail], [0, join]);
@@ -109,13 +229,29 @@ TestCase {
   function test_run_ends() {
     const caps = (shape, ends, grouping) => {
       const first = BarShapes.segment({
-        "name": shape,
-        "ends": ends
-      }, grouping, true, 0, 2, 30, 20);
+        "shape": {
+          "name": shape,
+          "ends": ends
+        },
+        "grouping": grouping,
+        "opaque": true,
+        "index": 0,
+        "count": 2,
+        "thickness": 30,
+        "content": 20
+      });
       const last = BarShapes.segment({
-        "name": shape,
-        "ends": ends
-      }, grouping, true, 1, 2, 30, 20);
+        "shape": {
+          "name": shape,
+          "ends": ends
+        },
+        "grouping": grouping,
+        "opaque": true,
+        "index": 1,
+        "count": 2,
+        "thickness": 30,
+        "content": 20
+      });
       return [first.startCap, last.endCap, first.lead];
     };
     ["separate", "merged", "powerline"].forEach(grouping => {
@@ -128,78 +264,282 @@ TestCase {
     });
     // Rounded ends keep a powerline's joins, and its content centred
     const last = BarShapes.segment({
-      "name": "arrow",
-      "ends": "rounded"
-    }, "powerline", true, 1, 2, 30, 20);
+      "shape": {
+        "name": "arrow",
+        "ends": "rounded"
+      },
+      "grouping": "powerline",
+      "opaque": true,
+      "index": 1,
+      "count": 2,
+      "thickness": 30,
+      "content": 20
+    });
     compare([last.back, last.trail], [15, 7.5]);
   }
 
   function test_powerline_seams() {
     const opaque = BarShapes.segment({
-      "name": "rounded",
-      "ends": "shaped"
-    }, "powerline", true, 1, 3, 30, 20);
+      "shape": {
+        "name": "rounded",
+        "ends": "shaped"
+      },
+      "grouping": "powerline",
+      "opaque": true,
+      "index": 1,
+      "count": 3,
+      "thickness": 30,
+      "content": 20
+    });
     const clear = BarShapes.segment({
-      "name": "rounded",
-      "ends": "shaped"
-    }, "powerline", false, 1, 3, 30, 20);
+      "shape": {
+        "name": "rounded",
+        "ends": "shaped"
+      },
+      "grouping": "powerline",
+      "opaque": false,
+      "index": 1,
+      "count": 3,
+      "thickness": 30,
+      "content": 20
+    });
     compare([opaque.startSeam, opaque.endSeam], [false, false]);
     compare([clear.startSeam, clear.endSeam], [true, true]);
     const alone = BarShapes.segment({
-      "name": "rounded",
-      "ends": "shaped"
-    }, "separate", false, 0, 1, 30, 20);
+      "shape": {
+        "name": "rounded",
+        "ends": "shaped"
+      },
+      "grouping": "separate",
+      "opaque": false,
+      "index": 0,
+      "count": 1,
+      "thickness": 30,
+      "content": 20
+    });
     compare([alone.startSeam, alone.endSeam], [false, false]);
   }
 
   function test_shown_start_follows_the_cap_before() {
     compare(BarShapes.segment({
-      "name": "slant",
-      "ends": "shaped"
-    }, "powerline", true, 1, 2, 30, 20).shownStart, "slant");
+      "shape": {
+        "name": "slant",
+        "ends": "shaped"
+      },
+      "grouping": "powerline",
+      "opaque": true,
+      "index": 1,
+      "count": 2,
+      "thickness": 30,
+      "content": 20
+    }).shownStart, "slant");
     compare(BarShapes.segment({
-      "name": "arrow",
-      "ends": "shaped"
-    }, "powerline", true, 1, 2, 30, 20).shownStart, "arrowIn");
+      "shape": {
+        "name": "arrow",
+        "ends": "shaped"
+      },
+      "grouping": "powerline",
+      "opaque": true,
+      "index": 1,
+      "count": 2,
+      "thickness": 30,
+      "content": 20
+    }).shownStart, "arrowIn");
     compare(BarShapes.segment({
-      "name": "slant",
-      "ends": "shaped"
-    }, "merged", true, 1, 3, 30, 20).shownStart, "flat");
+      "shape": {
+        "name": "slant",
+        "ends": "shaped"
+      },
+      "grouping": "merged",
+      "opaque": true,
+      "index": 1,
+      "count": 3,
+      "thickness": 30,
+      "content": 20
+    }).shownStart, "flat");
     compare(BarShapes.segment({
-      "name": "slant",
-      "ends": "shaped"
-    }, "separate", true, 0, 1, 30, 20).shownStart, "slant");
+      "shape": {
+        "name": "slant",
+        "ends": "shaped"
+      },
+      "grouping": "separate",
+      "opaque": true,
+      "index": 0,
+      "count": 1,
+      "thickness": 30,
+      "content": 20
+    }).shownStart, "slant");
   }
 
   function test_contains_follows_the_caps() {
     // A parallelogram 100 by 30, its sides 10 deep: the top runs 10 to 100,
     // the bottom 0 to 90
-    verify(!BarShapes.contains(2, 1, 100, 30, "slant", "slant"));
-    verify(BarShapes.contains(2, 29, 100, 30, "slant", "slant"));
-    verify(BarShapes.contains(98, 1, 100, 30, "slant", "slant"));
-    verify(!BarShapes.contains(98, 29, 100, 30, "slant", "slant"));
+    verify(!BarShapes.contains({
+      "along": 2,
+      "acrossAt": 1,
+      "length": 100,
+      "depth": 30,
+      "startCap": "slant",
+      "endCap": "slant"
+    }));
+    verify(BarShapes.contains({
+      "along": 2,
+      "acrossAt": 29,
+      "length": 100,
+      "depth": 30,
+      "startCap": "slant",
+      "endCap": "slant"
+    }));
+    verify(BarShapes.contains({
+      "along": 98,
+      "acrossAt": 1,
+      "length": 100,
+      "depth": 30,
+      "startCap": "slant",
+      "endCap": "slant"
+    }));
+    verify(!BarShapes.contains({
+      "along": 98,
+      "acrossAt": 29,
+      "length": 100,
+      "depth": 30,
+      "startCap": "slant",
+      "endCap": "slant"
+    }));
     // An arrow's point and notch
-    verify(BarShapes.contains(1, 15, 100, 30, "arrowOut", "arrowOut"));
-    verify(!BarShapes.contains(1, 1, 100, 30, "arrowOut", "arrowOut"));
-    verify(!BarShapes.contains(1, 15, 100, 30, "arrowIn", "arrowOut"));
-    verify(BarShapes.contains(1, 1, 100, 30, "arrowIn", "arrowOut"));
-    verify(BarShapes.contains(50, 15, 100, 30, "flat", "flat"));
-    verify(!BarShapes.contains(50, 31, 100, 30, "flat", "flat"));
+    verify(BarShapes.contains({
+      "along": 1,
+      "acrossAt": 15,
+      "length": 100,
+      "depth": 30,
+      "startCap": "arrowOut",
+      "endCap": "arrowOut"
+    }));
+    verify(!BarShapes.contains({
+      "along": 1,
+      "acrossAt": 1,
+      "length": 100,
+      "depth": 30,
+      "startCap": "arrowOut",
+      "endCap": "arrowOut"
+    }));
+    verify(!BarShapes.contains({
+      "along": 1,
+      "acrossAt": 15,
+      "length": 100,
+      "depth": 30,
+      "startCap": "arrowIn",
+      "endCap": "arrowOut"
+    }));
+    verify(BarShapes.contains({
+      "along": 1,
+      "acrossAt": 1,
+      "length": 100,
+      "depth": 30,
+      "startCap": "arrowIn",
+      "endCap": "arrowOut"
+    }));
+    verify(BarShapes.contains({
+      "along": 50,
+      "acrossAt": 15,
+      "length": 100,
+      "depth": 30,
+      "startCap": "flat",
+      "endCap": "flat"
+    }));
+    verify(!BarShapes.contains({
+      "along": 50,
+      "acrossAt": 31,
+      "length": 100,
+      "depth": 30,
+      "startCap": "flat",
+      "endCap": "flat"
+    }));
     // Round caps, 100 by 30 (a half circle of radius 15): capsule and
     // roundOut cut the corners (15 in at the top and bottom edge, 0 at the
     // middle), roundIn bites the middle (15 in) and keeps the corners
     for (const cap of ["capsule", "roundOut"]) {
-      verify(!BarShapes.contains(5, 0, 100, 30, cap, cap));
-      verify(BarShapes.contains(20, 0, 100, 30, cap, cap));
-      verify(BarShapes.contains(1, 15, 100, 30, cap, cap));
-      verify(!BarShapes.contains(95, 0, 100, 30, cap, cap));
-      verify(BarShapes.contains(99, 15, 100, 30, cap, cap));
+      verify(!BarShapes.contains({
+        "along": 5,
+        "acrossAt": 0,
+        "length": 100,
+        "depth": 30,
+        "startCap": cap,
+        "endCap": cap
+      }));
+      verify(BarShapes.contains({
+        "along": 20,
+        "acrossAt": 0,
+        "length": 100,
+        "depth": 30,
+        "startCap": cap,
+        "endCap": cap
+      }));
+      verify(BarShapes.contains({
+        "along": 1,
+        "acrossAt": 15,
+        "length": 100,
+        "depth": 30,
+        "startCap": cap,
+        "endCap": cap
+      }));
+      verify(!BarShapes.contains({
+        "along": 95,
+        "acrossAt": 0,
+        "length": 100,
+        "depth": 30,
+        "startCap": cap,
+        "endCap": cap
+      }));
+      verify(BarShapes.contains({
+        "along": 99,
+        "acrossAt": 15,
+        "length": 100,
+        "depth": 30,
+        "startCap": cap,
+        "endCap": cap
+      }));
     }
-    verify(BarShapes.contains(1, 0, 100, 30, "roundIn", "roundIn"));
-    verify(!BarShapes.contains(10, 15, 100, 30, "roundIn", "roundIn"));
-    verify(BarShapes.contains(20, 15, 100, 30, "roundIn", "roundIn"));
-    verify(BarShapes.contains(99, 0, 100, 30, "roundIn", "roundIn"));
-    verify(!BarShapes.contains(90, 15, 100, 30, "roundIn", "roundIn"));
+    verify(BarShapes.contains({
+      "along": 1,
+      "acrossAt": 0,
+      "length": 100,
+      "depth": 30,
+      "startCap": "roundIn",
+      "endCap": "roundIn"
+    }));
+    verify(!BarShapes.contains({
+      "along": 10,
+      "acrossAt": 15,
+      "length": 100,
+      "depth": 30,
+      "startCap": "roundIn",
+      "endCap": "roundIn"
+    }));
+    verify(BarShapes.contains({
+      "along": 20,
+      "acrossAt": 15,
+      "length": 100,
+      "depth": 30,
+      "startCap": "roundIn",
+      "endCap": "roundIn"
+    }));
+    verify(BarShapes.contains({
+      "along": 99,
+      "acrossAt": 0,
+      "length": 100,
+      "depth": 30,
+      "startCap": "roundIn",
+      "endCap": "roundIn"
+    }));
+    verify(!BarShapes.contains({
+      "along": 90,
+      "acrossAt": 15,
+      "length": 100,
+      "depth": 30,
+      "startCap": "roundIn",
+      "endCap": "roundIn"
+    }));
   }
 
   function test_divider_cap_matches_the_shape_or_is_chosen() {
@@ -215,21 +555,63 @@ TestCase {
 
   function test_split_room_holds_the_divider_or_the_badge() {
     // Joined: the padding either side and the divider's depth
-    compare(BarShapes.splitRoom("joined", "flat", 30, 10, 6, 4), 20);
-    compare(BarShapes.splitRoom("joined", "slant", 30, 10, 6, 4), 30);
-    compare(BarShapes.splitRoom("joined", "arrowOut", 30, 10, 6, 4), 35);
+    compare(BarShapes.splitRoom({
+      "icon": "joined",
+      "cap": "flat",
+      "thickness": 30,
+      "padding": 10,
+      "spacing": 6,
+      "badgePad": 4
+    }), 20);
+    compare(BarShapes.splitRoom({
+      "icon": "joined",
+      "cap": "slant",
+      "thickness": 30,
+      "padding": 10,
+      "spacing": 6,
+      "badgePad": 4
+    }), 30);
+    compare(BarShapes.splitRoom({
+      "icon": "joined",
+      "cap": "arrowOut",
+      "thickness": 30,
+      "padding": 10,
+      "spacing": 6,
+      "badgePad": 4
+    }), 35);
     // A badge: its reach round the icon, then the usual spacing
-    compare(BarShapes.splitRoom("badge", "slant", 30, 10, 6, 4), 10);
+    compare(BarShapes.splitRoom({
+      "icon": "badge",
+      "cap": "slant",
+      "thickness": 30,
+      "padding": 10,
+      "spacing": 6,
+      "badgePad": 4
+    }), 10);
   }
 
   function test_split_part() {
     // Along a horizontal bar: the gap's middle after the head, the part
     // the head's length, the size across round the middle
-    const flat = BarShapes.splitPart(false, 8, 20, 10, 15, 12);
+    const flat = BarShapes.splitPart({
+      "vertical": false,
+      "start": 8,
+      "head": 20,
+      "room": 10,
+      "middle": 15,
+      "size": 12
+    });
     compare(flat.at, 33);
     compare([flat.part.x, flat.part.y, flat.part.width, flat.part.height], [8, 9, 20, 12]);
     // Down a vertical one: the same, turned
-    const tall = BarShapes.splitPart(true, 8, 20, 10, 15, 12);
+    const tall = BarShapes.splitPart({
+      "vertical": true,
+      "start": 8,
+      "head": 20,
+      "room": 10,
+      "middle": 15,
+      "size": 12
+    });
     compare(tall.at, 33);
     compare([tall.part.x, tall.part.y, tall.part.width, tall.part.height], [9, 8, 12, 20]);
   }
@@ -243,7 +625,13 @@ TestCase {
 
   function test_icon_text_split() {
     // hasIcon, hasText, leadRoom, leadAfterIcon, splitRoom
-    const row = (a, b, c, d, e) => BarShapes.iconTextSplit(a, b, c, d, e);
+    const row = (a, b, c, d, e) => BarShapes.iconTextSplit({
+        "hasIcon": a,
+        "hasText": b,
+        "leadRoom": c,
+        "leadAfterIcon": d,
+        "splitRoom": e
+      });
     // An icon and a label
     verify(row(true, true, 0, false, 10));
     // A ring before the icon, and a label
@@ -265,31 +653,61 @@ TestCase {
 
   function test_tab_caps_keep_no_room() {
     const lone = BarShapes.segment({
-      "name": "tab",
-      "ends": "shaped"
-    }, "separate", true, 0, 1, 30, 20);
+      "shape": {
+        "name": "tab",
+        "ends": "shaped"
+      },
+      "grouping": "separate",
+      "opaque": true,
+      "index": 0,
+      "count": 1,
+      "thickness": 30,
+      "content": 20
+    });
     compare([lone.startCap, lone.endCap, lone.lead, lone.trail, lone.back], ["tab", "tab", 0, 0, 0]);
     const middle = BarShapes.segment({
-      "name": "tab",
-      "ends": "shaped"
-    }, "merged", true, 1, 3, 30, 20);
+      "shape": {
+        "name": "tab",
+        "ends": "shaped"
+      },
+      "grouping": "merged",
+      "opaque": true,
+      "index": 1,
+      "count": 3,
+      "thickness": 30,
+      "content": 20
+    });
     compare([middle.startCap, middle.endCap, middle.levelStartCap], ["flat", "flat", "tab"]);
   }
 
   function test_tab_hits_reach_its_outer_edge() {
-    verify(BarShapes.contains(1, 1, 100, 30, "tab", "tab"));
-    verify(BarShapes.contains(99, 29, 100, 30, "tab", "tab"));
+    verify(BarShapes.contains({
+      "along": 1,
+      "acrossAt": 1,
+      "length": 100,
+      "depth": 30,
+      "startCap": "tab",
+      "endCap": "tab"
+    }));
+    verify(BarShapes.contains({
+      "along": 99,
+      "acrossAt": 29,
+      "length": 100,
+      "depth": 30,
+      "startCap": "tab",
+      "endCap": "tab"
+    }));
   }
 
   // An outline spec: what it leaves out is 0, false or null
   function test_outline_spec_fills_its_defaults() {
     compare(BarShapes.outline({
       "length": 80,
-      "across": 26,
+      "depth": 26,
       "startCap": "slant"
     }), {
       "length": 80,
-      "across": 26,
+      "depth": 26,
       "radius": 0,
       "startCap": "slant",
       "endCap": "flat",
@@ -300,10 +718,16 @@ TestCase {
       "startOpen": false,
       "endOpen": false
     });
-    const t = BarTabs.tab(6, 26, 0, true, [null, null]);
+    const t = BarTabs.tab({
+      "radius": 6,
+      "thickness": 26,
+      "fillet": 0,
+      "outerStart": true,
+      "limits": [null, null]
+    });
     const o = BarShapes.outline({
       "length": 80,
-      "across": 26,
+      "depth": 26,
       "radius": 6,
       "startCap": "tab",
       "endCap": "tab",
@@ -327,31 +751,63 @@ TestCase {
       "width": 40,
       "height": 26
     };
-    compare(BarShapes.boxRect(host, 0, 0, 0, false), host, "nothing past it");
-    compare(BarShapes.boxRect(host, 5, 0, 0, false), {
+    compare(BarShapes.boxRect({
+      "rect": host,
+      "back": 0,
+      "reachNear": 0,
+      "reachFar": 0,
+      "vertical": false
+    }), host, "nothing past it");
+    compare(BarShapes.boxRect({
+      "rect": host,
+      "back": 5,
+      "reachNear": 0,
+      "reachFar": 0,
+      "vertical": false
+    }), {
       "x": 5,
       "y": 2,
       "width": 45,
       "height": 26
     }, "back under the one before");
-    compare(BarShapes.boxRect(host, 5, 4, 0, false), {
+    compare(BarShapes.boxRect({
+      "rect": host,
+      "back": 5,
+      "reachNear": 4,
+      "reachFar": 0,
+      "vertical": false
+    }), {
       "x": 5,
       "y": -2,
       "width": 45,
       "height": 30
     }, "a tab from a top bar: out before its near side");
-    compare(BarShapes.boxRect(host, 0, 0, 4, false, 7), {
+    compare(BarShapes.boxRect({
+      "rect": host,
+      "back": 0,
+      "reachNear": 0,
+      "reachFar": 4,
+      "vertical": false,
+      "onward": 7
+    }), {
       "x": 10,
       "y": 2,
       "width": 47,
       "height": 30
     }, "a tab from a bottom bar, on past its end");
     compare(BarShapes.boxRect({
-      "x": 2,
-      "y": 10,
-      "width": 26,
-      "height": 40
-    }, 5, 4, 0, true, 7), {
+      "rect": {
+        "x": 2,
+        "y": 10,
+        "width": 26,
+        "height": 40
+      },
+      "back": 5,
+      "reachNear": 4,
+      "reachFar": 0,
+      "vertical": true,
+      "onward": 7
+    }), {
       "x": -2,
       "y": 5,
       "width": 30,
@@ -416,11 +872,19 @@ TestCase {
   function test_run_ends_keep_clear_of_the_curve_and_the_stroke() {
     const room = (name, outline, radius, grouping, index, count) => {
       const s = BarShapes.segment({
-        "name": name,
-        "ends": "shaped",
-        "radius": radius,
-        "outline": outline
-      }, grouping ?? "separate", false, index ?? 0, count ?? 1, 30, 20);
+        "shape": {
+          "name": name,
+          "ends": "shaped",
+          "radius": radius,
+          "outline": outline
+        },
+        "grouping": grouping ?? "separate",
+        "opaque": false,
+        "index": index ?? 0,
+        "count": count ?? 1,
+        "thickness": 30,
+        "content": 20
+      });
       return [s.lead, s.trail];
     };
     const solid = {
@@ -473,11 +937,19 @@ TestCase {
   function test_run_ends_keep_room_for_the_content_height() {
     const room = (name, outline, radius, content) => {
       const s = BarShapes.segment({
-        "name": name,
-        "ends": "shaped",
-        "radius": radius,
-        "outline": outline
-      }, "separate", false, 0, 1, 30, content);
+        "shape": {
+          "name": name,
+          "ends": "shaped",
+          "radius": radius,
+          "outline": outline
+        },
+        "grouping": "separate",
+        "opaque": false,
+        "index": 0,
+        "count": 1,
+        "thickness": 30,
+        "content": content
+      });
       return [s.lead, s.trail];
     };
     const double = {
@@ -502,18 +974,26 @@ TestCase {
   // content keeps no room there
   function test_uncapped_ends_keep_no_room() {
     const s = BarShapes.segment({
-      "name": "slant",
-      "ends": "shaped",
-      "radius": 8,
-      "outline": null,
-      "capped": false
-    }, "separate", false, 0, 1, 30, 20);
+      "shape": {
+        "name": "slant",
+        "ends": "shaped",
+        "radius": 8,
+        "outline": null,
+        "capped": false
+      },
+      "grouping": "separate",
+      "opaque": false,
+      "index": 0,
+      "count": 1,
+      "thickness": 30,
+      "content": 20
+    });
     compare([s.startCap, s.lead, s.trail], ["slant", 0, 0]);
   }
 
   function test_divider_gap() {
-    compare(BarShapes.dividerLength("line", 20), 10);
-    compare(BarShapes.dividerLength("chevron", 20), 12);
+    compare(BarShapes.dividerDepth("line", 20), 10);
+    compare(BarShapes.dividerDepth("chevron", 20), 12);
     // The divider's room along the bar, the margin either side
     compare(BarShapes.dividerGap("line", 2, 20, 2), 6);
     compare(BarShapes.dividerGap("dot", 2, 20, 3), 10);

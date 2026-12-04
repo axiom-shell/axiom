@@ -44,7 +44,7 @@ var rows = [
       { "at": 0, "state": { "bluetooth": ev("connected", [headset], 3) } }
     ]
   },
-  // ---- The radio (today's main) ----
+  // -- The radio (today's main) --
   {
     "name": "turned on: its icon, lit, never unusual",
     "steps": [
@@ -83,7 +83,7 @@ var rows = [
       { "at": 3000, "state": { "bluetooth": radio(true, ["MX Master"]) } }
     ]
   },
-  // ---- Devices ----
+  // -- Devices --
   {
     "name": "a device connected: its card, its icon, name and battery; the tile naming the connected",
     "steps": [

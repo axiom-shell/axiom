@@ -300,7 +300,14 @@ TestCase {
       "widgetShape": "slant"
     }).split;
     compare(s.cap, "slant", "match: the shape's");
-    compare(s.room, BarShapes.splitRoom("joined", "slant", 26, 6, 6, 4));
+    compare(s.room, BarShapes.splitRoom({
+      "icon": "joined",
+      "cap": "slant",
+      "thickness": 26,
+      "padding": 6,
+      "spacing": 6,
+      "badgePad": 4
+    }));
     compare(s.badgePad, 4);
     compare(root.look({
       "widgetStyle": "split"

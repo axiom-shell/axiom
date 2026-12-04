@@ -825,7 +825,7 @@ TestCase {
       root.settle([pill, pop]);
       // the pill's far stroke and its fringe under the popout (BarContainer's _farHole)
       const across = EdgeAttach.strokeHoleAcross(pill.farV - pill.half, pill.strokeWidth);
-      const hole = pill._rectFrom(pop.x + pop.coverStart - pill.x, across.start, pop.coverEnd - pop.coverStart, across.size);
+      const hole = pill.rectFrom(pop.x + pop.coverStart - pill.x, across.start, pop.coverEnd - pop.coverStart, across.size);
       return {
         "w": 180,
         "h": 110,
@@ -936,7 +936,7 @@ TestCase {
       }, left.farV + left.half, 0);
       root.settle([left, top]);
       const across = EdgeAttach.strokeHoleAcross(left.farV - left.half, left.strokeWidth);
-      const hole = left._rectFrom(0, across.start, 8 + Math.floor(top.joinCover), across.size);
+      const hole = left.rectFrom(0, across.start, 8 + Math.floor(top.joinCover), across.size);
       return {
         "w": 180,
         "h": 110,
@@ -978,12 +978,12 @@ TestCase {
       const o = SurfaceContext.opening(0, wallOuter - sw);
       const from = Math.max(o.start, pill.y);
       // (it stops a pixel short of the wall: BarContainer's farEnd)
-      const band = pill._rectFrom(from - pill.y, across.start, o.end - 1 - from, across.size);
+      const band = pill.rectFrom(from - pill.y, across.start, o.end - 1 - from, across.size);
       // the corner under the wall, from where the popout's copy begins across the stroke (the pill's strokeHoles)
-      const far = pill._rectFrom(0, pill.farV, 0, 0);
+      const far = pill.rectFrom(0, pill.farV, 0, 0);
       const v = pill.farV + (pop.x - pill.x - far.x);
       const boxEnd = pill.alongLength - pill.endMargin;
-      const corner = pill._rectFrom(o.end - 1 - pill.y, v, boxEnd + 1 - (o.end - 1 - pill.y), pill.farV + pill.half + 1 - v);
+      const corner = pill.rectFrom(o.end - 1 - pill.y, v, boxEnd + 1 - (o.end - 1 - pill.y), pill.farV + pill.half + 1 - v);
       // the wall's rows, from its inner edge to the row past its outer edge
       const wallRows = Qt.rect(pill.x + corner.x, pill.y + corner.y + 1, corner.width, corner.height - 1);
       compare(wallRows.y, wallOuter - sw);
@@ -1027,10 +1027,10 @@ TestCase {
       const across = EdgeAttach.strokeHoleAcross(pill.farV - pill.half, pill.strokeWidth);
       const o = SurfaceContext.opening(wallOuter + sw, pill.y + pill.alongLength);
       // (it starts a pixel past the wall: BarContainer's farStart)
-      const band = pill._rectFrom(o.start + 1 - pill.y, across.start, o.end - o.start - 1, across.size);
-      const far = pill._rectFrom(0, pill.farV, 0, 0);
+      const band = pill.rectFrom(o.start + 1 - pill.y, across.start, o.end - o.start - 1, across.size);
+      const far = pill.rectFrom(0, pill.farV, 0, 0);
       const v = pill.farV + (pop.x - pill.x - far.x);
-      const corner = pill._rectFrom(pill.startMargin - 1, v, o.start + 1 - pill.y - pill.startMargin + 1, pill.farV + pill.half + 1 - v);
+      const corner = pill.rectFrom(pill.startMargin - 1, v, o.start + 1 - pill.y - pill.startMargin + 1, pill.farV + pill.half + 1 - v);
       return {
         "w": 180,
         "h": 110,
@@ -1878,7 +1878,7 @@ TestCase {
       pill.x = data.left - pill.boxRect.x;
       pop.x = data.left - pop.boxRect.x;
       const along = EdgeAttach.strokeHoleAlong(pop.x + pop.coverStart - pill.x, pop.x + pop.coverEnd - pill.x, pill.startMargin, pill.alongLength - pill.endMargin);
-      lower = root.attachedSpec(pill, "bar", black, root.line(1), [pill._rectFrom(along.start, across.start, along.end - along.start, across.size)]);
+      lower = root.attachedSpec(pill, "bar", black, root.line(1), [pill.rectFrom(along.start, across.start, along.end - along.start, across.size)]);
       top = pill.y + pill.boxRect.y + pill.filletRadius + 3;
     } else {
       const iy = 4, ih = 18;

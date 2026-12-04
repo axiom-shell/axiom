@@ -43,7 +43,12 @@ TestCase {
   }
 
   function test_allocate_fits() {
-    const a = BarSizes.allocate([Fixtures.measure(40), Fixtures.measure(60)], [true, true], 200, 4);
+    const a = BarSizes.allocate({
+      "measures": [Fixtures.measure(40), Fixtures.measure(60)],
+      "shown": [true, true],
+      "maxLength": 200,
+      "spacing": 4
+    });
     compare(a.sizes, [40, 60]);
     compare(a.offsets, [0, 44]);
     compare(a.visible, [true, true]);
@@ -51,18 +56,33 @@ TestCase {
 
   function test_allocate_squeezes_elastic() {
     // 100 preferred + spacing 0 in 80: the elastic one gives 20 of its 50
-    const a = BarSizes.allocate([Fixtures.measure(50), Fixtures.measure(50, 0)], [true, true], 80, 0);
+    const a = BarSizes.allocate({
+      "measures": [Fixtures.measure(50), Fixtures.measure(50, 0)],
+      "shown": [true, true],
+      "maxLength": 80,
+      "spacing": 0
+    });
     compare(a.sizes, [50, 30]);
   }
 
   function test_allocate_hides_lowest_priority() {
-    const a = BarSizes.allocate([Fixtures.measure(50, 50, 1), Fixtures.measure(50, 50, 0)], [true, true], 60, 0);
+    const a = BarSizes.allocate({
+      "measures": [Fixtures.measure(50, 50, 1), Fixtures.measure(50, 50, 0)],
+      "shown": [true, true],
+      "maxLength": 60,
+      "spacing": 0
+    });
     compare(a.visible, [true, false]);
     compare(a.sizes, [50, 0]);
   }
 
   function test_allocate_respects_shown() {
-    const a = BarSizes.allocate([Fixtures.measure(40), Fixtures.measure(60), Fixtures.measure(20)], [true, false, true], 200, 4);
+    const a = BarSizes.allocate({
+      "measures": [Fixtures.measure(40), Fixtures.measure(60), Fixtures.measure(20)],
+      "shown": [true, false, true],
+      "maxLength": 200,
+      "spacing": 4
+    });
     compare(a.sizes, [40, 0, 20]);
     compare(a.offsets, [0, 44, 44]);
   }
@@ -70,26 +90,51 @@ TestCase {
   function test_allocate_spacers_take_the_room() {
     // 200 for 40 + 60 and one gap: the spacer between takes the other 96,
     // in the gap after the first widget
-    const a = BarSizes.allocate([Fixtures.measure(40), Fixtures.spacer(), Fixtures.measure(60)], [true, true, true], 200, 4);
+    const a = BarSizes.allocate({
+      "measures": [Fixtures.measure(40), Fixtures.spacer(), Fixtures.measure(60)],
+      "shown": [true, true, true],
+      "maxLength": 200,
+      "spacing": 4
+    });
     compare(a.sizes, [40, 96, 60]);
     compare(a.offsets, [0, 44, 140]);
     // Two share it, the remainder to the last
-    const two = BarSizes.allocate([Fixtures.spacer(), Fixtures.measure(40), Fixtures.spacer(), Fixtures.measure(60)], [true, true, true, true], 200, 4);
+    const two = BarSizes.allocate({
+      "measures": [Fixtures.spacer(), Fixtures.measure(40), Fixtures.spacer(), Fixtures.measure(60)],
+      "shown": [true, true, true, true],
+      "maxLength": 200,
+      "spacing": 4
+    });
     compare(two.sizes, [48, 40, 48, 60]);
     compare(two.offsets, [0, 48, 92, 140]);
-    const odd = BarSizes.allocate([Fixtures.spacer(), Fixtures.measure(40), Fixtures.spacer()], [true, true, true], 101, 4);
+    const odd = BarSizes.allocate({
+      "measures": [Fixtures.spacer(), Fixtures.measure(40), Fixtures.spacer()],
+      "shown": [true, true, true],
+      "maxLength": 101,
+      "spacing": 4
+    });
     compare(odd.sizes, [30, 40, 31]);
     compare(odd.offsets, [0, 30, 70]);
   }
 
   function test_allocate_collapsed_spacer_leaves_one_gap() {
     // Crowded: the spacer keeps its minimum gap (0), one gap between
-    const a = BarSizes.allocate([Fixtures.measure(40, 20), Fixtures.spacer(), Fixtures.measure(60)], [true, true, true], 90, 4);
+    const a = BarSizes.allocate({
+      "measures": [Fixtures.measure(40, 20), Fixtures.spacer(), Fixtures.measure(60)],
+      "shown": [true, true, true],
+      "maxLength": 90,
+      "spacing": 4
+    });
     compare(a.visible, [true, true, true]);
     compare(a.sizes[1], 0);
     compare(a.offsets[2], a.sizes[0] + 4);
     // A spacer is never the one hidden
-    const b = BarSizes.allocate([Fixtures.measure(40), Fixtures.spacer(10), Fixtures.measure(60, 60, 1)], [true, true, true], 80, 4);
+    const b = BarSizes.allocate({
+      "measures": [Fixtures.measure(40), Fixtures.spacer(10), Fixtures.measure(60, 60, 1)],
+      "shown": [true, true, true],
+      "maxLength": 80,
+      "spacing": 4
+    });
     compare(b.visible, [false, true, true]);
   }
 
@@ -247,14 +292,26 @@ TestCase {
   }
 
   function test_allocate_weights() {
-    const a = BarSizes.allocate([Fixtures.measure(10), Fixtures.spacer(), Fixtures.measure(10), Fixtures.spacer(), Fixtures.measure(10)], [true, true, true, true, true], 130, 0, [0, 30, 0, 70, 0]);
+    const a = BarSizes.allocate({
+      "measures": [Fixtures.measure(10), Fixtures.spacer(), Fixtures.measure(10), Fixtures.spacer(), Fixtures.measure(10)],
+      "shown": [true, true, true, true, true],
+      "maxLength": 130,
+      "spacing": 0,
+      "weights": [0, 30, 0, 70, 0]
+    });
     compare(a.sizes, [10, 30, 10, 70, 10]);
     // No weight: no room
-    compare(BarSizes.allocate([Fixtures.measure(10), Fixtures.spacer(), Fixtures.measure(10)], [true, true, true], 100, 0, [0, 0, 0]).sizes, [10, 0, 10]);
+    compare(BarSizes.allocate({
+      "measures": [Fixtures.measure(10), Fixtures.spacer(), Fixtures.measure(10)],
+      "shown": [true, true, true],
+      "maxLength": 100,
+      "spacing": 0,
+      "weights": [0, 0, 0]
+    }).sizes, [10, 0, 10]);
   }
 
   function test_insets() {
-    const c = Fixtures.runContext("slant", "powerline");
+    const c = Fixtures.runLook("slant", "powerline");
     const section = {
       "first": 0,
       "last": 2,
@@ -265,40 +322,72 @@ TestCase {
       "index": 0,
       "count": 2
     };
-    const s = BarShapes.segment(c.shape, "powerline", false, 0, 2, 30, 14);
-    compare(BarSizes.insets(c, place, {
-      "background": true,
-      "segments": false,
-      "fills": false,
-      "contentAcross": 14
-    }, 0, section), {
+    const s = BarShapes.segment({
+      "shape": c.shape,
+      "grouping": "powerline",
+      "opaque": false,
+      "index": 0,
+      "count": 2,
+      "thickness": 30,
+      "content": 14
+    });
+    compare(BarSizes.insets({
+      "runLook": c,
+      "place": place,
+      "host": {
+        "background": true,
+        "segments": false,
+        "fills": false,
+        "contentDepth": 14
+      },
+      "index": 0,
+      "section": section
+    }), {
       "lead": s.lead,
       "trail": s.trail
     }, "a background: its caps' room");
-    compare(BarSizes.insets(c, place, {
-      "background": true,
-      "segments": true,
-      "fills": false
-    }, 0, section), {
+    compare(BarSizes.insets({
+      "runLook": c,
+      "place": place,
+      "host": {
+        "background": true,
+        "segments": true,
+        "fills": false
+      },
+      "index": 0,
+      "section": section
+    }), {
       "lead": 0,
       "trail": 0
     }, "its parts as segments keep their own");
     // A widget whose icon is drawn larger (Battery's 1.1) keeps its caps'
     // room at the icon's height: a capsule's curve is further in there
-    const capsule = Fixtures.runContext("capsule", "separate");
+    const capsule = Fixtures.runLook("capsule", "separate");
     const tall = {
       "background": true,
       "segments": false,
       "fills": false,
-      "contentAcross": 14 * 1.1
+      "contentDepth": 14 * 1.1
     };
-    compare(BarSizes.insets(capsule, null, tall, 0, section), {
+    compare(BarSizes.insets({
+      "runLook": capsule,
+      "place": null,
+      "host": tall,
+      "index": 0,
+      "section": section
+    }), {
       "lead": 3,
       "trail": 3
     }, "a larger icon: its caps' room at its height");
-    compare(BarSizes.insets(capsule, null, Object.assign({}, tall, {
-      "contentAcross": 14
-    }), 0, section), {
+    compare(BarSizes.insets({
+      "runLook": capsule,
+      "place": null,
+      "host": Object.assign({}, tall, {
+        "contentDepth": 14
+      }),
+      "index": 0,
+      "section": section
+    }), {
       "lead": 2,
       "trail": 2
     }, "at the bar's font size");
@@ -306,56 +395,122 @@ TestCase {
     // but for its box's inset (the inner gap), so at an arrow's point
     // (26 thick, a 14 px font) they keep the room their height needs, not
     // a label's
-    const arrow = Fixtures.runContext("arrow", "separate", false, 26);
+    const arrow = Fixtures.runLook("arrow", "separate", false, 26);
     const cells = gap => ({
           "background": true,
           "segments": false,
           "fills": false,
-          "contentAcross": 26 - 2 * gap
+          "contentDepth": 26 - 2 * gap
         });
-    compare(BarSizes.insets(arrow, null, cells(0), 0, section), {
+    compare(BarSizes.insets({
+      "runLook": arrow,
+      "place": null,
+      "host": cells(0),
+      "index": 0,
+      "section": section
+    }), {
       "lead": 13,
       "trail": 13
     }, "cells the bar's whole thickness: clear of the point's side");
-    compare(BarSizes.insets(arrow, null, cells(2), 0, section), {
+    compare(BarSizes.insets({
+      "runLook": arrow,
+      "place": null,
+      "host": cells(2),
+      "index": 0,
+      "section": section
+    }), {
       "lead": 13,
       "trail": 11
     }, "cells inset by an inner gap of 2");
-    compare(BarSizes.insets(arrow, null, Object.assign({}, cells(0), {
-      "contentAcross": 14
-    }), 0, section).trail, 7, "a label at the font size: less");
+    compare(BarSizes.insets({
+      "runLook": arrow,
+      "place": null,
+      "host": Object.assign({}, cells(0), {
+        "contentDepth": 14
+      }),
+      "index": 0,
+      "section": section
+    }).trail, 7, "a label at the font size: less");
     // On a vertical bar a label is turned along it: one line across, as
     // on a horizontal bar, so a capsule's end keeps what it keeps there
-    const capsule26 = Fixtures.runContext("capsule", "separate", false, 26);
+    const capsule26 = Fixtures.runLook("capsule", "separate", false, 26);
     const label = {
       "background": true,
       "segments": false,
       "fills": false,
-      "contentAcross": 14
+      "contentDepth": 14
     };
-    compare(BarSizes.insets(capsule26, null, label, 0, section), {
+    compare(BarSizes.insets({
+      "runLook": capsule26,
+      "place": null,
+      "host": label,
+      "index": 0,
+      "section": section
+    }), {
       "lead": 3,
       "trail": 3
     }, "a vertical bar's label: a horizontal one's room, not the thickness's");
     // A display style's graphic reaching further across than a line
-    // (ValueGraphics.across, as BarWidget's contentAcross takes it)
+    // (ValueGraphics.depth, as BarWidget's contentDepth takes it)
     // keeps its caps' room at its extent: 26 px bars at a 14 px font
     const graphic = style => Object.assign({}, label, {
-        "contentAcross": Math.max(14, ValueGraphics.across(style, false, 26, 14, 26))
+        "contentDepth": Math.max(14, ValueGraphics.depth({
+          "style": style,
+          "vertical": false,
+          "thickness": 26,
+          "fontSize": 14,
+          "room": 26
+        }))
       });
-    compare(BarSizes.insets(arrow, null, graphic("fill"), 0, section).trail, 7, "a fill: no taller than a line, a label's room");
-    compare(BarSizes.insets(arrow, null, graphic("ring"), 0, section).trail, 9, "a ring, 0.62 of the thickness: clear of the arrow's side");
-    compare(BarSizes.insets(arrow, null, graphic("sparkline"), 0, section).trail, 8, "a sparkline, inset 0.2 either side");
-    compare(BarSizes.insets(arrow, null, graphic("stacked"), 0, section).trail, 12, "stacked's two lines");
-    compare(BarSizes.insets(capsule26, null, graphic("stacked"), 0, section), {
+    compare(BarSizes.insets({
+      "runLook": arrow,
+      "place": null,
+      "host": graphic("fill"),
+      "index": 0,
+      "section": section
+    }).trail, 7, "a fill: no taller than a line, a label's room");
+    compare(BarSizes.insets({
+      "runLook": arrow,
+      "place": null,
+      "host": graphic("ring"),
+      "index": 0,
+      "section": section
+    }).trail, 9, "a ring, 0.62 of the thickness: clear of the arrow's side");
+    compare(BarSizes.insets({
+      "runLook": arrow,
+      "place": null,
+      "host": graphic("sparkline"),
+      "index": 0,
+      "section": section
+    }).trail, 8, "a sparkline, inset 0.2 either side");
+    compare(BarSizes.insets({
+      "runLook": arrow,
+      "place": null,
+      "host": graphic("stacked"),
+      "index": 0,
+      "section": section
+    }).trail, 12, "stacked's two lines");
+    compare(BarSizes.insets({
+      "runLook": capsule26,
+      "place": null,
+      "host": graphic("stacked"),
+      "index": 0,
+      "section": section
+    }), {
       "lead": 8,
       "trail": 8
     }, "stacked's two lines at a capsule's curve: further in than a label's 3");
     // A module declaring nothing fills the thickness (BarWidgetHost's
     // fallback): the capsule's whole curve
-    compare(BarSizes.insets(capsule26, null, Object.assign({}, label, {
-      "contentAcross": undefined
-    }), 0, section), {
+    compare(BarSizes.insets({
+      "runLook": capsule26,
+      "place": null,
+      "host": Object.assign({}, label, {
+        "contentDepth": undefined
+      }),
+      "index": 0,
+      "section": section
+    }), {
       "lead": 13,
       "trail": 13
     }, "none given: the bar's thickness");
@@ -364,27 +519,57 @@ TestCase {
       "segments": false,
       "fills": false
     };
-    compare(BarSizes.insets(c, null, loose, 1, section), {
+    compare(BarSizes.insets({
+      "runLook": c,
+      "place": null,
+      "host": loose,
+      "index": 1,
+      "section": section
+    }), {
       "lead": 6,
       "trail": 6
     }, "no background in a powerline: the loose gap");
-    compare(BarSizes.insets(c, null, loose, 0, section), {
+    compare(BarSizes.insets({
+      "runLook": c,
+      "place": null,
+      "host": loose,
+      "index": 0,
+      "section": section
+    }), {
       "lead": 0,
       "trail": 6
     }, "none at the section's start");
-    compare(BarSizes.insets(c, null, loose, 0, Object.assign({}, section, {
-      "startJoined": true
-    })), {
+    compare(BarSizes.insets({
+      "runLook": c,
+      "place": null,
+      "host": loose,
+      "index": 0,
+      "section": Object.assign({}, section, {
+        "startJoined": true
+      })
+    }), {
       "lead": 6,
       "trail": 6
     }, "unless it joins there");
-    compare(BarSizes.insets(c, null, Object.assign({}, loose, {
-      "fills": true
-    }), 1, section), {
+    compare(BarSizes.insets({
+      "runLook": c,
+      "place": null,
+      "host": Object.assign({}, loose, {
+        "fills": true
+      }),
+      "index": 1,
+      "section": section
+    }), {
       "lead": 0,
       "trail": 0
     }, "a spacer keeps none");
-    compare(BarSizes.insets(Fixtures.runContext("slant", "merged"), null, loose, 1, section), {
+    compare(BarSizes.insets({
+      "runLook": Fixtures.runLook("slant", "merged"),
+      "place": null,
+      "host": loose,
+      "index": 1,
+      "section": section
+    }), {
       "lead": 0,
       "trail": 0
     }, "no loose gap off a powerline");

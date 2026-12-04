@@ -8,7 +8,7 @@ import qs.components.methods
 // the request's bar and answers its sections (BarSectionLayout.sectionsOf)
 // from the widgets' measures and the groups of widgets drawn in them
 // (BarPills.groupSpans, groupsMergeWithin), the
-// pills, islands, shapes and tabs they make (restPills, restShapes,
+// pills (an island bar's islands too), shapes and tabs they make (restPills, shapesOf,
 // BarEnds.tabBounds) with what drawing them needs (`drawnInputs`),
 // `endMargins` and `islandLimits` (what the bar's ends keep clear), and the
 // one place the measures are put in order.
@@ -167,7 +167,7 @@ QtObject {
   }
 
   // What the bar's pills, islands and tabs are drawn from, decided once:
-  // `{ barConfig, start, length, pills, islands, tabs, connectorGap,
+  // `{ barConfig, start, length, pills, island, hasTabs, connectorGap,
   // mergeGap, pillGap, joinReach, joinable, islandGap, islandPills, tabOpts,
   // radii, pillReach }`. `start` is where the bar starts along its edge in
   // screen px; a pill whose end comes within `joinReach` of an unheld end
@@ -187,8 +187,8 @@ QtObject {
       "start": request.start,
       "length": request.length,
       "pills": barConfig.pills,
-      "islands": barConfig.island,
-      "tabs": barConfig.look.shape.name === "tab",
+      "island": barConfig.island,
+      "hasTabs": barConfig.look.shape.name === "tab",
       "connectorGap": env.connectorGap,
       "mergeGap": barConfig.mergeGap,
       "pillGap": barConfig.pillGap,
@@ -204,11 +204,12 @@ QtObject {
     }, root._pillRadiiOf(input));
   }
 
-  // A bar's `drawnInputs` and its pills, islands, their shapes and tabs at
-  // rest over its groups (BarPills.pillRects on a pill bar, islandRects on a
-  // floating one, none elsewhere; the shapes as drawn, stretchIslands with no
-  // stretch), with where islands may reach (islandLimits): `{ drawnInputs,
-  // pills, islands, shapes, tabs, islandStart, islandEnd }`, from `{
+  // A bar's `drawnInputs` and its pills (an island bar's islands, `island`
+  // true), their shapes and tabs at rest over its groups (BarPills.pillRects
+  // on a pill bar, islandRects on a floating one, none elsewhere; the shapes
+  // as drawn, stretchIslands with no stretch), with where islands may reach
+  // (islandLimits): `{ drawnInputs, pills, shapes, tabs, islandStart,
+  // islandEnd }`, from `{
   // barConfig, request, env, margin, grouped (_groupsOf) }`
   function _pillsOf(input) {
     const {
@@ -224,34 +225,47 @@ QtObject {
       "length": request.length
     });
     let rects = [];
-    if (inputs.islands)
-      rects = BarPills.islandRects(grouped.groups, inputs.islandGap, limits.islandStart, limits.islandEnd, !inputs.islandPills);
+    if (inputs.island)
+      rects = BarPills.islandRects({
+        "groups": grouped.groups,
+        "gap": inputs.islandGap,
+        "limitStart": limits.islandStart,
+        "limitEnd": limits.islandEnd,
+        "whole": !inputs.islandPills
+      });
     else if (inputs.pills)
-      rects = BarPills.pillRects(grouped.groups, inputs.pillGap, 2 * inputs.connectorGap, inputs.joinReach, inputs.length, inputs.joinable);
+      rects = BarPills.pillRects({
+        "groups": grouped.groups,
+        "gap": inputs.pillGap,
+        "apart": 2 * inputs.connectorGap,
+        "reach": inputs.joinReach,
+        "length": inputs.length,
+        "joinable": inputs.joinable
+      });
     const drawn = BarPills.stretchIslands(rects, [], inputs.mergeGap);
-    const bounded = inputs.islands ? drawn : [];
+    const bounded = inputs.island ? drawn : [];
     const shared = {
       "groups": grouped.groups,
       "spans": grouped.groupSpans
     };
     return {
       "drawnInputs": inputs,
-      "pills": inputs.pills ? BarPills.restPills(Object.assign({
+      "pills": BarPills.restPills(Object.assign({
         "rects": rects,
-        "start": inputs.start
-      }, shared)) : [],
-      "islands": inputs.islands ? rects : [],
-      "shapes": BarPills.restShapes(Object.assign({
+        "start": inputs.start,
+        "island": inputs.island
+      }, shared)),
+      "shapes": BarPills.shapesOf(Object.assign({
         "rects": drawn,
         "inputs": inputs
       }, shared)),
-      "tabs": inputs.tabs ? BarEnds.tabBounds(inputs.barConfig, inputs.length, bounded, inputs.tabOpts) : [],
+      "tabs": inputs.hasTabs ? BarEnds.tabBounds(inputs.barConfig, inputs.length, bounded, inputs.tabOpts) : [],
       "islandStart": limits.islandStart,
       "islandEnd": limits.islandEnd
     };
   }
 
-  // What a bar draws when it draws nothing: no pills, islands, shapes or
+  // What a bar draws when it draws nothing: no pills, shapes or
   // tabs, nothing decided to draw them with (`drawnInputs` null) and islands
   // free to reach the whole `request.length`, as `_pillsOf` answers (a
   // preview, whose record has no `band`, and a bar the model lacks)
@@ -259,7 +273,6 @@ QtObject {
     return {
       "drawnInputs": null,
       "pills": [],
-      "islands": [],
       "shapes": [],
       "tabs": [],
       "islandStart": 0,
@@ -290,14 +303,14 @@ QtObject {
   }
 
   // The bar `request.id` names in `model.bars` laid out at rest: `{ sections,
-  // groupSpans, groups, rules, pills, islands, shapes, tabs, drawnInputs,
+  // groupSpans, groups, rules, pills, shapes, tabs, drawnInputs,
   // endMargins, islandStart, islandEnd, problems }`, the groups of widgets
   // joined where they are at most the bar's `mergeGap` apart (`rules.groups`)
-  // and the pills or islands they make in screen px; with no such bar, no
-  // sections, groups, pills or `drawnInputs` (null) and no rule for them
-  // (`rules.groups` null), nothing kept clear at either end and an
+  // and the pills (or islands, `island` true) they make in screen px; with
+  // no such bar, no sections, groups, pills or `drawnInputs` (null) and no
+  // rule for them (`rules.groups` null), nothing kept clear at either end and an
   // `unknownBar` problem; a `request.preview` lays out one section alone
-  // (BarSectionLayout.previewSectionAlone), with no pills, islands, shapes or
+  // (BarSectionLayout.previewSectionAlone), with no pills, shapes or
   // tabs and nothing kept clear at either end
   function restLayoutOf(input) {
     const {

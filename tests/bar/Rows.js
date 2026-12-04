@@ -646,10 +646,7 @@ var rows = [
             {
               "pillId": "right:0"
             }
-          ],
-          "islands": {
-            "$count": 0
-          }
+          ]
         }
       },
       {
@@ -682,14 +679,16 @@ var rows = [
   },
   {
     "id": "BAR-26",
-    "why": "a floating bar's island has its shape: where it lies along the edge and across it, in screen px, with the surfaces' corner radius",
+    "why": "a floating bar's island is a pill flagged `island`, and has its shape: where it lies along the edge and across it, in screen px, with the surfaces' corner radius",
     "call": "solve",
     "fixture": "topIslandChain",
     "expect": {
-      "islands": [
+      "pills": [
         {
+          "id": "left:0",
           "start": 11,
-          "length": 2540
+          "end": 2551,
+          "island": true
         }
       ],
       "shapes": [
@@ -704,10 +703,7 @@ var rows = [
             "end": 12
           }
         }
-      ],
-      "pills": {
-        "$count": 0
-      }
+      ]
     }
   },
   {
@@ -873,7 +869,7 @@ var rows = [
                 "hasContent": true,
                 "hasBackground": true,
                 "segments": false,
-                "contentAcross": 14
+                "contentDepth": 14
               },
               {
                 "screenName": "DP-1",
@@ -889,7 +885,7 @@ var rows = [
                 "hasContent": true,
                 "hasBackground": true,
                 "segments": true,
-                "contentAcross": 26
+                "contentDepth": 26
               },
               {
                 "screenName": "DP-1",
@@ -905,7 +901,7 @@ var rows = [
                 "hasContent": true,
                 "hasBackground": true,
                 "segments": false,
-                "contentAcross": 14
+                "contentDepth": 14
               },
               {
                 "screenName": "DP-1",
@@ -921,7 +917,7 @@ var rows = [
                 "hasContent": false,
                 "hasBackground": false,
                 "segments": false,
-                "contentAcross": 26
+                "contentDepth": 26
               }
             ]
           }
@@ -1110,7 +1106,7 @@ var rows = [
   },
   {
     "id": "BAR-36",
-    "why": "a preview lays its one section out alone: from the bar's start, no bound on its length, joined to nothing, nothing kept clear and nothing drawn (no pills, islands, shapes, tabs or what they are drawn from), and says so on every section",
+    "why": "a preview lays its one section out alone: from the bar's start, no bound on its length, joined to nothing, nothing kept clear and nothing drawn (no pills, shapes, tabs or what they are drawn from), and says so on every section",
     "call": "solve",
     "fixture": "lonePreviewChain",
     "expect": {
@@ -1144,9 +1140,6 @@ var rows = [
         }
       ],
       "pills": {
-        "$count": 0
-      },
-      "islands": {
         "$count": 0
       },
       "shapes": {

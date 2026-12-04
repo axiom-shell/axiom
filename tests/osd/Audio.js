@@ -75,7 +75,7 @@ var rows = [
       { "at": 0, "state": start() }
     ]
   },
-  // ---- Mutes ----
+  // -- Mutes --
   {
     "name": "the output muted: the bar, and its device's icon struck through",
     "options": opts,
@@ -149,7 +149,7 @@ var rows = [
         "expect": [{ "key": "microphone", "show": "tile", "host": "ring" }] }
     ]
   },
-  // ---- Levels ----
+  // -- Levels --
   {
     "name": "the system volume: the bars",
     "options": opts,
@@ -238,7 +238,7 @@ var rows = [
         "expect": { "key": "master", "show": "level" } }
     ]
   },
-  // ---- Device switches ----
+  // -- Device switches --
   {
     "name": "the output switched to another device: its card",
     "options": opts,

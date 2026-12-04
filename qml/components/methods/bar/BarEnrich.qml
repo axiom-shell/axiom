@@ -56,9 +56,15 @@ QtObject {
     bar.trim = root.reserveTrim(bar, gapsOut[basis.edge] ?? 0);
     // The one fillet radius its flared tabs share (BarTabs.tabFillet):
     // within the gap between widgets and the room at its ends
-    basis.look.shape.tabFillet = BarTabs.tabFillet(bar.radius, basis.thickness, basis.look.shape.tabCorners, bar.groupSpacing, BarEnds.tabEndRoom(bar, Object.assign(root.endsOptions(gapsOut, islandGaps, env), {
-      "radius": env.radius
-    })));
+    basis.look.shape.tabFillet = BarTabs.tabFillet({
+      "radius": bar.radius,
+      "thickness": basis.thickness,
+      "corners": basis.look.shape.tabCorners,
+      "spacing": bar.groupSpacing,
+      "endRoom": BarEnds.tabEndRoom(bar, Object.assign(root.endsOptions(gapsOut, islandGaps, env), {
+        "radius": env.radius
+      }))
+    });
     return bar;
   }
 

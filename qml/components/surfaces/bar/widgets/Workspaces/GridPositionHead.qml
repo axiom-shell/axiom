@@ -28,11 +28,11 @@ Item {
 
   readonly property bool pips: head.kind === "pips"
   // Along the bar: as long as an icon head, so the wheel has room
-  readonly property real _along: Math.max(pips ? head.dot : 0, barConfig.fontSize)
-  readonly property real _across: pips ? head.length : (vertical ? arrow.implicitWidth : arrow.implicitHeight)
+  readonly property real _length: Math.max(pips ? head.dot : 0, barConfig.fontSize)
+  readonly property real _depth: pips ? head.length : (vertical ? arrow.implicitWidth : arrow.implicitHeight)
 
-  implicitWidth: vertical ? _across : _along
-  implicitHeight: vertical ? _along : _across
+  implicitWidth: vertical ? _depth : _length
+  implicitHeight: vertical ? _length : _depth
   width: implicitWidth
   height: implicitHeight
 

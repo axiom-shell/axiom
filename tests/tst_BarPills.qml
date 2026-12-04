@@ -211,7 +211,7 @@ TestCase {
     ]);
   }
 
-  // The input restPills and restShapes share, less `start`/`inputs`: the rest
+  // The input restPills and shapesOf share, less `start`/`inputs`: the rest
   // groups of _sections() (groupSpans, mergeGroups within 4) and one rect per
   // group, each grown by 5 as pillRects grows them
   function _restInput() {
@@ -246,7 +246,8 @@ TestCase {
   function test_rest_pills_are_screen_spans_named_for_their_first_widget() {
     const input = root._restInput();
     compare(BarPills.restPills(Object.assign({
-      "start": 100
+      "start": 100,
+      "island": false
     }, input)), [
       {
         "id": "a",
@@ -289,7 +290,8 @@ TestCase {
         }
       ],
       "spans": input.spans,
-      "start": 0
+      "start": 0,
+      "island": false
     })[0].id, "a");
     // One with no group has no id
     compare(BarPills.restPills({
@@ -301,8 +303,14 @@ TestCase {
       ],
       "groups": input.groups,
       "spans": input.spans,
-      "start": 0
+      "start": 0,
+      "island": false
     })[0].id, "");
+    // An island bar's islands are flagged
+    compare(BarPills.restPills(Object.assign({
+      "start": 100,
+      "island": true
+    }, input)).map(pill => pill.island), [true, true, true, true]);
   }
 
   function test_rest_shapes_reach_across_the_edge_by_kind() {
@@ -317,7 +325,7 @@ TestCase {
     const inputs = {
       "barConfig": barConfig,
       "start": 100,
-      "islands": false,
+      "island": false,
       "pillReach": 35,
       "radii": {
         "corner": 11.5
@@ -326,7 +334,7 @@ TestCase {
         "radius": 12
       }
     };
-    const pill = BarPills.restShapes(Object.assign({
+    const pill = BarPills.shapesOf(Object.assign({
       "inputs": inputs
     }, input))[2];
     compare(pill, {
@@ -340,12 +348,12 @@ TestCase {
         "end": 11.5
       }
     });
-    compare(BarPills.restShapes({
+    compare(BarPills.shapesOf({
       "rects": [input.rects[0]],
       "groups": input.groups,
       "spans": input.spans,
       "inputs": Object.assign({}, inputs, {
-        "islands": true
+        "island": true
       })
     }), [
       {
@@ -378,7 +386,7 @@ TestCase {
       },
       "start": 100,
       "pills": true,
-      "islands": false,
+      "island": false,
       "pillReach": 35,
       "radii": {
         "corner": 11.5
@@ -387,27 +395,23 @@ TestCase {
         "radius": 12
       }
     };
-    const shape = (rects, extra) => BarPills.drawnShapes({
+    const shape = (rects, extra) => BarPills.shapesOf({
         "rects": rects,
         "groups": input.groups,
         "spans": input.spans,
         "inputs": Object.assign({}, inputs, extra)
       });
-    const pills = shape([rect], {});
-    compare(pills.pills[0].radii, {
+    compare(shape([rect], {})[0].radii, {
       "start": 0,
       "end": 11.5
     });
-    compare(pills.islands, []);
-    const islands = shape([rect], {
+    compare(shape([rect], {
       "pills": false,
-      "islands": true
-    });
-    compare(islands.islands[0].radii, {
+      "island": true
+    })[0].radii, {
       "start": 0,
       "end": 12
     });
-    compare(islands.pills, []);
   }
 
   function test_pill_rects_free_and_joined_ends() {
@@ -426,35 +430,69 @@ TestCase {
       }
     ];
     // Grown by 5; the end ones reach within 1.5 of the ends and join them
-    compare(BarPills.pillRects(groups, 5, 20, 1.5, 1000, [true, true]).map(r => [r.start, r.length, r.startJoined, r.endJoined]), [[0, 105, true, false], [395, 110, false, false], [895, 105, false, true]]);
+    compare(BarPills.pillRects({
+      "groups": groups,
+      "gap": 5,
+      "apart": 20,
+      "reach": 1.5,
+      "length": 1000,
+      "joinable": [true, true]
+    }).map(r => [r.start, r.length, r.startJoined, r.endJoined]), [[0, 105, true, false], [395, 110, false, false], [895, 105, false, true]]);
     // An end held clear of another bar (not joinable): a free end there
-    compare(BarPills.pillRects(groups, 5, 20, 1.5, 1000, [false, true]).map(r => [r.start, r.length, r.startJoined, r.endJoined]), [[0, 105, false, false], [395, 110, false, false], [895, 105, false, true]]);
+    compare(BarPills.pillRects({
+      "groups": groups,
+      "gap": 5,
+      "apart": 20,
+      "reach": 1.5,
+      "length": 1000,
+      "joinable": [false, true]
+    }).map(r => [r.start, r.length, r.startJoined, r.endJoined]), [[0, 105, false, false], [395, 110, false, false], [895, 105, false, true]]);
     // Pills less than `apart` apart (no room for their fillets) are one
-    const close = BarPills.pillRects([
-      {
-        "start": 100,
-        "end": 200
-      },
-      {
-        "start": 215,
-        "end": 300
-      }
-    ], 5, 10, 1.5, 1000, [true, true]);
+    const close = BarPills.pillRects({
+      "groups": [
+        {
+          "start": 100,
+          "end": 200
+        },
+        {
+          "start": 215,
+          "end": 300
+        }
+      ],
+      "gap": 5,
+      "apart": 10,
+      "reach": 1.5,
+      "length": 1000,
+      "joinable": [true, true]
+    });
     compare(close.map(r => [r.start, r.length]), [[95, 210]]);
-    compare(BarPills.pillRects([
-      {
-        "start": 100,
-        "end": 200
-      },
-      {
-        "start": 225,
-        "end": 300
-      }
-    ], 5, 10, 1.5, 1000, [true, true]).length, 2);
+    compare(BarPills.pillRects({
+      "groups": [
+        {
+          "start": 100,
+          "end": 200
+        },
+        {
+          "start": 225,
+          "end": 300
+        }
+      ],
+      "gap": 5,
+      "apart": 10,
+      "reach": 1.5,
+      "length": 1000,
+      "joinable": [true, true]
+    }).length, 2);
   }
 
   function test_island_rects_whole_bar() {
-    compare(BarPills.islandRects([], 6, 10, 990, true), [
+    compare(BarPills.islandRects({
+      "groups": [],
+      "gap": 6,
+      "limitStart": 10,
+      "limitEnd": 990,
+      "whole": true
+    }), [
       {
         "start": 10,
         "length": 980,
@@ -467,24 +505,30 @@ TestCase {
   function test_island_rects_grow_clamp_and_merge() {
     // Grown by 6 each side; kept inside 10..990; 8..50 and 60..75 then
     // overlap, so they're one island
-    const rects = BarPills.islandRects([
-      {
-        "start": 115,
-        "end": 160
-      },
-      {
-        "start": 8,
-        "end": 50
-      },
-      {
-        "start": 900,
-        "end": 988
-      },
-      {
-        "start": 60,
-        "end": 75
-      }
-    ], 6, 10, 990, false);
+    const rects = BarPills.islandRects({
+      "groups": [
+        {
+          "start": 115,
+          "end": 160
+        },
+        {
+          "start": 8,
+          "end": 50
+        },
+        {
+          "start": 900,
+          "end": 988
+        },
+        {
+          "start": 60,
+          "end": 75
+        }
+      ],
+      "gap": 6,
+      "limitStart": 10,
+      "limitEnd": 990,
+      "whole": false
+    });
     compare(rects.map(r => [r.start, r.start + r.length]), [[10, 81], [109, 166], [894, 990]]);
     // 81 to 109 is 28 apart: they stay apart (joining is mergeGroups')
     verify(rects.every(r => !r.startJoined && !r.endJoined));
@@ -520,16 +564,22 @@ TestCase {
   }
 
   function test_stretch_islands_grows_squares_and_merges() {
-    const rects = BarPills.islandRects([
-      {
-        "start": 100,
-        "end": 200
-      },
-      {
-        "start": 300,
-        "end": 400
-      }
-    ], 0, 0, 1000, false);
+    const rects = BarPills.islandRects({
+      "groups": [
+        {
+          "start": 100,
+          "end": 200
+        },
+        {
+          "start": 300,
+          "end": 400
+        }
+      ],
+      "gap": 0,
+      "limitStart": 0,
+      "limitEnd": 1000,
+      "whole": false
+    });
     compare(BarPills.stretchIslands(rects, [], 10).map(r => [r.start, r.length]), [[100, 100], [300, 100]]);
     // Stretched to 80..250: still 50 short of the next
     const apart = BarPills.stretchIslands(rects, [
@@ -590,7 +640,13 @@ TestCase {
         "endJoined": false
       }
     ];
-    const r = BarPills.endReaches(rects, [], 1000, 12, 20);
+    const r = BarPills.endReaches({
+      "rects": rects,
+      "requests": [],
+      "length": 1000,
+      "merge": 12,
+      "stub": 20
+    });
     compare(r.rects, rects);
     compare(r.stretches, []);
     verify(!r.startStraight && !r.endStraight);
@@ -611,17 +667,23 @@ TestCase {
         "endJoined": true
       }
     ];
-    const r = BarPills.endReaches(rects, [
-      {
-        "atStart": true,
-        "to": 80,
-        "straight": true
-      },
-      {
-        "atStart": false,
-        "to": 950
-      }
-    ], 1000, 12, 20);
+    const r = BarPills.endReaches({
+      "rects": rects,
+      "requests": [
+        {
+          "atStart": true,
+          "to": 80,
+          "straight": true
+        },
+        {
+          "atStart": false,
+          "to": 950
+        }
+      ],
+      "length": 1000,
+      "merge": 12,
+      "stub": 20
+    });
     compare(r.rects.length, 2, "no stub where an end pill joins");
     compare(r.stretches[0].index, 0);
     compare(r.stretches[0].start, 0);
@@ -643,12 +705,18 @@ TestCase {
         "endJoined": false
       }
     ];
-    const r = BarPills.endReaches(rects, [
-      {
-        "atStart": true,
-        "to": 80
-      }
-    ], 1000, 12, 20);
+    const r = BarPills.endReaches({
+      "rects": rects,
+      "requests": [
+        {
+          "atStart": true,
+          "to": 80
+        }
+      ],
+      "length": 1000,
+      "merge": 12,
+      "stub": 20
+    });
     compare(r.rects.length, 1, "within merge of the reach: no stub");
     compare(r.stretches[0].start, 0);
     compare(r.stretches[0].end, 140, "keeping its own end");
@@ -664,20 +732,26 @@ TestCase {
         "endJoined": false
       }
     ];
-    const r = BarPills.endReaches(rects, [
-      {
-        "atStart": true,
-        "to": 80
-      },
-      {
-        "atStart": false,
-        "to": 900
-      },
-      {
-        "atStart": false,
-        "to": 850
-      }
-    ], 1000, 12, 20);
+    const r = BarPills.endReaches({
+      "rects": rects,
+      "requests": [
+        {
+          "atStart": true,
+          "to": 80
+        },
+        {
+          "atStart": false,
+          "to": 900
+        },
+        {
+          "atStart": false,
+          "to": 850
+        }
+      ],
+      "length": 1000,
+      "merge": 12,
+      "stub": 20
+    });
     compare(r.rects.length, 3);
     compare(r.rects[0].start, 0);
     compare(r.rects[0].length, 20);
@@ -709,31 +783,43 @@ TestCase {
         "endJoined": false
       }
     ];
-    const r = BarPills.endReaches(rects, [
-      {
-        "atStart": true,
-        "to": 6
-      },
-      {
-        "atStart": false,
-        "to": 990
-      }
-    ], 1000, 12, 20);
+    const r = BarPills.endReaches({
+      "rects": rects,
+      "requests": [
+        {
+          "atStart": true,
+          "to": 6
+        },
+        {
+          "atStart": false,
+          "to": 990
+        }
+      ],
+      "length": 1000,
+      "merge": 12,
+      "stub": 20
+    });
     compare(r.rects.length, 3);
     compare(r.rects[0].length, 6);
     compare(r.rects[2].start, 990);
     compare(r.rects[2].length, 10);
     // Reaching nowhere past the end, it asks nothing
-    const none = BarPills.endReaches(rects, [
-      {
-        "atStart": true,
-        "to": 0
-      },
-      {
-        "atStart": false,
-        "to": 1000
-      }
-    ], 1000, 12, 20);
+    const none = BarPills.endReaches({
+      "rects": rects,
+      "requests": [
+        {
+          "atStart": true,
+          "to": 0
+        },
+        {
+          "atStart": false,
+          "to": 1000
+        }
+      ],
+      "length": 1000,
+      "merge": 12,
+      "stub": 20
+    });
     compare(none.rects.length, 1);
     compare(none.stretches.length, 0);
   }
@@ -876,12 +962,18 @@ TestCase {
   }
 
   function test_end_reaches_on_a_bar_with_no_pills() {
-    const r = BarPills.endReaches([], [
-      {
-        "atStart": false,
-        "to": 900
-      }
-    ], 1000, 12, 20);
+    const r = BarPills.endReaches({
+      "rects": [],
+      "requests": [
+        {
+          "atStart": false,
+          "to": 900
+        }
+      ],
+      "length": 1000,
+      "merge": 12,
+      "stub": 20
+    });
     compare(r.rects.length, 1);
     compare(r.stretches[0].index, 0);
     compare(r.stretches[0].start, 900);
@@ -896,21 +988,33 @@ TestCase {
         "endJoined": true
       }
     ];
-    const r = BarPills.endReaches(rects, [
-      {
-        "atStart": false,
-        "to": 700,
-        "square": true
-      }
-    ], 1000, 12, 20);
+    const r = BarPills.endReaches({
+      "rects": rects,
+      "requests": [
+        {
+          "atStart": false,
+          "to": 700,
+          "square": true
+        }
+      ],
+      "length": 1000,
+      "merge": 12,
+      "stub": 20
+    });
     verify(r.stretches[0].startSquare, "a wall runs straight into it");
-    const past = BarPills.endReaches(rects, [
-      {
-        "atStart": false,
-        "to": 950,
-        "square": true
-      }
-    ], 1000, 12, 20);
+    const past = BarPills.endReaches({
+      "rects": rects,
+      "requests": [
+        {
+          "atStart": false,
+          "to": 950,
+          "square": true
+        }
+      ],
+      "length": 1000,
+      "merge": 12,
+      "stub": 20
+    });
     verify(!past.stretches[0].startSquare, "not where the pill already reaches past it");
   }
 }

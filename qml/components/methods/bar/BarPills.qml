@@ -5,8 +5,8 @@ import QtQuick
 // A bar's pills and islands (pure): its widgets' groups (groupSpans, from
 // the sections' widgets as laid out, at rest or gliding) merged into pills,
 // their rects, end reaches and stretches, and the island shapes drawn from
-// them; at rest, its pills and their shapes (restPills, restShapes), as
-// drawn the shapes of its stretched pills or islands (drawnShapes).
+// them; at rest, its pills and their shapes (restPills, shapesOf), as
+// drawn the shapes of its stretched pills or islands (shapesOf).
 QtObject {
   id: root
 
@@ -157,7 +157,15 @@ QtObject {
   // it, where that end is joinable (`joinable`: [start, end], BarEnds'
   // `joinable`): the frame stands in for its gap. -> [{ start, length,
   // startJoined, endJoined }]
-  function pillRects(groups, gap, apart, reach, length, joinable) {
+  function pillRects(input) {
+    const {
+      groups,
+      gap,
+      apart,
+      reach,
+      length,
+      joinable
+    } = input;
     const grown = (groups ?? []).map(g => ({
           "start": g.start - gap,
           "end": g.end + gap
@@ -185,7 +193,14 @@ QtObject {
   // `whole`, one island from limit to limit. Shaped like pills ({ start,
   // length, startJoined, endJoined }; an island joins nothing), so the pill
   // code reads them.
-  function islandRects(groups, gap, limitStart, limitEnd, whole) {
+  function islandRects(input) {
+    const {
+      groups,
+      gap,
+      limitStart,
+      limitEnd,
+      whole
+    } = input;
     const rect = (start, end) => ({
           "start": start,
           "length": end - start,
@@ -215,12 +230,16 @@ QtObject {
     });
   }
 
-  // A pill bar's pills at rest, `{ id, start, end, island }` in screen px
-  // along its edge: `rects` (pillRects over `groups`) from where the bar
-  // starts, `{ rects, groups, spans, start }`
+  // A bar's pills at rest, `{ id, start, end, island }` in screen px along
+  // its edge: `rects` (pillRects over `groups`, or islandRects of an island
+  // bar, whose pills have `island` true) from where the bar starts, `{
+  // rects, groups, spans, start, island }`
   function restPills(input) {
+    const {
+      island
+    } = input;
     return root._restSpansOf(input).map(span => Object.assign(span, {
-        "island": false
+        "island": island
       }));
   }
 
@@ -237,23 +256,24 @@ QtObject {
     };
   }
 
-  // The shapes a bar's pills or islands have at rest, `{ pillId, start, end,
-  // near, far, radii }` along its edge and across it in screen px: `rects`
-  // are those drawn (stretchIslands) and `inputs` the bar's `drawnInputs`. A
+  // The shapes a bar's pills or islands have, `{ pillId, start, end, near,
+  // far, radii }` along its edge and across it in screen px: `rects` are
+  // those drawn (stretchIslands, with no stretch at rest) and `inputs` the
+  // bar's `drawnInputs`. A
   // pill reaches `pillReach` in from the band's outer side with its corner
   // radius, an island from its own near side to the bar's depth with the
   // surfaces' radius, `0` at an end the rect squares; `{ rects, groups, spans,
   // inputs }`
-  function restShapes(input) {
+  function shapesOf(input) {
     const {
       barConfig,
-      islands,
+      island,
       pillReach,
       radii,
       tabOpts
     } = input.inputs;
-    const radius = islands ? tabOpts.radius : radii.corner;
-    const [near, far] = islands ? [barConfig.islandNear, barConfig.depth] : [0, pillReach];
+    const radius = island ? tabOpts.radius : radii.corner;
+    const [near, far] = island ? [barConfig.islandNear, barConfig.depth] : [0, pillReach];
     return root._restSpansOf(Object.assign({
       "start": input.inputs.start
     }, input)).map((span, i) => ({
@@ -267,17 +287,6 @@ QtObject {
             "radius": radius
           })
         }));
-  }
-
-  // The shapes a bar draws this frame, `{ pills, islands }` (restShapes of
-  // the drawn `rects`, stretchIslands'): those of a pill bar's pills or an
-  // island bar's islands, the other `[]`; `{ rects, groups, spans, inputs }`
-  function drawnShapes(input) {
-    const shapes = root.restShapes(input);
-    return {
-      "pills": input.inputs.pills ? shapes : [],
-      "islands": input.inputs.islands ? shapes : []
-    };
   }
 
   // The stretches as drawn on `rects` (the pills along a bar `length`
@@ -404,7 +413,14 @@ QtObject {
   // request reaches furthest).
   // -> { rects (pills with any stubs, in order), stretches (as stretchOf
   // takes them, indices into rects), startStraight, endStraight }.
-  function endReaches(rects, requests, length, merge, stub) {
+  function endReaches(input) {
+    const {
+      rects,
+      requests,
+      length,
+      merge,
+      stub
+    } = input;
     const out = rects.slice();
     const stretches = [];
     const at = atStart => (requests ?? []).filter(r => r && r.atStart === atStart && (atStart ? r.to > 0.5 : r.to < length - 0.5));
@@ -419,6 +435,14 @@ QtObject {
           "startJoined": true,
           "endJoined": false
         });
+      const end = Math.max(out[0].start + out[0].length, to);
+      stretches.push({
+        "index": 0,
+        "start": 0,
+        "end": end,
+        "startJoined": true,
+        "endSquare": starts.some(r => (r.square ?? false) && r.to >= end - 0.5)
+      });
     }
     if (ends.length > 0) {
       const to = Math.min(...ends.map(r => r.to));
@@ -430,21 +454,7 @@ QtObject {
           "startJoined": false,
           "endJoined": true
         });
-    }
-    if (starts.length > 0) {
-      const first = out[0];
-      const end = Math.max(first.start + first.length, Math.max(...starts.map(r => r.to)));
-      stretches.push({
-        "index": 0,
-        "start": 0,
-        "end": end,
-        "startJoined": true,
-        "endSquare": starts.some(r => (r.square ?? false) && r.to >= end - 0.5)
-      });
-    }
-    if (ends.length > 0) {
-      const last = out[out.length - 1];
-      const start = Math.min(last.start, Math.min(...ends.map(r => r.to)));
+      const start = Math.min(out[out.length - 1].start, to);
       stretches.push({
         "index": out.length - 1,
         "start": start,

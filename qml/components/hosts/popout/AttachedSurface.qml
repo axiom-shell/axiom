@@ -315,15 +315,16 @@ Item {
   // every side but the attach edge it coincides with the outer edge of
   // the stroke, so things attaching to this surface (submenus) can
   // line their own stroke up with it.
-  readonly property rect boxRect: root._rectFrom(startMargin, boxStart, boxAlong, boxDepth)
+  readonly property rect boxRect: root.rectFrom(startMargin, boxStart, boxAlong, boxDepth)
 
   // What it covers, in this item's coordinates at rest
   // (SurfaceOutline.footprint): the box, its fillets and backfill
   readonly property var footprint: SurfaceOutline.footprint(root._spec, root._m, root.width, root.height)
 
-  // An edge-local rectangle (u, v, along, deep) in item coordinates
-  function _rectFrom(u, v, along, deep) {
-    const r = SurfaceOutline.rectFrom(edge, width, height, _back, u, v, along, deep);
+  // An edge-local rectangle (start and length along the edge, near and depth
+  // across it) in item coordinates
+  function rectFrom(start, near, length, depth) {
+    const r = SurfaceOutline.rectFrom(edge, width, height, _back, start, near, length, depth);
     return Qt.rect(r.x, r.y, r.width, r.height);
   }
   // Its attach side's fillet at its start or end, with its anti-aliased
@@ -331,7 +332,7 @@ Item {
   // stroke it grows from) runs on along that stroke, over the fillet
   function attachFilletHole(atStart) {
     const along = (atStart ? root.startMargin : root.endMargin) + root.strokeWidth + 1;
-    return root._rectFrom(atStart ? 0 : root.alongLength - along, -1, along, root.attachFilletRadius + root.strokeWidth + 2);
+    return root.rectFrom(atStart ? 0 : root.alongLength - along, -1, along, root.attachFilletRadius + root.strokeWidth + 2);
   }
   // Its stroke holes under a submenu (SubPopout): `hole`, the stroke the
   // submenu covers on the box's side (in the window's coordinates, or
@@ -520,7 +521,7 @@ Item {
 
     // Past a joined end (joinBackfill), outside the shadowed outline
     Rectangle {
-      readonly property rect area: root.startJoined ? root._rectFrom(-root.joinBackfill, -root._back, root.joinBackfill, root._back + root.boxStart + root.boxDepth) : root._rectFrom(root.alongLength, -root._back, root.joinBackfill, root._back + root.boxStart + root.boxDepth)
+      readonly property rect area: root.startJoined ? root.rectFrom(-root.joinBackfill, -root._back, root.joinBackfill, root._back + root.boxStart + root.boxDepth) : root.rectFrom(root.alongLength, -root._back, root.joinBackfill, root._back + root.boxStart + root.boxDepth)
       visible: !root.detached && root.joinBackfill > 0 && (root.startJoined || root.endJoined)
       x: area.x
       y: area.y
@@ -531,7 +532,7 @@ Item {
     // ...with a straight join's far wall running on through it
     // (SurfaceOutline's joinThroughStart/End)
     Rectangle {
-      readonly property rect area: root._rectFrom(-root._m.joinThroughStart, root._m.farV - root._m.half, root._m.joinThroughStart, root.strokeWidth)
+      readonly property rect area: root.rectFrom(-root._m.joinThroughStart, root._m.farV - root._m.half, root._m.joinThroughStart, root.strokeWidth)
       visible: !root.detached && root._m.joinThroughStart > 0
       x: area.x
       y: area.y
@@ -540,7 +541,7 @@ Item {
       color: root._stroke
     }
     Rectangle {
-      readonly property rect area: root._rectFrom(root.alongLength, root._m.farV - root._m.half, root._m.joinThroughEnd, root.strokeWidth)
+      readonly property rect area: root.rectFrom(root.alongLength, root._m.farV - root._m.half, root._m.joinThroughEnd, root.strokeWidth)
       visible: !root.detached && root._m.joinThroughEnd > 0
       x: area.x
       y: area.y

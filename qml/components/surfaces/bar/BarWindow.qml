@@ -78,7 +78,7 @@ PanelWindow {
     wanted: root.barConfig.enabled
   }
   // Its window is on the Overlay layer now (BarContainer.backed)
-  readonly property bool onOverlayLayer: slot.onOverlayLayer
+  readonly property bool inOverlayLayer: slot.inOverlayLayer
 
   // With pills, room past the bar for the fillet where an end pill meets
   // the perpendicular edge, for a shadow, and for the fade of a transparent

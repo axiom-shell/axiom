@@ -179,11 +179,27 @@ TestCase {
 
   // A cell's content across: its label (no app icons)
   function cellShape(bar, run, boxed, opaque, gap, cell, cells) {
-    return BarCells.cellShape(bar, run, boxed, opaque, gap, cell, cells, WorkspaceCells.contentSize(bar.thickness, bar.fontSize, false));
+    return BarCells.cellShape({
+      "barConfig": bar,
+      "run": run,
+      "boxed": boxed,
+      "opaque": opaque,
+      "gap": gap,
+      "cell": cell,
+      "cells": cells,
+      "content": WorkspaceCells.contentSize(bar.thickness, bar.fontSize, false)
+    });
   }
 
   function cellRoom(bar, run, boxed, cell, cells) {
-    return BarCells.cellRoom(bar, run, boxed, cell, cells, WorkspaceCells.contentSize(bar.thickness, bar.fontSize, false));
+    return BarCells.cellRoom({
+      "barConfig": bar,
+      "run": run,
+      "boxed": boxed,
+      "cell": cell,
+      "cells": cells,
+      "content": WorkspaceCells.contentSize(bar.thickness, bar.fontSize, false)
+    });
   }
 
   function runDraws(bar, run) {
@@ -194,7 +210,7 @@ TestCase {
     return BarCells.cellMargins(first, last, vertical);
   }
 
-  // The outline family for one outline `o` ({ length, across, radius,
+  // The outline family for one outline `o` ({ length, depth, radius,
   // startCap, endCap, vertical, startSeam, endSeam, tab, startOpen,
   // endOpen }) at `inset`
   function outlines(o, inset) {
@@ -210,7 +226,13 @@ TestCase {
   }
 
   function tab(radius, thickness, fillet, outerStart, limits) {
-    return BarTabs.tab(radius, thickness, fillet, outerStart, limits);
+    return BarTabs.tab({
+      "radius": radius,
+      "thickness": thickness,
+      "fillet": fillet,
+      "outerStart": outerStart,
+      "limits": limits
+    });
   }
 
   // -- Inputs --
@@ -413,7 +435,7 @@ TestCase {
     const out = {};
     const base = (caps, size) => ({
           "length": size[0],
-          "across": size[1],
+          "depth": size[1],
           "radius": size[2],
           "startCap": caps[0],
           "endCap": caps[1],

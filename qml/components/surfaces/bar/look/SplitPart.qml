@@ -48,7 +48,7 @@ Item {
   ShapedBox {
     id: joined
     readonly property string _cap: root._split?.cap ?? "flat"
-    readonly property real _length: root.at + BarShapes.depth(_cap, root.bar.thickness) / 2
+    readonly property real _length: root.at + BarShapes.capLength(_cap, root.bar.thickness) / 2
 
     visible: root._split?.icon === "joined" && root.at >= 0
     anchors.fill: undefined
@@ -76,26 +76,26 @@ Item {
     readonly property bool vertical: bar.vertical
     readonly property real thickness: bar.thickness
     readonly property real pad: bar.look.split?.badgePad ?? 0
-    readonly property real partAlong: vertical ? part.height : part.width
-    readonly property real partAcross: vertical ? part.width : part.height
-    readonly property real across: Math.min(thickness, partAcross + pad * 2)
-    readonly property real along: Math.max(partAlong + pad * 2, across)
-    readonly property real alongMiddle: vertical ? part.y + partAlong / 2 : part.x + partAlong / 2
-    readonly property real acrossMiddle: vertical ? part.x + partAcross / 2 : part.y + partAcross / 2
+    readonly property real partLength: vertical ? part.height : part.width
+    readonly property real partDepth: vertical ? part.width : part.height
+    readonly property real depth: Math.min(thickness, partDepth + pad * 2)
+    readonly property real length: Math.max(partLength + pad * 2, depth)
+    readonly property real alongMiddle: vertical ? part.y + partLength / 2 : part.x + partLength / 2
+    readonly property real acrossMiddle: vertical ? part.x + partDepth / 2 : part.y + partDepth / 2
     // Within the background across (a tab's reaches past the bar's thickness)
-    readonly property real acrossStart: Math.max(0, Math.min((vertical ? parent.width : parent.height) - across, acrossMiddle - across / 2))
+    readonly property real acrossStart: Math.max(0, Math.min((vertical ? parent.width : parent.height) - depth, acrossMiddle - depth / 2))
 
-    x: vertical ? acrossStart : alongMiddle - along / 2
-    y: vertical ? alongMiddle - along / 2 : acrossStart
-    width: vertical ? across : along
-    height: vertical ? along : across
-    radius: bar.look.shape.name === "capsule" ? across / 2 : Math.min(across / 2, bar.radius * across / thickness)
+    x: vertical ? acrossStart : alongMiddle - length / 2
+    y: vertical ? alongMiddle - length / 2 : acrossStart
+    width: vertical ? depth : length
+    height: vertical ? length : depth
+    radius: bar.look.shape.name === "capsule" ? depth / 2 : Math.min(depth / 2, bar.radius * depth / thickness)
     // Its slice of the bar's gradient
     gradient: badgeGradient.slice !== null ? badgeGradient : null
 
     RectSlice {
       id: badgeGradient
-      slice: badge.sliceOf(badge.alongMiddle - badge.along / 2, badge.along)
+      slice: badge.sliceOf(badge.alongMiddle - badge.length / 2, badge.length)
       vertical: badge.vertical
     }
   }
@@ -122,9 +122,9 @@ Item {
 
       ShapedBox {
         readonly property string _cap: root._split?.cap ?? "flat"
-        readonly property real _depth: BarShapes.depth(_cap, root.bar.thickness)
-        readonly property real _from: (later._part?.from ?? 0) - _depth / 2
-        readonly property real _length: (later._part?.at ?? 0) + _depth / 2 - _from
+        readonly property real _capLength: BarShapes.capLength(_cap, root.bar.thickness)
+        readonly property real _from: (later._part?.from ?? 0) - _capLength / 2
+        readonly property real _length: (later._part?.at ?? 0) + _capLength / 2 - _from
 
         visible: root._split?.icon === "joined" && later._part !== null
         anchors.fill: undefined

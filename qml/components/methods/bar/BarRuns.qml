@@ -4,15 +4,15 @@ import QtQuick
 // Where a bar section's widget backgrounds, run backgrounds and separator marks
 // go, from its runs (BarSizes.runs, runPositions) and the bar's look: what
 // BarSectionLayout, BarSizes, WidgetGroup and WidgetDecorations read. A
-// section's `ctx` (context) is what of the bar they read. No file access,
+// section's `runLook` is what of the bar they read. No file access,
 // processes or services. Across a joined section boundary
-// (BarSections.sectionJoins) the run carries on where both widgets facing it
-// have backgrounds: a merged background has no cap there and runs on over the
-// gap, its outline open at that end and at the next section's run's start, so
-// the two sections' runs read as one with no divider at the join in any stroke;
-// a powerline segment ends in its join cap and the next section's first segment
-// reaches back under it. Sections stack left over center over right, so the
-// earlier segment draws on top.
+// (BarSectionLayout.sectionJoins) the run carries on where both widgets facing
+// it have backgrounds: a merged background has no cap there and runs on over
+// the gap, its outline open at that end and at the next section's run's start,
+// so the two sections' runs read as one with no divider at the join in any
+// stroke; a powerline segment ends in its join cap and the next section's
+// first segment reaches back under it. Sections stack left over center over
+// right, so the earlier segment draws on top.
 QtObject {
   id: root
 
@@ -21,23 +21,31 @@ QtObject {
   // square beneath the one before), its thickness and the loose gap (a
   // widget with no background keeps it from its neighbours in a powerline:
   // the bar's widget gap, else none)
-  function context(barConfig) {
+  function runLookOf(barConfig) {
     const look = barConfig.look;
     return {
       "shape": look.shape,
       "grouping": look.grouping,
       "opaque": look.traits.opaque,
-      "across": barConfig.thickness,
+      "thickness": barConfig.thickness,
       "looseGap": look.grouping === "powerline" ? barConfig.widgetGap : 0
     };
   }
 
   // The caps and room at `place` in a run (BarSizes.runPositions' { index,
   // count }, null alone): BarShapes.segment's, for content `content` px
-  // across the bar (its widget's contentAcross; left out, the bar's whole
+  // across the bar (its widget's contentDepth; left out, the bar's whole
   // thickness)
-  function segmentAt(ctx, place, content) {
-    return BarShapes.segment(ctx.shape, ctx.grouping, ctx.opaque, place?.index ?? 0, place?.count ?? 1, ctx.across, content ?? ctx.across);
+  function segmentAt(runLook, place, content) {
+    return BarShapes.segment({
+      "shape": runLook.shape,
+      "grouping": runLook.grouping,
+      "opaque": runLook.opaque,
+      "index": place?.index ?? 0,
+      "count": place?.count ?? 1,
+      "thickness": runLook.thickness,
+      "content": content ?? runLook.thickness
+    });
   }
 
   // How far a run's last widget at `place` carries on past it into the
@@ -53,22 +61,31 @@ QtObject {
   // end), startOpen, endOpen (carried on from the section before, and on
   // into the next: its stroke left open there, so no divider shows at the
   // join), reach (on past its end into the next section's run, reachOn),
-  // from, to (along the section, for the bar's gradient: one strip of it
+  // start, end (along the section, for the bar's gradient: one strip of it
   // from the run's start to its end, the reach included) }
-  function runBackground(ctx, run, places, offsets, sizes, endChain, endJoinReach) {
+  function runBackground(input) {
+    const {
+      runLook,
+      run,
+      places,
+      offsets,
+      sizes,
+      endChain,
+      endJoinReach
+    } = input;
     const first = run.members[0], last = run.members[run.count - 1];
     const firstPlace = places[first] ?? null, lastPlace = places[last] ?? null;
     const reach = root.reachOn(lastPlace, endChain, endJoinReach);
     return {
       "first": first,
       "last": last,
-      "startCap": root.segmentAt(ctx, firstPlace).startCap,
-      "endCap": root.segmentAt(ctx, lastPlace).endCap,
+      "startCap": root.segmentAt(runLook, firstPlace).startCap,
+      "endCap": root.segmentAt(runLook, lastPlace).endCap,
       "startOpen": (firstPlace?.index ?? 0) > 0,
       "endOpen": lastPlace !== null && lastPlace.index < lastPlace.count - 1,
       "reach": reach,
-      "from": offsets[first] ?? 0,
-      "to": (offsets[last] ?? 0) + (sizes[last] ?? 0) + reach
+      "start": offsets[first] ?? 0,
+      "end": (offsets[last] ?? 0) + (sizes[last] ?? 0) + reach
     };
   }
 

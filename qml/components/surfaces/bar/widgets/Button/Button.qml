@@ -77,12 +77,12 @@ BarWidget {
     CommandManager.runDetached(command);
     // The command may change what the label shows (e.g. a toggle)
     if (properties.labelCommand)
-      labelRefresh.restart();
+      refreshLabelSoon.restart();
   }
 
   // Shortly after a click, so the command has had time to act
   Timer {
-    id: labelRefresh
+    id: refreshLabelSoon
     interval: 250
     onTriggered: CommandManager.refresh(root.properties.labelCommand)
   }

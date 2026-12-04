@@ -17,8 +17,8 @@ QtObject {
   // bind WlrLayershell.layer and LayerOrigin.layer to it
   readonly property int layer: LayerManager.wlrLayerOf(LayerManager.slotOf(root).layer)
   // Its window is on the Overlay layer now (BlurManager.backsOn's second
-  // argument; a host's `onOverlayLayer` reads it)
-  readonly property bool onOverlayLayer: LayerManager.slotOf(root).layer === "overlay"
+  // argument; a host's `inOverlayLayer` reads it)
+  readonly property bool inOverlayLayer: LayerManager.slotOf(root).layer === "overlay"
   // Among windows of its order on its screen and layer, lower maps first
   // (the border's corner pieces after its strips, so they're drawn over
   // the strips' ends)

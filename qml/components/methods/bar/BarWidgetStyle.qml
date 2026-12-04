@@ -56,7 +56,14 @@ QtObject {
   // content() reads; `textOwnFill` and `iconOwnFill`: the text or the icon
   // sits on the widget's own fill (a muted one leaves such content to its
   // fill; one on a merged run's is dimmed itself).
-  function colors(look, palette, state, accent, own) {
+  function colors(input) {
+    const {
+      look,
+      palette,
+      state,
+      accent,
+      own
+    } = input;
     const graded = state.gradient !== null && state.auto;
     const base = graded ? state.gradient : accent;
     const color = state.muted ? Tone.toward(base, root._bar(palette)[0], BarPalette.mutedMix) : base;
@@ -74,16 +81,22 @@ QtObject {
   // a merged bar.
   function widgetColors(barConfig, accent, own, widget) {
     const palette = barConfig.palette;
-    return root.colors(barConfig.look, palette, BarPalette.state(palette, {
-      "splits": widget?.splits,
-      "hovered": widget?.hovered,
-      "spot": widget?.spot,
-      "auto": widget?.auto,
-      "level": widget?.level,
-      "group": barConfig.look.grouping === "merged",
-      "muted": widget?.muted,
-      "pressed": widget?.pressed
-    }), accent, own);
+    return root.colors({
+      "look": barConfig.look,
+      "palette": palette,
+      "state": BarPalette.state(palette, {
+        "splits": widget?.splits,
+        "hovered": widget?.hovered,
+        "spot": widget?.spot,
+        "auto": widget?.auto,
+        "level": widget?.level,
+        "group": barConfig.look.grouping === "merged",
+        "muted": widget?.muted,
+        "pressed": widget?.pressed
+      }),
+      "accent": accent,
+      "own": own
+    });
   }
 
   // What a merged run's shared background draws in (colors() as the run):
@@ -92,11 +105,17 @@ QtObject {
   // none)
   function runColors(look, palette, spot) {
     const group = look.traits.stroke ? palette.groupStroke : palette.group;
-    return root.colors(look, palette, BarPalette.state(palette, {
-      "spot": spot,
-      "auto": true,
-      "run": true
-    }), group, root._readable(palette, group, palette.barText));
+    return root.colors({
+      "look": look,
+      "palette": palette,
+      "state": BarPalette.state(palette, {
+        "spot": spot,
+        "auto": true,
+        "run": true
+      }),
+      "accent": group,
+      "own": root._readable(palette, group, palette.barText)
+    });
   }
 
   // A cell inside a widget (a workspace) in the same look: { fill, stroke,
@@ -121,7 +140,15 @@ QtObject {
   // box's color (state.hover, else the palette's cellHover). A muted cell
   // (`state.muted`) is dimmed as a widget is; an empty one's content is
   // always mixed emptyMix toward its backdrop, floored at mutedContrast.
-  function cell(look, palette, state, color, own, cellState) {
+  function cell(input) {
+    const {
+      look,
+      palette,
+      state,
+      color,
+      own,
+      cellState
+    } = input;
     const graded = state.gradient !== null && state.auto;
     const base = graded ? state.gradient : color;
     const fill = state.muted ? Tone.toward(base, root._bar(palette)[0], BarPalette.mutedMix) : base;

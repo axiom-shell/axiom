@@ -114,7 +114,12 @@ QtObject {
     const sized = (measures ?? []).map(m => Object.assign({}, m, {
         "pref": m[key ?? "pref"]
       }));
-    const laid = root.allocate(sized, shown, Infinity, spacing);
+    const laid = root.allocate({
+      "measures": sized,
+      "shown": shown,
+      "maxLength": Infinity,
+      "spacing": spacing
+    });
     const total = root.lengthOf(laid.sizes, spacing, sized.map(m => !!m.fill));
     const inCore = laid.sizes.map((size, i) => i >= split.start && i <= split.end && size > 0 ? i : -1).filter(i => i >= 0);
     let start, end;
@@ -262,7 +267,14 @@ QtObject {
   // widget, a center's: centerFillWeights) when given. A spacer lies in
   // the gap between the widgets either side of it (span), at a section's
   // end flush against its widgets.
-  function allocate(measures, shown, maxLength, spacing, weights) {
+  function allocate(input) {
+    const {
+      measures,
+      shown,
+      maxLength,
+      spacing,
+      weights
+    } = input;
     const visible = shown.slice();
     const fills = measures.map(m => !!m.fill);
     const total = key => root.lengthOf(measures.map((m, i) => visible[i] ? m[key] : 0), spacing, fills);
@@ -311,29 +323,36 @@ QtObject {
   // and end ({ lead, trail }), at `place` in its run (from what it shows):
   // `host` { background (it has one), segments (it lays its parts out as
   // the run's segments, which keep their own), fills (a spacer),
-  // contentAcross (its content's extent across the bar, px:
-  // BarWidgetHost.contentAcross; the bar's thickness when left out) };
+  // contentDepth (its content's extent across the bar, px:
+  // BarWidgetHost.contentDepth; the bar's thickness when left out) };
   // `section` { first,
   // last (its first and last widgets with something to show), startJoined,
   // endJoined (its ends join the next sections) }. With a background, the
   // room its caps keep (BarRuns.segmentAt); without, the loose gap from a
   // neighbour (none at the section's ends, unless joined there)
-  function insets(ctx, place, host, index, section) {
+  function insets(input) {
+    const {
+      runLook,
+      place,
+      host,
+      index,
+      section
+    } = input;
     if (host.segments)
       return {
         "lead": 0,
         "trail": 0
       };
     if (host.background) {
-      const s = BarRuns.segmentAt(ctx, place, host.contentAcross);
+      const s = BarRuns.segmentAt(runLook, place, host.contentDepth);
       return {
         "lead": s.lead,
         "trail": s.trail
       };
     }
     return {
-      "lead": (index > section.first || section.startJoined) && !host.fills ? ctx.looseGap : 0,
-      "trail": (index < section.last || section.endJoined) && !host.fills ? ctx.looseGap : 0
+      "lead": (index > section.first || section.startJoined) && !host.fills ? runLook.looseGap : 0,
+      "trail": (index < section.last || section.endJoined) && !host.fills ? runLook.looseGap : 0
     };
   }
 

@@ -10,7 +10,7 @@ import qs.services.compositor
 // What's on each screen edge: the running bars (`bars`, while the bar
 // editor has unsaved edits, those), laid out with the compositor's gaps
 // and stacked on their edges (BarEngine.model, one run per screen: bars
-// on one edge lie one inside the other), their windows (the bar panels),
+// on one edge lie one inside the other), their windows (the bar windows),
 // and the zones open integrated edge menus reserve, with what they leave
 // on each edge: which bar is innermost there, where windows start, where
 // surfaces held off it measure from.
@@ -94,7 +94,7 @@ QtObject {
 
   // A widget's measure (`{screenName, barId, widgetId, section, index,
   // preferred, minimum, priority, divides, fills, hasContent, hasBackground,
-  // segments, contentAcross}`, px), again whenever it changes
+  // segments, contentDepth}`, px), again whenever it changes
   function setMeasure(owner, measure) {
     root._measures.set(owner, measure);
   }
@@ -119,18 +119,18 @@ QtObject {
   }
   // Built with _barEnvFor inline, as _freshBars is, so a result is never laid
   // out in an env apart from the bars it reads
-  readonly property var _freshResults: root._freshResultsFor(root._barEnvFor(CompositorManager.backend, CompositorManager.gapsOut), root.bars, root.barPanels, root._measures.values)
+  readonly property var _freshResults: root._freshResultsFor(root._barEnvFor(CompositorManager.backend, CompositorManager.gapsOut), root.bars, root.barWindows, root._measures.values)
   // One solve per bar with a window, its result with the bar's `id`, and
   // what it read and answered kept in the EngineTrace, its problems logged
   // as the model's are (_logProblems).
-  function _freshResultsFor(env, bars, panels, measures) {
+  function _freshResultsFor(env, bars, barWindows, measures) {
     const problems = [];
     const results = [].concat(...bars.map(bar => {
-      const panel = root._panelOf(panels, bar.screenName, bar.edgeName, bar.id);
-      if (!panel)
+      const barWindow = root._barWindowOf(barWindows, bar.screenName, bar.edgeName, bar.id);
+      if (!barWindow)
         return [];
       const input = {
-        "request": root._solveRequestFor(bar, panel, measures.filter(m => m.barId === bar.id)),
+        "request": root._solveRequestFor(bar, barWindow, measures.filter(m => m.barId === bar.id)),
         "model": {
           "bars": bars
         },
@@ -158,9 +158,9 @@ QtObject {
   // compositor decides it) and where the container starts along the edge in
   // screen px (from where its window is, else where it most likely is:
   // BarWindow.screenPlaced, estimated from barStartOn)
-  function _solveRequestFor(bar, panel, measures) {
-    const container = panel.container;
-    const placed = panel.screenPlaced;
+  function _solveRequestFor(bar, barWindow, measures) {
+    const container = barWindow.container;
+    const placed = barWindow.screenPlaced;
     const offset = bar.vertical ? container.y : container.x;
     return {
       "id": bar.id,
@@ -209,7 +209,7 @@ QtObject {
   // left, right }, null where there is none): what surfaces arranged after
   // every bar meet
   function edgesFor(screen) {
-    return BarStacks.edgesOn(root.bars, screen?.name);
+    return BarStacks.innerBarsOn(root.bars, screen?.name);
   }
 
   // The enabled bars on a screen edge (a ScreenEdge), outer first
@@ -224,11 +224,11 @@ QtObject {
     return [].concat(...Object.values(BarStacks.stacksOn(root.bars, screen?.name))).filter(bar => bar.autoHiding && !(root.barOn(screen, ScreenEdge.fromName(bar.edgeName), bar.id)?.inPlace ?? false)).map(bar => bar.id).sort();
   }
 
-  // What a screen edge's bars and the border leave on it (BarStacks.edgeOf:
+  // What a screen edge's bars and the border leave on it (BarStacks.stackEdgeOf:
   // reserved, frame, corner, solidZone, insideTaken, inner, facing), integrated
   // menus not counted, the bars out of place (awayOn) absent
   function edgeOn(screen, location) {
-    return BarStacks.edgeOf(root.stackOn(screen, location), Object.assign({}, root.endsOptions, {
+    return BarStacks.stackEdgeOf(root.stackOn(screen, location), Object.assign({}, root.endsOptions, {
       "away": root.awayOn(screen)
     }));
   }
@@ -245,9 +245,16 @@ QtObject {
   function coveredOn(screen, bar) {
     if (!screen)
       return [];
-    return BarStacks.coveredSpans(bar, root.stackOn(screen, ScreenEdge.fromName(bar.edgeName)), PopoutManager.entries, screen.name, root.zoneOn(screen.name, bar.edgeName), {
-      "width": screen.width,
-      "height": screen.height
+    return BarStacks.coveredSpans({
+      "barConfig": bar,
+      "stack": root.stackOn(screen, ScreenEdge.fromName(bar.edgeName)),
+      "claims": PopoutManager.entries,
+      "screenName": screen.name,
+      "zone": root.zoneOn(screen.name, bar.edgeName),
+      "size": {
+        "width": screen.width,
+        "height": screen.height
+      }
     });
   }
 
@@ -260,7 +267,7 @@ QtObject {
   function barStartOn(screen, bar, atStart) {
     const end = atStart ? bar.ends.start : bar.ends.end;
     const side = BarEnds.endEdges(bar)[atStart ? 0 : 1];
-    return root.zoneOn(screen?.name ?? "", side) + end.from - end.reach;
+    return root.zoneOn(screen?.name ?? "", side) + end.yieldLine - end.reach;
   }
 
   // What a surface's end reaching a screen edge (a ScreenEdge) along a
@@ -435,14 +442,14 @@ QtObject {
 
   // The bar windows (BarWindow), for surfaces that attach to a bar without
   // being its popouts (floating edge menus)
-  property var barPanels: []
+  property var barWindows: []
 
-  function registerBar(panel) {
-    barPanels = barPanels.filter(p => p !== panel).concat([panel]);
+  function registerBar(barWindow) {
+    barWindows = barWindows.filter(w => w !== barWindow).concat([barWindow]);
   }
 
-  function unregisterBar(panel) {
-    barPanels = barPanels.filter(p => p !== panel);
+  function unregisterBar(barWindow) {
+    barWindows = barWindows.filter(w => w !== barWindow);
   }
 
   // The window of the innermost bar in place on a screen edge (a
@@ -451,11 +458,11 @@ QtObject {
     const id = barId || (root.edgeOn(screen, location).inner?.id ?? "");
     if (id === "")
       return null;
-    return root._panelOf(root.barPanels, screen?.name, ScreenEdge.name(location), id) ?? null;
+    return root._barWindowOf(root.barWindows, screen?.name, ScreenEdge.name(location), id) ?? null;
   }
 
-  // The registered window of bar `barId` on `edgeName` of screen `screenName` among `panels`, else undefined
-  function _panelOf(panels, screenName, edgeName, barId) {
-    return panels.find(p => p.barConfig.enabled && p.barConfig.id === barId && p.barConfig.edgeName === edgeName && p.screen?.name === screenName);
+  // The registered window of bar `barId` on `edgeName` of screen `screenName` among `barWindows`, else undefined
+  function _barWindowOf(barWindows, screenName, edgeName, barId) {
+    return barWindows.find(w => w.barConfig.enabled && w.barConfig.id === barId && w.barConfig.edgeName === edgeName && w.screen?.name === screenName);
   }
 }

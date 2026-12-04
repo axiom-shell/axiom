@@ -32,16 +32,16 @@ Rectangle {
   // Any of it in view (BarWindow.inView; a container with no window is)
   readonly property bool _onScreen: root.window?.inView ?? true
 
-  readonly property bool isVertical: barConfig.vertical
-  readonly property real length: isVertical ? height : width
+  readonly property bool vertical: barConfig.vertical
+  readonly property real length: vertical ? height : width
 
   // The surface layer paints the bar
   color: "transparent"
 
   readonly property bool pills: barConfig.pills
   // A floating bar: islands held off the edge, read like pills by the
-  // popouts (pillRects), but drawn on their own (as boxes, from pillShapes)
-  readonly property bool islands: barConfig.island
+  // popouts (pillRects), but drawn on their own (as boxes, from stretchedRects)
+  readonly property bool island: barConfig.island
   // What each end meets (BarEnds): the frame, or a bar it makes way for
   readonly property var ends: barConfig.ends
   // Where islands may reach along the bar, from its start (the whole bar
@@ -53,9 +53,9 @@ Rectangle {
   // (BarTabs.tabEdge), an end by an island's or the rounded border's
   // corner taking its curve: as the bar's layout gives them, an island
   // bar's re-bounded by the islands as drawn
-  readonly property bool tabs: root.barConfig.look.shape.name === "tab"
+  readonly property bool hasTabs: root.barConfig.look.shape.name === "tab"
   readonly property real tabEdge: BarTabs.tabEdge(root.barConfig, Appearance.borderWidth)
-  readonly property var tabBounds: root.islands ? (root.drawn?.tabs ?? []) : (root._barResult?.tabs ?? [])
+  readonly property var tabBounds: root.island ? (root.drawn?.tabs ?? []) : (root._barResult?.tabs ?? [])
 
   // This bar's layout at rest (null until its window is placed), and the
   // bar as this frame draws it: that layout with the sections and widgets
@@ -77,8 +77,8 @@ Rectangle {
     "state": {
       "requests": {
         "stretches": Object.keys(root._stretches).map(k => root._stretches[k]),
-        "endReaches": root._endReachList,
-        "openings": root._openingList
+        "endReaches": root._requestedEndReaches,
+        "openings": root._requestedOpenings
       },
       "covered": ScreenEdgeManager.coveredOn(root.window?.screen ?? null, root.barConfig)
     },
@@ -89,11 +89,11 @@ Rectangle {
   readonly property string _pillRectsKey: JSON.stringify(root.drawn?.pillRects ?? [])
   readonly property var pillRects: JSON.parse(root._pillRectsKey)
   // The pills of its own groups, before any end reach or stretch
-  readonly property string _groupPillsKey: JSON.stringify(root.drawn?.groupPills ?? [])
-  readonly property var groupPills: JSON.parse(root._groupPillsKey)
+  readonly property string _groupRectsKey: JSON.stringify(root.drawn?.groupRects ?? [])
+  readonly property var groupRects: JSON.parse(root._groupRectsKey)
   // The pills (or islands) as drawn: stretched to carry the surfaces open
   // on them, and joining any they then reach, while those are open
-  readonly property var pillShapes: root.drawn?.pillShapes ?? []
+  readonly property var stretchedRects: root.drawn?.stretchedRects ?? []
   // Whether an end reach asked for its end pill to run straight off the bar
   readonly property bool startStraight: root.drawn?.startStraight ?? false
   readonly property bool endStraight: root.drawn?.endStraight ?? false
@@ -137,8 +137,8 @@ Rectangle {
   property var _stretches: ({})
   property var _endReaches: ({})
   property var _openings: ({})
-  readonly property var _endReachList: Object.keys(root._endReaches).map(k => root._endReaches[k])
-  readonly property var _openingList: Object.keys(root._openings).map(k => root._openings[k])
+  readonly property var _requestedEndReaches: Object.keys(root._endReaches).map(k => root._endReaches[k])
+  readonly property var _requestedOpenings: Object.keys(root._openings).map(k => root._openings[k])
   // `map` with `owner`'s entry set to `value` (or with null cleared), or
   // null where that changes nothing
   function _withEntry(map, owner, value) {
@@ -183,7 +183,7 @@ Rectangle {
   function borderOpening(from, to) {
     if (!Appearance.screenBorder || root.barConfig.offBorder || !root.blurOrigin || to <= from || !root._onScreen)
       return null;
-    const at = root.isVertical ? root.blurOrigin.y : root.blurOrigin.x;
+    const at = root.vertical ? root.blurOrigin.y : root.blurOrigin.x;
     const o = SurfaceContext.openingOrNull(at + from, at + to);
     return o ? {
       "screen": root.blurScreen,
@@ -208,9 +208,9 @@ Rectangle {
   // on screen (EdgeAttach.joinOpening, with its fillet), for the border's
   // opening and a solid bar's; needs `blurOrigin`
   function _joinStretch(surface, atStart) {
-    const from = root.isVertical ? root.blurOrigin.x + surface.x : root.blurOrigin.y + surface.y;
-    const span = (root.isVertical ? root.window?.screen?.width : root.window?.screen?.height) ?? 0;
-    return EdgeAttach.joinOpening(root.barConfig.edgeName, atStart, from, root.isVertical ? surface.width : surface.height, atStart ? surface.joinShown : surface.joinShownEnd, span, atStart ? surface.joinFillet : surface.joinFilletEnd);
+    const from = root.vertical ? root.blurOrigin.x + surface.x : root.blurOrigin.y + surface.y;
+    const span = (root.vertical ? root.window?.screen?.width : root.window?.screen?.height) ?? 0;
+    return EdgeAttach.joinOpening(root.barConfig.edgeName, atStart, from, root.vertical ? surface.width : surface.height, atStart ? surface.joinShown : surface.joinShownEnd, span, atStart ? surface.joinFillet : surface.joinFilletEnd);
   }
 
   // The bar an end makes way for, as its container, when it's of `kind`
@@ -219,17 +219,17 @@ Rectangle {
   // pill bar ("pillBar"), whose end pill this bar's end pill merges into
   // (CornerMerge); the one the end meets (`barId`) among the bars stacked
   // on that edge
-  function barAt(atStart, kind) {
+  function barMetAt(atStart, kind) {
     const end = atStart ? root.ends.start : root.ends.end;
     if (end.kind !== kind)
       return null;
-    const barWindow = ScreenEdgeManager.barOn(root.window?.screen, root.isVertical ? (atStart ? ScreenEdge.Top : ScreenEdge.Bottom) : (atStart ? ScreenEdge.Left : ScreenEdge.Right), end.barId);
+    const barWindow = ScreenEdgeManager.barOn(root.window?.screen, root.vertical ? (atStart ? ScreenEdge.Top : ScreenEdge.Bottom) : (atStart ? ScreenEdge.Left : ScreenEdge.Right), end.barId);
     return barWindow?.present ? barWindow.container : null;
   }
-  readonly property var solidStart: root.barAt(true, "solid")
-  readonly property var solidEnd: root.barAt(false, "solid")
-  readonly property var pillBarStart: root.barAt(true, "pillBar")
-  readonly property var pillBarEnd: root.barAt(false, "pillBar")
+  readonly property var solidStart: root.barMetAt(true, "solid")
+  readonly property var solidEnd: root.barMetAt(false, "solid")
+  readonly property var pillBarStart: root.barMetAt(true, "pillBar")
+  readonly property var pillBarEnd: root.barMetAt(false, "pillBar")
   // Where a surface in this item (`surface`, joined at its start or end)
   // covers the stroke of the bar it joins there (`other`), along that bar
   // (its coordinates), as EdgeAttach.joinOpening for the border's: on
@@ -242,7 +242,7 @@ Rectangle {
     if (!origin || !root.blurOrigin || !root._onScreen)
       return null;
     const opening = root._joinStretch(surface, atStart);
-    const at = root.isVertical ? origin.x : origin.y;
+    const at = root.vertical ? origin.x : origin.y;
     // (its fillet at the far end of its cover: the stretch's end from the
     // near side, its start from the far one)
     const fillet = atStart ? surface.joinFillet : surface.joinFilletEnd;
@@ -341,15 +341,15 @@ Rectangle {
 
     // crossStart in from the bar's outer edge (see BarEngine.model)
     readonly property real crossPos: {
-      const across = section.bar.isVertical ? section.bar.width : section.bar.height;
-      const size = section.bar.isVertical ? width : height;
+      const depth = section.bar.vertical ? section.bar.width : section.bar.height;
+      const size = section.bar.vertical ? width : height;
       const start = Math.round(section.barConfig.crossStart);
       const farSide = section.barConfig.right || section.barConfig.bottom;
-      return farSide ? across - start - size : start;
+      return farSide ? depth - start - size : start;
     }
     // Tabs reach from the widgets out to the bar's tabEdge, their ends
     // bounded as the bar's, in the section's own coordinates
-    tabReach: section.bar.tabs ? Math.max(0, Math.round(section.barConfig.crossStart) - section.bar.tabEdge) : 0
+    tabReach: section.bar.hasTabs ? Math.max(0, Math.round(section.barConfig.crossStart) - section.bar.tabEdge) : 0
     tabBounds: section.bar.tabBounds.map(b => ({
           "start": b.start - section.drawnPos,
           "end": b.end - section.drawnPos,
@@ -373,8 +373,8 @@ Rectangle {
       enabled: placing.settled
     }
 
-    x: section.bar.isVertical ? section.crossPos : section.drawnPos
-    y: section.bar.isVertical ? section.drawnPos : section.crossPos
+    x: section.bar.vertical ? section.crossPos : section.drawnPos
+    y: section.bar.vertical ? section.drawnPos : section.crossPos
     // Gives way under an outer bar's popout (givingWay)
     opacity: section.bar.givingWay.sections.includes(section.slotIndex) ? 0 : 1
     Behavior on opacity {
@@ -394,7 +394,7 @@ Rectangle {
   // top-left on screen
   readonly property var blurOrigin: root.window?.screenOrigin ? Qt.point(root.window.screenOrigin.x + root.x, root.window.screenOrigin.y + root.y) : null
   readonly property string blurScreen: root.window?.screen?.name ?? ""
-  readonly property bool backed: BlurManager.backsOn(root.blurScreen, root.window?.onOverlayLayer ?? false) && root.blurOrigin !== null
+  readonly property bool backed: BlurManager.backsOn(root.blurScreen, root.window?.inOverlayLayer ?? false) && root.blurOrigin !== null
 
   // What the bar paints under its widgets: its background, inner stroke
   // and pills, which the shadow follows
@@ -414,17 +414,17 @@ Rectangle {
       // for a bottom or right bar
       readonly property real share: scrim.total > 0 ? root.barConfig.depth / scrim.total : 1
       readonly property bool far: root.barConfig.bottom || root.barConfig.right
-      x: root.isVertical && scrim.far ? -scrim.reach : 0
-      y: !root.isVertical && scrim.far ? -scrim.reach : 0
-      width: root.isVertical ? scrim.total : root.width
-      height: root.isVertical ? root.height : scrim.total
+      x: root.vertical && scrim.far ? -scrim.reach : 0
+      y: !root.vertical && scrim.far ? -scrim.reach : 0
+      width: root.vertical ? scrim.total : root.width
+      height: root.vertical ? root.height : scrim.total
       opacity: root.barConfig.scrim ?? 0
       visible: scrim.opacity > 0
       Glide on opacity {
         duration: Appearance.animSlow
       }
       gradient: Gradient {
-        orientation: root.isVertical ? Gradient.Horizontal : Gradient.Vertical
+        orientation: root.vertical ? Gradient.Horizontal : Gradient.Vertical
 
         GradientStop {
           position: 0
@@ -469,17 +469,17 @@ Rectangle {
       id: solidStroke
       visible: false
       color: "transparent"
-      width: root.isVertical ? Appearance.borderWidth : root.length
-      height: root.isVertical ? root.length : Appearance.borderWidth
-      x: root.isVertical ? (root.barConfig.left ? root.width - width : 0) : 0
-      y: root.isVertical ? 0 : (root.barConfig.top ? root.height - height : 0)
+      width: root.vertical ? Appearance.borderWidth : root.length
+      height: root.vertical ? root.length : Appearance.borderWidth
+      x: root.vertical ? (root.barConfig.left ? root.width - width : 0) : 0
+      y: root.vertical ? 0 : (root.barConfig.top ? root.height - height : 0)
       // The openings along it, across its whole width (the spans the pieces
       // leave out)
       readonly property var strokeHoles: root.openings.map(o => {
         const start = Math.max(0, o.start), end = Math.min(root.length, o.end);
         if (end <= start)
           return null;
-        return root.isVertical ? Qt.rect(0, start, Appearance.borderWidth, end - start) : Qt.rect(start, 0, end - start, Appearance.borderWidth);
+        return root.vertical ? Qt.rect(0, start, Appearance.borderWidth, end - start) : Qt.rect(start, 0, end - start, Appearance.borderWidth);
       }).filter(hole => hole !== null)
 
       BlurShape {
@@ -499,19 +499,19 @@ Rectangle {
     // Islands: rounded boxes in from the edge, an inner corner squared
     // where a popout runs flush into that end. Modelled by count, as pills.
     Repeater {
-      model: root.islands ? root.pillShapes.length : 0
+      model: root.island ? root.stretchedRects.length : 0
 
       Rectangle {
         id: island
         required property int index
-        readonly property var rect: root.pillShapes[index] ?? {
+        readonly property var rect: root.stretchedRects[index] ?? {
           "start": 0,
           "length": 0,
           "startSquare": false,
           "endSquare": false
         }
         readonly property real depth: root.barConfig.depth - root.barConfig.islandNear
-        readonly property real across: root.barConfig.right || root.barConfig.bottom ? (root.isVertical ? root.width : root.height) - root.barConfig.islandNear - depth : root.barConfig.islandNear
+        readonly property real across: root.barConfig.right || root.barConfig.bottom ? (root.vertical ? root.width : root.height) - root.barConfig.islandNear - depth : root.barConfig.islandNear
         readonly property real corner: Appearance.borderRadius
         // Under an outer bar's popout it gives way (givingWay): faded,
         // its fill and shadow left out of the blur window
@@ -527,10 +527,10 @@ Rectangle {
         property real startInner: rect.startSquare ? 0 : corner
         property real endInner: rect.endSquare ? 0 : corner
 
-        x: root.isVertical ? across : rect.start
-        y: root.isVertical ? rect.start : across
-        width: root.isVertical ? depth : rect.length
-        height: root.isVertical ? rect.length : depth
+        x: root.vertical ? across : rect.start
+        y: root.vertical ? rect.start : across
+        width: root.vertical ? depth : rect.length
+        height: root.vertical ? rect.length : depth
         color: root.backed ? "transparent" : BlurManager.fillOn(Style.surfacePage, root.blurScreen)
         // The stroke drawn by the one below, left open where a popout joins
         border.width: 0
@@ -538,15 +538,15 @@ Rectangle {
         // pixel past the island's wall where the opening reaches it,
         // EdgeAttach.strokeHoleAlong): read by its copy
         readonly property var strokeHoles: root.openings.map(o => {
-          const along = root.isVertical ? island.y : island.x;
+          const along = root.vertical ? island.y : island.x;
           const start = Math.max(0, o.start - along);
-          const end = Math.min(root.isVertical ? island.height : island.width, o.end - along);
+          const end = Math.min(root.vertical ? island.height : island.width, o.end - along);
           if (end <= start)
             return null;
-          const run = EdgeAttach.strokeHoleAlong(start, end, 0, root.isVertical ? island.height : island.width);
+          const run = EdgeAttach.strokeHoleAlong(start, end, 0, root.vertical ? island.height : island.width);
           const sw = Appearance.borderWidth;
-          const band = EdgeAttach.strokeHoleAcross(root.barConfig.left || root.barConfig.top ? (root.isVertical ? island.width : island.height) - sw : 0, sw);
-          return root.isVertical ? Qt.rect(band.start, run.start, band.size, run.end - run.start) : Qt.rect(run.start, band.start, run.end - run.start, band.size);
+          const band = EdgeAttach.strokeHoleAcross(root.barConfig.left || root.barConfig.top ? (root.vertical ? island.width : island.height) - sw : 0, sw);
+          return root.vertical ? Qt.rect(band.start, run.start, band.size, run.end - run.start) : Qt.rect(run.start, band.start, run.end - run.start, band.size);
         }).filter(hole => hole !== null)
 
         Rectangle {
@@ -590,13 +590,13 @@ Rectangle {
     // border's stroke where it joins. Modelled by count, so a clock changing
     // width moves its pill without rebuilding it.
     Repeater {
-      model: root.pills ? root.pillShapes.length : 0
+      model: root.pills ? root.stretchedRects.length : 0
 
       AttachedSurface {
         id: pill
         required property int index
         // Stretched to carry the surfaces open on it, as islands are
-        readonly property var span: root.pillShapes[index] ?? {
+        readonly property var span: root.stretchedRects[index] ?? {
           "start": 0,
           "length": 0,
           "startJoined": false,
@@ -616,8 +616,8 @@ Rectangle {
         edge: ScreenEdge.fromName(root.barConfig.edgeName)
         active: true
         connectorGap: root._drawnInputs?.connectorGap ?? 0
-        boxWidth: root.isVertical ? depthBox : span.length
-        boxHeight: root.isVertical ? span.length : depthBox
+        boxWidth: root.vertical ? depthBox : span.length
+        boxHeight: root.vertical ? span.length : depthBox
         startJoined: span.startJoined
         endJoined: span.endJoined
         // Without the border, pills grow straight out of the screen edges,
@@ -625,7 +625,7 @@ Rectangle {
         // solid bar's stroke there as into the border's (BarEnds)
         straight: !Appearance.screenBorder
         startStraightJoin: root.ends.start.straight || (index === 0 && root.startStraight)
-        endStraightJoin: root.ends.end.straight || (index === root.pillShapes.length - 1 && root.endStraight)
+        endStraightJoin: root.ends.end.straight || (index === root.stretchedRects.length - 1 && root.endStraight)
         // Its fillets off the outer edge and its far corners, scaled
         // alike to meet across its depth (drawnInputs.radii); square where a
         // popout runs flush into it
@@ -638,12 +638,12 @@ Rectangle {
 
         width: implicitWidth
         height: implicitHeight
-        x: root.isVertical ? (root.barConfig.right ? root.width - width - root.barConfig.stripCover : root.barConfig.stripCover) : alongStart
-        y: root.isVertical ? alongStart : (root.barConfig.bottom ? root.height - height - root.barConfig.stripCover : root.barConfig.stripCover)
+        x: root.vertical ? (root.barConfig.right ? root.width - width - root.barConfig.stripCover : root.barConfig.stripCover) : alongStart
+        y: root.vertical ? alongStart : (root.barConfig.bottom ? root.height - height - root.barConfig.stripCover : root.barConfig.stripCover)
         backed: root.backed
         opaque: BlurManager.opaqueOn(root.blurScreen)
         // Grown out of the border's stroke, which it covers there...
-        readonly property real _along: root.isVertical ? pill.y : pill.x
+        readonly property real _along: root.vertical ? pill.y : pill.x
         BorderOpening {
           opening: root.borderOpening(pill._along + pill.coverStart, pill._along + pill.coverEnd)
         }
@@ -676,7 +676,7 @@ Rectangle {
         // with it, as at a fractional scale the band's last device row would be the
         // wall's first
         strokeHoles: [].concat(...root.openings.map(o => {
-          const along = root.isVertical ? pill.y : pill.x;
+          const along = root.vertical ? pill.y : pill.x;
           const start = Math.max(o.start, along);
           const end = Math.min(o.end, along + pill.alongLength);
           if (end <= start)
@@ -686,22 +686,22 @@ Rectangle {
           const run = EdgeAttach.strokeHoleAlong(start, end, pill.startJoined ? -Infinity : along + pill.startMargin, pill.endJoined ? Infinity : along + L - pill.endMargin);
           let farStart = run.start, farEnd = run.end;
           if (pill.startJoined && start <= along + 1)
-            joins.push(pill._rectFrom(0, pill.farV - h - 1, h + R + 1, R + h + 2));
+            joins.push(pill.rectFrom(0, pill.farV - h - 1, h + R + 1, R + h + 2));
           if (pill.endJoined && end >= along + L - 1)
-            joins.push(pill._rectFrom(L - h - R - 1, pill.farV - h - 1, h + R + 1, R + h + 2));
+            joins.push(pill.rectFrom(L - h - R - 1, pill.farV - h - 1, h + R + 1, R + h + 2));
           if (o.coverStart !== undefined) {
-            const at = o.coverStart - (root.isVertical ? pill.x : pill.y);
-            const far = pill._rectFrom(0, pill.farV, 0, 0);
-            const v = pill.farV + (root.barConfig.left || root.barConfig.top ? 1 : -1) * (at - (root.isVertical ? far.x : far.y));
+            const at = o.coverStart - (root.vertical ? pill.x : pill.y);
+            const far = pill.rectFrom(0, pill.farV, 0, 0);
+            const v = pill.farV + (root.barConfig.left || root.barConfig.top ? 1 : -1) * (at - (root.vertical ? far.x : far.y));
             const joinDepth = pill.farV + h + 1 - v;
             const boxEnd = L - pill.endMargin;
             if (span.endSquare && end >= along + boxEnd - pill.strokeWidth - 1) {
               farEnd = end - 1;
-              joins.push(pill._rectFrom(farEnd - along, v, boxEnd + 1 - (farEnd - along), joinDepth));
+              joins.push(pill.rectFrom(farEnd - along, v, boxEnd + 1 - (farEnd - along), joinDepth));
             }
             if (span.startSquare && start <= along + pill.startMargin + pill.strokeWidth + 1) {
               farStart = start + 1;
-              joins.push(pill._rectFrom(pill.startMargin - 1, v, farStart - along - pill.startMargin + 1, joinDepth));
+              joins.push(pill.rectFrom(pill.startMargin - 1, v, farStart - along - pill.startMargin + 1, joinDepth));
             }
           }
           return [pill._farHole(farStart, farEnd, false)].concat(joins);
@@ -711,8 +711,8 @@ Rectangle {
         // pill's own far stroke (`farV`, its centre line) as drawn
         function _farHole(start, end, inner) {
           const band = EdgeAttach.strokeHoleAcross(pill.farV - pill.half, pill.strokeWidth);
-          const along = root.isVertical ? pill.y : pill.x;
-          return pill._rectFrom(start - along, band.start, end - start, inner ? 1 : band.size);
+          const along = root.vertical ? pill.y : pill.x;
+          return pill.rectFrom(start - along, band.start, end - start, inner ? 1 : band.size);
         }
         BlurShape {
           source: pill
@@ -722,7 +722,7 @@ Rectangle {
           shown: root.backed
           shadow: root.barConfig
           // A pill merging into another bar's (CornerMerge) stands over it
-          paintRank: PaintOrder.rankOf((pill.index === 0 && root.ends.start.kind === "pillBar") || (pill.index === root.pillShapes.length - 1 && root.ends.end.kind === "pillBar") ? "cornerJoin" : "bar")
+          paintRank: PaintOrder.rankOf((pill.index === 0 && root.ends.start.kind === "pillBar") || (pill.index === root.stretchedRects.length - 1 && root.ends.end.kind === "pillBar") ? "cornerJoin" : "bar")
           clipRect: root.blurClip
         }
       }

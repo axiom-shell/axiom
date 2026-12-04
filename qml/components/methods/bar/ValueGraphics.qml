@@ -3,11 +3,11 @@ import QtQuick
 
 // A bar widget's display-style graphic (ValueGraphic): the style it
 // draws as, and its extent across the bar, from config, for the room at a
-// run's end (BarWidget.contentAcross)
+// run's end (BarWidget.contentDepth)
 QtObject {
   id: root
 
-  // The sizes ValueGraphic draws at, which `across` reads too: the ring's
+  // The sizes ValueGraphic draws at, which `depth` reads too: the ring's
   // side, of the thickness; the sparkline's inset either side across, of
   // the thickness; stacked's value and caption, of the bar's font, each
   // line about 1.2 of its font
@@ -56,7 +56,14 @@ QtObject {
   // inset 0.2 either side, and the whole thickness on a vertical one (its
   // inset is along the bar there); stacked its two lines at their fit in
   // the room.
-  function across(style, vertical, thickness, fontSize, room) {
+  function depth(input) {
+    const {
+      style,
+      vertical,
+      thickness,
+      fontSize,
+      room
+    } = input;
     switch (style) {
     case "ring":
       return thickness * root.ringScale;

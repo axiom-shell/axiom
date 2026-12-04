@@ -7,36 +7,90 @@ TestCase {
   name: "BarTabs"
 
   function test_tab_radius_and_flare() {
-    const t = BarTabs.tab(20, 26, 5, true, [null, null]);
+    const t = BarTabs.tab({
+      "radius": 20,
+      "thickness": 26,
+      "fillet": 5,
+      "outerStart": true,
+      "limits": [null, null]
+    });
     compare([t.radius, t.start.fillet, t.end.fillet], [13, 5, 5]);
-    const s = BarTabs.tab(6, 26, 0, false, [null, null]);
+    const s = BarTabs.tab({
+      "radius": 6,
+      "thickness": 26,
+      "fillet": 0,
+      "outerStart": false,
+      "limits": [null, null]
+    });
     compare([s.radius, s.start.fillet, s.outerStart], [6, 0, false]);
   }
 
   // One fillet for every tab on a bar: the corner radius, within half the
   // widget gap and the room at the bar's ends; none when square
   function test_tab_fillet() {
-    compare(BarTabs.tabFillet(6, 26, "flared", 20, 8), 6);
-    compare(BarTabs.tabFillet(6, 26, "flared", 4, 8), 2);
-    compare(BarTabs.tabFillet(20, 26, "flared", 40, Infinity), 13);
-    compare(BarTabs.tabFillet(6, 26, "flared", 20, 5), 5);
-    compare(BarTabs.tabFillet(6, 26, "flared", 0, 8), 0);
-    compare(BarTabs.tabFillet(6, 26, "square", 20, 8), 0);
+    compare(BarTabs.tabFillet({
+      "radius": 6,
+      "thickness": 26,
+      "corners": "flared",
+      "spacing": 20,
+      "endRoom": 8
+    }), 6);
+    compare(BarTabs.tabFillet({
+      "radius": 6,
+      "thickness": 26,
+      "corners": "flared",
+      "spacing": 4,
+      "endRoom": 8
+    }), 2);
+    compare(BarTabs.tabFillet({
+      "radius": 20,
+      "thickness": 26,
+      "corners": "flared",
+      "spacing": 40,
+      "endRoom": Infinity
+    }), 13);
+    compare(BarTabs.tabFillet({
+      "radius": 6,
+      "thickness": 26,
+      "corners": "flared",
+      "spacing": 20,
+      "endRoom": 5
+    }), 5);
+    compare(BarTabs.tabFillet({
+      "radius": 6,
+      "thickness": 26,
+      "corners": "flared",
+      "spacing": 0,
+      "endRoom": 8
+    }), 0);
+    compare(BarTabs.tabFillet({
+      "radius": 6,
+      "thickness": 26,
+      "corners": "square",
+      "spacing": 20,
+      "endRoom": 8
+    }), 0);
   }
 
   // An end nearer a bound than its curve takes the curve, else the
   // bar's fillet like every other tab
   function test_tab_limits() {
-    const near = BarTabs.tab(6, 26, 4, true, [
-      {
-        "gap": 4,
-        "radius": 10
-      },
-      {
-        "gap": 3,
-        "radius": 0
-      }
-    ]);
+    const near = BarTabs.tab({
+      "radius": 6,
+      "thickness": 26,
+      "fillet": 4,
+      "outerStart": true,
+      "limits": [
+        {
+          "gap": 4,
+          "radius": 10
+        },
+        {
+          "gap": 3,
+          "radius": 0
+        }
+      ]
+    });
     compare(near.start.corner, {
       "radius": 10,
       "gap": 4
@@ -100,7 +154,13 @@ TestCase {
         }
       }, over);
     compare(BarTabs.barTab(bar("rounded"), [null, null]), null);
-    compare(BarTabs.barTab(bar("tab"), [null, null]), BarTabs.tab(6, 26, 3, true, [null, null]));
+    compare(BarTabs.barTab(bar("tab"), [null, null]), BarTabs.tab({
+      "radius": 6,
+      "thickness": 26,
+      "fillet": 3,
+      "outerStart": true,
+      "limits": [null, null]
+    }));
     compare(BarTabs.barTab(bar("tab", {
       "bottom": true
     }), [null, null]).outerStart, false, "a bottom bar's outer edge is past its far side");

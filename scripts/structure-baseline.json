@@ -221,21 +221,6 @@
       "ScreenBackdrop:Window"
     ]
   },
-  "qml/components/surfaces/bar/BarContainer.qml": {
-    "private-reach": [
-      "BarContainer:pill._rectFrom",
-      "BarContainer:pill._rectFrom#2",
-      "BarContainer:pill._rectFrom#3",
-      "BarContainer:pill._rectFrom#4",
-      "BarContainer:pill._rectFrom#5",
-      "BarContainer:pill._rectFrom#6"
-    ]
-  },
-  "qml/components/surfaces/bar/look/ShapedBox.qml": {
-    "root-id": [
-      "ShapedBox:box"
-    ]
-  },
   "qml/components/surfaces/bar/widgets/SystemTray/SystemTray.qml": {
     "quickshell-use": [
       "system-tray"

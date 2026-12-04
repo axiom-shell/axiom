@@ -142,7 +142,7 @@ Scope {
     showing: (root.wantShown || root._out) && root.count > 0
     open: root.wantShown
     // A preview is on the Overlay layer (its row), but fills itself (no origin)
-    onOverlayLayer: dockSlot.onOverlayLayer
+    inOverlayLayer: dockSlot.inOverlayLayer
     origin: root.preview ? null : root._origin
     claim: root.claim
     attachedSurface: surface

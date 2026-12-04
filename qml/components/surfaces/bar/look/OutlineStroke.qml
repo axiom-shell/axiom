@@ -28,9 +28,6 @@ Item {
   property var slice: null
   property real lineWidth: 1
 
-  readonly property bool _vertical: outline.vertical
-  readonly property real _length: outline.length
-  readonly property var _tab: outline.tab
   readonly property real _half: lineWidth / 2
   readonly property bool _dashed: stroke === "dashed" || stroke === "dotted"
   // A line square to every edge `inset` in, the caps' at a seam on it
@@ -77,12 +74,12 @@ Item {
     // A dashed or dotted flared tab's fillets, solid
     ShapePath {
       fillColor: "transparent"
-      strokeColor: root._dashed && root._tab ? strokes.ink : "transparent"
+      strokeColor: root._dashed && root.outline.tab ? strokes.ink : "transparent"
       strokeWidth: root.lineWidth
       capStyle: ShapePath.FlatCap
 
       PathSvg {
-        path: root._dashed && root._tab ? BarOutlines.fillets(root.outline, root._half) : ""
+        path: root._dashed && root.outline.tab ? BarOutlines.fillets(root.outline, root._half) : ""
       }
     }
 
@@ -117,8 +114,8 @@ Item {
     id: masked
     SliceMasked {
       slice: root.slice
-      vertical: root._vertical
-      length: root._length
+      vertical: root.outline.vertical
+      length: root.outline.length
 
       Strokes {
         anchors.fill: parent

@@ -72,7 +72,7 @@ Item {
   property string zone: ""
   required property int index
 
-  readonly property bool isVertical: barConfig.vertical
+  readonly property bool vertical: barConfig.vertical
 
   readonly property BarWidget _item: contentLoader.item as BarWidget
   // What WidgetGroup draws under the module: its colors on this bar
@@ -104,7 +104,7 @@ Item {
     if (!_item || !_item.splits)
       return null;
     const part = _item.splitPart;
-    const shift = isVertical ? contentLoader.y : contentLoader.x;
+    const shift = vertical ? contentLoader.y : contentLoader.x;
     return {
       "at": shift + _item.splitAt,
       "part": Qt.rect(contentLoader.x + part.x, contentLoader.y + part.y, part.width, part.height),
@@ -123,11 +123,11 @@ Item {
   // Hovered, on a module that shows an outline then (its hoverOutline)
   readonly property bool outlined: _item !== null && _item.hoverOutline && _item.hovered
   // Its content's extent across the bar, in px: the module's
-  // `contentAcross` (BarWidget's: from config, never
+  // `contentDepth` (BarWidget's: from config, never
   // measured from the live item, so it can't feed back into the layout).
   // A module declaring none is taken to fill the bar's thickness. Its
   // caps' room is kept clear of content that tall (BarSizes.insets).
-  readonly property real contentAcross: _item ? _item.contentAcross : barConfig.thickness
+  readonly property real contentDepth: _item ? _item.contentDepth : barConfig.thickness
   // Room along the bar kept clear of its background's caps, at its start
   // and end (set by WidgetGroup): added to its sizes, the module inside
   property real leadInset: 0
@@ -153,7 +153,7 @@ Item {
   // floors sizes, which would leave the module under its natural size and
   // elide its label
   readonly property real _insets: naturalSize > 0 ? Math.ceil(leadInset + trailInset) : 0
-  readonly property real naturalSize: _item ? Math.ceil(isVertical ? _item.implicitHeight : _item.implicitWidth) : 0
+  readonly property real naturalSize: _item ? Math.ceil(vertical ? _item.implicitHeight : _item.implicitWidth) : 0
   readonly property string sizePolicy: BarsConfig.isElastic(root.widget.type ?? "") ? "elastic" : _item ? _item.sizePolicy : "content"
 
   // The module's own sizes, without the insets (the layout adds them from
@@ -201,7 +201,7 @@ Item {
       "hasContent": root.naturalSize > 0,
       "hasBackground": root.hasBackground,
       "segments": root.segments,
-      "contentAcross": root.contentAcross
+      "contentDepth": root.contentDepth
     })
 
   // Its size along the bar, set by WidgetGroup from its section's solve
@@ -215,10 +215,10 @@ Item {
   opacity: shown ? 1 : 0
   enabled: shown
 
-  implicitWidth: isVertical ? root.barConfig.thickness : preferredSize + _insets
-  implicitHeight: isVertical ? preferredSize + _insets : root.barConfig.thickness
-  width: isVertical ? root.barConfig.thickness : mainSize
-  height: isVertical ? mainSize : root.barConfig.thickness
+  implicitWidth: vertical ? root.barConfig.thickness : preferredSize + _insets
+  implicitHeight: vertical ? preferredSize + _insets : root.barConfig.thickness
+  width: vertical ? root.barConfig.thickness : mainSize
+  height: vertical ? mainSize : root.barConfig.thickness
 
   // Its place and size as drawn glide to the layout's (x, y and the size
   // above, which its background and the bar's pills follow); the layout
@@ -255,7 +255,7 @@ Item {
       ScreenEdgeManager.setMeasure(root, root.layoutMeasure);
   }
   onLayoutMeasureChanged: root._report()
-  readonly property real drawnLength: isVertical ? height : width
+  readonly property real drawnLength: vertical ? height : width
   readonly property bool resizing: Math.abs(drawnLength - mainSize) > 0.5
 
   Glide on opacity {}
@@ -326,18 +326,31 @@ Item {
         const shape = root.hitShape;
         if (!shape)
           return point.x >= 0 && point.y >= 0 && point.x < hitArea.width && point.y < hitArea.height;
-        const v = root.isVertical;
-        return BarShapes.contains(v ? point.y : point.x, v ? point.x : point.y, v ? hitArea.height : hitArea.width, v ? hitArea.width : hitArea.height, shape.shownStart, shape.endCap);
+        const v = root.vertical;
+        return BarShapes.contains({
+          "along": v ? point.y : point.x,
+          "acrossAt": v ? point.x : point.y,
+          "length": v ? hitArea.height : hitArea.width,
+          "depth": v ? hitArea.width : hitArea.height,
+          "startCap": shape.shownStart,
+          "endCap": shape.endCap
+        });
       }
     }
 
     // Back under the one before, out to a tab's edge
     readonly property var _box: BarShapes.boxRect({
-      "x": 0,
-      "y": 0,
-      "width": root.width,
-      "height": root.height
-    }, back, root._reach.near, root._reach.far, root.isVertical)
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": root.width,
+        "height": root.height
+      },
+      "back": back,
+      "reachNear": root._reach.near,
+      "reachFar": root._reach.far,
+      "vertical": root.vertical
+    })
 
     z: 1
     x: _box.x
@@ -363,7 +376,7 @@ Item {
   }
 
   // The module at its laid-out size, centred in the size drawn (or at its
-  // start, with `pinStart`): it never re-fits (eliding its label)
+  // start, with `startPinned`): it never re-fits (eliding its label)
   // mid-animation, and shows through the drawn size, clipped, while that
   // catches up
   // A module drawing its parts as segments draws them back under a
@@ -375,11 +388,18 @@ Item {
     readonly property var _draws: root._moduleRun ? BarCells.runDraws(root.barConfig, root._moduleRun) : null
     // What it draws past its own bounds, as a box round none
     readonly property var _box: BarShapes.boxRect({
-      "x": 0,
-      "y": 0,
-      "width": 0,
-      "height": 0
-    }, _draws?.start ?? 0, root.segments ? root._reach.near : 0, root.segments ? root._reach.far : 0, root.isVertical, _draws?.end ?? 0)
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      "back": _draws?.start ?? 0,
+      "reachNear": root.segments ? root._reach.near : 0,
+      "reachFar": root.segments ? root._reach.far : 0,
+      "vertical": root.vertical,
+      "onward": _draws?.end ?? 0
+    })
     leftMargin: -_box.x
     topMargin: -_box.y
     rightMargin: _box.x + _box.width
@@ -388,11 +408,11 @@ Item {
     Loader {
       id: contentLoader
       readonly property real length: Math.max(0, root.mainSize - root.leadInset - root.trailInset)
-      readonly property real start: (root._item && root._item.pinStart ? 0 : Math.round((root.drawnLength - root.mainSize) / 2)) + root.leadInset
-      x: root.isVertical ? root._tabShift : start
-      y: root.isVertical ? start : root._tabShift
-      width: root.isVertical ? root.width : length
-      height: root.isVertical ? length : root.height
+      readonly property real start: (root._item && root._item.startPinned ? 0 : Math.round((root.drawnLength - root.mainSize) / 2)) + root.leadInset
+      x: root.vertical ? root._tabShift : start
+      y: root.vertical ? start : root._tabShift
+      width: root.vertical ? root.width : length
+      height: root.vertical ? length : root.height
       onLoaded: {
         const w = item as BarWidget;
         if (!w) {

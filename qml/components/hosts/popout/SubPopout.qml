@@ -318,8 +318,8 @@ Item {
         readonly property real inParentX: submenuPopup.attachX + surface.x
         readonly property real inParentY: root.attachRect.y + submenuPopup.windowFrom - submenuPopup.roomTop + surface.y
         // In its parent's window, on its layer
-        readonly property bool onOverlayLayer: outer.host?.onOverlayLayer ?? true
-        backed: BlurManager.backsOn(outer.screen, surface.onOverlayLayer) && surface.parentOrigin !== null
+        readonly property bool inOverlayLayer: outer.host?.inOverlayLayer ?? true
+        backed: BlurManager.backsOn(outer.screen, surface.inOverlayLayer) && surface.parentOrigin !== null
         opaque: BlurManager.opaqueOn(outer.screen)
         // Cast as its parent casts its own (SurfaceContext.shadow): one
         // shadow round the two

@@ -145,7 +145,7 @@ TestCase {
 
   // Fixtures.chainWidgets() laid out at rest, as `solve` computes it on
   // every chain bar (the insets from the default look: BarSizes.insets over
-  // each widget's contentAcross): per section (left, center, right), the
+  // each widget's contentDepth): per section (left, center, right), the
   // measures, which are shown, preferredLength, minimumLength, fillCount,
   // the slot's length (the widgets all fit), the drawn flags, and the
   // center's centerParts
@@ -304,7 +304,7 @@ TestCase {
 
   // Fixtures.chainEdgeWidgets() laid out at rest, as `solve` computes it on
   // each chainEdge bar (the insets from the default look: BarSizes.insets
-  // over each widget's contentAcross): per section (left, center, right),
+  // over each widget's contentDepth): per section (left, center, right),
   // the measures, which are shown, preferredLength, minimumLength,
   // fillCount, the drawn flags, the run places and the insets' inputs; the
   // center's hang and centerParts; and per bar (by key) its end margins,
@@ -597,13 +597,43 @@ TestCase {
     // end); lockCenter: the bar's
     for (const set of ["topSolid", "topSlidingCenter"])
       for (const c of root.sectionInputs)
-        out[`${set}/top/${c.name}`] = JSON.stringify(BarSections.layoutSections(c.pref, c.min, 2560, [8, 8], root.sectionGaps, root.barOf(set, "top").lockCenter, root.noHang, c.fills, c.centerParts));
+        out[`${set}/top/${c.name}`] = JSON.stringify(BarSections.layoutSections({
+          "pref": c.pref,
+          "min": c.min,
+          "length": 2560,
+          "margin": [8, 8],
+          "gap": root.sectionGaps,
+          "lockCenter": root.barOf(set, "top").lockCenter,
+          "centerHang": root.noHang,
+          "fills": c.fills,
+          "centerParts": c.centerParts
+        }));
     // chain: Fixtures.chainWidgets() on each chain bar; the lengths, the margins and the sections' values as the host has them at rest
     for (const c of root.chainBars)
-      out[`${c.key}/chain`] = JSON.stringify(BarSections.layoutSections(root.chain.preferredLength, root.chain.minimumLength, Fixtures.chainLengths()[c.key], c.margin, root.sectionGaps, root.barOf(c.set, c.id).lockCenter, root.noHang, root.chain.fillCount, root.chain.centerParts));
+      out[`${c.key}/chain`] = JSON.stringify(BarSections.layoutSections({
+        "pref": root.chain.preferredLength,
+        "min": root.chain.minimumLength,
+        "length": Fixtures.chainLengths()[c.key],
+        "margin": c.margin,
+        "gap": root.sectionGaps,
+        "lockCenter": root.barOf(c.set, c.id).lockCenter,
+        "centerHang": root.noHang,
+        "fills": root.chain.fillCount,
+        "centerParts": root.chain.centerParts
+      }));
     // chainEdge: Fixtures.chainEdgeWidgets() on each chainEdge bar; the margins as chain's, centerHang: the center's hang
     for (const c of root.chainEdgeBars)
-      out[`${c.key}/chainEdge`] = JSON.stringify(BarSections.layoutSections(root.chainEdge.preferredLength, root.chainEdge.minimumLength, Fixtures.chainLengths()[c.key], root.chainEdge.bars[c.key].margin, root.sectionGaps, root.barOf(c.set, c.id).lockCenter, root.chainEdge.layoutHang, root.chainEdge.fillCount, root.chainEdge.centerParts));
+      out[`${c.key}/chainEdge`] = JSON.stringify(BarSections.layoutSections({
+        "pref": root.chainEdge.preferredLength,
+        "min": root.chainEdge.minimumLength,
+        "length": Fixtures.chainLengths()[c.key],
+        "margin": root.chainEdge.bars[c.key].margin,
+        "gap": root.sectionGaps,
+        "lockCenter": root.barOf(c.set, c.id).lockCenter,
+        "centerHang": root.chainEdge.layoutHang,
+        "fills": root.chainEdge.fillCount,
+        "centerParts": root.chainEdge.centerParts
+      }));
     return out;
   }
 
@@ -612,12 +642,36 @@ TestCase {
     // as layoutSections: the same lengths, margins and sections
     for (const set of ["topSolid", "topSlidingCenter"])
       for (const c of root.sectionInputs)
-        out[`${set}/top/${c.name}`] = JSON.stringify(BarSections.sectionRooms(c.pref, 2560, [8, 8], root.sectionGaps, root.barOf(set, "top").lockCenter, root.noHang, c.centerParts));
+        out[`${set}/top/${c.name}`] = JSON.stringify(BarSections.sectionRooms({
+          "pref": c.pref,
+          "length": 2560,
+          "margin": [8, 8],
+          "gap": root.sectionGaps,
+          "lockCenter": root.barOf(set, "top").lockCenter,
+          "centerHang": root.noHang,
+          "centerParts": c.centerParts
+        }));
     for (const c of root.chainBars)
-      out[`${c.key}/chain`] = JSON.stringify(BarSections.sectionRooms(root.chain.preferredLength, Fixtures.chainLengths()[c.key], c.margin, root.sectionGaps, root.barOf(c.set, c.id).lockCenter, root.noHang, root.chain.centerParts));
+      out[`${c.key}/chain`] = JSON.stringify(BarSections.sectionRooms({
+        "pref": root.chain.preferredLength,
+        "length": Fixtures.chainLengths()[c.key],
+        "margin": c.margin,
+        "gap": root.sectionGaps,
+        "lockCenter": root.barOf(c.set, c.id).lockCenter,
+        "centerHang": root.noHang,
+        "centerParts": root.chain.centerParts
+      }));
     // chainEdge: as layoutSections'
     for (const c of root.chainEdgeBars)
-      out[`${c.key}/chainEdge`] = JSON.stringify(BarSections.sectionRooms(root.chainEdge.preferredLength, Fixtures.chainLengths()[c.key], root.chainEdge.bars[c.key].margin, root.sectionGaps, root.barOf(c.set, c.id).lockCenter, root.chainEdge.layoutHang, root.chainEdge.centerParts));
+      out[`${c.key}/chainEdge`] = JSON.stringify(BarSections.sectionRooms({
+        "pref": root.chainEdge.preferredLength,
+        "length": Fixtures.chainLengths()[c.key],
+        "margin": root.chainEdge.bars[c.key].margin,
+        "gap": root.sectionGaps,
+        "lockCenter": root.barOf(c.set, c.id).lockCenter,
+        "centerHang": root.chainEdge.layoutHang,
+        "centerParts": root.chainEdge.centerParts
+      }));
     return out;
   }
 
@@ -641,13 +695,34 @@ TestCase {
     };
     for (const set of ["topSolid", "topSlidingCenter"])
       for (const name in cases)
-        out[`${set}/top/${name}`] = JSON.stringify(BarSections.overflowHidden(cases[name], 2560, [8, 8], root.sectionGaps, root.barOf(set, "top").groupSpacing, root.barOf(set, "top").lockCenter));
+        out[`${set}/top/${name}`] = JSON.stringify(BarSections.overflowHidden({
+          "measures": cases[name],
+          "length": 2560,
+          "margin": [8, 8],
+          "gap": root.sectionGaps,
+          "spacing": root.barOf(set, "top").groupSpacing,
+          "lockCenter": root.barOf(set, "top").lockCenter
+        }));
     // chain: the measures of Fixtures.chainWidgets() on each chain bar
     for (const c of root.chainBars)
-      out[`${c.key}/chain`] = JSON.stringify(BarSections.overflowHidden(root.chain.measures, Fixtures.chainLengths()[c.key], c.margin, root.sectionGaps, root.barOf(c.set, c.id).groupSpacing, root.barOf(c.set, c.id).lockCenter));
+      out[`${c.key}/chain`] = JSON.stringify(BarSections.overflowHidden({
+        "measures": root.chain.measures,
+        "length": Fixtures.chainLengths()[c.key],
+        "margin": c.margin,
+        "gap": root.sectionGaps,
+        "spacing": root.barOf(c.set, c.id).groupSpacing,
+        "lockCenter": root.barOf(c.set, c.id).lockCenter
+      }));
     // chainEdge: the measures of Fixtures.chainEdgeWidgets() on each chainEdge bar
     for (const c of root.chainEdgeBars)
-      out[`${c.key}/chainEdge`] = JSON.stringify(BarSections.overflowHidden(root.chainEdge.measures, Fixtures.chainLengths()[c.key], root.chainEdge.bars[c.key].margin, root.sectionGaps, root.barOf(c.set, c.id).groupSpacing, root.barOf(c.set, c.id).lockCenter));
+      out[`${c.key}/chainEdge`] = JSON.stringify(BarSections.overflowHidden({
+        "measures": root.chainEdge.measures,
+        "length": Fixtures.chainLengths()[c.key],
+        "margin": root.chainEdge.bars[c.key].margin,
+        "gap": root.sectionGaps,
+        "spacing": root.barOf(c.set, c.id).groupSpacing,
+        "lockCenter": root.barOf(c.set, c.id).lockCenter
+      }));
     return out;
   }
 
@@ -697,13 +772,31 @@ TestCase {
     };
     const spacing = root.barOf("topSolid", "top").groupSpacing;
     for (const name in cases)
-      out[`topSolid/top/${name}`] = JSON.stringify(BarSizes.allocate(cases[name].measures, cases[name].shown, cases[name].maxLength, spacing, cases[name].weights));
+      out[`topSolid/top/${name}`] = JSON.stringify(BarSizes.allocate({
+        "measures": cases[name].measures,
+        "shown": cases[name].shown,
+        "maxLength": cases[name].maxLength,
+        "spacing": spacing,
+        "weights": cases[name].weights
+      }));
     // chain: each non-empty section of Fixtures.chainWidgets() on each chain bar, its fill weights unset
     for (const c of root.chainBars)
-      ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chain-${section}`] = JSON.stringify(BarSizes.allocate(root.chain.measures[s], root.chain.shown[s], root.chain.length[s], root.barOf(c.set, c.id).groupSpacing, undefined)));
+      ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chain-${section}`] = JSON.stringify(BarSizes.allocate({
+          "measures": root.chain.measures[s],
+          "shown": root.chain.shown[s],
+          "maxLength": root.chain.length[s],
+          "spacing": root.barOf(c.set, c.id).groupSpacing,
+          "weights": undefined
+        })));
     // chainEdge: each section of Fixtures.chainEdgeWidgets() on each chainEdge bar, in its slot; the weights: a locked center's (centerFillWeights), unset otherwise and on the sides
     for (const c of root.chainEdgeBars)
-      ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chainEdge-${section}`] = JSON.stringify(BarSizes.allocate(root.chainEdge.measures[s], root.chainEdge.shown[s], root.chainEdge.bars[c.key].length[s], root.barOf(c.set, c.id).groupSpacing, s === 1 ? root.chainEdge.bars[c.key].weights : undefined)));
+      ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chainEdge-${section}`] = JSON.stringify(BarSizes.allocate({
+          "measures": root.chainEdge.measures[s],
+          "shown": root.chainEdge.shown[s],
+          "maxLength": root.chainEdge.bars[c.key].length[s],
+          "spacing": root.barOf(c.set, c.id).groupSpacing,
+          "weights": s === 1 ? root.chainEdge.bars[c.key].weights : undefined
+        })));
     return out;
   }
 
@@ -792,50 +885,71 @@ TestCase {
         ]
       };
       for (const name in cases)
-        out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarPills.pillRects(cases[name], bar.pillGap, 2 * Fixtures.env().connectorGap, b.reach, b.length, [bar.ends.start.joinable, bar.ends.end.joinable]));
+        out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarPills.pillRects({
+          "groups": cases[name],
+          "gap": bar.pillGap,
+          "apart": 2 * Fixtures.env().connectorGap,
+          "reach": b.reach,
+          "length": b.length,
+          "joinable": [bar.ends.start.joinable, bar.ends.end.joinable]
+        }));
     }
     // chain: BarPills.mergeGroups of twoTop/inner at rest (its pill bar's one call)
     const inner = root.barOf("twoTop", "inner");
-    out["twoTop/inner/chain"] = JSON.stringify(BarPills.pillRects([
-      {
-        "start": 1,
-        "end": 343,
-        "members": [0]
-      },
-      {
-        "start": 1199,
-        "end": 1363,
-        "members": [1]
-      },
-      {
-        "start": 2405,
-        "end": 2561,
-        "members": [2]
-      }
-    ], inner.pillGap, 2 * Fixtures.env().connectorGap, 1.5, Fixtures.chainLengths()["twoTop/inner"], [inner.ends.start.joinable, inner.ends.end.joinable]));
+    out["twoTop/inner/chain"] = JSON.stringify(BarPills.pillRects({
+      "groups": [
+        {
+          "start": 1,
+          "end": 343,
+          "members": [0]
+        },
+        {
+          "start": 1199,
+          "end": 1363,
+          "members": [1]
+        },
+        {
+          "start": 2405,
+          "end": 2561,
+          "members": [2]
+        }
+      ],
+      "gap": inner.pillGap,
+      "apart": 2 * Fixtures.env().connectorGap,
+      "reach": 1.5,
+      "length": Fixtures.chainLengths()["twoTop/inner"],
+      "joinable": [inner.ends.start.joinable, inner.ends.end.joinable]
+    }));
     // chainEdge: BarPills.mergeGroups of twoTop/inner at rest (a spacer given room splits the left section's group)
-    out["twoTop/inner/chainEdge"] = JSON.stringify(BarPills.pillRects([
-      {
-        "start": 1,
-        "end": 123,
-        "members": [0]
-      },
-      {
-        "start": 615,
-        "end": 707,
-        "members": [1]
-      },
-      {
-        "start": 1199,
-        "end": 1363,
-        "members": [2]
-      },
-      {
-        "start": 2397,
-        "end": 2561,
-        "members": [3]
-      }
-    ], inner.pillGap, 2 * Fixtures.env().connectorGap, 1.5, Fixtures.chainLengths()["twoTop/inner"], [inner.ends.start.joinable, inner.ends.end.joinable]));
+    out["twoTop/inner/chainEdge"] = JSON.stringify(BarPills.pillRects({
+      "groups": [
+        {
+          "start": 1,
+          "end": 123,
+          "members": [0]
+        },
+        {
+          "start": 615,
+          "end": 707,
+          "members": [1]
+        },
+        {
+          "start": 1199,
+          "end": 1363,
+          "members": [2]
+        },
+        {
+          "start": 2397,
+          "end": 2561,
+          "members": [3]
+        }
+      ],
+      "gap": inner.pillGap,
+      "apart": 2 * Fixtures.env().connectorGap,
+      "reach": 1.5,
+      "length": Fixtures.chainLengths()["twoTop/inner"],
+      "joinable": [inner.ends.start.joinable, inner.ends.end.joinable]
+    }));
     return out;
   }
 
@@ -878,27 +992,39 @@ TestCase {
     for (const b of root.islandBars) {
       const bar = root.barOf(b.set, b.id);
       for (const name in cases)
-        out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarPills.islandRects(cases[name], bar.islandGap, b.islandStart, b.islandEnd, !bar.islandPills));
+        out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarPills.islandRects({
+          "groups": cases[name],
+          "gap": bar.islandGap,
+          "limitStart": b.islandStart,
+          "limitEnd": b.islandEnd,
+          "whole": !bar.islandPills
+        }));
     }
     // chain: BarPills.mergeGroups of topIsland/top at rest
     const island = root.barOf("topIsland", "top");
-    out["topIsland/top/chain"] = JSON.stringify(BarPills.islandRects([
-      {
-        "start": 16,
-        "end": 358,
-        "members": [0]
-      },
-      {
-        "start": 1199,
-        "end": 1363,
-        "members": [1]
-      },
-      {
-        "start": 2390,
-        "end": 2546,
-        "members": [2]
-      }
-    ], island.islandGap, root.islandBars[0].islandStart, root.islandBars[0].islandEnd, !island.islandPills));
+    out["topIsland/top/chain"] = JSON.stringify(BarPills.islandRects({
+      "groups": [
+        {
+          "start": 16,
+          "end": 358,
+          "members": [0]
+        },
+        {
+          "start": 1199,
+          "end": 1363,
+          "members": [1]
+        },
+        {
+          "start": 2390,
+          "end": 2546,
+          "members": [2]
+        }
+      ],
+      "gap": island.islandGap,
+      "limitStart": root.islandBars[0].islandStart,
+      "limitEnd": root.islandBars[0].islandEnd,
+      "whole": !island.islandPills
+    }));
     return out;
   }
 
@@ -906,7 +1032,7 @@ TestCase {
     const out = {};
     // Per bar: length: BarContainer.length; merge: the bar's mergeGap; stub:
     // Appearance.connectorGap (Fixtures.env().connectorGap, the fixture's
-    // surface radius, 12, doubled); the rects, a pill bar's groupPills; the requests, what a surface
+    // surface radius, 12, doubled); the rects, a pill bar's groupRects; the requests, what a surface
     // joining from the perpendicular edge asks ({ atStart, to, straight,
     // square })
     const bars = [
@@ -997,35 +1123,47 @@ TestCase {
           ]]
       };
       for (const name in cases)
-        out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarPills.endReaches(cases[name][0], cases[name][1], b.length, root.barOf(b.set, b.id).mergeGap, Fixtures.env().connectorGap));
+        out[`${b.set}/${b.id}/${name}`] = JSON.stringify(BarPills.endReaches({
+          "rects": cases[name][0],
+          "requests": cases[name][1],
+          "length": b.length,
+          "merge": root.barOf(b.set, b.id).mergeGap,
+          "stub": Fixtures.env().connectorGap
+        }));
     }
-    // chainEdge: BarContainer.groupPills of twoTop/inner at rest, no request (its pill bar's one call)
-    out["twoTop/inner/chainEdge"] = JSON.stringify(BarPills.endReaches([
-      {
-        "start": 0,
-        "length": 128,
-        "startJoined": true,
-        "endJoined": false
-      },
-      {
-        "start": 610,
-        "length": 102,
-        "startJoined": false,
-        "endJoined": false
-      },
-      {
-        "start": 1194,
-        "length": 174,
-        "startJoined": false,
-        "endJoined": false
-      },
-      {
-        "start": 2392,
-        "length": 170,
-        "startJoined": false,
-        "endJoined": true
-      }
-    ], [], Fixtures.chainLengths()["twoTop/inner"], root.barOf("twoTop", "inner").mergeGap, Fixtures.env().connectorGap));
+    // chainEdge: BarContainer.groupRects of twoTop/inner at rest, no request (its pill bar's one call)
+    out["twoTop/inner/chainEdge"] = JSON.stringify(BarPills.endReaches({
+      "rects": [
+        {
+          "start": 0,
+          "length": 128,
+          "startJoined": true,
+          "endJoined": false
+        },
+        {
+          "start": 610,
+          "length": 102,
+          "startJoined": false,
+          "endJoined": false
+        },
+        {
+          "start": 1194,
+          "length": 174,
+          "startJoined": false,
+          "endJoined": false
+        },
+        {
+          "start": 2392,
+          "length": 170,
+          "startJoined": false,
+          "endJoined": true
+        }
+      ],
+      "requests": [],
+      "length": Fixtures.chainLengths()["twoTop/inner"],
+      "merge": root.barOf("twoTop", "inner").mergeGap,
+      "stub": Fixtures.env().connectorGap
+    }));
     return out;
   }
 
@@ -1053,7 +1191,7 @@ TestCase {
 
   function tabBoundsCases() {
     const out = {};
-    // Per bar: length: BarContainer.length; islands: BarContainer.pillShapes
+    // Per bar: length: BarContainer.length; islands: BarContainer.stretchedRects
     // of an island bar (its islands along it, [] elsewhere); opts: the bar
     // set's border, the border width and the surfaces' radius
     const island = (start, length) => ({
@@ -1100,7 +1238,7 @@ TestCase {
           "radius": env.radius
         }));
     }
-    // chain: BarContainer.pillShapes at rest (the one island along an island bar: the islandRects rect)
+    // chain: BarContainer.stretchedRects at rest (the one island along an island bar: the islandRects rect)
     const env = Fixtures.env(Fixtures.topIsland().env);
     out["topIsland/top/chain"] = JSON.stringify(BarEnds.tabBounds(root.barOf("topIsland", "top"), Fixtures.chainLengths()["topIsland/top"], [island(11, 2540)], {
       "border": env.screenBorder,
@@ -1184,18 +1322,24 @@ TestCase {
   function insetsCases() {
     const out = {};
     // chainEdge: each widget of Fixtures.chainEdgeWidgets() on each
-    // chainEdge bar: ctx, the default look's BarRuns.context (rounded,
+    // chainEdge bar: runLook, the default look's BarRuns.runLookOf (rounded,
     // separate, opaque, 26 across); place and section: WidgetGroup's
     // _insetPlaces and _section
-    const ctx = Fixtures.runContext("rounded", "separate", true, 26);
+    const runLook = Fixtures.runLook("rounded", "separate", true, 26);
     const widgets = Fixtures.chainEdgeWidgets();
     for (const c of root.chainEdgeBars)
-      ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chainEdge-${section}`] = JSON.stringify(widgets[section].map((w, i) => BarSizes.insets(ctx, root.chainEdge.places[s][i], {
-            "background": w.hasBackground,
-            "segments": w.segments,
-            "fills": w.fills,
-            "contentAcross": w.contentAcross
-          }, i, root.chainEdge.sections[s]))));
+      ["left", "center", "right"].forEach((section, s) => out[`${c.key}/chainEdge-${section}`] = JSON.stringify(widgets[section].map((w, i) => BarSizes.insets({
+            "runLook": runLook,
+            "place": root.chainEdge.places[s][i],
+            "host": {
+              "background": w.hasBackground,
+              "segments": w.segments,
+              "fills": w.fills,
+              "contentDepth": w.contentDepth
+            },
+            "index": i,
+            "section": root.chainEdge.sections[s]
+          }))));
     return out;
   }
 
@@ -1229,9 +1373,9 @@ TestCase {
 
   function solveCases() {
     const out = {};
-    // every output of BarEngine.solve on the seven requests, drawnInputs whole
+    // every output of BarEngine.solve on the seven requests, the bar record in drawnInputs by id
     for (const [c, which, widgets] of root.solveRequests())
-      out[`${c.key}/${which}`] = JSON.stringify(BarEngine.solve(Fixtures.solveInput(Fixtures[c.set](), c.key, widgets)));
+      out[`${c.key}/${which}`] = Fixtures.solveValue(BarEngine.solve(Fixtures.solveInput(Fixtures[c.set](), c.key, widgets)));
     return out;
   }
 
@@ -1251,7 +1395,7 @@ TestCase {
       for (const widget of widgets[section]) {
         verify(widget.hasContent === true, `${section} widget has content`);
         verify(widget.segments === false, `${section} widget has no segments`);
-        verify(typeof widget.contentAcross === "number", `${section} widget declares contentAcross`);
+        verify(typeof widget.contentDepth === "number", `${section} widget declares contentDepth`);
       }
     const sections = ["left", "center", "right"];
     for (const c of root.chainBars) {
@@ -1283,7 +1427,7 @@ TestCase {
     compare(chainedEdge("endReaches"), "twoTop/inner/chainEdge");
   }
 
-  // `solve`'s outputs equal the functions' on the seven requests (the chain and chainEdge bars): its sections' fills and widget ids are the request's measures by index; its insets are the insets group's on a chainEdge bar and on a chain bar half the room the chain's measures hold over the bare ones at each end, its places the chainEdge's host places, and no section joins; its group spans the chain cases' (BarPills.groupSpans) and its groups the mergeGroups group's, its pills (screen px, from the bar's start) the pillRects group's on the pill bar, its islands the islandRects group's on the island bar and its tabs the tabBounds group's on the bars with the tab look (none elsewhere), its end margins, hidden widgets, sections' offsets and lengths and rooms are the host's (the chain cases' margins, overflowHidden, layoutSections and sectionRooms groups); where islands may reach is the host's on the island bar, and each section's wanted length its preferred length (none is hidden on the seven); its sizes, offsets and visible flags are the allocate group's, its hang the edgeHang group's (none on a chain bar), its runs the runs group's and, on a chainEdge bar, its marks the marks group's and, on the short row, a hidden widget (the right section's) is crowded out and each section's mainPos is its slot's offset (every slot used whole); and, on the spare row, a section using less than its slot (a fractional width floored) moves its mainPos by its align
+  // `solve`'s outputs equal the functions' on the seven requests (the chain and chainEdge bars): its sections' fills and widget ids are the request's measures by index; its insets are the insets group's on a chainEdge bar and on a chain bar half the room the chain's measures hold over the bare ones at each end, its places the chainEdge's host places, and no section joins; its group spans the chain cases' (BarPills.groupSpans) and its groups the mergeGroups group's, its pills (screen px, from the bar's start) the pillRects group's on the pill bar and the islandRects group's, `island` true, on the island bar, and its tabs the tabBounds group's on the bars with the tab look (none elsewhere), its end margins, hidden widgets, sections' offsets and lengths and rooms are the host's (the chain cases' margins, overflowHidden, layoutSections and sectionRooms groups); where islands may reach is the host's on the island bar, and each section's wanted length its preferred length (none is hidden on the seven); its sizes, offsets and visible flags are the allocate group's, its hang the edgeHang group's (none on a chain bar), its runs the runs group's and, on a chainEdge bar, its marks the marks group's and, on the short row, a hidden widget (the right section's) is crowded out and each section's mainPos is its slot's offset (every slot used whole); and, on the spare row, a section using less than its slot (a fractional width floored) moves its mainPos by its align
   function test_solve_matches_the_functions() {
     const requests = root.solveRequests();
     compare(requests.length, 7);
@@ -1329,11 +1473,11 @@ TestCase {
       compare(JSON.stringify(out.pills.map(pill => ({
             "start": pill.start,
             "length": pill.end - pill.start
-          }))), JSON.stringify(JSON.parse(pillCases[bar] ?? "[]").map(rect => ({
+          }))), JSON.stringify(JSON.parse(pillCases[bar] ?? islandCases[bar] ?? "[]").map(rect => ({
             "start": rect.start,
             "length": rect.length
           }))), `${c.key} pills`);
-      compare(JSON.stringify(out.islands), islandCases[bar] ?? "[]", `${c.key} islands`);
+      compare(out.pills.map(pill => pill.island), out.pills.map(() => island !== undefined), `${c.key} islands`);
       compare(JSON.stringify(out.tabs), tabCases[bar] ?? "[]", `${c.key} tabs`);
       // Each pill is named for the first widget of its first group, as the
       // request lists them: the left's spacer given room splits its group

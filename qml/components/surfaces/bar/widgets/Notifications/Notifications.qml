@@ -16,11 +16,10 @@ BarWidget {
   id: root
 
   icon: NotificationManager.dnd ? "notifications_off" : "notifications"
-  readonly property string labelKind: properties.label
-  text: labelKind === "count" ? (NotificationManager.count > 0 ? NotificationManager.countLabel : "") : labelKind === "lastApp" ? NotificationManager.alerts[0]?.appName ?? "" : ""
+  text: root.properties.label === "count" ? (NotificationManager.count > 0 ? NotificationManager.countLabel : "") : root.properties.label === "lastApp" ? NotificationManager.alerts[0]?.appName ?? "" : ""
   // With nothing to say (no alerts) it shows the bell alone
-  showText: labelKind !== "none" && text !== ""
-  minimumText: labelKind === "count" ? "00" : ""
+  showText: root.properties.label !== "none" && text !== ""
+  minimumText: root.properties.label === "count" ? "00" : ""
   textFormat: Text.PlainText
   iconField: NotificationManager.dnd ? "dndColor" : ""
 
@@ -40,7 +39,7 @@ BarWidget {
     }
   }
 
-  badge: root.properties.showCount && root.labelKind !== "count" && NotificationManager.count > 0 ? ({
+  badge: root.properties.showCount && root.properties.label !== "count" && NotificationManager.count > 0 ? ({
       "text": NotificationManager.countLabel,
       "field": "badgeColor"
     }) : null

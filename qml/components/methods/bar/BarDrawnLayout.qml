@@ -82,9 +82,9 @@ QtObject {
   // the stretches on them (BarPills.onPills, the end reaches' on a pill bar)
   // as shown (BarPills.shownStretches) and the shapes they make
   // (BarPills.stretchIslands), from the bar's `result.drawnInputs`:
-  // `{ groupPills, pillRects, startStraight, endStraight, stretches,
-  // pillShapes, pills, islands, tabs }` (the shapes the bar's kind draws,
-  // BarPills.drawnShapes, and its tabs over its islands, BarEnds.tabBounds,
+  // `{ groupRects, pillRects, startStraight, endStraight, stretches,
+  // stretchedRects, shapes, tabs }` (the shapes of the rects as stretched,
+  // BarPills.shapesOf, and the tabs over an island bar's, BarEnds.tabBounds,
   // on the tab look), from `{ result, groups, spans, requests }` (`requests`
   // the `drawn` state's)
   function _drawnPillsOf(input) {
@@ -95,33 +95,50 @@ QtObject {
       requests
     } = input;
     const inputs = result.drawnInputs;
-    const groupPills = inputs.pills ? BarPills.pillRects(groups, inputs.pillGap, 2 * inputs.connectorGap, inputs.joinReach, inputs.length, inputs.joinable) : [];
-    const reach = BarPills.endReaches(groupPills, requests.endReaches, inputs.length, inputs.mergeGap, inputs.connectorGap);
+    const groupRects = inputs.pills ? BarPills.pillRects({
+      "groups": groups,
+      "gap": inputs.pillGap,
+      "apart": 2 * inputs.connectorGap,
+      "reach": inputs.joinReach,
+      "length": inputs.length,
+      "joinable": inputs.joinable
+    }) : [];
+    const reach = BarPills.endReaches({
+      "rects": groupRects,
+      "requests": requests.endReaches,
+      "length": inputs.length,
+      "merge": inputs.mergeGap,
+      "stub": inputs.connectorGap
+    });
     let pillRects = [];
-    if (inputs.islands)
-      pillRects = BarPills.islandRects(groups, inputs.islandGap, result.islandStart, result.islandEnd, !inputs.islandPills);
+    if (inputs.island)
+      pillRects = BarPills.islandRects({
+        "groups": groups,
+        "gap": inputs.islandGap,
+        "limitStart": result.islandStart,
+        "limitEnd": result.islandEnd,
+        "whole": !inputs.islandPills
+      });
     else if (inputs.pills)
       pillRects = reach.rects;
     const wanted = BarPills.onPills(pillRects, requests.stretches).concat(inputs.pills ? reach.stretches : []);
     const stretches = BarPills.shownStretches(pillRects, wanted, inputs.length);
-    const pillShapes = BarPills.stretchIslands(pillRects, stretches, inputs.mergeGap);
-    const islandShapes = inputs.islands ? pillShapes : [];
-    const shaped = BarPills.drawnShapes({
-      "rects": pillShapes,
-      "groups": groups,
-      "spans": spans,
-      "inputs": inputs
-    });
+    const stretchedRects = BarPills.stretchIslands(pillRects, stretches, inputs.mergeGap);
+    const bounded = inputs.island ? stretchedRects : [];
     return {
-      "groupPills": groupPills,
+      "groupRects": groupRects,
       "pillRects": pillRects,
       "startStraight": reach.startStraight,
       "endStraight": reach.endStraight,
       "stretches": stretches,
-      "pillShapes": pillShapes,
-      "pills": shaped.pills,
-      "islands": shaped.islands,
-      "tabs": inputs.tabs ? BarEnds.tabBounds(inputs.barConfig, inputs.length, islandShapes, inputs.tabOpts) : []
+      "stretchedRects": stretchedRects,
+      "shapes": BarPills.shapesOf({
+        "rects": stretchedRects,
+        "groups": groups,
+        "spans": spans,
+        "inputs": inputs
+      }),
+      "tabs": inputs.hasTabs ? BarEnds.tabBounds(inputs.barConfig, inputs.length, bounded, inputs.tabOpts) : []
     };
   }
 
@@ -130,7 +147,7 @@ QtObject {
   // rounded corners at an unjoined end (an island's `radius`, an inner pill
   // line's `corner`); else one along the bar, clear of the border and the
   // ends held clear (`endMargins`): from `{ barConfig, pillRects, endMargins,
-  // length, pills, islands, radius, corner }`
+  // length, pills, island, radius, corner }`
   function accentSpans(input) {
     const {
       barConfig,
@@ -138,14 +155,14 @@ QtObject {
       endMargins,
       length,
       pills,
-      islands,
+      island,
       radius,
       corner
     } = input;
     const line = barConfig.look.accentLine;
     if (line === null)
       return [];
-    if (!pills && !islands) {
+    if (!pills && !island) {
       const kept = (side, margin) => barConfig.insideBorder || barConfig.ends[side].held ? margin : 0;
       return [
         {
@@ -155,7 +172,7 @@ QtObject {
       ];
     }
     let trim = 0;
-    if (islands)
+    if (island)
       trim = radius;
     else if (line.side === "inner")
       trim = corner;
@@ -196,16 +213,16 @@ QtObject {
 
   // What gives way where `covered` (screen px) lies over the bar: `covered`
   // moved into the bar's container frame, the accent spans, and which
-  // sections (as drawn at `gliding`), island shapes (an island bar's
-  // `pillShapes`) and accent spans it overlaps (coveredGivesWay): `{ covered,
-  // accentSpans, givingWay, rule }`, from `{ result, gliding, pillRects,
-  // pillShapes, covered }`
+  // sections (as drawn at `gliding`), island rects (an island bar's
+  // `stretchedRects`) and accent spans it overlaps (coveredGivesWay): `{
+  // covered, accentSpans, givingWay, rule }`, from `{ result, gliding,
+  // pillRects, stretchedRects, covered }`
   function _givingWayOf(input) {
     const {
       result,
       gliding,
       pillRects,
-      pillShapes,
+      stretchedRects,
       covered
     } = input;
     const inputs = result.drawnInputs;
@@ -215,7 +232,7 @@ QtObject {
       "endMargins": result.endMargins,
       "length": inputs.length,
       "pills": inputs.pills,
-      "islands": inputs.islands,
+      "island": inputs.island,
       "radius": inputs.tabOpts.radius,
       "corner": inputs.radii.corner
     });
@@ -228,7 +245,7 @@ QtObject {
         "sections": result.sections,
         "gliding": gliding
       }),
-      "islands": inputs.islands ? pillShapes : [],
+      "islands": inputs.island ? stretchedRects : [],
       "lines": spans,
       "pills": inputs.pills,
       "covered": inFrame
@@ -250,14 +267,13 @@ QtObject {
   // pills or the giving way
   function _nothingDrawnOf() {
     return {
-      "groupPills": [],
+      "groupRects": [],
       "pillRects": [],
       "startStraight": false,
       "endStraight": false,
       "stretches": [],
-      "pillShapes": [],
-      "pills": [],
-      "islands": [],
+      "stretchedRects": [],
+      "shapes": [],
       "tabs": [],
       "openings": [],
       "sectionReaches": [],
@@ -276,8 +292,8 @@ QtObject {
   }
 
   // The bar `result` (BarEngine.solve's answer) names as drawn this frame:
-  // `{ groupPills, pillRects, startStraight, endStraight, stretches,
-  // pillShapes, pills, islands, tabs, openings, sectionReaches, covered,
+  // `{ groupRects, pillRects, startStraight, endStraight, stretches,
+  // stretchedRects, shapes, tabs, openings, sectionReaches, covered,
   // accentSpans, givingWay, rules }`, the pills' groups from the rule that
   // fits `motion.gliding` (`rules.pills`), what gives way where
   // `state.covered` lies over the bar (`givingWay`, `rules.givingWay`); a
@@ -311,7 +327,7 @@ QtObject {
       "result": result,
       "gliding": gliding,
       "pillRects": drawn.pillRects,
-      "pillShapes": drawn.pillShapes,
+      "stretchedRects": drawn.stretchedRects,
       "covered": state.covered
     });
     return Object.assign(drawn, {

@@ -44,7 +44,7 @@ import QtQuick
 // - held: the end keeps clear of the bar it yields to, as a surface held
 //   off an edge: `over` is how far into the window that bar's frame line
 //   (its inner edge) lies, `gap` how far past it the bar's end keeps
-// - barId, from: see endsOf
+// - barId, yieldLine: see endsOf
 // A preview (the editor's lone bar) has none of the cross-bar fields: each of
 // its ends is `{ kind: "bare", reach: 0, joinable: false, rule }`
 QtObject {
@@ -160,11 +160,11 @@ QtObject {
   /**
    * How far along a solid or pill bar its first or last widgets sit from
    * its window's start at `end` (one of its ends, endsOf), where that end
-   * isn't held: past the line its window counts from (`from`), as both
+   * isn't held: past the line its window counts from (`yieldLine`), as both
    * are part of the frame, so solid and pills place them alike: the screen
    * margin (with the border off, at least the bar's `edgePadding`), from
    * the perpendicular screen edge or past the bars there it makes way
-   * for. A bar inside the border counts `from` from the border's margin
+   * for. A bar inside the border counts `yieldLine` from the border's margin
    * already, and its window reaches `reach` back onto the stroke there.
    * An end pill joins the frame (or the stroke it meets) squarely, filling
    * the corner as a solid bar does, so no fillet's room is kept and the
@@ -389,7 +389,7 @@ QtObject {
   // meets the bars on the perpendicular edge it makes way for, which
   // Hyprland arranges before it: a prefix of that edge's stack, as layer
   // rules order kinds the same way on every edge. What it meets is the
-  // innermost of them, and its window ends past them all: `from` is how
+  // innermost of them, and its window ends past them all: `yieldLine` is how
   // far from that perpendicular screen edge (the border's margin too,
   // for a bar inside it), before its `reach`, and `barId` the id of the
   // bar it meets ("" for the frame).
@@ -397,7 +397,7 @@ QtObject {
     const end = side => {
       const before = (stacks[side] ?? []).filter(other => root.yieldsTo(barConfig, other));
       const meets = before.length > 0 ? before[before.length - 1] : null;
-      const from = before.reduce((sum, other) => sum + other.taken, options.border && !barConfig.solid ? options.margin : 0);
+      const yieldLine = before.reduce((sum, other) => sum + other.taken, options.border && !barConfig.solid ? options.margin : 0);
       return Object.assign(root.endOf({
         "barConfig": barConfig,
         "meets": meets,
@@ -406,7 +406,7 @@ QtObject {
         "preview": false
       }), {
         "barId": meets?.id ?? "",
-        "from": from
+        "yieldLine": yieldLine
       });
     };
     const [s, e] = root.endEdges(barConfig);

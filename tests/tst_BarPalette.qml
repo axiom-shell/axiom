@@ -102,8 +102,8 @@ TestCase {
     Fixtures.same(root, p.background, Fixtures.theme.background, "the background");
     [["override", "base0B"], ["group", "base02"], ["groupStroke", "base03"], ["separator", "base0E"]].forEach(([key, name]) => Fixtures.same(root, p[key], resolve(name), key));
     compare(p.gradientStops.length, 2, "stops");
-    Fixtures.same(root, p.accentLine.from, resolve("base0A"), "accent line from");
-    Fixtures.same(root, p.accentLine.to, resolve("base0D"), "accent line fades to");
+    Fixtures.same(root, p.accentLine.startColor, resolve("base0A"), "accent line from");
+    Fixtures.same(root, p.accentLine.endColor, resolve("base0D"), "accent line fades to");
     Fixtures.same(root, p.hoverOutline, Fixtures.theme.border, "hover outline");
     Fixtures.same(root, p.cellHover, Fixtures.theme.backgroundHighlight, "cell hover");
     Fixtures.same(root, p.highlight, Fixtures.theme.accent, "editor highlight");
@@ -112,7 +112,7 @@ TestCase {
     Fixtures.same(root, Fixtures.bar({
       "accentLine": "outer",
       "accentLineColor": "base0A"
-    }).palette.accentLine.to, resolve("base0A"), "no fade: one color");
+    }).palette.accentLine.endColor, resolve("base0A"), "no fade: one color");
   }
 
   // A field's color: the gradient's where it gives way; under the bar's
@@ -122,19 +122,55 @@ TestCase {
       "override": null,
       "gradientStops": ["#000000", "#ffffff"]
     };
-    Fixtures.same(root, BarPalette.fieldColor(stops, 0.5, "#ff0000", true, "accent"), Qt.rgba(0.5, 0.5, 0.5, 1), "on the fade");
-    Fixtures.same(root, BarPalette.fieldColor(stops, 0.5, "#ff0000", false, "accent"), "#ff0000", "not giving way");
-    Fixtures.same(root, BarPalette.fieldColor(stops, -1, "#ff0000", true, "accent"), "#ff0000", "no place on the bar");
     Fixtures.same(root, BarPalette.fieldColor({
-      "override": null,
-      "gradientStops": null
-    }, 0.5, "#ff0000", true, "accent"), "#ff0000", "no gradient");
+      "palette": stops,
+      "spot": 0.5,
+      "color": "#ff0000",
+      "givesWay": true,
+      "role": "accent"
+    }), Qt.rgba(0.5, 0.5, 0.5, 1), "on the fade");
+    Fixtures.same(root, BarPalette.fieldColor({
+      "palette": stops,
+      "spot": 0.5,
+      "color": "#ff0000",
+      "givesWay": false,
+      "role": "accent"
+    }), "#ff0000", "not giving way");
+    Fixtures.same(root, BarPalette.fieldColor({
+      "palette": stops,
+      "spot": -1,
+      "color": "#ff0000",
+      "givesWay": true,
+      "role": "accent"
+    }), "#ff0000", "no place on the bar");
+    Fixtures.same(root, BarPalette.fieldColor({
+      "palette": {
+        "override": null,
+        "gradientStops": null
+      },
+      "spot": 0.5,
+      "color": "#ff0000",
+      "givesWay": true,
+      "role": "accent"
+    }), "#ff0000", "no gradient");
     const set = {
       "override": Qt.color("#00ff00"),
       "gradientStops": null
     };
-    ["accent", "alt", "off", "neutral"].forEach(role => Fixtures.same(root, BarPalette.fieldColor(set, 0.5, "#ff0000", true, role), "#00ff00", role + " takes the override"));
-    ["warning", "critical", "rise", "fall", ""].forEach(role => Fixtures.same(root, BarPalette.fieldColor(set, 0.5, "#ff0000", true, role), "#ff0000", (role || "a set colour") + " keeps its own"));
+    ["accent", "alt", "off", "neutral"].forEach(role => Fixtures.same(root, BarPalette.fieldColor({
+        "palette": set,
+        "spot": 0.5,
+        "color": "#ff0000",
+        "givesWay": true,
+        "role": role
+      }), "#00ff00", role + " takes the override"));
+    ["warning", "critical", "rise", "fall", ""].forEach(role => Fixtures.same(root, BarPalette.fieldColor({
+        "palette": set,
+        "spot": 0.5,
+        "color": "#ff0000",
+        "givesWay": true,
+        "role": role
+      }), "#ff0000", (role || "a set colour") + " keeps its own"));
   }
   // -- Pulse ladder --
 
@@ -178,9 +214,16 @@ TestCase {
     const bar = Fixtures.bar({
       "widgetStyle": "filled"
     });
-    const cell = muted => BarWidgetStyle.cell(bar.look, bar.palette, BarPalette.state(bar.palette, {
-        "muted": muted
-      }), "#fb4934", "#282828", "urgent");
+    const cell = muted => BarWidgetStyle.cell({
+        "look": bar.look,
+        "palette": bar.palette,
+        "state": BarPalette.state(bar.palette, {
+          "muted": muted
+        }),
+        "color": "#fb4934",
+        "own": "#282828",
+        "cellState": "urgent"
+      });
     const a = cell(false), b = cell(true);
     const ladder = BarPalette.pulseLadder(a, b, 16, keys);
     compare(ladder.length, 17, "17 entries");

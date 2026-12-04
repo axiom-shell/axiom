@@ -31,7 +31,7 @@ Item {
   // A powerline's widgets touch (BarEngine.model)
   readonly property int spacing: root.barConfig.groupSpacing
 
-  readonly property bool isVertical: barConfig.vertical
+  readonly property bool vertical: barConfig.vertical
 
   // Tabs (the look's shape tab): backgrounds reach `tabReach` past the
   // widgets' outer side, out to the edge they hang from, their ends
@@ -93,15 +93,15 @@ Item {
 
   // What of the bar its runs read (its shape, grouping, opaque trait,
   // sizes, and the loose gap a widget with no background keeps in a
-  // powerline: BarRuns.context)
-  readonly property var _ctx: BarRuns.context(root.barConfig)
+  // powerline: BarRuns.runLookOf)
+  readonly property var _runLook: BarRuns.runLookOf(root.barConfig)
   // Any of its widgets has something to show (a bar editor chip's)
   readonly property bool hasContent: root._modules.some(m => m.naturalSize > 0)
   // Where each of its widgets is drawn this frame, `{ start, length }` along
   // the section by its `widget:<id>` key: what the bar's drawing follows
   readonly property var gliding: Object.assign({}, ...root._modules.map(m => ({
         ["widget:" + m.layoutMeasure.widgetId]: {
-          "start": root.isVertical ? m.y : m.x,
+          "start": root.vertical ? m.y : m.x,
           "length": m.drawnLength
         }
       })))
@@ -109,14 +109,14 @@ Item {
   // past its last (set by BarContainer): the separator mark in that gap
   property real endJoinReach: 0
 
-  implicitWidth: isVertical ? root.barConfig.thickness : root.solvedSection.usedLength
-  implicitHeight: isVertical ? root.solvedSection.usedLength : root.barConfig.thickness
+  implicitWidth: vertical ? root.barConfig.thickness : root.solvedSection.usedLength
+  implicitHeight: vertical ? root.solvedSection.usedLength : root.barConfig.thickness
 
   // Under its widgets: the merged runs' backgrounds, the separator marks
   // and each widget's background
   WidgetDecorations {
     barConfig: root.barConfig
-    ctx: root._ctx
+    runLook: root._runLook
     hosts: root._modules
     count: root.widgets.length
     allocation: root.solvedSection
@@ -158,7 +158,7 @@ Item {
       trailInset: root.solvedSection.insets[module.index]?.trail ?? 0
       // Hovered and clicked in its background's shape as drawn
       readonly property var _drawnPlace: root.solvedSection.drawPlaces[module.index] ?? null
-      hitShape: module._drawnPlace !== null ? BarRuns.segmentAt(root._ctx, module._drawnPlace) : null
+      hitShape: module._drawnPlace !== null ? BarRuns.segmentAt(root._runLook, module._drawnPlace) : null
       // Its place in the run, for its parts to take as segments of it:
       // their room from what's shown, their shapes from where they're
       // drawn, a tab's ends bounded as its own background's would be
@@ -192,8 +192,8 @@ Item {
       ready: root.solvedSection.sizes[module.index] !== undefined
       mainSize: root.solvedSection.sizes[module.index] ?? 0
       shown: root.solvedSection.visible[module.index] ?? false
-      x: root.isVertical ? 0 : module._offset
-      y: root.isVertical ? module._offset : 0
+      x: root.vertical ? 0 : module._offset
+      y: root.vertical ? module._offset : 0
     }
   }
 }

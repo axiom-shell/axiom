@@ -33,7 +33,7 @@ Item {
   // The special workspaces' cells chained after those
   readonly property int _specialCells: specialCells.visible ? specialCells.cells : 0
 
-  readonly property bool isVertical: barConfig.vertical
+  readonly property bool vertical: barConfig.vertical
 
   readonly property var monitor: CompositorManager.outputFor(root.screen)
   readonly property string output: root.monitor?.name ?? ""
@@ -45,14 +45,20 @@ Item {
   readonly property string stripDirection: CompositorManager.stripDirection(root.screen?.name ?? "")
   // The row (column on a vertical bar) the bar shows: the active
   // workspace's, the first when the monitor is outside the grid
-  readonly property var _position: GridPosition.line(root.activeId, root.base, root.columns, root.rows, root.isVertical)
+  readonly property var _position: GridPosition.line({
+    "activeId": root.activeId,
+    "base": root.base,
+    "columns": root.columns,
+    "rows": root.rows,
+    "vertical": root.vertical
+  })
   readonly property int activeLine: root._position.line
 
   // Between the row and the strip after it (a powerline's segments chain
   // on into it)
   readonly property real spacing: root.cellLook.partGap
   // Cells the bar shows: a row, or a column on a vertical bar
-  readonly property int shown: root.isVertical ? root.rows : root.columns
+  readonly property int shown: root.vertical ? root.rows : root.columns
 
   implicitWidth: layout.implicitWidth
   implicitHeight: layout.implicitHeight
@@ -63,7 +69,7 @@ Item {
   function lineIds(line, activeId) {
     const all = Array.from({
       "length": root.shown
-    }, (_, i) => root.base + (root.isVertical ? i * root.columns + line : line * root.columns + i));
+    }, (_, i) => root.base + (root.vertical ? i * root.columns + line : line * root.columns + i));
     if (root.properties.showEmpty)
       return all;
     const occupied = CompositorManager.workspaces.filter(ws => ws.windowCount > 0).map(ws => ws.id);
@@ -71,7 +77,7 @@ Item {
   }
 
   // A workspace's place in the grid, or -1 outside it
-  function placeOf(id) {
+  function gridIndexOf(id) {
     const place = id - root.base;
     return place >= 0 && place < root.columns * root.rows ? place : -1;
   }
@@ -84,7 +90,7 @@ Item {
       if (root.stripDirection !== "")
         CompositorManager.stepStrip(step, root.output);
       else
-        CompositorManager.stepWorkspace(root.isVertical ? (step > 0 ? "down" : "up") : (step > 0 ? "right" : "left"), "go");
+        CompositorManager.stepWorkspace(root.vertical ? (step > 0 ? "down" : "up") : (step > 0 ? "right" : "left"), "go");
     }
   }
 
@@ -92,8 +98,8 @@ Item {
     id: layout
     // Only what's shown: a Grid keeps spacing for an empty column or row
     readonly property int shown: Math.max(1, (activeStrip.stripOnly ? 0 : 1) + (activeStrip.visible ? 1 : 0) + (specialCells.visible ? 1 : 0))
-    rows: root.isVertical ? shown : 1
-    columns: root.isVertical ? 1 : shown
+    rows: root.vertical ? shown : 1
+    columns: root.vertical ? 1 : shown
     spacing: root.spacing
 
     // The active row (or column) of the grid, over the strip, whose first
@@ -142,8 +148,8 @@ Item {
       // The active workspace while it's in this line or outside the grid:
       // a line fading out keeps showing the one it had (`_kept`)
       readonly property bool _holds: {
-        const place = root.placeOf(root.activeId);
-        return place < 0 || (root.isVertical ? place % root.columns : Math.floor(place / root.columns)) === line.value;
+        const place = root.gridIndexOf(root.activeId);
+        return place < 0 || (root.vertical ? place % root.columns : Math.floor(place / root.columns)) === line.value;
       }
       property int _kept: -1
       readonly property int _activeHere: _holds ? root.activeId : _kept
@@ -166,7 +172,7 @@ Item {
       Connections {
         target: CompositorManager
         function onWorkspaceWrapped(output, alongRow, forward) {
-          if (output === root.output && alongRow !== root.isVertical)
+          if (output === root.output && alongRow !== root.vertical)
             line.expectWrap(forward);
         }
       }
@@ -179,7 +185,7 @@ Item {
     active: WorkspacesConfig.size > 1 && MenusConfig.opensOwnPopout(root.properties)
     extraData: ({
         output: root.output,
-        vertical: root.isVertical,
+        vertical: root.vertical,
         // The cells' own size and corners, as on the bar
         cellSize: root.cellLook.thickness,
         cellLength: root.cellLook.length,

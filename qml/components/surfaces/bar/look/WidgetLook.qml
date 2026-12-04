@@ -91,7 +91,13 @@ QtObject {
   // the field is Auto and gives way to it, the bar's text color under
   // an Auto field's neutral or active role, else the widget's own
   function fieldColor(name) {
-    return BarPalette.fieldColor(root.barConfig.palette, root.barSpot, root.own(name), root.autoColors[name]?.gradient === true, root.autoColors[name]?.role ?? "");
+    return BarPalette.fieldColor({
+      "palette": root.barConfig.palette,
+      "spot": root.barSpot,
+      "color": root.own(name),
+      "givesWay": root.autoColors[name]?.gradient === true,
+      "role": root.autoColors[name]?.role ?? ""
+    });
   }
 
   // `name`'s color on its `part` ("text" | "icon" | "mark" | "headText"),
