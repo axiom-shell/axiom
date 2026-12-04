@@ -15,13 +15,15 @@ import QtQuick
 // BarTabs.tabFillet); per-state colours, caps, tabs, outlines and Kit are
 // drawing; Placement is `model` (stacks, ends, zones), `solve` (sections,
 // groups, pills, runs, tabs, a lone preview section), `drawn` (a frame's).
-// What a widget style is: BarLook's trait table alone (engines.json `alone`).
+// What a widget style is: BarLook and its trait tables (BarLookFlags,
+// BarLookPaints) alone (engines.json `alone`).
 //
 // Invariants: solid bars first, then pill, island, islandPills
 // and unbacked ones (BarStacks.stackRanks); of one kind, the shorter edge's
 // first. An end meets the frame, the stroke of the bar it makes way for, or
-// is held clear (BarEnds.endRows; each carries its `rule`). Stacks, corners
-// and runs go by the configured reserve, zones by the effective one.
+// is held clear (BarEnds.endRows; each carries its `rule`), a look's traits
+// the ids of their rows (`traits.rules`). Stacks, corners and runs go by the
+// configured reserve, zones by the effective one.
 //
 // Known gaps: requests are pushed (BarContainer.setRequest); the owner keeps
 // placement helpers (ScreenEdgeManager.edgesFor, stackOn, edgeOn, barStartOn).
@@ -37,6 +39,8 @@ QtObject {
           "bars.*.kind": "BarEnrich.kindOf",
           "bars.*.edgeName": "BarEnrich.enrich",
           "bars.*.look": "BarLook.resolve",
+          "bars.*.look.traits.rules": "BarLook.traitsOf",
+          "bars.*.look.solidTraits.rules": "BarLook.traitsOf",
           "bars.*.palette": "BarPalette.palette",
           "bars.*.layerNamespace": "BarEnrich.layerNamespaceOf",
           "bars.*.zone": "BarStacks.placeStack",

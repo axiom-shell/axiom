@@ -48,6 +48,12 @@
       "BarEnds.endRows": {
         "kind": "ordered"
       },
+      "BarLookFlags.flagRows": {
+        "kind": "cell"
+      },
+      "BarLookPaints.paintRows": {
+        "kind": "cell"
+      },
       "BarStacks.stackRanks": {
         "kind": "rank"
       }
@@ -69,6 +75,8 @@
       "rule": [
         "BarEnds",
         "BarStacks",
+        "BarLookFlags",
+        "BarLookPaints",
         "BarLayout",
         "BarSectionLayout",
         "BarDrawnLayout",
@@ -94,7 +102,7 @@
         "only": [
           "qml/components/methods/bar/BarLook.qml"
         ],
-        "why": "what a widget style is lives in BarLook's trait table alone; everything else reads the look's traits"
+        "why": "what a widget style is lives in BarLook and its trait tables alone; everything else reads the look's traits"
       }
     ]
   },
