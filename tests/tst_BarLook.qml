@@ -35,13 +35,30 @@ TestCase {
   }
 
   function test_the_table_has_every_style_and_solid() {
-    compare(Object.keys(BarLook.table).sort(), root.schema.definitions.BarStyle.properties.widgetStyle.enum.concat(["solid"]).sort());
+    const styles = root.schema.definitions.BarStyle.properties.widgetStyle.enum.concat(["solid"]).sort();
+    compare(BarLookFlags.axes.style.slice().sort(), styles);
+    compare(BarLookPaints.axes.style.slice().sort(), styles);
+    compare(BarLookFlags.axes.style, BarLookPaints.axes.style, "in one order");
   }
 
-  function test_every_record_has_every_trait() {
-    const fields = Object.keys(BarLook.table.filled).sort();
-    for (const name in BarLook.table)
-      compare(Object.keys(BarLook.table[name]).sort(), fields, name);
+  function test_every_trait_has_a_rule() {
+    const traits = BarLookFlags.axes.trait.concat(BarLookPaints.axes.trait);
+    compare(new Set(traits).size, traits.length, "no trait in both tables");
+    const fields = traits.concat(["rules"]).sort();
+    for (const name of BarLookFlags.axes.style) {
+      const decided = BarLook.traitsOf(name, root.look({
+        "widgetStyle": name === "solid" ? "filled" : name
+      }));
+      compare(Object.keys(decided).sort(), fields, name);
+      compare(Object.keys(decided.rules).sort(), traits.slice().sort(), name);
+    }
+  }
+
+  // A style's name as a `then` would be called, not kept as the value
+  function test_a_then_names_a_function_only_where_one_is_meant() {
+    for (const file of [BarLookFlags, BarLookPaints])
+      for (const name of file.axes.style)
+        compare(typeof file[name], "undefined", name);
   }
 
   function test_merge_takes_the_shared_style_where_own_is_null() {
@@ -137,7 +154,9 @@ TestCase {
   // What a box of each style paints each part in, as data: paint reads
   // only these (BarWidgetStyle._box)
   function test_box_paints() {
-    const box = style => BarLook.table[style].box;
+    const box = style => BarLook.traitsOf(style, root.look({
+        "widgetStyle": style
+      })).box;
     const row = b => [b.fill, b.stroke, b.indicator, b.text, b.icon, b.keepsIcon];
     compare(row(box("filled")), ["color", null, null, "own", "own", false]);
     compare(row(box("tinted")), ["tint", null, null, "color", "color", false]);
@@ -149,10 +168,12 @@ TestCase {
     compare(box("split"), null, "its parts instead (iconPart)");
     // Every value is one paint resolves
     const roles = ["color", "tint", "unfilled", "own", "bar", null];
-    for (const name in BarLook.table)
-      if (BarLook.table[name].box)
+    for (const name of BarLookFlags.axes.style) {
+      const painted = box(name);
+      if (painted)
         for (const part of ["fill", "stroke", "indicator", "text", "icon"])
-          verify(roles.indexOf(BarLook.table[name].box[part]) >= 0, `${name}.${part}`);
+          verify(roles.indexOf(painted[part]) >= 0, `${name}.${part}`);
+    }
   }
 
   function test_icon_parts_and_runs() {
@@ -171,8 +192,10 @@ TestCase {
   }
 
   function test_only_plain_shows_no_color() {
-    for (const name in BarLook.table)
-      compare(BarLook.table[name].colored, name !== "plain", name);
+    for (const name of BarLookFlags.axes.style)
+      compare(BarLook.traitsOf(name, root.look({
+        "widgetStyle": name
+      })).colored, name !== "plain", name);
   }
 
   // The label's fill as drawn: a badge's is always on the bar
@@ -367,16 +390,13 @@ TestCase {
     const has = trait => style => traits(style)[trait];
     // A box whatever the split icon: what chains in a powerline or hangs
     // as a tab
-    const steadyBox = style => {
-      const record = BarLook.table[style];
-      return record.hasBox(root.look({
+    const steadyBox = style => BarLook.traitsOf(style, root.look({
         "widgetStyle": style,
         "splitIcon": "badge"
-      }, null)) === record.hasBox(root.look({
+      }, null)).hasBox === BarLook.traitsOf(style, root.look({
         "widgetStyle": style,
         "splitIcon": "joined"
-      }, null));
-    };
+      }, null)).hasBox;
     const showIf = field => props[field]["x-showIf"];
     const separators = ["separatorStyle", "separatorColor", "separatorThickness", "separatorGap"].map(field => [field, showIf(field).anyOf[1].widgetStyle, style => !traits(style).boxed]);
     const rules = [["splitIcon", showIf("splitIcon").widgetStyle, has("iconPart")], ["splitLabelFill", showIf("splitLabelFill").widgetStyle, has("iconPart")], ["splitLabelColor", showIf("splitLabelColor").widgetStyle, has("iconPart")], ["splitDivider", showIf("splitDivider").widgetStyle, has("iconPart")], ["tintOpacity", showIf("tintOpacity").anyOf[0].widgetStyle, has("tints")], ["tintOpacity (split's label)", showIf("tintOpacity").anyOf[1].widgetStyle, has("iconPart")], ["tintOpacity (split's run)", showIf("tintOpacity").anyOf[2].widgetStyle, has("runTints")], ["outlineWidth", showIf("outlineWidth").widgetStyle, has("stroke")], ["outlineStroke", showIf("outlineStroke").widgetStyle, has("stroke")], ["hoverFill", showIf("hoverFill").widgetStyle, has("hoverFills")], ["lineWidth", showIf("lineWidth").widgetStyle, has("line")], ["lineSide", showIf("lineSide").widgetStyle, has("line")], ["widgetShape", showIf("widgetShape").widgetStyle, has("boxed")], ["widgetShape: tab", props.widgetShape["x-enumShowIf"].tab.anyOf[0].widgetStyle, steadyBox], ["widgetGrouping", showIf("widgetGrouping").widgetStyle, has("boxed")], ["widgetGrouping: powerline", props.widgetGrouping["x-enumShowIf"].powerline.anyOf[0].widgetStyle, steadyBox], ["tabCorners", showIf("tabCorners").widgetStyle, has("boxed")], ["widgetEnds", showIf("widgetEnds").widgetStyle, has("boxed")], ["widgetEnds (split)", showIf("widgetEnds").anyOf[0].widgetStyle, steadyBox], ["groupColor", showIf("groupColor").widgetStyle, style => traits(style).boxed && !traits(style).stroke], ["groupStrokeColor", showIf("groupStrokeColor").widgetStyle, has("stroke")], ["gradient", showIf("gradient").widgetStyle, has("colored")], ["gradientFrom", showIf("gradientFrom").widgetStyle, has("colored")], ["gradientTo", showIf("gradientTo").widgetStyle, has("colored")], ["gradientVia", showIf("gradientVia").widgetStyle, has("colored")]].concat(separators);
