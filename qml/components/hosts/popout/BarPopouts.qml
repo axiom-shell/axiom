@@ -260,7 +260,7 @@ PopoutWrapperBase {
   // Where the popout attaches, measured from the bar's outer edge
   // (EdgePlacement.attachFromBar)
   readonly property real attachAt: placement.attachFromBar
-  // The bar window's thickness (more than the bar's extent with pills)
+  // The bar window's thickness (more than the bar's depth with pills)
   readonly property real barWindowThickness: root.barWindow?.thickness ?? root.barConfig.depth
   // How far back from its attach edge a detached box's window edge lies:
   // the screen edge (EdgePlacement.slideFrom)

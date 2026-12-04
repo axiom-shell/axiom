@@ -19,11 +19,11 @@ QtObject {
     return list.map(measure => measure !== null && measure.hasContent ? measure.hasBackground : null);
   }
 
-  // The frame a preview's lone section lies in, the same on any bar (from
-  // `{ barConfig }`): `{ offset, maxLength, joins, rule }`, the section
+  // The frame a preview's lone section lies in, the same on any bar:
+  // `{ offset, maxLength, joins, rule }`, the section
   // starting at the bar's start with no bound on its length and joined to
   // nothing
-  function previewSectionAlone(input) {
+  function previewSectionAlone() {
     return {
       "offset": 0,
       "maxLength": Infinity,
@@ -338,9 +338,7 @@ QtObject {
       margin,
       preview
     } = input;
-    const frame = preview ? root.previewSectionAlone({
-      "barConfig": barConfig
-    }) : null;
+    const frame = preview ? root.previewSectionAlone() : null;
     const flags = lists.map(root._insetFlagsOf);
     const joins = root._joinsOf({
       "lists": lists,

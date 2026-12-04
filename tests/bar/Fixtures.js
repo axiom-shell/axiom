@@ -17,7 +17,7 @@
 //   Fixtures.topSolid() … topTransparentBorder()   a bar set: { bars (raw
 //     Bar entries), env (overrides for Fixtures.env), gapsOut, islandGaps
 //     (px per edge name), hiddenOn (screen names), pinned ({ [barId]: true }) }
-//   Fixtures.withEndsInput(set)   { bars, opts }: BarEnds.withEnds' arguments
+//   Fixtures.withEndsInput(set)   { bars, options }: BarEnds.withEnds' arguments
 //   Fixtures.withEndsOf(set)   the set's placed bars (BarEnds.withEnds)
 //   Fixtures.modelInput(set, screenName)   BarEngine.model's input for a
 //     set's run on one screen; Fixtures.modelInputs the rows' inputs by name
@@ -413,27 +413,21 @@ function topTransparentBorder() {
   });
 }
 
-// BarEnds.withEnds' arguments for a set, as ScreenEdgeManager builds them
-// (a rule-hidden bar auto-hides, each bar is enriched, a pinned auto-hiding
-// bar is pinned), without what a wallpaper adds (no backdrop, so no palette
-// backs or scrim), without expanding the entries (a set holds them expanded)
-// and with the pins and gaps from the set
+// BarEnds.withEnds' arguments for a set: every bar of the set (all screens)
+// through BarEnrich.enrichWithState, with the env, pins and hides modelInput
+// gives the set and no wallpaper backdrop, and BarEnrich.endsOptions
 function withEndsInput(set) {
-  const e = env(set.env);
+  const {
+    env,
+    state
+  } = modelInput(set, "");
   return {
-    "bars": set.bars.map(entry => {
-      const enriched = BarEnrich.enrich({
-        "barConfig": set.hiddenOn.includes(entry.monitor) ? Object.assign({}, entry, {
-          "hiddenByRule": true
-        }) : entry,
-        "gapsOut": set.gapsOut,
-        "islandGaps": set.islandGaps,
-        "env": e
-      });
-      enriched.pinned = enriched.autoHiding && set.pinned[enriched.id] === true;
-      return enriched;
-    }),
-    "opts": BarEnrich.endsOptions(set.gapsOut, set.islandGaps, e)
+    "bars": set.bars.map(entry => BarEnrich.enrichWithState({
+      "barConfig": entry,
+      "env": env,
+      "state": state
+    })),
+    "options": BarEnrich.endsOptions(env.gapsOut, env.islandGaps, env)
   };
 }
 
@@ -441,7 +435,7 @@ function withEndsInput(set) {
 // BarEnds.withEnds call over withEndsInput
 function withEndsOf(set) {
   const input = withEndsInput(set);
-  return BarEnds.withEnds(input.bars, input.opts);
+  return BarEnds.withEnds(input.bars, input.options);
 }
 
 // BarEngine.model's input for a bar set's run on one screen, as the live

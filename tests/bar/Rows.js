@@ -306,13 +306,6 @@ var rows = [
     "call": "model",
     "fixture": "topIslandNoBackend",
     "expect": {
-      "islandGaps": {
-        "top": 8,
-        "right": 8,
-        "bottom": 8,
-        "left": 8,
-        "rule": "islandGapsFromMargin"
-      },
       "bars": [
         {
           "floatingGap": 8

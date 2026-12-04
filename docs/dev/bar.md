@@ -77,7 +77,7 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 
 ### Composition
 - A section models its widgets by count, so a live option edit reaches a widget in place instead of rebuilding the section. The host loads its module once, on completion: a delegate's binding sets `widget` earlier, which must not load it. `ScreenEdgeManager.bars` keeps equal entries as the same object and a section's widgets pass through a string key, so a pass over equal content reaches no bar or widget (`docs/dev/qml-pitfalls.md` › Bindings and properties).
-- With `lockCenter`, `layoutSections`, `overflowHidden` and the bar editor's `sectionRooms` read what's centered and each half's room from one place (`_lockedCenter`), so what's hidden and what the editor shows always match the layout. The widget hosts send it their measures (`setMeasure`).
+- With `lockCenter`, `layoutSections`, `overflowHidden` and the bar editor's `sectionRooms` read what's centered and each half's room from one place (`_lockedCenter`), so what's hidden and what the editor shows always match the layout. The widget hosts send their measures to `ScreenEdgeManager.setMeasure`, and the owner solves each bar from them (`barResults`).
 - A section boundary joins from the config's shape and what each widget shows (`solve`'s joins, from the measures' `preferred`), never from where things land: a side with no spacer never joins however crowded it is, and widgets hidden for want of room still count. A join never moves the centered group.
 
 ### Auto-hide and motion

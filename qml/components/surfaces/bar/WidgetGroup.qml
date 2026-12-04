@@ -65,16 +65,14 @@ Item {
   readonly property var _sectionResult: root.preview ? BarManager.previewLayoutOf(root._modules.map(m => m.layoutMeasure)).sections[0] : ScreenEdgeManager.barResults[root.barConfig.id]?.sections[BarsConfig.sectionNames.indexOf(root.zone)]
   // Its result is there: what its hosts' and its own glides wait for
   readonly property bool ready: root._sectionResult !== undefined
-  // A section with nothing placed: every field of a solved section at its
-  // zero, so nothing reads undefined before the bar is placed
+  // A section with nothing placed: what the group, its hosts, WidgetDecorations
+  // and BarContainer read of a solved section, at its zero, so nothing reads
+  // undefined before the bar is placed
   readonly property var _emptySection: ({
-      "offset": 0,
-      "length": 0,
       "mainPos": 0,
       "usedLength": 0,
       "wantedLength": 0,
       "room": 0,
-      "hidden": [],
       "crowdedOut": [],
       "sizes": [],
       "offsets": [],
@@ -84,19 +82,9 @@ Item {
       "drawPlaces": [],
       "runs": [],
       "marks": [],
-      "fills": [],
-      "widgetIds": [],
-      "hang": {
-        "lead": 0,
-        "trail": 0
-      },
       "joins": {
-        "start": false,
-        "end": false,
-        "startChain": false,
         "endChain": false
-      },
-      "rules": {}
+      }
     })
   readonly property var solvedSection: root._sectionResult ?? root._emptySection
 
