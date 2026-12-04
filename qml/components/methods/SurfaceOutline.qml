@@ -84,7 +84,6 @@ QtObject {
       "half": half,
       "startAttachR": startR,
       "endAttachR": endR,
-      "attachR": Math.max(startR, endR),
       "back": back,
       "sharp": sharp,
       "startFilleted": startFilleted,

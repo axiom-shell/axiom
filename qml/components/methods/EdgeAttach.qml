@@ -37,10 +37,10 @@ import QtQuick
 //   over the bar (`between`), rather than out of the nearest.
 // - At an end with nothing to join (another bar on the perpendicular
 //   edge, an integrated menu's strip) the caller may set a wall: where
-//   the surface stops, its fillet included (SurfaceContext.wallFillet puts
-//   it a fillet short of where windows start, so the box is in line with
-//   them), and it never joins that edge. Short of room there, the surface
-//   stands on the windows line, its fillet shrunk to the room left
+//   the surface stops, its fillet included, and it never joins that
+//   edge. SurfaceContext.frame puts it a fillet short of where windows
+//   start, so the box stands on the windows line, its fillet past it,
+//   shrunk to the room left before the frame's corner
 //   (SurfaceContext.wallFillet).
 // - With no radius a fillet and corner take no room, so a side reaching
 //   the pill's end exactly runs flush into it, whether or not the pill can

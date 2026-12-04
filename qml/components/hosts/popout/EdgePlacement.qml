@@ -26,8 +26,9 @@ import qs.components.methods
 // unjoined end (insetStart/insetEnd) is its gaps when held, else
 // SurfaceContext.endRoom: its fillet's room past the corner into the
 // perpendicular edge, and at a wall, where windows start with the fillet
-// shrunk to the room there (SurfaceContext.wallFillet). Without that room the fillet's run along the stroke
-// would draw a straight stub beside the corner's arc.
+// shrunk to the room there (SurfaceContext.wallFillet). Without that room
+// the fillet's run along the stroke would draw a straight stub beside the
+// corner's arc.
 QtObject {
   id: root
 

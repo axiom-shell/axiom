@@ -306,7 +306,9 @@ TestCase {
     compare(j.depth, 28 + 7 + 28 + 28, "the join's fillet at the full radius");
     compare(j.endMargin, 16);
     // Without one, the attach fillets are filletRadius's
-    compare(SurfaceOutline.metrics(spec({})).attachR, 28);
+    const plain = SurfaceOutline.metrics(spec({}));
+    compare(plain.startAttachR, 28);
+    compare(plain.endAttachR, 28);
   }
 
   // Each end's own attach fillet: the margin, the path's arc, the footprint
@@ -321,7 +323,6 @@ TestCase {
     compare(m.endMargin, 25);
     compare(m.startAttachR, 12);
     compare(m.endAttachR, 26);
-    compare(m.attachR, 26);
     const path = SurfaceOutline.strokePath(s, m, m.alongLength, m.depth);
     verify(path.indexOf("A 12 12") >= 0, path);
     verify(path.indexOf("A 26 26") >= 0, path);
@@ -338,6 +339,15 @@ TestCase {
     verify(!sharp.startFilleted && sharp.endFilleted);
     compare(sharp.startMargin, 0);
     compare(sharp.endMargin, 27);
+    // The box's natural start clears the larger filleted end's radius
+    const natural = (a, b) => SurfaceOutline.metrics(spec({
+        "boxDepth": 40,
+        "startAttachFilletRadius": a,
+        "endAttachFilletRadius": b
+      })).naturalBoxStart;
+    compare(natural(12, 26), 15);
+    compare(natural(26, 12), 15);
+    compare(natural(0, 12), 1);
   }
 
   function test_to_item_edges() {

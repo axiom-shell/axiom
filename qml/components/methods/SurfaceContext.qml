@@ -89,8 +89,8 @@ QtObject {
   // line and where the frame's rounded inner corner ends (`corner`,
   // ScreenEdgeManager.cornerLine, plus the radius while the border is on)
   // holds it, else shrunk to that room, never below wallFilletFloorBorders
-  // border widths (then it runs that much under the bar: rule
-  // "wallFilletFloorWins"); a bare own edge has no fillet.
+  // border widths (or the radius, if smaller; then it runs that much under
+  // the bar: rule "wallFilletFloorWins"); a bare own edge has no fillet.
   // `input`: windows, corner, border, ownBare, stroke, radius, in px.
   // Returns { line, fillet, rule }
   function wallFillet(input) {
@@ -127,9 +127,9 @@ QtObject {
   //   joined end to sit on its outer edge), straight (a joined end runs
   //   straight off it rather than curving in with a fillet; a pill bar's
   //   end decides that itself, PillBarJoin.filleted), wall (its box stops
-  //   in line with the windows there, its fillet past them: wallFillet), sink (where the
-  //   stroke a joined end covers is left open: "border", "solid" or
-  //   "pillBar"; null for none) }
+  //   in line with the windows there, its fillet past them: wallFillet),
+  //   sink (where the stroke a joined end covers is left open: "border",
+  //   "solid" or "pillBar"; null for none) }
   function end(e, s) {
     const joins = e.joinable && !s.held && !s.detached && !s.ownIsland;
     return {

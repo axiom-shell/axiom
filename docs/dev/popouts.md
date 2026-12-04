@@ -76,7 +76,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 
 ## Invariants
 - The content does not move to make its box fit. It sits at its anchor or its `position` and moves only to stay on the screen or on its island; a box that must reach a joined stroke, an island's end or a pill stroke it would just miss grows around it. Hosts place it at `contentOffset`, never centred or stretched.
-- A wall end stands on the windows line; its fillet shrinks to the room left before the frame's corner, never below two border widths (then it runs that much under the bar). Corners and every other fillet are whole, but a pill's fillets and far corners, which scale together to fit its depth (`SurfaceOutline.fitRadii`).
+- A wall end stands on the windows line; its fillet shrinks to the room left before the frame's corner, never below two border widths or the radius, if smaller (then it runs that much under the bar). Corners and every other fillet are whole, except a pill's fillets and far corners, which scale together to fit its depth (`SurfaceOutline.fitRadii`).
 - The owner sets the pace of a pill stretch and the bar draws what it's sent, as sent. The bar animates none of it, so a surface and the pill it stands on can't drift apart.
 - Decisions (whether an end fillets, which pill it lands on) are made from where things rest, never from what's drawn. What moves with the surface:
   - Context across the slide grows first, then the surface slides; closing mirrors it.
