@@ -456,6 +456,640 @@ var rows = [
     }
   },
   {
+    "id": "BAR-27",
+    "why": "a request that names no bar of the model is a problem and gets no sections",
+    "call": "solve",
+    "fixture": "topSolidUnknownBar",
+    "expect": {
+      "sections": {
+        "$count": 0
+      },
+      "pills": {
+        "$count": 0
+      },
+      "drawnInputs": null,
+      "problems": [
+        {
+          "code": "unknownBar",
+          "key": "missing"
+        }
+      ],
+      "rules": {
+        "groups": null
+      }
+    }
+  },
+  {
+    "id": "BAR-21",
+    "why": "a bar too crowded for its widgets hides the lowest priority one, and says which rule picked it",
+    "call": "solve",
+    "fixture": "topSolidCrowded",
+    "expect": {
+      "sections": [
+        {
+          "hidden": [1],
+          "rules": {
+            "hidden": "lowestPriorityDrops"
+          }
+        },
+        {
+          "hidden": []
+        },
+        {
+          "hidden": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-22",
+    "why": "a locked center lies dead center whatever the start section holds, and says so",
+    "call": "solve",
+    "fixture": "topSolidLongStart",
+    "expect": {
+      "sections": [
+        {
+          "offset": 8,
+          "length": 1186
+        },
+        {
+          "offset": 1198,
+          "rules": {
+            "offset": "centerLocked"
+          }
+        },
+        {
+          "hidden": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-23",
+    "why": "groups closer than the bar's merge gap are one group, and the result says which rule joined them",
+    "call": "solve",
+    "fixture": "twoTopCloseGroups",
+    "expect": {
+      "groupSpans": [
+        {
+          "start": 1,
+          "end": 1195,
+          "section": 0
+        },
+        {
+          "start": 1199,
+          "end": 1363,
+          "section": 1
+        }
+      ],
+      "groups": [
+        {
+          "start": 1,
+          "end": 1363,
+          "members": [0, 1]
+        }
+      ],
+      "pills": {
+        "$count": 1
+      },
+      "rules": {
+        "groups": "groupsMergeWithin"
+      }
+    }
+  },
+  {
+    "id": "BAR-24",
+    "why": "the same request on a left bar gives the same numbers along the bar",
+    "call": "solve",
+    "fixture": "topSolidLeftBar",
+    "expect": {
+      "sections": [
+        {
+          "offset": 8,
+          "length": 342,
+          "sizes": [
+            122,
+            216
+          ],
+          "offsets": [
+            0,
+            126
+          ],
+          "usedLength": 342,
+          "mainPos": 8
+        },
+        {
+          "offset": 1198,
+          "length": 164,
+          "sizes": [
+            164
+          ],
+          "offsets": [
+            0
+          ],
+          "usedLength": 164,
+          "mainPos": 1198
+        },
+        {
+          "offset": 2396,
+          "length": 156,
+          "sizes": [
+            60,
+            92
+          ],
+          "offsets": [
+            0,
+            64
+          ],
+          "usedLength": 156,
+          "mainPos": 2396
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-25",
+    "why": "a pill bar's pills are the solve stage's pill entries in screen px along the edge, each id the first widget of its first group, the same when the bar starts elsewhere, and each has its shape across the edge",
+    "call": "solve",
+    "fixture": "twoTopChain",
+    "steps": [
+      {
+        "expect": {
+          "pills": [
+            {
+              "id": "left:0",
+              "start": 0,
+              "end": 348,
+              "island": false
+            },
+            {
+              "id": "center:0",
+              "start": 1194,
+              "end": 1368,
+              "island": false
+            },
+            {
+              "id": "right:0",
+              "start": 2400,
+              "end": 2562,
+              "island": false
+            }
+          ],
+          "shapes": [
+            {
+              "pillId": "left:0",
+              "start": 0,
+              "end": 348,
+              "near": 34,
+              "far": 69,
+              "radii": {
+                "start": 11.5,
+                "end": 11.5
+              }
+            },
+            {
+              "pillId": "center:0"
+            },
+            {
+              "pillId": "right:0"
+            }
+          ],
+          "islands": {
+            "$count": 0
+          }
+        }
+      },
+      {
+        "with": {
+          "request": {
+            "start": 100
+          }
+        },
+        "expect": {
+          "pills": [
+            {
+              "id": "left:0",
+              "start": 100,
+              "end": 448
+            },
+            {
+              "id": "center:0",
+              "start": 1294,
+              "end": 1468
+            },
+            {
+              "id": "right:0",
+              "start": 2500,
+              "end": 2662
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "BAR-26",
+    "why": "a floating bar's island has its shape: where it lies along the edge and across it, in screen px, with the surfaces' corner radius",
+    "call": "solve",
+    "fixture": "topIslandChain",
+    "expect": {
+      "islands": [
+        {
+          "start": 11,
+          "length": 2540
+        }
+      ],
+      "shapes": [
+        {
+          "pillId": "left:0",
+          "start": 11,
+          "end": 2551,
+          "near": 18,
+          "far": 54,
+          "radii": {
+            "start": 12,
+            "end": 12
+          }
+        }
+      ],
+      "pills": {
+        "$count": 0
+      }
+    }
+  },
+  {
+    "id": "BAR-41",
+    "why": "two measures at one index of a section keep the later one and say so",
+    "call": "solve",
+    "fixture": "topSolidDuplicateIndex",
+    "expect": {
+      "sections": [
+        {
+          "widgetIds": [
+            "left:0:later",
+            "left:1"
+          ]
+        },
+        {
+          "widgetIds": [
+            "center:0"
+          ]
+        },
+        {
+          "widgetIds": [
+            "right:0",
+            "right:1"
+          ]
+        }
+      ],
+      "problems": [
+        {
+          "code": "duplicateIndex",
+          "key": "top/left:0"
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-42",
+    "why": "an index of a section with no measure is a hole: it fills nothing and has no widget id",
+    "call": "solve",
+    "fixture": "topSolidHole",
+    "expect": {
+      "sections": [
+        {
+          "widgetIds": [
+            "left:0",
+            "left:1"
+          ]
+        },
+        {
+          "widgetIds": [
+            "center:0"
+          ]
+        },
+        {
+          "fills": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "widgetIds": [
+            "right:0",
+            "",
+            "",
+            "right:1"
+          ]
+        }
+      ],
+      "problems": {
+        "$count": 0
+      }
+    }
+  },
+  {
+    "id": "BAR-37",
+    "why": "a run place and the run it draws come from what the widgets have, never a size: the segmented widget grown by the cap room its place gives has the same places and runs",
+    "call": "solve",
+    "fixture": "topSolidSegmented",
+    "steps": [
+      {
+        "expect": {
+          "sections": [
+            {
+              "places": [
+                {
+                  "rule": "runPlacesIgnoreSizes",
+                  "run": 0,
+                  "index": 0,
+                  "count": 2
+                },
+                {
+                  "rule": "runPlacesIgnoreSizes",
+                  "run": 0,
+                  "index": 1,
+                  "count": 2
+                }
+              ],
+              "joins": {
+                "start": false,
+                "end": true,
+                "startChain": false,
+                "endChain": true
+              },
+              "runs": [
+                {
+                  "start": 0,
+                  "count": 2,
+                  "members": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            },
+            {
+              "places": [],
+              "runs": []
+            },
+            {
+              "places": [
+                {
+                  "rule": "runPlacesIgnoreSizes",
+                  "run": 0,
+                  "index": 0,
+                  "count": 1
+                },
+                null
+              ],
+              "joins": {
+                "start": true,
+                "end": false,
+                "startChain": true,
+                "endChain": false
+              },
+              "runs": [
+                {
+                  "start": 0,
+                  "count": 1,
+                  "members": [
+                    0
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "with": {
+          "request": {
+            "measures": [
+              {
+                "screenName": "DP-1",
+                "barId": "top",
+                "widgetId": "left:0",
+                "section": "left",
+                "index": 0,
+                "preferred": 120,
+                "minimum": 120,
+                "priority": 5,
+                "divides": false,
+                "fills": false,
+                "hasContent": true,
+                "hasBackground": true,
+                "segments": false,
+                "contentAcross": 14
+              },
+              {
+                "screenName": "DP-1",
+                "barId": "top",
+                "widgetId": "left:1",
+                "section": "left",
+                "index": 1,
+                "preferred": 106,
+                "minimum": 106,
+                "priority": 5,
+                "divides": false,
+                "fills": false,
+                "hasContent": true,
+                "hasBackground": true,
+                "segments": true,
+                "contentAcross": 26
+              },
+              {
+                "screenName": "DP-1",
+                "barId": "top",
+                "widgetId": "right:0",
+                "section": "right",
+                "index": 0,
+                "preferred": 90,
+                "minimum": 90,
+                "priority": 4,
+                "divides": false,
+                "fills": false,
+                "hasContent": true,
+                "hasBackground": true,
+                "segments": false,
+                "contentAcross": 14
+              },
+              {
+                "screenName": "DP-1",
+                "barId": "top",
+                "widgetId": "right:1",
+                "section": "right",
+                "index": 1,
+                "preferred": 0,
+                "minimum": 0,
+                "priority": 0,
+                "divides": false,
+                "fills": true,
+                "hasContent": false,
+                "hasBackground": false,
+                "segments": false,
+                "contentAcross": 26
+              }
+            ]
+          }
+        },
+        "expect": {
+          "sections": [
+            {
+              "places": [
+                {
+                  "rule": "runPlacesIgnoreSizes",
+                  "run": 0,
+                  "index": 0,
+                  "count": 2
+                },
+                {
+                  "rule": "runPlacesIgnoreSizes",
+                  "run": 0,
+                  "index": 1,
+                  "count": 2
+                }
+              ],
+              "runs": [
+                {
+                  "start": 0,
+                  "count": 2,
+                  "members": [
+                    0,
+                    1
+                  ]
+                }
+              ]
+            },
+            {
+              "places": [],
+              "runs": []
+            },
+            {
+              "places": [
+                {
+                  "rule": "runPlacesIgnoreSizes",
+                  "run": 0,
+                  "index": 0,
+                  "count": 1
+                },
+                null
+              ],
+              "runs": [
+                {
+                  "start": 0,
+                  "count": 1,
+                  "members": [
+                    0
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "BAR-29",
+    "why": "a widget in a joined section is as long as its bare size plus the room solve decided for it, and the same measures again give the same answer",
+    "call": "solve",
+    "fixture": "topSolidSegmented",
+    "steps": [
+      {
+        "expect": {
+          "sections": [
+            {
+              "joins": {
+                "start": false,
+                "end": true
+              },
+              "insets": [
+                {
+                  "lead": 1,
+                  "trail": 1
+                },
+                {
+                  "lead": 0,
+                  "trail": 0
+                }
+              ],
+              "sizes": [
+                122,
+                100
+              ],
+              "offsets": [
+                0,
+                126
+              ],
+              "usedLength": 226,
+              "marks": [
+                {
+                  "shown": true,
+                  "joined": false
+                },
+                {
+                  "shown": true,
+                  "joined": true
+                }
+              ]
+            },
+            {
+              "sizes": [],
+              "usedLength": 0
+            },
+            {
+              "joins": {
+                "start": true,
+                "end": false
+              },
+              "insets": [
+                {
+                  "lead": 1,
+                  "trail": 1
+                },
+                {
+                  "lead": 0,
+                  "trail": 0
+                }
+              ],
+              "sizes": [
+                92,
+                2222
+              ],
+              "offsets": [
+                0,
+                92
+              ],
+              "usedLength": 2314
+            }
+          ]
+        }
+      },
+      {
+        "expect": {
+          "sections": [
+            {
+              "sizes": [
+                122,
+                100
+              ],
+              "usedLength": 226
+            },
+            {},
+            {
+              "sizes": [
+                92,
+                2222
+              ],
+              "usedLength": 2314
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "id": "BAR-28",
     "why": "a crowded bar drops the lowest priority first and never a spacer",
     "call": "dropOrder",
@@ -479,6 +1113,131 @@ var rows = [
         ]
       ],
       "rule": "lowestPriorityDrops"
+    }
+  },
+  {
+    "id": "BAR-36",
+    "why": "a preview lays its one section out alone: from the bar's start, no bound on its length, joined to nothing, nothing kept clear and nothing drawn (no pills, islands, shapes, tabs or what they are drawn from), and says so on every section",
+    "call": "solve",
+    "fixture": "lonePreviewChain",
+    "expect": {
+      "sections": [
+        {
+          "offset": 0,
+          "length": Infinity,
+          "mainPos": 0,
+          "joins": {
+            "start": false,
+            "end": false,
+            "startChain": false,
+            "endChain": false
+          },
+          "hidden": [],
+          "rules": {
+            "offset": "previewSectionAlone"
+          }
+        },
+        {
+          "mainPos": 0,
+          "rules": {
+            "offset": "previewSectionAlone"
+          }
+        },
+        {
+          "mainPos": 0,
+          "rules": {
+            "offset": "previewSectionAlone"
+          }
+        }
+      ],
+      "pills": {
+        "$count": 0
+      },
+      "islands": {
+        "$count": 0
+      },
+      "shapes": {
+        "$count": 0
+      },
+      "tabs": {
+        "$count": 0
+      },
+      "drawnInputs": null,
+      "endMargins": [0, 0],
+      "islandStart": 0,
+      "islandEnd": Infinity,
+      "problems": {
+        "$count": 0
+      }
+    }
+  },
+  {
+    "id": "BAR-30",
+    "why": "a bar's pills keep their rest groups while no section or widget glides",
+    "call": "drawn",
+    "fixture": "twoTopChainAtRest",
+    "expect": {
+      "rules": {
+        "pills": "restPillsOnly"
+      }
+    }
+  },
+  {
+    "id": "BAR-31",
+    "why": "a bar's pills follow a section that glides: their groups come from where its widgets are drawn",
+    "call": "drawn",
+    "fixture": "twoTopChainGliding",
+    "expect": {
+      "rules": {
+        "pills": "pillGlidesWithSection"
+      }
+    }
+  },
+  {
+    "id": "BAR-33",
+    "why": "what a popout of an outer bar covers gives way, found in the bar's own frame: its sections and accent line, not the centre section the screen's frame would pick",
+    "call": "drawn",
+    "fixture": "topSolidChainCovered",
+    "expect": {
+      "covered": [
+        {
+          "start": 100,
+          "end": 300
+        }
+      ],
+      "givingWay": {
+        "sections": [0],
+        "islands": [],
+        "lines": [0]
+      },
+      "accentSpans": {
+        "$count": 1
+      },
+      "rules": {
+        "givingWay": "coveredGivesWay"
+      }
+    }
+  },
+  {
+    "id": "BAR-39",
+    "why": "an island's automatic gap keeps the screen margin when no backend answered the compositor's gaps",
+    "call": "islandGapsOf",
+    "input": {
+      "gapsOut": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "gapsKnown": false,
+      "screenMargin": 8
+    },
+    "expect": {
+      "top": 8,
+      "right": 8,
+      "bottom": 8,
+      "left": 8,
+      "rule": "islandGapsFromMargin"
     }
   }
 ];

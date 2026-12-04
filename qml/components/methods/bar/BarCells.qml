@@ -15,13 +15,19 @@ QtObject {
   // inner one, away from the screen edge `barConfig` (top, bottom, left)
   // sits on, as a Qt edge (the same value as Quickshell's Edges)
   function innerEdges(barConfig) {
-    return barConfig?.top ? Qt.BottomEdge : barConfig?.bottom ? Qt.TopEdge : barConfig?.left ? Qt.RightEdge : Qt.LeftEdge;
+    if (barConfig?.top)
+      return Qt.BottomEdge;
+    if (barConfig?.bottom)
+      return Qt.TopEdge;
+    if (barConfig?.left)
+      return Qt.RightEdge;
+    return Qt.LeftEdge;
   }
 
   // Cell `cell` of `cells` a widget lays out as segments of the bar's run
   // itself (Workspaces with its Background off: its workspaces, then its
   // strip's windows), the widget at `place` in its run ({ index, count },
-  // BarLayout.runPositions; null alone), in a look's `shape` and `grouping`
+  // BarSizes.runPositions; null alone), in a look's `shape` and `grouping`
   // (BarShapes.segment's), its content `content` high across (segment's):
   // segment's { startCap, endCap, shownStart, back, lead, trail,
   // startSeam, endSeam }.
@@ -65,7 +71,9 @@ QtObject {
     const s = BarShapes.segment(grouping === "powerline" ? own : shape, grouping, opaque === true && cell > 0, index, count, across, content);
     if (grouping === "powerline")
       return pick(s, s.startCap, s.endCap, s.lead, s.trail);
-    return pick(s, s.levelStartCap, s.levelEndCap, boxed ? lone.lead : s.lead, boxed ? lone.trail : s.trail);
+    const lead = boxed ? lone.lead : s.lead;
+    const trail = boxed ? lone.trail : s.trail;
+    return pick(s, s.levelStartCap, s.levelEndCap, lead, trail);
   }
 
   // The outline a cell's own box draws (`outline`: the look's { width,
@@ -169,7 +177,9 @@ QtObject {
   // `gap` between them, so neighbours' fillets never cross
   function cellTab(radius, thickness, fillet, gap, outerStart, limits, cell, cells) {
     const first = cell === 0, last = cell === cells - 1;
-    const t = BarTabs.tab(radius, thickness, fillet, outerStart, [first ? limits?.[0] ?? null : null, last ? limits?.[1] ?? null : null]);
+    const startLimit = first ? limits?.[0] ?? null : null;
+    const endLimit = last ? limits?.[1] ?? null : null;
+    const t = BarTabs.tab(radius, thickness, fillet, outerStart, [startLimit, endLimit]);
     const inner = Math.max(0, Math.min(fillet, gap / 2));
     if (!first && !t.start.corner)
       t.start.fillet = inner;
@@ -246,8 +256,11 @@ QtObject {
       return x >= 0 && y >= 0 && x < width && y < height;
     const s = shape.segment;
     const near = shape.reachNear, far = shape.reachFar;
-    const u = (vertical ? y : x) + s.back, v = (vertical ? x : y) + near;
-    return BarShapes.contains(u, v, (vertical ? height : width) + s.back, (vertical ? width : height) + near + far, s.shownStart, s.endCap);
+    const u = (vertical ? y : x) + s.back;
+    const v = (vertical ? x : y) + near;
+    const alongBar = (vertical ? height : width) + s.back;
+    const acrossBar = (vertical ? width : height) + near + far;
+    return BarShapes.contains(u, v, alongBar, acrossBar, s.shownStart, s.endCap);
   }
 
   // The room cell `cell` of `cells` keeps clear of its caps along the bar

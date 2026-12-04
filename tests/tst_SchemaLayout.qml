@@ -1678,12 +1678,12 @@ TestCase {
             continue;
           // The look of the bar a widget sits on (BarsConfig.lookContext): only
           // a bar widget's options have it, and it names a BarStyle field
-          // or a trait the look gives (BarLook.contextTraits), never the
+          // or a trait the look gives (BarLookContext.contextTraits), never the
           // style's name: what a style shows is its traits'
           // (and `$widget.opensOwnPopout`, the widget's own: WidgetInspector)
           if (target.startsWith("$")) {
             const name = target.slice(5);
-            const known = target === "$widget.opensOwnPopout" ? /^\w+Widget\.properties(\.|$)/.test(where) : /^\w+Widget\.properties$/.test(where) && target.startsWith("$bar.") && name !== "widgetStyle" && (name in schema.definitions.BarStyle.properties || name in BarLook.contextTraits);
+            const known = target === "$widget.opensOwnPopout" ? /^\w+Widget\.properties(\.|$)/.test(where) : /^\w+Widget\.properties$/.test(where) && target.startsWith("$bar.") && name !== "widgetStyle" && (name in schema.definitions.BarStyle.properties || name in BarLookContext.contextTraits);
             if (!known)
               bad.push(`${where}.${key}: ${target}`);
             continue;

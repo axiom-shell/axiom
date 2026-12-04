@@ -105,6 +105,29 @@ QtObject {
     return root._modelOf(barConfig, BarsConfig.envWithoutGaps(), true);
   }
 
+  // The editor's bar laid out as a chip shows its widgets: `measures` (the
+  // chips' `layoutMeasure`s) as one section alone, at their preferred sizes
+  // with no bound on its length (BarEngine.solve, a preview): the whole
+  // result, the chip reads its `sections[0]`
+  function previewLayoutOf(measures) {
+    return BarEngine.solve({
+      "request": {
+        "id": root.previewConfig.id,
+        "preview": true,
+        "start": 0,
+        "length": Infinity,
+        "measures": measures.map(m => Object.assign({}, m, {
+            "section": "left"
+          }))
+      },
+      "model": {
+        "bars": [root.previewConfig]
+      },
+      "env": ScreenEdgeManager.barEnv,
+      "tuning": BarEngine.tuning
+    });
+  }
+
   // A widget's settings as the first running bar draws a lone one (its Auto
   // colors picked from that bar's look), for a widget page's previews
   function previewWidgetOf(widget) {

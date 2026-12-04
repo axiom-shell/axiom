@@ -76,7 +76,7 @@ THEME_READ = re.compile(r"(?<![\w.])Theme\.(?!(?:baseColorNames|roles|name|strin
 RAW_COLOR = re.compile(r"Qt\.(?:alpha|rgba|hsla|hsva|lighter|darker|tint)\(|[\"']#[0-9a-fA-F]{3,8}[\"']|[\"'](?:" + "|".join(CSS_NAMES) + r")[\"']")
 TEXT_SIZE_CALLS = re.compile(r"fontSizeBy\(|fontSizeLarge")
 TEXT_SIZE_NAMES = ("textSize", "font.pixelSize", "iconSize")
-COLOR_FUNCTION_CALLS = re.compile(r"(?<![\w.])(?:Tone|StyleTokens|BarWidgetStyle)\.|Style\.shadow(?:Base)?Color\(|BarColors\.(?:widgetColors|pulseLadder)\(|"
+COLOR_FUNCTION_CALLS = re.compile(r"(?<![\w.])(?:Tone|StyleTokens|BarWidgetStyle|BarPalette)\.|Style\.shadow(?:Base)?Color\(|BarColors\.(?:widgetColors|pulseLadder)\(|"
                       r"Qt\.color\(|Utils\.(?:contrast|luminance|getContrastColor|isColorDark|fadeable)\(")
 COLOR_FUNCTION_STORED = re.compile(r"String\(.*?(?:(?<![\w.])(?:Theme|Style)\.|\w+Config\.\w*(?:[Cc]olor|[Bb]order))")
 COLOUR_PROPS = {"textColor", "color", "border.color", "iconColor", "fillColor", "litColor", "lineColor", "valueColor", "statusColor"}

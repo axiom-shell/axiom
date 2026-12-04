@@ -114,7 +114,7 @@ Item {
   // A divider of its own (Separator): the group draws none beside it
   readonly property bool divides: _item ? _item.divides : false
   // Room that takes the free space on its side of the bar (Spacer): it
-  // keeps its preferredSize at least (BarLayout.allocate)
+  // keeps its preferredSize at least (BarSizes.allocate)
   readonly property bool fills: _item ? _item.fills : false
   // Hovered, on a module that shows an outline then (its hoverOutline)
   readonly property bool outlined: _item !== null && _item.hoverOutline && _item.hovered
@@ -122,7 +122,7 @@ Item {
   // `contentAcross` (BarWidget's: from config, never
   // measured from the live item, so it can't feed back into the layout).
   // A module declaring none is taken to fill the bar's thickness. Its
-  // caps' room is kept clear of content that tall (BarRuns.insets).
+  // caps' room is kept clear of content that tall (BarSizes.insets).
   readonly property real contentAcross: _item ? _item.contentAcross : barConfig.thickness
   // Room along the bar kept clear of its background's caps, at its start
   // and end (set by WidgetGroup): added to its sizes, the module inside
@@ -389,9 +389,9 @@ Item {
   ShapeOverlay {
     shown: root.editorOutlined && !root.hasBackground
     bar: root.barConfig
-    fill: BarWidgetStyle.selectionFill(root.barConfig.palette) // style-exempt: the bar's palette (D-24)
+    fill: BarPalette.selectionFill(root.barConfig.palette) // style-exempt: the bar's palette (D-24)
     stroke: root.barConfig.palette.highlight
-    strokeWidth: BarWidgetStyle.selectionStroke // style-exempt: the bar's palette (D-24)
+    strokeWidth: BarPalette.selectionStroke // style-exempt: the bar's palette (D-24)
     glides: false
   }
 }

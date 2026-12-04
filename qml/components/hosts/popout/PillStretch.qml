@@ -26,7 +26,7 @@ QtObject {
   // the bar ({ start, end }), left open there (BarContainer.setRequest)
   property var opening: null
   // A pill asked to run from an end of the bar ({ atStart, to, straight },
-  // BarLayout.endReaches), grown there if there's none: a surface joining
+  // BarPills.endReaches), grown there if there's none: a surface joining
   // this bar from the perpendicular edge. Sent as given: it follows the
   // surface along its slide itself (PillBarJoin), so it holds nothing back.
   property var endReach: null
@@ -122,7 +122,7 @@ QtObject {
     if (!shown)
       return null;
     const rects = root.container?.pillRects ?? [];
-    const rest = rects[BarLayout.pillIndex(rects, shown)] ?? null;
+    const rest = rects[BarPills.pillIndex(rects, shown)] ?? null;
     return EdgeAttach.progressStretch(rest, Object.assign({}, shown, {
       "start": root._shownStart,
       "end": root._shownEnd

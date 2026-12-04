@@ -5,8 +5,9 @@ import QtQuick
 // slanted or arrow widget's or run's ends), alone or in runs (the look's
 // grouping): which cap each end of a widget gets, how much room its
 // content keeps clear of them, where a box lies past its item (boxRect),
-// and whether a point lies in it. Lengths run along the bar, `across` is
-// the widget's thickness. Tabs are BarTabs, outlines as SVG paths
+// and whether a point lies in it, and where a bar's accent line starts
+// across it (accentInset). Lengths run along the bar, `across` is the
+// widget's thickness. Tabs are BarTabs, outlines as SVG paths
 // BarOutlines, a widget's parts laid out as cells BarCells. Shape helpers
 // read the look's resolved fields (look.shape, look.grouping, its traits),
 // never its style's name.
@@ -223,15 +224,30 @@ QtObject {
     const last = alone || index === count - 1;
     const powerline = grouping === "powerline";
     const join = root.depth(joins[0], across);
-    const shift = powerline ? (first ? 0 : join / 2) + (last ? 0 : join / 2) : 0;
-    const startCap = first ? ends[0] : powerline && !opaque ? joins[1] : "flat";
-    const endCap = last ? ends[1] : powerline ? joins[0] : "flat";
+    let shift = 0;
+    if (powerline && !first)
+      shift += join / 2;
+    if (powerline && !last)
+      shift += join / 2;
+    let startCap = "flat", shownStart = "flat", endCap = "flat";
+    if (first) {
+      startCap = ends[0];
+      shownStart = ends[0];
+    } else if (powerline) {
+      shownStart = joins[1];
+      if (!opaque)
+        startCap = joins[1];
+    }
+    if (last)
+      endCap = ends[1];
+    else if (powerline)
+      endCap = joins[0];
     const mergedLook = grouping === "merged";
     const band = root.strokeBand(shape.outline ?? null);
     const clear = cap => shape.capped === false ? 0 : root._clearOf(cap, across, shape.radius, band, content ?? across);
     return {
       "startCap": startCap,
-      "shownStart": first ? ends[0] : powerline ? joins[1] : "flat",
+      "shownStart": shownStart,
       "endCap": endCap,
       "levelStartCap": mergedLook ? ends[0] : startCap,
       "levelEndCap": mergedLook ? ends[1] : endCap,
@@ -243,17 +259,22 @@ QtObject {
     };
   }
 
+  // A point of a cap's line (capPoints'): { x, y, arc }, arc null when it has none
+  function capPoint(x, y, arc) {
+    return {
+      "x": x,
+      "y": y,
+      "arc": arc ?? null
+    };
+  }
+
   // A cap's points down one end, top to bottom: { x, y, arc } with x in
   // from that end and arc { r, sweep } (sweep as drawn at the far end of
   // a horizontal bar) on the way into the point, for a cap `across` across and `depth` deep
   // with round corners of `radius`. A slant is the one cap that differs
   // at the start: a parallelogram leans the same way at both.
   function capPoints(cap, atStart, across, depth, radius) {
-    const p = (x, y, arc) => ({
-          "x": x,
-          "y": y,
-          "arc": arc ?? null
-        });
+    const p = root.capPoint;
     switch (cap) {
     case "round":
       if (radius <= 0)
@@ -373,5 +394,54 @@ QtObject {
     if (acrossAt < 0 || acrossAt > across || along < 0 || along > length)
       return false;
     return along >= root._reach(startCap, true, acrossAt, across) && along <= length - root._reach(endCap, false, acrossAt, across);
+  }
+
+  // How far a divider drawn between a section's widgets (WidgetGroup's
+  // SeparatorMark) reaches across the bar
+  function dividerLength(style, thickness) {
+    return thickness * (style === "chevron" ? 0.6 : 0.5);
+  }
+
+  // The gap between a section's widgets with such a divider in each: the
+  // room it takes along the bar (a slash leans 20°; a chevron's glyph is
+  // about 0.3 of its size), with `margin` to the widget either side.
+  // `stroke` is the divider's own thickness, `thickness` the bar's.
+  function dividerGap(style, stroke, thickness, margin) {
+    const length = root.dividerLength(style, thickness);
+    const lean = 20 * Math.PI / 180;
+    const along = {
+      "line": stroke,
+      "dot": stroke * 2,
+      "slash": length * Math.sin(lean) + stroke * Math.cos(lean),
+      "chevron": length * 0.3
+    }[style] ?? 0;
+    return Math.ceil(along) + 2 * margin;
+  }
+
+  /**
+   * How far in from a bar's window's outer edge its accent line (its
+   * look's accentLine: { side, width }, or null) starts across it, inside
+   * whatever stroke is there. Along the outer edge: a floating bar's
+   * inside its island's stroke; a pill bar's past the frame it reaches
+   * back over (stripCover) and the stroke it overlaps; a bar inside the
+   * border inside the border's stroke; else at the edge. Along the inner
+   * edge, its width back from it: a pill bar's from its pills' far stroke
+   * (pillDepth), a solid or floating bar's from its own stroke there, a
+   * transparent bar's from its extent. `barConfig`: an enriched bar (with
+   * BarStacks.placeStack's stripCover).
+   */
+  function accentInset(barConfig, borderWidth) {
+    const line = barConfig.look.accentLine;
+    const width = line?.width ?? 0;
+    if (line?.side === "outer") {
+      if (barConfig.island)
+        return barConfig.islandNear + borderWidth;
+      if (barConfig.pills)
+        return barConfig.stripCover + barConfig.overlap;
+      return barConfig.insideBorder ? borderWidth : 0;
+    }
+    if (barConfig.pills)
+      return barConfig.pillDepth - borderWidth - width;
+    return barConfig.depth - width - (barConfig.solid || barConfig.island ? borderWidth : 0);
   }
 }

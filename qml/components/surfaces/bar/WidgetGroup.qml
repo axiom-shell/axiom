@@ -75,7 +75,7 @@ Item {
         "divides": m.divides,
         "fill": m.fills
       }))
-  // What decides the joins between sections (BarLayout.sectionJoins): a
+  // What decides the joins between sections (BarSections.sectionJoins): a
   // widget's own size, without the insets that follow the joins
   readonly property var joinMeasures: root._modules.map(m => ({
         "pref": m._preferred,
@@ -89,31 +89,31 @@ Item {
   readonly property string _shownKey: BarRuns.flagsKey(root.measures.map((m, i) => (m.pref > 0 || m.fill) && !root.hiddenIndices.includes(i)))
   readonly property var _shown: BarRuns.flagsOf(root._shownKey)
   // How many spacers it has: a side with any stretches to the center
-  // (BarLayout.layoutSections)
+  // (BarSections.layoutSections)
   readonly property int fillCount: root._fills.filter(f => f).length
 
   // Main-axis size wanted with every shown module at its preferred size,
   // and the least it can be squeezed to without hiding anything more
-  readonly property real preferredLength: BarLayout.lengthOf(root.measures.map((m, i) => root._shown[i] ? m.pref : 0), root.spacing, root._fills)
-  readonly property real minimumLength: BarLayout.lengthOf(root.measures.map((m, i) => root._shown[i] ? m.min : 0), root.spacing, root._fills)
+  readonly property real preferredLength: BarSizes.lengthOf(root.measures.map((m, i) => root._shown[i] ? m.pref : 0), root.spacing, root._fills)
+  readonly property real minimumLength: BarSizes.lengthOf(root.measures.map((m, i) => root._shown[i] ? m.min : 0), root.spacing, root._fills)
   // ...and with none hidden for want of room (for the bar editor)
-  readonly property real wantedLength: BarLayout.lengthOf(root.measures.map(m => m.pref), root.spacing, root._fills)
+  readonly property real wantedLength: BarSizes.lengthOf(root.measures.map(m => m.pref), root.spacing, root._fills)
 
   // As the center: its parts around the group it keeps centered when it
-  // has spacers (BarLayout.centerParts, for laying the sections out), and
-  // the room each of its spacers takes there (BarLayout.centerFillWeights;
+  // has spacers (BarSizes.centerParts, for laying the sections out), and
+  // the room each of its spacers takes there (BarSizes.centerFillWeights;
   // unset, its spacers share its room equally)
-  readonly property var centerParts: BarLayout.centerParts(root.measures, root._shown, root.spacing, "pref")
+  readonly property var centerParts: BarSizes.centerParts(root.measures, root._shown, root.spacing, "pref")
   property var fillWeights: undefined
-  readonly property var allocation: BarLayout.allocate(root.measures, root._shown, root.maxLength, root.spacing, root.fillWeights)
-  readonly property real usedLength: BarLayout.lengthOf(root.allocation.sizes, root.spacing, root._fills)
+  readonly property var allocation: BarSizes.allocate(root.measures, root._shown, root.maxLength, root.spacing, root.fillWeights)
+  readonly property real usedLength: BarSizes.lengthOf(root.allocation.sizes, root.spacing, root._fills)
   // The dividers (Separators) at the section's ends, which the bar places
-  // in the gap beside it (BarLayout.edgeHang): as measured, for laying the
+  // in the gap beside it (BarSizes.edgeHang): as measured, for laying the
   // sections out, and as allocated, for its pill. Not spacers: they're
   // room of the section's own.
   readonly property var _dividers: root.measures.map(m => m.divides && !m.fill)
-  readonly property var layoutHang: BarLayout.edgeHang(root.measures.map((m, i) => root._shown[i] ? m.pref : 0), root._dividers, root.spacing)
-  readonly property var drawnHang: BarLayout.edgeHang(root.allocation.sizes, root._dividers, root.spacing)
+  readonly property var layoutHang: BarSizes.edgeHang(root.measures.map((m, i) => root._shown[i] ? m.pref : 0), root._dividers, root.spacing)
+  readonly property var drawnHang: BarSizes.edgeHang(root.allocation.sizes, root._dividers, root.spacing)
   // The widgets with something to show that are hidden for want of room,
   // by their index in the section's config (for the bar editor)
   readonly property var crowdedOut: root.widgets.filter((w, i) => (root.measures[i]?.pref ?? 0) > 0 && !root.allocation.visible[i]).map(w => w.configIndex)
@@ -125,7 +125,7 @@ Item {
   // never from the room it's given, which they help decide; shapes from
   // what's actually shown. A widget showing nothing (null) leaves a run
   // whole; one shown without a background (false) splits it.
-  // Joined to the next section's run (chainStart/chainEnd), a run at
+  // Joined to the next section's run (startChain/endChain), a run at
   // that end carries on past it. A merged widget keeps its cap room as
   // if alone; a powerline segment's insets are those of one mid-chain.
   // The flags pass through a string key (BarRuns.flagsKey), as `_idsKey`s
@@ -135,23 +135,23 @@ Item {
   readonly property string _insetKey: BarRuns.flagsKey(root._modules.map(m => m.naturalSize > 0 ? m.hasBackground : null))
   readonly property var _insetFlags: BarRuns.flagsOf(root._insetKey)
   readonly property bool _chainInsets: root.grouping === "powerline"
-  readonly property var _insetPlaces: BarLayout.runPositions(root._insetFlags, root._chainInsets && root.chainStart, root._chainInsets && root.chainEnd)
+  readonly property var _insetPlaces: BarSizes.runPositions(root._insetFlags, root._chainInsets && root.startChain, root._chainInsets && root.endChain)
   readonly property string _drawnKey: BarRuns.flagsKey(root._modules.map((m, i) => (root.allocation.visible[i] ?? false) && (root.allocation.sizes[i] ?? 0) > 0 ? m.hasBackground : null))
   readonly property var _drawn: BarRuns.flagsOf(root._drawnKey)
-  readonly property var _drawPlaces: BarLayout.runPositions(root._drawn, root.chainStart, root.chainEnd)
+  readonly property var _drawPlaces: BarSizes.runPositions(root._drawn, root.startChain, root.endChain)
   // Whether its first and last widgets with something to show have
   // backgrounds (from content, as the insets): a joined boundary carries a
   // run on only between two such (BarContainer.sectionJoins)
   readonly property bool startsInRun: root._insetFlags.find(f => f !== null) === true
   readonly property bool endsInRun: root._insetFlags.slice().reverse().find(f => f !== null) === true
-  readonly property var _drawRuns: BarLayout.runs(root._drawn)
+  readonly property var _drawRuns: BarSizes.runs(root._drawn)
   // What of the bar its runs read (its shape, grouping, opaque trait,
   // sizes, and the loose gap a widget with no background keeps in a
   // powerline: BarRuns.context)
   readonly property var _ctx: BarRuns.context(root.barConfig)
   // The first and last widgets with something to show (from their
   // content, never the room they're given), and whether its ends join
-  // (for the insets: BarRuns.insets)
+  // (for the insets: BarSizes.insets)
   readonly property var _hasContent: root._modules.map(m => m.naturalSize > 0)
   // Any of its widgets has something to show (a bar editor chip's)
   readonly property bool hasContent: root._hasContent.includes(true)
@@ -165,7 +165,7 @@ Item {
   // Its groups of widgets as drawn, [{ start, end }] along it in its own
   // coordinates: the runs of shown widgets between its ends and its
   // spacers, a spacer given room splitting one (BarContainer joins them
-  // into pills, islands and merged backgrounds, BarLayout.mergeGroups)
+  // into pills, islands and merged backgrounds, BarPills.mergeGroups)
   readonly property var drawnGroups: {
     const out = [];
     let open = null;
@@ -193,16 +193,16 @@ Item {
     return out;
   }
   // Its start joins the section before it, and its end the next one, the
-  // next one's widgets starting `joinEndReach` on past its last
-  // (BarContainer.sectionJoins, BarLayout.sectionJoins): a separator mark
+  // next one's widgets starting `endJoinReach` on past its last
+  // (BarContainer.sectionJoins, BarSections.sectionJoins): a separator mark
   // in that gap, and its run carried on where both widgets facing it have
-  // backgrounds (`chainStart`/`chainEnd`): one merged background, one
+  // backgrounds (`startChain`/`endChain`): one merged background, one
   // powerline chain across the sections
   property bool startJoined: false
   property bool endJoined: false
-  property bool chainStart: false
-  property bool chainEnd: false
-  property real joinEndReach: 0
+  property bool startChain: false
+  property bool endChain: false
+  property real endJoinReach: 0
 
   implicitWidth: isVertical ? root.barConfig.thickness : usedLength
   implicitHeight: isVertical ? usedLength : root.barConfig.thickness
@@ -219,8 +219,8 @@ Item {
     places: root._drawPlaces
     marks: BarRuns.marks(root.allocation.sizes, root._modules.map(m => m.divides), root._fills, root.endJoined)
     spacing: root.spacing
-    chainEnd: root.chainEnd
-    joinEndReach: root.joinEndReach
+    endChain: root.endChain
+    endJoinReach: root.endJoinReach
     reachAcross: root._reachAcross
     tabReach: root._reach
     tabLimitsOf: root.tabLimitsOf
@@ -249,9 +249,9 @@ Item {
 
       // Clear of its caps; a widget with no background sits loose, and
       // one laying its parts out as segments keeps their room itself
-      // (BarRuns.insets)
+      // (BarSizes.insets)
       readonly property var _place: root._insetPlaces[module.index] ?? null
-      readonly property var _room: BarRuns.insets(root._ctx, module._place, {
+      readonly property var _room: BarSizes.insets(root._ctx, module._place, {
         "background": module.hasBackground,
         "segments": module.segments,
         "fills": module.fills,

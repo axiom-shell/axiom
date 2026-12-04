@@ -1131,15 +1131,8 @@
     ]
   },
   "qml/components/methods/bar/BarEnds.qml": {
-    "getter-pairs": [
-      "edgeOf:edgeOf",
-      "edgesOn:edgesOn"
-    ],
     "object-keys": [
       "endsOf:from"
-    ],
-    "positional-args": [
-      "coveredSpans:coveredSpans"
     ]
   },
   "qml/components/methods/bar/BarEnrich.qml": {
@@ -1152,17 +1145,6 @@
       "gradientAt:t"
     ]
   },
-  "qml/components/methods/bar/BarLayout.qml": {
-    "positional-args": [
-      "allocate:allocate",
-      "endReaches:endReaches",
-      "islandRects:islandRects",
-      "layoutSections:layoutSections",
-      "overflowHidden:overflowHidden",
-      "pillRects:pillRects",
-      "sectionRooms:sectionRooms"
-    ]
-  },
   "qml/components/methods/bar/BarLook.qml": {
     "unit-suffix": [
       "resolve:/ 100"
@@ -1173,19 +1155,47 @@
       "_pen:to"
     ]
   },
+  "qml/components/methods/bar/BarPalette.qml": {
+    "object-keys": [
+      "palette:from",
+      "palette:to"
+    ],
+    "positional-args": [
+      "fieldColor:fieldColor"
+    ],
+    "short-params": [
+      "mixColors:a",
+      "mixColors:b",
+      "mixColors:t",
+      "pulseLadder:a",
+      "pulseLadder:b"
+    ]
+  },
+  "qml/components/methods/bar/BarPills.qml": {
+    "positional-args": [
+      "endReaches:endReaches",
+      "islandRects:islandRects",
+      "pillRects:pillRects"
+    ]
+  },
   "qml/components/methods/bar/BarRuns.qml": {
     "object-keys": [
       "runBackground:from",
       "runBackground:to"
     ],
     "positional-args": [
-      "insets:insets",
       "runBackground:runBackground"
     ],
     "retired": [
-      "insets:ctx",
       "runBackground:ctx",
       "segmentAt:ctx"
+    ]
+  },
+  "qml/components/methods/bar/BarSections.qml": {
+    "positional-args": [
+      "layoutSections:layoutSections",
+      "overflowHidden:overflowHidden",
+      "sectionRooms:sectionRooms"
     ]
   },
   "qml/components/methods/bar/BarShapes.qml": {
@@ -1199,6 +1209,24 @@
       "splitRoom:splitRoom"
     ]
   },
+  "qml/components/methods/bar/BarSizes.qml": {
+    "positional-args": [
+      "allocate:allocate",
+      "insets:insets"
+    ],
+    "retired": [
+      "insets:ctx"
+    ]
+  },
+  "qml/components/methods/bar/BarStacks.qml": {
+    "getter-pairs": [
+      "edgeOf:edgeOf",
+      "edgesOn:edgesOn"
+    ],
+    "positional-args": [
+      "coveredSpans:coveredSpans"
+    ]
+  },
   "qml/components/methods/bar/BarTabs.qml": {
     "object-keys": [
       "sides:to"
@@ -1209,21 +1237,9 @@
     ]
   },
   "qml/components/methods/bar/BarWidgetStyle.qml": {
-    "object-keys": [
-      "palette:from",
-      "palette:to"
-    ],
     "positional-args": [
       "cell:cell",
-      "colors:colors",
-      "fieldColor:fieldColor"
-    ],
-    "short-params": [
-      "mixColors:a",
-      "mixColors:b",
-      "mixColors:t",
-      "pulseLadder:a",
-      "pulseLadder:b"
+      "colors:colors"
     ]
   },
   "qml/components/methods/bar/GridPosition.qml": {
@@ -1364,10 +1380,6 @@
     ],
     "getter-pairs": [
       "barAt:barAt"
-    ],
-    "side-order": [
-      "sectionJoins:chainEnd",
-      "sectionJoins:chainStart"
     ]
   },
   "qml/components/surfaces/bar/BarWidgetHost.qml": {
@@ -1404,9 +1416,6 @@
       "WidgetDecorations:ctx#2",
       "WidgetDecorations:ctx#3",
       "ctx:ctx"
-    ],
-    "side-order": [
-      "chainEnd:chainEnd"
     ]
   },
   "qml/components/surfaces/bar/WidgetGroup.qml": {
@@ -1415,10 +1424,6 @@
     ],
     "forward-rename": [
       "isVertical:isVertical"
-    ],
-    "side-order": [
-      "chainEnd:chainEnd",
-      "chainStart:chainStart"
     ]
   },
   "qml/components/surfaces/bar/look/CellLook.qml": {

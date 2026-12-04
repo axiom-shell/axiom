@@ -60,7 +60,7 @@ QtObject {
   // stroke, indicator, content, showsHover }, see BarWidgetStyle.cell):
   // `color` is its state color, `own` what reads on it filled, `state`
   // active/occupied/urgent/empty, `cell` what of the cell its look depends
-  // on (BarWidgetStyle.state's hovered, spot, under, auto, muted
+  // on (BarPalette.state's hovered, spot, under, auto, muted
   // and hover: where the middle of a cell whose color is Auto sits along
   // the bar, for the bar's gradient to take its place, `auto` saying it
   // gives way to it; `solid`: a filled
@@ -69,7 +69,7 @@ QtObject {
   // merged bar)
   function cellColors(barConfig, color, own, state, cell) {
     const palette = barConfig.palette;
-    return BarWidgetStyle.cell(barConfig.look, palette, BarWidgetStyle.state(palette, {
+    return BarWidgetStyle.cell(barConfig.look, palette, BarPalette.state(palette, {
       "hovered": cell?.hovered,
       "spot": cell?.spot,
       "auto": cell?.auto === true,
@@ -136,9 +136,9 @@ QtObject {
   }
 
   // A bar's widgets with each Auto color field set to the color picked for
-  // it (BarEnrich.withAutoColors)
+  // it (BarAutoFields.withAutoColors)
   function withAutoColors(widgets, look) {
-    return BarEnrich.withAutoColors(widgets, look, root.enrichEnv());
+    return BarAutoFields.withAutoColors(widgets, look, root.enrichEnv());
   }
 
   // The thickness a bar's inner sizes (text scale, inner padding and gap)
@@ -146,18 +146,18 @@ QtObject {
   readonly property int referenceThickness: BarEnrich.referenceThickness
 
   // The bar's sections, start to end
-  readonly property var sectionNames: BarEnrich.sectionNames
+  readonly property var sectionNames: BarSections.sectionNames
   // Each widget type's Auto color fields: { type: { key: { role, gradient } } }: its
   // `x-autoColor` role, and whether it gives way to the bar's gradient
   // while Auto (an `accent` always, else `x-autoGradient`)
-  readonly property var autoColorFields: BarEnrich.autoColorFields(ConfigManager.configSchema)
+  readonly property var autoColorFields: BarAutoFields.autoColorFields(ConfigManager.configSchema)
 
   // How much further than half a connector gap past a transparent bar's
   // inner edge a box detached from it (a bar popout, a floating edge menu)
   // sits, so it starts in line with the windows: `windowsPast` is how far
   // past that edge windows start with the bar reserving its space
   // (ScreenEdgeManager.windowsPast). With bars inside it (not
-  // `facesWindows`, BarEnds.placeStack), that's past them all: the box
+  // `facesWindows`, BarStacks.placeStack), that's past them all: the box
   // clears the whole stack, never covering a bar. Negative when they
   // start nearer than half a connector gap: its attach edge moves in.
   function detachedPush(barConfig, windowsPast, connectorGap) {
@@ -166,7 +166,7 @@ QtObject {
     return windowsPast - connectorGap / 2;
   }
 
-  // (The exclusive zone a bar sets is BarEnds.placeStack's `zone`: it
+  // (The exclusive zone a bar sets is BarStacks.placeStack's `zone`: it
   // depends on the bars beside it on its edge.)
 
   // A bar's style values, flat: its `style` (a BarStyle) with every key
@@ -180,10 +180,10 @@ QtObject {
   }
 
   // The look a bar's widgets draw in, as `$bar.<key>` for their options'
-  // `x-showIf` (BarLook.context): its BarStyle values, with shape and
+  // `x-showIf` (BarLookContext.context): its BarStyle values, with shape and
   // grouping as drawn
   function lookContext(barConfig) {
-    return BarLook.context(BarLook.resolve(BarStyle.values, barConfig?.style ?? {}, null));
+    return BarLookContext.context(BarLook.resolve(BarStyle.values, barConfig?.style ?? {}, null));
   }
 
   // The bars as saved (Bars.items): no previews, unexpanded

@@ -7,27 +7,23 @@ import QtQuick
 // the one mapped first, which LayerStack's order decides (LayerManager maps
 // the bars in it):
 // solid bars, then the border, then pill bars (`pills`), then `island` bars,
-// then `islandPills`, then bars with no surface (`none`); between two of a kind the bar on the screen's shorter
+// then `islandPills`, then bars with no surface (`none`: BarStacks'
+// stackRanks); between two of a kind the bar on the screen's shorter
 // edge first (`shortEdge`: the side bars on a landscape monitor), so the
 // longer bar gives up its length. The other bar's window then ends at the
 // owner's reserved line.
 //
-// Bars may stack on one edge: the compositor arranges them outer first in
-// that same order of kinds (stacksOn), each in what the ones before it
-// left, and placeStack says where each lies; an end then meets the bars on
-// the perpendicular edge it makes way for (endsOf).
+// Bars stack per edge (BarStacks). An end then meets the bars on the
+// perpendicular edge it makes way for (endsOf).
 //
 // A bar is an enriched bar entry (BarEngine.model): `id`,
 // `vertical`, `shortEdge`, `solid`, `kind`, `insideBorder`, `island`,
 // `depth`, `floatingGap`, `floatingGapAuto`, `trim` (how much less than its
 // extent it reserves, alone on its edge), `enabled`, `reserveSpace` (as
 // configured: never for an auto-hiding bar), `pinned` (an auto-hiding bar
-// pinned shown, which reserves too: `reserves`), `screenName`,
+// pinned shown, which reserves too: BarStacks' `reserves`), `screenName`,
 // `top`/`bottom`/`left`/`right`, `edgeName`, `layerNamespace`.
 //
-// Stack order, corners and connected runs go by the configured reserve
-// alone, and zones by the effective one (`reserves`), so an auto-hiding
-// bar keeps its slot and pinning it never hands a corner over.
 // `options`: { border (the screen border is on), borderWidth, margin (the
 // border's width, Appearance.screenMargin), gapsOut (per edge name),
 // islandGaps (what an Automatic island gap keeps, per edge name) }.
@@ -54,94 +50,12 @@ import QtQuick
 QtObject {
   id: root
 
-  // Whether a bar reserves its space now: as configured, or pinned shown
-  // (an auto-hiding bar)
-  function reserves(barConfig) {
-    return root.reservesOf(barConfig).value;
-  }
-
-  // Whether a bar reserves its space and which rule says so: `{ value,
-  // rule }` from the first of these that applies
-  function reservesOf(barConfig) {
-    return root.pinnedReserves(barConfig) ?? root.hiddenByRuleAutoHides(barConfig) ?? root.autoHidingReservesNothing(barConfig) ?? root.reservesAsConfigured(barConfig);
-  }
-
-  // An auto-hiding bar pinned shown reserves its space
-  function pinnedReserves(barConfig) {
-    return barConfig.pinned ? {
-      "value": true,
-      "rule": "pinnedReserves"
-    } : null;
-  }
-
-  // A bar a window rule hides auto-hides, so it reserves nothing
-  function hiddenByRuleAutoHides(barConfig) {
-    return barConfig.hiddenByRule ? {
-      "value": false,
-      "rule": "hiddenByRuleAutoHides"
-    } : null;
-  }
-
-  // An auto-hiding bar not pinned reserves nothing, whatever it is
-  // configured to
-  function autoHidingReservesNothing(barConfig) {
-    return barConfig.autoHiding ? {
-      "value": false,
-      "rule": "autoHidingReservesNothing"
-    } : null;
-  }
-
-  // Any other bar reserves what it is configured to
-  function reservesAsConfigured(barConfig) {
-    return {
-      "value": !!barConfig.reserveSpace,
-      "rule": "reservesAsConfigured"
-    };
-  }
-
-  // Where a kind of bar is arranged on its edge, lowest first: solid bars
-  // (then the border), `pills`, `island`, `islandPills`, then
-  // bars with no surface (`none`). `island` and `islandPills` bars share a
-  // namespace (`axiom-bar-floating`), so their order is LayerSlot's rank (layerRank)
-  readonly property var stackRanks: [
-    {
-      "name": "solid",
-      "rank": 0,
-      "why": "a solid bar is arranged first, outside the border"
-    },
-    {
-      "name": "pills",
-      "rank": 1,
-      "why": "a pill bar lies inside the border's strip"
-    },
-    {
-      "name": "island",
-      "rank": 2,
-      "why": "a floating bar is held off the edge, after the pill bars"
-    },
-    {
-      "name": "islandPills",
-      "rank": 3,
-      "why": "floating pills share the floating namespace and follow its bars"
-    },
-    {
-      "name": "none",
-      "rank": 4,
-      "why": "a bar with no surface lies on whatever is left"
-    }
-  ]
-
-  // Where `barConfig` is arranged among the kinds (stackRanks), lowest first
-  function rankOf(barConfig) {
-    return root.stackRanks.find(row => row.name === barConfig.kind).rank;
-  }
-
   // Who wins a shared corner, lowest first: solid, then pills, then
   // floating (bars and pills held off the edge, alike), then transparent
   function cornerRankOf(barConfig) {
-    return barConfig.island ? root.rankOf({
+    return barConfig.island ? BarStacks.rankOf({
       "kind": "island"
-    }) : root.rankOf(barConfig);
+    }) : BarStacks.rankOf(barConfig);
   }
 
   /**
@@ -153,7 +67,7 @@ QtObject {
    * solid bar is the body, and its own stroke deeper with the border off.
    * Pills are the body and their own far stroke, border on or off: a pill
    * bar on the border reaches back over the frame to the screen edge
-   * (placeStack's outerReach), so solid and pills reserve the same and
+   * (BarStacks.placeStack's outerReach), so solid and pills reserve the same and
    * place their widgets alike. A transparent bar lies on the border's
    * stroke, its widgets their padding past it.
    * -> { depth (from the window's outer edge), crossStart (where its
@@ -181,50 +95,6 @@ QtObject {
       "crossStart": outer + edgePadding,
       "pillDepth": 0
     };
-  }
-
-  /**
-   * Where a tab (widgetShape tab) reaches out to across a bar, in from its
-   * window's outer edge: the outer edge of what its widgets sit on, inside
-   * any stroke there. A solid bar's is its window's edge (the screen edge,
-   * or the bar outside it). A pill bar on the border reaches back over the
-   * frame, its pills one with it, so its tabs run to the screen edge too.
-   * Any other bar inside the border lies on a stroke (the border's, or a
-   * bar's outside it): its tabs stop inside it. A floating bar's reach its
-   * island's stroke. With the border off a transparent bar's run to the
-   * screen edge. `barConfig`: an enriched bar (with placeStack's stripCover).
-   */
-  function tabEdge(barConfig, borderWidth) {
-    if (barConfig.island)
-      return barConfig.islandNear + borderWidth;
-    if (barConfig.insideBorder && !(barConfig.stripCover > 0))
-      return borderWidth;
-    return 0;
-  }
-
-  /**
-   * How far in from a bar's window's outer edge its accent line (its
-   * look's accentLine: { side, width }, or null) starts across it, inside
-   * whatever stroke is there. Along the outer edge: a floating bar's
-   * inside its island's stroke; a pill bar's past the frame it reaches
-   * back over (stripCover) and the stroke it overlaps; a bar inside the
-   * border inside the border's stroke; else at the edge. Along the inner
-   * edge, its width back from it: a pill bar's from its pills' far stroke
-   * (pillDepth), a solid or floating bar's from its own stroke there, a
-   * transparent bar's from its extent. `barConfig`: an enriched bar (with
-   * placeStack's stripCover).
-   */
-  function accentInset(barConfig, borderWidth) {
-    const line = barConfig.look.accentLine;
-    const width = line?.width ?? 0;
-    if (line?.side === "outer") {
-      if (barConfig.island)
-        return barConfig.islandNear + borderWidth;
-      return barConfig.pills ? barConfig.stripCover + barConfig.overlap : barConfig.insideBorder ? borderWidth : 0;
-    }
-    if (barConfig.pills)
-      return barConfig.pillDepth - borderWidth - width;
-    return barConfig.depth - width - (barConfig.solid || barConfig.island ? borderWidth : 0);
   }
 
   /**
@@ -515,7 +385,7 @@ QtObject {
   }
 
   // { start, end } for a bar, `stacks` the bars on its screen by edge
-  // name, outer first (stacksOn, each with its place: placeStack). An end
+  // name, outer first (BarStacks.stacksOn, each with its place: BarStacks.placeStack). An end
   // meets the bars on the perpendicular edge it makes way for, which
   // Hyprland arranges before it: a prefix of that edge's stack, as layer
   // rules order kinds the same way on every edge. What it meets is the
@@ -546,259 +416,6 @@ QtObject {
     };
   }
 
-  function _edgeName(barConfig) {
-    return barConfig.top ? "top" : barConfig.bottom ? "bottom" : barConfig.left ? "left" : "right";
-  }
-
-  // The enabled bars on a screen (`screenName`) by edge name, each edge's
-  // outer first, as the compositor arranges them: those reserving space
-  // by kind (rankOf), then those reserving none (laid out in what's
-  // left once everything has reserved); within a kind, in config order
-  function stacksOn(bars, screenName) {
-    const stacks = {
-      "top": [],
-      "bottom": [],
-      "left": [],
-      "right": []
-    };
-    bars.forEach((bar, index) => {
-      if (bar.enabled && bar.screenName === screenName)
-        stacks[root._edgeName(bar)].push({
-          "bar": bar,
-          "index": index
-        });
-    });
-    const key = e => [e.bar.reserveSpace ? 0 : 1, root.rankOf(e.bar), e.index];
-    const compare = (a, b) => {
-      const ka = key(a), kb = key(b);
-      return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2];
-    };
-    for (const edge in stacks)
-      stacks[edge] = stacks[edge].sort(compare).map(e => e.bar);
-    return stacks;
-  }
-
-  // The innermost enabled bar on each edge of a screen (`screenName`), or
-  // null: what surfaces arranged after every bar (edge popouts, docks,
-  // floating menus) meet
-  function edgesOn(bars, screenName) {
-    const stacks = root.stacksOn(bars, screenName);
-    const edges = {};
-    for (const edge in stacks)
-      edges[edge] = stacks[edge].length > 0 ? stacks[edge][stacks[edge].length - 1] : null;
-    return edges;
-  }
-
-  /**
-   * Each bar of an edge's stack (stacksOn, outer first) with its place in
-   * it, as the compositor arranges them: the reserving solid bars from
-   * the screen edge, the border's margin, the other reserving bars, then
-   * those reserving nothing, laid over what's left. Adds:
-   *   stackIndex (0 outermost), innermost (the last on the edge),
-   *   facesWindows (no bar inside it reserves space, so windows start
-   *     right past it), trim (reserveTrim while it faces the windows; a
-   *     bar with one reserving inside it reserves its whole extent),
-   *   offBorder (the border's stroke isn't on it: a bar inside the border
-   *     with another inside the border outside it, or a solid bar with
-   *     the border on that the border's strip doesn't lie over, one with
-   *     another solid bar inside it),
-   *   zone (the exclusive zone it sets: BarWindow), taken (how much it
-   *     reserves: its zone and its -borderWidth margin inside the border),
-   *   outer (where its window's outer edge is, from the screen edge),
-   *   band (the span its window covers across the edge, from the screen
-   *     edge: { near: outer, far: outer + depth }),
-   *   outerReach (how far its window reaches back past where it's laid:
-   *     onto the border's stroke for a bar inside the border, or for a
-   *     pill bar on the border itself, over the whole frame: BarWindow's
-   *     outer margin), stripCover (how far in from its window's outer
-   *     edge the border's stroke lies under such a pill bar, where its
-   *     pills hang off; else 0),
-   *   frame (its inner side, from the screen edge: its inner edge, the
-   *     border's stroke for a solid bar it lies over, or where a solid bar
-   *     reserving nothing is laid, inside the border, which it covers)
-   * Integrated edge menus' zones, arranged before it all, aren't counted.
-   */
-  function placeStack(stack, options) {
-    const w = options.border ? options.borderWidth : 0;
-    const solids = stack.filter(bar => bar.solid && bar.reserveSpace);
-    const strip = options.border && solids.length > 0 ? solids[solids.length - 1] : null;
-    const placed = [];
-    let line = 0;
-    let borderLaid = !options.border;
-    let insideBefore = false;
-    stack.forEach((bar, index) => {
-      // The border's strip is arranged after the reserving solid bars
-      if (!borderLaid && !(bar.solid && bar.reserveSpace)) {
-        line += options.margin;
-        borderLaid = true;
-      }
-      const next = stack.slice(index + 1).find(other => root.reserves(other)) ?? null;
-      const facesWindows = next === null;
-      // Only a bar facing the windows trims (a transparent bar's gaps_out,
-      // its reserveTrim): one with a reserving bar inside it reserves its
-      // whole extent. (Transparent bars are laid last, so nothing but
-      // another transparent bar reserves inside one.)
-      const trim = facesWindows ? bar.trim : 0;
-      const onStrip = bar === strip;
-      let zone = 0;
-      if (root.reserves(bar))
-        zone = Math.max(0, (onStrip ? bar.depth - options.margin + options.borderWidth : bar.depth) - trim);
-      // A bar inside the border reaches back onto its stroke. A pill bar
-      // lying on the border itself reaches back over the whole frame to
-      // the screen edge, its pills over the strip (`stripCover`, past
-      // which they hang off the stroke), so it lies, reserves and places
-      // its widgets as a solid bar would
-      const onFrame = options.border && bar.kind === "pills" && line === options.margin;
-      const reach = onFrame ? options.margin : bar.insideBorder ? w : 0;
-      const taken = zone > 0 ? zone - reach : 0;
-      const outer = line - reach;
-      let frame = outer + bar.depth;
-      if (bar.solid && options.border)
-        frame = !bar.reserveSpace ? outer : onStrip ? outer + bar.depth + options.borderWidth : outer + bar.depth;
-      placed.push(Object.assign({}, bar, {
-        "stackIndex": index,
-        "innermost": index === stack.length - 1,
-        "facesWindows": facesWindows,
-        "trim": trim,
-        "offBorder": options.border && (bar.solid ? bar.reserveSpace && !onStrip : bar.insideBorder && insideBefore),
-        "zone": zone,
-        "taken": taken,
-        "outer": outer,
-        "band": {
-          "near": outer,
-          "far": outer + bar.depth
-        },
-        "frame": frame,
-        "outerReach": reach,
-        "stripCover": onFrame ? options.margin - options.borderWidth : 0
-      }));
-      if (bar.insideBorder && bar.reserveSpace)
-        insideBefore = true;
-      line += taken;
-    });
-    return placed;
-  }
-
-  /**
-   * The bar a bar's own popouts grow out of, in its edge's placed stack
-   * (placeStack, outer first): past every connected bar lying inside it,
-   * the innermost of the run. A solid or pill bar connects to the
-   * reserving solid or pill bar next inside it (the border's strip lies
-   * between them, or the pills hang off the solid bar's stroke), so its
-   * popout grows out of that bar as an edge popout would: from its pill,
-   * stretched to carry it, or between them from the border. The run stops
-   * at a transparent or floating bar (nothing joins them: covered), at
-   * one reserving nothing and at a pill bar off the border (its pills
-   * stroke no outer side). Any other bar is its own.
-   */
-  function joinedFrom(placed, barConfig) {
-    const index = placed.findIndex(other => other.id === barConfig.id);
-    if (index < 0)
-      return barConfig;
-    const connects = other => other.reserveSpace && (other.solid || (other.kind === "pills" && !other.offBorder));
-    if (!connects(placed[index]))
-      return placed[index];
-    let last = index;
-    while (last + 1 < placed.length && connects(placed[last + 1]))
-      last++;
-    return placed[last];
-  }
-
-  /**
-   * Where the popouts of the bars outside a bar on its edge lie over it,
-   * as spans along the edge in screen px ({ start, end }): what gives way
-   * on it while they're open (its islands and sections fade, as a popout's
-   * fill, drawn in the blur window under every bar, can't cover them).
-   * `barConfig` and `stack` are placed (placeStack), `claims` PopoutManager's
-   * entries (footprints in screen px), `zone` what integrated menus
-   * reserve before the stack, `size` the screen's { width, height }. Only
-   * bar popouts on its screen from a bar outside it that doesn't grow out
-   * of it or a bar inside it (joinedFrom: their pills stretch to carry
-   * them) count, and only where a footprint crosses its band across.
-   */
-  function coveredSpans(barConfig, stack, claims, screenName, zone, size) {
-    const edge = root._edgeName(barConfig);
-    const index = id => stack.findIndex(other => other.id === id);
-    const own = index(barConfig.id);
-    if (own < 0)
-      return [];
-    const covering = claims.filter(c => {
-      if (c.kind !== "bar" || c.screen !== screenName || c.edge !== edge)
-        return false;
-      const from = index(c.barId);
-      return from >= 0 && from < own && index(stack[from].attachId ?? stack[from].id) < own;
-    });
-    const near = zone + barConfig.outer, far = zone + barConfig.frame;
-    const spans = [];
-    covering.forEach(c => (c.footprint ?? []).forEach(r => {
-        const across = edge === "top" ? [r.y, r.y + r.height] : edge === "bottom" ? [size.height - r.y - r.height, size.height - r.y] : edge === "left" ? [r.x, r.x + r.width] : [size.width - r.x - r.width, size.width - r.x];
-        if (across[1] <= near || across[0] >= far)
-          return;
-        spans.push(barConfig.vertical ? {
-          "start": r.y,
-          "end": r.y + r.height
-        } : {
-          "start": r.x,
-          "end": r.x + r.width
-        });
-      }));
-    return spans;
-  }
-
-  /**
-   * What an edge's placed stack (placeStack) leaves on it, from its screen
-   * edge, integrated menus not counted: reserved (where windows start,
-   * before gaps_out: the border's margin and every bar's taken space),
-   * frame (the innermost bar's inner side, else the border's), corner
-   * (where the border's rounded inner corner lies: past the reserving
-   * solid bars, its strip on the last; 0 with the border off), strip (the
-   * border's strip lies over a reserving solid bar), solidZone
-   * (what the reserving solid bars reserve, before the border's strip),
-   * insideTaken (what the bars inside the border take, which the
-   * border's corner pieces are pulled back out past), inner (the
-   * innermost bar in place, or null), facing (the innermost reserving
-   * bar, which `reserved` ends at, else the innermost). `options.away`: the
-   * ids of the auto-hiding bars out of place (hidden, or sliding): the
-   * edge is measured as if they were absent (inner, frame), `reserved`
-   * and the rest from the whole stack, a hidden bar reserving nothing
-   * already.
-   */
-  function edgeOf(placed, options) {
-    const margin = options.border ? options.margin : 0;
-    const inPlace = placed.filter(bar => !(options.away ?? []).includes(bar.id));
-    const inner = inPlace.length > 0 ? inPlace[inPlace.length - 1] : null;
-    const reserving = placed.filter(bar => root.reserves(bar));
-    const sum = (bars, key) => bars.reduce((total, bar) => total + bar[key], 0);
-    const solids = placed.filter(bar => bar.solid && bar.reserveSpace);
-    const solidZone = sum(solids, "zone");
-    return {
-      "reserved": margin + sum(placed, "taken"),
-      "frame": inner ? inner.frame : margin,
-      "corner": options.border ? solidZone + margin : 0,
-      "strip": options.border && solids.length > 0,
-      "solidZone": solidZone,
-      "insideTaken": sum(placed.filter(bar => bar.insideBorder), "taken"),
-      "inner": inner,
-      "facing": reserving.length > 0 ? reserving[reserving.length - 1] : placed.length > 0 ? placed[placed.length - 1] : null
-    };
-  }
-
-  // Among the enabled bars on its screen edge sharing its namespace (its
-  // record's `layerNamespace`: `island` and `islandPills` bars share
-  // `axiom-bar-floating`), where a bar maps: `island` before `islandPills`, then in config
-  // order, so bars of a kind on one edge stack in that order wherever the
-  // compositor breaks a tie by map order (LayerSlot's rank). Bars on other
-  // edges never meet across it, so they keep no order (one remade doesn't
-  // map the others again). `bars` the set `barConfig` is in.
-  function layerRankOf(barConfig, bars) {
-    if (!barConfig.enabled)
-      return 0;
-    const group = other => other.edgeName + ":" + other.layerNamespace;
-    const own = bars.indexOf(barConfig);
-    const before = (other, index) => root.rankOf(other) < root.rankOf(barConfig) || (root.rankOf(other) === root.rankOf(barConfig) && index < own);
-    return bars.filter((other, index) => other.enabled && other.screenName === barConfig.screenName && group(other) === group(barConfig) && before(other, index)).length;
-  }
-
   // Each bar of a preview standing alone: no bar meets either end of it, and
   // it keeps no place in a stack
   function withEndsAlone(bars, options) {
@@ -826,34 +443,35 @@ QtObject {
     });
   }
 
-  // The bars, each placed in its edge's stack (placeStack; a disabled bar
-  // as if alone there), with its LayerSlot rank (`layerRank`, layerRankOf),
-  // its `ends` (endsOf) among the bars on its screen and the id of the bar
-  // its popouts grow out of (`attachId`, joinedFrom), whether it reserves
-  // its space (`reserves`) and the rule that says so (`rules.reserves`)
+  // The bars, each placed in its edge's stack (BarStacks.placeStack; a
+  // disabled bar as if alone there), with its LayerSlot rank (`layerRank`,
+  // BarStacks.layerRankOf), its `ends` (endsOf) among the bars on its screen
+  // and the id of the bar its popouts grow out of (`attachId`,
+  // BarStacks.joinedFrom), whether it reserves its space (`reserves`) and the
+  // rule that says so (`rules.reserves`)
   function withEnds(bars, options) {
     const placedByBar = new Map();
     const screenNames = [...new Set(bars.map(bar => bar.screenName))];
     for (const screenName of screenNames) {
-      const stacks = root.stacksOn(bars, screenName);
+      const stacks = BarStacks.stacksOn(bars, screenName);
       for (const edge in stacks)
-        root.placeStack(stacks[edge], options).forEach(p => placedByBar.set(stacks[edge][p.stackIndex], p));
+        BarStacks.placeStack(stacks[edge], options).forEach(p => placedByBar.set(stacks[edge][p.stackIndex], p));
     }
-    const placed = bars.map(bar => Object.assign(placedByBar.get(bar) ?? root.placeStack([bar], options)[0], {
-        "layerRank": root.layerRankOf(bar, bars)
+    const placed = bars.map(bar => Object.assign(placedByBar.get(bar) ?? BarStacks.placeStack([bar], options)[0], {
+        "layerRank": BarStacks.layerRankOf(bar, bars)
       }));
     const stacksByScreen = new Map();
     const stacksOf = screenName => {
       if (!stacksByScreen.has(screenName))
-        stacksByScreen.set(screenName, root.stacksOn(placed, screenName));
+        stacksByScreen.set(screenName, BarStacks.stacksOn(placed, screenName));
       return stacksByScreen.get(screenName);
     };
     return placed.map(bar => Object.assign(bar, {
         "ends": root.endsOf(bar, stacksOf(bar.screenName), options),
-        "attachId": root.joinedFrom(stacksOf(bar.screenName)[root._edgeName(bar)], bar).id,
-        "reserves": root.reserves(bar),
+        "attachId": BarStacks.joinedFrom(stacksOf(bar.screenName)[bar.edgeName], bar).id,
+        "reserves": BarStacks.reserves(bar),
         "rules": {
-          "reserves": root.reservesOf(bar).rule
+          "reserves": BarStacks.reservesOf(bar).rule
         }
       }));
   }

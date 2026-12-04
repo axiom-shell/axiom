@@ -1,984 +1,341 @@
 pragma Singleton
 
 import QtQuick
+import qs.components.methods
 
-// Pure main-axis layout for a bar (BarContainer) and its sections
-// (WidgetGroup). A bar has three sections, [left, center, right]; a
-// widget's measure is { pref, min, priority, divides, fill }. A `fill`
-// widget (a Spacer) takes the free room on its side of the bar, shared
-// with the other spacers there, and keeps at least its `pref` (its
-// minimum gap) when crowded; in the center it pushes the groups outside
-// the one kept centered out to the sides (centerSplit). A joined boundary
-// (sectionJoins) keeps the gap between a section's widgets (`groupSpacing`:
-// none in a powerline, a separator mark's room with marks on) instead of
-// the gap between sections (boundaryGaps), so the two sections' runs read
-// as one. A join is decided from the config's shape and what each widget
-// shows, never from where things land, and never moves the center's
-// centered group under `lockCenter`.
+// The bar's rest layout, composed from BarSectionLayout, BarSections,
+// BarSizes and BarPills (restLayoutOf). It holds `restLayoutOf`, which finds
+// the request's bar and answers its sections (BarSectionLayout.sectionsOf)
+// from the widgets' measures and the groups of widgets drawn in them
+// (BarPills.groupSpans, groupsMergeWithin), the
+// pills, islands, shapes and tabs they make (restPills, restShapes,
+// BarEnds.tabBounds) with what drawing them needs (`drawnInputs`),
+// `endMargins` and `islandLimits` (what the bar's ends keep clear), and the
+// one place the measures are put in order.
 QtObject {
   id: root
 
-  // Length of the given sizes laid end to end, `spacing` between them.
-  // Zero sizes (hidden widgets, or ones with nothing to show) take no
-  // spacing, as they take no room when laid out. A fill (`fills[i]`, a
-  // spacer) takes its size and no spacing of its own: between two widgets
-  // it lies in their gap, so a collapsed one leaves one gap.
-  function lengthOf(sizes, spacing, fills) {
-    let total = 0, widgets = 0;
-    sizes.forEach((size, i) => {
-      if (fills?.[i]) {
-        total += Math.max(0, size);
-      } else if (size > 0) {
-        total += size;
-        widgets++;
-      }
-    });
-    return total + Math.max(0, widgets - 1) * spacing;
-  }
-
-  // How far a divider drawn between a section's widgets (WidgetGroup's
-  // SeparatorMark) reaches across the bar
-  function dividerLength(style, thickness) {
-    return thickness * (style === "chevron" ? 0.6 : 0.5);
-  }
-
-  // The gap between a section's widgets with such a divider in each: the
-  // room it takes along the bar (a slash leans 20°; a chevron's glyph is
-  // about 0.3 of its size), with `margin` to the widget either side.
-  // `stroke` is the divider's own thickness, `thickness` the bar's.
-  function dividerGap(style, stroke, thickness, margin) {
-    const length = root.dividerLength(style, thickness);
-    const lean = 20 * Math.PI / 180;
-    const along = {
-      "line": stroke,
-      "dot": stroke * 2,
-      "slash": length * Math.sin(lean) + stroke * Math.cos(lean),
-      "chevron": length * 0.3
-    }[style] ?? 0;
-    return Math.ceil(along) + 2 * margin;
-  }
-
-  // How far a section's dividers at its ends (`edge` flags: Separator
-  // widgets) reach in from them, as { lead, trail }: their sizes and the
-  // spacing on their inner side. Such a divider stands in the gap between
-  // sections rather than in its own, so it neither moves the center
-  // section off center nor widens a pill. Zero sizes are passed over; a
-  // section of nothing but dividers has none (they're its content).
-  function edgeHang(sizes, edge, spacing) {
-    const shown = sizes.map((size, i) => ({
-          "size": size,
-          "edge": edge[i] ?? false
-        })).filter(w => w.size > 0);
-    if (shown.every(w => w.edge))
-      return {
-        "lead": 0,
-        "trail": 0
-      };
-    const reach = list => {
-      let sum = 0;
-      for (const w of list) {
-        if (!w.edge)
-          break;
-        sum += w.size + spacing;
-      }
-      return sum;
-    };
-    return {
-      "lead": reach(shown),
-      "trail": reach(shown.slice().reverse())
-    };
-  }
-
-  // Where the center section starts so that its content, without the
-  // dividers at its ends (`hang`, from edgeHang), sits centered, kept
-  // between `lo` and `hi`
-  function _centerStart(c, length, lo, hi, hang) {
-    const skew = ((hang?.trail ?? 0) - (hang?.lead ?? 0)) / 2;
-    return Math.max(lo, Math.min((length - c) / 2 + skew, hi));
-  }
-
-  // A bar with `lockCenter` as layoutSections, sectionRooms and
-  // overflowHidden all see it: what's centered and the room beside it.
-  // The center (`center`: its preferred length) at its full size (at most
-  // the room between the margins), dead center but for its dividers
-  // (`hang`), kept inside the margins; with spacers (`centerParts`),
-  // its pinned group is what's centered, its outer groups
-  // (`lead`, `trail`) at full size on the halves beside it. `g` is the
-  // gaps as _gaps gives them. -> { split, start, length (what's
-  // centered), lead, trail, halves: [left, right] (from the bar's end to
-  // what's centered), gaps: [left, right] (a side's gap to the section
-  // beside it) }
-  function _lockedCenter(center, length, m0, m1, g, hang, centerParts) {
-    const split = center > 0 && !!centerParts && centerParts.leadFills + centerParts.trailFills > 0;
-    const c = Math.min(split ? centerParts.core : center, Math.max(0, length - m0 - m1));
-    const start = root._centerStart(c, length, m0, length - m1 - c, split ? null : hang);
-    return {
-      "split": split,
-      "start": start,
-      "length": c,
-      "lead": split ? centerParts.lead : 0,
-      "trail": split ? centerParts.trail : 0,
-      "halves": [start - m0, length - m1 - start - c],
-      "gaps": center > 0 ? [g.lc, g.cr] : [g.lr, g.lr]
-    };
-  }
-
-  // A margin as [start, end]: one number for both ends, or a pair
-  function _margins(margin) {
-    return Array.isArray(margin) ? margin : [margin, margin];
-  }
-
-  // A gap between sections as { lc, cr, lr } (left|center, center|right,
-  // left|right with no center): one number for all, or boundaryGaps'
-  function _gaps(gap) {
-    return typeof gap === "number" ? {
-      "lc": gap,
-      "cr": gap,
-      "lr": gap
-    } : gap;
-  }
-
-  // Which section boundaries join (sectionJoins): `joinedGap` there, the
-  // sections' own `gap` elsewhere. -> { lc, cr, lr }
-  function boundaryGaps(joins, gap, joinedGap) {
-    return {
-      "lc": joins?.leftCenter ? joinedGap : gap,
-      "cr": joins?.centerRight ? joinedGap : gap,
-      "lr": joins?.leftRight ? joinedGap : gap
-    };
-  }
-
-  // How a center section's spacers split it, from its measures ([{ fill
-  // }], every widget it has): its groups between spacers, and the one
-  // pinned at the middle. With two spacers or more, what lies between the
-  // first and the last (inner spacers keeping their minimum gaps); with
-  // one, the group with more widgets (the first on a tie): from the
-  // config alone, so it never changes as widgets change width. The
-  // groups outside it are pushed out to the sides by the spacers between.
-  // -> { start, end } (the pinned indices, inclusive; start > end when
-  // empty), leadFills and trailFills (the spacers before and after it)
-  function centerSplit(measures) {
-    const spacers = (measures ?? []).map((m, i) => !!m?.fill ? i : -1).filter(i => i >= 0);
-    const n = (measures ?? []).length;
-    if (spacers.length === 0)
-      return {
-        "start": 0,
-        "end": n - 1,
-        "leadFills": 0,
-        "trailFills": 0
-      };
-    if (spacers.length >= 2)
-      return {
-        "start": spacers[0] + 1,
-        "end": spacers[spacers.length - 1] - 1,
-        "leadFills": 1,
-        "trailFills": 1
-      };
-    const s = spacers[0];
-    const pinFirst = s >= n - 1 - s;
-    return pinFirst ? {
-      "start": 0,
-      "end": s - 1,
-      "leadFills": 0,
-      "trailFills": 1
-    } : {
-      "start": s + 1,
-      "end": n - 1,
-      "leadFills": 1,
-      "trailFills": 0
-    };
-  }
-
-  // A center section's parts along it, laid out at `key` ("pref" or
-  // "min") with its spacers at their minimum gaps (`shown` as allocate
-  // takes it, `spacing` between widgets): the length before its pinned
-  // group (centerSplit), the group's, and the length after it. ->
-  // { lead, core, trail, leadFills, trailFills }
-  function centerParts(measures, shown, spacing, key) {
-    const split = root.centerSplit(measures);
-    const sized = (measures ?? []).map(m => Object.assign({}, m, {
-        "pref": m[key ?? "pref"]
-      }));
-    const laid = root.allocate(sized, shown, Infinity, spacing);
-    const total = root.lengthOf(laid.sizes, spacing, sized.map(m => !!m.fill));
-    const inCore = laid.sizes.map((size, i) => i >= split.start && i <= split.end && size > 0 ? i : -1).filter(i => i >= 0);
-    let start, end;
-    if (inCore.length > 0) {
-      start = laid.offsets[inCore[0]];
-      end = laid.offsets[inCore[inCore.length - 1]] + laid.sizes[inCore[inCore.length - 1]];
-    } else {
-      // Nothing pinned: the point between the spacers either side
-      const before = split.start - 1;
-      start = end = before >= 0 ? laid.offsets[before] + laid.sizes[before] : 0;
-    }
-    return {
-      "lead": start,
-      "core": end - start,
-      "trail": Math.max(0, total - end),
-      "leadFills": split.leadFills,
-      "trailFills": split.trailFills
-    };
-  }
-
-  // Per widget of a center section, its spacers' weights in allocate: the
-  // room before its pinned group (`leadShare`, layoutSections) shared by
-  // the spacers there, the room after it (`trailShare`) by those after,
-  // none to the spacers inside it
-  function centerFillWeights(measures, leadShare, trailShare) {
-    const split = root.centerSplit(measures);
-    return (measures ?? []).map((m, i) => {
-      if (!m?.fill)
-        return 0;
-      if (i < split.start)
-        return leadShare / split.leadFills;
-      if (i > split.end)
-        return trailShare / split.trailFills;
-      return 0;
-    });
-  }
-
-  // Which section boundaries join, from the sections' measures (left,
-  // center, right: [{ pref, fill, divides }], a widget's own size without
-  // its insets, which follow the joins): where a spacer pushed a widget
-  // against the next section, a side's (a side with spacers reaches the
-  // center, layoutSections) or the center's (pushing its outer groups out
-  // to the sides, centerSplit). Its widget there then runs on into the
-  // next section's: one merged background, one powerline chain, a
-  // separator mark between them. A boundary no spacer pushes to never
-  // joins, however close it's crowded; nor does one with a spacer or a
-  // divider (a Separator) facing it. Widgets hidden for want of room count
-  // as shown: what's hidden follows the gaps a join sets. Unlocked
-  // (`lockCenter` false), a spacer anywhere packs the sections end to end
-  // (layoutSections), so every boundary joins. -> { leftCenter,
-  // centerRight, leftRight } (leftRight: no center)
-  function sectionJoins(measures, lockCenter) {
-    const shown = s => (measures?.[s] ?? []).filter(m => m.pref > 0 || !!m.fill);
-    const sides = [0, 1, 2].map(s => shown(s));
-    const filled = s => sides[s].some(m => !!m.fill);
-    const widget = m => !!m && !m.fill && !m.divides;
-    const first = s => sides[s][0], last = s => sides[s][sides[s].length - 1];
-    const hasCenter = sides[1].some(m => m.pref > 0);
-    const center = root.centerSplit(measures?.[1] ?? []);
-    const packed = lockCenter === false && [0, 1, 2].some(filled);
-    return {
-      "leftCenter": hasCenter && (packed || filled(0) || center.leadFills > 0) && widget(last(0)) && widget(first(1)),
-      "centerRight": hasCenter && (packed || filled(2) || center.trailFills > 0) && widget(last(1)) && widget(first(2)),
-      "leftRight": !hasCenter && (filled(0) || filled(2)) && widget(last(0)) && widget(first(2))
-    };
-  }
-
-  // Returns [{offset, length}] for each section (left, center, right)
-  // along the main axis, from their preferred and minimum lengths. `margin`
-  // is kept clear at the ends (one number for both, or [start, end]: a
-  // bar's ends may meet different things, BarEnds) and `gap` between
-  // adjacent non-empty sections (one number, or per boundary:
-  // boundaryGaps). With `lockCenter`, the center section
-  // always sits dead center at its full size and each side fits itself
-  // into the room left on its own half; otherwise the center slides
-  // towards the roomier side when crowded. `centerHang` (edgeHang) is left
-  // out of what's centered. `fills` counts each section's spacers: a side
-  // with any then stretches to the center's edge (or with no center, the
-  // free room is shared between the sides by their spacer counts), its
-  // spacers taking the room (allocate). They're laid out at their minimum
-  // gaps first, so they never move the center.
-  //
-  // A center with spacers (`centerParts`) pushes its outer groups
-  // out towards the sides and keeps its pinned group centered (dead
-  // center with `lockCenter`); its section then also gets `leadShare` and
-  // `trailShare`: the room its spacers before and after the pinned group
-  // take (centerFillWeights).
-  function layoutSections(pref, min, length, margin, gap, lockCenter, centerHang, fills, centerParts) {
-    const [m0, m1] = root._margins(margin);
-    const g = root._gaps(gap);
-    const sum = values => values.reduce((a, b) => a + b, 0);
-    // A side's gap to the section beside it
-    const sideGap = i => pref[1] > 0 ? (i === 0 ? g.lc : g.cr) : g.lr;
-    const gapsFor = sections => sum(sections.filter(i => pref[i] > 0).map(sideGap));
-    // Preferred sizes if they fit, else squeezed towards the minimums,
-    // else the minimums scaled down to whatever room there is
-    const fit = (p, m, room) => {
-      room = Math.max(0, room);
-      const sumPref = sum(p);
-      const sumMin = sum(m);
-      if (sumPref <= room)
-        return p.slice();
-      if (sumMin <= room) {
-        const squeeze = (sumPref - room) / (sumPref - sumMin);
-        return p.map((v, i) => v - (v - m[i]) * squeeze);
-      }
-      return m.map(v => sumMin > 0 ? v * room / sumMin : 0);
-    };
-
-    const fitsWhole = sum(pref) + gapsFor([0, 2]) <= length - m0 - m1;
-    // Unlocked, with spacers anywhere: nothing is centered. Every spacer
-    // on the bar takes an equal share of its free room and the sections
-    // pack end to end (the center's spacers share its extent equally,
-    // allocate's default).
-    const fl = fills?.[0] ?? 0, fc = fills?.[1] ?? 0, fr = fills?.[2] ?? 0;
-    if (!lockCenter && pref[1] > 0 && fitsWhole && fl + fc + fr > 0) {
-      const each = (length - m0 - m1 - sum(pref) - gapsFor([0, 2])) / (fl + fc + fr);
-      const leftExtent = pref[0] + fl * each;
-      const centerOffset = m0 + leftExtent + (pref[0] > 0 ? g.lc : 0);
-      const centerExtent = pref[1] + fc * each;
-      const rightOffset = centerOffset + centerExtent + (pref[2] > 0 ? g.cr : 0);
-      return [
-        {
-          "offset": m0,
-          "length": leftExtent
-        },
-        {
-          "offset": centerOffset,
-          "length": centerExtent
-        },
-        {
-          "offset": rightOffset,
-          "length": length - m1 - rightOffset
-        }
-      ];
-    }
-    const frame = lockCenter ? root._lockedCenter(pref[1], length, m0, m1, g, centerHang, centerParts) : null;
-    // Locked, a center with spacers (centerParts): its pinned part is
-    // what's centered, and each half of the bar, from its end to that
-    // part, is shared out between the spacers in it, the side's and the
-    // center's alike, equally.
-    if (frame?.split) {
-      // One half (`k`: 0 left, 1 right): the side and the center's part
-      // beside it, its spacers (`sideFills`, `partFills`) sharing what's
-      // free. -> { side: the side's extent, part: the center spacers'
-      // share }
-      const half = (k, part, partFills) => {
-        const i = 2 * k, sideFills = fills?.[i] ?? 0, room = frame.halves[k];
-        const gapThere = pref[i] > 0 ? frame.gaps[k] : 0;
-        const free = room - pref[i] - gapThere - part;
-        if (free < 0)
-          return {
-            "side": fit([pref[i]], [min[i]], room - gapThere - part)[0],
-            "part": 0
-          };
-        const each = sideFills + partFills > 0 ? free / (sideFills + partFills) : 0;
-        return {
-          "side": pref[i] + sideFills * each,
-          "part": partFills * each
-        };
-      };
-      const left = half(0, centerParts.lead, centerParts.leadFills);
-      const right = half(1, centerParts.trail, centerParts.trailFills);
-      const centerOffset = frame.start - centerParts.lead - left.part;
-      return [
-        {
-          "offset": m0,
-          "length": left.side
-        },
-        {
-          "offset": centerOffset,
-          "length": centerParts.lead + left.part + frame.length + right.part + centerParts.trail,
-          "leadShare": left.part,
-          "trailShare": right.part
-        },
-        {
-          "offset": length - m1 - right.side,
-          "length": right.side
-        }
-      ];
-    }
-
-    let l, c, r, centerStart;
-    if (frame) {
-      c = frame.length;
-      centerStart = frame.start;
-      // Each side alone on its half, a gap short of the center
-      const side = k => pref[2 * k] > 0 ? frame.gaps[k] : 0;
-      l = fit([pref[0]], [min[0]], frame.halves[0] - side(0))[0];
-      r = fit([pref[2]], [min[2]], frame.halves[1] - side(1))[0];
-    } else {
-      [l, c, r] = fit(pref, min, length - m0 - m1 - gapsFor([0, 2]));
-      const lo = m0 + (l > 0 ? l + sideGap(0) : 0);
-      const hi = length - m1 - (r > 0 ? r + sideGap(2) : 0) - c;
-      centerStart = root._centerStart(c, length, lo, hi, centerHang);
-    }
-
-    let leftEnd = m0 + l, rightStart = length - m1 - r;
-    if (c > 0) {
-      // A side with spacers reaches the center's edge
-      if (fl > 0)
-        leftEnd = Math.max(leftEnd, centerStart - (pref[0] > 0 ? g.lc : 0));
-      if (fr > 0)
-        rightStart = Math.min(rightStart, centerStart + c + (pref[2] > 0 ? g.cr : 0));
-    } else if (fl + fr > 0) {
-      // No center: the room between the sides, shared by spacer count
-      const free = Math.max(0, rightStart - leftEnd - (l > 0 && r > 0 ? g.lr : 0));
-      const toLeft = free * fl / (fl + fr);
-      leftEnd += toLeft;
-      rightStart -= free - toLeft;
-    }
-
-    return [
-      {
-        "offset": m0,
-        "length": leftEnd - m0
-      },
-      {
-        "offset": centerStart,
-        "length": c
-      },
-      {
-        "offset": rightStart,
-        "length": length - m1 - rightStart
-      }
-    ];
-  }
-
-  // The most room each section (left, center, right) could have along a
-  // bar, the others at their preferred lengths (`pref`), as layoutSections
-  // would give it (for the bar editor's fit meter): with `lockCenter`, a
-  // side its half beside the full-size center (`centerHang` left out of
-  // what's centered; a center with spacers, `centerParts`: its
-  // pinned group centered and its outer groups beside it on the halves),
-  // the center the whole bar; otherwise what the others and the gaps leave.
-  function sectionRooms(pref, length, margin, gap, lockCenter, centerHang, centerParts) {
-    const [m0, m1] = root._margins(margin);
-    const g = root._gaps(gap);
-    const room = Math.max(0, length - m0 - m1);
-    if (lockCenter) {
-      const frame = root._lockedCenter(pref[1], length, m0, m1, g, centerHang, centerParts);
-      return [Math.max(0, frame.halves[0] - frame.gaps[0] - frame.lead), room, Math.max(0, frame.halves[1] - frame.gaps[1] - frame.trail)];
-    }
-    const others = i => pref.reduce((sum, p, j) => sum + (j === i ? 0 : p), 0);
-    const sideGap = s => pref[1] > 0 ? (s === 0 ? g.lc : g.cr) : g.lr;
-    const gaps = i => [0, 2].filter(s => s === i || pref[s] > 0).reduce((sum, s) => sum + sideGap(s), 0);
-    return [0, 1, 2].map(i => Math.max(0, room - others(i) - gaps(i)));
-  }
-
-  // measures: per section (left, center, right), [{pref, min, priority,
-  // divides, fill}]. Returns, per section, the widget indices to hide so
-  // that every section's minimum length, plus margins and gaps as in
-  // layoutSections, fits the bar; `spacing` is the spacing between widgets
-  // within a section. The lowest priority goes first. Ties go to the
-  // right section first, then the left, the center last (dropTieOrder,
-  // as the editor's drop order badges read it: dropOrder), and within a
-  // section to the widget listed last. Spacers (`fill`) are never hidden:
-  // they keep their minimum gaps. With `lockCenter`, each half of the bar
-  // must fit beside the full-size center on its own, and only the
-  // overflowing half loses widgets, the center's too where a center
-  // spacer pushes its outer group onto that half (centerParts); otherwise
-  // the center is only touched if it can't fit the bar alone. The
-  // center's dividers (`divides`) are left
-  // out of what's centered, as in layoutSections. `gap` is one number or
-  // per boundary (boundaryGaps).
-  function overflowHidden(measures, length, margin, gap, spacing, lockCenter) {
-    const [m0, m1] = root._margins(margin);
-    const hidden = measures.map(() => []);
-    const kept = s => measures[s].map((m, i) => !hidden[s].includes(i) && (m.pref > 0 || !!m.fill));
-    const spanOf = (s, key) => {
-      const shown = kept(s);
-      return root.lengthOf(measures[s].map((m, i) => shown[i] ? m[key] : 0), spacing, measures[s].map(m => !!m.fill));
-    };
-    const minSpan = s => spanOf(s, "min");
-    const room = length - m0 - m1 + 0.5;
-    const g = root._gaps(gap);
-
-    // The sections to drop from (in tie order), or null when it all fits
-    const overflowing = () => {
-      if (!lockCenter) {
-        const spans = measures.map((m, s) => minSpan(s));
-        const sideGap = s => spans[1] > 0 ? (s === 0 ? g.lc : g.cr) : g.lr;
-        const needed = spans.reduce((a, b) => a + b, 0) + [0, 2].filter(s => spans[s] > 0).reduce((sum, s) => sum + sideGap(s), 0);
-        return needed > room ? root.dropTieOrder : null;
-      }
-      if (minSpan(1) > room)
-        return [1];
-      const shown = kept(1);
-      // A center with spacers: its pinned group is centered, its outer
-      // groups take room on the halves at full size, as the center is
-      // never squeezed (layoutSections)
-      const centerParts = root.centerParts(measures[1], shown, spacing, "pref");
-      const hang = root.edgeHang(measures[1].map((m, i) => shown[i] ? m.pref : 0), measures[1].map(m => !!m.divides && !m.fill), spacing);
-      const frame = root._lockedCenter(spanOf(1, "pref"), length, m0, m1, g, hang, centerParts);
-      // A side at its minimum and the center's outer group beside it
-      const need = k => {
-        const len = minSpan(2 * k);
-        return (len > 0 ? len + frame.gaps[k] : 0) + (k === 0 ? frame.lead : frame.trail);
-      };
-      if (need(0) > frame.halves[0] + 0.5)
-        return frame.split ? [0, 1] : [0];
-      if (need(1) > frame.halves[1] + 0.5)
-        return frame.split ? [2, 1] : [2];
-      return null;
-    };
-
-    const dropped = [];
-    let order;
-    while (length > 0 && (order = overflowing())) {
-      let drop = null;
-      order.forEach(s => {
-        for (let i = measures[s].length - 1; i >= 0; i--) {
-          const m = measures[s][i];
-          if (m.pref > 0 && !m.fill && !hidden[s].includes(i) && (!drop || m.priority < drop.priority))
-            drop = {
-              "section": s,
-              "index": i,
-              "priority": m.priority
-            };
-        }
-      });
-      if (!drop)
-        break;
-      hidden[drop.section].push(drop.index);
-      dropped.push(drop);
-    }
-    // Hiding a big widget can free more room than was missing; bring back
-    // whatever still fits, most important (last dropped) first
-    for (let d = dropped.length - 1; d >= 0; d--) {
-      const list = hidden[dropped[d].section];
-      list.splice(list.indexOf(dropped[d].index), 1);
-      if (overflowing())
-        list.push(dropped[d].index);
-    }
-    return hidden;
-  }
-
-  // The runs of true flags, as { start, count, members }: the widgets that
-  // share a background (merged) or a powerline chain. A false flag (a
-  // widget shown without a background) ends a run; a null one (a widget
-  // showing nothing) is passed over, so `members` lists the indices in it.
-  function runs(flags) {
-    const out = [];
-    let open = false;
-    flags.forEach((on, i) => {
-      if (on === null || on === undefined)
-        return;
-      if (!on) {
-        open = false;
-        return;
-      }
-      if (open) {
-        const last = out[out.length - 1];
-        last.count++;
-        last.members.push(i);
-      } else {
-        out.push({
-          "start": i,
-          "count": 1,
-          "members": [i]
-        });
-        open = true;
-      }
-    });
-    return out;
-  }
-
-  // Each index's place in its run, { run, index, count }, or null off them.
-  // With `joinBefore` / `joinAfter` (the section's end joins the next
-  // section's run, sectionJoins), a run reaching that end goes on past it:
-  // it counts one more member there, so its widget takes a middle place.
-  function runPositions(flags, joinBefore, joinAfter) {
-    const places = flags.map(() => null);
-    const shown = flags.map((on, i) => on === null || on === undefined ? -1 : i).filter(i => i >= 0);
-    const all = root.runs(flags);
-    for (let r = 0; r < all.length; r++) {
-      const run = all[r];
-      const before = joinBefore && run.members[0] === shown[0] ? 1 : 0;
-      const after = joinAfter && run.members[run.count - 1] === shown[shown.length - 1] ? 1 : 0;
-      run.members.forEach((member, k) => {
-        places[member] = {
-          "run": r,
-          "index": k + before,
-          "count": run.count + before + after
-        };
-      });
-    }
-    return places;
-  }
-
-  // A bar's groups joined: `spans` ({ start, end } along the bar, any
-  // order) are its groups of widgets, a group being a run of widgets
-  // between a section's ends and its spacers (a spacer given room splits
-  // one). Neighbouring groups at most `mergeGap` apart join into one, the
-  // rule pills and islands share (merged runs join by sectionJoins'
-  // rule instead). -> [{ start,
-  // end, members }] in order along the bar, `members` the indices into
-  // `spans` each holds.
-  function mergeGroups(spans, mergeGap) {
-    const sorted = (spans ?? []).map((span, i) => ({
-          "start": span.start,
-          "end": span.end,
-          "members": [i]
-        })).sort((a, b) => a.start - b.start);
-    const joined = [];
-    sorted.forEach(span => {
-      const last = joined[joined.length - 1];
-      if (!last || span.start - last.end > mergeGap) {
-        joined.push(span);
-      } else {
-        last.end = Math.max(last.end, span.end);
-        last.members.push(span.members[0]);
-      }
-    });
-    return joined;
-  }
-
-  // The pills along a pill bar `length` long, one per joined group
-  // (mergeGroups): grown by `gap` (its widgets' room to the pill's free
-  // ends), any then less than `apart` apart (no room for the fillets
-  // between them) drawn as one. A pill whose end reaches within `reach`
-  // of the bar's end there (the stroke it covers) runs on to it and joins
-  // it, where that end is joinable (`joinable`: [start, end], BarEnds'
-  // `joinable`): the frame stands in for its gap. -> [{ start, length,
-  // startJoined, endJoined }]
-  function pillRects(groups, gap, apart, reach, length, joinable) {
-    const grown = (groups ?? []).map(g => ({
-          "start": g.start - gap,
-          "end": g.end + gap
-        })).sort((a, b) => a.start - b.start);
-    return root._mergeSpans(grown, apart).map(m => {
-      const startJoined = !!joinable?.[0] && m.start <= reach;
-      const endJoined = !!joinable?.[1] && m.end >= length - reach;
-      const start = startJoined ? 0 : m.start;
-      const end = endJoined ? length : m.end;
-      return {
-        "start": start,
-        "length": end - start,
-        "startJoined": startJoined,
-        "endJoined": endJoined
-      };
-    });
-  }
-
-  // A floating bar's islands along it, from its joined groups
-  // (mergeGroups): each grown by `gap` (its widgets' room to the island's
-  // ends) within the limits, any that then overlap drawn as one. With
-  // `whole`, one island from limit to limit. Shaped like pills ({ start,
-  // length, startJoined, endJoined }; an island joins nothing), so the pill
-  // code reads them.
-  function islandRects(groups, gap, limitStart, limitEnd, whole) {
-    const rect = (start, end) => ({
-          "start": start,
-          "length": end - start,
-          "startJoined": false,
-          "endJoined": false
-        });
-    if (whole)
-      return [rect(limitStart, limitEnd)];
-    const grown = (groups ?? []).map(span => ({
-          "start": Math.max(limitStart, span.start - gap),
-          "end": Math.min(limitEnd, span.end + gap)
-        })).sort((a, b) => a.start - b.start);
-    return root._mergeSpans(grown, 0).map(m => rect(m.start, m.end));
-  }
-
-  // The stretches as drawn on `rects` (the pills along a bar `length`
-  // long): one per pill reaching past its ends or squared, { index,
-  // start, end, startSquare, endSquare, startJoined, endJoined }, the
-  // stretches on it combined (stretchOf). One stretched on to an end to
-  // join the edge there joins it once it's reached it.
-  function shownStretches(rects, stretches, length) {
-    const shown = [];
-    (rects ?? []).forEach((rect, i) => {
-      const target = root.stretchOf(stretches, i);
-      if (!target)
-        return;
-      const start = Math.min(rect.start, target.start), end = Math.max(rect.start + rect.length, target.end);
-      if (start >= rect.start && end <= rect.start + rect.length && !target.startSquare && !target.endSquare)
-        return;
-      shown.push({
-        "index": i,
-        "start": start,
-        "end": end,
-        "startSquare": target.startSquare,
-        "endSquare": target.endSquare,
-        "startJoined": target.startJoined && start <= 0.5,
-        "endJoined": target.endJoined && end >= length - 0.5
-      });
-    });
-    return shown;
-  }
-
-  // The pill a stretch stands on, as an index into `rects` (the pills
-  // now): its `index`, unless it carries its pill at rest (`pill`, {
-  // start, length }) and that's no longer there, where an end reach's stub
-  // came or went before the stretch was sent again; then the pill over
-  // where that one was, or -1.
-  function pillIndex(rects, stretch) {
-    const i = stretch.index;
-    const pill = stretch.pill;
-    const at = (rects ?? [])[i];
-    if (!pill || at && Math.abs(at.start - pill.start) <= 0.5 && Math.abs(at.length - pill.length) <= 0.5)
-      return at ? i : -1;
-    const mid = pill.start + pill.length / 2;
-    return (rects ?? []).findIndex(r => r.start <= mid && mid <= r.start + r.length);
-  }
-
-  // `stretches` on the pills they stand on now (pillIndex), any whose
-  // pill has gone left out
-  function onPills(rects, stretches) {
-    return (stretches ?? []).map(st => {
-      const i = root.pillIndex(rects, st);
-      return i === st.index ? st : i < 0 ? null : Object.assign({}, st, {
-        "index": i
-      });
-    }).filter(st => st !== null);
-  }
-
-  // The stretches on pill `index` (each { index, start, end, startSquare,
-  // endSquare, startJoined, endJoined }: one per surface standing on it) as
-  // one, or null. An end is squared (or joins the perpendicular edge) when
-  // a stretch reaching furthest that way does (any of them, on a tie).
-  function stretchOf(stretches, index) {
-    const on = (stretches ?? []).filter(s => s?.index === index);
-    if (on.length === 0)
-      return null;
-    const start = Math.min(...on.map(s => s.start));
-    const end = Math.max(...on.map(s => s.end));
-    return {
-      "index": index,
-      "start": start,
-      "end": end,
-      "startSquare": on.some(s => s.start === start && (s.startSquare ?? false)),
-      "endSquare": on.some(s => s.end === end && (s.endSquare ?? false)),
-      "startJoined": on.some(s => s.start === start && (s.startJoined ?? false)),
-      "endJoined": on.some(s => s.end === end && (s.endJoined ?? false))
-    };
-  }
-
-  // The islands (or pills) as drawn: `stretches` (see stretchOf) grow
-  // them to carry the surfaces open on them, each then joining any it
-  // comes within `merge` of. { start, length, startJoined, endJoined,
-  // startSquare, endSquare }: a squared end has its inner corner square,
-  // where a popout runs flush into it; a joined one (a pill's) meets the
-  // perpendicular edge, as does a pill stretched on to it to join it
-  // (the stretch's startJoined/endJoined). A stretch may reach past the pills
-  // before or after its own, so they're merged in order of where they start.
-  function stretchIslands(rects, stretches, merge) {
-    const spans = rects.map((r, i) => {
-      const stretch = root.stretchOf(stretches, i);
-      return {
-        "start": stretch ? Math.min(r.start, stretch.start) : r.start,
-        "end": stretch ? Math.max(r.start + r.length, stretch.end) : r.start + r.length,
-        "startJoined": (r.startJoined ?? false) || (stretch?.startJoined ?? false),
-        "endJoined": (r.endJoined ?? false) || (stretch?.endJoined ?? false),
-        "startSquare": stretch?.startSquare ?? false,
-        "endSquare": stretch?.endSquare ?? false
-      };
-    }).sort((a, b) => a.start - b.start);
-    return root._mergeSpans(spans, merge).map(m => ({
-          "start": m.start,
-          "length": m.end - m.start,
-          "startJoined": m.startJoined ?? false,
-          "endJoined": m.endJoined ?? false,
-          "startSquare": m.startSquare ?? false,
-          "endSquare": m.endSquare ?? false
-        }));
-  }
-
-  // Pills asked to reach an end of the bar, by surfaces joining them there
-  // from the perpendicular edge (a pill bar meeting this one at a corner, a
-  // popout whose side runs along this bar): `requests` [{ atStart, to,
-  // straight }] each want a pill running from that end to `to`, joined to
-  // the edge there (straight: flush off it, with no fillet into it, the
-  // surface joining it drawing the corner instead). The end pill is
-  // stretched there when it joins that end or comes within `merge` of
-  // `to`; otherwise a pill up to `stub` long (no further than `to`, so it
-  // grows from the corner with a request following a surface sliding
-  // out) is added at the end and stretched. A request reaching nowhere
-  // past the end asks nothing. `square`: the pill's corner at `to` is
-  // square, where a surface's wall runs straight into it (when that
-  // request reaches furthest).
-  // -> { rects (pills with any stubs, in order), stretches (as stretchOf
-  // takes them, indices into rects), straightStart, straightEnd }.
-  function endReaches(rects, requests, length, merge, stub) {
-    const out = rects.slice();
-    const stretches = [];
-    const at = atStart => (requests ?? []).filter(r => r && r.atStart === atStart && (atStart ? r.to > 0.5 : r.to < length - 0.5));
-    const starts = at(true), ends = at(false);
-    if (starts.length > 0) {
-      const to = Math.max(...starts.map(r => r.to));
-      const first = out[0];
-      if (!first || !first.startJoined && first.start > to + merge)
-        out.unshift({
-          "start": 0,
-          "length": Math.min(stub, length, to),
-          "startJoined": true,
-          "endJoined": false
-        });
-    }
-    if (ends.length > 0) {
-      const to = Math.min(...ends.map(r => r.to));
-      const last = out[out.length - 1];
-      if (!last || !last.endJoined && last.start + last.length < to - merge)
-        out.push({
-          "start": Math.max(0, length - stub, to),
-          "length": Math.min(stub, length, length - to),
-          "startJoined": false,
-          "endJoined": true
-        });
-    }
-    if (starts.length > 0) {
-      const first = out[0];
-      const end = Math.max(first.start + first.length, Math.max(...starts.map(r => r.to)));
-      stretches.push({
-        "index": 0,
-        "start": 0,
-        "end": end,
-        "startJoined": true,
-        "endSquare": starts.some(r => (r.square ?? false) && r.to >= end - 0.5)
-      });
-    }
-    if (ends.length > 0) {
-      const last = out[out.length - 1];
-      const start = Math.min(last.start, Math.min(...ends.map(r => r.to)));
-      stretches.push({
-        "index": out.length - 1,
-        "start": start,
-        "end": length,
-        "endJoined": true,
-        "startSquare": ends.some(r => (r.square ?? false) && r.to <= start + 0.5)
-      });
-    }
-    return {
-      "rects": out,
-      "stretches": stretches,
-      "straightStart": starts.some(r => r.straight ?? false),
-      "straightEnd": ends.some(r => r.straight ?? false)
-    };
-  }
-
-  // Sorted { start, end, ... } spans with those at most `merge` apart
-  // joined, each keeping the flags of the span its ends came from
-  function _mergeSpans(spans, merge) {
-    const merged = [];
-    spans.forEach(span => {
-      const last = merged[merged.length - 1];
-      if (!last || span.start - last.end > merge) {
-        merged.push(Object.assign({}, span));
-      } else if (span.end > last.end) {
-        last.end = span.end;
-        last.endSquare = span.endSquare;
-        last.endJoined = span.endJoined;
-      }
-    });
-    return merged;
-  }
-
-  // One section's widgets within `maxLength`: measures [{pref, min,
-  // priority, fill}] and shown [bool] -> { sizes, offsets, visible }.
-  // Should even the minimum sizes not fit, the lowest-priority widgets (the
-  // last listed on a tie) are hidden, never a spacer (`fill`); then elastic
-  // widgets shrink towards their minimum sizes in proportion to how much
-  // they can give. Room past the preferred sizes goes to the spacers,
-  // shared equally (the remainder to the last), or by `weights` (per
-  // widget, a center's: centerFillWeights) when given. A spacer lies in
-  // the gap between the widgets either side of it (span), at a section's
-  // end flush against its widgets.
-  function allocate(measures, shown, maxLength, spacing, weights) {
-    const visible = shown.slice();
-    const fills = measures.map(m => !!m.fill);
-    const total = key => root.lengthOf(measures.map((m, i) => visible[i] ? m[key] : 0), spacing, fills);
-
-    // Half a pixel of slack, so fractional text widths don't hide a widget
-    const room = maxLength + 0.5;
-    while (total("min") > room) {
-      let drop = -1;
-      measures.forEach((m, i) => {
-        if (visible[i] && !fills[i] && (drop < 0 || m.priority <= measures[drop].priority))
-          drop = i;
-      });
-      if (drop < 0)
-        break;
-      visible[drop] = false;
-    }
-
-    const pref = total("pref");
-    const min = total("min");
-    const squeeze = pref > room && pref > min ? Math.min(1, (pref - maxLength) / (pref - min)) : 0;
-
-    const sizes = measures.map((m, i) => visible[i] ? Math.floor(m.pref - (m.pref - m.min) * squeeze) : 0);
-    // The spacers share what's left
-    const spacers = sizes.map((size, i) => i).filter(i => fills[i] && visible[i]);
-    const extra = squeeze === 0 && isFinite(maxLength) ? Math.max(0, Math.floor(maxLength - pref)) : 0;
-    const weightOf = i => weights ? Math.max(0, weights[i] ?? 0) : 1;
-    const weighed = spacers.filter(i => weightOf(i) > 0);
-    const totalWeight = weighed.reduce((sum, i) => sum + weightOf(i), 0);
-    if (weighed.length > 0 && extra > 0 && totalWeight > 0) {
-      let given = 0;
-      weighed.forEach((i, k) => {
-        const share = k === weighed.length - 1 ? extra - given : Math.floor(extra * weightOf(i) / totalWeight);
-        sizes[i] += share;
-        given += share;
-      });
-    }
-    const offsets = [];
-    let pos = 0;
-    // A widget placed, owed a gap before the next one; a spacer between
-    // two takes that gap before it
-    let owed = false;
-    const widgetAfter = i => sizes.some((size, k) => k > i && !fills[k] && size > 0);
-    sizes.forEach((size, i) => {
-      if (fills[i]) {
-        if (visible[i] && owed && widgetAfter(i)) {
-          pos += spacing;
-          owed = false;
-        }
-        offsets.push(pos);
-        pos += size;
-        return;
-      }
-      if (size > 0 && owed)
-        pos += spacing;
-      // (a hidden one where the next would go)
-      offsets.push(size > 0 || !owed ? pos : pos + spacing);
-      if (size > 0) {
-        pos += size;
-        owed = true;
-      }
-    });
-    return {
-      "sizes": sizes,
-      "offsets": offsets,
-      "visible": visible
-    };
-  }
-
-  // Which section a crowded bar drops from first when priorities tie, of
-  // [left, center, right]: the right, then the left, then the center
-  readonly property var dropTieOrder: [2, 0, 1]
-
-  // The order a crowded bar drops its widgets in (overflowHidden's pick):
-  // per section, each widget's place in it, 1 going first, or 0 for one
-  // that's never dropped (a null priority: a spacer). The lowest priority
-  // first; ties by section (`tieOrder`, section indices, the first going
-  // first: dropTieOrder by default), then the widget listed last first.
-  function dropOrder(priorities, tieOrder) {
-    const ties = tieOrder ?? root.dropTieOrder;
-    const rank = s => {
-      const at = ties.indexOf(s);
-      return at < 0 ? ties.length + s : at;
-    };
-    const entries = [];
-    priorities.forEach((section, s) => (section ?? []).forEach((priority, i) => {
-        if (priority !== null && priority !== undefined)
-          entries.push({
-            "section": s,
-            "index": i,
-            "priority": priority
+  // Each section's measures by `index` (BarSections.sectionNames order), a
+  // hole `null`, with a `duplicateIndex` problem for each measure that shares
+  // an `index` with an earlier one, the later kept (the later `set` of the
+  // owner's registry): `{ lists, problems }`
+  function _measuresOf(request) {
+    const problems = [];
+    const lists = BarSections.sectionNames.map(section => {
+      const list = [];
+      request.measures.filter(measure => measure.section === section).forEach(measure => {
+        if (list[measure.index] !== undefined)
+          problems.push({
+            "code": "duplicateIndex",
+            "key": `${request.id}/${section}:${measure.index}`,
+            "detail": "two measures share an index: the later one is kept"
           });
-      }));
-    entries.sort((a, b) => a.priority - b.priority || rank(a.section) - rank(b.section) || b.index - a.index);
-    const out = priorities.map(section => (section ?? []).map(() => 0));
-    entries.forEach((e, n) => {
-      out[e.section][e.index] = n + 1;
+        list[measure.index] = measure;
+      });
+      return Array.from(list, measure => measure ?? null);
     });
-    return out;
+    return {
+      "lists": lists,
+      "problems": problems
+    };
   }
 
-  // dropOrder over `sections` (each section's priorities) with the rule that
-  // says the lowest priority goes first: `{ orders, rule }`
-  function lowestPriorityDrops(input) {
+  // Where windows start along the bar at `end` (its start with `atStart`)
+  // for islands: held clear of a bar the end makes way for, else past the
+  // frame as a window starts (BarEnds.windowInset), from `barConfig`, the
+  // ends `options` (BarEnrich.endsOptions): `{ barConfig, end, atStart,
+  // options }`
+  function _islandInsetOf(input) {
     const {
-      sections
+      barConfig,
+      end,
+      atStart,
+      options
     } = input;
+    return end.held ? end.over + end.gap : BarEnds.windowInset(barConfig, end, atStart, options);
+  }
+
+  // A pill's depth from the stroke it hangs off (`pillReach`: the window's
+  // outer edge, or past the frame a pill bar on the border reaches back
+  // over, stripCover) and its fillets off the bar's outer edge and far
+  // corners fitted to that depth (`radii`, SurfaceOutline.fitRadii: at a
+  // high radius both don't fit, so they scale down by the same ratio until
+  // they meet as one curve), from `{ barConfig, env }`
+  function _pillRadiiOf(input) {
+    const {
+      barConfig,
+      env
+    } = input;
+    const pillReach = Math.max(0, barConfig.pillDepth - barConfig.stripCover);
     return {
-      "orders": root.dropOrder(sections),
-      "rule": "lowestPriorityDrops"
+      "pillReach": pillReach,
+      "radii": SurfaceOutline.fitRadii(pillReach - env.borderWidth, env.radius, Math.max(0, env.radius - env.borderWidth / 2))
     };
+  }
+
+  // The room kept clear at `end` of the bar (its start with `atStart`), from
+  // the `env`'s border, radius and ends `options`: an island's widgets sit
+  // inside its stroke and padding; a solid or pill bar, part of the frame,
+  // has its widgets the screen margin in (BarEnds.endInset), a transparent
+  // one's line up with the windows (BarEnds.windowInset); at an end held
+  // clear of another bar a pill's free end and its fillet stay past the held
+  // gap, and a plain bar's widgets at least its padding past that bar.
+  // `{ barConfig, env, end, atStart, options }`
+  function _endMarginOf(input) {
+    const {
+      barConfig,
+      env,
+      end,
+      atStart,
+      options
+    } = input;
+    if (barConfig.island)
+      return root._islandInsetOf(input) + barConfig.islandGap;
+    if (end.held && !barConfig.pills)
+      return end.over + Math.max(end.gap, barConfig.edgePadding);
+    if (end.held) {
+      const fillet = env.screenBorder ? EdgeAttach.filletMargin(env.borderWidth, root._pillRadiiOf(input).radii.fillet) : 0;
+      return end.over + end.gap + fillet + barConfig.pillGap;
+    }
+    if (barConfig.pills || barConfig.solid)
+      return BarEnds.endInset(barConfig, end, options);
+    return BarEnds.windowInset(barConfig, end, atStart, options);
+  }
+
+  // What each end of the bar keeps clear along it, `[start, end]`: `{
+  // barConfig, env }`
+  function endMargins(input) {
+    const {
+      barConfig,
+      env
+    } = input;
+    const options = BarEnrich.endsOptions(env.gapsOut, env.islandGaps, env);
+    return [true, false].map(atStart => root._endMarginOf({
+        "barConfig": barConfig,
+        "env": env,
+        "end": atStart ? barConfig.ends.start : barConfig.ends.end,
+        "atStart": atStart,
+        "options": options
+      }));
+  }
+
+  // Where islands may reach along a bar `length` long, from its start: `{
+  // islandStart, islandEnd }`, from `{ barConfig, env, length }`
+  function islandLimits(input) {
+    const {
+      barConfig,
+      env,
+      length
+    } = input;
+    const options = BarEnrich.endsOptions(env.gapsOut, env.islandGaps, env);
+    const inset = (end, atStart) => root._islandInsetOf({
+        "barConfig": barConfig,
+        "end": end,
+        "atStart": atStart,
+        "options": options
+      });
+    return {
+      "islandStart": inset(barConfig.ends.start, true),
+      "islandEnd": length - inset(barConfig.ends.end, false)
+    };
+  }
+
+  // The groups of widgets of `sections` (BarSectionLayout.sectionsOf) as
+  // `{ start, end, section, id }` spans along a bar (BarPills.groupSpans) and
+  // joined where they are at most `mergeGap` apart, `{ groupSpans, groups,
+  // rules }`, from `{ sections, mergeGap }`
+  function _groupsOf(input) {
+    const {
+      sections,
+      mergeGap
+    } = input;
+    const spans = BarPills.groupSpans({
+      "sections": sections,
+      "gliding": {}
+    });
+    const merged = BarPills.groupsMergeWithin({
+      "spans": spans,
+      "mergeGap": mergeGap
+    });
+    return {
+      "groupSpans": spans,
+      "groups": merged.groups,
+      "rules": {
+        "groups": merged.rule
+      }
+    };
+  }
+
+  // What the bar's pills, islands and tabs are drawn from, decided once:
+  // `{ barConfig, start, length, pills, islands, tabs, connectorGap,
+  // mergeGap, pillGap, joinReach, joinable, islandGap, islandPills, tabOpts,
+  // radii, pillReach }`. `start` is where the bar starts along its edge in
+  // screen px; a pill whose end comes within `joinReach` of an unheld end
+  // runs on to it (its widgets' margin there less the pill gap, and at least
+  // the overlap, past half a pixel); `tabOpts` are BarEnds.tabBounds'; from
+  // `{ barConfig, request, env, margin }` (`margin` the end margins)
+  function _drawnInputsOf(input) {
+    const {
+      barConfig,
+      request,
+      env,
+      margin
+    } = input;
+    const ends = [barConfig.ends.start, barConfig.ends.end];
+    return Object.assign({
+      "barConfig": barConfig,
+      "start": request.start,
+      "length": request.length,
+      "pills": barConfig.pills,
+      "islands": barConfig.island,
+      "tabs": barConfig.look.shape.name === "tab",
+      "connectorGap": env.connectorGap,
+      "mergeGap": barConfig.mergeGap,
+      "pillGap": barConfig.pillGap,
+      "joinReach": Math.max(barConfig.overlap, ...ends.map((end, i) => end.held ? 0 : margin[i] - barConfig.pillGap)) + 0.5,
+      "joinable": ends.map(end => end.joinable),
+      "islandGap": barConfig.islandGap,
+      "islandPills": barConfig.islandPills,
+      "tabOpts": {
+        "border": env.screenBorder,
+        "borderWidth": env.borderWidth,
+        "radius": env.radius
+      }
+    }, root._pillRadiiOf(input));
+  }
+
+  // A bar's `drawnInputs` and its pills, islands, their shapes and tabs at
+  // rest over its groups (BarPills.pillRects on a pill bar, islandRects on a
+  // floating one, none elsewhere; the shapes as drawn, stretchIslands with no
+  // stretch), with where islands may reach (islandLimits): `{ drawnInputs,
+  // pills, islands, shapes, tabs, islandStart, islandEnd }`, from `{
+  // barConfig, request, env, margin, grouped (_groupsOf) }`
+  function _pillsOf(input) {
+    const {
+      barConfig,
+      request,
+      env,
+      grouped
+    } = input;
+    const inputs = root._drawnInputsOf(input);
+    const limits = root.islandLimits({
+      "barConfig": barConfig,
+      "env": env,
+      "length": request.length
+    });
+    let rects = [];
+    if (inputs.islands)
+      rects = BarPills.islandRects(grouped.groups, inputs.islandGap, limits.islandStart, limits.islandEnd, !inputs.islandPills);
+    else if (inputs.pills)
+      rects = BarPills.pillRects(grouped.groups, inputs.pillGap, 2 * inputs.connectorGap, inputs.joinReach, inputs.length, inputs.joinable);
+    const drawn = BarPills.stretchIslands(rects, [], inputs.mergeGap);
+    const bounded = inputs.islands ? drawn : [];
+    const shared = {
+      "groups": grouped.groups,
+      "spans": grouped.groupSpans
+    };
+    return {
+      "drawnInputs": inputs,
+      "pills": inputs.pills ? BarPills.restPills(Object.assign({
+        "rects": rects,
+        "start": inputs.start
+      }, shared)) : [],
+      "islands": inputs.islands ? rects : [],
+      "shapes": BarPills.restShapes(Object.assign({
+        "rects": drawn,
+        "inputs": inputs
+      }, shared)),
+      "tabs": inputs.tabs ? BarEnds.tabBounds(inputs.barConfig, inputs.length, bounded, inputs.tabOpts) : [],
+      "islandStart": limits.islandStart,
+      "islandEnd": limits.islandEnd
+    };
+  }
+
+  // What a bar draws when it draws nothing: no pills, islands, shapes or
+  // tabs, nothing decided to draw them with (`drawnInputs` null) and islands
+  // free to reach the whole `request.length`, as `_pillsOf` answers (a
+  // preview, whose record has no `band`, and a bar the model lacks)
+  function _noPillsOf(request) {
+    return {
+      "drawnInputs": null,
+      "pills": [],
+      "islands": [],
+      "shapes": [],
+      "tabs": [],
+      "islandStart": 0,
+      "islandEnd": request.length
+    };
+  }
+
+  // A request that names no bar of the model laid out: no sections, groups,
+  // pills or `drawnInputs`, nothing kept clear at either end and an
+  // `unknownBar` problem (`restLayoutOf`'s answer, from the `request`)
+  function _unknownBarOf(request) {
+    return Object.assign({
+      "sections": [],
+      "groupSpans": [],
+      "groups": [],
+      "endMargins": [0, 0],
+      "problems": [
+        {
+          "code": "unknownBar",
+          "key": request.id,
+          "detail": "no bar of that id in the model"
+        }
+      ],
+      "rules": {
+        "groups": null
+      }
+    }, root._noPillsOf(request));
+  }
+
+  // The bar `request.id` names in `model.bars` laid out at rest: `{ sections,
+  // groupSpans, groups, rules, pills, islands, shapes, tabs, drawnInputs,
+  // endMargins, islandStart, islandEnd, problems }`, the groups of widgets
+  // joined where they are at most the bar's `mergeGap` apart (`rules.groups`)
+  // and the pills or islands they make in screen px; with no such bar, no
+  // sections, groups, pills or `drawnInputs` (null) and no rule for them
+  // (`rules.groups` null), nothing kept clear at either end and an
+  // `unknownBar` problem; a `request.preview` lays out one section alone
+  // (BarSectionLayout.previewSectionAlone), with no pills, islands, shapes or
+  // tabs and nothing kept clear at either end
+  function restLayoutOf(input) {
+    const {
+      request,
+      model,
+      env
+    } = input;
+    const barConfig = model.bars.find(bar => bar.id === request.id);
+    if (barConfig === undefined)
+      return root._unknownBarOf(request);
+    const preview = request.preview === true;
+    const measures = root._measuresOf(request);
+    const margin = preview ? [0, 0] : root.endMargins({
+      "barConfig": barConfig,
+      "env": env
+    });
+    const sections = BarSectionLayout.sectionsOf({
+      "lists": measures.lists,
+      "barConfig": barConfig,
+      "length": request.length,
+      "margin": margin,
+      "preview": preview
+    });
+    const grouped = root._groupsOf({
+      "sections": sections,
+      "mergeGap": barConfig.mergeGap
+    });
+    const pills = preview ? root._noPillsOf(request) : root._pillsOf({
+      "barConfig": barConfig,
+      "request": request,
+      "env": env,
+      "margin": margin,
+      "grouped": grouped
+    });
+    return Object.assign({
+      "sections": sections,
+      "endMargins": margin,
+      "problems": measures.problems
+    }, grouped, pills);
   }
 }

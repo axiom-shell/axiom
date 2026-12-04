@@ -2,7 +2,8 @@ import QtQuick
 import QtTest
 import qs.components.methods.bar
 
-// Caps, segments, hit tests, outline specs and box rects (BarShapes)
+// Caps, segments, hit tests, outline specs and box rects, the dividers
+// between a section's widgets, where a bar's accent line starts (BarShapes)
 TestCase {
   name: "BarShapes"
 
@@ -508,5 +509,64 @@ TestCase {
       "capped": false
     }, "separate", false, 0, 1, 30, 20);
     compare([s.startCap, s.lead, s.trail], ["slant", 0, 0]);
+  }
+
+  function test_divider_gap() {
+    compare(BarShapes.dividerLength("line", 20), 10);
+    compare(BarShapes.dividerLength("chevron", 20), 12);
+    // The divider's room along the bar, the margin either side
+    compare(BarShapes.dividerGap("line", 2, 20, 2), 6);
+    compare(BarShapes.dividerGap("dot", 2, 20, 3), 10);
+    compare(BarShapes.dividerGap("slash", 2, 20, 0), 6);
+    compare(BarShapes.dividerGap("chevron", 2, 20, 1), 6);
+    compare(BarShapes.dividerGap("none", 2, 20, 2), 4);
+  }
+
+  // The accent line sits inside whatever stroke is at its edge: per bar
+  // kind, along the outer edge and the inner one (a 3 px line, 2 px
+  // strokes)
+  function test_accent_inset() {
+    const inset = (bar, side) => BarShapes.accentInset(Object.assign({
+        "look": {
+          "accentLine": side ? {
+            "side": side,
+            "width": 3
+          } : null
+        },
+        "pills": false,
+        "island": false,
+        "solid": false,
+        "insideBorder": false,
+        "stripCover": 0,
+        "overlap": 0,
+        "depth": 30
+      }, bar), 2);
+    const solid = {
+      "solid": true
+    };
+    compare([inset(solid, "outer"), inset(solid, "inner")], [0, 25], "solid: the screen edge; inside its own inner stroke");
+    compare(inset(Object.assign({}, solid, {
+      "insideBorder": true
+    }), "outer"), 2, "solid inside the border: inside its stroke");
+    const transparent = {
+      "insideBorder": true
+    };
+    compare([inset(transparent, "outer"), inset(transparent, "inner")], [2, 27], "transparent inside the border: its stroke; its extent, no stroke");
+    compare(inset({}, "outer"), 0, "transparent, border off: the screen edge");
+    const pills = {
+      "pills": true,
+      "insideBorder": true,
+      "stripCover": 6,
+      "overlap": 2,
+      "pillDepth": 40
+    };
+    compare([inset(pills, "outer"), inset(pills, "inner")], [8, 35], "pills: past the frame they reach back over and its stroke; inside their far stroke");
+    const floating = {
+      "island": true,
+      "insideBorder": true,
+      "islandNear": 12
+    };
+    compare([inset(floating, "outer"), inset(floating, "inner")], [14, 25], "floating: inside its island's stroke at both");
+    compare(inset(solid, null), 28, "no line: no width");
   }
 }

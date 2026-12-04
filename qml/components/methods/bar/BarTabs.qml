@@ -6,7 +6,8 @@ import QtQuick
 // (a concave fillet), its inner ones rounded. The fillet a bar's tabs share
 // (tabFillet), a tab's shape (tab), what bounds its ends (tabLimits), how
 // far its content moves across (tabShift), and its two sides' points
-// (sides), which BarOutlines draws.
+// (sides), which BarOutlines draws, and where they reach across a bar
+// (tabEdge).
 QtObject {
   id: root
 
@@ -113,9 +114,10 @@ QtObject {
   function _sideCap(cap, atStart, across, depth, flip) {
     const pts = BarShapes.capPoints(cap, atStart, across, depth, 0);
     // capPoints' sweeps: a tail's as drawn down it, a head's as drawn up
+    const downOf = sweep => atStart ? 1 - sweep : sweep;
     const arcs = pts.map(q => q.arc ? {
         "r": q.arc.r,
-        "down": atStart ? 1 - q.arc.sweep : q.arc.sweep
+        "down": downOf(q.arc.sweep)
       } : null);
     const out = pts.map((q, k) => ({
           "x": q.x,
@@ -145,70 +147,38 @@ QtObject {
   function sides(outline, inset, grow) {
     const length = outline.length, across = outline.across, vertical = outline.vertical, tab = outline.tab;
     const h = Math.max(0, across - inset);
-    const along0 = outline.startOpen ? 0 : inset, along1 = outline.endOpen ? 0 : inset;
+    const along0 = outline.startOpen ? 0 : inset;
+    const along1 = outline.endOpen ? 0 : inset;
     const room = Math.max(0, length - along0 - along1);
     const r = Math.max(0, Math.min(tab.radius - grow, room / 2, h / 2));
     const flip = !tab.outerStart;
-    const p = (x, y, arc) => ({
-          "x": x,
-          "y": y,
-          "arc": arc ?? null
-        });
-    const side = (cap, end, atStart) => {
-      if (cap !== "tab")
-        return root._sideCap(cap, atStart, h, BarShapes.depth(cap, tab.thickness), flip);
-      const out = [];
-      const corner = end.corner;
-      if (corner) {
-        // The bound's curve: it runs from the outer edge, its radius in
-        // from the bound, round to where it crosses this side (its centre
-        // kept: `grow` takes its radius in, the gap stays)
-        const R = Math.max(0, corner.radius - grow);
-        const off = R - corner.gap;
-        const along = Math.min(off, room / 2);
-        const down = Math.min(h - r, R - Math.sqrt(Math.max(0, R * R - off * off)));
-        out.push(p(along, 0), p(0, down, {
-          "r": R,
-          "convex": true
-        }));
-      } else if (end.fillet > 0) {
-        // A concave fillet: a quarter circle out into the outer edge, or
-        // with `grow` its centre's circle that much wider, from where it
-        // crosses that edge
-        const f = Math.min(end.fillet, h - r);
-        const F = f + grow;
-        out.push(p(-F + Math.sqrt(Math.max(0, F * F - f * f)), 0), p(0, f, {
-          "r": F,
-          "convex": false
-        }));
-      } else {
-        out.push(p(0, 0));
-      }
-      if (r > 0)
-        out.push(p(0, h - r), p(r, h, {
-          "r": r,
-          "convex": true
-        }));
-      else
-        out.push(p(0, h));
-      return out;
+    const geometry = {
+      "across": h,
+      "r": r,
+      "grow": grow,
+      "flip": flip,
+      "room": room,
+      "thickness": tab.thickness
     };
     const pt = uv => vertical ? `${uv[1]} ${uv[0]}` : `${uv[0]} ${uv[1]}`;
     const fillet = (cap, end) => cap === "tab" && !end.corner && end.fillet > 0;
+    const alongAt = (q, atEnd) => atEnd ? length - along1 - q.x : along0 + q.x;
+    const acrossAt = q => flip ? across - q.y : q.y;
+    const at = (q, atEnd) => pt([alongAt(q, atEnd), acrossAt(q)]);
     return {
-      "head": side(outline.startCap, tab.start, true),
-      "tail": side(outline.endCap, tab.end, false),
+      "head": root._side(geometry, outline.startCap, tab.start, true),
+      "tail": root._side(geometry, outline.endCap, tab.end, false),
       // A side begins in a flared fillet (its first two points), and how
       // long the inner side is between the sides' insets
       "headFillet": fillet(outline.startCap, tab.start),
       "tailFillet": fillet(outline.endCap, tab.end),
       "room": room,
-      "at": (q, atEnd) => pt([atEnd ? length - along1 - q.x : along0 + q.x, flip ? across - q.y : q.y]),
+      "at": at,
       // A step to a point, along `arc` (the side's own, into it) drawn
       // the way the side runs (`inward`: from the outer edge in) at its
       // start or end: convex corners turn one way, fillets the other
       "to": (q, atEnd, arc, inward) => {
-        const xy = pt([atEnd ? length - along1 - q.x : along0 + q.x, flip ? across - q.y : q.y]);
+        const xy = at(q, atEnd);
         if (!arc)
           return `L ${xy} `;
         // A cap's own arc (_sideCap) keeps its sweep as drawn
@@ -216,9 +186,75 @@ QtObject {
         // drawn in and the end's out alike (mirrored and reversed), the
         // other way round reversed
         const down = inward !== flip;
-        const own = arc.down !== undefined ? (down ? arc.down : 1 - arc.down) : (arc.convex ? 0 : 1) ^ (flip ? 1 : 0) ^ (inward === atEnd ? 1 : 0);
+        let own = (!arc.convex !== flip) !== (inward === atEnd) ? 1 : 0;
+        if (arc.down !== undefined)
+          own = down ? arc.down : 1 - arc.down;
         return `A ${arc.r} ${arc.r} 0 0 ${own ^ (vertical ? 1 : 0)} ${xy} `;
       }
     };
+  }
+
+  // One side of a tab (sides') at the start (`atStart`) or the end, ending
+  // in the cap `cap` and the tab's `end` ({ fillet, corner }): its points
+  // from the outer edge in, in the geometry `g` sides works out ({ across, r,
+  // grow, flip, room, thickness })
+  function _side(g, cap, end, atStart) {
+    if (cap !== "tab")
+      return root._sideCap(cap, atStart, g.across, BarShapes.depth(cap, g.thickness), g.flip);
+    const p = BarShapes.capPoint;
+    const out = [];
+    const corner = end.corner;
+    if (corner) {
+      // The bound's curve: it runs from the outer edge, its radius in
+      // from the bound, round to where it crosses this side (its centre
+      // kept: `grow` takes its radius in, the gap stays)
+      const R = Math.max(0, corner.radius - g.grow);
+      const off = R - corner.gap;
+      const along = Math.min(off, g.room / 2);
+      const down = Math.min(g.across - g.r, R - Math.sqrt(Math.max(0, R * R - off * off)));
+      out.push(p(along, 0), p(0, down, {
+        "r": R,
+        "convex": true
+      }));
+    } else if (end.fillet > 0) {
+      // A concave fillet: a quarter circle out into the outer edge, or
+      // with `grow` its centre's circle that much wider, from where it
+      // crosses that edge
+      const f = Math.min(end.fillet, g.across - g.r);
+      const F = f + g.grow;
+      out.push(p(-F + Math.sqrt(Math.max(0, F * F - f * f)), 0), p(0, f, {
+        "r": F,
+        "convex": false
+      }));
+    } else {
+      out.push(p(0, 0));
+    }
+    if (g.r > 0)
+      out.push(p(0, g.across - g.r), p(g.r, g.across, {
+        "r": g.r,
+        "convex": true
+      }));
+    else
+      out.push(p(0, g.across));
+    return out;
+  }
+
+  /**
+   * Where a tab (widgetShape tab) reaches out to across a bar, in from its
+   * window's outer edge: the outer edge of what its widgets sit on, inside
+   * any stroke there. A solid bar's is its window's edge (the screen edge,
+   * or the bar outside it). A pill bar on the border reaches back over the
+   * frame, its pills one with it, so its tabs run to the screen edge too.
+   * Any other bar inside the border lies on a stroke (the border's, or a
+   * bar's outside it): its tabs stop inside it. A floating bar's reach its
+   * island's stroke. With the border off a transparent bar's run to the
+   * screen edge. `barConfig`: an enriched bar (with BarStacks.placeStack's stripCover).
+   */
+  function tabEdge(barConfig, borderWidth) {
+    if (barConfig.island)
+      return barConfig.islandNear + borderWidth;
+    if (barConfig.insideBorder && !(barConfig.stripCover > 0))
+      return borderWidth;
+    return 0;
   }
 }

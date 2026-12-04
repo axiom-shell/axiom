@@ -426,7 +426,7 @@ QtObject {
     // the border off a solid bar's own (not a pill's or island's: the bar
     // opens that itself; nor a bare edge's; nor the border's where it
     // isn't on the followed bar, stacked inside another or, solid, outside
-    // the one the border's strip lies over: BarEnds' offBorder)
+    // the one the border's strip lies over: BarStacks' offBorder)
     let ownSink;
     if (detached || onPill || (bar && !bar.solid && !fromOuter) || p.bareEdge)
       ownSink = null;

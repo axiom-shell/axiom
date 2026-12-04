@@ -11,9 +11,9 @@ Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `B
 - What's inside scales with the bar's thickness from how it is set at 26 px (`BarsConfig.referenceThickness`): `fontSize` is `Appearance.baseFontSize × thickness/26 × textScale/100` (`BarEnrich.fontSize`) and `innerPadding`/`innerGap` are the bar's settings × thickness/26.
 
 ### Layout
-- The main-axis layout is pure (`methods/bar/BarLayout`): the three sections are placed along the bar, the ends hugging the ends and the center staying centered (with `lockCenter`, dead center, each side fitting its own half). When the bar overflows, widgets hide lowest priority first, ties right, then left, the center last. Elastic widgets are squeezed within a section.
+- The main-axis layout is pure (`methods/bar/BarSections`, a section's widgets in `BarSizes`): the three sections are placed along the bar, the ends hugging the ends and the center staying centered (with `lockCenter`, dead center, each side fitting its own half). When the bar overflows, widgets hide lowest priority first, ties right, then left, the center last. Elastic widgets are squeezed within a section.
 - A spacer takes free room. With `lockCenter` off and a spacer anywhere, nothing is centered: spacers share the free room equally and the sections pack end to end. With `lockCenter` on, sections are laid out with every spacer at its `minGap` first, so a spacer never moves the center.
-- Spacers in a locked center push its outer groups out to the sides (`BarLayout.centerSplit`): with two or more, what lies between the first and last stays centered; with one, the group with more widgets does (the first on a tie, so it never flips as widgets change width).
+- Spacers in a locked center push its outer groups out to the sides (`BarSizes.centerSplit`): with two or more, what lies between the first and last stays centered; with one, the group with more widgets does (the first on a tie, so it never flips as widgets change width).
 - A spacer lies in the gap between the widgets beside it and is never hidden for want of room. A widget a spacer pushes against the next section joins it, so backgrounds, runs and marks carry on across.
 
 ### Ends, pills and islands
@@ -27,27 +27,27 @@ Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `B
 ### Stacking and corners
 - A solid bar sits on the Top layer at the screen edge; the border's strip is arranged after it and overlaps its inner part, so the strip's stroke is the bar's inner edge.
 - Any other background with the border on sits inside the border (`insideBorder`) with a `-borderWidth` margin, so its outer edge lies on the border's stroke; `RoundedBorders.cornerMargin` pulls the corner pieces back out to the border's corners. A fullscreen window covers it, so it never hides.
-- Any number of bars share an edge; the compositor lays each out in what the ones before it left. The order, outer first, is by kind (`BarEnds.stacksOn`): the kind decides, never the list, so a floating bar is always inside a full one. `placeStack` adds each bar's place to its entry and `edgeOf` what the edge is left with.
+- Any number of bars share an edge; the compositor lays each out in what the ones before it left. The order, outer first, is by kind (`BarStacks.stacksOn`): the kind decides, never the list, so a floating bar is always inside a full one. `placeStack` adds each bar's place to its entry and `edgeOf` what the edge is left with.
 - Only a bar facing the windows (nothing reserving inside it) reserves `gaps_out` short of a transparent edge; any bar with a reserving bar inside reserves its whole extent, so the next bar never overlaps it.
-- A bar's own popouts grow out of the innermost run of reserving solid and pill bars inside it (`BarEnds.joinedFrom`, `attachId`); the run stops at a transparent or floating bar. While a bar outside a popout is covered by it, its islands, sections and accent line under the footprint fade out (`BarEnds.coveredSpans`), since the popout's fill is drawn in the backing window under every bar.
+- A bar's own popouts grow out of the innermost run of reserving solid and pill bars inside it (`BarStacks.joinedFrom`, `attachId`); the run stops at a transparent or floating bar. While a bar outside a popout is covered by it, its islands, sections and accent line under the footprint fade out (`BarStacks.coveredSpans`), since the popout's fill is drawn in the backing window under every bar.
 - Hyprland gives a shared corner to the bar it arranges first, which depends on its `LayerStack` order, never on which mapped first (the order is `docs/dev/generated/layers.md`). A transparent bar always makes way; between bars of one kind the bar on the screen's longer edge makes way (the `-long` namespace), so the shorter bar gets the corner. The record's `layerNamespace` names the window (a changed one remakes it: `.claude/rules/bar.md` › Layer order).
 - A transparent bar reserves `gaps_out` less, so windows start at the bar's invisible inner edge and the widgets' gap to the windows matches their gap to the screen edge.
 
 ### The style system
 A bar's widget style is built in five layers; each layer reads the one before, and none re-derives what another decides. `BarEngine`'s purpose comment holds which part of each layer its `model` stage runs; the rest is drawing.
 - **Look** (`methods/bar/BarLook`): the bar's style resolved once into `barConfig.look`: inheritance, every "as drawn" rule, the trait table.
-- **Paint** (`BarWidgetStyle`, `BarGradient`): which colour each part of a widget or cell takes, for a look and a state.
+- **Paint** (`BarWidgetStyle`, `BarPalette`, `BarGradient`): which colour each part of a widget or cell takes, for a look and a state.
 - **Shape** (`BarShapes` and its siblings): caps, segments, tabs, outline paths, hit tests, box rects.
 - **Kit** (`surfaces/bar/look/`): the QML pieces that draw a box, line, split part and level from paint and shape, and `MarginClip`, the clip a widget's parts draw past their box in.
 - **Placement** (`WidgetGroup`, `WidgetDecorations`, `BarWidgetHost`, `BarRuns`): where each background, mark and hit area sits.
 - The flow: `BarEngine.model` resolves `barConfig.look` and its palette; a widget's `WidgetLook` (a cell's `CellLook`) turns what its look depends on into a `state` and asks paint for its `colors`; `WidgetDecorations` places a `WidgetBackground` under it, shaped by the shape helpers.
-- Neighbouring widgets with backgrounds form runs (`BarLayout.runs`). Merged draws one background per run, the widgets' colours moving to their icons; a spacer given room splits runs.
+- Neighbouring widgets with backgrounds form runs (`BarSizes.runs`). Merged draws one background per run, the widgets' colours moving to their icons; a spacer given room splits runs.
 
 ### Paint
 - Widgets don't draw their own backgrounds: a `BarWidget` reports `hasBackground` and `accentColor`, and one `WidgetLook` works out the rest, so gradient and Auto handling is written once. Palette colours are resolved once per bar (`barConfig.palette`).
 - Text and icons on a fill the widget or run paints read on it: `Tone.readableOn` keeps the colour where its contrast is at least 4.5, else takes whichever of it, the theme's foreground and background, and black and white contrasts most.
 - Content is nudged against its backdrop (`textBack`, `iconBack`, `Tone.nudged`): a colour already reading is kept, else mixed toward white or black by the least amount that reaches 4.5 for text or 3 for icons, graphics and badges. Only content is nudged, never fills, tints, strokes or lines; `widgetTextColor` skips the checks.
-- A tint and a level fade the colour from its own opacity (`BarWidgetStyle.faded`), so a clear one stays clear; `Qt.alpha` on it would draw black.
+- A tint and a level fade the colour from its own opacity (`BarPalette.faded`), so a clear one stays clear; `Qt.alpha` on it would draw black.
 
 ### Shared and per-bar style
 - The Bar style block is one row on the settings page (`x-row: BarStyleBlock`) and, in the bar editor, a tab over the selected bar's look. Each section there is shared or the bar's own: a shared one collapses to its heading and a link to the settings card.
@@ -81,7 +81,7 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 - A section boundary joins from the config's shape and what each widget shows (`WidgetGroup.joinMeasures`), never from where things land: a side with no spacer never joins however crowded it is, and widgets hidden for want of room still count. A join never moves the centered group.
 
 ### Auto-hide and motion
-- Pinning changes only a bar's exclusive zone and where windows start (`BarEnds.reserves`); stack order, corners, frames and the connected run go by `reserveSpace` alone, so pinning moves windows, never where any bar lies.
+- Pinning changes only a bar's exclusive zone and where windows start (`BarStacks.reserves`); stack order, corners, frames and the connected run go by `reserveSpace` alone, so pinning moves windows, never where any bar lies.
 - Hiding slides the `BarContainer` by geometry (`slide`), not a Translate, so its blur shapes and shadow follow it; the bar keeps its window and its slot, and nothing maps, unmaps or changes layer.
 - What sits on a bar follows its reveal: `BarWindow.inPlace` (slid fully in), `present` (revealed, what a bar beside it merges into), `inView` (any of it in view). Once it has slid out of view its border openings close and the stroke is whole again; while it isn't in place, surfaces on its edge take it as absent and a bar beside it doesn't merge into it (`BarContainer.barAt`), so a dock there stands on the frame.
 - Measured, never animated: the layout is measured from the modules' implicit sizes, so nothing re-lays out each frame of a glide. What's drawn glides to it: each `BarWidgetHost`'s geometry (off until `_settled`) and each section's `drawnPos`/`drawnLength`, which `groupSpans` and the pills read. The module sits at its target size, centred in the drawn box and clipped while the two differ, so labels never re-elide mid-glide.
@@ -99,18 +99,18 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 - The flat keys stay as saved (a `BarStyle`'s, shared and per bar), so there is no migration: per-key inheritance (`null` = the shared style's), the editor's per-section "This bar's own" switches and the `x-showIf` sibling conditions are built on them; the nested shape is the runtime look's.
 
 ## Engines and patterns
-`BarEngine` is the bar's engine (`docs/dev/engines.md`). Its one stage, `model`, makes every bar record; its owners are `ScreenEdgeManager` (the running bars, one run per screen), `BarManager` (the editor's draft and the look samples) and `WallpaperToneManager` (the palettes); the feeder is `ScreenEdgeManager.barEnv`; its extras are `dropOrder` and `fontSizeOf`. Its why lives in the facade's purpose comment (`qml/components/methods/bar/BarEngine.qml`).
+`BarEngine` is the bar's engine (`docs/dev/engines.md`). Its stages: `model` makes every bar record, `solve` lays one bar out at rest and `drawn` lays it out as a frame draws it. Its owners are `ScreenEdgeManager` (the running bars: `model` per screen, `solve` per bar into `barResults`), `BarManager` (the editor's draft, the look samples and `previewLayoutOf`) and `WallpaperToneManager` (the palettes); the feeder is `ScreenEdgeManager.barEnv`; its extras are `dropOrder`, `fontSizeOf` and `islandGapsOf`. No host reads `solve` or `drawn` yet: `BarContainer` and `WidgetGroup` lay out. Its why lives in the facade's purpose comment (`qml/components/methods/bar/BarEngine.qml`).
 
 ### Adding a widget style
 1. The enum value: `widgetStyle`'s `enum` and `x-enumLabels` in `qml/config/schema/definitions/widgets/BarStyle.yaml`, and any settings of its own there, shown by sibling conditions on `widgetStyle`. `tst_BarLook` checks each style list in those conditions is one trait's styles, so add the style to the lists its traits put it in.
 2. One trait record in `BarLook.table`, every field filled. New settings of its own become look fields in `resolve` (as `outline` and `line` are), null on other styles.
 3. A rule the traits can't state becomes a new trait field on every record, read where it's needed.
 4. Drawing code only if it draws something new: a piece in `qml/components/surfaces/bar/look/`, composed into `LookBox` or `WidgetBackground`, its shapes from the shape helpers and its colours from paint.
-5. Widgets' colour fields follow by themselves: they ask `$bar.<trait>` (`BarLook.contextTraits`), so a boxed, underlined or label-filling style shows the right fields. A new question a widget needs is a new context trait.
-6. Tests: `tst_BarLook` rows for its traits, `tst_BarWidgetStyle` rows for what it paints, the shape tests for any new shape (`tst_BarStyleMatrix`: › Testing).
+5. Widgets' colour fields follow by themselves: they ask `$bar.<trait>` (`BarLookContext.contextTraits`), so a boxed, underlined or label-filling style shows the right fields. A new question a widget needs is a new context trait.
+6. Tests: `tst_BarLook` rows for its traits, `tst_BarLookContext` rows for its context traits, `tst_BarWidgetStyle` rows for what it paints, the shape tests for any new shape (`tst_BarStyleMatrix`: › Testing).
 
 ## Known gaps
-- A bar reserving no space is laid over what the reserving bars leave, so it ends the connected run (`BarEnds.joinedFrom`) and an outer bar's popout covers it, pills included: that layout is the user's to avoid (reserve its space).
+- A bar reserving no space is laid over what the reserving bars leave, so it ends the connected run (`BarStacks.joinedFrom`) and an outer bar's popout covers it, pills included: that layout is the user's to avoid (reserve its space).
 - A pill bar inside another pill bar grows its pills out of that bar's inner side, where only the outer bar's pills have a stroke, so between them its pills' outer side is open. Inside a solid bar it lies on the border's stroke as ever.
 
 ## Testing

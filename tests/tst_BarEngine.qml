@@ -12,6 +12,7 @@ import "bar/BarMatrix.js" as Matrix
 TestCase {
   id: root
   name: "BarEngine"
+  when: windowShown
 
   EngineRows {
     id: rows
@@ -184,7 +185,7 @@ TestCase {
     const background = String(input.env.background);
     const foreground = String(input.env.foreground);
     // background (passed through), cellHover ("backgroundHighlight",
-    // BarWidgetStyle.palette), group (groupColor's default backgroundAlt,
+    // BarPalette.palette), group (groupColor's default backgroundAlt,
     // BarStyle.yaml)
     ["background", "cellHover", "group"].forEach(key => compare(String(palette[key]), background, "BAR-12 " + key));
     // barText (passed through), groupStroke (groupStrokeColor's default
@@ -206,13 +207,254 @@ TestCase {
     return root._present(value[head], rest);
   }
 
-  // Every path the api declares is on the output of every bar set but the
-  // preview, and each end says which rule decided it
+  // Every path the api declares is on its stage's output for every input
+  // but the preview (an input with a request is solve's, one with a result
+  // drawn's, any other model's), each end of a model's bar says which rule
+  // decided it and a drawn bar says which rule picked its pills and which
+  // gives way
   function test_api_paths_present() {
     Object.keys(Fixtures.modelInputs).filter(name => name !== "lonePreview").forEach(name => {
-      const out = BarEngine.model(Fixtures.modelInputs[name]());
-      Object.keys(BarEngine.api.model.out).forEach(path => verify(root._present(out, path.split(".").filter(part => part !== "")), `BAR-14 ${name}: ${path} is present`));
-      out.bars.forEach(bar => ["start", "end"].forEach(side => verify(typeof bar.ends[side].rule === "string", `BAR-14 ${name}/${bar.id}: ends.${side}.rule is a string`)));
+      const input = Fixtures.modelInputs[name]();
+      let stage = "model";
+      if (input.request !== undefined)
+        stage = "solve";
+      if (input.result !== undefined)
+        stage = "drawn";
+      const out = BarEngine[stage](input);
+      Object.keys(BarEngine.api[stage].out).forEach(path => verify(root._present(out, path.split(".").filter(part => part !== "")), `BAR-14 ${name}: ${path} is present`));
+      if (stage === "drawn")
+        ["pills", "givingWay"].forEach(rule => verify(typeof out.rules[rule] === "string", `BAR-35 ${name}: rules.${rule} is a string`));
+      if (stage === "model")
+        out.bars.forEach(bar => ["start", "end"].forEach(side => verify(typeof bar.ends[side].rule === "string", `BAR-14 ${name}/${bar.id}: ends.${side}.rule is a string`)));
+    });
+  }
+
+  // The pills a bar draws ignore the stretches asked of them: two `drawn`
+  // calls differing only in `state.requests.stretches` give the same `pillRects`
+  // and `groupPills` (the container's readers wait on them), the shown
+  // stretches alone differ
+  function test_drawn_pill_rects_ignore_stretches() {
+    const plain = Fixtures.modelInputs.twoTopChainAtRest();
+    const stretched = Fixtures.modelInputs.twoTopChainAtRest();
+    stretched.state.requests.stretches = [
+      {
+        "index": 0,
+        "start": 0,
+        "end": 900
+      }
+    ];
+    const a = BarEngine.drawn(plain);
+    const b = BarEngine.drawn(stretched);
+    compare(JSON.stringify(b.pillRects), JSON.stringify(a.pillRects));
+    compare(JSON.stringify(b.groupPills), JSON.stringify(a.groupPills));
+    verify(a.pillRects.length > 0, "the chain has pills");
+    verify(JSON.stringify(b.stretches) !== JSON.stringify(a.stretches), "the stretch shows");
+  }
+
+  // While sections and widgets glide, `drawn`'s pills, group pills and
+  // section reaches are today's: the group spans the container draws (the
+  // literals below, from its code run over the rest result and these glides),
+  // merged within the bar's mergeGap, then BarPills.pillRects (an island bar's
+  // islandRects) and end reaches. The pill bar's chain widgets, the island
+  // bar's, and the pill bar's chainEdge widgets (a spacer given room splits
+  // the left group; the right section's divider faces the centre and hangs
+  // 12 px); the chainEdge case also with a pill asked to reach the bar's end
+  function test_drawn_glides_as_today() {
+    const cases = [
+      {
+        "name": "twoTop/inner chain",
+        "set": Fixtures.twoTop(),
+        "bar": "twoTop/inner",
+        "widgets": Fixtures.chainWidgets(),
+        // the left section drawn 12 px before its rest start (1) and its
+        // second widget 5 px later and 10 px shorter than at rest (126, 216)
+        "gliding": {
+          "section:left": {
+            "start": -11,
+            "length": 342
+          },
+          "widget:left:1": {
+            "start": 131,
+            "length": 206
+          }
+        },
+        // the left group runs -11 to 326; the centre's and the right's lie at rest
+        "spans": [
+          {
+            "start": -11,
+            "end": 326,
+            "section": 0
+          },
+          {
+            "start": 1199,
+            "end": 1363,
+            "section": 1
+          },
+          {
+            "start": 2405,
+            "end": 2561,
+            "section": 2
+          }
+        ],
+        "reaches": [0, 0, 0],
+        "requests": []
+      },
+      {
+        "name": "topIsland/top chain",
+        "set": Fixtures.topIsland(),
+        "bar": "topIsland/top",
+        "widgets": Fixtures.chainWidgets(),
+        // the same glides, from the left section's rest start of 16
+        "gliding": {
+          "section:left": {
+            "start": 4,
+            "length": 342
+          },
+          "widget:left:1": {
+            "start": 131,
+            "length": 206
+          }
+        },
+        "spans": [
+          {
+            "start": 4,
+            "end": 341,
+            "section": 0
+          },
+          {
+            "start": 1199,
+            "end": 1363,
+            "section": 1
+          },
+          {
+            "start": 2390,
+            "end": 2546,
+            "section": 2
+          }
+        ],
+        "reaches": [0, 0, 0],
+        "requests": []
+      },
+      {
+        "name": "twoTop/inner chainEdge",
+        "set": Fixtures.twoTop(),
+        "bar": "twoTop/inner",
+        "widgets": Fixtures.chainEdgeWidgets(),
+        // the right section drawn 12 px before its rest start (2385), and the
+        // left's spacer-split second group 5 px after its rest start (614)
+        "gliding": {
+          "section:right": {
+            "start": 2373,
+            "length": 176
+          },
+          "widget:left:2": {
+            "start": 619,
+            "length": 92
+          }
+        },
+        // the left section's two groups, the centre's, and the right's, which
+        // starts its hang (12) after the section's glided start
+        "spans": [
+          {
+            "start": 1,
+            "end": 123,
+            "section": 0
+          },
+          {
+            "start": 620,
+            "end": 712,
+            "section": 0
+          },
+          {
+            "start": 1199,
+            "end": 1363,
+            "section": 1
+          },
+          {
+            "start": 2385,
+            "end": 2549,
+            "section": 2
+          }
+        ],
+        "reaches": [0, 0, 0],
+        // a surface 2 px in from the bar's end, past the right pill's reach
+        // within the merge gap, so a stub grows there
+        "requests": [
+          {
+            "atStart": false,
+            "to": 2560,
+            "straight": false
+          }
+        ]
+      },
+      {
+        "name": "twoTop/inner joined",
+        "set": Fixtures.twoTop(),
+        "bar": "twoTop/inner",
+        // chainEdge's left (its spacer given room pushes its last widget
+        // against the centre) before chain's centre (a widget first), so the
+        // left joins the centre
+        "widgets": Object.assign(Fixtures.chainEdgeWidgets(), {
+          "center": Fixtures.chainWidgets().center
+        }),
+        // the left section drawn 12 px before its rest start (1) and its last
+        // widget 5 px after its rest offset (1102)
+        "gliding": {
+          "section:left": {
+            "start": -11,
+            "length": 1194
+          },
+          "widget:left:2": {
+            "start": 1107,
+            "length": 92
+          }
+        },
+        "spans": [
+          {
+            "start": -11,
+            "end": 111,
+            "section": 0
+          },
+          {
+            "start": 1096,
+            "end": 1188,
+            "section": 0
+          },
+          {
+            "start": 1199,
+            "end": 1363,
+            "section": 1
+          },
+          {
+            "start": 2397,
+            "end": 2561,
+            "section": 2
+          }
+        ],
+        // the centre starts 11 px past the left's last group (4 at rest: the
+        // 12 px glide less the widget's 5)
+        "reaches": [11, 0, 0],
+        "requests": []
+      }
+    ];
+    cases.forEach(c => {
+      const input = Fixtures.drawnInput(c.set, c.bar, c.widgets);
+      input.motion.gliding = c.gliding;
+      input.state.requests.endReaches = c.requests;
+      const drawn = BarEngine.drawn(input);
+      // the bars' mergeGap 4 and pillGap 5 (islandGap 5 on the island bar),
+      // Fixtures.env()'s connectorGap 24, the join reach 1.5 (tst_BarMatrix's
+      // pillRectsCases: BarContainer._pillJoinReach), the island bar's
+      // islandStart and islandEnd 11 and 2551
+      const length = Fixtures.chainLengths()[c.bar];
+      const merged = BarPills.mergeGroups(c.spans, 4);
+      const groupPills = c.bar === "topIsland/top" ? [] : BarPills.pillRects(merged, 5, 2 * 24, 1.5, length, [true, true]);
+      const pillRects = c.bar === "topIsland/top" ? BarPills.islandRects(merged, 5, 11, 2551, true) : BarPills.endReaches(groupPills, c.requests, length, 4, 24).rects;
+      compare(JSON.stringify(drawn.groupPills), JSON.stringify(groupPills), `${c.name}: groupPills`);
+      compare(JSON.stringify(drawn.pillRects), JSON.stringify(pillRects), `${c.name}: pillRects`);
+      compare(drawn.sectionReaches, c.reaches, `${c.name}: sectionReaches`);
+      verify(pillRects.length > 0, `${c.name}: has pills`);
+      verify(c.requests.length === 0 || pillRects.length > groupPills.length, `${c.name}: the request grows a stub`);
     });
   }
 
@@ -239,5 +481,114 @@ TestCase {
     const keys = Object.keys(Matrix.expected.withEnds);
     compare(Object.keys(root.layerNamespaces).join(","), keys.join(","));
     keys.forEach(key => compare(root._recordOf(key).layerNamespace, root.layerNamespaces[key], "A11 " + key));
+  }
+
+  // A segmented widget's size follows its run's cell room, the room follows
+  // its run place and the place comes from the solve it sizes: the loop
+  // breaks where the host's positioner sets its size, at polish, after the
+  // solve's write is done. The rig is the owner's binding (a registry of
+  // measures, a KeptList over one solve per change) and a stand-in host
+  // (the widget's measure sent when it changes); `boundStraight` takes the
+  // width from the room without the positioner
+  Component {
+    id: rigComponent
+    Item {
+      id: rig
+
+      required property var measures
+      required property var keptResults
+      property bool boundStraight: false
+      // The segmented widget, its measure's width left to the host, second
+      // in its run after a widget of the chain's
+      readonly property var widget: Fixtures.chainEdgeWidgets().right[2]
+      readonly property var set: {
+        const set = Fixtures.topSolid();
+        set.bars[0].style = {
+          "widgetStyle": "filled",
+          "widgetShape": "arrow",
+          "widgetGrouping": "powerline"
+        };
+        return set;
+      }
+      readonly property var barConfig: Fixtures.withEndsOf(rig.set)[0]
+      readonly property var input: {
+        const base = Fixtures.solveInput(rig.set, "topSolid/top", {
+          "left": [Fixtures.chainWidgets().left[0], rig.widget]
+        });
+        base.request.measures = base.request.measures.slice(0, 1).concat(rig.measures.values);
+        return base;
+      }
+      readonly property var _freshResults: [Object.assign({
+          "id": "top"
+        }, BarEngine.solve(rig.input))]
+      readonly property var solvedSection: rig.keptResults.items.length > 0 ? rig.keptResults.items[0].sections[0] : null
+      // The place as the host passes it, a string key
+      readonly property string _runKey: JSON.stringify({
+        "sized": rig.solvedSection?.places[1] ?? null
+      })
+      readonly property var room: BarCells.cellRoom(rig.barConfig, JSON.parse(rig._runKey), true, 0, 1, 14)
+      readonly property real cellLength: 40 + rig.room.lead + rig.room.trail
+      // What the result sizes the widget to
+      readonly property real mainSize: rig.solvedSection?.sizes[1] ?? 0
+      readonly property var layoutMeasure: Object.assign({
+        "screenName": "DP-1",
+        "barId": "top",
+        "widgetId": "left:1",
+        "section": "left",
+        "index": 1
+      }, rig.widget, {
+        "preferred": rig.boundStraight ? rig.cellLength : cells.implicitWidth,
+        "minimum": rig.boundStraight ? rig.cellLength : cells.implicitWidth
+      })
+
+      Binding {
+        target: rig.keptResults
+        property: "fresh"
+        value: rig._freshResults
+      }
+      Grid {
+        id: cells
+        Item {
+          width: rig.cellLength
+          height: 10
+        }
+      }
+      onLayoutMeasureChanged: rig.measures.set(rig, rig.layoutMeasure)
+      Component.onCompleted: rig.measures.set(rig, rig.layoutMeasure)
+    }
+  }
+
+  // The rig over a registry and a list kept, both loaded from their files
+  function _rig(boundStraight) {
+    const load = (file, props) => {
+      const component = Qt.createComponent(Qt.resolvedUrl("../qml/services/core/" + file));
+      compare(component.status, Component.Ready, component.errorString());
+      return createTemporaryObject(component, root, props);
+    };
+    return createTemporaryObject(rigComponent, root, {
+      "measures": load("OwnerRegistry.qml"),
+      "keptResults": load("KeptList.qml", {
+        "idOf": r => r.id
+      }),
+      "boundStraight": boundStraight
+    });
+  }
+
+  // The widget's size in the result settles at its measure (whole px, as
+  // sizes are) with the cell room its place gives, with no binding loop
+  // (its size grows at the positioner's polish, the place stays)
+  function test_run_place_settles_at_polish() {
+    failOnWarning(/Binding loop/);
+    const rig = root._rig(false);
+    verify(rig.room.lead + rig.room.trail > 0, "the place gives room");
+    tryCompare(rig, "mainSize", Math.floor(40 + rig.room.lead + rig.room.trail));
+  }
+
+  // The same with the width bound straight to the room: the loop the
+  // positioner breaks is there
+  function test_run_place_bound_straight_loops() {
+    ignoreWarning(/Binding loop detected/);
+    root._rig(true);
+    wait(50);
   }
 }

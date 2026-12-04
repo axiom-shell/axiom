@@ -5,7 +5,7 @@ import QtQuick
 // shared BarStyle and the bar's own style merged, every "as drawn" rule
 // applied, and the style's traits from one table (`table`). What a style
 // is lives here alone: nothing else compares a widgetStyle name. No
-// colors (BarWidgetStyle) and no geometry beyond what the look's own
+// colors (BarWidgetStyle, BarPalette) and no geometry beyond what the look's own
 // fields need (BarShapes). As drawn: an unboxed style draws rounded and
 // separate; a powerline draws as separate where there's nothing to chain (a
 // badge, tabs); a separate badge saved as a tab draws rounded; the
@@ -162,10 +162,7 @@ QtObject {
         "line": false,
         "stroke": false,
         "gradientPart": look => root._part("iconFill", 1),
-        "autoContrast": look => {
-          const mergedLook = look.grouping === "merged";
-          return root._contrast(mergedLook, mergedLook || look.split.label === "color" ? 1.3 : 3);
-        },
+        "autoContrast": look => root._splitContrast(look),
         "fallback": "filled"
       },
       "underline": {
@@ -371,8 +368,6 @@ QtObject {
     const values = root.merge(section, own);
     const style = values.widgetStyle;
     const table = root.table[style] ?? root.table.filled;
-    const thickness = barConfig?.thickness ?? null;
-    const splitCap = BarShapes.dividerCap(values.widgetShape, values.splitDivider);
     const look = {
       "values": values,
       "style": style,
@@ -380,19 +375,12 @@ QtObject {
       "textScale": values.textScale,
       "tint": values.tintOpacity / 100,
       "textColor": values.widgetTextColor,
-      "split": table.iconPart ? {
-        "icon": values.splitIcon,
-        "label": values.splitIcon === "badge" ? "none" : values.splitLabelFill,
-        "labelColor": values.splitLabelColor,
-        "cap": splitCap,
-        "room": barConfig ? BarShapes.splitRoom(values.splitIcon, splitCap, thickness, barConfig.innerPadding, barConfig.iconGap, barConfig.innerGap) : -1,
-        "badgePad": barConfig?.innerGap ?? null
-      } : null,
+      "split": root._splitOf(values, table, barConfig),
       "group": {
         "color": values.groupColor,
         "strokeColor": values.groupStrokeColor
       },
-      "gradient": values.gradient && table.colored ? [values.gradientFrom].concat(values.gradientVia ? [values.gradientVia] : [], [values.gradientTo]) : null,
+      "gradient": root._gradientColors(values, table),
       "accentLine": values.accentLine !== "none" ? {
         "side": values.accentLine,
         "color": values.accentLineColor,
@@ -432,53 +420,6 @@ QtObject {
     return look;
   }
 
-  // What a bar widget's options' x-showIf can ask of the look it sits on
-  // beyond its BarStyle values (`$bar.<name>`, context): what the user
-  // sees of the style, from its traits, so a widget's schema never lists
-  // styles. Each a function of a resolved look:
-  //   boxed           each widget sits on a box of its own (a style with
-  //                   shapes, grouping and runs)
-  //   mergedLook      neighbouring boxes share one run background (the
-  //                   grouping as drawn)
-  //   underlined      each widget has a line along one side
-  //   ownColorShows   a widget's own colors (its state colors) show at
-  //                   all: not under plain text
-  //   textColorShows  a widget's own Text color draws: its content on its
-  //                   own fill (a box whose text reads on its color, not
-  //                   merged), a split icon part, or a widget filled on
-  //                   hover; and the bar sets no text color of its own
-  //   cellsFilled     a Workspaces cell's label reads on a fill of its
-  //                   color: a box filled in it (split's cells are
-  //                   filled's), or, with Fill on hover, a hovered cell
-  readonly property var contextTraits: ({
-      "boxed": look => look.traits.boxed,
-      "mergedLook": look => look.grouping === "merged",
-      "underlined": look => look.traits.line,
-      "ownColorShows": look => look.traits.colored,
-      "textColorShows": look => look.textColor === "" && ((look.grouping !== "merged" && look.traits.box?.text === "own") || look.traits.iconPart || look.hoverFill),
-      "cellsFilled": look => {
-        const cell = look.traits.fallback ? root.traitsOf(look.traits.fallback, look) : look.traits;
-        return cell.box?.text === "own" || look.hoverFill;
-      }
-    })
-
-  // The look as `$bar.<key>` for a bar widget's options' x-showIf: its
-  // BarStyle values, with shape and grouping as drawn, and its traits as
-  // the user sees them (contextTraits)
-  function context(look) {
-    const table = root.table[look.style] ?? root.table.filled;
-    const drawn = Object.assign({}, look.values, {
-      "widgetShape": root._shapeOf(look, table),
-      "widgetGrouping": look.grouping
-    });
-    for (const name in root.contextTraits)
-      drawn[name] = root.contextTraits[name](look);
-    return Object.keys(drawn).filter(key => key !== "shadowColor" && key !== "shadowSize").reduce((context, key) => {
-      context["$bar." + key] = drawn[key];
-      return context;
-    }, {});
-  }
-
   // Grouping as drawn: a powerline draws as separate where there's
   // nothing to chain: an unboxed style, a split badge (no box), tabs
   // (each hangs from the edge; the option is hidden for them)
@@ -497,6 +438,40 @@ QtObject {
   function _shapeOf(look, table) {
     const shape = look.values.widgetShape;
     return !table.hasBox(look) && table.boxed && look.values.widgetGrouping !== "merged" && shape === "tab" ? "rounded" : shape;
+  }
+
+  // A split look's icon part and label (look.split) on a bar of
+  // `barConfig`'s geometry, or null for a style with no icon part
+  function _splitOf(values, table, barConfig) {
+    if (!table.iconPart)
+      return null;
+    const thickness = barConfig?.thickness ?? null;
+    const splitCap = BarShapes.dividerCap(values.widgetShape, values.splitDivider);
+    return {
+      "icon": values.splitIcon,
+      "label": values.splitIcon === "badge" ? "none" : values.splitLabelFill,
+      "labelColor": values.splitLabelColor,
+      "cap": splitCap,
+      "room": barConfig ? BarShapes.splitRoom(values.splitIcon, splitCap, thickness, barConfig.innerPadding, barConfig.iconGap, barConfig.innerGap) : -1,
+      "badgePad": barConfig?.innerGap ?? null
+    };
+  }
+
+  // The bar gradient's colors (look.gradient), start to end, or null: none,
+  // or a style with no color of its own to show
+  function _gradientColors(values, table) {
+    if (!values.gradient || !table.colored)
+      return null;
+    const via = values.gradientVia ? [values.gradientVia] : [];
+    return [values.gradientFrom].concat(via, [values.gradientTo]);
+  }
+
+  // What an Auto color on a split look is seen against: a merged run, or the
+  // bar, and how much it must stand out (the label's fill is a color of its
+  // own when it is "color")
+  function _splitContrast(look) {
+    const mergedLook = look.grouping === "merged";
+    return root._contrast(mergedLook, mergedLook || look.split.label === "color" ? 1.3 : 3);
   }
 
   function _part(part, alpha) {

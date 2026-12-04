@@ -41,10 +41,7 @@ QtObject {
       const out = {};
       const roles = w.roles;
       const at = order.indexOf(i);
-      const near = step => {
-        const j = at < 0 ? undefined : order[at + step];
-        return j === undefined ? null : accents[j];
-      };
+      const near = step => root._neighbour(order, accents, at, step);
       const key = root._accentKey(w);
       if (key !== null && !(key in w.set)) {
         // Its own state colors stay distinguishable from it
@@ -91,6 +88,17 @@ QtObject {
   // The field a widget's accent is in, or null
   function _accentKey(widget) {
     return Object.keys(widget.roles).find(k => widget.roles[k] === "accent") ?? null;
+  }
+
+  // The accent `step` places along from the one at `at` among the widgets
+  // that have one (`order`), or null where there is none
+  function _neighbour(order, accents, at, step) {
+    if (at < 0)
+      return null;
+    const j = order[at + step];
+    if (j === undefined)
+      return null;
+    return accents[j];
   }
 
   // The accents that stand out from the backdrop, else the three that do most

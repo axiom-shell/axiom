@@ -46,12 +46,12 @@ PanelWindow {
   }
 
   // A transparent bar facing the windows reserves Hyprland's gaps_out
-  // less than its extent (its `trim`, BarEnds.placeStack) and has no
+  // less than its extent (its `trim`, BarStacks.placeStack) and has no
   // stroke to land on: sit at its invisible inner edge instead, past the
   // reserved space by that gap (none with an inner accent line, which it
   // reserves up to). A floating bar reserves up to its islands' inner
   // side: land on their stroke, as on any other bar's. The innermost
-  // reserving bar on the edge decides (BarEnds.edgeOf's facing), where
+  // reserving bar on the edge decides (BarStacks.edgeOf's facing), where
   // the reserved space ends.
   function _margin(side, location) {
     if (ScreenEdgeManager.screenEdgeOpen(root.screen, location))

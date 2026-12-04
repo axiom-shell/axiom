@@ -121,13 +121,13 @@ QtObject {
     return BarGradient.gradientSlice(root.barConfig.palette.gradientStops, root.spotOf(item, from), root.spotOf(item, to), part.alpha);
   }
 
-  // How many steps a pulse takes (BarWidgetStyle.pulseSteps)
-  readonly property int pulseSteps: BarWidgetStyle.pulseSteps
+  // How many steps a pulse takes (BarPalette.pulseSteps)
+  readonly property int pulseSteps: BarPalette.pulseSteps
 
-  // The ladder a pulsing cell steps along (BarWidgetStyle.pulseLadder), from
+  // The ladder a pulsing cell steps along (BarPalette.pulseLadder), from
   // `look` to `muted`, in the fields `keys` names (null: all of them)
   function ladderOf(look, muted, keys) {
-    return BarWidgetStyle.pulseLadder(look, muted, BarWidgetStyle.pulseSteps, keys);
+    return BarPalette.pulseLadder(look, muted, BarPalette.pulseSteps, keys);
   }
 
   // `look` with its box, outline and line cleared (the active cell's box at
@@ -135,9 +135,9 @@ QtObject {
   // fades from it
   function cleared(look) {
     return Object.assign({}, look, {
-      "fill": BarWidgetStyle.faded(look.fill, 0),
-      "stroke": BarWidgetStyle.faded(look.stroke, 0),
-      "indicator": BarWidgetStyle.faded(look.indicator, 0)
+      "fill": BarPalette.faded(look.fill, 0),
+      "stroke": BarPalette.faded(look.stroke, 0),
+      "indicator": BarPalette.faded(look.indicator, 0)
     });
   }
 
@@ -145,6 +145,6 @@ QtObject {
   // focus mark): the gradient's there where it gives way, else its own; a
   // line, never nudged or overridden
   function activeAt(item, along, moved) {
-    return BarWidgetStyle.fieldColor(root.barConfig.palette, root.spotAt(item, along), root.colors.activeColor, true, "");
+    return BarPalette.fieldColor(root.barConfig.palette, root.spotAt(item, along), root.colors.activeColor, true, "");
   }
 }

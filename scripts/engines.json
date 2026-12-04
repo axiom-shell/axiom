@@ -14,8 +14,11 @@
       "BarBoxes",
       "BarCells",
       "BarWidgetStyle",
+      "BarPalette",
       "BarGradient",
-      "BarAutoColors"
+      "BarAutoColors",
+      "BarTabs",
+      "BarRuns"
     ],
     "owners": [
       "qml/services/ui/ScreenEdgeManager.qml",
@@ -31,12 +34,21 @@
       "qml/components/views/Settings/BarLookSample.qml",
       "qml/components/views/CustomWidgets/BarTab.qml"
     ],
+    "intakes": {
+      "solve": [
+        {
+          "from": "bar.solve",
+          "rule": "runPlacesIgnoreSizes",
+          "at": "qml/components/surfaces/bar/BarWidgetHost.qml"
+        }
+      ]
+    },
     "feeder": "ScreenEdgeManager.barEnv",
     "tables": {
       "BarEnds.endRows": {
         "kind": "ordered"
       },
-      "BarEnds.stackRanks": {
+      "BarStacks.stackRanks": {
         "kind": "rank"
       }
     },
@@ -55,9 +67,13 @@
       "case": "BarEnds.endRows",
       "rule": [
         "BarEnds",
+        "BarStacks",
         "BarLayout",
-        "BarRuns",
-        "BarTabs"
+        "BarSectionLayout",
+        "BarDrawnLayout",
+        "BarSections",
+        "BarSizes",
+        "BarPills"
       ],
       "input": "ScreenEdgeManager.barEnv",
       "output": "BarEngine.api",

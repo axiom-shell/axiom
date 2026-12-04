@@ -18,13 +18,34 @@
 //     Bar entries), env (overrides for Fixtures.env), gapsOut, islandGaps
 //     (px per edge name), hiddenOn (screen names), pinned ({ [barId]: true }) }
 //   Fixtures.withEndsInput(set)   { bars, opts }: BarEnds.withEnds' arguments
+//   Fixtures.withEndsOf(set)   the set's placed bars (BarEnds.withEnds)
 //   Fixtures.modelInput(set, screenName)   BarEngine.model's input for a
 //     set's run on one screen; Fixtures.modelInputs the rows' inputs by name
+//   Fixtures.solveInput(set, barKey, widgets)   BarEngine.solve's input for
+//     a chain bar ("<set>/<bar id>") laid out at rest with `widgets`
+//     (chainWidgets() or chainEdgeWidgets()); the rows' solve inputs are in
+//     Fixtures.modelInputs too
+//   Fixtures.drawnInput(set, barKey, widgets)   BarEngine.drawn's input over
+//     that solve's result: nothing gliding, requested or covered; the rows'
+//     drawn inputs are in Fixtures.modelInputs too
 //   Fixtures.sampleInput(rawOver, envOver)   its input for a lone sample bar
 //   Fixtures.barConfigOf(rawOver, envOver)   { barConfig, env } of bar()
 //   Fixtures.withEndsValue(bar)   the string the withEnds group records
 //   Fixtures.chainWidgets()   the widget measures the chain cases lay out
+//   Fixtures.chainEdgeWidgets()   the second chain set: spacers, a divider,
+//     an empty widget and a segmented one
 //   Fixtures.chainLengths()   each chain bar's length at rest
+//   Fixtures.measure(pref, min, priority), Fixtures.spacer(minGap)   a
+//     widget's measure and a spacer's, as the layout tests lay them out
+//   Fixtures.runContext(name, grouping, opaque, thickness)   a bar's
+//     BarRuns.context for a widget shape and grouping
+//   Fixtures.colorsClose(a, b)   whether two colours are equal to within
+//     8-bit rounding
+//   Fixtures.same(test, actual, expected, message), Fixtures.close(...)   a
+//     colour assertion on `test`, exact or to within 8-bit rounding
+//   Fixtures.handBar(location, background, extra)   an enriched bar built
+//     by hand, as far as BarEnds and BarStacks read it, and
+//     Fixtures.withBorder / Fixtures.borderless, their options
 
 var _schema = null;
 
@@ -128,9 +149,9 @@ function themeEnv(colors) {
   };
 }
 
-// The Auto color fields of the schema's widget types (BarEnrich's)
+// The Auto color fields of the schema's widget types (BarAutoFields')
 function autoColorFields() {
-  return BarEnrich.autoColorFields(schema());
+  return BarAutoFields.autoColorFields(schema());
 }
 
 function env(over) {
@@ -140,6 +161,9 @@ function env(over) {
     "widgetRadius": 8,
     "baseFontSize": 14,
     "borderWidth": 1,
+    // Appearance.connectorGap: twice the radius, the stand-in the chain
+    // cases use (end reach stub 24, pills apart 48)
+    "connectorGap": 24,
     "screenBorder": false,
     "screenMargin": 8,
     "resolve": resolve,
@@ -413,6 +437,13 @@ function withEndsInput(set) {
   };
 }
 
+// The placed bars of a set, as the host gets them: the one
+// BarEnds.withEnds call over withEndsInput
+function withEndsOf(set) {
+  const input = withEndsInput(set);
+  return BarEnds.withEnds(input.bars, input.opts);
+}
+
 // BarEngine.model's input for a bar set's run on one screen, as the live
 // owner builds it: the set's bars on `screenName`, the env with the set's
 // gaps, the set's window-rule hides and pins, no wallpaper backdrop
@@ -457,6 +488,54 @@ function sampleInput(rawOver, envOver) {
   };
 }
 
+// BarEngine.solve's input for the chain bar `barKey` ("<set>/<bar id>") of
+// `set` at rest, built from the builders alone: each widget of `widgets`
+// (by section) as the measure a host sends, its `index` its place in the
+// section, the length chainLengths()'s, the model the set's placed bars
+function solveInput(set, barKey, widgets) {
+  const id = barKey.split("/")[1];
+  const entry = set.bars.find(bar => bar.id === id);
+  return {
+    "request": {
+      "id": id,
+      "start": 0,
+      "length": chainLengths()[barKey],
+      "measures": [].concat(...Object.keys(widgets).map(section => widgets[section].map((widget, index) => Object.assign({
+            "screenName": entry.monitor,
+            "barId": id,
+            "widgetId": `${section}:${index}`,
+            "section": section,
+            "index": index
+          }, widget))))
+    },
+    "model": {
+      "bars": withEndsOf(set)
+    },
+    "env": modelInput(set, entry.monitor).env,
+    "tuning": BarEngine.tuning
+  };
+}
+
+// BarEngine.drawn's input for the bar `solveInput` lays out (same arguments):
+// its result, nothing gliding, no request, nothing covering the bar
+function drawnInput(set, barKey, widgets) {
+  return {
+    "result": BarEngine.solve(solveInput(set, barKey, widgets)),
+    "motion": {
+      "gliding": {}
+    },
+    "state": {
+      "requests": {
+        "stretches": [],
+        "endReaches": [],
+        "openings": []
+      },
+      "covered": []
+    },
+    "tuning": BarEngine.tuning
+  };
+}
+
 // topSolid's bar run as the editor's draft: no screen, no state
 function _topSolidDraft() {
   const input = modelInput(topSolid(), "DP-1");
@@ -480,6 +559,135 @@ var modelInputs = {
   "topIsland": () => modelInput(topIsland(), "DP-1"),
   "topIslandPills": () => modelInput(topIslandPills(), "DP-1"),
   "topTransparentBorder": () => modelInput(topTransparentBorder(), "DP-1"),
+  // The solve inputs, topSolid's bar at rest with the chain widgets: a
+  // request that names no bar, a second measure at one index, a hole
+  "topSolidUnknownBar": () => {
+    const input = solveInput(topSolid(), "topSolid/top", chainWidgets());
+    input.request.id = "missing";
+    return input;
+  },
+  "topSolidDuplicateIndex": () => {
+    const input = solveInput(topSolid(), "topSolid/top", chainWidgets());
+    input.request.measures.push(Object.assign({}, input.request.measures[0], {
+      "widgetId": "left:0:later"
+    }));
+    return input;
+  },
+  "topSolidHole": () => {
+    const input = solveInput(topSolid(), "topSolid/top", chainWidgets());
+    input.request.measures.filter(measure => measure.section === "right").pop().index = 3;
+    return input;
+  },
+  // A segmented widget in a run, its section joined to the right's across
+  // an empty center: chain and chainEdge widgets on topSolid's bar (BAR-37)
+  "topSolidSegmented": () => {
+    const chain = chainWidgets();
+    const edge = chainEdgeWidgets();
+    return solveInput(topSolid(), "topSolid/top", {
+      "left": [chain.left[0], edge.right[2]],
+      "center": [],
+      "right": [chain.right[1], edge.left[1]]
+    });
+  },
+  // A left section too wide for its half of the bar: its lowest priority
+  // widget is hidden (BAR-21); a long start section on a locked center,
+  // squeezed to its half beside it (BAR-22)
+  "topSolidCrowded": () => {
+    const widgets = chainWidgets();
+    Object.assign(widgets.left[1], {
+      "preferred": 3000,
+      "minimum": 3000
+    });
+    return solveInput(topSolid(), "topSolid/top", widgets);
+  },
+  "topSolidLongStart": () => {
+    const widgets = chainWidgets();
+    Object.assign(widgets.left[0], {
+      "preferred": 1250,
+      "minimum": 100
+    });
+    return solveInput(topSolid(), "topSolid/top", widgets);
+  },
+  // The top bar's request on a left bar: solve reads the length from the
+  // request alone, so a left bar 2560 long gives the top bar's numbers along
+  // the bar (BAR-24)
+  "topSolidLeftBar": () => {
+    const set = topSolid();
+    set.bars[0].edge = "left";
+    return solveInput(set, "topSolid/top", chainWidgets());
+  },
+  // The editor's preview as the host sends it (BarManager.previewLayoutOf):
+  // the lone preview bar (the bar model's record) and the left chain widgets
+  // as one section on a length with no bound (BAR-36)
+  "lonePreviewChain": () => {
+    const bar = BarEngine.model(modelInputs.lonePreview()).bars[0];
+    const input = solveInput(topSolid(), "topSolid/top", {
+      "left": chainWidgets().left
+    });
+    Object.assign(input.request, {
+      "id": bar.id,
+      "preview": true,
+      "length": Infinity
+    });
+    input.model = {
+      "bars": [bar]
+    };
+    return input;
+  },
+  // The chain widgets on the pill bar (three pills, BAR-25) and on the island
+  // bar (one island, BAR-26)
+  "twoTopChain": () => solveInput(twoTop(), "twoTop/inner", chainWidgets()),
+  "topIslandChain": () => solveInput(topIsland(), "topIsland/top", chainWidgets()),
+  // The pill bar's widgets with the right section empty and the left squeezed against the centre, so its group ends 4 px before the centre's, within the bar's mergeGap of 4: the two groups are one (BAR-23)
+  "twoTopCloseGroups": () => {
+    const widgets = chainWidgets();
+    widgets.right = [];
+    Object.assign(widgets.left[0], {
+      "preferred": 1250,
+      "minimum": 100
+    });
+    widgets.left[1].minimum = widgets.left[1].preferred;
+    return solveInput(twoTop(), "twoTop/inner", widgets);
+  },
+  // The pill bar's chain widgets as drawn, at rest (BAR-30) and with its left
+  // section drawn 12 px before its rest place, as a glide leaves it (BAR-31)
+  "twoTopChainAtRest": () => drawnInput(twoTop(), "twoTop/inner", chainWidgets()),
+  "twoTopChainGliding": () => {
+    const input = drawnInput(twoTop(), "twoTop/inner", chainWidgets());
+    const left = input.result.sections[0];
+    input.motion.gliding = {
+      "section:left": {
+        "start": left.mainPos - 12,
+        "length": left.usedLength
+      }
+    };
+    return input;
+  },
+  // The solid bar's chain widgets as drawn on a screen that starts at 1000,
+  // with an accent line and a popout of the outer bar over its left (BAR-33)
+  "topSolidChainCovered": () => {
+    const input = drawnInput(topSolid(), "topSolid/top", chainWidgets());
+    const solve = solveInput(topSolid(), "topSolid/top", chainWidgets());
+    solve.request.start = 1000;
+    input.result = BarEngine.solve(solve);
+    input.state.covered = [
+      {
+        "id": "popout:x",
+        "barId": "outer",
+        "start": 1100,
+        "end": 1300,
+        "near": 0,
+        "far": 40
+      }
+    ];
+    input.result.drawnInputs.barConfig.look.accentLine = {
+      "side": "inner",
+      "color": "accent",
+      "fade": "none",
+      "width": 2
+    };
+    return input;
+  },
   // The draft bar as the editor runs it: unexpanded (no screen)
   "topSolidDraft": () => _topSolidDraft(),
   // The editor's live lone bar: 26 px thick, along the top, standing alone
@@ -608,12 +816,86 @@ function chainWidgets() {
   };
 }
 
+// The second chain set, in the shape of chainWidgets(): what the first leaves
+// out. A spacer (a Spacer sizes 0 and fills, so it has no content and no
+// background), a divider (a Separator sized 8, a fixed size of its own
+// `size` setting: it divides and has no background), an empty widget (a text
+// widget with nothing to show: a background, no content, so it takes no
+// room) and a segmented one (it lays its parts out as the run's segments,
+// which keep their own room). The locked center's spacers take the room its
+// pinned widget leaves (centerFillWeights), a spacer given room splits a
+// group, and the right section's divider faces the center.
+function chainEdgeWidgets() {
+  const widget = (preferred, minimum, priority, hasBackground, contentAcross) => ({
+    "preferred": preferred,
+    "minimum": minimum,
+    "priority": priority,
+    "divides": false,
+    "fills": false,
+    "hasContent": true,
+    "hasBackground": hasBackground,
+    "segments": false,
+    "contentAcross": contentAcross
+  });
+  const spacer = {
+    "preferred": 0,
+    "minimum": 0,
+    "priority": 0,
+    "divides": false,
+    "fills": true,
+    "hasContent": false,
+    "hasBackground": false,
+    "segments": false,
+    "contentAcross": 26
+  };
+  const divider = {
+    "preferred": 8,
+    "minimum": 8,
+    "priority": 5,
+    "divides": true,
+    "fills": false,
+    "hasContent": true,
+    "hasBackground": false,
+    "segments": false,
+    "contentAcross": 26
+  };
+  const empty = {
+    "preferred": 0,
+    "minimum": 0,
+    "priority": 5,
+    "divides": false,
+    "fills": false,
+    "hasContent": false,
+    "hasBackground": true,
+    "segments": false,
+    "contentAcross": 14
+  };
+  const segmented = {
+    "preferred": 100,
+    "minimum": 100,
+    "priority": 5,
+    "divides": false,
+    "fills": false,
+    "hasContent": true,
+    "hasBackground": true,
+    "segments": true,
+    "contentAcross": 26
+  };
+  return {
+    "left": [widget(120, 120, 5, true, 14), spacer, widget(90, 90, 4, true, 14)],
+    "center": [spacer, widget(160, 160, 5, true, 20), spacer],
+    "right": [divider, empty, segmented, widget(60, 60, 4, false, 14)]
+  };
+}
+
 // Each chain bar's length at rest (BarContainer.length: the window's width,
 // the screen's plus each end's reach), by "<bar set>/<bar id>"
 function chainLengths() {
   return {
     // BarContainer.length: 2560 + ends.start.reach 0 + ends.end.reach 0
     "topSolid/top": 2560,
+    // BarContainer.length: 2560 + ends.start.reach 0 + ends.end.reach 0
+    "topSlidingCenter/top": 2560,
     // BarContainer.length: 2560 + ends.start.reach 1 + ends.end.reach 1
     "twoTop/inner": 2562,
     // BarContainer.length: 2560 + ends.start.reach 1 + ends.end.reach 1
@@ -621,4 +903,111 @@ function chainLengths() {
     // BarContainer.length: 2560 + ends.start.reach 1 + ends.end.reach 1
     "topTransparentBorder/top": 2562
   };
+}
+
+// A widget's measure: BarSizes' and BarSections' input
+function measure(pref, min = pref, priority = 0) {
+  return {
+    "pref": pref,
+    "min": min,
+    "priority": priority
+  };
+}
+
+// A spacer keeping `minGap`
+function spacer(minGap = 0) {
+  return {
+    "pref": minGap,
+    "min": minGap,
+    "priority": 0,
+    "divides": true,
+    "fill": true
+  };
+}
+
+// A bar's run context: its look's shape, grouping and opaque trait, its
+// sizes, the loose gap of a powerline
+function runContext(name, grouping, opaque, thickness) {
+  return BarRuns.context(bar({
+    "widgetShape": name,
+    "widgetGrouping": grouping,
+    "widgetStyle": opaque ? "filled" : "tinted",
+    "thickness": thickness ?? 30,
+    "widgetGap": 6
+  }));
+}
+
+// BarEnds' and BarStacks' options with the screen border on
+var withBorder = {
+  "border": true,
+  "borderWidth": 2,
+  "margin": 8,
+  "gapsOut": {
+    "top": 10,
+    "bottom": 10,
+    "left": 10,
+    "right": 10
+  },
+  "islandGaps": {
+    "top": 10,
+    "bottom": 10,
+    "left": 10,
+    "right": 10
+  }
+};
+
+// ...and with it off
+var borderless = Object.assign({}, withBorder, {
+  "border": false
+});
+
+// An enriched bar, as far as BarEnds and BarStacks read it: built by hand,
+// not through Fixtures.bar, since the per-case extent and trim are their own
+// inputs and deriving them through enrich would couple every row to its
+// arithmetic
+function handBar(location, background, extra) {
+  const vertical = location === "left" || location === "right";
+  const solid = background === "solid";
+  const record = Object.assign({
+    "id": location + ":" + background,
+    "enabled": true,
+    "screenName": "DP-1",
+    "depth": 30,
+    "reserveSpace": true,
+    "kind": background,
+    "solid": solid,
+    "island": background === "island" || background === "islandPills",
+    "insideBorder": !solid,
+    "floatingGap": 0,
+    "floatingGapAuto": true,
+    "trim": background === "none" ? 10 : 0,
+    "vertical": vertical,
+    // A landscape screen: the side bars lie along its shorter edges
+    "shortEdge": vertical,
+    "top": location === "top",
+    "bottom": location === "bottom",
+    "left": location === "left",
+    "right": location === "right",
+    "edgeName": location
+  }, extra ?? {});
+  return Object.assign(record, {
+    "layerNamespace": BarEnrich.layerNamespaceOf(record)
+  });
+}
+
+// Whether two colours are equal to within 8-bit rounding (a composite is
+// computed in floats)
+function colorsClose(a, b) {
+  const x = Qt.color(a), y = Qt.color(b);
+  return Math.abs(x.r - y.r) < 0.01 && Math.abs(x.g - y.g) < 0.01 && Math.abs(x.b - y.b) < 0.01;
+}
+
+// Whether a colour is the expected one, exactly, reported to `test` (a TestCase)
+function same(test, actual, expected, message) {
+  test.verify(Qt.colorEqual(actual, expected), `${message}: ${actual} != ${expected}`);
+}
+
+// Equal to within 8-bit rounding (a composite is computed in floats)
+function close(test, actual, expected, message) {
+  test.verify(colorsClose(actual, expected), `${message}: ${actual} != ${expected}`);
 }

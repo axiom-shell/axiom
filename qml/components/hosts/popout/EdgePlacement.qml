@@ -60,7 +60,7 @@ QtObject {
 
   // The bar it follows: a bar popout's own (`followWindow`, solid
   // included), or past the connected bars inside it the innermost of them,
-  // which it grows out of as an edge popout would (BarEnds.joinedFrom,
+  // which it grows out of as an edge popout would (BarStacks.joinedFrom,
   // `attachId`); else the bar on its edge other than a solid one, while it
   // shows (a bar inside the border hides under fullscreen windows; an
   // auto-hiding one counts while in place, BarWindow.inPlace)
@@ -524,7 +524,7 @@ QtObject {
     };
   }
   // A stretch in the bar's coordinates, with
-  // the pill it stands on at rest (`pill`: BarLayout.pillIndex finds it
+  // the pill it stands on at rest (`pill`: BarPills.pillIndex finds it
   // again should the bar's pills change before it's sent anew)
   function _toBarStretch(stretch) {
     const pill = root.place.pill;

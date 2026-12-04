@@ -23,19 +23,19 @@ Item {
   // Its hosts (BarWidgetHost), in order, and how many widgets it has
   required property var hosts
   required property int count
-  // Its allocation (BarLayout.allocate: offsets and sizes as laid out)
+  // Its allocation (BarSizes.allocate: offsets and sizes as laid out)
   required property var allocation
-  // Its runs and run places as drawn (BarLayout.runs, runPositions)
+  // Its runs and run places as drawn (BarSizes.runs, runPositions)
   required property var runs
   required property var places
   // Its separator marks (BarRuns.marks)
   required property var marks
   // The gap between its widgets, and its end's join to the next section:
-  // its run carried on (`chainEnd`) and the next section's widgets
-  // `joinEndReach` on
+  // its run carried on (`endChain`) and the next section's widgets
+  // `endJoinReach` on
   required property real spacing
-  required property bool chainEnd
-  required property real joinEndReach
+  required property bool endChain
+  required property real endJoinReach
   // A tab's reach across past the widgets (BarTabs.reachAcross), and the
   // reach itself (the marks centre as the tabs' content: BarTabs.tabShift)
   required property var reachAcross
@@ -62,7 +62,7 @@ Item {
         "start": 0,
         "count": 1,
         "members": [0]
-      }, root.places, root.allocation.offsets, root.allocation.sizes, root.chainEnd, root.joinEndReach)
+      }, root.places, root.allocation.offsets, root.allocation.sizes, root.endChain, root.endJoinReach)
       readonly property var first: root.hosts[_run.first] ?? null
       readonly property var last: root.hosts[_run.last] ?? null
 
@@ -105,13 +105,13 @@ Item {
       }
       // From its widget as drawn, so it moves with it
       readonly property var host: root.hosts[index] ?? null
-      readonly property real center: (host ? (root._vertical ? host.y + host.height : host.x + host.width) : 0) + (_slot.joined ? root.joinEndReach : root.spacing) / 2
+      readonly property real center: (host ? (root._vertical ? host.y + host.height : host.x + host.width) : 0) + (_slot.joined ? root.endJoinReach : root.spacing) / 2
 
       visible: _slot.shown
       style: root.barConfig.look.separators.style
       color: root.barConfig.palette.separator
       thickness: root.barConfig.look.separators.thickness
-      length: BarLayout.dividerLength(mark.style, root.barConfig.thickness)
+      length: BarShapes.dividerLength(mark.style, root.barConfig.thickness)
       vertical: root._vertical
       // Across, centred as the tabs' content is (BarTabs.tabShift)
       readonly property real _shift: BarTabs.tabShift(root.tabReach, root._outerFar)
