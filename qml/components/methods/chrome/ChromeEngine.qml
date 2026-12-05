@@ -3,15 +3,15 @@ import QtQuick
 
 // Role: what chrome draws is made of: a surface's outline and the screen
 // border's frame, the paint order and who draws a shape (pure). Hosts apply
-// the answers (hosts/popout); the backing window draws them.
+// the answers (hosts/chrome, and EdgePlacement in hosts/popout); the backing
+// window draws them.
 //
 // Inputs: `opening` takes the stretch of a stroke to leave open and the
 // radius a surface curves into it with at each end; `filletMargin` a stroke
 // width and a fillet radius; `strokeHoleAcross` a stroke's width and its edge
 // at the smaller coordinate across it; all in px.
 //
-// Stages: none yet, extras only (`opening`, `filletMargin`, `strokeHoleAcross`); the kits SurfaceOutline,
-// FrameOutline, PaintOrder and BackingRule are still read directly.
+// Stages: none yet, extras only (`opening`, `filletMargin`, `strokeHoleAcross`).
 //
 // Invariants: openings and fillet margins fall on whole pixels, so a
 // surface's item, fillet ends and walls sit on whole pixels with its content.

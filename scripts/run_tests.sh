@@ -55,7 +55,9 @@ else
 fi
 
 # The pixel tests the engine manifests list (paths from the tree's root)
-mapfile -t pixel < <(python3 "$root/scripts/manifests.py" --pixel-tests)
+pixel=()
+pixel_out="$(python3 "$root/scripts/manifests.py" --pixel-tests)"
+[ -z "$pixel_out" ] || mapfile -t pixel <<<"$pixel_out"
 # Whether `input` is a listed pixel test or the folder holding one
 is_pixel() {
   local p
@@ -110,7 +112,8 @@ done
 for p in "${pixel[@]}"; do
   name="$(basename "$p" .qml)"
   if [ $# -eq 0 ] || printf '%s\n' "$@" | grep -qx "${name#tst_}"; then
-    QT_SCALE_FACTOR=1.25 run_one "$root/$p" "$layout_tree"
+    case "$p" in tests/*) t="$tree/pure" ;; *) t="$layout_tree" ;; esac
+    QT_SCALE_FACTOR=1.25 run_one "$root/$p" "$t"
   fi
 done
 
