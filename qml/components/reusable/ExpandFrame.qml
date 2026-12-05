@@ -20,8 +20,8 @@ Item {
   property var from: null
   // The room left around the grown box
   property real inset: Widget.spacing
-  // Grown to the frame (false while opening from, or shrinking back into,
-  // `from`)
+  // Growing or grown (false from collapse() until the next open(), and on
+  // the tick open() puts the box on `from`)
   readonly property bool shown: root._grown
   // The children: at the grown box's place
   default property alias content: slot.data
