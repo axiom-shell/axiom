@@ -9,7 +9,8 @@ import qs.components.content.base
 // A box over a dimmed page, for a form or a list that belongs to the page
 // (Keybinds' presets): a modal ModalCard with a header (`title`) and
 // a close button, centred on its parent and capped by it (`sheetWidth` and
-// `sheetHeight` are what it asks for). It opens while `shown` and asks to
+// `sheetHeight` are what it asks for); with an `anchorRect` it sits under
+// that rect instead, kept inside the parent. It opens while `shown` and asks to
 // close (`closeRequested`) on Escape, a press outside it and its close
 // button; the page owns whether it is shown, and builds the sheet only while
 // it is (a StreamedLoader with `wanted`), so nothing hangs about hidden.
@@ -23,16 +24,23 @@ Popup {
   // The size it asks for; the parent's size caps it
   property real sheetWidth: root.implicitWidth
   property real sheetHeight: root.implicitHeight
+  // A rect in the parent's pixels to sit under (left edges aligned, or right
+  // edges where it would run past the parent's right); empty, the default,
+  // centres the sheet
+  property rect anchorRect: Qt.rect(0, 0, 0, 0)
   default property alias content: body.data
 
   // Escape, a press outside and the close button
   signal closeRequested
 
   // -- Implementation --
-  width: Math.min(root.sheetWidth, root.parent?.width ?? root.sheetWidth)
-  height: Math.min(root.sheetHeight, root.parent?.height ?? root.sheetHeight)
-  x: ((root.parent?.width ?? root.width) - root.width) / 2
-  y: ((root.parent?.height ?? root.height) - root.height) / 2
+  readonly property bool _anchored: root.anchorRect.width > 0 || root.anchorRect.height > 0
+  readonly property real _parentWidth: root.parent?.width ?? root.sheetWidth
+  readonly property real _parentHeight: root.parent?.height ?? root.sheetHeight
+  width: Math.min(root.sheetWidth, root._anchored ? root._parentWidth - Widget.spacing * 2 : root._parentWidth)
+  height: Math.min(root.sheetHeight, root._anchored ? root._parentHeight - Widget.spacing * 2 : root._parentHeight)
+  x: root._anchored ? Math.max(Widget.spacing, Math.min(root._parentWidth - Widget.spacing - root.width, root.anchorRect.x + root.width > root._parentWidth ? root.anchorRect.x + root.anchorRect.width - root.width : root.anchorRect.x)) : (root._parentWidth - root.width) / 2
+  y: root._anchored ? Math.max(Widget.spacing, Math.min(root._parentHeight - Widget.spacing - root.height, root.anchorRect.y + root.anchorRect.height + Widget.spacing)) : (root._parentHeight - root.height) / 2
   modal: true
   focus: true
   padding: Widget.padding

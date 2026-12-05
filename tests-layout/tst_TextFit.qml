@@ -1565,12 +1565,11 @@ TestCase {
       compare(t.lineCount, 1);
   }
 
-  // The tools' right edge is the same whatever the title, and whether or
-  // not Save and Discard are showing
-  function test_work_area_tools_right_edge_is_pinned() {
+  // A title never moves the tools; Save and Discard take room only while
+  // they show (the divider before them too), so the tools move left then
+  function test_work_area_tools_move_with_save() {
     harness.configure({});
-    const edges = [];
-    for (const [title, dirty] of [["Widgets", true], ["Widgets", false], ["A much longer editor title than that", true], ["A much longer editor title than that", false]]) {
+    const probeEdge = (title, dirty) => {
       const area = createTemporaryObject(workAreaToolsComp, root, {
         "width": 900,
         "height": 300,
@@ -1580,9 +1579,26 @@ TestCase {
       waitForRendering(area);
       const probe = find(area, it => it.objectName === "undoProbe", [])[0];
       verify(probe);
-      edges.push(probe.mapToItem(area, 0, 0).x + probe.width);
-    }
-    for (const e of edges)
-      verify(Math.abs(e - edges[0]) < 0.5, `right edges ${edges}`);
+      return {
+        "edge": probe.mapToItem(area, 0, 0).x + probe.width,
+        "area": area,
+        "separator": find(area, it => it.backTone !== undefined && it.strong !== undefined && it.accent !== undefined, [])[0]
+      };
+    };
+    const short = "Widgets";
+    const long = "A much longer editor title than that";
+    const cleanShort = probeEdge(short, false);
+    const cleanLong = probeEdge(long, false);
+    const dirtyShort = probeEdge(short, true);
+    const dirtyLong = probeEdge(long, true);
+    verify(Math.abs(cleanShort.edge - cleanLong.edge) < 0.5, "clean: a title moves the tools");
+    verify(Math.abs(dirtyShort.edge - dirtyLong.edge) < 0.5, "dirty: a title moves the tools");
+    verify(Math.abs(cleanShort.edge - (900 - Widget.padding)) <= 1, `clean edge ${cleanShort.edge}`);
+    verify(cleanShort.separator, "the separator");
+    verify(!cleanShort.separator.visible, "separator shown while clean");
+    verify(dirtyShort.separator.visible, "separator hidden while dirty");
+    const actions = find(dirtyShort.area, it => it.fullWidth !== undefined && it.canReset !== undefined, [])[0];
+    verify(actions);
+    verify(cleanShort.edge - dirtyShort.edge >= actions.fullWidth - 0.5, `moved ${cleanShort.edge - dirtyShort.edge}, Save + Discard ${actions.fullWidth}`);
   }
 }
