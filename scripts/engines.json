@@ -128,7 +128,9 @@
     },
     "tests": {
       "rows": "tests/chrome/Rows.js",
-      "golden": {},
+      "golden": {
+        "ChromeMatrix": "tests/chrome/Matrix.js"
+      },
       "timeline": "",
       "sweep": [],
       "pixel": []
