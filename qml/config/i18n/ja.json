@@ -4392,7 +4392,6 @@
     "This widget runs no commands": "",
     "A Waybar module: its exec runs as the widget's script.": "",
     "They run when the widget is shown, as you set it up here.": "",
-    "Import a widget…": "",
     "Copy this widget to share": "",
     "Copied. It runs {0}: send those files by hand.": "",
     "Copied.": "",
@@ -4718,6 +4717,8 @@
     "The workspace every monitor starts on: the middle of its workspaces (the middle cell of a grid), or its first.": "",
     "No emoji list: run scripts/gen_emoji.py": "",
     "Run scripts/gen_emoji.py": "",
-    "Used on {0}": ""
+    "Used on {0}": "",
+    "Blank": "",
+    "From a template": ""
   }
 }

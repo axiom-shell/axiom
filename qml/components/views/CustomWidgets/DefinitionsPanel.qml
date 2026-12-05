@@ -3,12 +3,11 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services.apps
-import qs.components.methods
 import qs.components.reusable
 import qs.components.views.base
 
 // Custom widgets page, left: the definitions (select, duplicate, remove) and
-// New, which opens its chooser (a bar text, an interactive card, a known
+// New, which opens the New sheet (a blank widget, a template or a known
 // script, an import). The selected one's script is on the Data tab.
 Item {
   id: root
@@ -49,55 +48,9 @@ Item {
         }
       }
 
-      // The New flow: what kind of widget (a chooser, not a blank one at
-      // once)
       AddEntryButton {
-        id: newButton
         text: I18n.tr("New custom widget")
-        onClicked: newMenu.openAt(newButton, 0, newButton.height)
-      }
-
-      StyledContextMenu {
-        id: newMenu
-        parent: root
-        // Known scripts: names declared in CustomWidgetData.scriptPresets
-        items: [
-          {
-            "id": "bar",
-            "icon": "text_fields",
-            "text": I18n.tr("Bar text from a script")
-          },
-          {
-            "id": "card",
-            "icon": "dashboard_customize",
-            "text": I18n.tr("Interactive card")
-          },
-          {
-            "id": "script",
-            "icon": "auto_awesome",
-            "text": I18n.tr("From a known script"),
-            "submenu": CustomWidgetData.scriptPresets.map((preset, index) => ({
-                  "id": "preset:" + index,
-                  "icon": preset.icon,
-                  "text": I18n.tr(preset.name)
-                }))
-          },
-          {
-            "id": "import",
-            "icon": "input",
-            "text": I18n.tr("Import a widget…")
-          }
-        ]
-        onTriggered: id => {
-          if (id === "bar")
-            root.editor.addBlank();
-          else if (id === "card")
-            root.editor.openGallery();
-          else if (id === "import")
-            root.editor.openImport();
-          else if (id.startsWith("preset:"))
-            root.editor.addScript(CustomWidgetData.scriptPresets[Number(id.slice(7))]);
-        }
+        onClicked: CustomWidgetsManager.page.openSheet("new", "blank")
       }
     }
   }

@@ -8,7 +8,7 @@ import qs.components.methods
 import qs.components.reusable
 import qs.components.content.parts.custom
 
-// Custom widgets page, the inspector pane while picking a template for an
+// Custom widgets page, the New sheet's From a template tab, for an
 // interactive card: each one drawn from its own sample (CustomWidgetData.
 // galleryPresets have a sample per screen (all but Daily habits have no
 // command), so they preview before any script exists). A click adds it and opens it on the Module tab, at its first
@@ -65,7 +65,7 @@ ColumnLayout {
       implicitHeight: Widget.smallHeight
       iconText: "close"
       text: I18n.tr("Cancel")
-      onClicked: root.editor.gallery = false
+      onClicked: CustomWidgetsManager.page.closeSheet()
     }
 
     // By count over the shipped templates

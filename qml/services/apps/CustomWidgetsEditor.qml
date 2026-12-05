@@ -368,8 +368,6 @@ QtObject {
 
   function selectDefinition(index) {
     root.selectedIndex = Math.max(0, Math.min(index, root.items.length - 1));
-    root.importing = false;
-    root.gallery = false;
     root.copyNote = "";
     root.actionLog = [];
     root.editingAction = "";
@@ -672,6 +670,7 @@ QtObject {
     local.items.push(ConfigManager.withDefaults(base, "CustomWidget"));
     root._apply();
     root.selectDefinition(local.items.length - 1);
+    root.page.closeSheet();
   }
 
   // A preset's English texts in the user's language: the typed texts, labels and
@@ -711,23 +710,7 @@ QtObject {
     });
   }
 
-  // The Import form (ImportForm) or the template gallery (GalleryForm) is
-  // open in the inspector pane, instead of the tabs
-  property bool importing: false
-  property bool gallery: false
-  readonly property bool formOpen: root.importing || root.gallery
-
-  function openImport() {
-    root.gallery = false;
-    root.importing = true;
-  }
-
-  function openGallery() {
-    root.importing = false;
-    root.gallery = true;
-  }
-
-  // The New flow's ends (the chooser, DefinitionsPanel): a blank widget for
+  // The New sheet's ends (NewWidgetSheet): a blank widget for
   // a bar text from a script, on the Data tab
   function addBlank() {
     const name = CustomWidgetData.freeName(I18n.tr("Custom widget"), root.items.map(item => item.name));
@@ -771,10 +754,9 @@ QtObject {
   // Adds the definitions an Import form read and confirmed (a shared
   // widget's, or a Waybar module's: CustomWidgetData.readImport), each with
   // a fresh id and as it is (no translation of its texts), selecting the
-  // last, and closes the form. A schema error shows when the page saves
+  // last. A schema error shows when the page saves
   function importDefinitions(definitions) {
     definitions.forEach(def => root.add(def, false));
-    root.importing = false;
   }
 
   // Puts the selected definition on the clipboard as Copy's wrapper

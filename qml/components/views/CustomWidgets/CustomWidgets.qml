@@ -10,8 +10,8 @@ import qs.components.views.base
 // The Custom widgets page (`qml/components/methods/CustomWidgetData.qml`): the
 // definitions on the left; on the right its data (the script, its output,
 // and which part of it each field reads), its
-// bar look, its module and Help, each a tab (or, while adding, the Import
-// form or the template gallery). Edits go through
+// bar look, its module and Help, each a tab. New opens the New sheet
+// (NewWidgetSheet: Blank, From a template, Import) over it. Edits go through
 // CustomWidgetsManager.editor's draft and show live on the bars and pages.
 // The tool-page precedent (docs/recipes/tool-page.md copies it): one shape for
 // every tool page, `[ListPane] [WorkArea over Inspector | Inspector]` on
@@ -53,7 +53,7 @@ BaseView {
       onReset: root.editor.reset()
       // Undo/Redo for every tab: the one history is the definition's
       headerTools: UndoRedoButtons {
-        visible: root.editor.selected !== null && !root.editor.formOpen
+        visible: root.editor.selected !== null
         canUndo: root.editor.elements.canUndo
         canRedo: root.editor.elements.canRedo
         onUndo: root.editor.elements.undo()
@@ -61,11 +61,11 @@ BaseView {
       }
       tabMarked: root.editor.changedTabs
 
-      tabModel: (root.editor.selected !== null || root.editor.tab === 3) && !root.editor.formOpen ? root.tabNames : []
+      tabModel: (root.editor.selected !== null || root.editor.tab === 3) ? root.tabNames : []
       tabIndex: root.editor.tab
       onTabClicked: index => root.editor.selectTab(index)
 
-      emptyKind: root.editor.selected !== null || root.editor.formOpen || root.editor.tab === 3 ? "" : root.editor.items.length === 0 ? "none" : "select"
+      emptyKind: root.editor.selected !== null || root.editor.tab === 3 ? "" : root.editor.items.length === 0 ? "none" : "select"
       emptyIcon: root.editor.items.length === 0 ? "widgets" : ""
       emptyText: root.editor.items.length === 0 ? I18n.tr("No custom widgets yet") : I18n.tr("Select a custom widget to edit it")
       emptyActionText: I18n.tr("How custom widgets work")
@@ -73,7 +73,7 @@ BaseView {
       emptyHint: root.editor.items.length === 0 ? I18n.tr("Add a custom widget on the left: point it at a script, then pick what its output shows on the bar and in its module.") : ""
 
       pinned: Loader {
-        active: root.editor.selected !== null && !root.editor.formOpen
+        active: root.editor.selected !== null
         visible: active
         Layout.fillWidth: true
 
@@ -129,21 +129,13 @@ BaseView {
         id: tabs
         Layout.fillWidth: true
         Layout.preferredHeight: tabs.childrenRect.height
-        key: root.editor.importing ? "import" : root.editor.gallery ? "gallery" : root.editor.tab === 3 ? "help" : root.editor.selected !== null ? root.editor.tab + ":" + root.editor.selectedId : ""
-        sourceComponent: root.editor.importing ? importForm : root.editor.gallery ? galleryForm : root.editor.tab === 3 ? helpTab : root.editor.tab === 1 ? barTab : root.editor.tab === 2 ? moduleTab : dataTab
+        key: root.editor.tab === 3 ? "help" : root.editor.selected !== null ? root.editor.tab + ":" + root.editor.selectedId : ""
+        sourceComponent: root.editor.tab === 3 ? helpTab : root.editor.tab === 1 ? barTab : root.editor.tab === 2 ? moduleTab : dataTab
       }
 
       Component {
         id: helpTab
         CustomWidgetsHelp {}
-      }
-      Component {
-        id: galleryForm
-        GalleryForm {}
-      }
-      Component {
-        id: importForm
-        ImportForm {}
       }
 
       Component {
@@ -162,6 +154,19 @@ BaseView {
           grid: root.grid
           availableHeight: pane.bodyHeight
         }
+      }
+    }
+
+    // The New sheet, built only while open (CustomWidgetsManager.page); the
+    // loader covers the right pane, so the sheet is centred on it
+    StreamedLoader {
+      anchors.fill: parent
+      wanted: CustomWidgetsManager.page.sheet === "new"
+      label: "new custom widget"
+
+      sourceComponent: NewWidgetSheet {
+        sheetWidth: pane.width - Widget.padding * 4
+        sheetHeight: pane.height * 0.8
       }
     }
   }
