@@ -380,8 +380,8 @@ BaseView {
       label: "new custom widget"
 
       sourceComponent: NewWidgetSheet {
-        sheetWidth: frame.width - Widget.padding * 4
-        sheetHeight: frame.height * 0.8
+        sheetWidth: Widget.textPx(560)
+        sheetHeight: Widget.textPx(600)
       }
     }
 
@@ -393,8 +393,8 @@ BaseView {
 
       sourceComponent: PageSheet {
         title: I18n.tr("Help")
-        sheetWidth: frame.width - Widget.padding * 4
-        sheetHeight: frame.height * 0.8
+        sheetWidth: Widget.textPx(560)
+        sheetHeight: Widget.textPx(600)
         onCloseRequested: root.page.closeSheet()
 
         StyledScrollView {

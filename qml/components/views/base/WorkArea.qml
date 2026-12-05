@@ -82,9 +82,7 @@ Surface {
           Layout.preferredHeight: Widget.height / 2
           Layout.preferredWidth: Style.dividerWidth
           Layout.alignment: Qt.AlignVCenter
-          // Kept in place (faded) while clean, so the tools don't shift
-          visible: root.showActions && (undoRow.visible || toolsRow.visible)
-          opacity: root.dirty ? 1 : 0
+          visible: root.showActions && root.dirty && (undoRow.visible || toolsRow.visible)
         }
       ]
     }

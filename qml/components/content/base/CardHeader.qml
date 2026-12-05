@@ -8,7 +8,7 @@ import qs.config
 // Discard only with `canReset`) buttons for whichever service owns the panel's pending edits. Items
 // placed inside sit just after the title (`leadingTools` sit before the icon,
 // `trailingTools` at the right, before the buttons). The title elides and the buttons
-// drop to icons when the row is too narrow.
+// drop to icons when the row is too narrow. The buttons take room only while they show.
 Item {
   id: root
   property string title
@@ -114,16 +114,19 @@ Item {
     RowLayout {
       id: trailingToolsRow
       visible: children.length > 0
+      // The gap before the empty slot taken back (a negative margin on the
+      // slot itself is clamped to nothing), only while the slot shows
+      Layout.rightMargin: root.showActions && actions.implicitWidth === 0 ? -Widget.spacing : 0
       spacing: Widget.spacing / 2
     }
 
-    // With tools at the right the Save / Discard slot keeps its full size
-    // while they are hidden, so the tools' right edge never moves with
-    // `dirty`, the title or `compact`'s width
+    // As wide as the buttons showing (0 while hidden), so the tools at the right move left when they
+    // show and back when they hide. Never hidden on that width: its buttons
+    // would read hidden and it would stay so
     Item {
       id: actionsSlot
       visible: root.showActions
-      Layout.preferredWidth: trailingToolsRow.visible ? Math.ceil(actions.compact ? Widget.height * 2 + actions.spacing : actions.fullWidth) : actions.implicitWidth
+      Layout.preferredWidth: actions.implicitWidth
       Layout.preferredHeight: actions.implicitHeight
       implicitWidth: actions.implicitWidth
 

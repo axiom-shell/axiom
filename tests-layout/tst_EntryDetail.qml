@@ -11,7 +11,8 @@ import qs.components.views.base
 // and Escape asking to leave (Escape not while a PageSheet over it takes it
 // first), and a shrink into whatever `from` is when collapse() is called. A
 // TitledCard with nothing in `headerLeadingTools` has the header of one
-// without.
+// without. Save and Discard take header room only while they show: the
+// header's tools sit at its right edge and move left when they show.
 TestCase {
   id: root
 
@@ -68,6 +69,16 @@ TestCase {
       title: "Sheet"
       sheetWidth: 200
       sheetHeight: 100
+    }
+  }
+
+  Component {
+    id: toolProbeComp
+
+    Item {
+      objectName: "toolProbe"
+      implicitWidth: 30
+      implicitHeight: 20
     }
   }
 
@@ -187,5 +198,46 @@ TestCase {
     verify(titleOf(plain) && titleOf(empty));
     compare(headerOf(empty).height, headerOf(plain).height, "header height");
     compare(titleOf(empty).mapToItem(empty, 0, 0).x, titleOf(plain).mapToItem(plain, 0, 0).x, "title x");
+  }
+
+  // The space between the tools' right edge and their header's
+  function toolsGap(host) {
+    const header = find(host, it => it.showActions !== undefined && it.leadingTools !== undefined);
+    const probe = find(host, it => it.objectName === "toolProbe");
+    verify(header && probe);
+    return header.width - (probe.mapToItem(header, 0, 0).x + probe.width);
+  }
+
+  // The tools' right edge in their header, with Save hidden, shown and hidden again
+  function checkToolsMoveWithSave(host) {
+    const gap = () => toolsGap(host);
+    tryVerify(() => Math.abs(gap()) <= 1, 1000, `clean gap ${gap()}`);
+    host.dirty = true;
+    tryVerify(() => gap() >= 40, 1000, `dirty gap ${gap()}`);
+    host.dirty = false;
+    tryVerify(() => Math.abs(gap()) <= 1, 1000, `clean again gap ${gap()}`);
+  }
+
+  function test_detail_tools_move_with_save() {
+    const detail = make();
+    detail.headerTools = [toolProbeComp.createObject(detail)];
+    checkToolsMoveWithSave(detail);
+  }
+
+  function test_card_tools_move_with_save() {
+    harness.configure({});
+    const card = createTemporaryObject(cardComp, root, {
+      "headerTools": [toolProbeComp.createObject(root)]
+    });
+    checkToolsMoveWithSave(card);
+  }
+
+  function test_card_tools_flush_without_actions() {
+    harness.configure({});
+    const card = createTemporaryObject(cardComp, root, {
+      "headerTools": [toolProbeComp.createObject(root)],
+      "showActions": false
+    });
+    tryVerify(() => Math.abs(toolsGap(card)) <= 1, 1000, `gap ${toolsGap(card)}`);
   }
 }
