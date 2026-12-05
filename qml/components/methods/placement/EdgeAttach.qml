@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import qs.components.methods
 
 // Where a box that grows out of a screen edge goes along it: bar popouts,
 // edge popouts (the launcher, OSDs, floating edge menus) and anything else
@@ -38,7 +39,7 @@ import QtQuick
 // - At an end with nothing to join (another bar on the perpendicular
 //   edge, an integrated menu's strip) the caller may set a wall: where
 //   the surface stops, its fillet included, and it never joins that
-//   edge. SurfaceContext.frame puts it a fillet short of where windows
+//   edge. SurfaceContext.sides puts it a fillet short of where windows
 //   start, so the box stands on the windows line, its fillet past it,
 //   shrunk to the room left before the frame's corner
 //   (SurfaceContext.wallFillet).
@@ -50,24 +51,12 @@ import QtQuick
 QtObject {
   id: root
 
-  // Room a side wall's fillet takes along the edge: its arc's run, from
-  // where it leaves the stroke it grows from to the wall's stroke centre
-  // (SurfaceOutline), so nothing straight of its own runs on along that
-  // stroke past it; 0 when the radius is too tight for one (see
-  // SurfaceOutline.metrics' `sharp`). Rounded up to a whole pixel so a
-  // surface's item, fillet ends and walls sit on whole pixels with its
-  // content; the arc keeps its place, a straight run of under a pixel
-  // leading into it
-  function filletMargin(stroke, radius) {
-    return radius < stroke / 2 ? 0 : Math.ceil(radius - stroke / 2);
-  }
-
   // Each end's fillet margin, from the end's own fillet radius
   // (`startFillet`/`endFillet`, else `radius`)
   function _filletMargins(s) {
     return {
-      "start": root.filletMargin(s.stroke, s.startFillet ?? s.radius),
-      "end": root.filletMargin(s.stroke, s.endFillet ?? s.radius)
+      "start": SurfaceOutline.filletMargin(s.stroke, s.startFillet ?? s.radius),
+      "end": SurfaceOutline.filletMargin(s.stroke, s.endFillet ?? s.radius)
     };
   }
 
@@ -181,7 +170,7 @@ QtObject {
       return root._offPills(s, modes[0], modes[0] === "merged" ? !!s.straightMerged : !!s.straight);
     if (modes[0] === "between") {
       const free = root._offPills(s, "between", !!s.straightMerged);
-      if (root._clearOf(pills, free, root.filletMargin(s.stroke, s.radius) * 2, s.merge ?? 0))
+      if (root._clearOf(pills, free, SurfaceOutline.filletMargin(s.stroke, s.radius) * 2, s.merge ?? 0))
         return free;
     }
     return root._onPill(s, pills, root.pillAt(pills, s.centre, true), !s.island);
@@ -479,6 +468,18 @@ QtObject {
         "startJoined": startJoined,
         "endJoined": endJoined
       } : null
+    };
+  }
+
+  // Where a spot dragged to (0-1 from the top left) attaches: the edge nearest it as `edgeName` (the input's, while the spot is as near it), `along` and `across` (0-0.5) it, and `detached` once `across` reaches `tuning.attachSnap`, for a surface that floats: `{ edgeName, along, across, detached, rule }`
+  function attachSnap(input, tuning) {
+    const p = ScreenEdge.spotPlace(input.spot.x, input.spot.y, input.edgeName);
+    return {
+      "edgeName": p.edge,
+      "along": p.along,
+      "across": p.across,
+      "detached": input.floats && p.across >= tuning.attachSnap,
+      "rule": "attachSnap"
     };
   }
 }

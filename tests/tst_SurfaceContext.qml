@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import qs.components.methods
+import qs.components.methods.placement
 import "flat/SurfaceContext.js" as Rows
 
 TestCase {
@@ -142,9 +143,9 @@ TestCase {
 
   function test_margins() {
     // gap 48, stroke 2, radius 24
-    compare(SurfaceContext.filletMargin(false, 2, 24), 23);
-    compare(SurfaceContext.filletMargin(true, 2, 24), 0);
-    compare(SurfaceContext.filletMargin(false, 4, 1), 0);
+    compare(SurfaceContext.ownFilletMargin(false, 2, 24), 23);
+    compare(SurfaceContext.ownFilletMargin(true, 2, 24), 0);
+    compare(SurfaceContext.ownFilletMargin(false, 4, 1), 0);
     compare(SurfaceContext.endRoom(false, true, 2, 24), 47);
     compare(SurfaceContext.endRoom(false, false, 2, 24), 23);
     compare(SurfaceContext.endRoom(true, false, 2, 24), 0);
@@ -341,7 +342,7 @@ TestCase {
     compare(SurfaceContext.openingOrNull(0.5, 100, 22.5, 22.5), SurfaceContext.opening(0.5, 100, 22.5, 22.5));
   }
 
-  // -- frame() / layout(): one surface on an edge, any host --
+  // -- sides() / layout(): one surface on an edge, any host --
 
   // A 1000 px edge, border on (2 px stroke, radius 12, gap 24), the
   // perpendicular edges' inner sides 20 px in, windows starting there
@@ -379,10 +380,10 @@ TestCase {
   }
 
   function test_frame_border() {
-    const f = SurfaceContext.frame(params());
+    const f = SurfaceContext.sides(params());
     const room = SurfaceContext.endRoom(false, true, 2, 12);
-    compare(f.lo, 20 + room);
-    compare(f.hi, 1000 - 20 - room);
+    compare(f.startLimit, 20 + room);
+    compare(f.endLimit, 1000 - 20 - room);
     // Joined ends sit on the strokes' outer edges
     compare(f.joinStart, 18);
     compare(f.joinEnd, 982);
@@ -397,7 +398,7 @@ TestCase {
           "bar": null
         })
       });
-    const f = SurfaceContext.frame(params({
+    const f = SurfaceContext.sides(params({
       "border": false,
       "start": bare(),
       "end": bare()
@@ -410,7 +411,7 @@ TestCase {
   function test_frame_wall_where_windows_start() {
     // A transparent bar on the start side: a wall at its reserved line
     // plus gaps_out, never nearer than its frame line
-    const f = SurfaceContext.frame(params({
+    const f = SurfaceContext.sides(params({
       "start": side("none", {
         "frame": 40,
         "reserved": 34
@@ -418,8 +419,8 @@ TestCase {
     }));
     verify(!f.startEnd.joins);
     // The box in line with the windows, its fillet past them
-    const fm = SurfaceContext.filletMargin(false, 2, 12);
-    compare(f.lo, 44);
+    const fm = SurfaceContext.ownFilletMargin(false, 2, 12);
+    compare(f.startLimit, 44);
     compare(f.wallStart, 44 - fm);
     // Its window reaches back over the reserved space to hold that fillet
     compare(f.startEnd.strokeInset, Math.ceil(34 - (44 - fm)));
@@ -429,8 +430,8 @@ TestCase {
   function test_frame_wall_window_holds_the_fillet() {
     // Windows start just past a transparent bar: the fillet starts over
     // its reserved space, and the window reaches back to it
-    const fm = SurfaceContext.filletMargin(false, 2, 12);
-    const f = SurfaceContext.frame(params({
+    const fm = SurfaceContext.ownFilletMargin(false, 2, 12);
+    const f = SurfaceContext.sides(params({
       "start": side("none", {
         "frame": 60,
         "reserved": 60,
@@ -438,7 +439,7 @@ TestCase {
         "corner": 14
       })
     }));
-    compare(f.lo, 66);
+    compare(f.startLimit, 66);
     compare(f.wallStart, 66 - fm);
     compare(f.startEnd.strokeInset, 60 - (66 - fm));
   }
@@ -677,14 +678,14 @@ TestCase {
       "radius": data.radius,
       [data.side]: side("none", data.wall)
     }, data.over ?? {}));
-    const f = SurfaceContext.frame(p);
+    const f = SurfaceContext.sides(p);
     const end = data.side === "start" ? f.startEnd : f.endEnd;
     const at = d => data.side === "start" ? d : 1000 - d;
     compare(end.kind, "wall");
     compare(end.line, data.want.line);
     compare(end.fillet, data.want.fillet);
     compare(end.rule, data.want.rule);
-    compare(data.side === "start" ? f.lo : f.hi, at(data.want.line));
+    compare(data.side === "start" ? f.startLimit : f.endLimit, at(data.want.line));
     compare(data.side === "start" ? f.wallStart : f.wallEnd, at(data.want.wall));
     compare(end.strokeInset, data.want.strokeInset);
     if (data.want.layout !== undefined) {
@@ -703,7 +704,7 @@ TestCase {
 
   // The other end of a surface keeps its radius whole
   function test_frame_other_ends_keep_the_radius() {
-    const f = SurfaceContext.frame(params({
+    const f = SurfaceContext.sides(params({
       "stroke": 1,
       "radius": 26,
       "start": side("none", {
@@ -726,7 +727,7 @@ TestCase {
     const transparent = Object.assign(bar("none"), {
       "depth": 30
     });
-    const f = SurfaceContext.frame(params({
+    const f = SurfaceContext.sides(params({
       "bar": transparent,
       "start": side(null, {
         "reserved": 0,
@@ -739,8 +740,8 @@ TestCase {
       })
     }));
     verify(!f.startEnd.joins && !f.endEnd.joins);
-    compare(f.lo, 20);
-    compare(f.hi, 1000 - 44);
+    compare(f.startLimit, 20);
+    compare(f.endLimit, 1000 - 44);
     compare(f.wallEnd, undefined);
     // No fillet to hold: its window reaches back no further
     compare(f.startEnd.strokeInset, 0);
@@ -748,7 +749,7 @@ TestCase {
   }
 
   function test_frame_held_keeps_its_gaps() {
-    const f = SurfaceContext.frame(params({
+    const f = SurfaceContext.sides(params({
       "held": true,
       "gaps": {
         "start": 8,
@@ -759,9 +760,9 @@ TestCase {
       })
     }));
     verify(!f.startEnd.joins && !f.endEnd.joins);
-    compare(f.lo, 28);
+    compare(f.startLimit, 28);
     // No nearer than where windows start
-    compare(f.hi, 970);
+    compare(f.endLimit, 970);
   }
 
   function test_frame_island_bar() {
@@ -769,7 +770,7 @@ TestCase {
       "depth": 40,
       "pillDepth": 30
     });
-    const f = SurfaceContext.frame(params({
+    const f = SurfaceContext.sides(params({
       "bar": floating,
       "islandStart": 30,
       "islandEnd": 970,
@@ -781,9 +782,9 @@ TestCase {
     }));
     verify(!f.startEnd.joins && !f.endEnd.joins);
     compare(f.wallStart, undefined);
-    const fm = SurfaceContext.filletMargin(false, 2, 12);
-    compare(f.lo, 30 + fm);
-    compare(f.hi, 970 - fm);
+    const fm = SurfaceContext.ownFilletMargin(false, 2, 12);
+    compare(f.startLimit, 30 + fm);
+    compare(f.endLimit, 970 - fm);
     compare(f.strokeFrom, 30);
   }
 
@@ -793,7 +794,7 @@ TestCase {
       "innerStroke": true
     });
     const base = params();
-    const f = SurfaceContext.frame(base);
+    const f = SurfaceContext.sides(base);
     const at = extra => SurfaceContext.layout(f, Object.assign({}, base, {
         "centre": 500,
         "aligned": 450,
@@ -888,7 +889,7 @@ TestCase {
   // content starting there, the border's stroke opened under it
   function test_layout_between_pills() {
     const base = params();
-    const f = SurfaceContext.frame(base);
+    const f = SurfaceContext.sides(base);
     const at = (kind, pills, extra) => SurfaceContext.layout(f, Object.assign({}, base, {
         "bar": Object.assign(bar(kind), {
           "depth": 40,
@@ -975,7 +976,7 @@ TestCase {
   // at the anchor, whichever way the length flips the box between pills
   function test_content_from_ignores_length() {
     const base = params();
-    const f = SurfaceContext.frame(base);
+    const f = SurfaceContext.sides(base);
     const pillBar = Object.assign(bar("pills"), {
       "depth": 40,
       "pillDepth": 30,
@@ -1054,7 +1055,7 @@ TestCase {
   // its shadow the bar's
   function test_layout_on_pill() {
     const base = params();
-    const f = SurfaceContext.frame(base);
+    const f = SurfaceContext.sides(base);
     for (const kind of ["pills", "islandPills"]) {
       const pillBar = Object.assign(bar(kind), {
         "depth": 40,
@@ -1091,7 +1092,7 @@ TestCase {
   // clearing the pills' depth, the border's stroke opened under it
   function test_layout_merged() {
     const base = params();
-    const f = SurfaceContext.frame(base);
+    const f = SurfaceContext.sides(base);
     const at = extra => SurfaceContext.layout(f, Object.assign({}, base, {
         "bar": Object.assign(bar("pills"), {
           "depth": 40,
@@ -1125,7 +1126,7 @@ TestCase {
   // solid
   function test_layout_own_sink_none() {
     const base = params();
-    const f = SurfaceContext.frame(base);
+    const f = SurfaceContext.sides(base);
     const at = extra => SurfaceContext.layout(f, Object.assign({}, base, {
         "centre": 500,
         "aligned": 450,
@@ -1157,7 +1158,7 @@ TestCase {
   // with content of its own, nor for a box of its own
   function test_layout_attach_fill() {
     const base = params();
-    const f = SurfaceContext.frame(base);
+    const f = SurfaceContext.sides(base);
     const at = extra => SurfaceContext.layout(f, Object.assign({}, base, {
         "centre": 500,
         "aligned": 450,
@@ -1247,7 +1248,7 @@ TestCase {
   // edge is the screen edge, attachAt back from where it attaches
   function test_layout_slides_from_edge() {
     const base = params();
-    const f = SurfaceContext.frame(base);
+    const f = SurfaceContext.sides(base);
     const at = extra => SurfaceContext.layout(f, Object.assign({}, base, {
         "centre": 500,
         "aligned": 450,
@@ -1508,7 +1509,7 @@ TestCase {
   // A submenu along its parent's side (100..500 at rest; radius 14, so a
   // fillet and the parent's corner take `need`), on a screen 0..1000
   function test_submenu_place() {
-    const need = EdgeAttach.filletMargin(2, 14) + 14;
+    const need = SurfaceOutline.filletMargin(2, 14) + 14;
     const at = extra => SurfaceContext.submenuPlace(Object.assign({
         "attach": {
           "start": 100,
@@ -1600,7 +1601,7 @@ TestCase {
         "corner": 14
       })
     });
-    const f = SurfaceContext.frame(p);
+    const f = SurfaceContext.sides(p);
     const l = SurfaceContext.layout(f, Object.assign({}, p, {
       "centre": 150,
       "aligned": 0,
@@ -1636,6 +1637,6 @@ TestCase {
     });
     compare(m.startMargin, 12);
     compare(m.endMargin, 26);
-    compare(m.endMargin, EdgeAttach.filletMargin(1, 26));
+    compare(m.endMargin, SurfaceOutline.filletMargin(1, 26));
   }
 }

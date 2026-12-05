@@ -6,6 +6,7 @@ import qs.config
 import qs.services.compositor
 import qs.services.ui
 import qs.components.methods
+import qs.components.methods.placement
 
 // Where a surface growing out of a screen edge goes along it, and
 // everything that follows from what it meets there, for every host alike:
@@ -23,7 +24,7 @@ import qs.components.methods
 // Across it, in px from the screen edge.
 //
 // Given `held`, `distance` and `heldDepth`, the room a box keeps at an
-// unjoined end (insetStart/insetEnd) is its gaps when held, else
+// unjoined end (startInset/endInset) is its gaps when held, else
 // SurfaceContext.endRoom: its fillet's room past the corner into the
 // perpendicular edge, and at a wall, where windows start with the fillet
 // shrunk to the room there (SurfaceContext.wallFillet). Without that room
@@ -166,7 +167,7 @@ QtObject {
     return x - root.alongStart;
   }
 
-  // -- Its frame (SurfaceContext.frame): ends and room --
+  // -- Its frame (SurfaceContext.sides): ends and room --
   function _side(location, held) {
     const name = ScreenEdge.name(location);
     const frame = root.bare ? 0 : ScreenEdgeManager.frameLineOn(root.screen, location);
@@ -202,14 +203,14 @@ QtObject {
       "start": root._side(root.startSide, root.barConfig?.ends?.start?.held ?? false),
       "end": root._side(root.endSide, root.barConfig?.ends?.end?.held ?? false)
     })
-  readonly property var frame: SurfaceContext.frame(root._params)
+  readonly property var frame: SurfaceContext.sides(root._params)
   // What each end meets, and what that makes it (SurfaceContext.end)
   readonly property var startEnd: root.frame.startEnd
   readonly property var endEnd: root.frame.endEnd
   // How far the window reaches onto the perpendicular strokes past each
   // end, where a joined end sits (as a bar's inside the border does)
-  readonly property real strokeInsetStart: root.startEnd.strokeInset
-  readonly property real strokeInsetEnd: root.endEnd.strokeInset
+  readonly property real startStrokeInset: root.startEnd.strokeInset
+  readonly property real endStrokeInset: root.endEnd.strokeInset
   // The radius each unjoined end curves with, a wall's shrunk to the room
   // there (SurfaceContext.wallFillet)
   readonly property real startFillet: root.startEnd.fillet
@@ -220,8 +221,8 @@ QtObject {
   // reach
   readonly property real innerStart: root._fromScreen(root._params.start.reserved)
   readonly property real innerEnd: root._fromScreen(root._span - root._params.end.reserved)
-  readonly property real lo: root._fromScreen(root.frame.lo)
-  readonly property real hi: root._fromScreen(root.frame.hi)
+  readonly property real lo: root._fromScreen(root.frame.startLimit)
+  readonly property real hi: root._fromScreen(root.frame.endLimit)
   readonly property real joinStart: root._fromScreen(root.frame.joinStart)
   readonly property real joinEnd: root._fromScreen(root.frame.joinEnd)
   // The perpendicular strokes' outer edges (a floating bar's island
@@ -231,8 +232,8 @@ QtObject {
   readonly property real islandStart: root._fromScreen(root.frame.islandStart)
   readonly property real islandEnd: root._fromScreen(root.frame.islandEnd)
   // ...and as distances in from the inner sides
-  readonly property real insetStart: root.lo - root.innerStart
-  readonly property real insetEnd: root.innerEnd - root.hi
+  readonly property real startInset: root.lo - root.innerStart
+  readonly property real endInset: root.innerEnd - root.hi
   // Standing on an island, decided without the box's length, which may be
   // capped by what it decides
   readonly property bool atIsland: root.island && (root.container?.pillRects?.length ?? 0) > 0

@@ -94,7 +94,7 @@ QtObject {
     if (end.held && !barConfig.pills)
       return end.over + Math.max(end.gap, barConfig.edgePadding);
     if (end.held) {
-      const fillet = env.screenBorder ? EdgeAttach.filletMargin(env.borderWidth, root._pillRadiiOf(input).radii.fillet) : 0;
+      const fillet = env.screenBorder ? SurfaceOutline.filletMargin(env.borderWidth, root._pillRadiiOf(input).radii.fillet) : 0;
       return end.over + end.gap + fillet + barConfig.pillGap;
     }
     if (barConfig.pills || barConfig.solid)

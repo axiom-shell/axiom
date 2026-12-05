@@ -1,5 +1,13 @@
 {
   "retired": {
+    "EdgeTrigger": {
+      "new": "EdgeTriggerWindow",
+      "why": "the trigger strip is a window, named for its kind"
+    },
+    "FloatingEdgeMenu": {
+      "new": "DetachedEdgeMenu",
+      "why": "an edge menu off the edge is `detached`"
+    },
     "StyledContainer": {
       "new": "Surface",
       "why": "the tonal box is `Surface`"
@@ -63,6 +71,14 @@
     "joinGap": {
       "new": "mergeGap",
       "why": "groups merge; sides join"
+    },
+    "SurfaceContext.frame": {
+      "new": "sides",
+      "why": "the per-side record is named for its sides"
+    },
+    "SurfaceContext.filletMargin": {
+      "new": "ownFilletMargin",
+      "why": "the own-edge-aware margin; `filletMargin` is SurfaceOutline's"
     },
     "insetStart": {
       "new": "startInset",

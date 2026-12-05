@@ -614,4 +614,14 @@ TestCase {
       "height": 4
     }), [], "nothing past the clip");
   }
+
+  function test_fillet_margin() {
+    compare(SurfaceOutline.filletMargin(2, 28), 27);
+    // Too tight a radius for a fillet
+    compare(SurfaceOutline.filletMargin(2, 0), 0);
+    // Rounded up to a whole pixel with an odd stroke
+    compare(SurfaceOutline.filletMargin(1, 26), 26);
+    compare(SurfaceOutline.filletMargin(3, 10), 9);
+    compare(SurfaceOutline.filletMargin(1, 0.4), 0);
+  }
 }

@@ -67,7 +67,7 @@ PopoutWrapperBase {
   property int triggerLength: root._contentAlong
   property int hoverDelay: PopoutsConfig.openDelay
   // The strip's centre along the edge in screen px (NaN: at the box's
-  // `position`, EdgeTrigger.centre)
+  // `position`, EdgeTriggerWindow.centre)
   property real triggerCentre: NaN
 
   property bool wantsKeyboardFocus: false
@@ -258,7 +258,7 @@ PopoutWrapperBase {
   // its host keeps it loaded until it has drawn back (MenuHosts)
   readonly property bool stretchDrawn: placement.stretchDrawn
 
-  // Whether the overlay is open on its screen (FloatingEdgeMenu gives its
+  // Whether the overlay is open on its screen (DetachedEdgeMenu gives its
   // grab to the overlay's then)
   readonly property bool overlayOpen: SurfaceManager.surfaceOpenOn("overlay", root.screen)
 
@@ -286,16 +286,16 @@ PopoutWrapperBase {
   // A joining window reaches onto the perpendicular strokes (the border's,
   // a solid bar's, a pill bar's far side), so a joined end can sit on the
   // stroke's outer edge (EdgePlacement)
-  readonly property real startStrokeInset: placement.strokeInsetStart
-  readonly property real endStrokeInset: placement.strokeInsetEnd
+  readonly property real startStrokeInset: placement.startStrokeInset
+  readonly property real endStrokeInset: placement.endStrokeInset
   // Length of the edge between the perpendicular edges' inner sides
   readonly property real edgeLength: placement.innerEnd - placement.innerStart
   // The least room the box keeps from each end that isn't joined: held,
   // its gaps from the frame lines there; at a wall (another bar, a menu's
   // strip), up to where windows start; else its fillet's past the corner
-  // (EdgePlacement.insetStart/insetEnd, in this window's edge coordinates)
-  readonly property real startInset: placement.insetStart
-  readonly property real endInset: placement.insetEnd
+  // (EdgePlacement.startInset/endInset, in this window's edge coordinates)
+  readonly property real startInset: placement.startInset
+  readonly property real endInset: placement.endInset
   // Where edge coordinates start in the window
   readonly property real _windowStart: root.startStrokeInset
 
@@ -408,7 +408,7 @@ PopoutWrapperBase {
   // -- end submenu --
   keepAlive: surface.hovered || trigger.containsMouse || (focusGrab.active && wantsKeyboardFocus)
 
-  EdgeTrigger {
+  EdgeTriggerWindow {
     id: trigger
     screen: root.screen
     slotWanted: root.triggerEnabled

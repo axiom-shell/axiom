@@ -102,7 +102,7 @@ PopoutWrapperBase {
   readonly property var _zone: [root.screen?.name ?? "", root._edgeName, root.reserved]
   on_ZoneChanged: ScreenEdgeManager.setZone(root._zoneId, ...root._zone)
 
-  EdgeTrigger {
+  EdgeTriggerWindow {
     id: trigger
     screen: root.screen
     slotWanted: root.menu.open.onHover

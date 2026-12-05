@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import qs.components.methods
 
 // What a surface growing out of a screen edge touches, and every rule that
 // follows from it, for each kind of surface alike: bar popouts, edge popouts
@@ -59,17 +60,17 @@ QtObject {
   }
 
   // Room a side wall's fillet takes along the edge: none on a bare screen
-  // edge, which the surface runs straight off, else EdgeAttach's (none
+  // edge, which the surface runs straight off, else SurfaceOutline's (none
   // with a radius too tight for one)
-  function filletMargin(ownBare, stroke, radius) {
-    return ownBare ? 0 : EdgeAttach.filletMargin(stroke, radius);
+  function ownFilletMargin(ownBare, stroke, radius) {
+    return ownBare ? 0 : SurfaceOutline.filletMargin(stroke, radius);
   }
 
   // The least room a box keeps from an end it doesn't join: its fillet's,
   // past the frame's rounded inner corner while the border is on, so the
   // fillet's arc starts where the corner's ends
   function endRoom(ownBare, border, stroke, radius) {
-    return root.filletMargin(ownBare, stroke, radius) + (border && !ownBare ? radius : 0);
+    return root.ownFilletMargin(ownBare, stroke, radius) + (border && !ownBare ? radius : 0);
   }
 
   // Where a wall stands, from the perpendicular screen edge: where windows
@@ -239,34 +240,34 @@ QtObject {
    * Returns { startEnd, endEnd (end(), their strokeInset widened to reach an
    *   unjoined end's fillet where it starts short of `reserved`, and their
    *   `fillet` (the end's radius: a wall's shrunk to the room there) with,
-   *   at a wall, `line` and `rule` (wallFillet; else undefined)), lo, hi
-   *   (where an unjoined box may
-   *   reach, fillets in), joinStart, joinEnd (where a joined end sits),
+   *   at a wall, `line` and `rule` (wallFillet; else undefined)),
+   *   startLimit, endLimit (where an unjoined box may reach, fillets in),
+   *   joinStart, joinEnd (where a joined end sits),
    *   strokeFrom, strokeTo (the perpendicular strokes' outer edges, or a
    *   floating bar's island reach), wallStart, wallEnd (where a surface
    *   meeting a wall stops, its fillet included: wallFillet; or undefined),
    *   pillFrom, pillTo, islandStart, islandEnd }
    */
-  function frame(p) {
-    const bar = p.bar ?? null;
+  function sides(input) {
+    const bar = input.bar ?? null;
     const island = !!bar?.island;
     const pillBar = !!bar && (!!bar.pills || island);
-    const fm = root.filletMargin(p.bareEdge, p.stroke, p.radius);
-    const room = root.endRoom(p.bareEdge, p.border, p.stroke, p.radius);
+    const fm = root.ownFilletMargin(input.bareEdge, input.stroke, input.radius);
+    const room = root.endRoom(input.bareEdge, input.border, input.stroke, input.radius);
     // Along the edge from its start: a side's distance from its own edge
-    const at = (side, d) => side === "start" ? d : p.span - d;
+    const at = (side, d) => side === "start" ? d : input.span - d;
     const sign = side => side === "start" ? 1 : -1;
     // Past a transparent bar: a box of its own, with no fillet at its ends
     const detached = !!bar && !bar.solid && !pillBar;
-    const sides = {};
+    const bySide = {};
     for (const side of ["start", "end"]) {
-      const q = p[side];
+      const q = input[side];
       const e = root.end(q.kind, {
-        "held": p.held,
+        "held": input.held,
         "detached": detached,
         "ownIsland": island,
         "ownEndHeld": island && !!q.barHeld,
-        "stroke": p.stroke
+        "stroke": input.stroke
       });
       // Unjoined: held, its gap past the frame line (no nearer than where
       // windows start); detached, in line with the windows (it has no
@@ -274,39 +275,39 @@ QtObject {
       // with the windows past it, its fillet shrunk to the room left
       // (wallFillet); on a floating bar, its islands' reach; else the
       // frame's corner room
-      let limit, wall, fillet = p.radius, sideFm = fm, line, rule;
-      if (p.held)
-        limit = at(side, Math.max(q.reserved, q.frame + (p.gaps?.[side] ?? 0)));
+      let limit, wall, fillet = input.radius, sideFm = fm, line, rule;
+      if (input.held)
+        limit = at(side, Math.max(q.reserved, q.frame + (input.gaps?.[side] ?? 0)));
       else if (detached)
         limit = at(side, root.wallLine(q.frame, q.reserved, q.gapsOut));
       else if (e.wall) {
         const w = root.wallFillet({
           "windows": root.wallLine(q.frame, q.reserved, q.gapsOut),
           "corner": q.corner ?? 0,
-          "border": p.border,
-          "ownBare": p.bareEdge,
-          "stroke": p.stroke,
-          "radius": p.radius
+          "border": input.border,
+          "ownBare": input.bareEdge,
+          "stroke": input.stroke,
+          "radius": input.radius
         });
         fillet = w.fillet;
         line = w.line;
         rule = w.rule;
-        sideFm = root.filletMargin(p.bareEdge, p.stroke, fillet);
+        sideFm = root.ownFilletMargin(input.bareEdge, input.stroke, fillet);
         wall = at(side, line - sideFm);
         limit = at(side, line);
       } else if (island)
-        limit = (side === "start" ? p.islandStart : p.islandEnd) + sign(side) * fm;
+        limit = (side === "start" ? input.islandStart : input.islandEnd) + sign(side) * fm;
       else
         limit = at(side, q.frame) + sign(side) * room;
-      const stroke = island ? (side === "start" ? p.islandStart : p.islandEnd) : at(side, q.frame - (q.kind.kind === "bare" ? 0 : p.stroke));
-      const unjoined = bar ? (side === "start" ? p.barStart : p.barStart + p.barLength) : at(side, q.frame);
+      const stroke = island ? (side === "start" ? input.islandStart : input.islandEnd) : at(side, q.frame - (q.kind.kind === "bare" ? 0 : input.stroke));
+      const unjoined = bar ? (side === "start" ? input.barStart : input.barStart + input.barLength) : at(side, q.frame);
       // Its window reaches back past where windows start as far as its
       // surface may: a joined end onto the stroke it sits on, an unjoined
       // one to where its fillet starts (a wall's past the windows' line,
       // over what's reserved there), or that part of it is clipped
-      const from = p.held || detached ? limit : limit - sign(side) * sideFm;
+      const from = input.held || detached ? limit : limit - sign(side) * sideFm;
       const reach = Math.ceil(sign(side) * (at(side, q.reserved) - from));
-      sides[side] = {
+      bySide[side] = {
         "end": Object.assign({}, e, {
           "strokeInset": Math.max(e.strokeInset, reach),
           "fillet": fillet,
@@ -320,27 +321,27 @@ QtObject {
       };
     }
     return {
-      "startEnd": sides.start.end,
-      "endEnd": sides.end.end,
-      "lo": sides.start.limit,
-      "hi": sides.end.limit,
-      "joinStart": sides.start.join,
-      "joinEnd": sides.end.join,
-      "strokeFrom": sides.start.stroke,
-      "strokeTo": sides.end.stroke,
-      "wallStart": sides.start.wall,
-      "wallEnd": sides.end.wall,
-      "pillFrom": bar ? p.barStart : sides.start.join,
-      "pillTo": bar ? p.barStart + p.barLength : sides.end.join,
-      "islandStart": p.islandStart,
-      "islandEnd": p.islandEnd
+      "startEnd": bySide.start.end,
+      "endEnd": bySide.end.end,
+      "startLimit": bySide.start.limit,
+      "endLimit": bySide.end.limit,
+      "joinStart": bySide.start.join,
+      "joinEnd": bySide.end.join,
+      "strokeFrom": bySide.start.stroke,
+      "strokeTo": bySide.end.stroke,
+      "wallStart": bySide.start.wall,
+      "wallEnd": bySide.end.wall,
+      "pillFrom": bar ? input.barStart : bySide.start.join,
+      "pillTo": bar ? input.barStart + input.barLength : bySide.end.join,
+      "islandStart": input.islandStart,
+      "islandEnd": input.islandEnd
     };
   }
 
   // Which ends a box wanting `start` to `start + length` joins, given its
   // frame (EdgeAttach.joins)
   function joinsOf(f, start, length, gap) {
-    return EdgeAttach.joins(start, length, f.lo, f.hi, gap, f.startEnd.joins, f.endEnd.joins);
+    return EdgeAttach.joins(start, length, f.startLimit, f.endLimit, gap, f.startEnd.joins, f.endEnd.joins);
   }
 
   /**
@@ -398,8 +399,8 @@ QtObject {
   }
 
   /**
-   * The box placed in its frame (`f`, frame()) and all that follows from
-   * where it lands. `p`, as frame()'s, and:
+   * The box placed in its frame (`f`, sides()) and all that follows from
+   * where it lands. `p`, as sides()'s, and:
    *   pills (the followed bar's pills or islands, along the edge), centre,
    *     aligned, length (the content's), startJoined, endJoined (joinsOf)
    *   frameLine (across: the inner side of the followed bar, wherever it
@@ -435,8 +436,8 @@ QtObject {
       "endJoined": p.endJoined,
       "joinStart": f.joinStart,
       "joinEnd": f.joinEnd,
-      "lo": f.lo,
-      "hi": f.hi,
+      "lo": f.startLimit,
+      "hi": f.endLimit,
       "wallStart": f.wallStart,
       "wallEnd": f.wallEnd,
       "startFillet": f.startEnd.fillet,
@@ -666,7 +667,7 @@ QtObject {
    * corner clear of it. Returns EdgeAttach.place's result.
    */
   function submenuPlace(p) {
-    const need = EdgeAttach.filletMargin(p.stroke, p.radius) + p.radius;
+    const need = SurfaceOutline.filletMargin(p.stroke, p.radius) + p.radius;
     const top = p.joinTop ? p.joinLine : p.attach.start + (p.freeTop ? 0 : need);
     const bottom = p.joinBottom ? p.joinLine : p.attach.start + p.attach.length - (p.freeBottom ? 0 : need);
     let aligned = p.wanted;

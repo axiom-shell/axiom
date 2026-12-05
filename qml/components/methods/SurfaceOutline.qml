@@ -48,6 +48,17 @@ QtObject {
     };
   }
 
+  // Room a side wall's fillet takes along the edge: its arc's run, from
+  // where it leaves the stroke it grows from to the wall's stroke centre,
+  // so nothing straight of its own runs on along that stroke past it; 0 when
+  // the radius is too tight for one (see `metrics`' `sharp`). Rounded up to a whole pixel so a
+  // surface's item, fillet ends and walls sit on whole pixels with its
+  // content; the arc keeps its place, a straight run of under a pixel
+  // leading into it
+  function filletMargin(stroke, radius) {
+    return radius < stroke / 2 ? 0 : Math.ceil(radius - stroke / 2);
+  }
+
   // Everything derived from a spec, in edge-local coordinates
   function metrics(s) {
     const half = s.strokeWidth / 2;
@@ -67,9 +78,9 @@ QtObject {
     const startStraightJoin = !!(s.startStraightJoin ?? s.straightJoins) || sharp;
     const endStraightJoin = !!(s.endStraightJoin ?? s.straightJoins) || sharp;
     const joinFillet = (!!s.startJoined && !startStraightJoin) || (!!s.endJoined && !endStraightJoin);
-    // A fillet's room along the edge: its arc's run (EdgeAttach.filletMargin)
-    const startMargin = startFilleted ? EdgeAttach.filletMargin(s.strokeWidth, startR) : 0;
-    const endMargin = endFilleted ? EdgeAttach.filletMargin(s.strokeWidth, endR) : 0;
+    // A fillet's room along the edge: its arc's run (filletMargin)
+    const startMargin = startFilleted ? root.filletMargin(s.strokeWidth, startR) : 0;
+    const endMargin = endFilleted ? root.filletMargin(s.strokeWidth, endR) : 0;
     const alongLength = startMargin + s.boxAlong + endMargin;
     const cs = s.startCornerRadius ?? s.cornerRadius;
     const ce = s.endCornerRadius ?? s.cornerRadius;

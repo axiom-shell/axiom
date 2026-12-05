@@ -74,7 +74,7 @@
       ],
       "reason": "the edge popout's window: a window of its own kind"
     },
-    "qml/components/hosts/popout/EdgeTrigger.qml": {
+    "qml/components/hosts/popout/EdgeTriggerWindow.qml": {
       "rules": [
         "window",
         "layer-shell"

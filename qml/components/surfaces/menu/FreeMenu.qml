@@ -7,6 +7,8 @@ import qs.config
 import qs.services.compositor
 import qs.services.ui
 import qs.components.methods
+import qs.components.methods.placement
+import qs.components.methods.menu
 import qs.components.reusable
 import qs.components.hosts.popout
 import qs.components.hosts.window
@@ -15,7 +17,7 @@ import qs.components.hosts.window
 // full-screen Top-layer window (axiom-menu) that never resizes, its input
 // masked to the box. It opens where FreeMenuPlace puts it: at the bar
 // widget that opened it (a Button's click; as a widget's popout it is the
-// edge host's, FloatingEdgeMenu), else at its `freeAnchor` (the
+// edge host's, DetachedEdgeMenu), else at its `freeAnchor` (the
 // free area's centre, the cursor, or a point), clamped clear of the bars;
 // and comes in as its `animation` says (a fade, a scale, or a slide from
 // its widget's side or the nearest screen edge). The box is a detached
@@ -43,7 +45,7 @@ PopoutWrapperBase {
   required property var menu
   required property ShellScreen screen
   // This screen's host shows the menu: the one it opened on (MenuHosts
-  // keeps a free host on every screen, FreeMenuPlace.shownOn)
+  // keeps a free host on every screen, MenuHosting.shownOn)
   property bool shows: true
   // The cursor in global px as the menu opened (`freeAnchor.at: cursor`,
   // asked for by MenuHosts before it picks the screen), else null
@@ -109,7 +111,7 @@ PopoutWrapperBase {
     "y": root.cursorAt.y - root.screen.y
   } : null
   // Opened by a bar widget (its popout, a Button): it goes to the widget,
-  // and a drag of it is for the moment (FreeMenuPlace.keepsDrag)
+  // and a drag of it is for the moment (MenuHosting.keepsDrag)
   property bool _fromWidget: false
   // Where it was dragged to since it opened ({ x, y }, its box's top-left
   // on the screen), else null
@@ -141,7 +143,7 @@ PopoutWrapperBase {
     "anchor": root.menu.freeAnchor,
     "draggable": root.menu.draggable
   })
-  readonly property bool canDrag: FreeMenuPlace.canDrag(root.menu, root.popped)
+  readonly property bool canDrag: MenuHosting.canDrag(root.menu, root.popped)
   // Reset (its header's menu, IPC resetPosition): back to its anchor, or
   // its widget, even dragged since it opened
   Connections {
@@ -224,7 +226,7 @@ PopoutWrapperBase {
   // Its place among the popouts (PopoutManager), ranked as it was opened
   // (MenuManager.claimKinds): a widget's popout as a bar popout, else
   // a menu, so a higher popout over it closes it and a lower one it
-  // covers doesn't open. Pinned or popped out (FreeMenuPlace.ranksPinned),
+  // covers doesn't open. Pinned or popped out (MenuHosting.ranksPinned),
   // it ranks lowest once let go, and gives way to a popout over it and
   // comes back, as a pinned edge menu does; held by the editor too
   property PopoutClaim claim: PopoutClaim {
@@ -232,7 +234,7 @@ PopoutWrapperBase {
     kind: root.currentData?.claimKind ?? "menu"
     screen: root.screen?.name ?? ""
     edge: ""
-    pinned: FreeMenuPlace.ranksPinned(MenuManager.isPinned(root.menuId), root.popped) && !root.engaged
+    pinned: MenuHosting.ranksPinned(MenuManager.isPinned(root.menuId), root.popped) && !root.engaged
     resident: sync.held
     occupied: root.occupied
     closing: root.isClosing
@@ -495,7 +497,7 @@ PopoutWrapperBase {
           };
         }
         onDropped: {
-          if (FreeMenuPlace.keepsDrag({
+          if (MenuHosting.keepsDrag({
             "free": MenusConfig.isFree(root.menu),
             "poppedOut": root.popped,
             "fromWidget": root._fromWidget

@@ -7,7 +7,7 @@ import qs.services.ui
 import qs.components.methods
 import qs.components.hosts.popout
 
-// What the edge menu hosts (FloatingEdgeMenu, IntegratedEdgeMenu, FreeMenu) share:
+// What the edge menu hosts (DetachedEdgeMenu, IntegratedEdgeMenu, FreeMenu) share:
 // following MenuManager (opening and closing when it says, telling it
 // when the menu closes by itself), being held open (pinned, or by the
 // editor), and a reveal (MenuManager.reveal): held open until hovered,

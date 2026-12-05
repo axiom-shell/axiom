@@ -46,7 +46,7 @@
     "unqualified: unknown grouped property scope margins.": 1,
     "unresolved-type: Type margins is used but it is not resolved": 1
   },
-  "components/hosts/popout/EdgeTrigger.qml": {
+  "components/hosts/popout/EdgeTriggerWindow.qml": {
     "unqualified: unknown grouped property scope margins.": 1,
     "unresolved-type: Type margins is used but it is not resolved": 1
   },

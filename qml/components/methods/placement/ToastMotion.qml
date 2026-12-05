@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import qs.components.methods
 
 // How a stack of notification toasts moves (ToastStack): the edge its
 // toasts slide in from and out to, which way it grows, where

@@ -100,8 +100,8 @@ for f in "${changed[@]}"; do
   case "$f" in
   # Files tst_EngineTrace loads besides its own
   qml/services/core/IpcTarget.qml | tests-layout/stubs/qs/services/core/BackendManager.qml) tests+=(EngineTrace) ;;&
-  # The helpers the placement golden runs (its own until the engine manifest maps them)
-  qml/components/methods/SurfaceContext.qml | qml/components/methods/EdgeAttach.qml | qml/components/methods/SurfaceOutline.qml | qml/components/methods/PopoutGeometry.qml | qml/components/methods/ScreenEdge.qml | qml/components/methods/bar/*.qml) tests+=(PlacementMatrix) ;;&
+  # The root and bar helpers the placement golden runs (the manifest maps the placement folder's)
+  qml/components/methods/SurfaceOutline.qml | qml/components/methods/PopoutGeometry.qml | qml/components/methods/ScreenEdge.qml | qml/components/methods/bar/*.qml) tests+=(PlacementMatrix) ;;&
   # (`*` crosses `/`: a domain helper under methods/<domain>/ matches too)
   qml/components/methods/*.qml)
     name="$(basename "$f" .qml)"
@@ -112,8 +112,8 @@ for f in "${changed[@]}"; do
   tests/enginerows/*) tests+=(EngineRows) ;;
   # The golden check: its own test and the goldens that use it
   tests/GoldenMatrix.qml) tests+=(GoldenMatrix BarStyleMatrix BarMatrix PlacementMatrix) ;;
-  # The placement golden's fixtures and data, and the bar fixtures it builds its bar sets from
-  tests/placement/* | tests/bar/Fixtures.js) tests+=(PlacementMatrix) ;;
+  # The bar fixtures the placement golden builds its bar sets from
+  tests/bar/Fixtures.js) tests+=(PlacementMatrix) ;;
   tests/*/*.js)
     name="$(basename "$f" .js)"
     [[ -f "tests/tst_$name.qml" ]] && tests+=("$name")

@@ -5,11 +5,11 @@ import Quickshell
 import qs.config
 import qs.services.compositor
 import qs.services.ui
-import qs.components.methods
+import qs.components.methods.menu
 import qs.components.hosts.popout
 
 // One menu from MenusConfig, on its screen, at its placement. The
-// edge and strip hosts are created only in use (FreeMenuPlace.hosts); a
+// edge and strip hosts are created only in use (MenuHosting.hosts); a
 // free menu's free hosts, and those of an edge menu that can pop out
 // (MenusConfig.canPopOut), are built up front and stay (their held windows
 // keep their place in map order), showing nothing until used
@@ -17,7 +17,7 @@ import qs.components.hosts.popout
 // edge host kept until the free one has shown, so the box hands over with
 // no gap. The free host is one per
 // screen; only the one on the screen the menu opened on shows it
-// (FreeMenuPlace.openedOn, decided as it opens: its widget's screen, the
+// (MenuHosting.openedOn, decided as it opens: its widget's screen, the
 // cursor's for `at: cursor`, else its `screen`), so an open menu never
 // moves to another screen. A free menu opened as a bar widget's popout
 // shows in the edge host instead, out of that widget's bar edge on its
@@ -118,10 +118,10 @@ Scope {
   readonly property bool _atWidget: root._openerRect !== null || (root._wantedAnchor !== null && !root._openerGone)
   // The edge host shows it while it is still the widget wanted
   readonly property bool _edgeShows: root._openerRect === null || root._wantedAnchor === root._openerAnchor.value
-  readonly property var hosts: FreeMenuPlace.hosts(root.menu?.placement ?? "", root.poppedOut, root.poppedOut ? root._handedOver : root._freeKept, root._atWidget, root._openerRect !== null, MenusConfig.canPopOut(root.menu))
+  readonly property var hosts: MenuHosting.hosts(root.menu?.placement ?? "", root.poppedOut, root.poppedOut ? root._handedOver : root._freeKept, root._atWidget, root._openerRect !== null, MenusConfig.canPopOut(root.menu))
 
   // -- The free host's screen --
-  // Where a free menu opened (FreeMenuPlace.openedOn), "" while closed or
+  // Where a free menu opened (MenuHosting.openedOn), "" while closed or
   // while the cursor is asked for; and the cursor in global px (`at:
   // cursor`), for the box's place
   property string _openedOn: ""
@@ -142,7 +142,7 @@ Scope {
     const rect = MenuManager.anchors[root.menuId]?.screenRect?.() ?? null;
     const decide = cursor => {
       root._cursor = cursor;
-      root._openedOn = FreeMenuPlace.openedOn({
+      root._openedOn = MenuHosting.openedOn({
         "opener": rect?.screen?.name ?? "",
         "at": root.menu.freeAnchor.at,
         "cursor": cursor,
@@ -167,7 +167,7 @@ Scope {
     });
   }
   // The screen whose free host shows it, "" for none yet
-  readonly property string freeScreen: FreeMenuPlace.shownOn({
+  readonly property string freeScreen: MenuHosting.shownOn({
     "popOut": MenuManager.poppedOut[root.menuId] ?? null,
     "opened": root._openedOn,
     "atWidget": root._atWidget,
@@ -180,7 +180,7 @@ Scope {
     id: edgeLoader
     active: !!root._live && !!root.screen && root.hosts.edge
 
-    FloatingEdgeMenu {
+    DetachedEdgeMenu {
       menu: root.menu
       screen: root._openerRect?.screen ?? root.screen
       openerRect: root._openerRect

@@ -1,7 +1,7 @@
 # Engines
 
 ## Purpose
-`BarEngine` is the one engine listed in `scripts/engines.json` today. This page is what an engine is, the roles around it and the rules a new engine follows; `scripts/check_engines.py` checks the rules its docstring lists, and review holds an engine to the rest.
+`BarEngine` and `PlacementEngine` are the engines listed in `scripts/engines.json` today. This page is what an engine is, the roles around it and the rules a new engine follows; `scripts/check_engines.py` checks the rules its docstring lists, and review holds an engine to the rest.
 Read it before adding a decision module to `qml/components/methods/`, before writing rule rows for a helper, and before changing `tests/EngineRows.qml`.
 
 ## Model
