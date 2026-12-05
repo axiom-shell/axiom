@@ -33,7 +33,7 @@ TestCase {
     compare(e.frame, 30);
     compare(e.corner, 8);
     compare(e.insideTaken, 22);
-    verify(!e.strip);
+    verify(!e.borderStrip);
     // A transparent bar keeps its trim facing the windows
     [b] = placed([Fixtures.handBar("top", "none")], Fixtures.withBorder);
     compare(b.trim, 10);
@@ -54,7 +54,7 @@ TestCase {
     compare(e.frame, 32);
     compare(e.corner, 32);
     compare(e.solidZone, 24);
-    verify(e.strip);
+    verify(e.borderStrip);
     // A solid bar reserving nothing is laid inside the border: the frame
     // line stays the border's
     e = edge([Fixtures.handBar("top", "solid", {
@@ -64,7 +64,7 @@ TestCase {
     compare(e.reserved, 8);
     compare(e.frame, 8);
     compare(e.corner, 8);
-    verify(!e.strip);
+    verify(!e.borderStrip);
     // Borderless
     [b] = placed([Fixtures.handBar("top", "pills", {
         "insideBorder": false

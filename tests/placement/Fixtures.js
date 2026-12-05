@@ -20,9 +20,10 @@
 //                   integrated menu's zone, a `dock:*` one a dock's, which no
 //                   placement helper reads today
 //   away            the auto-hiding bar ids out of place (ScreenEdgeManager.awayOn)
-//   pills           { [barId]: [{ start, length, startJoined, endJoined }] }: each
-//                   bar's pills at rest, px along the bar from its window's
-//                   start (BarContainer.pillRects' shape); absent = none
+//   pills           { [barId]: [{ id, start, length, startJoined, endJoined }] }:
+//                   each bar's pills at rest, px along the bar from its
+//                   window's start (BarContainer.pillRects' shape, with the
+//                   pill's id); absent = none
 //   gapsKnown       whether a compositor backend answered the gaps (absent = true)
 //   wallRoom        { [radius]: px }, hand-worked from the fixture's values and
 //                   never by calling placement code
@@ -36,7 +37,11 @@
 // run through the bar model (as ScreenEdgeManager runs it), `state.zones` as
 // zone records from the owner keys, `state.reported` from `reported` and
 // `ownAtReport`, `state.revealedById` from `away`, `env.supports` from
-// `reservedReport`.
+// `reservedReport`, each bar's `restPills`, `restSpan` and `islandSpan` from
+// `pills` and where its window lies (the feeder's, ScreenEdgeManager).
+// <name>Solve() is the fixture's input to PlacementEngine.solve: an edge
+// popout on the left edge asking for 200 along by 300 deep from the screen's
+// start, over <name>Model()'s scene; a row's `with` varies the request.
 //
 // Not here, with their rows: toast3 (ToastMotion), submenuRight (submenuPlace).
 
@@ -45,6 +50,7 @@ var edgeNames = ["top", "right", "bottom", "left"];
 // The one rest pill of the pill bars here, 100-400 px along the bar
 function _pill() {
   return {
+    "id": "p1",
     "start": 100,
     "length": 300,
     "startJoined": false,
@@ -122,6 +128,39 @@ function pillTop() {
   return f;
 }
 
+// pillTop with its pill shorter than a fillet's curve: 100-130 px along the bar
+function pillTopShort() {
+  const f = pillTop();
+  f.pills.top[0].length = 30;
+  return f;
+}
+
+// pillTop with the bar auto-hiding, hidden, the border on as userBar4's
+function hiddenPillTop() {
+  const f = pillTop();
+  f.entries[0].autoHide = "always";
+  f.away = ["top"];
+  return f;
+}
+
+// A reserving pill bar with a reserving transparent bar inside it, border off
+function pillsNoneTop() {
+  return _fixture([
+    {
+      "id": "pill",
+      "surface": "pills"
+    },
+    {
+      "id": "inner",
+      "surface": "none"
+    }
+  ], {}, {
+    "pills": {
+      "pill": [_pill()]
+    }
+  });
+}
+
 // A reserving solid top bar with a pill bar inside it, border off
 function solidPillsTop() {
   return _fixture([
@@ -181,6 +220,31 @@ function floatingNoIslands() {
       "floating": true
     }
   ]);
+}
+
+// A floating pill bar (an island per group) with one island showing, border on
+function floatingIslandTop() {
+  const f = floatingNoIslands();
+  f.over = {
+    "env": {
+      "screenBorder": true
+    }
+  };
+  f.pills = {
+    "top": [_pill()]
+  };
+  return f;
+}
+
+// hiddenPillInSolid with the screen border on
+function hiddenPillInSolidBorder() {
+  const f = hiddenPillInSolid();
+  f.over = {
+    "env": {
+      "screenBorder": true
+    }
+  };
+  return f;
 }
 
 // userBar4 plus an integrated top menu's zone of 120
@@ -297,6 +361,60 @@ function barModelOf(fixture) {
   };
 }
 
+// What the integrated menus open on `edgeName` of the fixture's screen
+// reserve together: the sum of the sizes of its `menu:*` zones there
+// (ScreenEdgeManager.zoneOn)
+function zoneOn(fixture, edgeName) {
+  return Object.keys(fixture.zones).filter(owner => owner.startsWith("menu:")).map(owner => fixture.zones[owner]).filter(zone => zone.screenName === fixture.screenName && zone.edgeName === edgeName).reduce((sum, zone) => sum + zone.size, 0);
+}
+
+// Where a bar's window starts along its edge, at its start or end: the menu
+// zone, the end's yield line less its reach (ScreenEdgeManager.barStartOn)
+function barStartOn(fixture, bar, atStart) {
+  const end = atStart ? bar.ends.start : bar.ends.end;
+  return zoneOn(fixture, BarEnds.endEdges(bar)[atStart ? 0 : 1]) + end.yieldLine - end.reach;
+}
+
+// What the owner feeds with a bar of `scene` (barModelOf): its pills at rest
+// in screen px, from the fixture's, and where its window lies along its edge,
+// from where the bar starts and ends there (barStartOn) and where its
+// islands may reach (BarEngine.solve)
+function _restOf(scene, bar) {
+  const fixture = scene.fixture;
+  const span = bar.vertical ? scene.screen.height : scene.screen.width;
+  const start = barStartOn(fixture, bar, true);
+  const length = span - start - barStartOn(fixture, bar, false);
+  const solved = BarEngine.solve({
+    "request": {
+      "id": bar.id,
+      "start": start,
+      "length": length,
+      "measures": []
+    },
+    "model": {
+      "bars": scene.bars
+    },
+    "env": scene.env,
+    "tuning": BarEngine.tuning
+  });
+  return {
+    "restPills": (fixture.pills?.[bar.id] ?? []).map(pill => ({
+          "id": pill.id,
+          "start": start + pill.start,
+          "end": start + pill.start + pill.length,
+          "island": bar.island
+        })),
+    "restSpan": {
+      "start": start,
+      "end": start + length
+    },
+    "islandSpan": {
+      "start": start + solved.islandStart,
+      "end": start + solved.islandEnd
+    }
+  };
+}
+
 // PlacementEngine.model's input for `fixture`
 function _modelInput(fixture) {
   const scene = barModelOf(fixture);
@@ -305,9 +423,7 @@ function _modelInput(fixture) {
       })));
   return {
     "state": {
-      "bars": scene.bars.map(bar => Object.assign({}, bar, {
-        "restPills": []
-      })),
+      "bars": scene.bars.map(bar => Object.assign({}, bar, _restOf(scene, bar))),
       "zones": Object.keys(fixture.zones).map(owner => Object.assign({
         "id": owner,
         "kind": owner.split(":")[0]
@@ -390,4 +506,86 @@ function staleRevealModel() {
   ]));
   input.state.bars = input.state.bars.filter(bar => bar.id === "b1");
   return input;
+}
+
+// PlacementEngine.solve's input for `fixture`: the request (an edge popout on
+// the left edge, its content 200 along by 300 deep, from the screen's start,
+// following the edge's bar) over the fixture's scene
+function _solveOf(fixture) {
+  const input = _modelInput(fixture);
+  return {
+    "request": {
+      "id": "s",
+      "surface": "edgePopout",
+      "screenName": fixture.screenName,
+      "edgeName": "left",
+      "anchor": {
+        "kind": "start",
+        "at": 0,
+        "barId": ""
+      },
+      "content": {
+        "length": 200,
+        "depth": 300
+      },
+      "follow": "edge",
+      "detached": null
+    },
+    "model": PlacementEngine.model(input),
+    "prev": null,
+    "env": input.env,
+    "tuning": PlacementEngine.tuning
+  };
+}
+
+function userBar4Solve() {
+  return _solveOf(userBar4());
+}
+
+function cornerSqueezeSolve() {
+  return _solveOf(cornerSqueeze());
+}
+
+function pillTopSolve() {
+  return _solveOf(pillTop());
+}
+
+function pillTopShortSolve() {
+  return _solveOf(pillTopShort());
+}
+
+function hiddenPillTopSolve() {
+  return _solveOf(hiddenPillTop());
+}
+
+function hiddenPillInSolidBorderSolve() {
+  return _solveOf(hiddenPillInSolidBorder());
+}
+
+function pillsNoneTopSolve() {
+  return _solveOf(pillsNoneTop());
+}
+
+function autoHideSolidTopSolve() {
+  return _solveOf(autoHideSolidTop());
+}
+
+function nonReservingTopSolve() {
+  return _solveOf(nonReservingTop());
+}
+
+function floatingNoIslandsSolve() {
+  return _solveOf(floatingNoIslands());
+}
+
+function floatingIslandTopSolve() {
+  return _solveOf(floatingIslandTop());
+}
+
+function stripTopSolve() {
+  return _solveOf(stripTop());
+}
+
+function hyprSolve() {
+  return _solveOf(hypr());
 }

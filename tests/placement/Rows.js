@@ -4,6 +4,355 @@
 
 var rows = [
   {
+    "id": "PL-01",
+    "why": "the user's bug: a wall end reaches where windows start, its fillet shrunk to the room there; a rule that keeps the radius fails",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "expect": {
+      "ends": {
+        "start": {
+          "outcome": "wall",
+          "line": 52,
+          "rule": "wallFillet",
+          "fillet": 12
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-02",
+    "why": "a fillet that fits keeps its radius",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "env": {
+        "radius": 6
+      }
+    },
+    "expect": {
+      "ends": {
+        "start": {
+          "fillet": 6,
+          "rule": "wallFillet"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-03",
+    "why": "a radius larger than the room shrinks to the room, never straight",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "env": {
+        "radius": 30
+      }
+    },
+    "expect": {
+      "ends": {
+        "start": {
+          "line": 52,
+          "fillet": 8,
+          "rule": "wallFillet"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-04",
+    "why": "below the floor, the floor holds",
+    "call": "solve",
+    "fixture": "cornerSqueezeSolve",
+    "expect": {
+      "ends": {
+        "start": {
+          "fillet": 2,
+          "rule": "wallFilletFloorWins"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-05",
+    "why": "no radius, no fillet",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "env": {
+        "radius": 0
+      }
+    },
+    "expect": {
+      "ends": {
+        "start": {
+          "fillet": 0,
+          "outcome": "wall"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-06",
+    "why": "the pill bar's exception to \"radii never shrink\": a join onto a pill shorter than its curve shrinks the curve to half the pill's length, the pill keeping its length",
+    "call": "solve",
+    "fixture": "pillTopShortSolve",
+    "with": {
+      "request": {
+        "content": {
+          "depth": 80
+        }
+      }
+    },
+    "expect": {
+      "ends": {
+        "start": {
+          "fillet": 15,
+          "rules": {
+            "fillet": "pillFitRadii"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-07",
+    "why": "a hidden inner pill bar doesn't turn the border into a wall: the end looks past it",
+    "call": "solve",
+    "fixture": "hiddenPillInSolidBorderSolve",
+    "expect": {
+      "ends": {
+        "start": {
+          "outcome": "join",
+          "rule": "faceOfInnermostShown"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-08",
+    "why": "a hidden auto-hide solid bar isn't joinable: the end looks past it",
+    "call": "solve",
+    "fixture": "autoHideSolidTopSolve",
+    "expect": {
+      "ends": {
+        "start": {
+          "outcome": "join",
+          "rule": "faceOfInnermostShown"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-09",
+    "why": "a shown bar is never covered, whether or not it reserves space",
+    "call": "solve",
+    "fixture": "nonReservingTopSolve",
+    "expect": {
+      "ends": {
+        "start": {
+          "rule": "shownBarNeverCovered"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-10",
+    "why": "past a transparent bar the box is its own, clear of the bar",
+    "call": "solve",
+    "fixture": "nonReservingTopSolve",
+    "with": {
+      "request": {
+        "surface": "barPopout",
+        "edgeName": "top",
+        "anchor": {
+          "barId": "top"
+        },
+        "follow": "opener"
+      }
+    },
+    "expect": {
+      "attach": {
+        "detached": true,
+        "rule": "detachedOnce"
+      }
+    }
+  },
+  {
+    "id": "PL-11",
+    "why": "one derivation of detached: a floating bar showing no islands",
+    "call": "solve",
+    "fixture": "floatingNoIslandsSolve",
+    "with": {
+      "request": {
+        "edgeName": "top"
+      }
+    },
+    "expect": {
+      "attach": {
+        "detached": true,
+        "rule": "detachedOnce"
+      }
+    }
+  },
+  {
+    "id": "PL-12",
+    "why": "a widget's menu grows out of its own bar, not the one inside it",
+    "call": "solve",
+    "fixture": "pillsNoneTopSolve",
+    "with": {
+      "request": {
+        "surface": "barPopout",
+        "edgeName": "top",
+        "anchor": {
+          "barId": "pill"
+        },
+        "follow": "opener"
+      }
+    },
+    "expect": {
+      "attach": {
+        "barId": "pill",
+        "rule": "followOneBar"
+      }
+    }
+  },
+  {
+    "id": "PL-13",
+    "why": "a hidden bar is neither followed nor bare",
+    "call": "solve",
+    "fixture": "hiddenPillTopSolve",
+    "with": {
+      "request": {
+        "edgeName": "top"
+      }
+    },
+    "expect": {
+      "attach": {
+        "barId": "",
+        "rule": "followOneBar"
+      }
+    }
+  },
+  {
+    "id": "PL-15",
+    "why": "with a strip open, the end joins the border",
+    "call": "solve",
+    "fixture": "stripTopSolve",
+    "expect": {
+      "ends": {
+        "start": {
+          "outcome": "join",
+          "rule": "stripJoinsBorder"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-16",
+    "why": "the pill join's fillet is decided at rest on the first call",
+    "call": "solve",
+    "fixture": "pillTopSolve",
+    "expect": {
+      "ends": {
+        "start": {
+          "fillet": {
+            "$between": [
+              1,
+              26
+            ]
+          },
+          "rules": {
+            "fillet": "pillJoinFilleted"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-81",
+    "why": "the border takes a joined end where no bar is",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "expect": {
+      "ends": {
+        "end": {
+          "outcome": "join",
+          "sink": "frame",
+          "rule": "borderJoins"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-82",
+    "why": "a reserving solid bar's stroke takes a joined end with the border off",
+    "call": "solve",
+    "fixture": "hyprSolve",
+    "expect": {
+      "ends": {
+        "start": {
+          "outcome": "join",
+          "sink": "bar",
+          "rule": "solidStrokeJoins"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-83",
+    "why": "a bare screen edge takes a joined end straight off it",
+    "call": "solve",
+    "fixture": "nonReservingTopSolve",
+    "expect": {
+      "ends": {
+        "end": {
+          "outcome": "join",
+          "sink": "screen",
+          "rule": "bareEdgeJoins"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-84",
+    "why": "an island's ends never join: a side runs flush into the island",
+    "call": "solve",
+    "fixture": "floatingIslandTopSolve",
+    "with": {
+      "request": {
+        "surface": "barPopout",
+        "edgeName": "top",
+        "anchor": {
+          "barId": "top"
+        },
+        "follow": "opener"
+      }
+    },
+    "expect": {
+      "ends": {
+        "start": {
+          "outcome": "flush",
+          "rule": "islandEndsRunFlush"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-85",
+    "why": "the own edge of a border lets the perpendicular cell decide",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "expect": {
+      "ends": {
+        "end": {
+          "rules": {
+            "own": "ownFaceLetsEndsJoin"
+          }
+        }
+      }
+    }
+  },
+  {
     "id": "PL-22",
     "why": "windows start past the bars and the border, the compositor's gaps on: the work area is the screen less every windows line",
     "call": "model",

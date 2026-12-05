@@ -93,31 +93,54 @@ QtObject {
   // (`windows`, wallLine), its fillet the radius while the room between that
   // line and where the frame's rounded inner corner ends (`corner`,
   // ScreenEdgeManager.cornerLine, plus the radius while the border is on)
-  // holds it, else shrunk to that room, never below wallFilletFloorBorders
-  // border widths (or the radius, if smaller; then it runs that much under
-  // the bar: rule "wallFilletFloorWins"); a bare own edge has no fillet.
+  // holds it, else shrunk to that room, never below the floor
+  // (wallFilletFloorWins); a bare own edge has no fillet.
   // `input`: windows, corner, border, ownBare, stroke, radius, in px.
   // Returns { line, fillet, rule }
   function wallFillet(input) {
     const clear = input.corner + (input.border && !input.ownBare ? input.radius : 0);
     const room = Math.floor(input.windows - clear);
-    const floor = Math.min(input.radius, root.wallFilletFloorBorders * input.stroke);
     if (input.ownBare || input.radius <= 0)
       return {
         "line": input.windows,
         "fillet": 0,
         "rule": "wallFillet"
       };
-    if (room >= floor)
+    if (room >= root._wallFloorOf(input))
       return {
         "line": input.windows,
         "fillet": Math.min(input.radius, room),
         "rule": "wallFillet"
       };
+    return root.wallFilletFloorWins(input);
+  }
+
+  // A wall too tight for its fillet keeps the floor: wallFilletFloorBorders
+  // border widths (or the radius, if smaller), which then runs that much
+  // under the bar. `input` as wallFillet's. Returns { line, fillet, rule }
+  function wallFilletFloorWins(input) {
     return {
       "line": input.windows,
-      "fillet": floor,
+      "fillet": root._wallFloorOf(input),
       "rule": "wallFilletFloorWins"
+    };
+  }
+
+  function _wallFloorOf(input) {
+    return Math.min(input.radius, root.wallFilletFloorBorders * input.stroke);
+  }
+
+  // A shown bar is never covered, reserving space or not (I-6): its end
+  // stops at the windows' line as wallFillet has it, however little the bar
+  // reserves. `input` as wallFillet's. Returns { line, fillet, rule,
+  // filletRule (wallFillet's) }
+  function shownBarNeverCovered(input) {
+    const wall = root.wallFillet(input);
+    return {
+      "line": wall.line,
+      "fillet": wall.fillet,
+      "rule": "shownBarNeverCovered",
+      "filletRule": wall.rule
     };
   }
 
@@ -157,6 +180,319 @@ QtObject {
     if (!bar || bar.solid)
       return false;
     return bar.kind === "none" || (!!bar.island && mode === "plain");
+  }
+
+  // -- One surface at rest, from the scene (PlacementEngine.solve) --
+
+  // The bar a surface follows, its id, or "" for none: an opener's bar, or
+  // the bar it is attached to (`attachId`) while that one is in place on the
+  // same edge; else, for a surface that follows its edge, the innermost bar
+  // in place unless it is solid (a solid bar's stroke is joined, not
+  // followed); none while `held`. `input`: request, model, held
+  function followOneBar(input) {
+    const {
+      request,
+      model,
+      held
+    } = input;
+    if (held)
+      return "";
+    const edge = model.edges[request.edgeName];
+    if (request.follow !== "opener") {
+      const inner = model.barsById[edge.innerBarId];
+      return inner && !inner.solid ? inner.id : "";
+    }
+    const own = model.barsById[request.anchor.barId];
+    if (!own)
+      return "";
+    const attached = model.barsById[own.attachId];
+    if (!attached || attached.id === own.id || attached.edgeName !== request.edgeName)
+      return own.id;
+    return edge.bands.find(band => band.owner === attached.id).shown ? attached.id : own.id;
+  }
+
+  // The rest pills of `bar` in EdgeAttach.place's shape with their ids,
+  // screen px along its edge: a pill at an end the bar lets pills join runs
+  // on to it (BarPills.pillRects), so it joins there when it starts or ends
+  // where the bar does
+  function _placePillsOf(bar) {
+    return bar.restPills.map(pill => ({
+          "id": pill.id,
+          "start": pill.start,
+          "length": pill.end - pill.start,
+          "startJoined": !pill.island && bar.ends.start.joinable && pill.start === bar.restSpan.start,
+          "endJoined": !pill.island && bar.ends.end.joinable && pill.end === bar.restSpan.end
+        }));
+  }
+
+  // Where the box would be centred along its edge, screen px: half its
+  // content on from where it starts, else where it starts
+  function _boxCenterOf(request) {
+    return request.anchor.at + (request.content?.length ?? 0) / 2;
+  }
+
+  // What a surface follows and whether it is a box of its own, from its
+  // `request` on `model`'s scene (`env`): `{ barId, detached, edgeAway,
+  // pills, pillId, rule }`. `edgeAway`: its edge has bars, all out of place,
+  // and no border, so nothing there to attach to (not a bar popout's: its
+  // own bar holds itself shown). `detached`: asked to be, edgeAway, past a
+  // transparent bar, or on a floating bar showing no islands (EdgeAttach
+  // `modesAt` plain there). `pills`: the followed bar's rest pills
+  // (_placePillsOf), `pillId` the one under the box's centre, "" for none.
+  // `rule` is detachedOnce when detached, else followOneBar
+  function surfaceAttachOf(input) {
+    const {
+      request,
+      model,
+      env
+    } = input;
+    const edge = model.edges[request.edgeName];
+    const edgeAway = request.surface !== "barPopout" && !env.border && edge.stack.length > 0 && edge.innerBarId === null;
+    const held = !!request.detached || edgeAway;
+    const barId = root.followOneBar({
+      "request": request,
+      "model": model,
+      "held": held
+    });
+    const bar = model.barsById[barId] ?? null;
+    const pills = bar ? root._placePillsOf(bar) : [];
+    const centre = root._boxCenterOf(request);
+    const modes = bar ? EdgeAttach.modesAt({
+      "pills": pills,
+      "pillBar": !!bar.pills,
+      "island": !!bar.island,
+      "centre": centre,
+      "between": true
+    }) : [];
+    const detached = held || (!!bar && (bar.kind === "none" || (!!bar.island && modes[0] === "plain")));
+    return {
+      "barId": barId,
+      "detached": detached,
+      "edgeAway": edgeAway,
+      "pills": pills,
+      "pillId": EdgeAttach.pillAt(pills, centre)?.id ?? "",
+      "rule": detached ? "detachedOnce" : "followOneBar"
+    };
+  }
+
+  // The perpendicular edge's band an end meets when there is none: the
+  // screen border if it is on, else a bare screen edge
+  function _edgeFaceOf(border) {
+    return {
+      "face": border ? "border" : "bare",
+      "shown": true,
+      "reserves": true,
+      "owner": null
+    };
+  }
+
+  // A hidden bar is skipped: of an edge's `bands` (its bars', outer first)
+  // the innermost one slid in, else the edge's own face (`border`)
+  function faceOfInnermostShown(bands, border) {
+    const shown = bands.filter(band => band.shown);
+    return shown.length > 0 ? shown[shown.length - 1] : root._edgeFaceOf(border);
+  }
+
+  // The EndOutcomes cell of `band` (a scene band, or _edgeFaceOf's) on `side`
+  function _bandCell(band, side) {
+    return EndOutcomes.outcomeOf({
+      "face": band.face,
+      "shown": band.shown,
+      "reserves": band.reserves,
+      "side": side
+    });
+  }
+
+  // What an end meets on `edge` (the scene's perpendicular one): the menu
+  // strip open there, else its innermost bar, looked past while it is hidden
+  // (faceOfInnermostShown), else the edge's own face. `{ band, cell,
+  // skipped }`, `cell` that of `band` (`skipped`: a hidden bar was looked past)
+  function _metOn(edge, border) {
+    const bars = edge.stack.map(id => edge.bands.find(band => band.owner === id));
+    const first = edge.bands.find(band => band.kind === "menu") ?? bars[bars.length - 1] ?? root._edgeFaceOf(border);
+    const cell = root._bandCell(first, "perpendicular");
+    if (cell.then !== "faceOfInnermostShown")
+      return {
+        "band": first,
+        "cell": cell,
+        "skipped": false
+      };
+    const band = root.faceOfInnermostShown(bars, border);
+    return {
+      "band": band,
+      "cell": root._bandCell(band, "perpendicular"),
+      "skipped": true
+    };
+  }
+
+  // The fillet of an end joined to the pill bar `bar` that `input`'s surface
+  // meets at `atStart` of it, and its rule: where the surface's far wall
+  // (its attach edge plus the content's depth, less half a stroke) meets the
+  // bar, the pills as laid out (bar px) carry the join on, or not
+  // (EdgeAttach.pillJoinFilleted); a pill shorter than the fillet shrinks
+  // it (pillFitRadii). The wall is not known before the box when the surface
+  // follows a bar (its attach depends on the box) or has no content depth:
+  // the fillet is then the radius. `input`: request, model, env, attach
+  function _pillJoinFillet(input, bar) {
+    const {
+      request,
+      model,
+      env,
+      attach
+    } = input;
+    if (attach.barId !== "" || request.content?.depth === undefined)
+      return {
+        "fillet": env.radius,
+        "rule": "pillJoinFilleted"
+      };
+    const edge = model.edges[request.edgeName];
+    const vertical = request.edgeName === "left" || request.edgeName === "right";
+    const atStart = request.edgeName === "left" || request.edgeName === "top";
+    const reach = root._attachBaseOf({
+      "reserved": edge.reserved + edge.menuZone,
+      "bareEdge": edge.stack.length === 0 && !env.border,
+      "stroke": env.strokeWidth
+    }) + request.content.depth - env.strokeWidth / 2;
+    const across = vertical ? env.screen.width : env.screen.height;
+    const wall = (atStart ? reach : across - reach) - bar.restSpan.start;
+    const carries = pill => EdgeAttach.pillJoinFilleted([pill], wall, atStart, env.radius, bar.mergeGap ?? 0, env.strokeWidth);
+    const carrying = bar.restPills.map(pill => ({
+          "start": pill.start - bar.restSpan.start,
+          "length": pill.end - pill.start
+        })).filter(carries);
+    if (carrying.length === 0)
+      return {
+        "fillet": 0,
+        "rule": "pillJoinFilleted"
+      };
+    return EdgeAttach.pillFitRadii(carrying[atStart ? 0 : carrying.length - 1], env.radius) ?? {
+      "fillet": env.radius,
+      "rule": "pillJoinFilleted"
+    };
+  }
+
+  // An end that stops at a wall: where windows start past what the
+  // perpendicular edge `perpName` holds, its fillet shrunk to the room
+  // (`met.cell`: wallFillet, or shownBarNeverCovered, which this reaches by
+  // too). `input`: request, model, env
+  function _walledEnd(input, perpName, met) {
+    const {
+      request,
+      model,
+      env
+    } = input;
+    const edge = model.edges[perpName];
+    const wallInput = {
+      "windows": root.wallLine(edge.frameLine, edge.reserved + edge.menuZone, env.gapsOut[perpName]),
+      "corner": edge.cornerLine,
+      "border": env.border,
+      "ownBare": model.edges[request.edgeName].stack.length === 0 && !env.border,
+      "stroke": env.strokeWidth,
+      "radius": env.radius
+    };
+    const wall = met.cell.then === "wallFillet" ? root.wallFillet(wallInput) : root.shownBarNeverCovered(wallInput);
+    return {
+      "outcome": "wall",
+      "line": wall.line,
+      "fillet": wall.fillet,
+      "rule": wall.rule,
+      "filletRule": wall.filletRule ?? wall.rule
+    };
+  }
+
+  // An end that joins what it meets: the cell's sink (the frame, a bar, the
+  // screen) and, for a pill bar, the fillet its pills carry it on with
+  function _joiningEnd(input, met) {
+    const join = typeof met.cell.then === "object" ? met.cell.then : {
+      "outcome": "join",
+      "sink": "bar"
+    };
+    const pillJoin = met.cell.then === "pillJoinFilleted" ? root._pillJoinFillet(input, input.model.barsById[met.band.owner]) : null;
+    return {
+      "outcome": join.outcome,
+      "sink": join.sink,
+      "sinkId": join.sink === "bar" ? met.band.owner : null,
+      "fillet": pillJoin?.fillet ?? input.env.radius,
+      "rule": met.cell.rule,
+      "filletRule": pillJoin?.rule ?? null
+    };
+  }
+
+  // What one end of a surface does, `endName` ("start" or "end") of it,
+  // meeting `perpName`'s band, over the followed bar's face (`own`:
+  // _bandCell's). In order: a detached box is free; an end meeting a wall
+  // stops at it unless its own bar holds that end clear already (an island
+  // bar's end, kept to the windows); an island's ends run flush; else the
+  // end joins what it meets
+  function _surfaceEndOf(input, perpName, endName, own) {
+    const {
+      model,
+      env,
+      attach
+    } = input;
+    const met = root._metOn(model.edges[perpName], env.border);
+    const wall = met.cell.then === "wallFillet" || met.cell.then === "shownBarNeverCovered";
+    const ownEndHeld = own.band.face === "islands" && (model.barsById[attach.barId]?.ends[endName].held ?? false);
+    let decided;
+    if (attach.detached)
+      decided = {
+        "outcome": "free",
+        "fillet": env.radius,
+        "rule": "detachedOnce"
+      };
+    else if (wall && !ownEndHeld)
+      decided = root._walledEnd(input, perpName, met);
+    else if (own.cell.then.outcome === "flush")
+      decided = {
+        "outcome": "flush",
+        "fillet": env.radius,
+        "rule": own.cell.rule
+      };
+    else
+      decided = root._joiningEnd(input, met);
+    const looked = met.skipped && (decided.outcome === "join" || decided.outcome === "wall");
+    return {
+      "outcome": decided.outcome,
+      "line": decided.line ?? null,
+      "fillet": decided.fillet,
+      "sink": decided.sink ?? null,
+      "sinkId": decided.sinkId ?? null,
+      "face": met.band.face,
+      "rule": looked ? "faceOfInnermostShown" : decided.rule,
+      "rules": {
+        "fillet": decided.filletRule ?? null,
+        "own": own.cell.rule
+      }
+    };
+  }
+
+  // What each end of a surface does against what it meets, `{ start, end }`
+  // ({ outcome ("join", "wall", "flush" or "free"), line (a wall's, screen
+  // px from the perpendicular edge, else null), fillet (px), sink ("frame",
+  // "bar", "screen" or null), sinkId (the bar a joined end covers the
+  // stroke of), face (what it meets), rule, rules: { fillet, own } }, from
+  // the request on `model`'s scene (`env`, `tuning`) and what `attach`
+  // decided. The end's `rule` is its cell's (EndOutcomes), wallFillet's for a
+  // wall, or faceOfInnermostShown where a hidden bar was looked past.
+  function surfaceEndsOf(input) {
+    const {
+      request,
+      model,
+      env,
+      attach
+    } = input;
+    const vertical = request.edgeName === "left" || request.edgeName === "right";
+    const ownBand = model.edges[request.edgeName].bands.find(band => band.owner === attach.barId) ?? root._edgeFaceOf(env.border);
+    const own = {
+      "band": ownBand,
+      "cell": root._bandCell(Object.assign({}, ownBand, {
+        "shown": true
+      }), "own")
+    };
+    return {
+      "start": root._surfaceEndOf(input, vertical ? "top" : "left", "start", own),
+      "end": root._surfaceEndOf(input, vertical ? "bottom" : "right", "end", own)
+    };
   }
 
   // A box floating free of the edges (a free menu, surfaces/menu/
@@ -377,6 +713,12 @@ QtObject {
     }));
   }
 
+  // Where a box goes by default across its edge, from the screen edge: on
+  // the stroke of what reserves it (`p`: reserved, bareEdge, stroke)
+  function _attachBaseOf(p) {
+    return p.reserved - (p.bareEdge ? 0 : p.stroke);
+  }
+
   /**
    * The box placed in its frame (`f`, sides()) and all that follows from
    * where it lands. `p`, as sides()'s, and:
@@ -447,7 +789,7 @@ QtObject {
     const attachFromBar = attach.attachFromBar;
     // Held, a connector gap short of where the box goes; following a bar,
     // as that meets it; else on the stroke of what reserves the edge
-    const attachBase = p.reserved - (p.bareEdge ? 0 : p.stroke);
+    const attachBase = root._attachBaseOf(p);
     const attachAt = p.held ? p.frameLine + (p.across ?? 0) - p.gap / 2 : bar ? barOuter + attachFromBar : attachBase;
     // The stroke it stands on along its own edge: the border's, or with
     // the border off a solid bar's own (not a pill's or island's: the bar

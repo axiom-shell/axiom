@@ -86,20 +86,6 @@ TestCase {
     });
   }
 
-  // What the integrated menus open on edge `e` reserve together: the sum of
-  // the sizes of the fixture's `menu:*` zones there (ScreenEdgeManager.zoneOn,
-  // :600-602)
-  function _menuZone(s, e) {
-    return Object.keys(s.fixture.zones).filter(owner => owner.startsWith("menu:")).map(owner => s.fixture.zones[owner]).filter(zone => zone.screenName === s.fixture.screenName && zone.edgeName === e).reduce((sum, zone) => sum + zone.size, 0);
-  }
-
-  // Where a bar's window starts along its edge, at its start or end
-  // (ScreenEdgeManager.barStartOn, :456)
-  function _barStartOn(s, bar, atStart) {
-    const end = atStart ? bar.ends.start : bar.ends.end;
-    return root._menuZone(s, BarEnds.endEdges(bar)[atStart ? 0 : 1]) + end.yieldLine - end.reach;
-  }
-
   // The gaps a surface held off edge `edgeName` keeps, automatic, not over a
   // fullscreen window (ScreenEdgeManager.autoGaps, reached
   // through detachedGaps at distance 0)
@@ -151,7 +137,7 @@ TestCase {
   // end there is held clear of a bar
   function _side(s, away, location, barHeld) {
     const edgeOn = root._edgeOn(s, away, location);
-    const zone = root._menuZone(s, location);
+    const zone = Fixtures.zoneOn(s.fixture, location);
     return {
       // surfaceEnd (ScreenEdgeManager.qml:465)
       "kind": SurfaceContext.endKind({
@@ -180,7 +166,7 @@ TestCase {
     // A bar popout's own bar holds itself shown while it is open (:52-56)
     const away = barPopout ? s.fixture.away.filter(id => id !== own.id) : s.fixture.away;
     const edgeOn = e => root._edgeOn(s, away, e);
-    const zone = e => root._menuZone(s, e);
+    const zone = e => Fixtures.zoneOn(s.fixture, e);
     const vertical = edgeName === "left" || edgeName === "right";
     const span = vertical ? s.screen.height : s.screen.width;
     // :152 -> screenEdgeOpen (ScreenEdgeManager.qml:471) over innerBarsOn
@@ -204,9 +190,9 @@ TestCase {
     // edge lies than the popout's own bar's
     const attachShift = barPopout ? bar.outer - own.outer : 0;
     // :158 (BarWindow.screenPlaced's estimate, barStartOn)
-    const barStart = bar ? root._barStartOn(s, bar, true) : 0;
+    const barStart = bar ? Fixtures.barStartOn(s.fixture, bar, true) : 0;
     // :159
-    const barLength = bar ? span - root._barStartOn(s, bar, true) - root._barStartOn(s, bar, false) : span;
+    const barLength = bar ? span - Fixtures.barStartOn(s.fixture, bar, true) - Fixtures.barStartOn(s.fixture, bar, false) : span;
     // :200-201 <- BarContainer.qml:49-50: the bar's solve result, requested as
     // _solveRequestFor does (ScreenEdgeManager.qml:164-174), no measures (the
     // limits read none)

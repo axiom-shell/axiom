@@ -200,6 +200,14 @@
         {
           "from": "bar.solve",
           "seam": "restPills"
+        },
+        {
+          "from": "bar.solve",
+          "seam": "restSpan"
+        },
+        {
+          "from": "bar.solve",
+          "seam": "islandSpan"
         }
       ]
     },
@@ -281,6 +289,26 @@
     "restPills": {
       "field": "state.bars[].restPills",
       "shape": "[{id, start, end, island}]",
+      "rate": "rest",
+      "producer": "bar.solve",
+      "consumers": [
+        "placement.model"
+      ],
+      "ruleOwner": "bar"
+    },
+    "restSpan": {
+      "field": "state.bars[].restSpan",
+      "shape": "{start, end}",
+      "rate": "rest",
+      "producer": "bar.solve",
+      "consumers": [
+        "placement.model"
+      ],
+      "ruleOwner": "bar"
+    },
+    "islandSpan": {
+      "field": "state.bars[].islandSpan",
+      "shape": "{start, end}",
       "rate": "rest",
       "producer": "bar.solve",
       "consumers": [

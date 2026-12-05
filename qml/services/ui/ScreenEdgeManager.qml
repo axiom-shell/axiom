@@ -306,18 +306,18 @@ QtObject {
   // Built with _placementEnvFor inline, as _freshBars is, and reading the
   // records and their results in one expression (as _freshResults does), so a
   // scene never pairs a bar with another turn's pills
-  readonly property var _freshScenes: root._freshScenesFor(root._placementEnvFor(CompositorManager.backend, CompositorManager.gapsOut), root.bars, root.barResults, root._zones.values, root._reportedReserved, root.revealedById, General.outputs)
+  readonly property var _freshScenes: root._freshScenesFor(root._placementEnvFor(CompositorManager.backend, CompositorManager.gapsOut), root.bars, root.barResults, root.barWindows, root._zones.values, root._reportedReserved, root.revealedById, General.outputs)
   // One PlacementEngine.model per screen, its output with the screen's name,
   // what it read and answered kept in the EngineTrace, its problems logged
   // as the bar stages' are (_logProblems).
-  function _freshScenesFor(env, bars, results, zones, reported, revealed, screens) {
+  function _freshScenesFor(env, bars, results, barWindows, zones, reported, revealed, screens) {
     let problems = [];
     const scenes = screens.map(screen => {
       const input = {
         "state": {
           "bars": bars.filter(bar => bar.screenName === screen.name).map(bar => Object.assign({}, bar, {
               "restPills": results[bar.id]?.pills ?? []
-            })),
+            }, root._spansOf(bar, root._barWindowOf(barWindows, bar.screenName, bar.edgeName, bar.id), results[bar.id]))),
           "zones": zones,
           "reported": reported,
           "revealedById": revealed,
@@ -347,6 +347,35 @@ QtObject {
     root._pendingProblems["PlacementEngine.model"] = problems;
     root._logProblemsSoon.restart();
     return scenes;
+  }
+  // Where a bar's container lies along its edge at rest (`restSpan`) and
+  // where its islands may reach (`islandSpan`), `{start, end}` screen px: its
+  // solve request's start and length (_solveRequestFor) and, for the
+  // islands, the limits of its `result`; zero for a bar with no window
+  // (or result) yet
+  function _spansOf(bar, barWindow, result) {
+    if (!barWindow || !result)
+      return {
+        "restSpan": {
+          "start": 0,
+          "end": 0
+        },
+        "islandSpan": {
+          "start": 0,
+          "end": 0
+        }
+      };
+    const request = root._solveRequestFor(bar, barWindow, []);
+    return {
+      "restSpan": {
+        "start": request.start,
+        "end": request.start + request.length
+      },
+      "islandSpan": {
+        "start": request.start + result.islandStart,
+        "end": request.start + result.islandEnd
+      }
+    };
   }
   // What a screen with no scene (none given, a stand-in, or before the first
   // pass) has: the model over no bars, zones or report
@@ -403,7 +432,7 @@ QtObject {
   }
 
   // What a screen edge's bars and the border leave on it (the scene's
-  // reserved, frame, corner, solidZone, insideTaken, strip; inner and facing
+  // reserved, frame, corner, solidZone, insideTaken, borderStrip; inner and facing
   // as bars), integrated menus not counted, the bars out of place (awayOn)
   // absent
   function edgeOn(screen, edge) {
@@ -412,7 +441,7 @@ QtObject {
       "reserved": facts.reserved,
       "frame": facts.frame,
       "corner": facts.corner,
-      "strip": facts.strip,
+      "borderStrip": facts.borderStrip,
       "solidZone": facts.solidZone,
       "insideTaken": facts.insideTaken,
       "inner": root._barById(facts.innerBarId),

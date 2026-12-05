@@ -127,9 +127,6 @@
       "submenuJoin:ternary",
       "submenuPlace:ternary",
       "submenuPlace:ternary#2"
-    ],
-    "tables": [
-      "wallFillet:rule wallFilletFloorWins"
     ]
   },
   "qml/components/surfaces/bar/BarContainer.qml": {
@@ -223,12 +220,6 @@
   "qml/services/ui/ScreenEdgeManager.qml": {
     "facade-only": [
       "coveredOn:BarStacks"
-    ]
-  },
-  "tests/placement/Rows.js": {
-    "contract": [
-      "rule.wallFillet:no row",
-      "rule.wallFilletFloorWins:no row"
     ]
   }
 }

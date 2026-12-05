@@ -333,6 +333,20 @@ QtObject {
     return (pills ?? []).some(p => atStart ? p.start + p.length > wall + edge && p.start <= wall + need + merge : p.start < wall - edge && p.start + p.length >= wall - need - merge);
   }
 
+  // The fillet of a join onto `pill` (`{ start, length }` as laid out) when
+  // the pill is shorter than the fillet's curve and its own corner (twice
+  // `radius`): the curve shrinks to half the pill's length, never below 0,
+  // and the pill keeps its length. `{ fillet, rule }`, or null for a pill
+  // that fits the radius whole
+  function pillFitRadii(pill, radius) {
+    if (pill.length >= radius * 2)
+      return null;
+    return {
+      "fillet": Math.max(0, Math.floor(pill.length / 2)),
+      "rule": "pillFitRadii"
+    };
+  }
+
   // How far the pill (or island) `own` reaches toward `target` (before it
   // when `before`): its own end, or that of the neighbours a stretch to
   // there would come within `merge` of, which then draw as one with it

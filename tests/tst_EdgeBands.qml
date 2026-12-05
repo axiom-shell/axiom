@@ -65,7 +65,7 @@ TestCase {
           "reserved": 46,
           "frame": 52,
           "corner": 14,
-          "strip": false,
+          "borderStrip": false,
           "solidZone": 0,
           "insideTaken": 32,
           "inner": "top",
@@ -79,7 +79,7 @@ TestCase {
           "reserved": 0,
           "frame": 0,
           "corner": 0,
-          "strip": false,
+          "borderStrip": false,
           "solidZone": 0,
           "insideTaken": 0,
           "inner": null,
@@ -93,7 +93,7 @@ TestCase {
           "reserved": 46,
           "frame": 52,
           "corner": 14,
-          "strip": false,
+          "borderStrip": false,
           "solidZone": 0,
           "insideTaken": 32,
           "inner": "top",
@@ -116,6 +116,7 @@ TestCase {
     compare(edge.bands[0], {
       "owner": "menu:a",
       "kind": "menu",
+      "face": "strip",
       "near": 0,
       "far": 120,
       "shown": true,
@@ -130,6 +131,7 @@ TestCase {
 
   function test_lines_menu_zone_is_in_frame_corner_and_windows_lines() {
     const edge = root._edges(Fixtures.stripTopModel()).top;
+    compare(edge.menuZone, 120);
     compare(edge.frameLine, 52 + 120);
     compare(edge.cornerLine, 14 + 120);
     compare(edge.windowsLine, 46 + 120 + 6);
@@ -137,10 +139,92 @@ TestCase {
 
   function test_band_from_bar_a_bar_not_slid_in_is_not_shown() {
     const bar = Fixtures.autoHideSolidTopModel().state.bars[0];
-    const band = EdgeBands.bandFromBar(bar, 0, false);
+    const band = EdgeBands.bandFromBar(bar, 0, false, false);
     compare(band.shown, false);
     compare(band.reserves, bar.reserves);
     compare(band.owner, "top");
+  }
+
+  function test_face_of_data() {
+    return [
+      {
+        "tag": "a solid bar is the border's stroke while the border is on",
+        "kind": "solid",
+        "border": true,
+        "face": "border"
+      },
+      {
+        "tag": "a solid bar is its own stroke with the border off",
+        "kind": "solid",
+        "border": false,
+        "face": "stroke"
+      },
+      {
+        "tag": "pills",
+        "kind": "pills",
+        "border": true,
+        "face": "pills"
+      },
+      {
+        "tag": "island",
+        "kind": "island",
+        "border": false,
+        "face": "islands"
+      },
+      {
+        "tag": "islandPills",
+        "kind": "islandPills",
+        "border": true,
+        "face": "islands"
+      },
+      {
+        "tag": "a transparent bar",
+        "kind": "none",
+        "border": true,
+        "face": "none"
+      },
+      {
+        "tag": "a menu zone is a strip",
+        "kind": "menu",
+        "border": true,
+        "face": "strip"
+      },
+      {
+        "tag": "a dock is never met",
+        "kind": "dock",
+        "border": false,
+        "face": "none"
+      }
+    ];
+  }
+
+  function test_face_of(data) {
+    compare(EdgeBands.faceOf(data.kind, data.border), data.face);
+  }
+
+  function test_bands_carry_their_face() {
+    compare(root._edges(Fixtures.userBar4Model()).top.bands.map(band => band.face), ["none"]);
+    compare(root._edges(Fixtures.stripTopModel()).top.bands.map(band => band.face), ["strip", "none"]);
+    compare(root._edges(Fixtures.dockBottomLeftModel()).bottom.bands.map(band => band.face), ["none"]);
+    compare(root._edges(Fixtures.solidPillsTopModel()).top.bands.map(band => band.face), ["stroke", "pills"]);
+    compare(Fixtures.hiddenPillInSolidBorderSolve().model.edges.top.bands.map(band => band.face), ["border", "pills"]);
+  }
+
+  function test_bars_by_id_holds_each_bar_of_the_state() {
+    const input = Fixtures.solidPillsTopModel();
+    const scene = PlacementEngine.model(input);
+    compare(Object.keys(scene.barsById), ["top", "pill"]);
+    input.state.bars.forEach(bar => verify(scene.barsById[bar.id] === bar, bar.id));
+    compare(scene.barsById.pill.restPills.map(pill => pill.id), ["p1"]);
+    compare(scene.barsById.pill.restSpan, {
+      "start": 0,
+      "end": 2560
+    });
+    compare(scene.barsById.pill.islandSpan, {
+      "start": 10,
+      "end": 2550
+    });
+    compare(PlacementEngine.model(Fixtures.staleRevealModel()).barsById.b2, undefined);
   }
 
   function test_dock_bands_sum_as_the_old_registry() {
@@ -338,9 +422,10 @@ TestCase {
       compare(edge.reserved, line);
       compare(edge.frame, line);
       compare(edge.corner, line);
-      compare(edge.strip, false);
+      compare(edge.borderStrip, false);
       compare(edge.solidZone, 0);
       compare(edge.insideTaken, 0);
+      compare(edge.menuZone, 0);
       compare(edge.frameLine, line);
       compare(edge.cornerLine, line);
       compare(edge.windowsLine, line + 6);
