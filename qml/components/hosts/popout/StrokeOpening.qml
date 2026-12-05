@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 
 import qs.components.methods
-import qs.components.methods.placement
+import qs.components.methods.chrome
 import qs.services.ui
 
 // A stretch of a stroke a surface covers, left open there, whatever draws
@@ -17,7 +17,7 @@ import qs.services.ui
 //   the surface in every mode (the backing window's copies cut it)
 // - "solid": with the border off, a solid bar's own inner stroke, open
 //   opaque or not (the bar and the surface are separate windows, whose
-//   stacking isn't the bar's), on whole pixels (SurfaceContext.opening)
+//   stacking isn't the bar's), on whole pixels (ChromeEngine.opening)
 // Anything else ("pillBar": PillBarJoin, null) publishes nothing.
 //
 // A surface joined to a perpendicular edge (a pill, a bar popout, an edge
@@ -43,7 +43,12 @@ QtObject {
     opening: {
       if (root.sink !== "border" || !root.span)
         return null;
-      const o = SurfaceContext.openingOrNull(root.span.start, root.span.end, root.span.startFillet ?? 0, root.span.endFillet ?? 0);
+      const o = ChromeEngine.opening({
+        "start": root.span.start,
+        "end": root.span.end,
+        "startFillet": root.span.startFillet ?? 0,
+        "endFillet": root.span.endFillet ?? 0
+      });
       return o ? Object.assign({}, root.span, o) : null;
     }
   }
@@ -56,7 +61,12 @@ QtObject {
       if (!origin)
         return null;
       const along = root.span.edge === "left" || root.span.edge === "right" ? origin.y : origin.x;
-      return SurfaceContext.openingOrNull(root.span.start - along, root.span.end - along, root.span.startFillet ?? 0, root.span.endFillet ?? 0);
+      return ChromeEngine.opening({
+        "start": root.span.start - along,
+        "end": root.span.end - along,
+        "startFillet": root.span.startFillet ?? 0,
+        "endFillet": root.span.endFillet ?? 0
+      });
     }
   }
 }

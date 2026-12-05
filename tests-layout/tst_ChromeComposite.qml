@@ -977,7 +977,10 @@ TestCase {
       const wallOuter = pop.y + pop.boxRect.y + pop.boxRect.height;
       // the far stroke's band as BarContainer's _farHole takes it, under the opening PillBarJoin gives
       const across = EdgeAttach.strokeHoleAcross(pill.farV - pill.half, pill.strokeWidth);
-      const o = SurfaceContext.opening(0, wallOuter - sw);
+      const o = ChromeEngine.opening({
+        "start": 0,
+        "end": wallOuter - sw
+      });
       const from = Math.max(o.start, pill.y);
       // (it stops a pixel short of the wall: BarContainer's farEnd)
       const band = pill.rectFrom(from - pill.y, across.start, o.end - 1 - from, across.size);
@@ -1027,7 +1030,10 @@ TestCase {
       compare(pop.y + pop.boxRect.y, pill.y + pill.boxRect.y);
       const wallOuter = pop.y + pop.boxRect.y;
       const across = EdgeAttach.strokeHoleAcross(pill.farV - pill.half, pill.strokeWidth);
-      const o = SurfaceContext.opening(wallOuter + sw, pill.y + pill.alongLength);
+      const o = ChromeEngine.opening({
+        "start": wallOuter + sw,
+        "end": pill.y + pill.alongLength
+      });
       // (it starts a pixel past the wall: BarContainer's farStart)
       const band = pill.rectFrom(o.start + 1 - pill.y, across.start, o.end - o.start - 1, across.size);
       const far = pill.rectFrom(0, pill.farV, 0, 0);

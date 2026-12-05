@@ -4,6 +4,48 @@
 
 var rows = [
   {
+    "id": "CH-01",
+    "why": "an opening rounds inward to whole pixels, the start up and the end down, so neither the stroke nor a fillet half-covers one",
+    "call": "opening",
+    "input": {
+      "start": 10.4,
+      "end": 50.6
+    },
+    "expect": {
+      "start": 11,
+      "end": 50,
+      "rule": "openingOnWholePixels"
+    }
+  },
+  {
+    "id": "CH-02",
+    "why": "a fillet at an end takes no more than the room, the start's first and the end's from what is left",
+    "call": "opening",
+    "input": {
+      "start": 0,
+      "end": 30,
+      "startFillet": 24,
+      "endFillet": 24
+    },
+    "expect": {
+      "start": 0,
+      "end": 30,
+      "startFillet": 24,
+      "endFillet": 6,
+      "rule": "filletFitsOpening"
+    }
+  },
+  {
+    "id": "CH-03",
+    "why": "when rounding leaves no room (the end at or before the start), nothing is left open, so the answer is null",
+    "call": "opening",
+    "input": {
+      "start": 5.5,
+      "end": 5.2
+    },
+    "expect": null
+  },
+  {
     "id": "CH-04",
     "why": "a radius under half the stroke is too tight for a fillet, so it takes no room",
     "call": "filletMargin",

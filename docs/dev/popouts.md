@@ -90,7 +90,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
   - A host shows only once granted, so the pill it stands on draws back only after its box has slid away. The evicted start closing in the frame the new one starts opening.
 - An open menu never moves to another screen. Asked for again while open it stays, and the screen is forgotten once it closes. One on its `screen` setting follows that setting when it changes; a drag stays clamped to its screen.
 - An opening in a stroke spans only what's drawn over it: the box while it slides, and its fillets once it's out (until then they're behind the edge it slides from, where an opening would show as a dark gap at each corner).
-- Every opening is published on whole pixels (`SurfaceContext.opening`: ceil start, floor end), so the thresholded mask cuts no pixel the wall covers less than half, and one is re-sent once per pixel, not every frame.
+- Every opening is published on whole pixels (`ChromeEngine.opening`: ceil start, floor end), so the thresholded mask cuts no pixel the wall covers less than half, and one is re-sent once per pixel, not every frame.
 - A detached box sliding in over the bars is split in space, never in time: no frame has both fills or neither (the mechanism is `AttachedSurface.ownFillRect` and `BlurShape.fillClip`).
 - A surface on a higher layer over another one (the attached launcher, an Overlay-layer edge popout over a dock) no longer hides one below it with its fill: the fills all live in the backing window, so what is in between shows through.
 

@@ -91,6 +91,57 @@ QtObject {
     };
   }
 
+  // A stretch of a stroke left open, on whole pixels so neither the stroke
+  // nor a fillet's cap half-covers one (ChromeEngine.opening): `{ start, end,
+  // startFillet?, endFillet?, rule }`, or null when nothing is left of it
+  // (`nothingLeftOpen`)
+  function openingOnWholePixels(input) {
+    const {
+      start,
+      end,
+      startFillet,
+      endFillet
+    } = input;
+    const s = Math.ceil(start), e = Math.floor(end);
+    if (e <= s)
+      return null;
+    if ((startFillet ?? 0) > 0 || (endFillet ?? 0) > 0)
+      return root.filletFitsOpening({
+        "start": s,
+        "end": e,
+        "startFillet": startFillet,
+        "endFillet": endFillet
+      });
+    return {
+      "start": s,
+      "end": e,
+      "rule": "openingOnWholePixels"
+    };
+  }
+
+  // An opening with the radius a surface curves into the stroke with at an
+  // end (`startFillet`/`endFillet`, set only when > 0), no more than the
+  // stretch: the start's first, the end's from what is left
+  function filletFitsOpening(input) {
+    const {
+      start,
+      end,
+      startFillet,
+      endFillet
+    } = input;
+    const o = {
+      "start": start,
+      "end": end,
+      "rule": "filletFitsOpening"
+    };
+    const room = end - start;
+    if ((startFillet ?? 0) > 0)
+      o.startFillet = Math.max(0, Math.min(startFillet, room));
+    if ((endFillet ?? 0) > 0)
+      o.endFillet = Math.max(0, Math.min(endFillet, room - (o.startFillet ?? 0)));
+    return o;
+  }
+
   // Everything derived from a spec, in edge-local coordinates
   function metrics(s) {
     const half = s.strokeWidth / 2;

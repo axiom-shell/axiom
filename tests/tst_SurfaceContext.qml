@@ -311,38 +311,6 @@ TestCase {
     });
   }
 
-  function test_opening() {
-    compare(SurfaceContext.opening(10.4, 50.6), {
-      "start": 11,
-      "end": 50
-    });
-    compare(SurfaceContext.opening(0, 10.5, 0, 24), {
-      "start": 0,
-      "end": 10,
-      "endFillet": 10
-    });
-    // One at each end (a surface standing on the stroke), sharing the room
-    compare(SurfaceContext.opening(0.5, 100, 22.5, 22.5), {
-      "start": 1,
-      "end": 100,
-      "startFillet": 22.5,
-      "endFillet": 22.5
-    });
-    compare(SurfaceContext.opening(0, 30, 24, 24), {
-      "start": 0,
-      "end": 30,
-      "startFillet": 24,
-      "endFillet": 6
-    });
-    compare(SurfaceContext.opening(5.5, 5.2).end, 6);
-  }
-
-  function test_opening_or_null() {
-    compare(SurfaceContext.openingOrNull(5.5, 5.2), null);
-    compare(SurfaceContext.openingOrNull(10, 10), null);
-    compare(SurfaceContext.openingOrNull(0.5, 100, 22.5, 22.5), SurfaceContext.opening(0.5, 100, 22.5, 22.5));
-  }
-
   // -- sides() / layout(): one surface on an edge, any host --
 
   // A 1000 px edge, border on (2 px stroke, radius 12, gap 24), the

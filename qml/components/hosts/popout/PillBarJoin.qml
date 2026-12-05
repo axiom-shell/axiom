@@ -6,6 +6,7 @@ import qs.config
 import qs.services.ui
 import qs.components.methods
 import qs.components.methods.placement
+import qs.components.methods.chrome
 
 // A surface's end joining a pill bar on a perpendicular screen edge: its
 // end sits on that bar's far stroke, and the bar's pill at this edge's end
@@ -87,14 +88,24 @@ PillStretch {
   // Its far stroke left open under the surface (and its fillet; or inside
   // the wall, whose stroke carries on into the pill's there): opaque or
   // not, as the two are separate windows whose stacking isn't the bar's to
-  // choose. Whole pixels (SurfaceContext.opening), as every opening.
+  // choose. Whole pixels (ChromeEngine.opening), as every opening.
   opening: {
     if (root._reach === null || root.hollow)
       return null;
-    if (!root.filleted)
-      return Object.assign(SurfaceContext.opening(root._atStart ? 0 : root._reach + Appearance.borderWidth / 2, root._atStart ? root._reach - Appearance.borderWidth / 2 : root._window.container.length), root.drawnStart === null ? {} : {
+    if (!root.filleted) {
+      const o = ChromeEngine.opening({
+        "start": root._atStart ? 0 : root._reach + Appearance.borderWidth / 2,
+        "end": root._atStart ? root._reach - Appearance.borderWidth / 2 : root._window.container.length
+      });
+      return o === null || root.drawnStart === null ? o : Object.assign(o, {
         "coverStart": root.drawnStart - (root._vertical ? root._window.container.blurOrigin.y : root._window.container.blurOrigin.x)
       });
-    return SurfaceContext.opening(root._atStart ? 0 : root._reach, root._atStart ? root._reach : root._window.container.length, root._atStart ? 0 : root._radius, root._atStart ? root._radius : 0);
+    }
+    return ChromeEngine.opening({
+      "start": root._atStart ? 0 : root._reach,
+      "end": root._atStart ? root._reach : root._window.container.length,
+      "startFillet": root._atStart ? 0 : root._radius,
+      "endFillet": root._atStart ? root._radius : 0
+    });
   }
 }

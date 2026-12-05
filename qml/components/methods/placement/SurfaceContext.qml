@@ -191,31 +191,6 @@ QtObject {
     };
   }
 
-  // A stretch of a stroke left open ({ start, end, startFillet?,
-  // endFillet? }), on whole pixels so neither the stroke nor a fillet's cap
-  // half-covers one; `startFillet`/`endFillet` (> 0) the radius a surface
-  // curves into the stroke with at that end, no more than the stretch
-  function opening(start, end, startFillet, endFillet) {
-    const s = Math.ceil(start), e = Math.floor(end);
-    const o = {
-      "start": s,
-      "end": Math.max(s, e)
-    };
-    const room = o.end - o.start;
-    if ((startFillet ?? 0) > 0)
-      o.startFillet = Math.max(0, Math.min(startFillet, room));
-    if ((endFillet ?? 0) > 0)
-      o.endFillet = Math.max(0, Math.min(endFillet, room - (o.startFillet ?? 0)));
-    return o;
-  }
-
-  // `opening`, or null when nothing is left of it (`end <= start`): the one
-  // step a publisher takes before handing an opening on
-  function openingOrNull(start, end, startFillet, endFillet) {
-    const o = SurfaceContext.opening(start, end, startFillet, endFillet);
-    return o.end > o.start ? o : null;
-  }
-
   // -- One surface on an edge, whoever hosts it --
   // Everything below is in screen px along the edge (0 at its start: the
   // top or left screen edge), across it in px from the screen edge, so a

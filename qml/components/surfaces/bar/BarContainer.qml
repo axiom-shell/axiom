@@ -181,12 +181,15 @@ Rectangle {
   // isn't on (stacked inside another, BarStacks' offBorder), until the
   // bar's place on screen is known, or once an auto-hiding bar has slid
   // out of view (BarWindow.inView), the stroke whole again. On whole
-  // pixels (SurfaceContext.opening), as StrokeOpening._border.
+  // pixels (ChromeEngine.opening), as StrokeOpening._border.
   function borderOpening(from, to) {
     if (!Appearance.screenBorder || root.barConfig.offBorder || !root.blurOrigin || to <= from || !root._onScreen)
       return null;
     const at = root.vertical ? root.blurOrigin.y : root.blurOrigin.x;
-    const o = SurfaceContext.openingOrNull(at + from, at + to);
+    const o = ChromeEngine.opening({
+      "start": at + from,
+      "end": at + to
+    });
     return o ? {
       "screen": root.blurScreen,
       "edge": root.barConfig.edgeName,
@@ -201,7 +204,12 @@ Rectangle {
     if (!Appearance.screenBorder || !root.blurOrigin || !root._onScreen)
       return null;
     const s = root._joinStretch(surface, atStart);
-    const o = SurfaceContext.openingOrNull(s.start, s.end, s.startFillet ?? 0, s.endFillet ?? 0);
+    const o = ChromeEngine.opening({
+      "start": s.start,
+      "end": s.end,
+      "startFillet": s.startFillet ?? 0,
+      "endFillet": s.endFillet ?? 0
+    });
     return o ? Object.assign({
       "screen": root.blurScreen
     }, s, o) : null;
@@ -235,7 +243,7 @@ Rectangle {
   // Where a surface in this item (`surface`, joined at its start or end)
   // covers the stroke of the bar it joins there (`other`), along that bar
   // (its coordinates), as EdgeAttach.joinOpening for the border's: on
-  // whole pixels (SurfaceContext.opening), as the fillet's tail and the
+  // whole pixels (ChromeEngine.opening), as the fillet's tail and the
   // stroke would each cover half of a part one, leaving a dark notch. Its
   // fillet (AttachedSurface.joinFillet) lies at the end for a surface on
   // this bar's near side, and that bar's shadow follows round it.
@@ -249,7 +257,12 @@ Rectangle {
     // near side, its start from the far one)
     const fillet = atStart ? surface.joinFillet : surface.joinFilletEnd;
     const far = root.barConfig.right || root.barConfig.bottom;
-    return SurfaceContext.opening(opening.start - at, opening.end - at, far ? fillet : 0, far ? 0 : fillet);
+    return ChromeEngine.opening({
+      "start": opening.start - at,
+      "end": opening.end - at,
+      "startFillet": far ? fillet : 0,
+      "endFillet": far ? 0 : fillet
+    });
   }
 
   // Each end merging into a pill bar it makes way for (CornerMerge)

@@ -30,8 +30,6 @@
       "_joins:SurfaceContext",
       "_layout:SurfaceContext",
       "_side:SurfaceContext",
-      "_stretch:SurfaceContext",
-      "_submenuStretch:SurfaceContext",
       "contentFromBar:SurfaceContext",
       "frame:SurfaceContext",
       "overBars:SurfaceContext",
@@ -56,8 +54,6 @@
   },
   "qml/components/hosts/popout/PillBarJoin.qml": {
     "facade-only": [
-      "PillBarJoin:SurfaceContext",
-      "PillBarJoin:SurfaceContext#2",
       "filleted:EdgeAttach"
     ]
   },
@@ -74,12 +70,6 @@
     "facade-only": [
       "_drawn:BarPills",
       "_drawn:EdgeAttach"
-    ]
-  },
-  "qml/components/hosts/popout/StrokeOpening.qml": {
-    "facade-only": [
-      "_border:SurfaceContext",
-      "_solid:SurfaceContext"
     ]
   },
   "qml/components/hosts/popout/SubPopout.qml": {
@@ -188,15 +178,7 @@
       "BarContainer:PaintOrder#2",
       "BarContainer:PaintOrder#3",
       "BarContainer:PaintOrder#4",
-      "_joinStretch:EdgeAttach",
-      "_solidJoinOf:SurfaceContext",
-      "borderOpening:SurfaceContext",
-      "joinOpening:SurfaceContext"
-    ]
-  },
-  "qml/components/surfaces/bar/CornerMerge.qml": {
-    "facade-only": [
-      "CornerMerge:SurfaceContext"
+      "_joinStretch:EdgeAttach"
     ]
   },
   "qml/components/surfaces/border/BorderPanel.qml": {
