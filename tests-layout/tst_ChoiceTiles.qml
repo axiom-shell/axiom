@@ -270,8 +270,9 @@ TestCase {
     return rowsOf(tiles).reduce((all, row) => all.concat(row), []);
   }
 
-  function pressableOf(tile) {
-    return findAll(tile, it => it.tinted !== undefined && it.tabStop !== undefined && it.acceptedButtons !== undefined)[0];
+  // The tile's own tint (a PreviewTile's, drawn from its HoverHandler)
+  function stateLayerOf(tile) {
+    return findAll(tile, it => it.dragged !== undefined && it.hovered !== undefined && it.visible)[0];
   }
 
   // A card says why it can't be picked under its description, not greyed
@@ -322,8 +323,8 @@ TestCase {
     });
     waitForRendering(tiles);
     const [first, second] = tilesOf(tiles);
-    compare(pressableOf(first).tinted, false);
-    compare(pressableOf(second).tinted, true);
+    compare(stateLayerOf(first), undefined);
+    verify(stateLayerOf(second) !== undefined);
   }
 
   Component {

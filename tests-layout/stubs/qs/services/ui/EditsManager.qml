@@ -25,6 +25,9 @@ QtObject {
   function releaseTyping(item) {
   }
 
+  function commitTyping() {
+  }
+
   function discardTyping(item) {
   }
 

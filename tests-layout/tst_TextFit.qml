@@ -189,6 +189,16 @@ TestCase {
   }
 
   Component {
+    id: taggedTabsComp
+
+    StyledTabBar {
+      tabs: ["My widgets", "Community"]
+      tags: ["", "Soon"]
+      currentIndex: 0
+    }
+  }
+
+  Component {
     id: toolPaneComp
 
     ToolPane {
@@ -1012,6 +1022,27 @@ TestCase {
     compare(bar._current.leftPadding, bare.leftPadding, "the tab's own left padding");
     compare(bar._current.rightPadding, bare.rightPadding, "and right");
     bare.destroy();
+  }
+
+  // A plain bar at its own width holds its widest tab whole, the tabs equal
+  function test_plain_tabs_keep_their_labels_whole() {
+    for (const size of [undefined, 24]) {
+      harness.configure(size === undefined ? {} : {
+        "fontSize": size
+      });
+      const bar = createTemporaryObject(taggedTabsComp, root);
+      waitForRendering(bar);
+      const tabs = [...new Set(find(bar, it => it.tag !== undefined && it.marked !== undefined, []))];
+      compare(tabs.length, 2);
+      for (const label of bar.tabs) {
+        const text = find(bar, it => it.text === label && it.truncated !== undefined, [])[0];
+        verify(text, label);
+        compare(text.truncated, false, label);
+      }
+      for (const tab of tabs)
+        verify(tab.width >= tab.implicitWidth - 0.5, tab.text + " is as wide as it needs");
+      fuzzyCompare(tabs[0].width, tabs[1].width, 0.5, "the tabs are equal");
+    }
   }
 
   // A row with three badges and two actions at the narrowest width: every

@@ -638,6 +638,13 @@ QtObject {
     return names.length > 0 ? I18n.tr("Used on {0}", names.join(", ")) : "";
   }
 
+  // How many places hold the definition at `index` (the references to its id)
+  function usedCount(index) {
+    const id = root.items[index]?.id;
+    const refs = CustomWidgetsManager.widgetRefs;
+    return refs.filter(ref => ref.id === id).length;
+  }
+
   // The ids the home shows, as a JSON list: the search (by name), the `use`
   // chips, then the sort (`page.sortBy`: "edited", "name" or "used"). A
   // string only notifies when it changes. Empty while the page is hidden,
@@ -645,8 +652,7 @@ QtObject {
   readonly property string _visibleKey: {
     if (!root.pageShown)
       return "[]";
-    const refs = CustomWidgetsManager.widgetRefs;
-    const used = def => refs.filter(ref => ref.id === def.id).length;
+    const used = def => root.usedCount(root.items.indexOf(def));
     const nameOf = def => def.name;
     const found = LibraryOrder.filtered(root.items, root.page.query, nameOf, () => "");
     const chips = root.page.filters.use ?? [];

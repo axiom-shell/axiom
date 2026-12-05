@@ -5,10 +5,12 @@ import qs.config
 import qs.components.reusable
 
 // A tool page's toolbar (ToolPane's `toolbar` slot): `leading` controls, a
-// search field that fills the row, `trailing` controls and a `count`. Under
-// `wrapAt` the trailing controls and the count move to a second line, the
-// search never narrower than 160 px of text. `filters` is a second row of
-// its own, taking no room while nothing in it shows.
+// search field that fills the row (or, with `searchWidth`, takes that width at
+// the row's right), `trailing` controls and a `count`. Under `wrapAt` the
+// trailing controls and the count move to a second line, the search never
+// narrower than 160 px of text. `filters` is a second row of its own, taking
+// no room while nothing in it shows; with `countWithFilters` the count sits at
+// that row's end instead of the first line's tail.
 ColumnLayout {
   id: root
 
@@ -17,6 +19,9 @@ ColumnLayout {
   property bool searchable: false
   property alias searchText: search.text
   property string searchPlaceholder: ""
+  // The search's width in px (0: it fills the row); above 0 it and the tail
+  // sit at the row's right
+  property real searchWidth: 0
   property alias trailing: trailingRow.data
   // A caption at the end (the shown count); hidden below 0
   property int count: -1
@@ -25,6 +30,8 @@ ColumnLayout {
   property int total: -1
   // A plain slot (the active filter chips, in a page that has them)
   property alias filters: filtersRow.data
+  // The count at the end of the `filters` row, not the first line's tail
+  property bool countWithFilters: false
   // Narrower than this, `trailing` and `count` go to a second line
   property real wrapAt: Widget.textPx(480)
 
@@ -45,10 +52,17 @@ ColumnLayout {
       spacing: Widget.spacing
     }
 
+    // Pushes a fixed-width search and the tail to the right
+    Item {
+      visible: root.searchable && root.searchWidth > 0
+      Layout.fillWidth: true
+    }
+
     StyledTextEntry {
       id: search
       visible: root.searchable
-      Layout.fillWidth: true
+      Layout.fillWidth: root.searchWidth <= 0
+      Layout.preferredWidth: root.searchWidth > 0 ? root.searchWidth : -1
       Layout.minimumWidth: Widget.textPx(160)
       Layout.preferredHeight: Widget.height
       placeholderText: root.searchPlaceholder
@@ -82,6 +96,8 @@ ColumnLayout {
       }
 
       StyledText {
+        id: countText
+        parent: root.countWithFilters ? filtersLine : tail
         visible: root.count >= 0
         role: "caption"
         tone: "muted"
@@ -93,16 +109,25 @@ ColumnLayout {
   RowLayout {
     id: secondLine
     Layout.fillWidth: true
-    Layout.topMargin: root.wrapped && (trailingRow.visible || root.count >= 0) ? Widget.spacing : 0
+    Layout.topMargin: root.wrapped && (trailingRow.visible || (!root.countWithFilters && root.count >= 0)) ? Widget.spacing : 0
     spacing: Widget.spacing
   }
 
   // Always shown (a row of no visible child is no height); the margin is
   // only there while something shows
   RowLayout {
-    id: filtersRow
+    id: filtersLine
     Layout.fillWidth: true
-    Layout.topMargin: filtersRow.visibleChildren.length > 0 ? Widget.spacing : 0
+    Layout.topMargin: filtersRow.visibleChildren.length > 0 || (root.countWithFilters && root.count >= 0) ? Widget.spacing : 0
     spacing: Widget.spacing
+
+    RowLayout {
+      id: filtersRow
+      spacing: Widget.spacing
+    }
+
+    Item {
+      Layout.fillWidth: true
+    }
   }
 }

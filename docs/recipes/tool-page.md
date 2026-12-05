@@ -11,7 +11,7 @@ Pick one: a list of rows beside the selection's inspector, or an entry page whos
 **List-pane shape.** `[ListPane] [WorkArea over Inspector | Inspector]`, every pane a `ToolPane` and the page `BaseView.pageWidth` wide (a pane from `sideWidth`, `editorWidth`, `inspectorWidth` or `listWidth`). The page's own Content size (`sizing: tool`, Layouts) zooms it whole, so tool pages at different sizes differ in width.
 
 **Entry page.** A home of tiles replaces the always-built list pane; a tile opens into a full detail that grows out of it, and a form that belongs to the page opens in a sheet. Its pieces are in `qml/components/views/base/` unless noted:
-- `EntryHome`: tabs (a coming-soon tab shows its description), a `ToolBar` in `toolbar`, one `PreviewTile` per entry (`ids`, `entryAt(id)`; `openRequested(id, from)`, a right click's `menuItems`), the `empty` slot while `count` is 0.
+- `EntryHome`: builds its own toolbar (tabs, search, sort, a primary add button, help, and Save and Discard while `dirty`; the `filterChips` and the count under it: the page gives `searchPlaceholder`, `filters`, `sortOptions`, `addText`, `helpTooltip` and hears `searchEdited`, `filterToggled`, `sortPicked`, `addRequested`, `helpRequested`, `save`, `reset`; `addRect` is where the add button is, for a sheet's `anchorRect`), a coming-soon tab shows its description, one square `PreviewTile` per entry (`ids`, `entryAt(id)`, null for an entry being removed; the page's `preview` Component made in each tile's box with its `entryId`; `openRequested(id, from)`, a right click's `menuItems`), the `empty` slot while `count` is 0.
 - `EntryDetail`: an `ExpandFrame` (`qml/components/reusable/`) growing from the tile's rect to the page, holding a `ToolPane` titled with the entry's name (the one pane not titled by its kind), Back and a ▾ switcher to its `siblings` in the header; Back and Escape ask the page to leave (`backRequested`).
 - `PageSheet`: a modal box over a dimmed page for a form or list that belongs to the page; the page builds it only while shown (a `StreamedLoader` with `wanted`) and closes it on `closeRequested`.
 - `EntryPageState` (`qml/services/ui/`): the owner's `page`, holding which detail or sheet is open, the search and sort, in memory for the shell's session; a restart starts at home. The page's tiles, detail and sheets read it and never keep the open state themselves.
@@ -29,7 +29,7 @@ Pick one: a list of rows beside the selection's inspector, or an entry page whos
 | An inspector's groups in columns | `GroupColumns` around its `FieldGroup`s |
 | A canvas with undo, tools, a status line and Save | `WorkArea` (`embedded` when it is the pane's only main content) |
 | A tall work surface in a pane's body | its height from `pane.bodyHeight`, never `pageHeight - …` |
-| A home of entries as tiles | `EntryHome` (list-pane shape: `ListEntryRow`s in a left `ToolPane`) |
+| A home of entries as tiles | `EntryHome`, which builds its own toolbar (list-pane shape: `ListEntryRow`s in a left `ToolPane`) |
 | An entry's full editor | `EntryDetail` (list-pane shape: the right `ToolPane`) |
 | A form or list over the page | `PageSheet` |
 
