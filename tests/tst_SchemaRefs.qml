@@ -457,5 +457,40 @@ TestCase {
   function test_built_schema_custom_widget() {
     const built = repo.json("qml/config/json/config.schema.json");
     compare(SchemaRefs.sites(built, "customWidget").map(s => s.path.join(".") + ":" + s.type), ["Lockscreen.layout.modules:CustomWidget", "Greeter.layout.modules:CustomWidget", "Overlay.items.[].layout.modules:CustomWidget", "Bars.items.[].widgets.left:CustomWidget", "Bars.items.[].widgets.center:CustomWidget", "Bars.items.[].widgets.right:CustomWidget", "Menus.items.[].layout.modules:CustomWidget", "Desktop.items.[].modules:CustomWidget"]);
+    const sites = SchemaRefs.sites(built, "customWidget");
+    const config = {
+      "Bars": {
+        "items": [
+          {
+            "id": "b1",
+            "name": "Top",
+            "widgets": {
+              "left": [
+                {
+                  "id": "customWidget",
+                  "type": "CustomWidget",
+                  "properties": {
+                    "definition": "w1"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "Lockscreen": {
+        "layout": {
+          "modules": [
+            {
+              "type": "CustomWidget",
+              "properties": {
+                "definition": "w2"
+              }
+            }
+          ]
+        }
+      }
+    };
+    compare(SchemaRefs.references(config, sites).map(r => [r.id, r.name, r.translate]), [["w2", "Lockscreen", true], ["w1", "Top", false]], "a widget placed on a bar and on the lock screen is found in the built schema");
   }
 }

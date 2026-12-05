@@ -115,6 +115,10 @@
     "BarPanel": {
       "new": "BarWindow",
       "why": "the bar's layer window; a Panel is the popout content base"
+    },
+    "CustomWidgetsManager.pages": {
+      "new": "CustomWidgetsManager.viewChoices",
+      "why": "a Go to screen choice is a choice of a view; `page` is the page's state"
     }
   }
 }
