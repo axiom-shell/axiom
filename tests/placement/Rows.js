@@ -269,6 +269,35 @@ var rows = [
     }
   },
   {
+    "id": "PL-17",
+    "why": "a dock beside another edge's dock keeps clear of it",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "with": {
+      "request": {
+        "id": "dock:b",
+        "surface": "dock",
+        "anchor": {
+          "at": 1100
+        },
+        "content": {
+          "length": 300,
+          "depth": 60
+        }
+      }
+    },
+    "expect": {
+      "rules": {
+        "box": "ownZoneExcluded"
+      },
+      "box": {
+        "end": {
+          "$less": 1380
+        }
+      }
+    }
+  },
+  {
     "id": "PL-81",
     "why": "the border takes a joined end where no bar is",
     "call": "solve",

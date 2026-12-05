@@ -234,6 +234,7 @@ PopoutWrapperBase {
     screen: root.screen
     claim: root.claim
     edge: ScreenEdge.fromName(root.barConfig.edgeName)
+    surfaceKind: "barPopout"
     followWindow: root.barWindow
     alongStart: root.barConfig.vertical ? mainPopup.barOrigin.y : mainPopup.barOrigin.x
     centre: root.anchorCenter

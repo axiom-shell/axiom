@@ -317,17 +317,6 @@ TestCase {
     compare(problems[0].key, "top");
   }
 
-  function test_end_kind_is_what_the_inner_bar_meets() {
-    const input = Fixtures.userBar4Model();
-    const edges = root._edges(input);
-    compare(edges.top.endKind, SurfaceContext.endKind({
-      "border": true,
-      "bar": EdgeBands.stacksOn(input.state.bars, "DP-1").top[0],
-      "menuZone": 0
-    }));
-    compare(edges.left.endKind.kind, "border");
-  }
-
   function test_work_area_is_the_screen_less_every_windows_line() {
     const edges = {};
     Fixtures.edgeNames.forEach((edgeName, index) => {
@@ -429,11 +418,6 @@ TestCase {
       compare(edge.frameLine, line);
       compare(edge.cornerLine, line);
       compare(edge.windowsLine, line + 6);
-      compare(edge.endKind, SurfaceContext.endKind({
-        "border": data.border,
-        "bar": null,
-        "menuZone": 0
-      }));
     });
     compare(scene.workArea.width, 0);
     compare(scene.workArea.height, 0);

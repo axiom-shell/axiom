@@ -75,8 +75,8 @@ QtObject {
   // bar id, `value` true for a bar slid fully in). An edge has `stack`,
   // `bands`, stackEdgeOf's fields (`inner` and `facing` as `innerBarId` and
   // `facingBarId`), `frameLine` and `cornerLine` (menu zones included),
-  // `foreign`, `rule` (why), `windowsLine`, `endKind` and `lags`, px whole
-  // where they are new
+  // `foreign`, `rule` (why), `windowsLine` and `lags`, px whole where they
+  // are new
   function sceneEdges(input) {
     const {
       state,
@@ -126,8 +126,7 @@ QtObject {
       "foreign": other.foreign,
       "rule": other.rule,
       "lags": other.lags,
-      "windowsLine": Math.round(facts.reserved + menuZone + sum(docks) + other.foreign + env.gapsOut[edgeName]),
-      "endKind": root.endKindOf(env, facts.inner, menuZone)
+      "windowsLine": Math.round(facts.reserved + menuZone + sum(docks) + other.foreign + env.gapsOut[edgeName])
     };
   }
 
@@ -214,16 +213,6 @@ QtObject {
       "lags": false,
       "rule": "foreignOnlyWhereReported"
     };
-  }
-
-  // What a surface's end meets on an edge whose innermost bar in place is
-  // `bar` (or null), with `menuZone` of integrated menus before it
-  function endKindOf(env, bar, menuZone) {
-    return SurfaceContext.endKind({
-      "border": env.border,
-      "bar": bar,
-      "menuZone": menuZone
-    });
   }
 
   // The scene's problems: one for each edge where the compositor's report

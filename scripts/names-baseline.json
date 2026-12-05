@@ -1085,15 +1085,8 @@
     ]
   },
   "qml/components/methods/placement/SurfaceContext.qml": {
-    "object-keys": [
-      "layout:hi",
-      "layout:lo"
-    ],
     "short-params": [
       "contentFrom:p",
-      "end:e",
-      "end:s",
-      "endKind:p",
       "joinsOf:f",
       "layout:f",
       "layout:p",

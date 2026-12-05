@@ -11,7 +11,7 @@ import qs.services.ui
 // joined the same way opens the same way. `span` is in screen px along its
 // `edge` ({ screen, edge, start, end, startFillet?, endFillet? }: what
 // EdgeAttach.joinOpening gives, or a stretch along the surface's own
-// edge), `sink` who draws it (SurfaceContext.end's `sink`, or for the
+// edge), `sink` who draws it (an end's `sink`, EdgePlacement.startEnd, or for the
 // surface's own edge "border"/"solid"):
 // - "border": the border's strip (SurfaceManager.borderOpenings), open under
 //   the surface in every mode (the backing window's copies cut it)

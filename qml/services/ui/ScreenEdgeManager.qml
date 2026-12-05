@@ -432,27 +432,20 @@ QtObject {
   }
 
   // What a screen edge's bars and the border leave on it (the scene's
-  // reserved, frame, corner, solidZone, insideTaken, borderStrip; inner and facing
-  // as bars), integrated menus not counted, the bars out of place (awayOn)
+  // reserved, frame, solidZone, insideTaken, borderStrip; inner and facing as
+  // bars), integrated menus not counted, the bars out of place (awayOn)
   // absent
   function edgeOn(screen, edge) {
     const facts = root.sceneOn(screen?.name ?? "").edges[ScreenEdge.name(edge)];
     return {
       "reserved": facts.reserved,
       "frame": facts.frame,
-      "corner": facts.corner,
       "borderStrip": facts.borderStrip,
       "solidZone": facts.solidZone,
       "insideTaken": facts.insideTaken,
       "inner": root._barById(facts.innerBarId),
       "facing": root._barById(facts.facingBarId)
     };
-  }
-
-  // An edge whose bars are all out of place, with no border: what was
-  // attached there is held, as over a fullscreen window
-  function edgeAway(screen, edge) {
-    return !Appearance.screenBorder && root.stackOn(screen?.name ?? "", ScreenEdge.name(edge)).length > 0 && root.edgeOn(screen, edge).inner === null;
   }
 
   // Where the open popouts of the bars outside a bar (a `bars` entry)
@@ -486,13 +479,6 @@ QtObject {
     const end = atStart ? bar.ends.start : bar.ends.end;
     const side = (bar.vertical ? ["top", "bottom"] : ["left", "right"])[atStart ? 0 : 1];
     return root.zoneOn(screen?.name ?? "", side) + end.yieldLine - end.reach;
-  }
-
-  // What a surface's end reaching a screen edge (a ScreenEdge) along a
-  // perpendicular one meets there (the scene's endKind): the one answer
-  // every popout, dock and pill takes its joins, walls and openings from
-  function surfaceEnd(screen, edge) {
-    return root.sceneOn(screen?.name ?? "").edges[ScreenEdge.name(edge)].endKind;
   }
 
   // Whether a screen edge (a ScreenEdge) is bare: no screen border and no
@@ -536,15 +522,6 @@ QtObject {
   // included: what its own popouts grow out of
   function barFrameLineOn(screen, bar) {
     return bar.frame + root.zoneOn(screen?.name ?? "", bar.edgeName);
-  }
-
-  // Where the border frame's rounded inner corner lies from a screen edge
-  // (a ScreenEdge), in px: past the solid bars there its strip, else the
-  // frame's own width, any other bar sitting inside it; 0 with the border
-  // off. What an end with nothing to join keeps its fillet clear of
-  // (SurfaceContext.wallFillet).
-  function cornerLine(screen, edge) {
-    return root.edgeOn(screen, edge).corner;
   }
 
   // The gaps a surface held off a screen edge (a ScreenEdge) keeps from
@@ -647,12 +624,6 @@ QtObject {
   // (frameLine, autoGaps)
   function frameLineOn(screen, edge) {
     return root.sceneOn(screen?.name ?? "").edges[ScreenEdge.name(edge)].frameLine;
-  }
-
-  // Where the border frame's rounded inner corner lies from a screen edge,
-  // integrated menus included (cornerLine)
-  function cornerLineOn(screen, edge) {
-    return root.sceneOn(screen?.name ?? "").edges[ScreenEdge.name(edge)].cornerLine;
   }
 
   // How far past where windows start on a screen edge (a ScreenEdge;

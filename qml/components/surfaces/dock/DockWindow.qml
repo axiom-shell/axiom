@@ -124,6 +124,7 @@ Scope {
   EdgePlacement {
     id: placement
     screen: root.screen
+    surfaceKind: "dock"
     edge: root.edge
     held: root.dock.detached
     distance: root.dock.distance / 100

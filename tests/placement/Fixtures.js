@@ -416,7 +416,7 @@ function _restOf(scene, bar) {
 }
 
 // PlacementEngine.model's input for `fixture`
-function _modelInput(fixture) {
+function modelInput(fixture) {
   const scene = barModelOf(fixture);
   const reportOf = edges => Object.assign({}, ...edgeNames.map(edgeName => ({
         [edgeName]: edges?.[edgeName] ?? 0
@@ -460,41 +460,41 @@ function _modelInput(fixture) {
 }
 
 function userBar4Model() {
-  return _modelInput(userBar4());
+  return modelInput(userBar4());
 }
 
 function dockBottomLeftModel() {
-  return _modelInput(dockBottomLeft());
+  return modelInput(dockBottomLeft());
 }
 
 function noBackendModel() {
-  return _modelInput(noBackend());
+  return modelInput(noBackend());
 }
 
 function stripTopModel() {
-  return _modelInput(stripTop());
+  return modelInput(stripTop());
 }
 
 function solidPillsTopModel() {
-  return _modelInput(solidPillsTop());
+  return modelInput(solidPillsTop());
 }
 
 function hyprModel() {
-  return _modelInput(hypr());
+  return modelInput(hypr());
 }
 
 function niriModel() {
-  return _modelInput(niri());
+  return modelInput(niri());
 }
 
 function autoHideSolidTopModel() {
-  return _modelInput(autoHideSolidTop());
+  return modelInput(autoHideSolidTop());
 }
 
 // Two top bars, `b1` outer and `b2`, the scene knowing only `b1` while the
 // reveal state still lists both (it lags a config edit by a run)
 function staleRevealModel() {
-  const input = _modelInput(_fixture([
+  const input = modelInput(_fixture([
     {
       "id": "b1",
       "surface": "bar"
@@ -512,7 +512,7 @@ function staleRevealModel() {
 // the left edge, its content 200 along by 300 deep, from the screen's start,
 // following the edge's bar) over the fixture's scene
 function _solveOf(fixture) {
-  const input = _modelInput(fixture);
+  const input = modelInput(fixture);
   return {
     "request": {
       "id": "s",
@@ -572,6 +572,10 @@ function autoHideSolidTopSolve() {
 
 function nonReservingTopSolve() {
   return _solveOf(nonReservingTop());
+}
+
+function dockBottomLeftSolve() {
+  return _solveOf(dockBottomLeft());
 }
 
 function floatingNoIslandsSolve() {

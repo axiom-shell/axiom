@@ -18,9 +18,10 @@ import QtQuick
 // (each with the face an end meets there), what the bars and border leave on
 // it, where windows start, other programs' space, the frame and corner lines,
 // the work area (EdgeBands) and the bars by id. `solve` answers one surface
-// at rest: the bar it follows, whether it is detached (`attach`) and what
-// each of its ends does against what it meets (`ends`, one EndOutcomes cell
-// each). `drawn` is not a stage yet; `attachedAt` is an extra.
+// at rest: the bar it follows, whether it is detached (`attach`), what each
+// of its ends does against what it meets (`ends`, one EndOutcomes cell each)
+// and, for a request with content, its box along its edge (`box`). `drawn`
+// is not a stage yet; `attachedAt` is an extra.
 //
 // Invariants: windows start past the bars, the menu and dock zones and what
 // other programs reserve, the compositor's gaps on; the work area is the
@@ -30,12 +31,13 @@ import QtQuick
 // is looked past.
 //
 // Known gaps: ScreenEdgeManager runs `model` per screen, but no host reads the
-// scene yet (hosts call its queries, which read it through `sceneOn`); no
-// host reads `solve` yet, and it answers no box, no `drawn`; SurfaceContext,
-// EdgeAttach, FreeMenuPlace and ToastMotion are still called directly by
-// hosts (engines-baseline.json lists each call);
-// `$flat.SurfaceContext` keeps its rows (engines.json); the wall
-// fillet's floor is still SurfaceContext.wallFilletFloorBorders, not `tuning`.
+// scene yet (hosts call its queries, which read it through `sceneOn`);
+// EdgePlacement reads `solve`'s `attach` and `ends`, but its box is still
+// SurfaceContext.layout's, and `solve` answers a box only for a request with
+// content, none for a live host; no `drawn`; SurfaceContext, EdgeAttach,
+// FreeMenuPlace and ToastMotion are still called directly by hosts
+// (engines-baseline.json lists each call); `$flat.SurfaceContext` keeps its
+// rows (engines.json).
 QtObject {
   id: root
 
@@ -63,7 +65,6 @@ QtObject {
           "edges.*.rule": "EdgeBands.foreignOf",
           "edges.*.lags": "EdgeBands.foreignOf",
           "edges.*.windowsLine": "EdgeBands.sceneEdges",
-          "edges.*.endKind": "EdgeBands.endKindOf",
           "barsById": "PlacementEngine.model",
           "workArea": "EdgeBands.workAreaInsideWindowsLines",
           "fullscreen": "PlacementEngine.model",
@@ -77,6 +78,8 @@ QtObject {
           "attach": "SurfaceContext.surfaceAttachOf",
           "attach.barId": "SurfaceContext.followOneBar",
           "ends": "SurfaceContext.surfaceEndsOf",
+          "box": "SurfaceContext.surfaceBoxOf",
+          "rules": "PlacementEngine.solve",
           "problems": "PlacementEngine.solve"
         }
       },
@@ -89,8 +92,10 @@ QtObject {
       }
     })
   // How near an edge, 0-1 of the screen, a floating spot attaches
+  // The wall fillet's floor, in border widths (SurfaceContext.wallFillet)
   readonly property var tuning: ({
-      "attachSnap": 0.04
+      "attachSnap": 0.04,
+      "wallFilletFloorBorders": 2
     })
 
   // One screen's scene: `{ edges, barsById, workArea, fullscreen, overlayOpen,
@@ -118,12 +123,15 @@ QtObject {
     };
   }
 
-  // One surface at rest on `model`'s scene: `{ attach, ends, problems }`.
-  // `request` is `{ id, surface, screenName, edgeName, anchor: { kind,
-  // at, barId }, content, follow, detached }` (`prev` is not read yet):
-  // `attach` the bar it follows and whether it is detached
+  // One surface at rest on `model`'s scene: `{ attach, ends, box, rules,
+  // problems }`. `request` is `{ id, surface, screenName, edgeName, anchor:
+  // { kind, at, barId }, content, follow, detached }` (`prev` is not read
+  // yet): `attach` the bar it follows and whether it is detached
   // (SurfaceContext.surfaceAttachOf), `ends` `{ start, end }`, what each end
-  // does (SurfaceContext.surfaceEndsOf)
+  // does (SurfaceContext.surfaceEndsOf), `box` its box along its edge in
+  // screen px, null without `content` or while it is detached
+  // (SurfaceContext.surfaceBoxOf), `rules` `{ box }` the rule that decided
+  // it
   function solve(input) {
     const {
       request,
@@ -137,15 +145,27 @@ QtObject {
       "model": model,
       "env": env
     });
+    const ends = SurfaceContext.surfaceEndsOf({
+      "request": request,
+      "model": model,
+      "env": env,
+      "tuning": tuning,
+      "attach": attach
+    });
+    const box = SurfaceContext.surfaceBoxOf({
+      "request": request,
+      "model": model,
+      "env": env,
+      "attach": attach,
+      "ends": ends
+    });
     return {
       "attach": attach,
-      "ends": SurfaceContext.surfaceEndsOf({
-        "request": request,
-        "model": model,
-        "env": env,
-        "tuning": tuning,
-        "attach": attach
-      }),
+      "ends": ends,
+      "box": box,
+      "rules": {
+        "box": box ? "ownZoneExcluded" : null
+      },
       "problems": []
     };
   }

@@ -133,7 +133,8 @@ QtObject {
   //   aligned (where the content's box would start), length (its length)
   //   startJoined, endJoined (from `joins`), joinStart, joinEnd (where joined
   //     ends sit: the perpendicular strokes' outer edges)
-  //   lo, hi (the range an unjoined box keeps within, fillets' room in)
+  //   startLimit, endLimit (the range an unjoined box keeps within, fillets'
+  //     room in)
   //   islandStart, islandEnd (where islands may reach)
   //   straight (a plain box's attach edge is a bare screen edge),
   //   straightMerged (likewise for one grown from a pill bar's outer edge)
@@ -158,7 +159,7 @@ QtObject {
   //     end's shrunk to the room there, SurfaceContext.wallFillet; else
   //     radius)
   //   wallStart, wallEnd (optional: at an end with nothing to join, where
-  //     the surface stops, its fillet included; replaces lo/hi there, and
+  //     the surface stops, its fillet included; replaces startLimit/endLimit there, and
   //     out of a pill or island also keeps that end's fillet and the pill's
   //     corner inside what it may reach, joinStart/joinEnd or
   //     islandStart/islandEnd)
@@ -212,8 +213,8 @@ QtObject {
     // On whole pixels: a fillet ending mid-pixel leaves a pale pixel in
     // the stroke it joins
     // (at a wall, the fillet inside it too)
-    const lo = s.startJoined ? s.joinStart : isFinite(s.wallStart ?? NaN) ? s.wallStart + fm.start : s.lo;
-    const hi = s.endJoined ? s.joinEnd : isFinite(s.wallEnd ?? NaN) ? s.wallEnd - fm.end : s.hi;
+    const lo = s.startJoined ? s.joinStart : isFinite(s.wallStart ?? NaN) ? s.wallStart + fm.start : s.startLimit;
+    const hi = s.endJoined ? s.joinEnd : isFinite(s.wallEnd ?? NaN) ? s.wallEnd - fm.end : s.endLimit;
     const content = Math.round(Math.max(lo, Math.min(s.aligned, hi - length)));
     const start = s.startJoined ? s.joinStart : content;
     const end = s.endJoined ? s.joinEnd : content + length;
@@ -415,12 +416,12 @@ QtObject {
     // (it joins the edge, or the fillet would pass where pills may reach)
     const lo = isPill ? s.joinStart : s.islandStart, hi = isPill ? s.joinEnd : s.islandEnd;
     // (never past a wall)
-    // A pill running past where an unjoined box may reach (`lo`/`hi`: on
+    // A pill running past where an unjoined box may reach (`startLimit`/`endLimit`: on
     // past a perpendicular bar's far stroke, at a corner its bar owns)
     // joins an edge that can be joined (`joinableStart`/`joinableEnd`)
     // rather than a flush side running on past there behind what's on it
-    const overStart = !!s.pillJoins && !!s.joinableStart && from < s.lo;
-    const overEnd = !!s.pillJoins && !!s.joinableEnd && to > s.hi;
+    const overStart = !!s.pillJoins && !!s.joinableStart && from < s.startLimit;
+    const overEnd = !!s.pillJoins && !!s.joinableEnd && to > s.endLimit;
     const edgeStart = isPill && !isFinite(s.wallStart ?? NaN) && (pills.some(p => p.startJoined && p.start === from) || !!s.pillJoins && !!s.startJoined || overStart);
     const edgeEnd = isPill && !isFinite(s.wallEnd ?? NaN) && (pills.some(p => p.endJoined && p.start + p.length === to) || !!s.pillJoins && !!s.endJoined || overEnd);
     // Too tight a radius for a fillet or corner (none needs room): a side

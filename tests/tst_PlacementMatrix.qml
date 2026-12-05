@@ -48,7 +48,7 @@ TestCase {
   // What the edge `e` (a name) of the screen has, its bars out of place
   // (`away`) absent: the scene's edge (PlacementEngine.model over the placed
   // bars, no zones or report; ScreenEdgeManager.edgeOn's `reserved`, `frame`,
-  // `corner`, `strip`, `solidZone`, `insideTaken`, and `inner` as the bar)
+  // `borderStrip`, `solidZone`, `insideTaken`, and `inner` as the bar)
   function _edgeOn(s, away, e) {
     const scene = PlacementEngine.model({
       "state": {
@@ -133,22 +133,15 @@ TestCase {
   }
 
   // The perpendicular side `location` (a name) of a surface's frame, as
-  // EdgePlacement._side gathers it (:170-186); `barHeld`: the followed bar's
-  // end there is held clear of a bar
+  // EdgePlacement._side gathers it; `barHeld`: the followed bar's end there
+  // is held clear of a bar
   function _side(s, away, location, barHeld) {
     const edgeOn = root._edgeOn(s, away, location);
     const zone = Fixtures.zoneOn(s.fixture, location);
     return {
-      // surfaceEnd (ScreenEdgeManager.qml:465)
-      "kind": SurfaceContext.endKind({
-        "border": s.env.screenBorder,
-        "bar": edgeOn.inner,
-        "menuZone": zone
-      }),
-      // frameLineOn :619, reservedWithMenusOn :612, cornerLineOn :625
+      // frameLineOn, reservedWithMenusOn
       "frame": edgeOn.frame + zone,
       "reserved": edgeOn.reserved + zone,
-      "corner": edgeOn.corner + zone,
       "gapsOut": s.env.gapsOut[location] ?? 0,
       "barHeld": barHeld
     };
@@ -171,21 +164,37 @@ TestCase {
     const span = vertical ? s.screen.height : s.screen.width;
     // :152 -> screenEdgeOpen (ScreenEdgeManager.qml:471) over innerBarsOn
     const bareEdge = !env.screenBorder && !BarStacks.innerBarsOn(s.bars, name)[edgeName];
-    // edgeAway (ScreenEdgeManager.qml:425; not a bar popout's, :56-59)
-    const edgeAway = !barPopout && !env.screenBorder && BarStacks.stacksOn(s.bars, name)[edgeName].length > 0 && edgeOn(edgeName).inner === null;
-    const held = surface.held || edgeAway;
+    // What EdgePlacement asks PlacementEngine.solve (the D19 request, no
+    // content) over the fixture's scene, `away` as the host's: the bar it
+    // follows, whether it is detached, what its ends do
+    const input = Fixtures.modelInput(Object.assign({}, s.fixture, {
+      "away": away
+    }));
+    const result = PlacementEngine.solve({
+      "request": {
+        "id": surface.key,
+        "surface": surface.kind === "barPopout" ? "barPopout" : "edgePopout",
+        "screenName": name,
+        "edgeName": edgeName,
+        "anchor": {
+          "kind": "start",
+          "at": 0,
+          "barId": barPopout ? own.id : ""
+        },
+        "content": null,
+        "follow": barPopout ? "opener" : "edge",
+        "detached": surface.held ? {
+          "distance": 0
+        } : null
+      },
+      "model": PlacementEngine.model(input),
+      "prev": null,
+      "env": input.env,
+      "tuning": PlacementEngine.tuning
+    });
+    const held = surface.held || result.attach.edgeAway;
     const gaps = held ? root._detachedGaps(s, away, edgeName) : null;
-    // The followed bar (:70-84, _attachWindow :78-84): a bar popout's own, or
-    // its attachId bar where that differs and is in place; an edge popout's or
-    // edge menu's: none if held, else the innermost in place unless solid
-    let bar = null;
-    if (barPopout) {
-      const attached = own.attachId && own.attachId !== own.id ? s.bars.find(b => b.id === own.attachId && b.edgeName === edgeName && b.screenName === name) : undefined;
-      bar = attached && !away.includes(attached.id) ? attached : own;
-    } else if (!held) {
-      const inner = edgeOn(edgeName).inner;
-      bar = inner && !inner.solid ? inner : null;
-    }
+    const bar = result.attach.barId === "" ? null : s.bars.find(b => b.id === result.attach.barId);
     // :89: how much further from the screen edge the followed bar's outer
     // edge lies than the popout's own bar's
     const attachShift = barPopout ? bar.outer - own.outer : 0;
@@ -222,6 +231,7 @@ TestCase {
       "radius": env.radius,
       "held": held,
       "gaps": gaps,
+      "bare": false,
       "bar": bar,
       "barStart": barStart,
       "barLength": barLength,
@@ -230,12 +240,8 @@ TestCase {
       "start": root._side(s, away, startSide, bar?.ends?.start?.held ?? false),
       "end": root._side(s, away, endSide, bar?.ends?.end?.held ?? false)
     };
-    // :95
-    const pillBar = !!bar && (!!bar.pills || !!bar.island);
-    // :244-246: the fixture's pills at rest, along the screen
-    const pills = pillBar ? (s.fixture.pills?.[bar.id] ?? []).map(p => Object.assign({}, p, {
-        "start": p.start + barStart
-      })) : [];
+    // The followed bar's pills at rest, along the screen
+    const pills = result.attach.pills;
     // :250: detachedPush (BarsConfig.detachedPush,
     // BarsConfig.qml:170-174, over windowsPast, ScreenEdgeManager.qml:500)
     const gapOut = env.gapsOut[edgeName] ?? 0;
@@ -247,7 +253,10 @@ TestCase {
     const he = barPopout ? barStart + barLength : span - params.end.reserved;
     return {
       "params": params,
-      "frame": SurfaceContext.sides(params),
+      "frame": SurfaceContext.sides(Object.assign({}, params, {
+        "ends": result.ends,
+        "detached": result.attach.detached
+      })),
       "hs": hs,
       "he": he,
       "pills": pills,
@@ -260,7 +269,7 @@ TestCase {
         "ownBar": bar ?? edgeOn(edgeName).inner,
         "across": gaps?.across ?? 0,
         "menuZone": zone(edgeName),
-        "bare": false
+        "detached": result.attach.detached
       }
     };
   }

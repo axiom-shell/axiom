@@ -9,7 +9,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 ### One rule set
 - Bar popouts, edge popouts (OSDs, edge menus, the attached launcher), docks and submenus all ask `methods/placement/SurfaceContext` what each end meets. An intersection that fillets for one does for all.
 - Each end of a surface draws its own fillet radius (`SurfaceContext.wallFillet` → `EdgePlacement.startFillet`/`endFillet` → `AttachedSurface`).
-- `endKind` classifies what an end meets on the perpendicular edge (its kinds: `SurfaceContext.endKind`'s comment; a bar's own ends are `BarEnds`' kinds, a separate set). Its input is `ScreenEdgeManager.surfaceEnd`, the one place the bars, the border and integrated menus' zones are read for this. At a bare edge (no border and no bar there) surfaces run straight off it, with no fillets and no `-borderWidth` margin.
+- What an end does against what it meets on the perpendicular edge is one `EndOutcomes` cell (`PlacementEngine.solve`'s `ends`, from the scene's bands' `face`; a bar's own ends are `BarEnds`' kinds, a separate set). `EdgePlacement` reads it through `SurfaceContext.sides`. At a bare edge (no border and no bar there) surfaces run straight off it, with no fillets and no `-borderWidth` margin.
 - Surfaces arranged after every bar (edge popouts, docks, edge menus, the OSD) meet the innermost bar in place. A bar's own popouts grow out of their bar wherever it lies, or past the connected bars inside it.
 - What each host kind keeps:
   - Bar popout: one window per bar spanning its edge, the anchor, and switching in place.
