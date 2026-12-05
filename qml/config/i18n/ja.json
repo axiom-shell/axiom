@@ -2273,7 +2273,6 @@
     "a list of {0}": "",
     "Data": "",
     "Module": "",
-    "Add a custom widget on the left: point it at a script, then pick what its output shows on the bar and in its module.": "",
     "Preview": "",
     "On the bar": "",
     "Waybar's format-icons, as {icon} in the format: a list picked by percentage [\"a\", \"b\"], or by alt {\"playing\": \"a\", \"default\": \"b\"}.": "",
@@ -4151,7 +4150,6 @@
     "Switching to another workspace hides a shown special workspace.": "",
     "This theme keeps surfaces at least {0}% solid so text stays readable": "",
     "No custom widgets yet": "",
-    "Select a custom widget to edit it": "",
     "Rename this layout": "",
     "Delete this layout": "",
     "Bar widget look": "",
@@ -4719,6 +4717,15 @@
     "Run scripts/gen_emoji.py": "",
     "Used on {0}": "",
     "Blank": "",
-    "From a template": ""
+    "From a template": "",
+    "Bar and module": "",
+    "My widgets": "",
+    "Community": "",
+    "Widgets other people share will show here.": "",
+    "Search custom widgets": "",
+    "Unused": "",
+    "Add a custom widget with New: point it at a script, then pick what its output shows on the bar and in its module.": "",
+    "Recently edited": "",
+    "Switch widget": ""
   }
 }

@@ -308,10 +308,14 @@ QtObject {
   // "text", "actions", "examples", "lifetime", "failure", "waybar"; "" none)
   property string helpSection: "task-bar"
 
-  // Opens the Help tab at `section`
+  // Shows Help at `section`: the Help tab of the open widget, else the
+  // page's Help sheet
   function openHelp(section) {
     root.helpSection = section;
-    root.selectTab(3);
+    if (root.page.detailShown)
+      root.selectTab(3);
+    else
+      root.page.openSheet("help", "");
   }
 
   function selectTab(index) {
@@ -671,6 +675,7 @@ QtObject {
     root._apply();
     root.selectDefinition(local.items.length - 1);
     root.page.closeSheet();
+    root.page.openDetail(root.selectedId, null);
   }
 
   // A preset's English texts in the user's language: the typed texts, labels and
@@ -844,8 +849,8 @@ QtObject {
   // Each new output of the selected definition is the last one seen for the
   // screen it picks, and its state is one to offer a screen for
   property Connections _live: Connections {
-    // Only while the page shows (the manager creates this editor)
-    target: root.pageShown ? CustomWidgetsManager : null
+    // Only while a detail shows (the manager creates this editor)
+    target: root.pageShown && root.page.detailShown ? CustomWidgetsManager : null
     function onActionRan(id, entry) {
       if (id === root.selectedId)
         root.actionLog = CustomWidgetData.pushLog(root.actionLog, entry, 20);
@@ -978,8 +983,8 @@ QtObject {
       ConfigManager.clearPreview("CustomWidgets");
   }
 
-  // The selected definition runs while the page shows (its sample is
+  // The selected definition runs while its detail shows (its sample is
   // what the page binds from)
-  readonly property string _running: root.pageShown ? root.selectedId : ""
+  readonly property string _running: root.pageShown && root.page.detailShown ? root.selectedId : ""
   on_RunningChanged: CustomWidgetsManager.acquire(root, root._running)
 }
