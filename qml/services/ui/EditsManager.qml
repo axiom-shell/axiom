@@ -68,7 +68,10 @@ QtObject {
   // the layouts editor's Overlay pages, Tools, Menus and Screens, Tools
   // starting shut; the Keybinds editor's sections as "bind:<section name>")
   readonly property var sectionFolds: root._sectionFolds
+  // The inspector sheet docks as a column beside the canvas
+  readonly property bool inspectorPinned: root._inspectorPinned
   property bool _libraryGrouped: false
+  property bool _inspectorPinned: false
   property var _sectionFolds: ({})
   // When each entry was last saved, by page type then entry id, in ms since
   // the epoch; in `state/editors.json` as `editTimes`
@@ -77,6 +80,11 @@ QtObject {
 
   function setLibraryGrouped(value) {
     root._libraryGrouped = value;
+    root._saveState();
+  }
+
+  function setInspectorPinned(value) {
+    root._inspectorPinned = value;
     root._saveState();
   }
 
@@ -143,6 +151,7 @@ QtObject {
   function _saveState() {
     root._state.save({
       "libraryGrouped": root._libraryGrouped,
+      "inspectorPinned": root._inspectorPinned,
       "sectionFolds": root._sectionFolds,
       "editTimes": root._editTimes
     });
@@ -151,6 +160,7 @@ QtObject {
   Component.onCompleted: {
     const saved = root._state.load({});
     root._libraryGrouped = saved.libraryGrouped === true;
+    root._inspectorPinned = saved.inspectorPinned === true;
     root._sectionFolds = SectionFolds.fromSaved(saved);
     root._editTimes = saved.editTimes ?? {};
   }

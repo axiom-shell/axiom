@@ -84,6 +84,34 @@ TestCase {
     verify(page.detailShown);
   }
 
+  function test_inspector_opens_and_closes() {
+    const page = make();
+    compare(page.inspector, "");
+    page.openInspector("module");
+    compare(page.inspector, "module");
+    page.openInspector("library");
+    compare(page.inspector, "library");
+    page.closeInspector();
+    compare(page.inspector, "");
+  }
+
+  function test_close_detail_clears_inspector() {
+    const page = make();
+    page.openDetail("a", null);
+    page.openInspector("module");
+    page.closeDetail();
+    compare(page.inspector, "");
+  }
+
+  function test_sheet_leaves_inspector() {
+    const page = make();
+    page.openInspector("module");
+    page.openSheet("new", "a");
+    compare(page.inspector, "module");
+    page.closeSheet();
+    compare(page.inspector, "module");
+  }
+
   function test_filters() {
     const page = make();
     verify(!page.filtering);
