@@ -25,6 +25,13 @@ TestCase {
     compare(ScreenEdge.opposite(ScreenEdge.Right), ScreenEdge.Left);
   }
 
+  function test_end_edges() {
+    compare(ScreenEdge.endEdges("top"), ["left", "right"]);
+    compare(ScreenEdge.endEdges("bottom"), ["left", "right"]);
+    compare(ScreenEdge.endEdges("left"), ["top", "bottom"]);
+    compare(ScreenEdge.endEdges("right"), ["top", "bottom"]);
+  }
+
   function test_from_config() {
     compare(ScreenEdge.fromConfig("left"), ScreenEdge.Left);
     compare(ScreenEdge.fromConfig("bottom"), ScreenEdge.Bottom);

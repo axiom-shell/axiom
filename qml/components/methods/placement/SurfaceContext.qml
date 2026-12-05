@@ -402,7 +402,7 @@ QtObject {
       env,
       attach
     } = input;
-    const vertical = request.edgeName === "left" || request.edgeName === "right";
+    const [startEdge, endEdge] = ScreenEdge.endEdges(request.edgeName);
     const ownBand = model.edges[request.edgeName].bands.find(band => band.owner === attach.barId) ?? root._edgeFaceOf(env.border);
     const own = {
       "band": ownBand,
@@ -411,8 +411,8 @@ QtObject {
       }), "own")
     };
     return {
-      "start": root._surfaceEndOf(input, vertical ? "top" : "left", "start", own),
-      "end": root._surfaceEndOf(input, vertical ? "bottom" : "right", "end", own)
+      "start": root._surfaceEndOf(input, startEdge, "start", own),
+      "end": root._surfaceEndOf(input, endEdge, "end", own)
     };
   }
 
@@ -736,7 +736,7 @@ QtObject {
       ends
     } = input;
     const vertical = request.edgeName === "left" || request.edgeName === "right";
-    const sideNames = vertical ? ["top", "bottom"] : ["left", "right"];
+    const sideNames = ScreenEdge.endEdges(request.edgeName);
     const span = vertical ? env.screen.height : env.screen.width;
     const whole = {
       "start": 0,

@@ -43,6 +43,11 @@ QtObject {
     return [ScreenEdge.Bottom, ScreenEdge.Top, ScreenEdge.Right, ScreenEdge.Left][edge];
   }
 
+  // The edges a thing on `edgeName` meets at its start and end
+  function endEdges(edgeName) {
+    return edgeName === "left" || edgeName === "right" ? ["top", "bottom"] : ["left", "right"];
+  }
+
   // Where something on a screen edge (its name: "top", …) sits, 0-1 from
   // the screen's top left: `along` the edge from its start (left/top) and
   // `across` the screen from it

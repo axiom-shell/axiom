@@ -234,6 +234,25 @@ var rows = [
     }
   },
   {
+    "id": "PL-14",
+    "why": "pills inside a solid bar: the join is on the bar's stroke",
+    "call": "drawn",
+    "fixture": "solidPillsTopDrawn",
+    "expect": {
+      "contacts": [
+        {
+          "sink": "bar",
+          "outcome": "join"
+        },
+        {
+          "edgeName": "bottom",
+          "sink": "screen",
+          "outcome": "join"
+        }
+      ]
+    }
+  },
+  {
     "id": "PL-15",
     "why": "with a strip open, the end joins the border",
     "call": "solve",
@@ -294,6 +313,69 @@ var rows = [
         "end": {
           "$less": 1380
         }
+      }
+    }
+  },
+  {
+    "id": "PL-18",
+    "why": "nothing is touched before the slide starts",
+    "call": "drawn",
+    "fixture": "userBar4Drawn",
+    "with": {
+      "motion": {
+        "progress": 0
+      }
+    },
+    "expect": {
+      "contacts": {
+        "$count": 0
+      }
+    }
+  },
+  {
+    "id": "PL-19",
+    "why": "at rest, contacts carry the end outcome",
+    "call": "drawn",
+    "fixture": "userBar4Drawn",
+    "expect": {
+      "contacts": [
+        {
+          "outcome": "wall",
+          "rule": "wallFillet"
+        },
+        {
+          "edgeName": "bottom",
+          "outcome": "join",
+          "rule": "borderJoins"
+        }
+      ]
+    }
+  },
+  {
+    "id": "PL-20",
+    "why": "a stretch is pill-relative: it starts before the pill's own start when the box covers the whole pill",
+    "call": "drawn",
+    "fixture": "pillTopDrawn",
+    "expect": {
+      "stretch": [
+        {
+          "pillId": "p1",
+          "start": {
+            "$less": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "PL-21",
+    "why": "the cover is the box's own span at rest",
+    "call": "drawn",
+    "fixture": "pillTopDrawn",
+    "expect": {
+      "cover": {
+        "start": 13,
+        "end": 413
       }
     }
   },
@@ -379,6 +461,19 @@ var rows = [
           }
         }
       }
+    }
+  },
+  {
+    "id": "PL-86",
+    "why": "a stretch carries the box's fillets past its pill",
+    "call": "drawn",
+    "fixture": "pillTopDrawn",
+    "expect": {
+      "stretch": [
+        {
+          "rule": "stretchCarriesFillets"
+        }
+      ]
     }
   },
   {

@@ -10,9 +10,10 @@ import qs.services.ui
 // that stroke: every host publishes its openings through this, so one
 // joined the same way opens the same way. `span` is in screen px along its
 // `edge` ({ screen, edge, start, end, startFillet?, endFillet? }: what
-// EdgeAttach.joinOpening gives, or a stretch along the surface's own
-// edge), `sink` who draws it (an end's `sink`, EdgePlacement.startEnd, or for the
-// surface's own edge "border"/"solid"):
+// EdgeAttach.joinOpening gives: a popout's through its join contact,
+// PlacementEngine.drawn; or a stretch along the surface's own edge), `sink`
+// who draws it (an end's `sink`, EdgePlacement.startEnd, or for the surface's
+// own edge "border"/"solid"):
 // - "border": the border's strip (SurfaceManager.borderOpenings), open under
 //   the surface in every mode (the backing window's copies cut it)
 // - "solid": with the border off, a solid bar's own inner stroke, open

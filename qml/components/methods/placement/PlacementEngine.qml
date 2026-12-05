@@ -2,42 +2,36 @@ pragma Singleton
 import QtQuick
 
 // Role: what lies on each edge of a screen and where a surface that grows out
-// of one goes (pure). Owners: ScreenEdgeManager; adapter: EdgePlacement
-// (hosts/popout).
+// of one goes (pure). Owners: ScreenEdgeManager; adapter: EdgePlacement.
 //
 // Inputs: `model` takes one screen's `state` (the bar model's records, the
-// zones integrated menus and docks reserve, what the compositor reported
-// and which bars are slid in, whether a window is fullscreen or the overlay
-// open) and `env` (the screen, the border, the margin, the gaps, what the
-// compositor supports). `solve` takes one surface's `request` (what it is,
-// its edge, where it asks to start, what follows it) over that scene.
-// `attachedAt` takes the edge a spot picker shows, the spot dragged to (0-1
-// from the top left) and whether the surface floats.
+// menu and dock zones, what the compositor reported, the bars slid in,
+// fullscreen, the overlay) and `env` (the screen, border, margin, gaps and
+// what the compositor supports). `solve` takes one surface's `request` over
+// that scene, `drawn` its `solve` result, `motion` and where it is drawn
+// (`state`), `attachedAt` the edge a spot picker shows, the spot (0-1 from
+// the top left) and whether the surface floats.
 //
 // Stages: `model` answers the screen's scene: each edge's stack and bands
 // (each with the face an end meets there), what the bars and border leave on
-// it, where windows start, other programs' space, the frame and corner lines,
-// the work area (EdgeBands) and the bars by id. `solve` answers one surface
-// at rest: the bar it follows, whether it is detached (`attach`), what each
-// of its ends does against what it meets (`ends`, one EndOutcomes cell each)
-// and, for a request with content, its box along its edge (`box`). `drawn`
-// is not a stage yet; `attachedAt` is an extra.
+// it, where windows start, other programs' space, the frame and corner
+// lines, the work area (EdgeBands) and the bars by id. `solve` answers one
+// surface at rest: the bar it follows, whether it is detached (`attach`),
+// what each end does against what it meets (`ends`, one EndOutcomes cell
+// each) and, for a request with content, its box along its edge (`box`).
+// `drawn` answers it per frame (`contacts`, `stretch`, `cover`;
+// SurfaceDrawn, the drawn stage's own file); `attachedAt` is an extra.
 //
 // Invariants: windows start past the bars, the menu and dock zones and what
 // other programs reserve, the compositor's gaps on; the work area is the
 // screen less those lines. A floating surface within `tuning.attachSnap` of
-// an edge stays attached to it; past it, it detaches at that distance
-// (EdgeAttach.attachSnap). A shown bar is never covered (I-6); a hidden one
-// is looked past.
+// an edge stays attached to it, past it detaches (EdgeAttach.attachSnap). A
+// shown bar is never covered (I-6); a hidden one is looked past.
 //
-// Known gaps: ScreenEdgeManager runs `model` per screen, but no host reads the
-// scene yet (hosts call its queries, which read it through `sceneOn`);
-// EdgePlacement reads `solve`'s `attach` and `ends`, but its box is still
-// SurfaceContext.layout's, and `solve` answers a box only for a request with
-// content, none for a live host; no `drawn`; SurfaceContext, EdgeAttach,
-// FreeMenuPlace and ToastMotion are still called directly by hosts
-// (engines-baseline.json lists each call); `$flat.SurfaceContext` keeps its
-// rows (engines.json).
+// Known gaps: no host reads the scene yet (queries go through `sceneOn`);
+// EdgePlacement reads `solve` and `drawn`'s join contacts, not its box; hosts
+// still call SurfaceContext, EdgeAttach, FreeMenuPlace and ToastMotion
+// directly (engines-baseline.json); `$flat.SurfaceContext` keeps its rows.
 QtObject {
   id: root
 
@@ -83,6 +77,14 @@ QtObject {
           "problems": "PlacementEngine.solve"
         }
       },
+      "drawn": {
+        "in": ["result", "motion", "state", "tuning"],
+        "out": {
+          "contacts": "SurfaceDrawn.contactsOf",
+          "stretch": "SurfaceDrawn.pillStretchOf",
+          "cover": "SurfaceDrawn.coverOf"
+        }
+      },
       "attachedAt": {
         "in": ["edgeName", "spot", "floats"],
         "out": {
@@ -91,8 +93,9 @@ QtObject {
         "extra": true
       }
     })
-  // How near an edge, 0-1 of the screen, a floating spot attaches
-  // The wall fillet's floor, in border widths (SurfaceContext.wallFillet)
+  // attachSnap: how near an edge (0-1 of the screen) a floating spot
+  // attaches; wallFilletFloorBorders: the wall fillet's floor, in border
+  // widths (SurfaceContext.wallFillet)
   readonly property var tuning: ({
       "attachSnap": 0.04,
       "wallFilletFloorBorders": 2
@@ -126,12 +129,11 @@ QtObject {
   // One surface at rest on `model`'s scene: `{ attach, ends, box, rules,
   // problems }`. `request` is `{ id, surface, screenName, edgeName, anchor:
   // { kind, at, barId }, content, follow, detached }` (`prev` is not read
-  // yet): `attach` the bar it follows and whether it is detached
-  // (SurfaceContext.surfaceAttachOf), `ends` `{ start, end }`, what each end
-  // does (SurfaceContext.surfaceEndsOf), `box` its box along its edge in
-  // screen px, null without `content` or while it is detached
-  // (SurfaceContext.surfaceBoxOf), `rules` `{ box }` the rule that decided
-  // it
+  // yet): `attach` the bar it follows and whether it is detached, `ends`
+  // `{ start, end }` what each end does, `box` its box along its edge in
+  // screen px (null without `content`, or while detached), `rules` `{ box }`
+  // the rule that decided it (SurfaceContext.surfaceAttachOf, surfaceEndsOf,
+  // surfaceBoxOf)
   function solve(input) {
     const {
       request,
@@ -167,6 +169,22 @@ QtObject {
         "box": box ? "ownZoneExcluded" : null
       },
       "problems": []
+    };
+  }
+
+  // One surface as drawn this frame, `{ contacts, stretch, cover }`, from
+  // `solve`'s `result`, `motion` and `state` (SurfaceDrawn.contactsOf)
+  function drawn(input) {
+    const {
+      result,
+      motion,
+      state,
+      tuning
+    } = input;
+    return {
+      "contacts": SurfaceDrawn.contactsOf(input),
+      "stretch": SurfaceDrawn.pillStretchOf(input),
+      "cover": SurfaceDrawn.coverOf(input)
     };
   }
 

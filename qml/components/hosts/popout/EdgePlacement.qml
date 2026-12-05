@@ -14,11 +14,12 @@ import qs.components.hosts.chrome
 // everything that follows from what it meets there, for every host alike:
 // bar popouts, edge popouts (OSDs, floating edge menus, the attached
 // launcher) and docks. It asks PlacementEngine.solve what its ends meet and
-// do, and gathers what's on the screen for SurfaceContext (frame: its room;
-// layout: its box), which hold every rule, so one intersection behaves the
-// same whoever draws it; and it owns the side effects that follow: the pill
-// stretched to carry it (PillStretch), pill bars it joins at an end
-// (PillBarJoin) and the strokes it covers (StrokeOpening).
+// do and PlacementEngine.drawn what they touch, and gathers what's on the
+// screen for SurfaceContext (frame: its room; layout: its box), which hold
+// every rule, so one intersection behaves the same whoever draws it; and it
+// owns the side effects that follow: the pill stretched to carry it
+// (PillStretch), pill bars it joins at an end (PillBarJoin) and the strokes
+// it covers (StrokeOpening).
 //
 // Along the edge, inputs and outputs are in the host's coordinates, whose
 // 0 lies `alongStart` px along the screen edge (an edge popout's past
@@ -458,16 +459,48 @@ QtObject {
     "startFillet": root.attachedSurface.coverStartFillet,
     "endFillet": root.attachedSurface.coverEndFillet
   }) : null
-  // At a joined end, the perpendicular edge's stroke its end covers, from
-  // where its window is on screen, its fillet included
-  function _joinSpan(atStart) {
+  // Where the surface is drawn, on screen, with how far each joined end
+  // covers the perpendicular stroke and the fillet it curves in with
+  // (AttachedSurface), or null until it and its window's origin are known
+  readonly property var _drawnSurface: {
     const s = root.attachedSurface;
-    if (!root.opens || !s || !root.origin || root.detached)
+    if (!s || !root.origin)
       return null;
-    const from = root.vertical ? root.origin.x + s.x : root.origin.y + s.y;
-    return Object.assign({
-      "screen": root.screen?.name ?? ""
-    }, EdgeAttach.joinOpening(root.edgeName, atStart, from, root.vertical ? s.width : s.height, atStart ? s.joinShown : s.joinShownEnd, root._spanAcross, atStart ? s.joinFillet : s.joinFilletEnd));
+    return {
+      "from": root.vertical ? root.origin.x + s.x : root.origin.y + s.y,
+      "depth": root.vertical ? s.width : s.height,
+      "cover": {
+        "start": s.joinShown,
+        "end": s.joinShownEnd
+      },
+      "fillet": {
+        "start": s.joinFillet,
+        "end": s.joinFilletEnd
+      }
+    };
+  }
+  // What it touches while its openings show (PlacementEngine.drawn)
+  readonly property var drawn: PlacementEngine.drawn({
+    "result": root.result,
+    "motion": {
+      "progress": root.opens ? 1 : 0,
+      "gliding": {}
+    },
+    "state": {
+      "edgeName": root.edgeName,
+      "screenDepth": root._spanAcross,
+      "surface": root._drawnSurface
+    }
+  })
+  // At a joined end, the perpendicular edge's stroke its end covers (the
+  // join contact on that edge), its fillet included
+  function _contactSpan(atStart) {
+    const edgeName = ScreenEdge.name(atStart ? root.startSide : root.endSide);
+    const contact = root.drawn.contacts.find(c => c.outcome === "join" && c.edgeName === edgeName);
+    return contact ? Object.assign({
+      "screen": root.screen?.name ?? "",
+      "edge": contact.edgeName
+    }, contact) : null;
   }
   property StrokeOpening _ownOpening: StrokeOpening {
     screen: root.screen
@@ -487,13 +520,13 @@ QtObject {
     screen: root.screen
     owner: root.owner + ":joinStartStroke"
     sink: root.startEnd.sink
-    span: !root._hollow && root.attachedSurface?.startJoined ? root._joinSpan(true) : null
+    span: !root._hollow && root.attachedSurface?.startJoined ? root._contactSpan(true) : null
   }
   property StrokeOpening _endOpening: StrokeOpening {
     screen: root.screen
     owner: root.owner + ":joinEndStroke"
     sink: root.endEnd.sink
-    span: !root._hollow && root.attachedSurface?.endJoined ? root._joinSpan(false) : null
+    span: !root._hollow && root.attachedSurface?.endJoined ? root._contactSpan(false) : null
   }
 
   // Joined ends run straight off a bare screen edge, or into a pill bar's

@@ -242,6 +242,7 @@
         "EdgeBands",
         "SurfaceContext",
         "EdgeAttach",
+        "SurfaceDrawn",
         "EndOutcomes"
       ],
       "input": "ScreenEdgeManager.placementEnv",

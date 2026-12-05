@@ -43,6 +43,14 @@
 // popout on the left edge asking for 200 along by 300 deep from the screen's
 // start, over <name>Model()'s scene; a row's `with` varies the request.
 //
+// <name>Drawn() is the fixture's input to PlacementEngine.drawn: `solve`'s
+// answer for <name>Solve() at rest (progress 1, nothing gliding), the surface
+// drawn 40 px from the screen edge, 300 deep, its joins covering 30 px with
+// fillets of 26; a row's `with` varies the motion and the state. Only the
+// fixtures a `drawn` row reads have one. pillTopDrawn asks for a bar popout on
+// its pill (top edge, `p1`'s start (113), 300 along by 200 deep), the one a
+// stretch and a cover need.
+//
 // Not here, with their rows: toast3 (ToastMotion), submenuRight (submenuPlace).
 
 var edgeNames = ["top", "right", "bottom", "left"];
@@ -592,4 +600,64 @@ function stripTopSolve() {
 
 function hyprSolve() {
   return _solveOf(hypr());
+}
+
+// PlacementEngine.drawn's input for `solve`'s `input`: its answer at rest,
+// the surface drawn as the header says
+function _drawnOf(input) {
+  const edgeName = input.request.edgeName;
+  const vertical = edgeName === "left" || edgeName === "right";
+  return {
+    "result": PlacementEngine.solve(input),
+    "motion": {
+      "progress": 1,
+      "gliding": {}
+    },
+    "state": {
+      "edgeName": edgeName,
+      "screenDepth": vertical ? input.env.screen.width : input.env.screen.height,
+      "surface": {
+        "from": 40,
+        "depth": 300,
+        "cover": {
+          "start": 30,
+          "end": 30
+        },
+        "fillet": {
+          "start": 26,
+          "end": 26
+        }
+      }
+    }
+  };
+}
+
+function userBar4Drawn() {
+  return _drawnOf(userBar4Solve());
+}
+
+function solidPillsTopDrawn() {
+  return _drawnOf(_solveOf(solidPillsTop()));
+}
+
+function pillTopDrawn() {
+  const input = pillTopSolve();
+  input.request = Object.assign(input.request, {
+    "surface": "barPopout",
+    "edgeName": "top",
+    "anchor": {
+      "kind": "start",
+      // the top bar starts at 13: the border's margin 14 less the 1 px it
+      // reaches back over the border (BarEnds.endOnFrame); p1 starts 100 px
+      // into it
+      "at": 113,
+      "barId": "top"
+    },
+    "content": {
+      "length": 300,
+      "depth": 200
+    },
+    "follow": "opener"
+  });
+  return _drawnOf(input);
 }

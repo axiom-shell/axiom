@@ -31,7 +31,6 @@
   },
   "qml/components/hosts/popout/EdgePlacement.qml": {
     "facade-only": [
-      "_joinSpan:EdgeAttach",
       "_joins:SurfaceContext",
       "_layout:SurfaceContext",
       "contentFromBar:SurfaceContext",
@@ -107,8 +106,7 @@
       "_onPillAt:ternary#2",
       "_onPillAt:ternary#3",
       "_onPillAt:ternary#4",
-      "_onPillAt:ternary#5",
-      "joinOpening:ternary"
+      "_onPillAt:ternary#5"
     ]
   },
   "qml/components/methods/placement/SurfaceContext.qml": {

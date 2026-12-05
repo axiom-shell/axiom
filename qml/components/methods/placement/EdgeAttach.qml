@@ -281,11 +281,10 @@ QtObject {
    * shadow follows round rather than leaving out the square it sits in.
    */
   function joinOpening(edge, atStart, from, depth, cover, span, fillet) {
-    const vertical = edge === "left" || edge === "right";
     const far = edge === "right" || edge === "bottom";
     const reach = far ? from + depth - cover : from + cover;
     const opening = {
-      "edge": vertical ? (atStart ? "top" : "bottom") : (atStart ? "left" : "right"),
+      "edge": ScreenEdge.endEdges(edge)[atStart ? 0 : 1],
       "start": far ? reach : 0,
       "end": far ? span : reach
     };
