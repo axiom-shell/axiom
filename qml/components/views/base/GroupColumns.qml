@@ -11,7 +11,8 @@ import qs.components.reusable
 // are visible `Item`s, each one unit: a hidden one takes no column, none
 // spans the area (a full-width row goes above it, in the host's own
 // column). It reads only `implicitHeight` and `visible`, so boxed and flat
-// groups both work.
+// groups both work. A `Qt.callLater` queued for it can run after the Loader
+// holding it unloaded, so `_adopt` and `_collect` return once it is destroyed.
 Item {
   id: root
 
@@ -29,14 +30,22 @@ Item {
 
   implicitHeight: columns.placed.height
 
+  // False once destroyed, for callbacks that outlive it
+  property bool _alive: true
+  Component.onDestruction: root._alive = false
+
   // Re-reads which children show and how tall they are
   function _collect() {
+    if (!root._alive)
+      return;
     const next = root.all.filter(child => child.visible);
     root.units = next;
     root.heights = next.map(child => child.implicitHeight);
     columns.relayout();
   }
   function _adopt() {
+    if (!root._alive)
+      return;
     root.all = Array.from(holder.children);
     root._collect();
   }
