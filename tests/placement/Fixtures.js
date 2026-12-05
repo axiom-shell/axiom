@@ -1,12 +1,14 @@
-.pragma library
-// The placement golden's fixtures (tst_PlacementMatrix): plain data, the named
-// screens of the placement engine's spec, each a bar set's entries and what
-// ScreenEdgeManager gathers besides. The test builds the bar set from them
-// (bar/Fixtures.js barSet) and derives the env's connectorGap and
-// islandGaps itself, so a fixture never writes either.
+// The placement fixtures: plain data, the named screens of the placement
+// engine's spec, each a bar set's entries and what ScreenEdgeManager gathers
+// besides. tst_PlacementMatrix builds the bar set from them (bar/Fixtures.js
+// barSet) and derives the env's connectorGap and islandGaps itself, so a
+// fixture never writes either. Not a pragma library: the importing test's
+// BarEngine and `BarFixtures` (bar/Fixtures.js) are what the model builders
+// below call. barModelOf runs the bar model; the *Model builders make
+// PlacementEngine.model's input.
 //
 // A builder returns { entries, over, screenName, zones, away, pills?,
-// gapsKnown?, wallRoom? }:
+// gapsKnown?, wallRoom?, reported?, ownAtReport?, reservedReport? }:
 //   entries, over   as barSet takes them: `over.env` has screenBorder,
 //                   borderWidth, radius, screenMargin; `over.gapsOut` is per
 //                   edge name. A key left out takes barSet's and
@@ -24,9 +26,21 @@
 //   gapsKnown       whether a compositor backend answered the gaps (absent = true)
 //   wallRoom        { [radius]: px }, hand-worked from the fixture's values and
 //                   never by calling placement code
+//   reported        { top, right, bottom, left }: what the compositor reports
+//                   reserved on the screen (absent = no report)
+//   ownAtReport     the same: what axiom's own layers reserved then
+//   reservedReport  whether the compositor's report counts every program's
+//                   layers (absent = false)
 //
-// Not here, with their rows: hypr and niri (no code reads a reserved report
-// yet), toast3 (ToastMotion), submenuRight (submenuPlace).
+// <name>Model() is the fixture's input to PlacementEngine.model: the bar set
+// run through the bar model (as ScreenEdgeManager runs it), `state.zones` as
+// zone records from the owner keys, `state.reported` from `reported` and
+// `ownAtReport`, `state.revealedById` from `away`, `env.supports` from
+// `reservedReport`.
+//
+// Not here, with their rows: toast3 (ToastMotion), submenuRight (submenuPlace).
+
+var edgeNames = ["top", "right", "bottom", "left"];
 
 // The one rest pill of the pill bars here, 100-400 px along the bar
 function _pill() {
@@ -214,4 +228,166 @@ function noBackend() {
   f.gapsKnown = false;
   delete f.wallRoom;
   return f;
+}
+
+// A reserving solid top bar, border off, compositor gaps 6: Hyprland, whose
+// report counts every program's layers, at what axiom's own reserved then
+function hypr() {
+  return _fixture([
+    {
+      "id": "top",
+      "surface": "bar"
+    }
+  ], {
+    "gapsOut": {
+      "top": 6,
+      "right": 6,
+      "bottom": 6,
+      "left": 6
+    }
+  }, {
+    "reported": {
+      "top": 40,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "ownAtReport": {
+      "top": 40,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "reservedReport": true
+  });
+}
+
+// hypr on niri, which reports axiom's own layers: its report equals
+// ownAtReport, so without the key nothing is other programs'
+function niri() {
+  const f = hypr();
+  f.reservedReport = false;
+  return f;
+}
+
+// The bar set of `fixture` run through the bar model, as ScreenEdgeManager
+// runs it: the env (`env`, with connectorGap and islandGaps derived after
+// barSet and BarFixtures.env fill their defaults), the screen and its placed
+// bars
+function barModelOf(fixture) {
+  const set0 = BarFixtures.barSet(fixture.entries, fixture.over);
+  const e = BarFixtures.env(set0.env);
+  const over = Object.assign({}, fixture.over, {
+    "env": Object.assign({}, fixture.over.env, {
+      "connectorGap": 2 * e.radius
+    }),
+    "islandGaps": BarEngine.islandGapsOf({
+      "gapsOut": set0.gapsOut,
+      "gapsKnown": fixture.gapsKnown ?? true,
+      "screenMargin": e.screenMargin
+    })
+  });
+  const set = BarFixtures.barSet(fixture.entries, over);
+  const input = BarFixtures.modelInput(set, fixture.screenName);
+  return {
+    "fixture": fixture,
+    "env": input.env,
+    "screen": set.env.outputs.find(o => o.name === fixture.screenName),
+    "bars": BarEngine.model(input).bars
+  };
+}
+
+// PlacementEngine.model's input for `fixture`
+function _modelInput(fixture) {
+  const scene = barModelOf(fixture);
+  const reportOf = edges => Object.assign({}, ...edgeNames.map(edgeName => ({
+        [edgeName]: edges?.[edgeName] ?? 0
+      })));
+  return {
+    "state": {
+      "bars": scene.bars.map(bar => Object.assign({}, bar, {
+        "restPills": []
+      })),
+      "zones": Object.keys(fixture.zones).map(owner => Object.assign({
+        "id": owner,
+        "kind": owner.split(":")[0]
+      }, fixture.zones[owner])),
+      "reported": fixture.reported ? {
+        [fixture.screenName]: {
+          "reserved": reportOf(fixture.reported),
+          "ownAtReport": reportOf(fixture.ownAtReport)
+        }
+      } : {},
+      "revealedById": Object.assign({}, ...scene.bars.map(bar => ({
+          [bar.id]: {
+            "value": !fixture.away.includes(bar.id),
+            "rule": bar.autoHiding ? "revealedOnceInPlace" : "shownWithoutAutoHide"
+          }
+        }))),
+      "fullscreen": false,
+      "overlayOpen": false
+    },
+    "env": {
+      "screen": scene.screen,
+      "border": scene.env.screenBorder,
+      "strokeWidth": scene.env.borderWidth,
+      "radius": scene.env.radius,
+      "margin": scene.env.screenMargin,
+      "connectorGap": scene.env.connectorGap,
+      "gapsOut": scene.env.gapsOut,
+      "islandGaps": scene.env.islandGaps,
+      "supports": {
+        "reservedReport": fixture.reservedReport ?? false
+      }
+    }
+  };
+}
+
+function userBar4Model() {
+  return _modelInput(userBar4());
+}
+
+function dockBottomLeftModel() {
+  return _modelInput(dockBottomLeft());
+}
+
+function noBackendModel() {
+  return _modelInput(noBackend());
+}
+
+function stripTopModel() {
+  return _modelInput(stripTop());
+}
+
+function solidPillsTopModel() {
+  return _modelInput(solidPillsTop());
+}
+
+function hyprModel() {
+  return _modelInput(hypr());
+}
+
+function niriModel() {
+  return _modelInput(niri());
+}
+
+function autoHideSolidTopModel() {
+  return _modelInput(autoHideSolidTop());
+}
+
+// Two top bars, `b1` outer and `b2`, the scene knowing only `b1` while the
+// reveal state still lists both (it lags a config edit by a run)
+function staleRevealModel() {
+  const input = _modelInput(_fixture([
+    {
+      "id": "b1",
+      "surface": "bar"
+    },
+    {
+      "id": "b2",
+      "surface": "pills"
+    }
+  ]));
+  input.state.bars = input.state.bars.filter(bar => bar.id === "b1");
+  return input;
 }
