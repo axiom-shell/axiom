@@ -20,6 +20,14 @@
     "rules": ["signal-shape"],
     "reason": "passes the pane's Discard through under the name its TitledCard and WorkArea give it, so a page answers one name for one button"
   },
+  "EntryHome.save": {
+    "rules": ["signal-shape"],
+    "reason": "passes the home's Save through under the name its TitledCard, WorkArea and EntryDetail give it, so a page answers one name for one button"
+  },
+  "EntryHome.reset": {
+    "rules": ["signal-shape"],
+    "reason": "passes the home's Discard through under the name its TitledCard, WorkArea and EntryDetail give it, so a page answers one name for one button"
+  },
   "EntryHome.rectOf": {
     "rules": ["getter-pairs"],
     "reason": "a tile's rect read by its id: `Of` reads an attribute, as the rule says; the noun's `For` half (`GridCanvas.rectFor`, `MonitorManager.rectFor`) is the misnamed one"

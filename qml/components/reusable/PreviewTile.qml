@@ -9,9 +9,10 @@ import qs.components.methods
 // choice. Two looks. With an `icon`, `description` or `tag` it is a card: the
 // icon, the `title` with its tag chip (`tag`, a StatusChip `tagTone`) and the
 // description. Otherwise it is a `preview` over the `title` (`previewHeight`
-// tall, 0 for none) and under it a muted `caption` (wrapping, at most
-// `captionLines`; while set the tile reserves all those lines, so tiles in a
-// row stay even). Titles are names: plain text, never markup. `selected` fills it with the accent container and rings
+// tall, 0 for none, the content `inset` from the tile's edges, in a box that `previewTone` fills) and under it a
+// muted `caption` (wrapping, at most `captionLines`; while set the tile
+// reserves all those lines, so tiles in a row stay even; `contentHeight` is
+// the height that holds them all, for a host sizing the tile from its preview). Titles are names: plain text, never markup. `selected` fills it with the accent container and rings
 // it in the accent (an unselected one tints under the pointer); a non-empty
 // `disabledReason` ignores clicks and says why: a card greys its content and
 // shows the reason under the description (a warning line), a preview tile greys and says it in a tooltip
@@ -48,6 +49,10 @@ Surface {
   property Component preview: null
   property var previewProperties: ({})
   property real previewHeight: Widget.px(36)
+  // The preview look's margin around its content
+  property real inset: Widget.smallPadding / 2
+  // The preview look's box gets this Surface tone's fill, a frame ("" none)
+  property string previewTone: ""
   // The Tab stop and the keyboard ring (a host that owns the keys: `ringed`)
   property bool tabStop: true
   property bool ringed: false
@@ -59,7 +64,7 @@ Surface {
   readonly property bool _faded: root.disabled || root.dimmed
   // The room the caption reserves (its lines, while it is set)
   readonly property real captionRoom: root.caption === "" ? 0 : root.captionLines * captionMetrics.lineSpacing
-  readonly property real contentHeight: root.card ? cardRow.implicitHeight + Widget.padding * 2 : (root.previewHeight > 0 ? root.previewHeight + Widget.smallPadding : 0) + Widget.height + root.captionRoom
+  readonly property real contentHeight: root.card ? cardRow.implicitHeight + Widget.padding * 2 : (root.previewHeight > 0 ? root.previewHeight + root.inset * 2 : 0) + Widget.height + root.captionRoom
 
   signal clicked
   signal menuRequested(real x, real y)
@@ -72,12 +77,19 @@ Surface {
   border.color: root.selected ? Style.accent : Style.borderSubtle
 
   Pressable {
+    id: press
     enabled: !root.disabled
     tabStop: root.tabStop
-    tinted: !root.selected
+    tinted: false
     acceptedButtons: root.menus ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
     onClicked: root.clicked()
     onMenuRequested: (x, y) => root.menuRequested(x, y)
+  }
+
+  StateLayer {
+    visible: !root.selected
+    hovered: hover.hovered && !root.disabled
+    pressed: press.pressed
   }
 
   FocusRing {
@@ -174,56 +186,80 @@ Surface {
     id: content
     visible: !root.card
     anchors.fill: parent
-    anchors.margins: Widget.smallPadding / 2
+    anchors.margins: root.inset
     opacity: root._faded ? Style.opacityDisabled : 1
 
     Glide on opacity {}
 
-    StreamedLoader {
-      id: slot
+    // The preview sits in a box, which `previewTone` fills (a frame)
+    Item {
+      readonly property var inkScope: root.previewTone !== "" ? Style.inkOf(root.previewTone) : root.ink
 
-      always: true
-      label: "preview tile"
-      wanted: root.previewHeight > 0 && root.preview !== null
       visible: root.previewHeight > 0
       anchors.top: parent.top
       anchors.left: parent.left
       anchors.right: parent.right
-      anchors.topMargin: Widget.smallPadding / 2
+      anchors.topMargin: root.previewTone !== "" ? 0 : Widget.smallPadding / 2
       height: root.previewHeight
-      clip: true
 
-      sourceComponent: Item {
-        id: holder
-        property Item made: null
+      Surface {
+        objectName: "previewFrame"
+        anchors.fill: parent
+        visible: root.previewTone !== ""
+        tone: root.previewTone !== "" ? root.previewTone : "page"
+        radius: Style.concentric(root.radius, root.inset)
+      }
 
-        function make() {
-          if (holder.made)
-            holder.made.destroy();
-          holder.made = root.preview ? root.preview.createObject(holder, root.previewProperties) : null;
-          if (holder.made)
-            holder.made.anchors.fill = holder;
-        }
+      StreamedLoader {
+        id: slot
 
-        function set() {
-          if (!holder.made)
-            return;
-          for (const key in root.previewProperties)
-            if (!Utils.deepEqual(holder.made[key], root.previewProperties[key]))
-              holder.made[key] = root.previewProperties[key];
-        }
+        always: true
+        label: "preview tile"
+        wanted: root.previewHeight > 0 && root.preview !== null
+        anchors.fill: parent
+        clip: true
 
-        Component.onCompleted: holder.make()
+        sourceComponent: Item {
+          id: holder
+          property Item made: null
 
-        Connections {
-          target: root
-          function onPreviewChanged() {
-            holder.make();
+          function make() {
+            if (holder.made)
+              holder.made.destroy();
+            holder.made = root.preview ? root.preview.createObject(holder, root.previewProperties) : null;
+            if (holder.made)
+              holder.made.anchors.fill = holder;
           }
-          function onPreviewPropertiesChanged() {
-            holder.set();
+
+          function set() {
+            if (!holder.made)
+              return;
+            for (const key in root.previewProperties)
+              if (!Utils.deepEqual(holder.made[key], root.previewProperties[key]))
+                holder.made[key] = root.previewProperties[key];
+          }
+
+          Component.onCompleted: holder.make()
+
+          Connections {
+            target: root
+            function onPreviewChanged() {
+              holder.make();
+            }
+            function onPreviewPropertiesChanged() {
+              holder.set();
+            }
           }
         }
+      }
+
+      // The preview takes no pointer input: the tile stays hovered and clickable over it
+      // not Pressable: takes only the hover, so the preview never gets it; clicks and the wheel pass to the tile
+      MouseArea {
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
+        cursorShape: root.disabled ? Qt.ArrowCursor : Qt.PointingHandCursor
       }
     }
 

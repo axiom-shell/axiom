@@ -35,7 +35,7 @@
       "qml/components/surfaces/bar",
       "qml/config/BarColors.qml",
       "qml/components/views/Settings/BarLookSample.qml",
-      "qml/components/views/CustomWidgets/BarTab.qml"
+      "qml/components/views/CustomWidgets/BarPreview.qml"
     ],
     "intakes": {
       "solve": [

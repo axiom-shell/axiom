@@ -4726,6 +4726,9 @@
     "Unused": "",
     "Add a custom widget with New: point it at a script, then pick what its output shows on the bar and in its module.": "",
     "Recently edited": "",
-    "Switch widget": ""
+    "Switch widget": "",
+    "Soon": "",
+    "{0} · used on {1}": "",
+    "{0} · unused": ""
   }
 }

@@ -355,7 +355,7 @@
       "qml/components/hosts/popout/BarPopouts.qml",
       "qml/components/hosts/popout/SubPopout.qml",
       "qml/components/content/parts/custom/CustomElement.qml",
-      "qml/components/views/CustomWidgets/BarTab.qml"
+      "qml/components/views/CustomWidgets/BarPreview.qml"
     ],
     "doc": "docs/dev/overlay.md",
     "recipe": ".claude/skills/overlay-module/SKILL.md",

@@ -4,8 +4,10 @@ import qs.config
 import qs.components.views.base
 
 // EntryHome (the layout harness): rows from the ids at the width's column
-// count, an entry changed in place updating its tile, the coming-soon tab,
-// and a tile's rect and focus read for an id scrolled out of view.
+// count, square tiles with their focus rings whole, an entry changed in place
+// updating its tile, its toolbar (tabs, search, sort, add, help, chips and
+// count), the coming-soon tab, the preview made in each tile, and a tile's
+// rect and focus read for an id scrolled out of view.
 TestCase {
   id: root
 
@@ -20,6 +22,18 @@ TestCase {
   }
 
   property var titles: ({})
+  // Ids the entryAt below answers null for (read by a tile's binding, not by `ids`)
+  property var gone: []
+
+  SignalSpy {
+    id: saveSpy
+    signalName: "save"
+  }
+
+  SignalSpy {
+    id: resetSpy
+    signalName: "reset"
+  }
 
   Component {
     id: homeComp
@@ -32,6 +46,39 @@ TestCase {
 
       width: 700
       height: 300
+      searchPlaceholder: "Find"
+      filterChips: [
+        {
+          "group": "use",
+          "value": "bar",
+          "label": "Bar"
+        },
+        {
+          "group": "use",
+          "value": "unused",
+          "label": "Unused"
+        }
+      ]
+      sortOptions: [
+        {
+          "value": "edited",
+          "label": "Recently edited",
+          "icon": "history"
+        },
+        {
+          "value": "name",
+          "label": "Name",
+          "icon": "sort_by_alpha"
+        }
+      ]
+      sortBy: "edited"
+      addText: "New"
+      helpTooltip: "Help"
+      property var events: []
+      onFilterToggled: (group, value) => events.push(["filter", group, value])
+      onSortPicked: value => events.push(["sort", value])
+      onAddRequested: events.push(["add"])
+      onHelpRequested: events.push(["help"])
       ids: Array.from({
         "length": 20
       }, (_, i) => "w" + i)
@@ -39,9 +86,7 @@ TestCase {
       entryAt: id => ({
             "id": id,
             "title": root.titles[id] ?? "Title " + id,
-            "icon": "star",
             "description": "Text",
-            "tag": "",
             "marked": false,
             "dimmed": false
           })
@@ -59,6 +104,7 @@ TestCase {
   function init() {
     harness.configure({});
     root.titles = ({});
+    root.gone = [];
   }
 
   function findAll(item, pred) {
@@ -78,7 +124,15 @@ TestCase {
   }
 
   function expectedColumns(width) {
-    return Math.max(1, Math.floor(width / (Appearance.fontSize * 14)));
+    return Math.max(1, Math.floor((width - 2 * Style.focusWidth) / Widget.textPx(200)));
+  }
+
+  function byText(home, text) {
+    return findAll(home, it => it.text === text && it.visible)[0] ?? null;
+  }
+
+  function centreY(item, home) {
+    return item.mapToItem(home, 0, 0).y + item.height / 2;
   }
 
   function test_rows_come_from_ids_and_columns() {
@@ -95,7 +149,7 @@ TestCase {
       compare(home._rows[0].length, columns);
       const first = home.rectOf("w0");
       compare(first[2], home.tileWidth);
-      verify(first[0] + first[2] <= width, "no tile past the right edge");
+      verify(first[0] + first[2] <= width - Style.focusWidth, "no tile past the right edge, and room for its ring");
     }
   }
 
@@ -119,9 +173,7 @@ TestCase {
     home.entryAt = id => ({
           "id": id,
           "title": root.titles[id] ?? "Title " + id,
-          "icon": "star",
           "description": "Text",
-          "tag": "",
           "marked": id === "w0",
           "dimmed": false
         });
@@ -130,8 +182,9 @@ TestCase {
     compare(tiles(home)[0], before, "same delegate object");
   }
 
-  function test_a_coming_soon_tab_shows_its_description_and_no_toolbar() {
+  function test_a_coming_soon_tab_shows_its_tabs_and_description_only() {
     const home = createTemporaryObject(homeComp, root, {
+      "width": 1100,
       "tabModel": ["Mine", "Community"],
       "tabInfo": [
         {
@@ -144,14 +197,20 @@ TestCase {
         }
       ]
     });
-    const bar = Qt.createQmlObject("import QtQuick; Rectangle { implicitHeight: 10; implicitWidth: 10 }", home);
-    home.toolbar.push(bar);
     waitForRendering(home);
-    verify(bar.visible, "toolbar on a normal tab");
+    const search = () => findAll(home, it => it.placeholderText === "Find" && it.visible)[0];
+    verify(search(), "search on a normal tab");
+    verify(byText(home, "New"), "add on a normal tab");
     compare(tiles(home).length > 0, true);
     home.tabIndex = 1;
-    tryVerify(() => !bar.visible, 1000, "no toolbar on a coming-soon tab");
-    verify(findAll(home, it => it.text === "Soon here" && it.visible).length > 0, "its description shows");
+    tryVerify(() => !search(), 1000, "no search on a coming-soon tab");
+    compare(byText(home, "New"), null);
+    compare(findAll(home, it => it.tooltipText === "Help" && it.visible).length, 0, "no help");
+    compare(findAll(home, it => it.options !== undefined && it.picked !== undefined && it.visible).length, 0, "no sort");
+    compare(findAll(home, it => it.iconText !== undefined && it.toggled !== undefined && it.visible).length, 0, "no chips");
+    verify(byText(home, "Mine") && byText(home, "Community"), "the tabs show");
+    verify(byText(home, "Soon"), "the coming-soon tab's tag");
+    verify(byText(home, "Soon here"), "its description shows");
     compare(tiles(home).filter(tile => tile.visible).length, 0);
   }
 
@@ -170,6 +229,7 @@ TestCase {
   function test_rect_and_focus_of_an_id_scrolled_out_of_view() {
     const home = createTemporaryObject(homeComp, root, {
       "width": 300,
+      "height": 600,
       "ids": Array.from({
         "length": 60
       }, (_, i) => "w" + i)
@@ -208,5 +268,282 @@ TestCase {
     tryVerify(() => menu.visible);
     menu.triggered("remove");
     compare(home.picked, [["w2", "remove"]]);
+  }
+
+  function test_tiles_are_square_and_their_rings_whole_at_two_widths() {
+    for (const width of [900, 2200]) {
+      const home = createTemporaryObject(homeComp, root, {
+        "width": width,
+        "height": 600,
+        "entryAt": id => ({
+              "id": id,
+              "title": id === "w1" ? "A very long widget name that cannot fit in one line of the tile at all" : "Title " + id,
+              "description": "Bar and module · used on 99",
+              "marked": false,
+              "dimmed": false
+            })
+      });
+      waitForRendering(home);
+      const built = tiles(home);
+      verify(built.length > 1);
+      for (const tile of built) {
+        compare(tile.height, tile.width, "square");
+        verify(tile.width >= home.minTileWidth - Style.cardGap, "no narrower than the minimum less a gap");
+        compare(tile.width, home.tileWidth);
+        const caption = findAll(tile, it => it.text === "Bar and module · used on 99" && it.truncated !== undefined && it.visible)[0];
+        compare(caption.truncated, false, "the meta line fits whole at " + width);
+      }
+      const long = built.find(tile => tile.title.startsWith("A very long"));
+      const label = findAll(long, it => it.text === long.title && it.truncated !== undefined && it.visible)[0];
+      compare(label.truncated, true, "a long title elides");
+      const at = label.mapToItem(long, 0, 0);
+      verify(at.x >= 0 && at.x + label.width <= long.width, "its label stays inside the tile");
+      const spotOf = id => {
+        const tile = built.find(it => it.modelData === id);
+        const spot = tile.mapToItem(home, 0, 0);
+        return [spot.x, spot.y, tile.width, tile.height];
+      };
+      const first = spotOf("w0");
+      const second = spotOf("w1");
+      compare(second[0] - (first[0] + first[2]), Style.cardGap, "the gap between tiles");
+      const below = spotOf("w" + home.columns);
+      compare(below[1] - (first[1] + first[3]), Style.cardGap, "the gap between rows");
+      home.focusEntry("w0");
+      const list = findAll(home, it => it.positionViewAtIndex !== undefined)[0];
+      const tile = home.rectOf("w0");
+      const corner = home.mapToItem(list, tile[0] - Style.focusWidth, tile[1] - Style.focusWidth);
+      verify(corner.x >= 0 && corner.y >= 0, "the ring's top left is inside the list");
+      verify(corner.x + tile[2] + 2 * Style.focusWidth <= list.width && corner.y + tile[3] + 2 * Style.focusWidth <= list.height, "its bottom right too");
+    }
+  }
+
+  function test_the_toolbar_is_one_line_over_the_chips_row() {
+    const home = createTemporaryObject(homeComp, root, {
+      "width": 1100,
+      "tabModel": ["Mine", "Community"],
+      "tabInfo": [
+        {
+          "comingSoon": false,
+          "description": ""
+        },
+        {
+          "comingSoon": true,
+          "description": "Soon here"
+        }
+      ]
+    });
+    waitForRendering(home);
+    const tabs = findAll(home, it => it.tabs !== undefined && it.currentIndex !== undefined)[0];
+    const search = findAll(home, it => it.placeholderText === "Find")[0];
+    const add = findAll(home, it => it.text === "New" && it.kind === "primary")[0];
+    const help = findAll(home, it => it.tooltipText === "Help")[0];
+    const chip = findAll(home, it => it.text === "Bar" && it.toggled !== undefined)[0];
+    const count = findAll(home, it => it.text === "20" && it.visible)[0];
+    verify(Math.abs(centreY(tabs, home) - centreY(search, home)) <= 1, "tabs and search share a line");
+    compare(search.width, Widget.textPx(240));
+    const addAt = add.mapToItem(home, 0, 0);
+    const helpAt = help.mapToItem(home, 0, 0);
+    verify(Math.abs(addAt.x + add.width + Widget.spacing - helpAt.x) <= 1, "help follows add");
+    verify(Math.abs(helpAt.x + help.width - home.width) <= 1, "help is the line's last");
+    verify(chip.mapToItem(home, 0, 0).y > search.mapToItem(home, 0, 0).y + search.height, "the chips are under the line");
+    const countAt = count.mapToItem(home, 0, 0);
+    verify(Math.abs(countAt.x + count.width - home.width) <= 1, "the count ends the chips row");
+    verify(Math.abs(centreY(count, home) - centreY(chip, home)) <= 2, "on the chips' line");
+    // The tag of the coming-soon tab
+    verify(byText(home, "Soon"), "the coming-soon tab is tagged");
+    compare(byText(home, "Mine") !== null, true);
+  }
+
+  function test_the_toolbar_emits() {
+    const home = createTemporaryObject(homeComp, root, {
+      "width": 1100
+    });
+    waitForRendering(home);
+    const chip = findAll(home, it => it.text === "Unused" && it.toggled !== undefined)[0];
+    const at = chip.mapToItem(home, chip.width / 2, chip.height / 2);
+    mouseClick(home, at.x, at.y);
+    compare(home.events, [["filter", "use", "unused"]]);
+    const combo = findAll(home, it => it.options !== undefined && it.picked !== undefined)[0];
+    compare(combo.input.text, "Recently edited", "the combo shows sortBy's label");
+    combo.pick("name");
+    compare(home.events[1], ["sort", "name"]);
+    const add = findAll(home, it => it.text === "New" && it.kind === "primary")[0];
+    add.clicked();
+    compare(home.events[2], ["add"]);
+    const addAt = add.mapToItem(home, 0, 0);
+    compare(home.addRect.x, addAt.x);
+    compare(home.addRect.y, addAt.y);
+    compare(home.addRect.width, add.width);
+    compare(home.addRect.height, add.height);
+    findAll(home, it => it.tooltipText === "Help")[0].clicked();
+    compare(home.events[3], ["help"]);
+  }
+
+  function test_the_add_rect_follows_the_width() {
+    const home = createTemporaryObject(homeComp, root, {
+      "width": 1100
+    });
+    waitForRendering(home);
+    const before = home.addRect.x;
+    home.width = 1500;
+    tryVerify(() => home.addRect.x > before, 1000, "the button moves right with the line");
+    home.addText = "";
+    tryCompare(home.addRect, "width", 0);
+  }
+
+  function test_preview_is_made_once_per_tile_in_a_box_that_fills_the_square() {
+    const home = createTemporaryObject(homeComp, root, {
+      "width": 900,
+      "height": 600,
+      "preview": probeComp
+    });
+    waitForRendering(home);
+    const built = tiles(home);
+    tryVerify(() => findAll(home, it => it.objectName.startsWith("probe:")).length === built.length, 2000, "one per tile");
+    const probes = findAll(home, it => it.objectName.startsWith("probe:")).map(it => it.objectName).sort();
+    compare(probes, built.map(tile => "probe:" + tile.modelData).sort());
+    for (const tile of built) {
+      const slot = findAll(tile, it => it.label === "preview tile")[0];
+      compare(slot.height, home.tileWidth - 2 * tile.inset - Widget.height - tile.captionRoom);
+      compare(tile.inset, Style.space3);
+    }
+  }
+
+  Component {
+    id: probeComp
+
+    Item {
+      required property string entryId
+
+      objectName: "probe:" + entryId
+    }
+  }
+
+  Component {
+    id: hoverPreviewComp
+
+    Item {
+      required property string entryId
+
+      enabled: false
+
+      MouseArea {
+        objectName: "previewArea"
+        anchors.fill: parent
+        hoverEnabled: true
+      }
+    }
+  }
+
+  function test_hover_over_a_preview_keeps_the_tile_hovered() {
+    const home = createTemporaryObject(homeComp, root, {
+      "width": 900,
+      "height": 600,
+      "preview": hoverPreviewComp
+    });
+    waitForRendering(home);
+    const tile = tiles(home)[0];
+    tryVerify(() => findAll(tile, it => it.objectName === "previewArea").length === 1, 2000);
+    const area = findAll(tile, it => it.objectName === "previewArea")[0];
+    const layer = findAll(tile, it => it.dragged !== undefined && it.hovered !== undefined && it.visible)[0];
+    const spot = area.mapToItem(home, area.width / 2, area.height / 2);
+    mouseMove(home, spot.x, spot.y);
+    tryVerify(() => layer.hovered, 1000, "tile hovered over its preview");
+    compare(area.containsMouse, false);
+    mouseClick(home, spot.x, spot.y);
+    compare(home.opened.length, 1);
+    compare(home.opened[0][0], tile.modelData);
+  }
+
+  function test_tiles_frame_their_previews() {
+    const home = createTemporaryObject(homeComp, root, {
+      "width": 900,
+      "height": 600,
+      "preview": probeComp
+    });
+    waitForRendering(home);
+    const built = tiles(home);
+    verify(built.length > 0);
+    for (const tile of built) {
+      compare(tile.previewTone, "page");
+      const frame = findAll(tile, it => it.objectName === "previewFrame")[0];
+      verify(frame.visible);
+      compare(frame.height, home.tileWidth - 2 * tile.inset - Widget.height - tile.captionRoom);
+    }
+  }
+
+  // An entry leaving the data before `ids` drops it: its tile keeps what it showed
+  function test_an_entry_being_removed_keeps_its_tile() {
+    failOnWarning(/Unable to assign|TypeError: Cannot read property '[a-z]+' of null/);
+    const home = createTemporaryObject(homeComp, root, {
+      "ids": ["w0", "w1"],
+      "total": 2,
+      "entryAt": id => root.gone.includes(id) ? null : ({
+            "id": id,
+            "title": "Title " + id,
+            "description": "Text",
+            "marked": false,
+            "dimmed": false
+          })
+    });
+    waitForRendering(home);
+    compare(tiles(home).length, 2);
+    compare(tiles(home)[1].title, "Title w1");
+    root.gone = ["w1"];
+    compare(tiles(home)[1].title, "Title w1", "kept until ids drops it");
+    home.ids = ["w0"];
+    tryCompare(home, "count", 1);
+    tryVerify(() => tiles(home).length === 1);
+  }
+
+  // Save and Discard end the first line while the page has unsaved changes
+  function test_unsaved_changes_show_save_and_discard() {
+    const home = createTemporaryObject(homeComp, root, {
+      "width": 1100,
+      "tabModel": ["Mine", "Community"],
+      "tabInfo": [
+        {
+          "comingSoon": false,
+          "description": ""
+        },
+        {
+          "comingSoon": true,
+          "description": "Soon here"
+        }
+      ]
+    });
+    waitForRendering(home);
+    saveSpy.target = home;
+    resetSpy.target = home;
+    saveSpy.clear();
+    resetSpy.clear();
+    const help = findAll(home, it => it.tooltipText === "Help")[0];
+    const search = findAll(home, it => it.placeholderText === "Find")[0];
+    const rightOf = item => item.mapToItem(home, 0, 0).x + item.width;
+    compare(byText(home, "Save"), null, "no Save while clean");
+    compare(byText(home, "Discard"), null, "no Discard while clean");
+    verify(Math.abs(rightOf(help) - home.width) <= 1, "help is last while clean");
+    home.dirty = true;
+    tryVerify(() => byText(home, "Save") && byText(home, "Discard"), 1000, "both show while dirty");
+    const save = findAll(home, it => it.text === "Save" && it.kind === "primary" && it.visible)[0];
+    const discard = byText(home, "Discard");
+    verify(save, "Save is a primary button");
+    waitForRendering(home);
+    verify(Math.abs(centreY(save, home) - centreY(search, home)) <= 1, "Save on the first line");
+    verify(Math.abs(centreY(discard, home) - centreY(search, home)) <= 1, "Discard on the first line");
+    verify(Math.abs(rightOf(discard) - home.width) <= 1, "Discard is the line's last");
+    verify(rightOf(help) <= save.mapToItem(home, 0, 0).x, "help is left of Save");
+    mouseClick(save);
+    compare(saveSpy.count, 1);
+    compare(resetSpy.count, 0);
+    mouseClick(discard);
+    compare(resetSpy.count, 1);
+    home.tabIndex = 1;
+    tryVerify(() => !findAll(home, it => it.placeholderText === "Find" && it.visible)[0], 1000, "no search on a coming-soon tab");
+    verify(byText(home, "Save"), "Save still shows");
+    home.dirty = false;
+    home.tabIndex = 0;
+    tryVerify(() => !byText(home, "Save") && !byText(home, "Discard"), 1000, "hidden once clean");
+    tryVerify(() => Math.abs(rightOf(help) - home.width) <= 1, 1000, "help is last again");
   }
 }
