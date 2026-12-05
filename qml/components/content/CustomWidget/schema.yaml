@@ -10,4 +10,5 @@ settings:
     title: Definition
     default: ''
     x-options: customWidgets
-    x-link: {page: CustomWidgets}
+    x-ref: {kind: customWidget, nested: true, usedBy: 'Used on {0}', name: name}
+    x-link: {page: 'CustomWidgets:{value}'}

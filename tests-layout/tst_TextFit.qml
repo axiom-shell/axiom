@@ -189,6 +189,16 @@ TestCase {
   }
 
   Component {
+    id: taggedTabsComp
+
+    StyledTabBar {
+      tabs: ["My widgets", "Community"]
+      tags: ["", "Soon"]
+      currentIndex: 0
+    }
+  }
+
+  Component {
     id: toolPaneComp
 
     ToolPane {
@@ -218,6 +228,18 @@ TestCase {
         implicitHeight: 40
         Layout.fillWidth: true
       }
+    }
+  }
+
+  Component {
+    id: toolPaneEmptyComp
+
+    ToolPane {
+      title: "Rules"
+      emptyKind: "none"
+      emptyIcon: "widgets"
+      emptyText: "Nothing yet"
+      emptyActionText: "Add"
     }
   }
 
@@ -750,6 +772,19 @@ TestCase {
     compare(state.implicitHeight, full);
   }
 
+  // A tool pane's empty state sits a third of the way down its body, centred
+  function test_tool_pane_empty_state_sits_a_third_down() {
+    const pane = createTemporaryObject(toolPaneEmptyComp, root, {
+      "width": 400,
+      "height": 600
+    });
+    waitForRendering(pane);
+    const state = find(pane, it => it.text === "Nothing yet" && it.lineCount !== undefined, [])[0].parent;
+    fuzzyCompare(state.parent.height, pane.bodyHeight, 1);
+    fuzzyCompare(state.y, Math.max(Style.space4, Math.round(pane.bodyHeight / 3) - Style.iconXl), 1);
+    fuzzyCompare(state.x + state.width / 2, state.parent.width / 2, 1);
+  }
+
   // The key map: every blank (modifier) key's name whole in its key, and the
   // block scrolling sideways, never squeezing a keycap, when a big font makes
   // its keys wider than the panel
@@ -1012,6 +1047,27 @@ TestCase {
     compare(bar._current.leftPadding, bare.leftPadding, "the tab's own left padding");
     compare(bar._current.rightPadding, bare.rightPadding, "and right");
     bare.destroy();
+  }
+
+  // A plain bar at its own width holds its widest tab whole, the tabs equal
+  function test_plain_tabs_keep_their_labels_whole() {
+    for (const size of [undefined, 24]) {
+      harness.configure(size === undefined ? {} : {
+        "fontSize": size
+      });
+      const bar = createTemporaryObject(taggedTabsComp, root);
+      waitForRendering(bar);
+      const tabs = [...new Set(find(bar, it => it.tag !== undefined && it.marked !== undefined, []))];
+      compare(tabs.length, 2);
+      for (const label of bar.tabs) {
+        const text = find(bar, it => it.text === label && it.truncated !== undefined, [])[0];
+        verify(text, label);
+        compare(text.truncated, false, label);
+      }
+      for (const tab of tabs)
+        verify(tab.width >= tab.implicitWidth - 0.5, tab.text + " is as wide as it needs");
+      fuzzyCompare(tabs[0].width, tabs[1].width, 0.5, "the tabs are equal");
+    }
   }
 
   // A row with three badges and two actions at the narrowest width: every
@@ -1565,12 +1621,11 @@ TestCase {
       compare(t.lineCount, 1);
   }
 
-  // The tools' right edge is the same whatever the title, and whether or
-  // not Save and Discard are showing
-  function test_work_area_tools_right_edge_is_pinned() {
+  // A title never moves the tools; Save and Discard take room only while
+  // they show (the divider before them too), so the tools move left then
+  function test_work_area_tools_move_with_save() {
     harness.configure({});
-    const edges = [];
-    for (const [title, dirty] of [["Widgets", true], ["Widgets", false], ["A much longer editor title than that", true], ["A much longer editor title than that", false]]) {
+    const probeEdge = (title, dirty) => {
       const area = createTemporaryObject(workAreaToolsComp, root, {
         "width": 900,
         "height": 300,
@@ -1580,9 +1635,26 @@ TestCase {
       waitForRendering(area);
       const probe = find(area, it => it.objectName === "undoProbe", [])[0];
       verify(probe);
-      edges.push(probe.mapToItem(area, 0, 0).x + probe.width);
-    }
-    for (const e of edges)
-      verify(Math.abs(e - edges[0]) < 0.5, `right edges ${edges}`);
+      return {
+        "edge": probe.mapToItem(area, 0, 0).x + probe.width,
+        "area": area,
+        "separator": find(area, it => it.backTone !== undefined && it.strong !== undefined && it.accent !== undefined, [])[0]
+      };
+    };
+    const short = "Widgets";
+    const long = "A much longer editor title than that";
+    const cleanShort = probeEdge(short, false);
+    const cleanLong = probeEdge(long, false);
+    const dirtyShort = probeEdge(short, true);
+    const dirtyLong = probeEdge(long, true);
+    verify(Math.abs(cleanShort.edge - cleanLong.edge) < 0.5, "clean: a title moves the tools");
+    verify(Math.abs(dirtyShort.edge - dirtyLong.edge) < 0.5, "dirty: a title moves the tools");
+    verify(Math.abs(cleanShort.edge - (900 - Widget.padding)) <= 1, `clean edge ${cleanShort.edge}`);
+    verify(cleanShort.separator, "the separator");
+    verify(!cleanShort.separator.visible, "separator shown while clean");
+    verify(dirtyShort.separator.visible, "separator hidden while dirty");
+    const actions = find(dirtyShort.area, it => it.fullWidth !== undefined && it.canReset !== undefined, [])[0];
+    verify(actions);
+    verify(cleanShort.edge - dirtyShort.edge >= actions.fullWidth - 0.5, `moved ${cleanShort.edge - dirtyShort.edge}, Save + Discard ${actions.fullWidth}`);
   }
 }

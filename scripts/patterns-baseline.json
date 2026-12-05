@@ -739,11 +739,6 @@
       "cycle:StyledText"
     ]
   },
-  "qml/components/hosts/overlay/ExpandedModule.qml": {
-    "pressable": [
-      "ExpandedModule:MouseArea"
-    ]
-  },
   "qml/components/hosts/overlay/ModuleGrid.qml": {
     "placed": [
       "ModuleGrid:no pattern"
@@ -1199,18 +1194,12 @@
   },
   "qml/components/views/CustomWidgets/CustomWidgets.qml": {
     "layering": [
-      "cycle:BaseView",
-      "cycle:ToolPane"
+      "cycle:BaseView"
     ]
   },
   "qml/components/views/CustomWidgets/DataTab.qml": {
     "layering": [
       "cycle:GroupColumns"
-    ]
-  },
-  "qml/components/views/CustomWidgets/DefinitionsPanel.qml": {
-    "layering": [
-      "cycle:ToolPane"
     ]
   },
   "qml/components/views/CustomWidgets/ElementEditorLayout.qml": {

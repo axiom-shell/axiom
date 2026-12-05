@@ -443,7 +443,7 @@ class CheckStructure(unittest.TestCase):
         ("qml/shell/NoPurpose.qml", qml(purpose=""), "qml/shell/NoPurpose.qml: no purpose comment"),
         ("qml/shell/BlockPurpose.qml", qml(purpose="/** A fixture. */"), "qml/shell/BlockPurpose.qml: a /* */ purpose comment"),
         ("qml/shell/Popout.qml", qml('PopoutAnchor { popoutName: "Ghost" }'), 'popoutName "Ghost" has no qml/components/content/Ghost/Ghost.qml'),
-        ("qml/components/content/Unused/Unused.qml", qml(), "qml/components/content/Unused/: not an overlay module"),
+        ("qml/components/content/Stray/Stray.qml", qml(), "qml/components/content/Stray/: not an overlay module"),
         ("qml/components/widgets/Old.qml", qml(), "qml/components/widgets/Old.qml: lives under retired"),
         ("qml/shell/NoPragma.qml", qml(head=""), "qml/shell/NoPragma.qml: doesn't start with pragma"),
         ("qml/shell/BadImport.qml", qml(imports="import qs.nowhere"), "import qs.nowhere — no such directory"),

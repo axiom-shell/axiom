@@ -268,7 +268,7 @@ BaseView {
             implicitHeight: Widget.height
             iconText: "playlist_add"
             text: I18n.tr("Presets")
-            onClicked: presetSheet.open()
+            onClicked: KeybindManager.page.presetSheetShown = true
           },
           StyledTextButton {
             visible: root.editing
@@ -373,22 +373,17 @@ BaseView {
       }
     }
 
-    // A Popup, closed until asked, streamed in (StreamedLoader) as the page
-    // opens; the loader covers the list, so it's placed as over it
+    // The preset sheet, built only while shown (KeybindManager.page.presetSheetShown),
+    // streamed in (StreamedLoader); the loader covers the list, so it's
+    // centred over it
     StreamedLoader {
-      id: presetSheet
       anchors.fill: parent
+      wanted: KeybindManager.page.presetSheetShown
       label: "keybind presets"
 
-      function open() {
-        (presetSheet.item as PresetSheet)?.open();
-      }
-
       sourceComponent: PresetSheet {
-        width: listSide.width - Widget.padding * 4
-        height: listSide.height * 0.8
-        x: (listSide.width - width) / 2
-        y: (listSide.height - height) / 2
+        sheetWidth: listSide.width - Widget.padding * 4
+        sheetHeight: listSide.height * 0.8
       }
     }
   }

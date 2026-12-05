@@ -6,8 +6,9 @@ import qs.config
 
 // Title row of a TitledCard, with Save and Discard (shown while `dirty`,
 // Discard only with `canReset`) buttons for whichever service owns the panel's pending edits. Items
-// placed inside sit just after the title (`trailingTools` sit at the right, before the buttons). The title elides and the buttons
-// drop to icons when the row is too narrow.
+// placed inside sit just after the title (`leadingTools` sit before the icon,
+// `trailingTools` at the right, before the buttons). The title elides and the buttons
+// drop to icons when the row is too narrow. The buttons take room only while they show.
 Item {
   id: root
   property string title
@@ -26,6 +27,8 @@ Item {
   property string saveLabel: I18n.tr("Save")
   // What the panel is for, shown on hovering a "?" after the title
   property string help: ""
+  // Controls before the icon (a Back button, a switcher)
+  property alias leadingTools: leadingToolsRow.data
   // Controls beside the title
   default property alias extras: extrasRow.data
   // Controls at the right, just before Save and Discard
@@ -41,6 +44,12 @@ Item {
     id: headerRow
     anchors.fill: parent
     spacing: Widget.spacing
+
+    RowLayout {
+      id: leadingToolsRow
+      visible: children.length > 0
+      spacing: Widget.spacing / 2
+    }
 
     StyledIcon {
       visible: root.icon !== ""
@@ -105,16 +114,19 @@ Item {
     RowLayout {
       id: trailingToolsRow
       visible: children.length > 0
+      // The gap before the empty slot taken back (a negative margin on the
+      // slot itself is clamped to nothing), only while the slot shows
+      Layout.rightMargin: root.showActions && actions.implicitWidth === 0 ? -Widget.spacing : 0
       spacing: Widget.spacing / 2
     }
 
-    // With tools at the right the Save / Discard slot keeps its full size
-    // while they are hidden, so the tools' right edge never moves with
-    // `dirty`, the title or `compact`'s width
+    // As wide as the buttons showing (0 while hidden), so the tools at the right move left when they
+    // show and back when they hide. Never hidden on that width: its buttons
+    // would read hidden and it would stay so
     Item {
       id: actionsSlot
       visible: root.showActions
-      Layout.preferredWidth: trailingToolsRow.visible ? Math.ceil(actions.compact ? Widget.height * 2 + actions.spacing : actions.fullWidth) : actions.implicitWidth
+      Layout.preferredWidth: actions.implicitWidth
       Layout.preferredHeight: actions.implicitHeight
       implicitWidth: actions.implicitWidth
 
@@ -126,7 +138,7 @@ Item {
         canSave: root.canSave
         canReset: root.canReset
         saveLabel: root.saveLabel
-        compact: root.width < titleText.implicitWidth + (helpIcon.visible ? helpIcon.implicitWidth + headerRow.spacing : 0) + (root.icon !== "" ? Style.iconSize(root.iconSize) + headerRow.spacing : 0) + (countText.visible ? countText.implicitWidth + headerRow.spacing : 0) + (extrasRow.visible ? extrasRow.implicitWidth + headerRow.spacing : 0) + (trailingToolsRow.visible ? trailingToolsRow.implicitWidth + headerRow.spacing : 0) + headerRow.spacing + fullWidth
+        compact: root.width < titleText.implicitWidth + (helpIcon.visible ? helpIcon.implicitWidth + headerRow.spacing : 0) + (root.icon !== "" ? Style.iconSize(root.iconSize) + headerRow.spacing : 0) + (leadingToolsRow.visible ? leadingToolsRow.implicitWidth + headerRow.spacing : 0) + (countText.visible ? countText.implicitWidth + headerRow.spacing : 0) + (extrasRow.visible ? extrasRow.implicitWidth + headerRow.spacing : 0) + (trailingToolsRow.visible ? trailingToolsRow.implicitWidth + headerRow.spacing : 0) + headerRow.spacing + fullWidth
         onSave: root.save()
         onReset: root.reset()
       }

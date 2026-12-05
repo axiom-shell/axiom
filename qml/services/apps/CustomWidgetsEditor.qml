@@ -308,16 +308,24 @@ QtObject {
   // "text", "actions", "examples", "lifetime", "failure", "waybar"; "" none)
   property string helpSection: "task-bar"
 
-  // Opens the Help tab at `section`
+  // Shows Help at `section`: the Help tab of the open widget, else the
+  // page's Help sheet
   function openHelp(section) {
     root.helpSection = section;
-    root.selectTab(3);
+    if (root.page.detailShown)
+      root.selectTab(3);
+    else
+      root.page.openSheet("help", "");
   }
 
   function selectTab(index) {
     root.tab = index;
     root.focusAction = "";
   }
+
+  // The page's view state (CustomWidgetsManager.page): its open widget is
+  // this editor's selection
+  property EntryPageState page
 
   // While the page shows, the selected definition runs
   property bool pageShown: false
@@ -345,20 +353,25 @@ QtObject {
   }
 
   function save() {
+    const edited = root.items.filter((item, index) => root.changed(index)).map(item => item.id);
     if (!_draft.save())
       return false;
+    EditsManager.rememberEdits("CustomWidgets", edited, root.items.map(item => item.id));
     ConfigManager.clearPreview("CustomWidgets");
     return true;
   }
 
+  // Puts the saved definitions back; the open widget's detail closes when
+  // it was never saved
   function reset() {
+    const id = root.selectedId;
     root._load();
+    if (!root.items.some(item => item.id === id))
+      root.page.closeDetail();
   }
 
   function selectDefinition(index) {
     root.selectedIndex = Math.max(0, Math.min(index, root.items.length - 1));
-    root.importing = false;
-    root.gallery = false;
     root.copyNote = "";
     root.actionLog = [];
     root.editingAction = "";
@@ -611,6 +624,50 @@ QtObject {
     return !saved || !Utils.deepEqual(saved, item);
   }
 
+  // Where the definition at `index` is placed ("" nowhere), each place once:
+  // never blocks Remove
+  // I18n.tr("Used on {0}")
+  function usedBy(index) {
+    const names = root._placesOf(index);
+    return names.length > 0 ? I18n.tr("Used on {0}", names.join(", ")) : "";
+  }
+
+  // How many places hold the definition at `index`, each once (usedBy's names)
+  function usedCount(index) {
+    return root._placesOf(index).length;
+  }
+
+  // Where the definition at `index` is placed: each place's name once, as
+  // usedBy shows it
+  function _placesOf(index) {
+    const id = root.items[index]?.id;
+    const names = [];
+    for (const ref of CustomWidgetsManager.widgetRefs) {
+      const name = ref.translate ? I18n.tr(ref.name) : ref.name;
+      if (ref.id === id && !names.includes(name))
+        names.push(name);
+    }
+    return names;
+  }
+
+  // The ids the home shows, as a JSON list: the search (by name), the `use`
+  // chips, then the sort (`page.sortBy`: "edited", "name" or "used"). A
+  // string only notifies when it changes. Empty while the page is hidden,
+  // which also keeps the edit times unread until then
+  readonly property string _visibleKey: {
+    if (!root.pageShown)
+      return "[]";
+    const used = def => root.usedCount(root.items.indexOf(def));
+    const nameOf = def => def.name;
+    const found = LibraryOrder.filtered(root.items, root.page.query, nameOf, () => "");
+    const chips = root.page.filters.use ?? [];
+    const shown = found.filter(def => CustomWidgetData.usePasses(CustomWidgetData.kindOf(def), used(def), chips));
+    const times = root.page.sortBy === "edited" ? EditsManager.editTimesOf("CustomWidgets") : ({});
+    const ordered = root.page.sortBy === "name" ? LibraryOrder.sorted(shown, nameOf) : LibraryOrder.ranked(shown, root.page.sortBy === "used" ? used : def => times[def.id] ?? 0, nameOf);
+    return JSON.stringify(ordered.map(def => def.id));
+  }
+  readonly property var visibleIds: JSON.parse(root._visibleKey)
+
   // A new definition (from `preset`, a partial definition, when given),
   // selected; `translate` false keeps its texts (an import's)
   function add(preset, translate) {
@@ -628,6 +685,8 @@ QtObject {
     local.items.push(ConfigManager.withDefaults(base, "CustomWidget"));
     root._apply();
     root.selectDefinition(local.items.length - 1);
+    root.page.closeSheet();
+    root.page.openDetail(root.selectedId, null);
   }
 
   // A preset's English texts in the user's language: the typed texts, labels and
@@ -667,23 +726,7 @@ QtObject {
     });
   }
 
-  // The Import form (ImportForm) or the template gallery (GalleryForm) is
-  // open in the inspector pane, instead of the tabs
-  property bool importing: false
-  property bool gallery: false
-  readonly property bool formOpen: root.importing || root.gallery
-
-  function openImport() {
-    root.gallery = false;
-    root.importing = true;
-  }
-
-  function openGallery() {
-    root.importing = false;
-    root.gallery = true;
-  }
-
-  // The New flow's ends (the chooser, DefinitionsPanel): a blank widget for
+  // The New sheet's ends (NewWidgetSheet): a blank widget for
   // a bar text from a script, on the Data tab
   function addBlank() {
     const name = CustomWidgetData.freeName(I18n.tr("Custom widget"), root.items.map(item => item.name));
@@ -727,10 +770,9 @@ QtObject {
   // Adds the definitions an Import form read and confirmed (a shared
   // widget's, or a Waybar module's: CustomWidgetData.readImport), each with
   // a fresh id and as it is (no translation of its texts), selecting the
-  // last, and closes the form. A schema error shows when the page saves
+  // last. A schema error shows when the page saves
   function importDefinitions(definitions) {
     definitions.forEach(def => root.add(def, false));
-    root.importing = false;
   }
 
   // Puts the selected definition on the clipboard as Copy's wrapper
@@ -770,9 +812,13 @@ QtObject {
     const local = root._local();
     if (!local.items[index])
       return;
+    const id = root.selectedId;
+    if (index === root.selectedIndex)
+      root.page.closeDetail();
     local.items.splice(index, 1);
     root._apply();
-    root.selectDefinition(Math.min(root.selectedIndex, local.items.length - 1));
+    const at = local.items.findIndex(def => def.id === id);
+    root.selectDefinition(at >= 0 ? at : Math.min(root.selectedIndex, local.items.length - 1));
   }
 
   // Sets a key of the selected definition: `path` a key or a list of keys
@@ -816,8 +862,8 @@ QtObject {
   // Each new output of the selected definition is the last one seen for the
   // screen it picks, and its state is one to offer a screen for
   property Connections _live: Connections {
-    // Only while the page shows (the manager creates this editor)
-    target: root.pageShown ? CustomWidgetsManager : null
+    // Only while a detail shows (the manager creates this editor)
+    target: root.pageShown && root.page.detailShown ? CustomWidgetsManager : null
     function onActionRan(id, entry) {
       if (id === root.selectedId)
         root.actionLog = CustomWidgetData.pushLog(root.actionLog, entry, 20);
@@ -950,8 +996,8 @@ QtObject {
       ConfigManager.clearPreview("CustomWidgets");
   }
 
-  // The selected definition runs while the page shows (its sample is
+  // The selected definition runs while its detail shows (its sample is
   // what the page binds from)
-  readonly property string _running: root.pageShown ? root.selectedId : ""
+  readonly property string _running: root.pageShown && root.page.detailShown ? root.selectedId : ""
   on_RunningChanged: CustomWidgetsManager.acquire(root, root._running)
 }

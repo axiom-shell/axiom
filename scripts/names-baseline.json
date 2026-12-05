@@ -304,11 +304,6 @@
       "ShapeShadow:bakeTimer"
     ]
   },
-  "qml/components/hosts/overlay/ExpandedModule.qml": {
-    "timer-name": [
-      "ExpandedModule:done"
-    ]
-  },
   "qml/components/hosts/overlay/ModuleGrid.qml": {
     "short-params": [
       "rowsFor:px"

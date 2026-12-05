@@ -17,6 +17,12 @@ QtObject {
   // `when` is over the keys of the field's own object). Found in the lists
   // directly under a section or a nested object (not in lists inside lists, so
   // Keybinds' saved presets aren't sites), in schema order.
+  // An `x-ref` with `nested: true` is also found in lists inside items and in
+  // the options of a `oneOf` item (a bar's widgets, a page's modules): its
+  // `path` marks each list stepped through with "[]" (["Bars", "items", "[]",
+  // "widgets", "left"]), and its site gains `type` (the option's `type`
+  // const, else "") and `sectionTitle` (the section's schema title, which
+  // names the place when no list item does).
   function sites(schema, kind) {
     const out = [];
     const resolve = node => {
@@ -26,14 +32,17 @@ QtObject {
       const base = schema?.definitions?.[ref.replace("#/definitions/", "")];
       return base ? Object.assign({}, base, node) : node;
     };
-    const fieldsOf = (node, item, path, prefix) => {
+    // `only` counts the nested refs alone
+    const fieldsOf = (node, item, path, prefix, type, only) => {
       const properties = resolve(node)?.properties ?? {};
       Object.keys(properties).forEach(name => {
         const prop = resolve(properties[name]);
         const ref = prop?.["x-ref"];
         const field = prefix.concat([name]);
-        if (ref?.kind === kind)
-          out.push({
+        if (ref?.kind === kind) {
+          if (only && !ref.nested)
+            return;
+          out.push(Object.assign({
             "path": path,
             "field": field,
             "many": prop.type === "array",
@@ -42,22 +51,36 @@ QtObject {
             "usedBy": ref.usedBy ?? "",
             "name": ref.name ?? "",
             "nameLabels": resolve(item)?.properties?.[ref.name]?.["x-enumLabels"] ?? ({})
-          });
-        else if (prop?.type === "object" && prop.properties)
-          fieldsOf(prop, item, path, field);
+          }, ref.nested ? {
+            "type": type,
+            "sectionTitle": resolve(schema?.properties?.[path[0]])?.title ?? ""
+          } : {}));
+        } else if (prop?.type === "object" && prop.properties)
+          fieldsOf(prop, item, path, field, type, only);
       });
     };
-    const walk = (node, path) => {
+    // The list at `path` of `items`: its fields, then the lists inside its
+    // items (`inner`: the list is itself inside an item, so only nested refs)
+    function inList(items, path, inner) {
+      const item = resolve(items);
+      const options = item?.oneOf ? item.oneOf.map(resolve) : [item];
+      options.forEach(option => {
+        const type = item?.oneOf ? option?.properties?.type?.const ?? "" : "";
+        fieldsOf(option, option, path, [], type, inner || !!item?.oneOf);
+        walk(option, path.concat(["[]"]), true);
+      });
+    }
+    function walk(node, path, inner) {
       const properties = resolve(node)?.properties ?? {};
       Object.keys(properties).forEach(key => {
         const prop = resolve(properties[key]);
         if (prop?.type === "array")
-          fieldsOf(prop.items, resolve(prop.items), path.concat([key]), []);
+          inList(prop.items, path.concat([key]), inner);
         else if (prop?.properties)
-          walk(prop, path.concat([key]));
+          walk(prop, path.concat([key]), inner);
       });
-    };
-    walk(schema, []);
+    }
+    walk(schema, [], false);
     return out;
   }
 
@@ -67,32 +90,59 @@ QtObject {
   // string of an array field. `usedBy` is the source text of the reason,
   // `name` what it names (the item's `name` key, an empty one falling back to
   // its `id`, or the field's `x-enumLabels` entry, `translate` then true, as
-  // source text).
+  // source text). A nested site (a "[]" in its `path`) skips items whose
+  // `type` isn't its `type` and is named by the outermost list item it sits in,
+  // or by its `sectionTitle` (`translate` true) when it sits in none.
   function references(config, sites) {
     const out = [];
     (sites ?? []).forEach(site => {
-      let items = config;
-      for (const key of site.path)
-        items = items?.[key];
-      if (!Array.isArray(items))
-        return;
-      items.forEach(item => {
-        let parent = item;
-        for (const key of site.field.slice(0, -1))
-          parent = parent?.[key];
-        const value = parent?.[site.field[site.field.length - 1]];
-        if (!SchemaLayout.showIfHolds(site.when, key => parent?.[key]))
+      // The lists at the site's path, each with its outermost item
+      let places = [
+        {
+          "items": config
+        }
+      ];
+      for (const key of site.path) {
+        const next = [];
+        places.forEach(place => {
+          if (key !== "[]")
+            next.push({
+              "items": place.items?.[key],
+              "outer": place.outer
+            });
+          else
+            (Array.isArray(place.items) ? place.items : []).forEach(item => next.push({
+                "items": item,
+                "outer": place.outer ?? item
+              }));
+        });
+        places = next;
+      }
+      places.forEach(place => {
+        if (!Array.isArray(place.items))
           return;
-        const raw = String(item?.[site.name] ?? "") || String(item?.id ?? "");
-        const label = site.nameLabels?.[raw];
-        (site.many ? (Array.isArray(value) ? value : []) : [value]).forEach(id => {
-          if (typeof id !== "string" || id === "")
+        const bySection = place.outer === undefined && site.sectionTitle !== undefined;
+        place.items.forEach(item => {
+          if (site.type && item?.type !== site.type)
             return;
-          out.push({
-            "id": id,
-            "usedBy": site.usedBy,
-            "name": label ?? raw,
-            "translate": label !== undefined
+          let parent = item;
+          for (const key of site.field.slice(0, -1))
+            parent = parent?.[key];
+          const value = parent?.[site.field[site.field.length - 1]];
+          if (!SchemaLayout.showIfHolds(site.when, key => parent?.[key]))
+            return;
+          const holder = place.outer ?? item;
+          const raw = bySection ? site.sectionTitle : String(holder?.[site.name] ?? "") || String(holder?.id ?? "");
+          const label = bySection ? raw : site.nameLabels?.[raw];
+          (site.many ? (Array.isArray(value) ? value : []) : [value]).forEach(id => {
+            if (typeof id !== "string" || id === "")
+              return;
+            out.push({
+              "id": id,
+              "usedBy": site.usedBy,
+              "name": label ?? raw,
+              "translate": label !== undefined
+            });
           });
         });
       });

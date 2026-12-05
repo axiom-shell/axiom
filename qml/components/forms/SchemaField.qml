@@ -49,7 +49,8 @@ Loader {
   }
   // What the field refers to (`x-ref`: "specialWorkspace"), or "" while its
   // `when` doesn't hold: a dropdown of those that exist, which also takes
-  // typed text
+  // typed text. A field with an `x-options` of its own keeps that control: the
+  // ref then only says where the id is used.
   readonly property string refKind: SchemaLayout.refKind(fieldSchema, root._valueOf)
   readonly property bool isColor: fieldSchema["x-options"] === "colors"
   // `x-enumShowIf` hides options whose condition doesn't hold (the current
@@ -352,8 +353,9 @@ Loader {
       return readonlyField;
     switch (fieldSchema.type) {
     case "array":
-      // The ids of something defined elsewhere (`x-ref`)
-      if (root.refKind !== "")
+      // The ids of something defined elsewhere (`x-ref`); an `x-options` of
+      // the items wins
+      if (root.refKind !== "" && !fieldSchema.items?.["x-options"])
         return refChipsField;
       // Strings only: from a fixed set (chips), or free text (a monitor
       // list too: its names may be of monitors not plugged in)
@@ -367,8 +369,8 @@ Loader {
     case "number":
       return decimalField;
     default:
-      // The id of something defined elsewhere (`x-ref`)
-      if (root.refKind !== "")
+      // The id of something defined elsewhere (`x-ref`); an `x-options` wins
+      if (root.refKind !== "" && !fieldSchema["x-options"])
         return refField;
       // A long list (`x-control: "search"`) is typed into to filter it
       if (root.options && fieldSchema["x-control"] === "search")

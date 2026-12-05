@@ -115,6 +115,34 @@
     "BarPanel": {
       "new": "BarWindow",
       "why": "the bar's layer window; a Panel is the popout content base"
+    },
+    "DefinitionsPanel": {
+      "new": "EntryHome",
+      "why": "the custom widgets list is a home of tiles, not a list pane"
+    },
+    "CustomWidgetsManager.pages": {
+      "new": "CustomWidgetsManager.viewChoices",
+      "why": "a Go to screen choice is a choice of a view; `page` is the page's state"
+    },
+    "CustomWidgetsEditor.importing": {
+      "new": "EntryPageState.sheet",
+      "why": "the New sheet's Import tab is `page.sheetId === \"import\"`"
+    },
+    "CustomWidgetsEditor.gallery": {
+      "new": "EntryPageState.sheet",
+      "why": "the New sheet's From a template tab is `page.sheetId === \"template\"`"
+    },
+    "CustomWidgetsEditor.formOpen": {
+      "new": "EntryPageState.sheet",
+      "why": "the New sheet is open while `page.sheet === \"new\"`"
+    },
+    "CustomWidgetsEditor.openImport": {
+      "new": "EntryPageState.openSheet",
+      "why": "the New sheet's Import tab opens with `page.openSheet(\"new\", \"import\")`"
+    },
+    "CustomWidgetsEditor.openGallery": {
+      "new": "EntryPageState.openSheet",
+      "why": "the New sheet's From a template tab opens with `page.openSheet(\"new\", \"template\")`"
     }
   }
 }

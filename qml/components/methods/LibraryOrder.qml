@@ -16,6 +16,16 @@ QtObject {
         })).sort((a, b) => a.label.localeCompare(b.label)).map(entry => entry.type);
   }
 
+  // A copy of `types` by `rankOf(type)` (a number) highest first, ties by
+  // label
+  function ranked(types, rankOf, labelOf) {
+    return (types ?? []).map(type => ({
+          "type": type,
+          "rank": rankOf(type),
+          "label": String(labelOf(type))
+        })).sort((a, b) => b.rank - a.rank || a.label.localeCompare(b.label)).map(entry => entry.type);
+  }
+
   // The types whose shown label, type, group heading or one of its
   // `keywords` (a bar widget's, such as its old label) holds `query` (any
   // case); all of them for a blank one
