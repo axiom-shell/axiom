@@ -189,7 +189,7 @@ PopoutWrapperBase {
   // switcher): a detached box at its automatic gaps from the frame lines
   // on its edge and at its ends, so it lines up with a floating bar's
   // islands, or with the windows, and `distance` (0-0.5) across the free
-  // screen from its edge (ScreenEdgeManager.heldGaps): 0.5 centres it. Its
+  // screen from its edge (ScreenEdgeManager.detachedGaps): 0.5 centres it. Its
   // gaps are what places it, so a change of `held` never reads them
   // before they follow.
   property bool held: false

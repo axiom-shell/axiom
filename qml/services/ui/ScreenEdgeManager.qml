@@ -12,9 +12,11 @@ import qs.services.compositor
 // editor has unsaved edits, those), laid out with the compositor's gaps
 // and stacked on their edges (BarEngine.model, one run per screen: bars
 // on one edge lie one inside the other), their windows (the bar windows),
-// and the zones open integrated edge menus reserve, with what they leave
-// on each edge: which bar is innermost there, where windows start, where
-// surfaces held off it measure from.
+// and the zones open integrated edge menus and docks reserve, with what
+// they leave on each edge: each screen's scene (PlacementEngine.model, one
+// run per screen), whose answers the queries below give: which bar is
+// innermost on an edge, where windows start, where surfaces held off it
+// measure from.
 QtObject {
   id: root
 
@@ -66,8 +68,8 @@ QtObject {
       run.bars.forEach(bar => byId.set(bar.id, bar));
       problems = problems.concat(run.problems);
     });
-    root._pendingProblems.model = problems;
-    Qt.callLater(root._logProblems);
+    root._pendingProblems["BarEngine.model"] = problems;
+    root._logProblemsSoon.restart();
     return expanded.map(bar => byId.get(bar.id));
   }
 
@@ -151,8 +153,8 @@ QtObject {
           "id": bar.id
         }, output)];
     }));
-    root._pendingProblems.solve = problems;
-    Qt.callLater(root._logProblems);
+    root._pendingProblems["BarEngine.solve"] = problems;
+    root._logProblemsSoon.restart();
     return results;
   }
   // A bar's request from its window: the length its container has (the
@@ -171,10 +173,19 @@ QtObject {
     };
   }
 
-  // What BarEngine.model and BarEngine.solve reported, warned once per
-  // problem until it clears. The stages' bindings put their problems in
-  // _pendingProblems (`{model: [...], solve: [...]}`) in place, notifying
-  // nothing, and the one deferred call (Qt.callLater, once per turn) warns them.
+  // What the stages (BarEngine.model, BarEngine.solve, PlacementEngine.model)
+  // reported, warned once per problem until it clears. The stages' bindings
+  // put their problems in _pendingProblems (`{"<Facade>.<stage>": [...]}`) in
+  // place, notifying nothing, and _logProblemsSoon warns them once no stage
+  // has run for 300 ms and no fresh report is on its way (_refreshSoon), once
+  // per problem until it clears, prefixed with the facade.
+  property Timer _logProblemsSoon: Timer {
+    interval: 300
+    onTriggered: {
+      if (!root._refreshSoon.running)
+        root._logProblems();
+    }
+  }
   property var _pendingProblems: ({})
   property var _warnedProblems: ({})
   function _logProblems() {
@@ -182,7 +193,7 @@ QtObject {
     Object.keys(root._pendingProblems).forEach(stage => {
       const problems = root._pendingProblems[stage];
       const warned = root._warnedProblems[stage] ?? {};
-      problems.filter(problem => !warned[keyOf(problem)]).forEach(problem => console.warn("[BarEngine] " + keyOf(problem) + ": " + problem.detail));
+      problems.filter(problem => !warned[keyOf(problem)]).forEach(problem => console.warn("[" + stage.split(".")[0] + "] " + keyOf(problem) + ": " + problem.detail));
       root._warnedProblems[stage] = problems.reduce((seen, problem) => Object.assign(seen, {
           [keyOf(problem)]: true
         }), {});
@@ -203,41 +214,235 @@ QtObject {
       return null;
     return WallpaperToneManager.regionOn(bar.monitor, Backdrop.band(bar.edge, bar.thickness, Appearance.screenMargin, screen), Appearance.blur, false);
   }
-  // BarEnds' options from `barEnv` (BarEnrich.endsOptions)
-  readonly property var endsOptions: BarEnrich.endsOptions(root.barEnv.gapsOut, root.barEnv.islandGaps, root.barEnv)
+  // The env every screen's scene is placed in (PlacementEngine.model): the
+  // border, the margin, the radius and the connector gap from Appearance, the
+  // compositor's gaps_out (`gapsOut`: per edge name), the gaps an Automatic
+  // island gap keeps (`islandGaps`, as `barEnv` has them), and whether the
+  // compositor's report counts every program's layers. `margin` is the
+  // screen margin, not `barEnv.margin`. `screen` is filled per run.
+  // `placementEnv` serves what reads it beside `scenes`.
+  readonly property var placementEnv: root._placementEnvFor(CompositorManager.backend, CompositorManager.gapsOut)
+  // reads: Appearance.screenBorder, Appearance.borderWidth, Appearance.borderRadius, Appearance.screenMargin, Appearance.connectorGap
+  function _placementEnvFor(backend, gapsOut) {
+    return {
+      "border": Appearance.screenBorder,
+      "strokeWidth": Appearance.borderWidth,
+      "radius": Appearance.borderRadius,
+      "margin": Appearance.screenMargin,
+      "connectorGap": Appearance.connectorGap,
+      "gapsOut": gapsOut,
+      "islandGaps": root._barEnvFor(backend, gapsOut).islandGaps,
+      "supports": {
+        "reservedReport": CompositorManager.supports.reservedReport === true
+      }
+    };
+  }
+
+  // Which bars are slid fully in, `{[bar id]: {value, rule}}`, over every
+  // bar of `bars`: a bar that doesn't auto-hide is shown before its window
+  // registers, an auto-hiding one once its window is in place
+  readonly property var revealedById: root.bars.reduce((byId, bar) => Object.assign(byId, {
+      [bar.id]: {
+        "value": !bar.autoHiding || (root._barWindowOf(root.barWindows, bar.screenName, bar.edgeName, bar.id)?.inPlace ?? false),
+        "rule": bar.autoHiding ? "revealedOnceInPlace" : "shownWithoutAutoHide"
+      }
+    }), {})
+
+  // What the compositor last reported reserved on each screen and what
+  // axiom's own layers held then, `{[screenName]: {reserved, ownAtReport}}`
+  // (the pair is made when the report changes: _snapshotReported); a change
+  // of axiom's own reserved asks for a fresh report (_layers)
+  property var _reportedReserved: ({})
+  property Connections _reports: Connections {
+    target: CompositorManager
+    function onOutputsChanged() {
+      root._snapshotReported();
+    }
+  }
+  Component.onCompleted: root._snapshotReported()
+  // Pairs each screen's report with what axiom's own layers reserve now; a
+  // screen whose report did not change keeps its pair
+  function _snapshotReported() {
+    const held = root._reportedReserved;
+    const next = {};
+    CompositorManager.outputs.forEach(output => {
+      next[output.name] = Utils.deepEqual(held[output.name]?.reserved, output.reserved) ? held[output.name] : {
+        "reserved": output.reserved,
+        "ownAtReport": LayerManager.rects[output.name]?.reserved ?? output.reserved
+      };
+    });
+    if (!Utils.deepEqual(next, held))
+      root._reportedReserved = next;
+  }
+  // A change of what axiom's own layers reserve asks the compositor for a
+  // fresh report where its report counts every program's layers: a read
+  // made before the compositor applied the change would stay paired with
+  // the new own space until something else made it report again
+  property Connections _layers: Connections {
+    target: LayerManager
+    enabled: CompositorManager.supports.reservedReport === true
+    function onReservedChanged() {
+      root._refreshSoon.restart();
+    }
+  }
+  property Timer _refreshSoon: Timer {
+    interval: 200
+    onTriggered: {
+      CompositorManager.refresh();
+      root._logProblemsSoon.restart();
+    }
+  }
+
+  // The zones menus and docks reserve, `[{id, kind, screenName, edgeName,
+  // size}]`, from the two registries that hold them until one does
+  readonly property var _zoneRecords: Object.keys(root.zones).map(menuId => ({
+        "id": "menu:" + menuId,
+        "kind": "menu",
+        "screenName": root.zones[menuId].screen,
+        "edgeName": root.zones[menuId].edge,
+        "size": root.zones[menuId].size
+      })).concat(Object.keys(DockManager.zones).map(key => {
+    const [screenName, edgeName, ...dockId] = key.split(":");
+    return {
+      "id": "dock:" + dockId.join(":"),
+      "kind": "dock",
+      "screenName": screenName,
+      "edgeName": edgeName,
+      "size": DockManager.zones[key]
+    };
+  }))
+
+  // Each screen's scene (PlacementEngine.model), `{[screenName]: scene}`,
+  // built at once with `bars` and kept the same object while equal (a
+  // KeptList); a screen has none until the first pass (sceneOn)
+  readonly property var scenes: root._keptScenes.items.reduce((byName, scene) => Object.assign(byName, {
+      [scene.screenName]: scene
+    }), {})
+  property KeptList _keptScenes: KeptList {
+    fresh: root._freshScenes
+    idOf: s => s.screenName
+  }
+  // Built with _placementEnvFor inline, as _freshBars is, and reading the
+  // records and their results in one expression (as _freshResults does), so a
+  // scene never pairs a bar with another turn's pills
+  readonly property var _freshScenes: root._freshScenesFor(root._placementEnvFor(CompositorManager.backend, CompositorManager.gapsOut), root.bars, root.barResults, root._zoneRecords, root._reportedReserved, root.revealedById, General.outputs)
+  // One PlacementEngine.model per screen, its output with the screen's name,
+  // what it read and answered kept in the EngineTrace, its problems logged
+  // as the bar stages' are (_logProblems).
+  function _freshScenesFor(env, bars, results, zones, reported, revealed, screens) {
+    let problems = [];
+    const scenes = screens.map(screen => {
+      const input = {
+        "state": {
+          "bars": bars.filter(bar => bar.screenName === screen.name).map(bar => Object.assign({}, bar, {
+              "restPills": results[bar.id]?.pills ?? []
+            })),
+          "zones": zones,
+          "reported": reported,
+          "revealedById": revealed,
+          "fullscreen": CompositorManager.hasFullscreen(screen.name),
+          "overlayOpen": SurfaceManager.surfaceOpenOn("overlay", screen)
+        },
+        "env": Object.assign({
+          "screen": screen
+        }, env),
+        "tuning": PlacementEngine.tuning
+      };
+      const output = PlacementEngine.model(input);
+      EngineTrace.record({
+        "engine": "placement",
+        "stage": "model",
+        "id": screen.name,
+        "input": input,
+        "output": output
+      });
+      problems = problems.concat(output.problems.map(problem => Object.assign({}, problem, {
+          "key": screen.name + "/" + problem.key
+        })));
+      return Object.assign({
+        "screenName": screen.name
+      }, output);
+    });
+    root._pendingProblems["PlacementEngine.model"] = problems;
+    root._logProblemsSoon.restart();
+    return scenes;
+  }
+  // What a screen with no scene (none given, a stand-in, or before the first
+  // pass) has: the model over no bars, zones or report
+  readonly property var _emptyScene: PlacementEngine.model({
+    "state": {
+      "bars": [],
+      "zones": [],
+      "reported": {},
+      "revealedById": {},
+      "fullscreen": false,
+      "overlayOpen": false
+    },
+    "env": Object.assign({
+      "screen": null
+    }, root._placementEnvFor(CompositorManager.backend, CompositorManager.gapsOut)),
+    "tuning": PlacementEngine.tuning
+  })
+  // Screen `screenName`'s scene, the empty one where it has none: what every
+  // query below reads
+  function sceneOn(screenName) {
+    return root.scenes[screenName] ?? root._emptyScene;
+  }
+
+  // The bars by id, to give the scene's bar ids back as `bars` entries (a
+  // prototype-less object: a Map in a singleton's var crashes the GC, see
+  // docs/dev/qml-pitfalls.md)
+  readonly property var _barsById: root.bars.reduce((byId, bar) => Object.assign(byId, {
+      [bar.id]: bar
+    }), Object.create(null))
+  function _barById(id) {
+    return root._barsById[id] ?? null;
+  }
 
   // The innermost enabled bar on each edge of a screen ({ top, bottom,
   // left, right }, null where there is none): what surfaces arranged after
   // every bar meet
-  function edgesFor(screen) {
-    return BarStacks.innerBarsOn(root.bars, screen?.name);
+  function innerBarsOn(screenName) {
+    const edges = root.sceneOn(screenName).edges;
+    return Object.keys(edges).reduce((byEdge, edgeName) => Object.assign(byEdge, {
+        [edgeName]: root._barById(edges[edgeName].stack[edges[edgeName].stack.length - 1])
+      }), {});
   }
 
-  // The enabled bars on a screen edge (a ScreenEdge), outer first
-  function stackOn(screen, location) {
-    return BarStacks.stacksOn(root.bars, screen?.name)[ScreenEdge.name(location)];
+  // The enabled bars on a screen edge (a name), outer first
+  function stackOn(screenName, edgeName) {
+    return root.sceneOn(screenName).edges[edgeName].stack.map(id => root._barById(id));
   }
 
   // The ids of the auto-hiding bars on a screen out of place (hidden, or
   // sliding): what surfaces measure past and what re-places them at once
   // as it changes
   function awayOn(screen) {
-    return [].concat(...Object.values(BarStacks.stacksOn(root.bars, screen?.name))).filter(bar => bar.autoHiding && !(root.barOn(screen, ScreenEdge.fromName(bar.edgeName), bar.id)?.inPlace ?? false)).map(bar => bar.id).sort();
+    return [].concat(...Object.values(root.sceneOn(screen?.name ?? "").edges).map(edge => edge.stack)).filter(id => root.revealedById[id]?.value !== true).sort();
   }
 
-  // What a screen edge's bars and the border leave on it (BarStacks.stackEdgeOf:
-  // reserved, frame, corner, solidZone, insideTaken, inner, facing), integrated
-  // menus not counted, the bars out of place (awayOn) absent
-  function edgeOn(screen, location) {
-    return BarStacks.stackEdgeOf(root.stackOn(screen, location), Object.assign({}, root.endsOptions, {
-      "away": root.awayOn(screen)
-    }));
+  // What a screen edge's bars and the border leave on it (the scene's
+  // reserved, frame, corner, solidZone, insideTaken, strip; inner and facing
+  // as bars), integrated menus not counted, the bars out of place (awayOn)
+  // absent
+  function edgeOn(screen, edge) {
+    const facts = root.sceneOn(screen?.name ?? "").edges[ScreenEdge.name(edge)];
+    return {
+      "reserved": facts.reserved,
+      "frame": facts.frame,
+      "corner": facts.corner,
+      "strip": facts.strip,
+      "solidZone": facts.solidZone,
+      "insideTaken": facts.insideTaken,
+      "inner": root._barById(facts.innerBarId),
+      "facing": root._barById(facts.facingBarId)
+    };
   }
 
   // An edge whose bars are all out of place, with no border: what was
   // attached there is held, as over a fullscreen window
-  function edgeAway(screen, location) {
-    return !Appearance.screenBorder && root.stackOn(screen, location).length > 0 && root.edgeOn(screen, location).inner === null;
+  function edgeAway(screen, edge) {
+    return !Appearance.screenBorder && root.stackOn(screen?.name ?? "", ScreenEdge.name(edge)).length > 0 && root.edgeOn(screen, edge).inner === null;
   }
 
   // Where the open popouts of the bars outside a bar (a `bars` entry)
@@ -248,7 +453,7 @@ QtObject {
       return [];
     return BarStacks.coveredSpans({
       "barConfig": bar,
-      "stack": root.stackOn(screen, ScreenEdge.fromName(bar.edgeName)),
+      "stack": root.stackOn(screen.name, bar.edgeName),
       "claims": PopoutManager.entries,
       "screenName": screen.name,
       "zone": root.zoneOn(screen.name, bar.edgeName),
@@ -261,63 +466,59 @@ QtObject {
 
   // Where a bar's window (a `bars` entry) starts along its edge at its
   // start or end (`atStart`), in px from that end's screen edge, as
-  // Hyprland arranges it (BarEnds.endsOf): past the bars there it makes way
+  // Hyprland arranges it (the bar's `ends`): past the bars there it makes way
   // for, and the border for a bar inside it, less its reach onto the
   // stroke there. Integrated menus on that edge, arranged before
-  // everything, included.
+  // everything, included. Reads the bar's record and the zones, never the
+  // scene: the scene reads the bars' rest pills, which read where this
+  // puts a window.
   function barStartOn(screen, bar, atStart) {
     const end = atStart ? bar.ends.start : bar.ends.end;
-    const side = BarEnds.endEdges(bar)[atStart ? 0 : 1];
+    const side = (bar.vertical ? ["top", "bottom"] : ["left", "right"])[atStart ? 0 : 1];
     return root.zoneOn(screen?.name ?? "", side) + end.yieldLine - end.reach;
   }
 
   // What a surface's end reaching a screen edge (a ScreenEdge) along a
-  // perpendicular one meets there (SurfaceContext.endKind): the one answer
+  // perpendicular one meets there (the scene's endKind): the one answer
   // every popout, dock and pill takes its joins, walls and openings from
-  function surfaceEnd(screen, location) {
-    const name = ScreenEdge.name(location);
-    const bar = root.edgeOn(screen, location).inner;
-    return SurfaceContext.endKind({
-      "border": Appearance.screenBorder,
-      "bar": bar,
-      "menuZone": root.zoneOn(screen?.name ?? "", name)
-    });
+  function surfaceEnd(screen, edge) {
+    return root.sceneOn(screen?.name ?? "").edges[ScreenEdge.name(edge)].endKind;
   }
 
   // Whether a screen edge (a ScreenEdge) is bare: no screen border and no
   // bar on it, so surfaces there run straight off the screen
-  function screenEdgeOpen(screen, location) {
+  function screenEdgeOpen(screen, edge) {
     if (Appearance.screenBorder)
       return false;
-    return !root.edgesFor(screen)[ScreenEdge.name(location)];
+    return !root.innerBarsOn(screen?.name ?? "")[ScreenEdge.name(edge)];
   }
 
   // Where windows start on a screen edge (a ScreenEdge), in px from it:
   // the border's and every bar's reserved space there, Hyprland's gaps_out
   // not included, nor integrated edge menus' zones (reservedWithMenusOn
   // adds those)
-  function barReservedOn(screen, location) {
-    return root.edgeOn(screen, location).reserved;
+  function barReservedOn(screen, edge) {
+    return root.edgeOn(screen, edge).reserved;
   }
 
   // The inner side of what's on a screen edge, in px from it: the
   // border's stroke, or the innermost bar there (a solid bar's inner
   // stroke, a floating bar's islands, a pill bar's far side, a transparent
   // bar's inner edge); 0 on a bare edge. Surfaces held off an edge measure
-  // their gap from it (detachedGaps). Integrated edge menus' zones not
+  // their gap from it (autoGaps). Integrated edge menus' zones not
   // included (frameLineOn adds those).
-  function frameLine(screen, location) {
-    return root.edgeOn(screen, location).frame;
+  function frameLine(screen, edge) {
+    return root.edgeOn(screen, edge).frame;
   }
 
   // How far past a frame line `frame` (px from the screen edge on
-  // `location`, a ScreenEdge) windows start with the bar there
+  // `edge`, a ScreenEdge) windows start with the bar there
   // reserving its space, whether it does or not: past what reserves the
   // edge, gaps_out on, and at least gaps_out less `trim` (BarStacks.placeStack's:
   // where a reserving bar facing the windows puts them). Signed.
-  function windowsPast(screen, location, frame, trim) {
-    const gapsOut = CompositorManager.gapsOut[ScreenEdge.name(location)] ?? 0;
-    return Math.max(root.barReservedOn(screen, location) + gapsOut - frame, gapsOut - trim);
+  function windowsPast(screen, edge, frame, trim) {
+    const gapsOut = CompositorManager.gapsOut[ScreenEdge.name(edge)] ?? 0;
+    return Math.max(root.barReservedOn(screen, edge) + gapsOut - frame, gapsOut - trim);
   }
 
   // The same for one bar (a `bars` entry), wherever it lies in its edge's
@@ -332,8 +533,8 @@ QtObject {
   // frame's own width, any other bar sitting inside it; 0 with the border
   // off. What an end with nothing to join keeps its fillet clear of
   // (SurfaceContext.wallFillet).
-  function cornerLine(screen, location) {
-    return root.edgeOn(screen, location).corner;
+  function cornerLine(screen, edge) {
+    return root.edgeOn(screen, edge).corner;
   }
 
   // The gaps a surface held off a screen edge (a ScreenEdge) keeps from
@@ -347,18 +548,18 @@ QtObject {
   // window, which covers the border and the bars): the screen's edges are
   // the frame lines, and Automatic is the gap windows keep from a bare
   // edge (barEnv.islandGaps).
-  function detachedGaps(screen, location, gap, bare) {
+  function autoGaps(screen, edge, gap, bare) {
     if (gap !== null)
       return {
         "across": gap,
         "start": gap,
         "end": gap
       };
-    const bar = root.edgeOn(screen, location).inner;
-    const windowGap = bare ? side => root.barEnv.islandGaps[ScreenEdge.name(side)] ?? 0 : side => bar?.island && side === location ? bar.floatingGap : side === location && bar ? Math.max(0, root.windowsPast(screen, side, root.frameLine(screen, side), bar.trim)) : Math.max(0, root.barReservedOn(screen, side) + (bar?.island ? root.barEnv.islandGaps : CompositorManager.gapsOut)[ScreenEdge.name(side)] - root.frameLine(screen, side));
-    const vertical = location === ScreenEdge.Left || location === ScreenEdge.Right;
+    const bar = root.edgeOn(screen, edge).inner;
+    const windowGap = bare ? side => root.barEnv.islandGaps[ScreenEdge.name(side)] ?? 0 : side => bar?.island && side === edge ? bar.floatingGap : side === edge && bar ? Math.max(0, root.windowsPast(screen, side, root.frameLine(screen, side), bar.trim)) : Math.max(0, root.barReservedOn(screen, side) + (bar?.island ? root.barEnv.islandGaps : CompositorManager.gapsOut)[ScreenEdge.name(side)] - root.frameLine(screen, side));
+    const vertical = edge === ScreenEdge.Left || edge === ScreenEdge.Right;
     return {
-      "across": windowGap(location),
+      "across": windowGap(edge),
       "start": windowGap(vertical ? ScreenEdge.Top : ScreenEdge.Left),
       "end": windowGap(vertical ? ScreenEdge.Bottom : ScreenEdge.Right)
     };
@@ -366,20 +567,20 @@ QtObject {
 
   // The gaps a box `depth` px deep held off a screen edge (a ScreenEdge)
   // keeps, `distance` (0-0.5) across the free screen from it: the
-  // automatic gaps (detachedGaps), the one across that edge pushed in by
+  // automatic gaps (autoGaps), the one across that edge pushed in by
   // `distance` of the room left between the automatic gaps on that edge
   // and the opposite one, so 0 is where the automatic gap holds it and 0.5
   // centres it. Every detached surface (an OSD, a dock, a floating edge
   // menu, the launcher, the window switcher) is placed by it.
-  function heldGaps(screen, location, distance, depth, bare) {
-    const gaps = root.detachedGaps(screen, location, null, bare);
+  function detachedGaps(screen, edge, distance, depth, bare) {
+    const gaps = root.autoGaps(screen, edge, null, bare);
     if (!(distance > 0))
       return gaps;
-    const far = ScreenEdge.opposite(location);
+    const far = ScreenEdge.opposite(edge);
     const line = side => bare ? 0 : root.frameLineOn(screen, side);
-    const vertical = location === ScreenEdge.Left || location === ScreenEdge.Right;
+    const vertical = edge === ScreenEdge.Left || edge === ScreenEdge.Right;
     const span = (vertical ? screen?.width : screen?.height) ?? 0;
-    const room = span - line(location) - gaps.across - line(far) - root.detachedGaps(screen, far, null, bare).across;
+    const room = span - line(edge) - gaps.across - line(far) - root.autoGaps(screen, far, null, bare).across;
     return {
       "across": gaps.across + Math.min(distance, 0.5) * Math.max(0, room - depth),
       "start": gaps.start,
@@ -394,40 +595,50 @@ QtObject {
   // nothing behind; 0 clears it
   property var zones: ({})
 
-  function setZone(menuId, screenName, edge, size) {
+  function setZone(menuId, screenName, edgeName, size) {
     const old = root.zones[menuId];
-    if ((old?.size ?? 0) === size && (size === 0 || (old.screen === screenName && old.edge === edge)))
+    if ((old?.size ?? 0) === size && (size === 0 || (old.screen === screenName && old.edge === edgeName)))
       return;
     root.zones = Utils.withEntry(root.zones, menuId, size > 0 ? {
       "screen": screenName,
-      "edge": edge,
+      "edge": edgeName,
       "size": size
     } : undefined);
   }
 
+  // What the zones of `kind` ("menu" or "dock") reserve on a screen edge, together
+  function _zoneSumOn(screenName, edgeName, kind) {
+    return root._zoneRecords.filter(zone => zone.kind === kind && zone.screenName === screenName && zone.edgeName === edgeName).reduce((sum, zone) => sum + zone.size, 0);
+  }
+
   // What the menus open on a screen edge reserve, together
-  function zoneOn(screenName, edge) {
-    return Object.values(root.zones).filter(zone => zone.screen === screenName && zone.edge === edge).reduce((sum, zone) => sum + zone.size, 0);
+  function zoneOn(screenName, edgeName) {
+    return root._zoneSumOn(screenName, edgeName, "menu");
+  }
+
+  // What the docks shown on a screen edge reserve, together
+  function dockZoneOn(screenName, edgeName) {
+    return root._zoneSumOn(screenName, edgeName, "dock");
   }
 
   // Where windows start on a screen edge (a ScreenEdge), in px from it,
   // integrated menus included: what surfaces inside the reserved space
   // (floating menus, docks) are placed from (barReservedOn)
-  function reservedWithMenusOn(screen, location) {
-    return root.barReservedOn(screen, location) + root.zoneOn(screen?.name ?? "", ScreenEdge.name(location));
+  function reservedWithMenusOn(screen, edge) {
+    return root.barReservedOn(screen, edge) + root.zoneOn(screen?.name ?? "", ScreenEdge.name(edge));
   }
 
   // The inner side of what's on a screen edge, in px from it, integrated
   // menus included: what a surface held off an edge keeps its gaps from
-  // (frameLine, detachedGaps)
-  function frameLineOn(screen, location) {
-    return root.frameLine(screen, location) + root.zoneOn(screen?.name ?? "", ScreenEdge.name(location));
+  // (frameLine, autoGaps)
+  function frameLineOn(screen, edge) {
+    return root.sceneOn(screen?.name ?? "").edges[ScreenEdge.name(edge)].frameLine;
   }
 
   // Where the border frame's rounded inner corner lies from a screen edge,
   // integrated menus included (cornerLine)
-  function cornerLineOn(screen, location) {
-    return root.cornerLine(screen, location) + root.zoneOn(screen?.name ?? "", ScreenEdge.name(location));
+  function cornerLineOn(screen, edge) {
+    return root.sceneOn(screen?.name ?? "").edges[ScreenEdge.name(edge)].cornerLine;
   }
 
   // How far past where windows start on a screen edge (a ScreenEdge;
@@ -435,10 +646,10 @@ QtObject {
   // where a held box goes, in from its window's edge there. `bare` (over a
   // fullscreen window: its window spans the screen): `gap` from the
   // screen's edge
-  function heldInset(screen, location, gap, bare) {
+  function heldInset(screen, edge, gap, bare) {
     if (bare)
       return Math.max(0, gap);
-    return Math.max(0, root.frameLineOn(screen, location) + gap - root.reservedWithMenusOn(screen, location));
+    return Math.max(0, root.frameLineOn(screen, edge) + gap - root.reservedWithMenusOn(screen, edge));
   }
 
   // The bar windows (BarWindow), for surfaces that attach to a bar without
@@ -455,11 +666,11 @@ QtObject {
 
   // The window of the innermost bar in place on a screen edge (a
   // ScreenEdge; edgeOn's inner), or with `barId`, of that bar there; else null
-  function barOn(screen, location, barId) {
-    const id = barId || (root.edgeOn(screen, location).inner?.id ?? "");
+  function barOn(screen, edge, barId) {
+    const id = barId || (root.edgeOn(screen, edge).inner?.id ?? "");
     if (id === "")
       return null;
-    return root._barWindowOf(root.barWindows, screen?.name, ScreenEdge.name(location), id) ?? null;
+    return root._barWindowOf(root.barWindows, screen?.name, ScreenEdge.name(edge), id) ?? null;
   }
 
   // The registered window of bar `barId` on `edgeName` of screen `screenName` among `barWindows`, else undefined

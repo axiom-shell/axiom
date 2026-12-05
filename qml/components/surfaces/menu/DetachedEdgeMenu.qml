@@ -12,7 +12,7 @@ import qs.components.hosts.popout
 // bar popout does (EdgePlacement): out of a pill or a floating bar's
 // island, or a detached box past a transparent bar. One held off the edge
 // (`detached`) is an island, placed as every detached surface is
-// (ScreenEdgeManager.heldGaps): `distance` across the free screen from its
+// (ScreenEdgeManager.detachedGaps): `distance` across the free screen from its
 // edge, at 0 lined up with a floating bar's islands, or with the windows,
 // sliding or fading in (`animation`).
 // A free menu opened as a bar widget's popout (`openerRect`) is this
