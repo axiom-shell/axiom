@@ -92,20 +92,6 @@ TestCase {
     signalName: "backRequested"
   }
 
-  function boxOf(item) {
-    const walk = it => {
-      if (it.solid === true && it.outlined === true && it.tone !== undefined)
-        return it;
-      for (const child of it.children) {
-        const found = walk(child);
-        if (found)
-          return found;
-      }
-      return null;
-    };
-    return walk(item);
-  }
-
   function find(item, test) {
     if (test(item))
       return item;
@@ -178,7 +164,7 @@ TestCase {
 
   function test_it_shrinks_into_the_new_rect() {
     const detail = make();
-    const box = boxOf(detail);
+    const box = harness.boxOf(detail);
     detail.from = [200, 100, 150, 90];
     detail.collapse();
     tryCompare(box, "x", 200);

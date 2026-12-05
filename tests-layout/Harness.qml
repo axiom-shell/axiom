@@ -53,6 +53,12 @@ QtObject {
     return out;
   }
 
+  // The frame's box under `item`: the first item, itself included, that is a
+  // solid, outlined, toned Surface (ExpandFrame's), or null
+  function boxOf(item) {
+    return root.findAll(item, it => it.solid === true && it.outlined === true && it.tone !== undefined)[0] ?? null;
+  }
+
   // Every visible text-like item under `item` (a Text: advanceWidth-bearing, with painted sizes);
   // `skipIcons` leaves out the icons (the harness has no icon font: a glyph's name draws as text)
   function texts(item, skipIcons) {

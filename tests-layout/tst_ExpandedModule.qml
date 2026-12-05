@@ -48,21 +48,6 @@ TestCase {
     }
   }
 
-  // The box: the descendant Surface that is solid and outlined
-  function boxOf(item) {
-    const walk = it => {
-      if (it.solid === true && it.outlined === true && it.tone !== undefined)
-        return it;
-      for (const child of it.children) {
-        const found = walk(child);
-        if (found)
-          return found;
-      }
-      return null;
-    };
-    return walk(item);
-  }
-
   function open(from) {
     harness.configure({});
     const scope = createTemporaryObject(frameComp, root);
@@ -80,7 +65,7 @@ TestCase {
   function test_grows_from_the_tile_to_the_grid_less_inset() {
     const from = [100, 60, 120, 80];
     const scope = open(from);
-    const box = boxOf(scope.detail);
+    const box = harness.boxOf(scope.detail);
     verify(box, "the box");
     compare(box.x, from[0], "starts at the tile: x");
     compare(box.y, from[1], "starts at the tile: y");
@@ -102,7 +87,7 @@ TestCase {
 
   function test_collapse_closes_once_and_returns_focus() {
     const scope = open([100, 60, 120, 80]);
-    const box = boxOf(scope.detail);
+    const box = harness.boxOf(scope.detail);
     tryCompare(scope.detail, "shown", true);
     tryCompare(box, "width", scope.detail.width - scope.detail.inset * 2);
     verify(scope.detail.activeFocus, "the detail takes the keyboard");

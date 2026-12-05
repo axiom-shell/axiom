@@ -21,7 +21,7 @@ PageSheet {
 
   title: I18n.tr("Presets")
   onCloseRequested: KeybindManager.page.presetSheetShown = false
-  onAboutToShow: root.choose(KeybindManager.page.presetId !== "" ? KeybindManager.page.presetId : (KeybindManager.editor.presets[0]?.id ?? ""))
+  onAboutToShow: root.choose(root.preset !== null ? KeybindManager.page.presetId : (KeybindManager.editor.presets[0]?.id ?? ""))
 
   // Its plan, and the keys (BindKeys.keyId) checked
   property var plan: []
