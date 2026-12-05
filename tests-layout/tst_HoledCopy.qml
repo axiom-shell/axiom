@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import qs.components.reusable
+import qs.components.hosts.chrome
 
 // HoledCopy keeps its pieces: its fill is built once, and as its holes come
 // and go (none, two, one, none, two again) every stroke it has built stays

@@ -1,26 +1,32 @@
 {
-  "qml/components/hosts/popout/AttachedSurface.qml": {
+  "qml/components/hosts/chrome/BlurShape.qml": {
     "facade-only": [
-      "_m:SurfaceOutline",
-      "_m:SurfaceOutline#2",
-      "_natural:SurfaceOutline",
-      "blurPieces:SurfaceOutline",
-      "depthFor:SurfaceOutline",
-      "depthFor:SurfaceOutline#2",
-      "depthFor:SurfaceOutline#3",
-      "fillPath:SurfaceOutline",
-      "footprint:SurfaceOutline",
-      "strokePath:SurfaceOutline"
+      "paintRank:PaintOrder"
+    ]
+  },
+  "qml/components/hosts/chrome/PillBarJoin.qml": {
+    "facade-only": [
+      "filleted:EdgeAttach"
+    ]
+  },
+  "qml/components/hosts/chrome/PillStretch.qml": {
+    "apply": [
+      "PillStretch:Qt.callLater",
+      "PillStretch:Qt.callLater#2",
+      "PillStretch:Qt.callLater#3",
+      "PillStretch:Qt.callLater#4",
+      "PillStretch:onStretchChanged",
+      "_clear:setRequest",
+      "_push:setRequest"
+    ],
+    "facade-only": [
+      "_drawn:BarPills",
+      "_drawn:EdgeAttach"
     ]
   },
   "qml/components/hosts/popout/BarPopouts.qml": {
     "facade-only": [
       "_growth:EdgeAttach"
-    ]
-  },
-  "qml/components/hosts/popout/BlurShape.qml": {
-    "facade-only": [
-      "paintRank:PaintOrder"
     ]
   },
   "qml/components/hosts/popout/EdgePlacement.qml": {
@@ -49,26 +55,6 @@
   "qml/components/hosts/popout/EdgeSurface.qml": {
     "facade-only": [
       "paintRank:PaintOrder"
-    ]
-  },
-  "qml/components/hosts/popout/PillBarJoin.qml": {
-    "facade-only": [
-      "filleted:EdgeAttach"
-    ]
-  },
-  "qml/components/hosts/popout/PillStretch.qml": {
-    "apply": [
-      "PillStretch:Qt.callLater",
-      "PillStretch:Qt.callLater#2",
-      "PillStretch:Qt.callLater#3",
-      "PillStretch:Qt.callLater#4",
-      "PillStretch:onStretchChanged",
-      "_clear:setRequest",
-      "_push:setRequest"
-    ],
-    "facade-only": [
-      "_drawn:BarPills",
-      "_drawn:EdgeAttach"
     ]
   },
   "qml/components/hosts/popout/SubPopout.qml": {

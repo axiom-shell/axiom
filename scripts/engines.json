@@ -115,11 +115,15 @@
     "folder": "qml/components/methods/chrome",
     "files": [],
     "helpers": [],
-    "kits": [],
+    "kits": [
+      "SurfaceOutline"
+    ],
     "uses": [],
     "owners": [],
     "adapters": [],
-    "itemPaths": [],
+    "itemPaths": [
+      "qml/components/hosts/chrome"
+    ],
     "pluginPaths": [],
     "tables": {
       "PaintOrder.ranks": {

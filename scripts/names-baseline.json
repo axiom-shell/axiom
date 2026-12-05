@@ -293,6 +293,17 @@
       "lineFor:lineFor"
     ]
   },
+  "qml/components/hosts/chrome/AttachedSurface.qml": {
+    "forward-rename": [
+      "_endStraightJoin:_endStraightJoin",
+      "_startStraightJoin:_startStraightJoin"
+    ]
+  },
+  "qml/components/hosts/chrome/ShapeShadow.qml": {
+    "timer-name": [
+      "ShapeShadow:bakeTimer"
+    ]
+  },
   "qml/components/hosts/overlay/ExpandedModule.qml": {
     "timer-name": [
       "ExpandedModule:done"
@@ -323,12 +334,6 @@
     "timer-name": [
       "OverlayPanel:hideTimer",
       "OverlayPanel:keptTimer"
-    ]
-  },
-  "qml/components/hosts/popout/AttachedSurface.qml": {
-    "forward-rename": [
-      "_endStraightJoin:_endStraightJoin",
-      "_startStraightJoin:_startStraightJoin"
     ]
   },
   "qml/components/hosts/popout/EdgePlacement.qml": {
@@ -370,11 +375,6 @@
       "PopoutWrapperBase:closeDelayTimer",
       "PopoutWrapperBase:dismissTimer",
       "PopoutWrapperBase:parkTimer"
-    ]
-  },
-  "qml/components/hosts/popout/ShapeShadow.qml": {
-    "timer-name": [
-      "ShapeShadow:bakeTimer"
     ]
   },
   "qml/components/hosts/popout/SubmenuSide.qml": {

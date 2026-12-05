@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import qs.components.hosts.popout
+import qs.components.hosts.chrome
 import qs.components.methods
 import qs.components.methods.placement
 import qs.components.methods.chrome

@@ -9,7 +9,7 @@ import qs.components.methods
 import qs.components.methods.placement
 import qs.components.methods.bar
 import qs.components.methods.chrome
-import qs.components.hosts.popout
+import qs.components.hosts.chrome
 import qs.components.reusable
 
 // Draws a bar's three widget sections along its main axis where the bar

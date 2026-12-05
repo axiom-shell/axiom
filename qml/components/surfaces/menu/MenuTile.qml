@@ -5,7 +5,7 @@ import qs.config
 import qs.components.methods.menu
 import qs.components.methods.chrome
 import qs.components.reusable
-import qs.components.hosts.popout
+import qs.components.hosts.chrome
 
 // One card's tile in a tiled menu (`background: none`, MenuTiles), under
 // the card in MenuBody: the menu's fill at the card's shape, with the

@@ -27,7 +27,7 @@
     "rules": ["raw-color", "font-weight", "color-property"],
     "reason": "shown when axiom didn't start the shell: reads no config, creates no Style"
   },
-  "qml/components/hosts/popout/SurfaceShadow.qml": {
+  "qml/components/hosts/chrome/SurfaceShadow.qml": {
     "rules": ["color-function"],
     "reason": "draws the shell's shadow for a look it is handed: Style.shadowColor(look), memoised per look (tokens.md › Performance 6)"
   },

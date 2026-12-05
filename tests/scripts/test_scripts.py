@@ -2521,7 +2521,7 @@ class CheckShaders(unittest.TestCase):
     """scripts/check_shaders.py fails when a shader's .qsb is stale or
     missing, or a .qsb or stamp has no source, in each of its folders."""
 
-    SHADERS = ["qml/components/surfaces/wallpaper/shaders", "qml/components/hosts/popout/shaders"]
+    SHADERS = ["qml/components/surfaces/wallpaper/shaders", "qml/components/hosts/chrome/shaders"]
 
     def test_clean(self):
         with tempfile.TemporaryDirectory() as tmp:

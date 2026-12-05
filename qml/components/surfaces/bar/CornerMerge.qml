@@ -3,7 +3,7 @@ import QtQuick
 
 import qs.config
 import qs.components.methods.chrome
-import qs.components.hosts.popout
+import qs.components.hosts.chrome
 
 // One end of a pill bar that makes way for a pill bar at its corner
 // (BarEnds "pillBar"), with its end pill joined there: that bar's end pill

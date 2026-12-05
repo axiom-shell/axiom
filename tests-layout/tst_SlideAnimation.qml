@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
-import qs.components.hosts.popout
+import qs.components.reusable
+import qs.components.hosts.chrome
 
 // SlideAnimation: the states own where it slides, from its place (slideX,
 // slideY) and its opacity, so a surface made hidden follows its size while

@@ -5,6 +5,7 @@ paths:
   - "qml/components/methods/chrome/**"
   - "tests/placement/**"
   - "tests/chrome/**"
+  - "qml/components/hosts/chrome/**"
 ---
 
 # Popout hosts (`qml/components/hosts/popout/`)

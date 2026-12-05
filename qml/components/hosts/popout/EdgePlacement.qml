@@ -8,6 +8,7 @@ import qs.services.ui
 import qs.components.methods
 import qs.components.methods.placement
 import qs.components.methods.chrome
+import qs.components.hosts.chrome
 
 // Where a surface growing out of a screen edge goes along it, and
 // everything that follows from what it meets there, for every host alike:

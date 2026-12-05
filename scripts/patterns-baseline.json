@@ -770,8 +770,7 @@
   },
   "qml/components/hosts/overlay/OverlayPages.qml": {
     "layering": [
-      "cycle:Layouts",
-      "cycle:ShapeShadow"
+      "cycle:Layouts"
     ]
   },
   "qml/components/hosts/overlay/OverlayPanel.qml": {
@@ -890,11 +889,6 @@
   "qml/components/reusable/FoldingColumn.qml": {
     "layering": [
       "cycle:FormColumn"
-    ]
-  },
-  "qml/components/reusable/HoledCopy.qml": {
-    "piece-home": [
-      "HoledCopy:hosts"
     ]
   },
   "qml/components/reusable/InspectorHeader.qml": {
@@ -1029,14 +1023,6 @@
       "ScreenBackdrop:MouseArea"
     ]
   },
-  "qml/components/surfaces/bar/BarContainer.qml": {
-    "layering": [
-      "cycle:AttachedSurface",
-      "cycle:BlurShape",
-      "cycle:BorderOpening",
-      "cycle:PillStretch"
-    ]
-  },
   "qml/components/surfaces/bar/BarWidgetHost.qml": {
     "layering": [
       "cycle:BarWidget",
@@ -1049,11 +1035,6 @@
       "cycle:BarPopouts",
       "cycle:LayerOrigin",
       "cycle:LayerSlot"
-    ]
-  },
-  "qml/components/surfaces/bar/CornerMerge.qml": {
-    "layering": [
-      "cycle:PillStretch"
     ]
   },
   "qml/components/surfaces/bar/widgets/Workspaces/WorkspaceGridStrip.qml": {
@@ -1118,11 +1099,9 @@
   },
   "qml/components/surfaces/menu/IntegratedEdgeMenu.qml": {
     "layering": [
-      "cycle:BlurShape",
       "cycle:LayerOrigin",
       "cycle:LayerSlot",
-      "cycle:PopoutWrapperBase",
-      "cycle:SlideAnimation"
+      "cycle:PopoutWrapperBase"
     ]
   },
   "qml/components/surfaces/menu/MenuBody.qml": {
@@ -1139,11 +1118,6 @@
   "qml/components/surfaces/menu/MenuSync.qml": {
     "layering": [
       "cycle:PopoutWrapperBase"
-    ]
-  },
-  "qml/components/surfaces/menu/MenuTile.qml": {
-    "layering": [
-      "cycle:BlurShape"
     ]
   },
   "qml/components/surfaces/osd/design/OSDCard.qml": {
