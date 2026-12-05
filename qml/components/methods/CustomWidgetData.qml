@@ -1907,6 +1907,22 @@ QtObject {
     return root.conditionView(module, fields) === chosen.matched ? chosen : null;
   }
 
+  // What a definition has: "both" when its module has elements or screens (it
+  // can sit on a bar and be a module), else "bar" (a bar look only)
+  function kindOf(def) {
+    return (def?.module?.views?.length ?? 0) > 0 || root.allElements(def?.module).length > 0 ? "both" : "bar";
+  }
+
+  // Whether a widget of `kind` (`kindOf`) used in `used` places passes the
+  // `use` chips `values`: none passes all, else any one holding is enough
+  // ("bar": a bar look, which every kind has; "module": kind "both";
+  // "unused": in no place)
+  function usePasses(kind, used, values) {
+    if ((values ?? []).length === 0)
+      return true;
+    return values.some(value => value === "bar" ? kind === "bar" || kind === "both" : value === "module" ? kind === "both" : value === "unused" && used === 0);
+  }
+
   // Whether a definition is interactive (failure): it has screens, or an
   // element's trigger names a command action. The bar's `bar.run` doesn't
   // count: a Waybar module with an on-click still hides on exit 1

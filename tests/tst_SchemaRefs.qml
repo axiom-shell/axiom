@@ -247,11 +247,215 @@ TestCase {
     compare(SchemaRefs.references(null, null), []);
   }
 
+  // A bar's widgets, a page's modules and the lock screen's modules: `oneOf` items holding a nested `x-ref`
+  readonly property var nestedSchema: ({
+      "definitions": {
+        "Widget": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "Custom"
+                },
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "definition": {
+                      "type": "string",
+                      "x-ref": {
+                        "kind": "customWidget",
+                        "nested": true,
+                        "usedBy": "Used on {0}",
+                        "name": "name"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "Clock"
+                },
+                "properties": {
+                  "type": "object",
+                  "properties": {
+                    "definition": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "properties": {
+        "Bars": {
+          "type": "object",
+          "title": "Bars",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "widgets": {
+                    "type": "object",
+                    "properties": {
+                      "left": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/definitions/Widget"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Lockscreen": {
+          "type": "object",
+          "title": "Lock screen",
+          "properties": {
+            "modules": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Widget"
+              }
+            }
+          }
+        },
+        "Keybinds": {
+          "type": "object",
+          "properties": {
+            "binds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "argument": {
+                    "type": "string",
+                    "x-ref": {
+                      "kind": "customWidget",
+                      "usedBy": "Used by {0}",
+                      "name": "key"
+                    }
+                  },
+                  "inner": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "argument": {
+                          "type": "string",
+                          "x-ref": {
+                            "kind": "customWidget",
+                            "usedBy": "no",
+                            "name": "key"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    })
+
+  function test_nested_sites() {
+    const sites = SchemaRefs.sites(nestedSchema, "customWidget");
+    compare(sites.map(s => s.path.join(".") + ":" + s.key), ["Bars.items.[].widgets.left:properties.definition", "Lockscreen.modules:properties.definition", "Keybinds.binds:argument"], "a widget in a bar's section, a module on the lock screen, a plain ref beside them, no list inside a list");
+    compare(sites[0].type, "Custom");
+    compare(sites[0].sectionTitle, "Bars");
+    compare(sites[1].sectionTitle, "Lock screen");
+    compare(sites[2].type, undefined, "a plain site gains nothing");
+    compare(Object.keys(sites[2]).length, 8);
+  }
+
+  function test_nested_references() {
+    const sites = SchemaRefs.sites(nestedSchema, "customWidget");
+    const config = {
+      "Bars": {
+        "items": [
+          {
+            "id": "b1",
+            "name": "Top",
+            "widgets": {
+              "left": [
+                {
+                  "type": "Custom",
+                  "properties": {
+                    "definition": "w1"
+                  }
+                },
+                {
+                  "type": "Clock",
+                  "properties": {
+                    "definition": "w1"
+                  }
+                },
+                {
+                  "type": "Custom",
+                  "properties": {
+                    "definition": ""
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "b2",
+            "name": "",
+            "widgets": {
+              "left": [
+                {
+                  "type": "Custom",
+                  "properties": {
+                    "definition": "w1"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "Lockscreen": {
+        "modules": [
+          {
+            "type": "Custom",
+            "properties": {
+              "definition": "w2"
+            }
+          }
+        ]
+      }
+    };
+    compare(SchemaRefs.references(config, sites).map(r => r.id + "@" + r.name + ":" + r.translate), ["w1@Top:false", "w1@b2:false", "w2@Lock screen:true"], "the type's items only, the outermost item's name or id, the section's title when no item names the place");
+  }
+
   // The built schema's sites: the keybinds' and hot corners' argument, a rule's special workspace; a rule's paused shortcuts
   function test_built_schema() {
     const built = repo.json("qml/config/json/config.schema.json");
     compare(SchemaRefs.sites(built, "specialWorkspace").map(s => s.path.join(".") + ":" + s.key), ["Keybinds.binds:argument", "WindowRules.rules:window.special.id", "HotCorners.items:argument"]);
     compare(SchemaRefs.sites(built, "keybind").map(s => s.path.join(".") + ":" + s.key), ["WindowRules.rules:shell.pauseBinds.binds"]);
     compare(SchemaRefs.sites(built, "specialWorkspace").map(s => s.nameLabels.topLeft ?? ""), ["", "", "Top left"], "the hot corner's titles, not its raw key");
+  }
+
+  // The built schema's customWidget sites: every place a widget is used
+  function test_built_schema_custom_widget() {
+    const built = repo.json("qml/config/json/config.schema.json");
+    compare(SchemaRefs.sites(built, "customWidget").map(s => s.path.join(".") + ":" + s.type), ["Lockscreen.layout.modules:CustomWidget", "Greeter.layout.modules:CustomWidget", "Overlay.items.[].layout.modules:CustomWidget", "Bars.items.[].widgets.left:CustomWidget", "Bars.items.[].widgets.center:CustomWidget", "Bars.items.[].widgets.right:CustomWidget", "Menus.items.[].layout.modules:CustomWidget", "Desktop.items.[].modules:CustomWidget"]);
   }
 }

@@ -247,4 +247,62 @@ TestCase {
         })
     }
   }
+
+  Component {
+    id: refFormComp
+
+    SchemaPropertiesForm {
+      width: 500
+      propertiesSchema: ({
+          "widget": {
+            "type": "string",
+            "title": "Widget",
+            "default": "",
+            "x-options": "customWidgets",
+            "x-ref": {
+              "kind": "customWidget",
+              "nested": true,
+              "usedBy": "Used on {0}",
+              "name": "name"
+            }
+          },
+          "special": {
+            "type": "string",
+            "title": "Special",
+            "default": "",
+            "x-ref": {
+              "kind": "specialWorkspace"
+            }
+          },
+          "binds": {
+            "type": "array",
+            "title": "Binds",
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "x-ref": {
+              "kind": "keybind"
+            }
+          }
+        })
+      values: ({
+          "widget": "",
+          "special": "",
+          "binds": []
+        })
+    }
+  }
+
+  // A field's own `x-options` decides its control: its `x-ref` only says
+  // where the id is used. A scalar or array field with only an `x-ref`
+  // keeps the ref editor.
+  function test_x_options_wins_over_x_ref() {
+    const form = createTemporaryObject(refFormComp, root);
+    verify(form);
+    tryVerify(() => root.findAll(form, it => it.optionLabels !== undefined && it.currentValue !== undefined).length === 1, 1000, "the options combo");
+    compare(root.findAll(form, it => it.kind === "customWidget").length, 0, "no ref editor for it");
+    tryVerify(() => root.findAll(form, it => it.kind === "specialWorkspace" && it.typedFirst !== undefined).length === 1, 1000, "a scalar x-ref alone is a RefEntry");
+    tryVerify(() => root.findAll(form, it => it.addMode === "picker").length === 1, 1000, "an array x-ref alone is PickedChips");
+  }
 }

@@ -4717,6 +4717,7 @@
     "Start on": "",
     "The workspace every monitor starts on: the middle of its workspaces (the middle cell of a grid), or its first.": "",
     "No emoji list: run scripts/gen_emoji.py": "",
-    "Run scripts/gen_emoji.py": ""
+    "Run scripts/gen_emoji.py": "",
+    "Used on {0}": ""
   }
 }
