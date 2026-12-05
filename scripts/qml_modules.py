@@ -443,7 +443,7 @@ def layout(path):
 
 
 # Files other than QML a layout piece loads by URL, relative to qml/: the composite's compiled shader
-LAYOUT_ASSETS = ["components/hosts/popout/shaders/chrome-composite.frag.qsb"]
+LAYOUT_ASSETS = ["components/hosts/chrome/shaders/chrome-composite.frag.qsb"]
 
 
 def add_assets(out):

@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import qs.components.methods
 
 // The screen border's frame (RoundedBorders) as geometry: the stroke's inner
 // side round the corner arcs, the frame's fill, the corner pieces' boxes and

@@ -54,20 +54,33 @@ else
   done
 fi
 
+# The pixel tests the engine manifests list (paths from the tree's root)
+pixel=()
+pixel_out="$(python3 "$root/scripts/manifests.py" --pixel-tests)"
+[ -z "$pixel_out" ] || mapfile -t pixel <<<"$pixel_out"
+# Whether `input` is a listed pixel test or the folder holding one
+is_pixel() {
+  local p
+  for p in "${pixel[@]}"; do
+    [ "$1" = "$root/$p" ] || [ "$1" = "$(dirname "$root/$p")" ] && return 0
+  done
+  return 1
+}
+
 # One run of `input` (its module tree `import`), at the device pixel ratio the
-# environment sets. The composite's pixel test (tst_ChromeComposite) runs under
-# xvfb with llvmpipe where installed: a GPU-backed scene graph, which draws the
-# shader and a clipped Shape as the shell's does; the offscreen platform's
-# software one doesn't (the test skips what it can't read there)
+# environment sets. A pixel test runs under xvfb with llvmpipe where
+# installed: a GPU-backed scene graph, which draws the shader and a clipped
+# Shape as the shell's does; the offscreen platform's software one doesn't
+# (the test skips what it can't read there)
 run_one() {
   local input="$1" import="$2" wrap=() composite=0
-  if [ "$(basename "$input")" = tst_ChromeComposite.qml ] || [ "$input" = "$root/tests-layout" ]; then
+  if is_pixel "$input"; then
     composite=1
     if command -v xvfb-run >/dev/null; then
       wrap=(env LIBGL_ALWAYS_SOFTWARE=1 QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl QT_QPA_PLATFORM=xcb xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX")
     elif [ -n "${GITHUB_ACTIONS:-}" ]; then
-      # CI must not skip the composite's GPU rows
-      echo "error    xvfb-run not found: tst_ChromeComposite's GPU rows need it (xorg-server-xvfb, mesa)" >&2
+      # CI must not skip a pixel test's GPU rows
+      echo "error    xvfb-run not found: $input's GPU rows need it (xorg-server-xvfb, mesa)" >&2
       status=1
       return
     fi
@@ -85,7 +98,7 @@ run_one() {
   fi
   # llvmpipe not loading shows as a software-graph skip: a failure in CI
   if [ $composite -eq 1 ] && [ -n "${GITHUB_ACTIONS:-}" ] && grep -q 'software scene graph:' "$log"; then
-    echo "error    tst_ChromeComposite skipped rows on the software scene graph: llvmpipe did not load" >&2
+    echo "error    $input skipped rows on the software scene graph: llvmpipe did not load" >&2
     status=1
   fi
 }
@@ -94,11 +107,14 @@ status=0
 for i in "${!inputs[@]}"; do
   run_one "${inputs[$i]}" "${trees[$i]}"
 done
-# The composite's pixel rows name the scale they run at (tst_ChromeComposite):
-# the file runs once more at a fractional scale, where the whole test folder or
-# the file by name was asked for
-if [ $# -eq 0 ] || printf '%s\n' "$@" | grep -qx ChromeComposite; then
-  QT_SCALE_FACTOR=1.25 run_one "$root/tests-layout/tst_ChromeComposite.qml" "$layout_tree"
-fi
+# A pixel test's rows name the scale they run at: each listed file runs once
+# more at a fractional scale, where every test or the file by name was asked for
+for p in "${pixel[@]}"; do
+  name="$(basename "$p" .qml)"
+  if [ $# -eq 0 ] || printf '%s\n' "$@" | grep -qx "${name#tst_}"; then
+    case "$p" in tests/*) t="$tree/pure" ;; *) t="$layout_tree" ;; esac
+    QT_SCALE_FACTOR=1.25 run_one "$root/$p" "$t"
+  fi
+done
 
 exit "$status"

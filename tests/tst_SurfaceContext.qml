@@ -2,6 +2,7 @@ import QtQuick
 import QtTest
 import qs.components.methods
 import qs.components.methods.placement
+import qs.components.methods.chrome
 import "flat/SurfaceContext.js" as Rows
 
 TestCase {
@@ -308,38 +309,6 @@ TestCase {
       "startFlush": false,
       "endFlush": false
     });
-  }
-
-  function test_opening() {
-    compare(SurfaceContext.opening(10.4, 50.6), {
-      "start": 11,
-      "end": 50
-    });
-    compare(SurfaceContext.opening(0, 10.5, 0, 24), {
-      "start": 0,
-      "end": 10,
-      "endFillet": 10
-    });
-    // One at each end (a surface standing on the stroke), sharing the room
-    compare(SurfaceContext.opening(0.5, 100, 22.5, 22.5), {
-      "start": 1,
-      "end": 100,
-      "startFillet": 22.5,
-      "endFillet": 22.5
-    });
-    compare(SurfaceContext.opening(0, 30, 24, 24), {
-      "start": 0,
-      "end": 30,
-      "startFillet": 24,
-      "endFillet": 6
-    });
-    compare(SurfaceContext.opening(5.5, 5.2).end, 6);
-  }
-
-  function test_opening_or_null() {
-    compare(SurfaceContext.openingOrNull(5.5, 5.2), null);
-    compare(SurfaceContext.openingOrNull(10, 10), null);
-    compare(SurfaceContext.openingOrNull(0.5, 100, 22.5, 22.5), SurfaceContext.opening(0.5, 100, 22.5, 22.5));
   }
 
   // -- sides() / layout(): one surface on an edge, any host --
@@ -1509,7 +1478,10 @@ TestCase {
   // A submenu along its parent's side (100..500 at rest; radius 14, so a
   // fillet and the parent's corner take `need`), on a screen 0..1000
   function test_submenu_place() {
-    const need = SurfaceOutline.filletMargin(2, 14) + 14;
+    const need = ChromeEngine.filletMargin({
+      "strokeWidth": 2,
+      "radius": 14
+    }).margin + 14;
     const at = extra => SurfaceContext.submenuPlace(Object.assign({
         "attach": {
           "start": 100,
@@ -1637,6 +1609,9 @@ TestCase {
     });
     compare(m.startMargin, 12);
     compare(m.endMargin, 26);
-    compare(m.endMargin, SurfaceOutline.filletMargin(1, 26));
+    compare(m.endMargin, ChromeEngine.filletMargin({
+      "strokeWidth": 1,
+      "radius": 26
+    }).margin);
   }
 }

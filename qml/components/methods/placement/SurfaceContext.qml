@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import qs.components.methods
+import qs.components.methods.chrome
 
 // What a surface growing out of a screen edge touches, and every rule that
 // follows from it, for each kind of surface alike: bar popouts, edge popouts
@@ -12,7 +13,7 @@ import qs.components.methods
 // EdgeAttach places the box along its edge; this decides what it's given:
 // which ends may join, which are walls, the room kept at each, whether it's
 // detached, and how it casts its shadow.
-// Its rules cover joins, walls, room, detached, shadow and the stroke openings.
+// Its rules cover joins, walls, room, detached and shadow.
 // An end at a wall stands on the windows line, its fillet shrunk to the room
 // there (wallFillet).
 QtObject {
@@ -60,10 +61,13 @@ QtObject {
   }
 
   // Room a side wall's fillet takes along the edge: none on a bare screen
-  // edge, which the surface runs straight off, else SurfaceOutline's (none
+  // edge, which the surface runs straight off, else ChromeEngine.filletMargin's (none
   // with a radius too tight for one)
   function ownFilletMargin(ownBare, stroke, radius) {
-    return ownBare ? 0 : SurfaceOutline.filletMargin(stroke, radius);
+    return ownBare ? 0 : ChromeEngine.filletMargin({
+      "strokeWidth": stroke,
+      "radius": radius
+    }).margin;
   }
 
   // The least room a box keeps from an end it doesn't join: its fillet's,
@@ -188,31 +192,6 @@ QtObject {
     return {
       "look": !s.detached && s.bar && s.onBar ? "bar" : "style"
     };
-  }
-
-  // A stretch of a stroke left open ({ start, end, startFillet?,
-  // endFillet? }), on whole pixels so neither the stroke nor a fillet's cap
-  // half-covers one; `startFillet`/`endFillet` (> 0) the radius a surface
-  // curves into the stroke with at that end, no more than the stretch
-  function opening(start, end, startFillet, endFillet) {
-    const s = Math.ceil(start), e = Math.floor(end);
-    const o = {
-      "start": s,
-      "end": Math.max(s, e)
-    };
-    const room = o.end - o.start;
-    if ((startFillet ?? 0) > 0)
-      o.startFillet = Math.max(0, Math.min(startFillet, room));
-    if ((endFillet ?? 0) > 0)
-      o.endFillet = Math.max(0, Math.min(endFillet, room - (o.startFillet ?? 0)));
-    return o;
-  }
-
-  // `opening`, or null when nothing is left of it (`end <= start`): the one
-  // step a publisher takes before handing an opening on
-  function openingOrNull(start, end, startFillet, endFillet) {
-    const o = SurfaceContext.opening(start, end, startFillet, endFillet);
-    return o.end > o.start ? o : null;
   }
 
   // -- One surface on an edge, whoever hosts it --
@@ -576,15 +555,42 @@ QtObject {
         return w - r.x;
       }
     };
-    const path = (p.footprint ?? []).map(r => SurfaceOutline.rectFrom(p.edge, w, h, 0, u(r), 0, len(r), far(r)));
+    const path = (p.footprint ?? []).map(r => ScreenEdge.rectFrom({
+        "edge": p.edge,
+        "width": w,
+        "height": h,
+        "back": 0,
+        "start": u(r),
+        "near": 0,
+        "length": len(r),
+        "depth": far(r)
+      }));
     const near = r => far(r) - (vertical ? r.width : r.height);
     const docks = (p.entries ?? []).filter(e => e.kind === "dock" && e.phase === "open" && e.screen === p.screen && e.id !== p.id && PopoutGeometry.intersects(path, e.footprint));
     const line = Math.max(Math.min(p.frameLine, ...(p.footprint ?? []).map(near)), ...[].concat(...docks.map(e => e.footprint.map(far))));
     if (line <= 0)
       return null;
     return {
-      "over": SurfaceOutline.rectFrom(p.edge, w, h, 0, 0, 0, L, line),
-      "past": SurfaceOutline.rectFrom(p.edge, w, h, 0, 0, line, L, D - line)
+      "over": ScreenEdge.rectFrom({
+        "edge": p.edge,
+        "width": w,
+        "height": h,
+        "back": 0,
+        "start": 0,
+        "near": 0,
+        "length": L,
+        "depth": line
+      }),
+      "past": ScreenEdge.rectFrom({
+        "edge": p.edge,
+        "width": w,
+        "height": h,
+        "back": 0,
+        "start": 0,
+        "near": line,
+        "length": L,
+        "depth": D - line
+      })
     };
   }
 
@@ -667,7 +673,10 @@ QtObject {
    * corner clear of it. Returns EdgeAttach.place's result.
    */
   function submenuPlace(p) {
-    const need = SurfaceOutline.filletMargin(p.stroke, p.radius) + p.radius;
+    const need = ChromeEngine.filletMargin({
+      "strokeWidth": p.stroke,
+      "radius": p.radius
+    }).margin + p.radius;
     const top = p.joinTop ? p.joinLine : p.attach.start + (p.freeTop ? 0 : need);
     const bottom = p.joinBottom ? p.joinLine : p.attach.start + p.attach.length - (p.freeBottom ? 0 : need);
     let aligned = p.wanted;

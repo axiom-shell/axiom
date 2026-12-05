@@ -7,6 +7,8 @@ import qs.services.compositor
 import qs.services.ui
 import qs.components.methods
 import qs.components.methods.placement
+import qs.components.methods.chrome
+import qs.components.hosts.chrome
 
 // Where a surface growing out of a screen edge goes along it, and
 // everything that follows from what it meets there, for every host alike:
@@ -523,7 +525,7 @@ QtObject {
   // The pill (or island) stretched to carry the box's fillets while it
   // shows, and its far stroke left open under the box (or, on a
   // solid bar's own stroke, StrokeOpening above), in the bar's coordinates.
-  // Openings go out on whole pixels (SurfaceContext.opening)
+  // Openings go out on whole pixels (ChromeEngine.opening)
   function _toBarSpan(start, end) {
     return {
       "start": start + root._toBar,
@@ -552,7 +554,10 @@ QtObject {
       if (root._hollow || !root.showing || !root.onPill)
         return null;
       const s = root._toBarSpan(root._coverStart, root._coverEnd);
-      return SurfaceContext.openingOrNull(s.start, s.end);
+      return ChromeEngine.opening({
+        "start": s.start,
+        "end": s.end
+      });
     }
   }
   property PillStretch _submenuStretch: PillStretch {
@@ -564,7 +569,10 @@ QtObject {
       if (!root.showing || !root.onPill || !root.submenuSpan)
         return null;
       const s = root._toBarSpan(root.submenuSpan.start, root.submenuSpan.end);
-      return SurfaceContext.openingOrNull(s.start, s.end);
+      return ChromeEngine.opening({
+        "start": s.start,
+        "end": s.end
+      });
     }
   }
 }

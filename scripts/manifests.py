@@ -7,6 +7,7 @@ revision's copy goes through the same parse and validation.
 
   scripts/manifests.py --tests-for PATH...   the tests of the engines and patterns holding
                                              these paths, one name per line
+  scripts/manifests.py --pixel-tests         the pixel test paths, one per line
 
 engines.json lists only engines whose facade exists and only the domain folders
 that exist: an engine enters when its facade is built, a domain folder when it
@@ -364,11 +365,15 @@ def pixel_tests(text=None):
 
 def main():
     args = sys.argv[1:]
-    if args[:1] != ["--tests-for"]:
+    if args == ["--pixel-tests"]:
+        found = pixel_tests()
+    elif args[:1] == ["--tests-for"]:
+        found = tests_for(args[1:])
+    else:
         print(__doc__.strip(), file=sys.stderr)
         sys.exit(2)
-    for name in tests_for(args[1:]):
-        print(name)
+    for item in found:
+        print(item)
 
 
 if __name__ == "__main__":

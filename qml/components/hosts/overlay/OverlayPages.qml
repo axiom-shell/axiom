@@ -3,7 +3,7 @@ import QtQuick
 import qs.config
 import qs.services.compositor
 import qs.components.reusable
-import qs.components.hosts.popout
+import qs.components.hosts.chrome
 import qs.components.views.Layouts
 import qs.services.ui
 

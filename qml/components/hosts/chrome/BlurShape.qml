@@ -4,6 +4,7 @@ import QtQuick
 import qs.config
 import qs.services.ui
 import qs.components.methods
+import qs.components.methods.chrome
 
 // A surface's shape, registered with BlurManager for the blur window
 // (shell/BlurBacking) to draw and blur in its place. `source` is an

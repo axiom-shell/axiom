@@ -5,6 +5,7 @@ import Quickshell.Wayland
 
 import qs.config
 import qs.components.methods
+import qs.components.methods.chrome
 import qs.components.hosts.window
 import qs.services.ui
 

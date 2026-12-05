@@ -2,8 +2,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.config
-import qs.components.methods.placement
-import qs.components.hosts.popout
+import qs.components.methods.chrome
+import qs.components.hosts.chrome
 
 // One end of a pill bar that makes way for a pill bar at its corner
 // (BarEnds "pillBar"), with its end pill joined there: that bar's end pill
@@ -55,5 +55,10 @@ PillStretch {
   // Its far stroke, from where the join's fillet meets it on to its end.
   // Not past the fillet's flat cap: the stroke left open there showed
   // through as a gap in the corner.
-  opening: root._placed && root.container ? SurfaceContext.opening(root._right ? root._filletTip : 0, root._right ? root.container.length : root._filletTip, root._right ? root._radius - 1 : 0, root._right ? 0 : root._radius - 1) : null
+  opening: root._placed && root.container ? ChromeEngine.opening({
+    "start": root._right ? root._filletTip : 0,
+    "end": root._right ? root.container.length : root._filletTip,
+    "startFillet": root._right ? root._radius - 1 : 0,
+    "endFillet": root._right ? 0 : root._radius - 1
+  }) : null
 }

@@ -8,7 +8,8 @@ import qs.services.ui
 import qs.components.methods
 import qs.components.methods.placement
 import qs.components.methods.bar
-import qs.components.hosts.popout
+import qs.components.methods.chrome
+import qs.components.hosts.chrome
 import qs.components.reusable
 
 // Draws a bar's three widget sections along its main axis where the bar
@@ -180,12 +181,15 @@ Rectangle {
   // isn't on (stacked inside another, BarStacks' offBorder), until the
   // bar's place on screen is known, or once an auto-hiding bar has slid
   // out of view (BarWindow.inView), the stroke whole again. On whole
-  // pixels (SurfaceContext.opening), as StrokeOpening._border.
+  // pixels (ChromeEngine.opening), as StrokeOpening._border.
   function borderOpening(from, to) {
     if (!Appearance.screenBorder || root.barConfig.offBorder || !root.blurOrigin || to <= from || !root._onScreen)
       return null;
     const at = root.vertical ? root.blurOrigin.y : root.blurOrigin.x;
-    const o = SurfaceContext.openingOrNull(at + from, at + to);
+    const o = ChromeEngine.opening({
+      "start": at + from,
+      "end": at + to
+    });
     return o ? {
       "screen": root.blurScreen,
       "edge": root.barConfig.edgeName,
@@ -200,7 +204,12 @@ Rectangle {
     if (!Appearance.screenBorder || !root.blurOrigin || !root._onScreen)
       return null;
     const s = root._joinStretch(surface, atStart);
-    const o = SurfaceContext.openingOrNull(s.start, s.end, s.startFillet ?? 0, s.endFillet ?? 0);
+    const o = ChromeEngine.opening({
+      "start": s.start,
+      "end": s.end,
+      "startFillet": s.startFillet ?? 0,
+      "endFillet": s.endFillet ?? 0
+    });
     return o ? Object.assign({
       "screen": root.blurScreen
     }, s, o) : null;
@@ -234,7 +243,7 @@ Rectangle {
   // Where a surface in this item (`surface`, joined at its start or end)
   // covers the stroke of the bar it joins there (`other`), along that bar
   // (its coordinates), as EdgeAttach.joinOpening for the border's: on
-  // whole pixels (SurfaceContext.opening), as the fillet's tail and the
+  // whole pixels (ChromeEngine.opening), as the fillet's tail and the
   // stroke would each cover half of a part one, leaving a dark notch. Its
   // fillet (AttachedSurface.joinFillet) lies at the end for a surface on
   // this bar's near side, and that bar's shadow follows round it.
@@ -248,7 +257,12 @@ Rectangle {
     // near side, its start from the far one)
     const fillet = atStart ? surface.joinFillet : surface.joinFilletEnd;
     const far = root.barConfig.right || root.barConfig.bottom;
-    return SurfaceContext.opening(opening.start - at, opening.end - at, far ? fillet : 0, far ? 0 : fillet);
+    return ChromeEngine.opening({
+      "start": opening.start - at,
+      "end": opening.end - at,
+      "startFillet": far ? fillet : 0,
+      "endFillet": far ? 0 : fillet
+    });
   }
 
   // Each end merging into a pill bar it makes way for (CornerMerge)
@@ -546,8 +560,11 @@ Rectangle {
             return null;
           const run = EdgeAttach.strokeHoleAlong(start, end, 0, root.vertical ? island.height : island.width);
           const sw = Appearance.borderWidth;
-          const band = EdgeAttach.strokeHoleAcross(root.barConfig.left || root.barConfig.top ? (root.vertical ? island.width : island.height) - sw : 0, sw);
-          return root.vertical ? Qt.rect(band.start, run.start, band.size, run.end - run.start) : Qt.rect(run.start, band.start, run.end - run.start, band.size);
+          const band = ChromeEngine.strokeHoleAcross({
+            "near": root.barConfig.left || root.barConfig.top ? (root.vertical ? island.width : island.height) - sw : 0,
+            "strokeWidth": sw
+          });
+          return root.vertical ? Qt.rect(band.near, run.start, band.far - band.near, run.end - run.start) : Qt.rect(run.start, band.near, run.end - run.start, band.far - band.near);
         }).filter(hole => hole !== null)
 
         Rectangle {
@@ -711,9 +728,12 @@ Rectangle {
         // (`inner`) that fringe's row inside the pill alone, taken from the
         // pill's own far stroke (`farV`, its centre line) as drawn
         function _farHole(start, end, inner) {
-          const band = EdgeAttach.strokeHoleAcross(pill.farV - pill.half, pill.strokeWidth);
+          const band = ChromeEngine.strokeHoleAcross({
+            "near": pill.farV - pill.half,
+            "strokeWidth": pill.strokeWidth
+          });
           const along = root.vertical ? pill.y : pill.x;
-          return pill.rectFrom(start - along, band.start, end - start, inner ? 1 : band.size);
+          return pill.rectFrom(start - along, band.near, end - start, inner ? 1 : band.far - band.near);
         }
         BlurShape {
           source: pill

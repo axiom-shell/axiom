@@ -7,7 +7,10 @@ import qs.config
 import qs.services.compositor
 import qs.services.ui
 import qs.components.methods
+import qs.components.methods.chrome
+import qs.components.hosts.chrome
 import qs.components.hosts.popout
+import qs.components.reusable
 import qs.components.hosts.window
 
 // An integrated edge menu: a Top-layer strip along the whole edge whose

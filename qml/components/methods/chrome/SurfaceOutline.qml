@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import qs.components.methods
 
 // The outline of a surface that grows out of an edge (AttachedSurface): a
 // content box joined to the attach edge by two concave fillets, or a plain
@@ -9,7 +10,7 @@ import QtQuick
 //
 // Edge-local coordinates: u runs along the attach edge, v away from it
 // (v = 0 is the attach edge), laid out as if attached to the Top edge and
-// mapped onto the real one by `toItem`. `edge` is a ScreenEdge. No files,
+// mapped onto the real one by `ScreenEdge.toItem`. `edge` is a ScreenEdge. No files,
 // services or config: the caller passes the shape's settings in a spec:
 //   { edge, boxAlong, boxDepth, strokeWidth, filletRadius,
 //     attachFilletRadius, startAttachFilletRadius, endAttachFilletRadius, cornerRadius, startCornerRadius,
@@ -22,31 +23,12 @@ import QtQuick
 // covers past its joined ends (a submenu's, beside its parent's backfill),
 // which a straight join's far wall runs on through. attachFilletRadius:
 // the attach side's fillets' alone, where they and the far corners are
-// scaled to fit a fixed depth, fitRadii; defaults to filletRadius, which
+// scaled to fit a fixed depth, BarLayout.fitRadii; defaults to filletRadius, which
 // joined ends keep. startAttachFilletRadius/End: one end's attach fillet
 // alone, where the two differ (a wall end's shrunk to the room); each
 // defaults to attachFilletRadius)
 QtObject {
   id: root
-
-  // An attach-side fillet and the far corner beyond it, both scaled by the
-  // same ratio when together they're deeper than `room` (the most fillet
-  // + corner a fixed-depth box such as a pill fits: withBoxStart's room),
-  // so the two arcs meet as one S-curve rather than the corner being cut
-  // down to what the fillet leaves. -> { fillet, corner }
-  function fitRadii(room, fillet, corner) {
-    const total = fillet + corner;
-    if (!(total > room) || total <= 0)
-      return {
-        "fillet": fillet,
-        "corner": corner
-      };
-    const k = Math.max(0, room) / total;
-    return {
-      "fillet": fillet * k,
-      "corner": corner * k
-    };
-  }
 
   // Room a side wall's fillet takes along the edge: its arc's run, from
   // where it leaves the stroke it grows from to the wall's stroke centre,
@@ -56,14 +38,113 @@ QtObject {
   // content; the arc keeps its place, a straight run of under a pixel
   // leading into it
   function filletMargin(stroke, radius) {
-    return radius < stroke / 2 ? 0 : Math.ceil(radius - stroke / 2);
+    return root.tooTightForFillet({
+      "strokeWidth": stroke,
+      "radius": radius
+    }) ? 0 : Math.ceil(radius - stroke / 2);
+  }
+
+  // Whether a radius is under half the stroke: too tight for a fillet, so
+  // the walls run straight into what they attach to
+  function tooTightForFillet(input) {
+    const {
+      strokeWidth,
+      radius
+    } = input;
+    return radius < strokeWidth / 2;
+  }
+
+  // The room a side wall's fillet takes, on whole pixels (ChromeEngine.filletMargin):
+  // `{ margin, rule }`
+  function filletMarginOnWholePixel(input) {
+    const {
+      strokeWidth,
+      radius
+    } = input;
+    if (root.tooTightForFillet(input))
+      return {
+        "margin": 0,
+        "rule": "tooTightForFillet"
+      };
+    return {
+      "margin": root.filletMargin(strokeWidth, radius),
+      "rule": "filletMarginOnWholePixel"
+    };
+  }
+
+  // Where a stroke hole lies across a stroke, wherever a copy draws it (every
+  // stroke-hole publisher reads it through ChromeEngine.strokeHoleAcross): the
+  // stroke's own width and the anti-aliased fringe a pixel either side.
+  // `near` is the stroke's edge at the smaller coordinate across it, as px;
+  // `{ near, far, rule }` is where the hole begins and ends across
+  function strokeAndFringe(input) {
+    const {
+      near,
+      strokeWidth
+    } = input;
+    return {
+      "near": near - 1,
+      "far": near + strokeWidth + 1,
+      "rule": "strokeAndFringe"
+    };
+  }
+
+  // A stretch of a stroke left open, on whole pixels so neither the stroke
+  // nor a fillet's cap half-covers one (ChromeEngine.opening): `{ start, end,
+  // startFillet?, endFillet?, rule }`, or null when nothing is left of it
+  // (`nothingLeftOpen`)
+  function openingOnWholePixels(input) {
+    const {
+      start,
+      end,
+      startFillet,
+      endFillet
+    } = input;
+    const s = Math.ceil(start), e = Math.floor(end);
+    if (e <= s)
+      return null;
+    if ((startFillet ?? 0) > 0 || (endFillet ?? 0) > 0)
+      return root.filletFitsOpening({
+        "start": s,
+        "end": e,
+        "startFillet": startFillet,
+        "endFillet": endFillet
+      });
+    return {
+      "start": s,
+      "end": e,
+      "rule": "openingOnWholePixels"
+    };
+  }
+
+  // An opening with the radius a surface curves into the stroke with at an
+  // end (`startFillet`/`endFillet`, set only when > 0), no more than the
+  // stretch: the start's first, the end's from what is left
+  function filletFitsOpening(input) {
+    const {
+      start,
+      end,
+      startFillet,
+      endFillet
+    } = input;
+    const o = {
+      "start": start,
+      "end": end,
+      "rule": "filletFitsOpening"
+    };
+    const room = end - start;
+    if ((startFillet ?? 0) > 0)
+      o.startFillet = Math.max(0, Math.min(startFillet, room));
+    if ((endFillet ?? 0) > 0)
+      o.endFillet = Math.max(0, Math.min(endFillet, room - (o.startFillet ?? 0)));
+    return o;
   }
 
   // Everything derived from a spec, in edge-local coordinates
   function metrics(s) {
     const half = s.strokeWidth / 2;
     const R = s.filletRadius;
-    // The attach side's fillets (their own radius: fitRadii), each end's own
+    // The attach side's fillets (their own radius: BarLayout.fitRadii), each end's own
     const Ra = s.attachFilletRadius ?? R;
     const startR = s.startAttachFilletRadius ?? Ra;
     const endR = s.endAttachFilletRadius ?? Ra;
@@ -72,9 +153,18 @@ QtObject {
     const lead = detached ? (s.detachedOffset ?? 0) : 0;
     // A radius under half the stroke is too tight for a fillet: the walls
     // run straight into what they attach to
-    const sharp = R < half;
-    const startFilleted = !(startR < half) && !s.startJoined && !s.startFlush && !s.straight;
-    const endFilleted = !(endR < half) && !s.endJoined && !s.endFlush && !s.straight;
+    const sharp = root.tooTightForFillet({
+      "strokeWidth": s.strokeWidth,
+      "radius": R
+    });
+    const startFilleted = !root.tooTightForFillet({
+      "strokeWidth": s.strokeWidth,
+      "radius": startR
+    }) && !s.startJoined && !s.startFlush && !s.straight;
+    const endFilleted = !root.tooTightForFillet({
+      "strokeWidth": s.strokeWidth,
+      "radius": endR
+    }) && !s.endJoined && !s.endFlush && !s.straight;
     const startStraightJoin = !!(s.startStraightJoin ?? s.straightJoins) || sharp;
     const endStraightJoin = !!(s.endStraightJoin ?? s.straightJoins) || sharp;
     const joinFillet = (!!s.startJoined && !startStraightJoin) || (!!s.endJoined && !endStraightJoin);
@@ -138,47 +228,18 @@ QtObject {
     });
   }
 
-  // An edge-local point in the item's coordinates (`w`/`h` its size)
-  function toItem(edge, w, h, back, u, v) {
-    switch (edge) {
-    case ScreenEdge.Left:
-      return {
-        "x": v + back,
-        "y": u
-      };
-    case ScreenEdge.Right:
-      return {
-        "x": w - v - back,
-        "y": u
-      };
-    case ScreenEdge.Bottom:
-      return {
-        "x": u,
-        "y": h - v - back
-      };
-    default:
-      return {
-        "x": u,
-        "y": v + back
-      };
-    }
-  }
-
-  // An edge-local rect (u, v, along, deep) in the item's coordinates
-  function rectFrom(edge, w, h, back, u, v, along, deep) {
-    const a = toItem(edge, w, h, back, u, v);
-    const b = toItem(edge, w, h, back, u + along, v + deep);
-    return {
-      "x": Math.min(a.x, b.x),
-      "y": Math.min(a.y, b.y),
-      "width": Math.abs(b.x - a.x),
-      "height": Math.abs(b.y - a.y)
-    };
-  }
-
   // The content box at rest, in the item's coordinates
   function boxRect(s, m, w, h) {
-    return rectFrom(s.edge, w, h, m.back, m.startMargin, m.boxStart, s.boxAlong, s.boxDepth);
+    return ScreenEdge.rectFrom({
+      "edge": s.edge,
+      "width": w,
+      "height": h,
+      "back": m.back,
+      "start": m.startMargin,
+      "near": m.boxStart,
+      "length": s.boxAlong,
+      "depth": s.boxDepth
+    });
   }
 
   // A path-building context: SVG pieces from edge-local points. The sweep
@@ -187,7 +248,14 @@ QtObject {
   function _pen(s, m, w, h) {
     const mirrored = s.edge === ScreenEdge.Bottom || s.edge === ScreenEdge.Left;
     const pt = (u, v) => {
-      const p = toItem(s.edge, w, h, m.back, u, v);
+      const p = ScreenEdge.toItem({
+        "edge": s.edge,
+        "width": w,
+        "height": h,
+        "back": m.back,
+        "along": u,
+        "across": v
+      });
       return p.x + " " + p.y;
     };
     return {
@@ -313,7 +381,16 @@ QtObject {
   // of them collide with it (PopoutGeometry).
   function footprint(s, m, w, h) {
     const R = s.filletRadius, back = m.back;
-    const rect = (u, v, along, deep) => rectFrom(s.edge, w, h, back, u, v, along, deep);
+    const rect = (u, v, along, deep) => ScreenEdge.rectFrom({
+        "edge": s.edge,
+        "width": w,
+        "height": h,
+        "back": back,
+        "start": u,
+        "near": v,
+        "length": along,
+        "depth": deep
+      });
     if (s.detached)
       return [boxRect(s, m, w, h)];
     // Attached, the box reaches back to the attach edge
@@ -438,14 +515,30 @@ QtObject {
         });
     }
     const out = pieces.filter(p => p.along > 0 && p.deep > 0).map(p => {
-      const r = rectFrom(s.edge, w, h, back, p.u, p.v, p.along, p.deep);
+      const r = ScreenEdge.rectFrom({
+        "edge": s.edge,
+        "width": w,
+        "height": h,
+        "back": back,
+        "start": p.u,
+        "near": p.v,
+        "length": p.along,
+        "depth": p.deep
+      });
       const piece = Object.assign({}, r, {
         "topLeft": 0,
         "topRight": 0,
         "bottomLeft": 0,
         "bottomRight": 0,
         "cuts": (p.cuts ?? []).filter(c => c.r > 0).map(c => {
-          const at = toItem(s.edge, w, h, back, c.u, c.v);
+          const at = ScreenEdge.toItem({
+            "edge": s.edge,
+            "width": w,
+            "height": h,
+            "back": back,
+            "along": c.u,
+            "across": c.v
+          });
           return {
             "x": at.x - c.r,
             "y": at.y - c.r,
@@ -460,7 +553,14 @@ QtObject {
       const corner = (u, v, radius) => {
         if (!(radius > 0))
           return;
-        const at = toItem(s.edge, w, h, back, u, v);
+        const at = ScreenEdge.toItem({
+          "edge": s.edge,
+          "width": w,
+          "height": h,
+          "back": back,
+          "along": u,
+          "across": v
+        });
         const left = Math.abs(at.x - r.x) < Math.abs(at.x - (r.x + r.width));
         const top = Math.abs(at.y - r.y) < Math.abs(at.y - (r.y + r.height));
         piece[(top ? "top" : "bottom") + (left ? "Left" : "Right")] = radius;
@@ -471,56 +571,14 @@ QtObject {
       corner(p.u + p.along, p.v, p.endNear);
       return piece;
     });
-    return placeRegion(out, dx ?? 0, dy ?? 0, {
+    return Utils.placeRegion(out, {
+      "x": dx ?? 0,
+      "y": dy ?? 0
+    }, {
       "x": 0,
       "y": 0,
       "width": w,
       "height": h
     });
-  }
-
-  /**
-   * Blur region pieces (blurRegion's) moved by `dx`/`dy` and cut to `clip`
-   * ({ x, y, width, height }, null for none), in whole pixels (a region's):
-   * a piece cut short keeps its corners' radii, no bigger than it is.
-   */
-  function placeRegion(pieces, dx, dy, clip) {
-    const out = [];
-    for (const p of pieces) {
-      let x0 = p.x + dx, y0 = p.y + dy, x1 = x0 + p.width, y1 = y0 + p.height;
-      if (clip) {
-        x0 = Math.max(x0, clip.x);
-        y0 = Math.max(y0, clip.y);
-        x1 = Math.min(x1, clip.x + clip.width);
-        y1 = Math.min(y1, clip.y + clip.height);
-      }
-      x0 = Math.floor(x0);
-      y0 = Math.floor(y0);
-      x1 = Math.ceil(x1);
-      y1 = Math.ceil(y1);
-      if (x1 <= x0 || y1 <= y0)
-        continue;
-      const most = Math.floor(Math.min(x1 - x0, y1 - y0) / 2);
-      const radius = r => Math.min(most, Math.round(r ?? 0));
-      out.push({
-        "x": x0,
-        "y": y0,
-        "width": x1 - x0,
-        "height": y1 - y0,
-        "topLeft": radius(p.topLeft),
-        "topRight": radius(p.topRight),
-        "bottomLeft": radius(p.bottomLeft),
-        "bottomRight": radius(p.bottomRight),
-        "cuts": (p.cuts ?? []).map(c => ({
-              "x": Math.round(c.x + dx),
-              "y": Math.round(c.y + dy),
-              "width": Math.round(c.width),
-              "height": Math.round(c.height),
-              "ellipse": c.ellipse === true,
-              "radius": Math.round(c.radius ?? 0)
-            }))
-      });
-    }
-    return out;
   }
 }

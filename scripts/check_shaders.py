@@ -28,7 +28,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SHADERS = [ROOT / "qml/components/surfaces/wallpaper/shaders", ROOT / "qml/components/hosts/popout/shaders"]
+SHADERS = [ROOT / "qml/components/surfaces/wallpaper/shaders", ROOT / "qml/components/hosts/chrome/shaders"]
 # The shading languages Qt Quick asks for (OpenGL (ES), Vulkan, Direct3D,
 # Metal), in a pack Qt 6.4 and later reads
 QSB_ARGS = ["--qt6", "--qsbversion", "64"]

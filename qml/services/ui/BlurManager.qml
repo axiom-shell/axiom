@@ -1,7 +1,7 @@
 pragma Singleton
 import QtQuick
 
-import qs.components.methods
+import qs.components.methods.chrome
 import qs.config
 import qs.services.compositor
 

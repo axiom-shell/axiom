@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import qs.components.methods
+import qs.components.methods.chrome
 
 // Where a box that grows out of a screen edge goes along it: bar popouts,
 // edge popouts (the launcher, OSDs, floating edge menus) and anything else
@@ -55,8 +56,14 @@ QtObject {
   // (`startFillet`/`endFillet`, else `radius`)
   function _filletMargins(s) {
     return {
-      "start": SurfaceOutline.filletMargin(s.stroke, s.startFillet ?? s.radius),
-      "end": SurfaceOutline.filletMargin(s.stroke, s.endFillet ?? s.radius)
+      "start": ChromeEngine.filletMargin({
+        "strokeWidth": s.stroke,
+        "radius": s.startFillet ?? s.radius
+      }).margin,
+      "end": ChromeEngine.filletMargin({
+        "strokeWidth": s.stroke,
+        "radius": s.endFillet ?? s.radius
+      }).margin
     };
   }
 
@@ -170,7 +177,10 @@ QtObject {
       return root._offPills(s, modes[0], modes[0] === "merged" ? !!s.straightMerged : !!s.straight);
     if (modes[0] === "between") {
       const free = root._offPills(s, "between", !!s.straightMerged);
-      if (root._clearOf(pills, free, SurfaceOutline.filletMargin(s.stroke, s.radius) * 2, s.merge ?? 0))
+      if (root._clearOf(pills, free, ChromeEngine.filletMargin({
+        "strokeWidth": s.stroke,
+        "radius": s.radius
+      }).margin * 2, s.merge ?? 0))
         return free;
     }
     return root._onPill(s, pills, root.pillAt(pills, s.centre, true), !s.island);
@@ -284,24 +294,10 @@ QtObject {
   }
 
   /**
-   * Where a stroke hole lies across a stroke, wherever a copy draws it
-   * (every stroke-hole publisher reads it): the stroke's own width and the
-   * anti-aliased fringe a pixel either side. `from` is the stroke's edge at
-   * the smaller coordinate across it, as px; `start` is where the hole
-   * begins across, `size` how wide it is. Along the stroke: strokeHoleAlong.
-   */
-  function strokeHoleAcross(from, strokeWidth) {
-    return {
-      "start": from - 1,
-      "size": strokeWidth + 2
-    };
-  }
-
-  /**
    * Where a stroke hole lies along a stroke: the span the covering
    * surface runs over (`start`, `end`), run on a pixel past an end of the
    * stroked box (`boxStart`, `boxEnd`) it reaches, the anti-aliased
-   * fringe strokeHoleAcross takes across: there the covering surface's
+   * fringe ChromeEngine.strokeHoleAcross takes across: there the covering surface's
    * wall runs on from the box's own and draws that fringe itself. An end
    * with no wall (a joined end) passes -Infinity or Infinity. Returns
    * { start, end }.

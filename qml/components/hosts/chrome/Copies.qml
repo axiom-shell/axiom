@@ -9,8 +9,9 @@ import qs.components.reusable
 
 // A copy of each of `shapes`, one slot per shape in a keyed model (by
 // `BlurShape.uid`), so a shape coming or going adds or removes only its own.
-// BlurBackingWindow makes its colour, alpha and outline copies of it, and
-// tests-layout/tst_ChromeComposite draws through the same file.
+// ChromeDrawing makes the colour and alpha copies of it, BlurBackingWindow
+// its outline copies, and tests-layout/tst_ChromePixels draws through the
+// same files.
 Item {
   id: root
   required property var shapes

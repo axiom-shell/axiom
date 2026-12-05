@@ -429,10 +429,6 @@ class CheckStructure(unittest.TestCase):
          "Reach.qml needs qs.components.lonely, which no file reached from shell.qml imports"),
         # (Reach is also no OverlayView type and nothing uses it: the warning below)
         ("qml/services/Direct.qml", qml(), "qml/services/Direct.qml: directly in services/"),
-        ("qml/shell/Holed.qml", qml("// HoledItem\n    Item {}"), "qml/shell/Holed.qml:6: HoledItem or shadowHoles"),
-        ("qml/shell/Copy.qml", qml("HoledCopy {}"), "qml/shell/Copy.qml: uses HoledCopy"),
-        ("qml/shell/Shadow.qml", qml("OutsideShadow {}"), "qml/shell/Shadow.qml: uses OutsideShadow"),
-        ("qml/shell/Clear.qml", qml("property bool b: Appearance.translucent"), "qml/shell/Clear.qml: uses translucent"),
         ("qml/shell/Blur.qml", qml("BlurShape {\n      shown: true\n    }"), "qml/shell/Blur.qml:6: a BlurShape whose `shown:` doesn't read `backed`"),
         ("qml/shell/Handler.qml", qml("IpcHandler {}"), "qml/shell/Handler.qml: an IpcHandler"),
         ("qml/shell/OptCall.qml", qml("function f(x, k) { return x[k]?.() }"), "an optional call on a computed member"),
@@ -552,9 +548,8 @@ class CheckStructure(unittest.TestCase):
         'PanelWindow {\n      id: win\n      readonly property string layerNamespace: "axiom-bar"\n'
         '      WlrLayershell.layer: slot.layer\n      WlrLayershell.namespace: win.layerNamespace\n'
         '      LayerSlot {\n        id: slot\n      }\n    }'))
-    # What the check must say about the schema and the allowlist edits below (and Reach)
+    # What the check must say about the schema edits below (and Reach)
     EDITS = [
-        "chrome-drawing-allowlist.json: qml/services/core/Gone.qml no longer uses HoledCopy",
         "qml/components/views/Reach/: not a OverlayView type and not used anywhere",
         "BarWidget type 'Ghost' has no qml/components/surfaces/bar/widgets/Ghost/Ghost.qml",
         "x-libraryGroup 'Nope' isn't one of the schema's x-libraryGroups",
@@ -607,7 +602,6 @@ class CheckStructure(unittest.TestCase):
                 defs["WeatherWidget"]["x-popoutModule"] = {"type": "WeatherForecast"}
                 del defs["MicrophoneWidget"]["x-popoutModule"]
             edit_json(root / "qml/config/json/config.schema.json", schema)
-            edit_json(root / "scripts/chrome-drawing-allowlist.json", lambda a: a["files"].update({"qml/services/core/Gone.qml": ["HoledCopy"]}))
             edit_json(root / "scripts/ui-local-exceptions.json", lambda a: a["files"].update({
                 "qml/components/views/Gone.qml": {"rules": ["StateLayer"], "reason": "planted"},
                 "qml/components/views/NoReason.qml": {"rules": [], "reason": ""},
@@ -1289,7 +1283,7 @@ def demo_engine(root):
             '  readonly property var rows: [\n    {"id": "kindA", "when": {"kind": "a"}, "then": {"width": 1}, "why": "a is one wide"},\n'
             '    {"id": "kindB", "when": {"kind": "b"}, "then": "wideBox", "why": "b takes the tuned size"}\n  ]\n\n'
             '  readonly property var axes: ({"kind": ["a", "b"]})\n\n'
-            '  function itemsOf(input) {\n    return [input.config.name];\n  }\n\n'
+            '  function itemsOf(input) {\n    const kind = demoKindOf;\n    const style = values.widgetStyle;\n    return [input.config.name];\n  }\n\n'
             '  function boxOf(input) {\n    const {request} = input;\n    if (request.seed) {\n      return demoSeeded(input);\n    }\n'
             '    const row = rows.find(r => r.when.kind === request.kind);\n'
             '    const box = typeof row.then === "string" ? root[row.then](input) : row.then;\n    return {"box": box, "rule": row.id};\n  }\n\n'
@@ -1616,6 +1610,8 @@ class Manifests(unittest.TestCase):
             (root / "scripts" / "patterns.json").write_text("{}")
             code, out = run_check(root, "manifests.py", "--tests-for", "qml/x.qml")
             self.assertEqual((code, out), (0, ""))
+            code, out = run_check(root, "manifests.py", "--pixel-tests")
+            self.assertEqual((code, out), (0, "tests-layout/tst_DemoPixels.qml\n"))
             code, out = run_check(root, "manifests.py", "--other")
             self.assertEqual(code, 2)
             self.assertIn("--tests-for", out)
@@ -1820,6 +1816,33 @@ class CheckEngines(unittest.TestCase):
             self.assertEqual([l for l in lines if absent in l], [], out)
         self.assertEqual(len([l for l in lines if "DEMO-21" in l]), 1, out)
         self.assertEqual([l for l in lines if "lone" in l and "contract" in l], [], out)
+
+    def test_unused_only_path_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, base = demo_repo(tmp)
+            rules = root / "qml/components/methods/demo/DemoRules.qml"
+            rules.write_text(rules.read_text().replace("    const kind = demoKindOf;\n", ""))
+            code, out = run_check(root, "check_engines.py", "--base", base)
+        self.assertEqual(code, 1)
+        unused = [l for l in out.splitlines() if "unused" in l]
+        self.assertEqual(len(unused), 1, out)
+        self.assertTrue(unused[0].startswith("scripts/engines.json: alone demo.alone:qml/components/methods/demo/DemoRules.qml unused: not in the baseline"), out)
+
+    def test_chrome_alone_entries_fail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, base = fixture_repo(tmp, "tests", "docs")
+            self.assertEqual(run_check(root, "check_engines.py", "--base", base), (0, "engines ok\n"))
+            code, out = run_check(root, "check_engines.py", "--base", base, files=[
+                ("qml/shell/Holed.qml", qml("Item {}\n    property var h: HoledItem")),
+                ("qml/shell/Shadow.qml", qml("OutsideShadow {}")),
+                ("qml/shell/Copy.qml", qml("HoledCopy {}")),
+                ("qml/services/ui/Clear.qml", qml("property bool b: Appearance.translucent")),
+                ("qml/shell/Comment.qml", qml("// HoledCopy {}\n    Item {}"))])
+        self.assertEqual(code, 1)
+        self.assertEqual(missed(out, [
+            "qml/shell/Holed.qml: alone", "qml/shell/Shadow.qml: alone", "qml/shell/Copy.qml: alone",
+            "qml/services/ui/Clear.qml: alone"]), [], out)
+        self.assertEqual([l for l in out.splitlines() if "Comment.qml" in l], [], out)
 
     @staticmethod
     def break_shapes(data):
@@ -2521,7 +2544,7 @@ class CheckShaders(unittest.TestCase):
     """scripts/check_shaders.py fails when a shader's .qsb is stale or
     missing, or a .qsb or stamp has no source, in each of its folders."""
 
-    SHADERS = ["qml/components/surfaces/wallpaper/shaders", "qml/components/hosts/popout/shaders"]
+    SHADERS = ["qml/components/surfaces/wallpaper/shaders", "qml/components/hosts/chrome/shaders"]
 
     def test_clean(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -3595,12 +3618,12 @@ class RunTests(unittest.TestCase):
               'exit "${STUB_STATUS:-0}"\n')
         (self.root / "bin/qmltestrunner").chmod(0o755)
 
-    def run_script(self, recording=None, status=0):
+    def run_script(self, recording=None, status=0, names=("X",)):
         env = {**os.environ, "QT_BIN": str(self.root / "bin"), "MARKER": str(self.marker), "STUB_STATUS": str(status)}
         env.pop("AXIOM_RECORDING", None)
         if recording is not None:
             env["AXIOM_RECORDING"] = recording
-        proc = subprocess.run([str(self.root / "scripts/run_tests.sh"), "X"], cwd=self.root, env=env,
+        proc = subprocess.run([str(self.root / "scripts/run_tests.sh"), *names], cwd=self.root, env=env,
                               capture_output=True, text=True)
         return proc.returncode, proc.stdout + proc.stderr
 
@@ -3621,6 +3644,24 @@ class RunTests(unittest.TestCase):
         code, out = self.run_script("fixture", status=1)
         self.assertNotEqual(code, 0, out)
         self.assertFalse(self.marker.exists())
+
+    def test_pixel_runs_under_xvfb(self):
+        write(self.root, "scripts/engines.json", manifest_text(demo_entry()))
+        write(self.root, "tests-layout/tst_DemoPixels.qml", "")
+        write(self.root, "tests-layout/tst_Other.qml", "")
+        write(self.root, "bin/qmltestrunner",
+              '#!/bin/bash\necho "ran $(basename "${@: -1}") scale=${QT_SCALE_FACTOR:-1}"\n')
+        write(self.root, "bin/xvfb-run", '#!/bin/bash\nwhile [ "$1" != -s ]; do shift; done\nshift 2\necho tagged\nexec "$@"\n')
+        for stub in ("qmltestrunner", "xvfb-run"):
+            (self.root / "bin" / stub).chmod(0o755)
+        env = {**os.environ, "PATH": f"{self.root / 'bin'}:{os.environ['PATH']}"}
+        env.pop("GITHUB_ACTIONS", None)
+        for names, expected in ((("DemoPixels",), ["tagged", "ran tst_DemoPixels.qml scale=1", "tagged",
+                                                   "ran tst_DemoPixels.qml scale=1.25"]),
+                                (("Other",), ["ran tst_Other.qml scale=1"])):
+            done = subprocess.run([str(self.root / "scripts/run_tests.sh"), *names], cwd=self.root,
+                                  env={**env, "QT_BIN": str(self.root / "bin")}, capture_output=True, text=True)
+            self.assertEqual(done.stdout.split("\n")[:-1], expected, done.stdout + done.stderr)
 
 
 class FixturesGolden(unittest.TestCase):

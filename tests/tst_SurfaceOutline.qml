@@ -1,6 +1,8 @@
 import QtQuick
 import QtTest
 import qs.components.methods
+import qs.components.methods.bar
+import qs.components.methods.chrome
 
 TestCase {
   name: "SurfaceOutline"
@@ -261,31 +263,11 @@ TestCase {
     compare(SurfaceOutline.metrics(spec({})).startCornerRadius, 27);
   }
 
-  function test_fit_radii() {
-    // Room for both: unchanged
-    compare(SurfaceOutline.fitRadii(60, 28, 27), {
-      "fillet": 28,
-      "corner": 27
-    });
-    // 55 in 33: both by 0.6, meeting in one curve
-    const fit = SurfaceOutline.fitRadii(33, 28, 27);
-    fuzzyCompare(fit.fillet, 16.8, 1e-9);
-    fuzzyCompare(fit.corner, 16.2, 1e-9);
-    // The ratio holds for unequal radii, and no room is none
-    const uneven = SurfaceOutline.fitRadii(10, 30, 10);
-    fuzzyCompare(uneven.fillet, 7.5, 1e-9);
-    fuzzyCompare(uneven.corner, 2.5, 1e-9);
-    compare(SurfaceOutline.fitRadii(-4, 28, 27), {
-      "fillet": 0,
-      "corner": 0
-    });
-  }
-
   function test_attach_fillet_radius_fitted_pill() {
     // A pill 7 deep past a half connector gap (28): room 28 + 7 - 2 = 33,
     // fitted to a fillet of 16.8 and corners of 16.2, which then fit
     // uncapped; a joined end keeps the full fillet
-    const fit = SurfaceOutline.fitRadii(33, 28, 27);
+    const fit = BarLayout.fitRadii(33, 28, 27);
     const s = spec({
       "boxDepth": 7,
       "attachFilletRadius": fit.fillet,
@@ -348,26 +330,6 @@ TestCase {
     compare(natural(12, 26), 15);
     compare(natural(26, 12), 15);
     compare(natural(0, 12), 1);
-  }
-
-  function test_to_item_edges() {
-    // 100 wide, 50 high; u = 10 along, v = 5 away from the edge
-    compare(SurfaceOutline.toItem(ScreenEdge.Top, 100, 50, 0, 10, 5), {
-      "x": 10,
-      "y": 5
-    });
-    compare(SurfaceOutline.toItem(ScreenEdge.Bottom, 100, 50, 0, 10, 5), {
-      "x": 10,
-      "y": 45
-    });
-    compare(SurfaceOutline.toItem(ScreenEdge.Left, 50, 100, 1, 10, 5), {
-      "x": 6,
-      "y": 10
-    });
-    compare(SurfaceOutline.toItem(ScreenEdge.Right, 50, 100, 0, 10, 5), {
-      "x": 45,
-      "y": 10
-    });
   }
 
   function test_footprint_attached_top() {
@@ -572,56 +534,5 @@ TestCase {
     const rect = SurfaceOutline.boxRect(detached, dm, size.width, size.height);
     compare([box[0].x, box[0].y, box[0].width, box[0].height], [rect.x, rect.y, rect.width, rect.height]);
     compare([box[0].topLeft, box[0].topRight, box[0].bottomLeft, box[0].bottomRight], [6, 0, 28, 28]);
-  }
-
-  function test_place_region() {
-    const placed = SurfaceOutline.placeRegion([
-      {
-        "x": 0.5,
-        "y": 0,
-        "width": 10,
-        "height": 10,
-        "topLeft": 8,
-        "cuts": [
-          {
-            "x": 1,
-            "y": 1,
-            "width": 4,
-            "height": 4,
-            "ellipse": true
-          }
-        ]
-      }
-    ], 100, 50, {
-      "x": 100,
-      "y": 50,
-      "width": 6,
-      "height": 100
-    });
-    compare([placed[0].x, placed[0].y, placed[0].width, placed[0].height, placed[0].topLeft], [100, 50, 6, 10, 3]);
-    compare([placed[0].cuts[0].x, placed[0].cuts[0].y], [101, 51]);
-    compare(SurfaceOutline.placeRegion([
-      {
-        "x": 0,
-        "y": 0,
-        "width": 4,
-        "height": 4
-      }
-    ], 0, 0, {
-      "x": 10,
-      "y": 10,
-      "width": 4,
-      "height": 4
-    }), [], "nothing past the clip");
-  }
-
-  function test_fillet_margin() {
-    compare(SurfaceOutline.filletMargin(2, 28), 27);
-    // Too tight a radius for a fillet
-    compare(SurfaceOutline.filletMargin(2, 0), 0);
-    // Rounded up to a whole pixel with an odd stroke
-    compare(SurfaceOutline.filletMargin(1, 26), 26);
-    compare(SurfaceOutline.filletMargin(3, 10), 9);
-    compare(SurfaceOutline.filletMargin(1, 0.4), 0);
   }
 }

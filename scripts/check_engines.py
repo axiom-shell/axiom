@@ -51,7 +51,7 @@ RULES = {
     "shape": "in a facade: an `api` key that isn't a stage or an extra, an `in` key a verb doesn't allow or a required one missing, a function not in the one form (one statement, on one line or as qmlformat writes it); in an engine file: more lines than the file shape allows, a function over 60 lines, an expression with two ternaries",
     "dag": "a cycle in the forward graph (signature edges model -> solve -> drawn, `fedBy`, api `feeds`), in the `$domains` `uses` or among an engine folder's files (a file naming another's stem and `.` or ` {`); an owner or adapter calling two stages of one engine with no edge or `unfed` between them; an edge from a `drawn` node into another stage; a cross-engine `fedBy` or `intakes` entry whose seam isn't a `$seams` row of the manifest, and a `$seams` row between two listed engines with no such entry; an `intakes` rule no row of the engine's rows file names",
     "tables": "the manifest's `tables` entries, and each table in its file: a row with the wrong keys or no `why`, a repeated id, an uncovered or doubled cell, an ordered table without a catch-all, a `\"rule\": \"<id>\"` literal that names no row or function",
-    "alone": "a match of an `alone` entry's regex in a file outside its `only` paths; the key itself not a list",
+    "alone": "a match of an `alone` entry's regex in a file outside its `only` paths, an `only` file that no longer matches it; the key itself not a list",
     "contract": "an engine's rows file: an `api` key or a rule id no row names, a row whose `call` isn't an `api` key, a row with `args`",
     "edit-points": "an `editPoints` symbol that isn't a file or a member of a file the engine holds; the key itself not an object",
     "doc": "the manifest's `doc` file missing",
@@ -586,6 +586,10 @@ def _alone(hits, engines):
             except (re.error, TypeError):
                 hits.add(MANIFEST, "alone", f"{name}.alone:{regex}")
                 continue
+            for only in item.get("only", []):
+                owner = ROOT / only
+                if not owner.is_dir() and not (owner.exists() and pattern.search(qml_modules.blank_comments(owner.read_text()))):
+                    hits.add(MANIFEST, "alone", f"{name}.alone:{only} unused")
             for path in qml_modules.qml_files():
                 f = path.relative_to(ROOT).as_posix()
                 if not path.exists() or any(manifests.within(f, p) for p in item.get("only", [])):

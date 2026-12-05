@@ -4,7 +4,7 @@ import QtQuick
 
 // A window's blur region (BackgroundEffect.blurRegion, where the compositor
 // blurs only what a window asks: supports.blurRegion), from `pieces` in the
-// window's coordinates (SurfaceOutline.blurRegion, placed by placeRegion):
+// window's coordinates (SurfaceOutline.blurRegion, placed by Utils.placeRegion):
 // each a rect with rounded corners, less its own cuts. Modelled by count, so
 // pieces changing as a surface slides update the regions there, never
 // remake them.

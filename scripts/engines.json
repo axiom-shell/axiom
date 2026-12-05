@@ -20,6 +20,9 @@
       "BarTabs",
       "BarRuns"
     ],
+    "uses": [
+      "chrome"
+    ],
     "owners": [
       "qml/services/ui/ScreenEdgeManager.qml",
       "qml/services/ui/BarManager.qml",
@@ -106,6 +109,78 @@
       }
     ]
   },
+  "chrome": {
+    "prefix": "CH",
+    "facade": "ChromeEngine",
+    "folder": "qml/components/methods/chrome",
+    "files": [],
+    "helpers": [],
+    "kits": [
+      "SurfaceOutline"
+    ],
+    "uses": [],
+    "owners": [],
+    "adapters": [],
+    "itemPaths": [
+      "qml/components/hosts/chrome"
+    ],
+    "pluginPaths": [],
+    "tables": {
+      "PaintOrder.ranks": {
+        "kind": "rank"
+      }
+    },
+    "tests": {
+      "rows": "tests/chrome/Rows.js",
+      "golden": {
+        "ChromeMatrix": "tests/chrome/Matrix.js"
+      },
+      "timeline": "",
+      "sweep": [],
+      "pixel": [
+        "tests-layout/tst_ChromePixels.qml"
+      ]
+    },
+    "doc": "docs/dev/popouts.md",
+    "editPoints": {
+      "rule": [
+        "SurfaceOutline",
+        "FrameOutline"
+      ],
+      "output": "ChromeEngine.api",
+      "tuning": "ChromeEngine.tuning"
+    },
+    "alone": [
+      {
+        "regex": "\\b(HoledItem|shadowHoles)\\b",
+        "only": [],
+        "why": "the cutout items are deleted: the one chrome path draws every shape, so no code names them"
+      },
+      {
+        "regex": "\\bHoledCopy\\s*\\{",
+        "only": [
+          "qml/components/hosts/chrome/AttachedSurface.qml",
+          "qml/components/hosts/chrome/Copies.qml"
+        ],
+        "why": "the one chrome path draws a shape's cut-out copy; a surface draws it by giving the chrome path a shape, never with a HoledCopy of its own"
+      },
+      {
+        "regex": "\\bOutsideShadow\\s*\\{",
+        "only": [
+          "qml/components/hosts/chrome/ShapeShadow.qml"
+        ],
+        "why": "the one chrome path draws a shape's outside shadow; a surface gets its shadow from the chrome path, never from an OutsideShadow of its own"
+      },
+      {
+        "regex": "\\bAppearance\\.translucent\\b",
+        "only": [
+          "qml/services/ui/ScreenEdgeManager.qml",
+          "qml/services/ui/WallpaperToneManager.qml"
+        ],
+        "why": "whether the chrome is see-through is decided by these two services alone; everything else reads their results"
+      }
+    ]
+  },
   "placement": {
     "prefix": "PL",
     "facade": "PlacementEngine",
@@ -113,7 +188,9 @@
     "files": [],
     "helpers": [],
     "kits": [],
-    "uses": [],
+    "uses": [
+      "chrome"
+    ],
     "owners": [
       "qml/services/ui/ScreenEdgeManager.qml"
     ],

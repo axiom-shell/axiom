@@ -51,7 +51,7 @@ One row per area doc and the folders it covers.
 | [ui.md](ui.md) | `qml/components/reusable/`, `qml/components/forms/`, `qml/components/views/Settings/`, `qml/config/i18n/`, `qml/assets/` |
 | [engines.md](engines.md) | `qml/components/methods/`, `tests/enginerows/` |
 | [bar.md](bar.md) | `qml/components/surfaces/bar/`, `qml/components/views/BarEditor/` |
-| [popouts.md](popouts.md) | `qml/components/hosts/popout/`, `qml/components/surfaces/menu/` |
+| [popouts.md](popouts.md) | `qml/components/hosts/popout/`, `qml/components/hosts/chrome/`, `qml/components/methods/chrome/`, `qml/components/surfaces/menu/` |
 | [overlay.md](overlay.md) | `qml/components/hosts/overlay/`, `qml/components/content/`, `qml/components/views/` except `Settings/` and `BarEditor/`, `qml/components/hosts/window/PageWindow.qml` |
 | [osd.md](osd.md) | `qml/components/surfaces/osd/`, `tests/osd/` |
 | [surfaces.md](surfaces.md) | `qml/components/surfaces/` except `osd/` and `menu/`, `qml/shell/`, `qml/greeter.qml` |
