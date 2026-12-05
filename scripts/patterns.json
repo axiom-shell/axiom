@@ -310,7 +310,8 @@
       "qml/components/views/base/BaseView.qml",
       "qml/components/views/Settings/Settings.qml",
       "qml/services/apps/CalendarPageState.qml",
-      "qml/services/compositor/KeybindsPageState.qml"
+      "qml/services/compositor/KeybindsPageState.qml",
+      "qml/services/ui/EntryPageState.qml"
     ],
     "doc": "docs/dev/overlay.md",
     "recipe": ".claude/skills/overlay-view/SKILL.md",
