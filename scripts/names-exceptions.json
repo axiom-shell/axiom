@@ -12,6 +12,14 @@
     "rules": ["forward-rename"],
     "reason": "the widget's config key `definition` holds the definition's id; the file's `definition` is the resolved definition record"
   },
+  "EntryDetail.save": {
+    "rules": ["signal-shape"],
+    "reason": "passes the pane's Save through under the name its TitledCard and WorkArea give it, so a page answers one name for one button"
+  },
+  "EntryDetail.reset": {
+    "rules": ["signal-shape"],
+    "reason": "passes the pane's Discard through under the name its TitledCard and WorkArea give it, so a page answers one name for one button"
+  },
   "EntryHome.rectOf": {
     "rules": ["getter-pairs"],
     "reason": "a tile's rect read by its id: `Of` reads an attribute, as the rule says; the noun's `For` half (`GridCanvas.rectFor`, `MonitorManager.rectFor`) is the misnamed one"

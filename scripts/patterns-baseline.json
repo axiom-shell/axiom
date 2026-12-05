@@ -739,11 +739,6 @@
       "cycle:StyledText"
     ]
   },
-  "qml/components/hosts/overlay/ExpandedModule.qml": {
-    "pressable": [
-      "ExpandedModule:MouseArea"
-    ]
-  },
   "qml/components/hosts/overlay/ModuleGrid.qml": {
     "placed": [
       "ModuleGrid:no pattern"
