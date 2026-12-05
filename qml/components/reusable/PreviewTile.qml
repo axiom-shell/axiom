@@ -18,7 +18,9 @@ import qs.components.methods
 // on hover. `clicked` on a click or Space/Enter; `menus` makes a right click
 // `menuRequested(x, y)` (off, the click is left to what is under the tile). `tabStop: false` leaves the Tab stop
 // to a host that moves between tiles itself (ChoiceTiles, which sets `ringed`
-// on the tile its keys are on).
+// on the tile its keys are on). `marked` puts an UnsavedDot after the title
+// (unsaved edits); `dimmed` greys the content like a disabled tile does and
+// still takes clicks (an entry that does nothing yet).
 Surface {
   id: root
 
@@ -34,6 +36,10 @@ Surface {
   // StatusChip's tone for the tag
   property string tagTone: "accent"
   property bool selected: false
+  // Unsaved edits: a dot after the title
+  property bool marked: false
+  // Content greyed, clicks still taken
+  property bool dimmed: false
   property string disabledReason: ""
   // A Component drawn over the title, made once from the build queue (a
   // StreamedLoader with `always`) with `previewProperties` (its root declares
@@ -50,6 +56,7 @@ Surface {
   // The height its content needs (a host may stretch it with `height`)
   readonly property bool card: root.icon !== "" || root.description !== "" || root.tag !== ""
   readonly property bool disabled: root.disabledReason !== ""
+  readonly property bool _faded: root.disabled || root.dimmed
   // The room the caption reserves (its lines, while it is set)
   readonly property real captionRoom: root.caption === "" ? 0 : root.captionLines * captionMetrics.lineSpacing
   readonly property real contentHeight: root.card ? cardRow.implicitHeight + Widget.padding * 2 : (root.previewHeight > 0 ? root.previewHeight + Widget.smallPadding : 0) + Widget.height + root.captionRoom
@@ -93,7 +100,7 @@ Surface {
 
     StyledIcon {
       Layout.alignment: Qt.AlignTop
-      opacity: root.disabled ? Style.opacityDisabled : 1
+      opacity: root._faded ? Style.opacityDisabled : 1
       visible: root.icon !== ""
       text: root.icon
       size: "lg"
@@ -108,12 +115,18 @@ Surface {
 
       RowLayout {
         spacing: Widget.spacing
-        opacity: root.disabled ? Style.opacityDisabled : 1
+        opacity: root._faded ? Style.opacityDisabled : 1
 
         StyledLabel {
           text: root.title
           textFormat: Text.PlainText
           role: "label"
+        }
+
+        UnsavedDot {
+          objectName: "unsavedDot"
+          Layout.alignment: Qt.AlignVCenter
+          shown: root.marked
         }
 
         StatusChip {
@@ -130,7 +143,7 @@ Surface {
         text: root.description
         role: "caption"
         tone: "muted"
-        opacity: root.disabled ? Style.opacityDisabled : 1
+        opacity: root._faded ? Style.opacityDisabled : 1
       }
 
       // Why it can't be picked, not greyed
@@ -162,7 +175,7 @@ Surface {
     visible: !root.card
     anchors.fill: parent
     anchors.margins: Widget.smallPadding / 2
-    opacity: root.disabled ? Style.opacityDisabled : 1
+    opacity: root._faded ? Style.opacityDisabled : 1
 
     Glide on opacity {}
 
@@ -215,6 +228,7 @@ Surface {
     }
 
     StyledLabel {
+      id: previewTitle
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.bottom: parent.bottom
@@ -227,6 +241,14 @@ Surface {
       overflow: "line"
       text: root.title
       textColor: root.selected ? Style.inkAccentContainer.text : Style.inkSurface.text
+    }
+
+    // After the centred title's text, never past the tile
+    UnsavedDot {
+      objectName: "unsavedDot"
+      anchors.verticalCenter: previewTitle.verticalCenter
+      x: Math.min(content.width - width, previewTitle.x + (previewTitle.width + previewTitle.implicitWidth) / 2 + Style.space1)
+      shown: root.marked
     }
 
     StyledText {

@@ -5,7 +5,8 @@ import qs.components.reusable
 
 // PreviewTile's preview look (the layout harness): titles are plain text, a
 // caption reserves its lines so tiles in a row stay even, and a click on the
-// caption is a click on the tile.
+// caption is a click on the tile; `marked` shows the unsaved dot and `dimmed`
+// greys the content while clicks still count.
 TestCase {
   id: root
 
@@ -77,5 +78,45 @@ TestCase {
     tile.clicked.connect(() => clicks++);
     mouseClick(tile, tile.width / 2, tile.height - 4);
     compare(clicks, 1);
+  }
+
+  function dotsOf(tile) {
+    return findAll(tile, it => it.objectName === "unsavedDot");
+  }
+
+  function test_marked_shows_the_dot_in_both_looks() {
+    for (const props of [
+      {},
+      {
+        "icon": "star",
+        "description": "Text"
+      }
+    ]) {
+      const tile = createTemporaryObject(tileComp, root, props);
+      const dots = dotsOf(tile).filter(dot => dot.visible);
+      compare(dots.length, 0, "no dot while unmarked");
+      tile.marked = true;
+      tryVerify(() => dotsOf(tile).some(dot => dot.visible && dot.opacity > 0.99));
+      const dot = dotsOf(tile).find(it => it.visible);
+      const spot = dot.mapToItem(tile, 0, 0);
+      verify(spot.x >= 0 && spot.x + dot.width <= tile.width, "the dot sits inside the tile");
+    }
+  }
+
+  function test_dimmed_greys_the_content_and_still_clicks() {
+    const tile = createTemporaryObject(tileComp, root, {
+      "icon": "star",
+      "description": "Text",
+      "dimmed": true
+    });
+    waitForRendering(tile);
+    const grey = findAll(tile, it => it.opacity === Style.opacityDisabled && it.visible);
+    verify(grey.length > 0, "content is greyed");
+    let clicks = 0;
+    tile.clicked.connect(() => clicks++);
+    mouseClick(tile, tile.width / 2, tile.height / 2);
+    compare(clicks, 1);
+    tile.dimmed = false;
+    compare(findAll(tile, it => it.opacity === Style.opacityDisabled && it.visible).length, 0);
   }
 }

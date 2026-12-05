@@ -11,5 +11,9 @@
   "CustomWidget.widgetId": {
     "rules": ["forward-rename"],
     "reason": "the widget's config key `definition` holds the definition's id; the file's `definition` is the resolved definition record"
+  },
+  "EntryHome.rectOf": {
+    "rules": ["getter-pairs"],
+    "reason": "a tile's rect read by its id: `Of` reads an attribute, as the rule says; the noun's `For` half (`GridCanvas.rectFor`, `MonitorManager.rectFor`) is the misnamed one"
   }
 }
