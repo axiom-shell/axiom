@@ -319,6 +319,10 @@ QtObject {
     root.focusAction = "";
   }
 
+  // The page's view state (CustomWidgetsManager.page): its open widget is
+  // this editor's selection
+  property EntryPageState page
+
   // While the page shows, the selected definition runs
   property bool pageShown: false
   onPageShownChanged: root.testMode = false
@@ -345,14 +349,21 @@ QtObject {
   }
 
   function save() {
+    const edited = root.items.filter((item, index) => root.changed(index)).map(item => item.id);
     if (!_draft.save())
       return false;
+    EditsManager.rememberEdits("CustomWidgets", edited, root.items.map(item => item.id));
     ConfigManager.clearPreview("CustomWidgets");
     return true;
   }
 
+  // Puts the saved definitions back; the open widget's detail closes when
+  // it was never saved
   function reset() {
+    const id = root.selectedId;
     root._load();
+    if (!root.items.some(item => item.id === id))
+      root.page.closeDetail();
   }
 
   function selectDefinition(index) {
@@ -611,6 +622,39 @@ QtObject {
     return !saved || !Utils.deepEqual(saved, item);
   }
 
+  // Where the definition at `index` is placed ("" nowhere), each place once:
+  // never blocks Remove
+  // I18n.tr("Used on {0}")
+  function usedBy(index) {
+    const id = root.items[index]?.id;
+    const names = [];
+    for (const ref of CustomWidgetsManager.widgetRefs) {
+      const name = ref.translate ? I18n.tr(ref.name) : ref.name;
+      if (ref.id === id && !names.includes(name))
+        names.push(name);
+    }
+    return names.length > 0 ? I18n.tr("Used on {0}", names.join(", ")) : "";
+  }
+
+  // The ids the home shows, as a JSON list: the search (by name), the `use`
+  // chips, then the sort (`page.sortBy`: "edited", "name" or "used"). A
+  // string only notifies when it changes. Empty while the page is hidden,
+  // which also keeps the edit times unread until then
+  readonly property string _visibleKey: {
+    if (!root.pageShown)
+      return "[]";
+    const refs = CustomWidgetsManager.widgetRefs;
+    const used = def => refs.filter(ref => ref.id === def.id).length;
+    const nameOf = def => def.name;
+    const found = LibraryOrder.filtered(root.items, root.page.query, nameOf, () => "");
+    const chips = root.page.filters.use ?? [];
+    const shown = found.filter(def => CustomWidgetData.usePasses(CustomWidgetData.kindOf(def), used(def), chips));
+    const times = root.page.sortBy === "edited" ? EditsManager.editTimesOf("CustomWidgets") : ({});
+    const ordered = root.page.sortBy === "name" ? LibraryOrder.sorted(shown, nameOf) : LibraryOrder.ranked(shown, root.page.sortBy === "used" ? used : def => times[def.id] ?? 0, nameOf);
+    return JSON.stringify(ordered.map(def => def.id));
+  }
+  readonly property var visibleIds: JSON.parse(root._visibleKey)
+
   // A new definition (from `preset`, a partial definition, when given),
   // selected; `translate` false keeps its texts (an import's)
   function add(preset, translate) {
@@ -770,6 +814,8 @@ QtObject {
     const local = root._local();
     if (!local.items[index])
       return;
+    if (index === root.selectedIndex)
+      root.page.closeDetail();
     local.items.splice(index, 1);
     root._apply();
     root.selectDefinition(Math.min(root.selectedIndex, local.items.length - 1));

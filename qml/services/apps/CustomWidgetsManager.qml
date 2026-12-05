@@ -30,7 +30,7 @@ QtObject {
   // id -> { view, matched }: the screen a Go to screen action chose ("" the
   // base) and the screen the condition picked then; CustomWidgetData.pickView
   // holds it until that changes. In memory, per definition
-  readonly property var pages: _pages
+  readonly property var viewChoices: _viewChoices
   // id -> { text, value, exitCode, error, stderr (its last line), exited (a
   // stream that ended with a non-zero exit), at, blocked } of its last
   // output (blocked: its "run only if" command failed)
@@ -60,8 +60,28 @@ QtObject {
   // keeps the last few of the selected definition's
   signal actionRan(string id, var entry)
 
-  // The Custom widgets page's draft and selection
-  readonly property CustomWidgetsEditor editor: CustomWidgetsEditor {}
+  // The Custom widgets page's draft and selection, and its view state (its
+  // open widget is the editor's selection)
+  readonly property CustomWidgetsEditor editor: CustomWidgetsEditor {
+    id: widgetsEditor
+    page: pageState
+  }
+  readonly property EntryPageState page: EntryPageState {
+    id: pageState
+    detailId: widgetsEditor.selectedId
+    sortBy: "edited"
+    selectEntry: id => {
+      const index = widgetsEditor.items.findIndex(def => def.id === id);
+      if (index >= 0)
+        widgetsEditor.selectDefinition(index);
+    }
+  }
+
+  // Where each custom widget is placed: the fields of the config that hold
+  // a widget's id (the schema's `x-ref`s of kind customWidget:
+  // SchemaRefs.sites) and the ids the shown (live) config holds there
+  readonly property var widgetRefSites: SchemaRefs.sites(ConfigManager.configSchema, "customWidget")
+  readonly property var widgetRefs: SchemaRefs.references(ConfigManager.live, root.widgetRefSites)
 
   function acquire(owner, id) {
     if (!id) {
@@ -95,7 +115,7 @@ QtObject {
     const def = CustomWidgetsConfig.definition(id);
     if (!def)
       return;
-    root._clearPage(id);
+    root._clearViewChoice(id);
     if (!def.command)
       return;
     if (root._blocked[id]) {
@@ -111,7 +131,7 @@ QtObject {
     const def = CustomWidgetsConfig.definition(id);
     if (!def)
       return;
-    root._pages = Object.assign({}, root._pages, {
+    root._viewChoices = Object.assign({}, root._viewChoices, {
       [id]: {
         "view": viewId,
         "matched": CustomWidgetData.conditionView(def.module, root._fields[id])
@@ -122,17 +142,17 @@ QtObject {
   // Drops widget `id`'s Go to screen choice once its condition changed its
   // mind (CustomWidgetData.keepChoice)
   function _dropStaleChoice(id, def, fields) {
-    const chosen = root._pages[id];
+    const chosen = root._viewChoices[id];
     if (chosen && CustomWidgetData.keepChoice(def.module, fields, chosen) === null)
-      root._clearPage(id);
+      root._clearViewChoice(id);
   }
 
-  function _clearPage(id) {
-    if (!(id in root._pages))
+  function _clearViewChoice(id) {
+    if (!(id in root._viewChoices))
       return;
-    const next = Object.assign({}, root._pages);
+    const next = Object.assign({}, root._viewChoices);
     delete next[id];
-    root._pages = next;
+    root._viewChoices = next;
   }
 
   // Run the action a bar trigger ("click", "rightClick", "middleClick",
@@ -198,7 +218,7 @@ QtObject {
     if (item.command === "")
       return "no command";
     const fields = root._fields[id];
-    if (fields && CustomWidgetData.actionsFailing(def.module, fields, CustomWidgetData.pickView(def.module, fields, root._pages[id] ?? null).index))
+    if (fields && CustomWidgetData.actionsFailing(def.module, fields, CustomWidgetData.pickView(def.module, fields, root._viewChoices[id] ?? null).index))
       return "failing";
     if (!CustomWidgetData.actionEnabled(fields?.actions, item))
       return "disabled";
@@ -462,7 +482,7 @@ QtObject {
   property var _watching: ({})
   property var _blocked: ({})
   property var _fields: ({})
-  property var _pages: ({})
+  property var _viewChoices: ({})
   property var _outputs: ({})
   property var _history: ({})
   property var _seen: ({})
@@ -520,8 +540,8 @@ QtObject {
     root._inFlight = keepIn(root._inFlight, shown);
     root._pending = keepIn(root._pending, shown);
     root._scheduleHold();
-    root._pages = Object.keys(root._pages).filter(id => CustomWidgetsConfig.definition(id)).reduce((m, id) => {
-      m[id] = root._pages[id];
+    root._viewChoices = Object.keys(root._viewChoices).filter(id => CustomWidgetsConfig.definition(id)).reduce((m, id) => {
+      m[id] = root._viewChoices[id];
       return m;
     }, {});
     root._fields = keep(root._fields);
