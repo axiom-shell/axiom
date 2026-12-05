@@ -191,6 +191,18 @@
     "uses": [
       "chrome"
     ],
+    "fedBy": {
+      "model": [
+        {
+          "from": "bar.model",
+          "seam": "barsPerScreen"
+        },
+        {
+          "from": "bar.solve",
+          "seam": "restPills"
+        }
+      ]
+    },
     "owners": [
       "qml/services/ui/ScreenEdgeManager.qml"
     ],
@@ -213,6 +225,7 @@
     "doc": "docs/dev/popouts.md",
     "editPoints": {
       "rule": [
+        "EdgeBands",
         "SurfaceContext",
         "EdgeAttach"
       ],
@@ -246,5 +259,26 @@
       "tables": {}
     }
   },
-  "$seams": {}
+  "$seams": {
+    "barsPerScreen": {
+      "field": "state.bars",
+      "shape": "the bar record (BarEngine.model bars[])",
+      "rate": "rest",
+      "producer": "bar.model",
+      "consumers": [
+        "placement.model"
+      ],
+      "ruleOwner": "bar"
+    },
+    "restPills": {
+      "field": "state.bars[].restPills",
+      "shape": "[{id, start, end, island}]",
+      "rate": "rest",
+      "producer": "bar.solve",
+      "consumers": [
+        "placement.model"
+      ],
+      "ruleOwner": "bar"
+    }
+  }
 }
