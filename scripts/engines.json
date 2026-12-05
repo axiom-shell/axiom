@@ -20,6 +20,9 @@
       "BarTabs",
       "BarRuns"
     ],
+    "uses": [
+      "chrome"
+    ],
     "owners": [
       "qml/services/ui/ScreenEdgeManager.qml",
       "qml/services/ui/BarManager.qml",
@@ -106,6 +109,40 @@
       }
     ]
   },
+  "chrome": {
+    "prefix": "CH",
+    "facade": "ChromeEngine",
+    "folder": "qml/components/methods/chrome",
+    "files": [],
+    "helpers": [],
+    "kits": [],
+    "uses": [],
+    "owners": [],
+    "adapters": [],
+    "itemPaths": [],
+    "pluginPaths": [],
+    "tables": {
+      "PaintOrder.ranks": {
+        "kind": "rank"
+      }
+    },
+    "tests": {
+      "rows": "tests/chrome/Rows.js",
+      "golden": {},
+      "timeline": "",
+      "sweep": [],
+      "pixel": []
+    },
+    "doc": "docs/dev/popouts.md",
+    "editPoints": {
+      "rule": [
+        "SurfaceOutline",
+        "FrameOutline"
+      ],
+      "output": "ChromeEngine.api",
+      "tuning": "ChromeEngine.tuning"
+    }
+  },
   "placement": {
     "prefix": "PL",
     "facade": "PlacementEngine",
@@ -113,7 +150,9 @@
     "files": [],
     "helpers": [],
     "kits": [],
-    "uses": [],
+    "uses": [
+      "chrome"
+    ],
     "owners": [
       "qml/services/ui/ScreenEdgeManager.qml"
     ],

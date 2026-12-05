@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import qs.components.methods
 
 // The outline of a surface that grows out of an edge (AttachedSurface): a
 // content box joined to the attach edge by two concave fillets, or a plain
@@ -56,7 +57,38 @@ QtObject {
   // content; the arc keeps its place, a straight run of under a pixel
   // leading into it
   function filletMargin(stroke, radius) {
-    return radius < stroke / 2 ? 0 : Math.ceil(radius - stroke / 2);
+    return root.tooTightForFillet({
+      "strokeWidth": stroke,
+      "radius": radius
+    }) ? 0 : Math.ceil(radius - stroke / 2);
+  }
+
+  // Whether a radius is under half the stroke: too tight for a fillet, so
+  // the walls run straight into what they attach to
+  function tooTightForFillet(input) {
+    const {
+      strokeWidth,
+      radius
+    } = input;
+    return radius < strokeWidth / 2;
+  }
+
+  // The room a side wall's fillet takes, on whole pixels (ChromeEngine.filletMargin):
+  // `{ margin, rule }`
+  function filletMarginOnWholePixel(input) {
+    const {
+      strokeWidth,
+      radius
+    } = input;
+    if (root.tooTightForFillet(input))
+      return {
+        "margin": 0,
+        "rule": "tooTightForFillet"
+      };
+    return {
+      "margin": root.filletMargin(strokeWidth, radius),
+      "rule": "filletMarginOnWholePixel"
+    };
   }
 
   // Everything derived from a spec, in edge-local coordinates

@@ -7,6 +7,7 @@ import qs.config
 import qs.services.compositor
 import qs.services.ui
 import qs.components.methods
+import qs.components.methods.chrome
 import qs.components.hosts.window
 
 // A popout that slides out of a screen edge and joins the screen border

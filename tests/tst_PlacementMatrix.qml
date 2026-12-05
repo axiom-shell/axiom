@@ -3,6 +3,7 @@ import QtTest
 import qs.components.methods
 import qs.components.methods.placement
 import qs.components.methods.bar
+import qs.components.methods.chrome
 import "bar/Fixtures.js" as BarFixtures
 import "placement/Fixtures.js" as Fixtures
 import "placement/PlacementMatrix.js" as Matrix

@@ -2,8 +2,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 import qs.config
-import qs.components.methods
 import qs.components.methods.menu
+import qs.components.methods.chrome
 import qs.components.reusable
 import qs.components.hosts.popout
 

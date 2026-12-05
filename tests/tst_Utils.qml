@@ -538,7 +538,7 @@ TestCase {
 
   function test_cut_rule_has_one_place() {
     // The holes' cut is Utils.subtractHoles: no other file calls insetUnion
-    for (const path of ["qml/components/methods/FrameOutline.qml", "qml/components/reusable/HoledCopy.qml"]) {
+    for (const path of ["qml/components/methods/chrome/FrameOutline.qml", "qml/components/reusable/HoledCopy.qml"]) {
       const source = files.text(path);
       verify(source.indexOf("insetUnion(") < 0, path);
       verify(source.indexOf("Utils.subtractHoles(") >= 0, path);

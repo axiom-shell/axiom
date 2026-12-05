@@ -2,6 +2,7 @@ import QtQuick
 import QtTest
 import qs.components.methods
 import qs.components.methods.placement
+import qs.components.methods.chrome
 import "flat/SurfaceContext.js" as Rows
 
 TestCase {

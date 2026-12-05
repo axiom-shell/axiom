@@ -111,6 +111,8 @@ This doc holds what spans them: how each end meets what is there, where a box go
 ## Engines and patterns
 Placement is an engine: `PlacementEngine` in `methods/placement/` (`SurfaceContext`, `EdgeAttach`, `FreeMenuPlace`, `ToastMotion`), its rows `tests/placement/Rows.js` and its golden `PlacementMatrix` in its `scripts/engines.json` entry. Its known gaps are in the facade's purpose comment (`qml/components/methods/placement/PlacementEngine.qml`). `SurfaceContext` also keeps its `$flat` entry, with rows `tests/flat/SurfaceContext.js` run by `tst_SurfaceContext`; its purpose comment states its rules. The menu's hosting rules are `methods/menu/MenuHosting`.
 
+Chrome is an engine too: `ChromeEngine` in `methods/chrome/` (`SurfaceOutline`, `FrameOutline`, `PaintOrder`, `BackingRule`), its rows `tests/chrome/Rows.js` in its `scripts/engines.json` entry; for now it has one extra, `filletMargin`. Its known gaps are in the facade's purpose comment (`qml/components/methods/chrome/ChromeEngine.qml`).
+
 ## Testing
 Checks for fullscreen and layer changes: [testing.md](testing.md) › Popout and layering checks.
 Today's placement is recorded in `tst_PlacementMatrix` (`tests/placement/PlacementMatrix.js`), re-recorded only through `fixtures.py golden PlacementMatrix --allow <file>`.

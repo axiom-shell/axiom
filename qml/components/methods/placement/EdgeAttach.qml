@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import qs.components.methods
+import qs.components.methods.chrome
 
 // Where a box that grows out of a screen edge goes along it: bar popouts,
 // edge popouts (the launcher, OSDs, floating edge menus) and anything else

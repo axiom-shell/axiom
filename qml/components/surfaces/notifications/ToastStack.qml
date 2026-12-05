@@ -10,6 +10,7 @@ import qs.services.system
 import qs.services.ui
 import qs.components.methods
 import qs.components.methods.placement
+import qs.components.methods.chrome
 import qs.components.hosts.popout
 import qs.components.hosts.window
 import qs.components.reusable

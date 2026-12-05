@@ -3,6 +3,7 @@ import QtTest
 import qs.components.hosts.popout
 import qs.components.methods
 import qs.components.methods.placement
+import qs.components.methods.chrome
 import qs.components.reusable
 import qs.config
 import qs.services.core

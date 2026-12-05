@@ -1,7 +1,27 @@
 {
+  "qml/components/hosts/popout/AttachedSurface.qml": {
+    "facade-only": [
+      "_m:SurfaceOutline",
+      "_m:SurfaceOutline#2",
+      "_natural:SurfaceOutline",
+      "blurPieces:SurfaceOutline",
+      "depthFor:SurfaceOutline",
+      "depthFor:SurfaceOutline#2",
+      "depthFor:SurfaceOutline#3",
+      "fillPath:SurfaceOutline",
+      "footprint:SurfaceOutline",
+      "rectFrom:SurfaceOutline",
+      "strokePath:SurfaceOutline"
+    ]
+  },
   "qml/components/hosts/popout/BarPopouts.qml": {
     "facade-only": [
       "_growth:EdgeAttach"
+    ]
+  },
+  "qml/components/hosts/popout/BlurShape.qml": {
+    "facade-only": [
+      "paintRank:PaintOrder"
     ]
   },
   "qml/components/hosts/popout/EdgePlacement.qml": {
@@ -24,6 +44,14 @@
       "EdgePopout:Qt.callLater",
       "_jump:Qt.callLater",
       "_snap:Qt.callLater"
+    ],
+    "facade-only": [
+      "paintRank:PaintOrder"
+    ]
+  },
+  "qml/components/hosts/popout/EdgeSurface.qml": {
+    "facade-only": [
+      "paintRank:PaintOrder"
     ]
   },
   "qml/components/hosts/popout/PillBarJoin.qml": {
@@ -60,6 +88,7 @@
     ],
     "facade-only": [
       "SubPopout:EdgeAttach",
+      "SubPopout:PaintOrder",
       "SubPopout:SurfaceContext"
     ]
   },
@@ -73,7 +102,38 @@
       "SwitchStill:Qt.callLater"
     ]
   },
+  "qml/components/methods/bar/BarLayout.qml": {
+    "facade-only": [
+      "_endMarginOf:SurfaceOutline",
+      "_pillRadiiOf:SurfaceOutline"
+    ]
+  },
+  "qml/components/methods/chrome/FrameOutline.qml": {
+    "shape": [
+      "cornerCovered:ternary",
+      "framePath:ternary",
+      "framePath:ternary#2"
+    ]
+  },
+  "qml/components/methods/chrome/SurfaceOutline.qml": {
+    "shape": [
+      "SurfaceOutline:lines",
+      "_outline:ternary",
+      "blurRegion:lines",
+      "blurRegion:ternary",
+      "blurRegion:ternary#2",
+      "blurRegion:ternary#3",
+      "fillPath:ternary",
+      "metrics:ternary",
+      "metrics:ternary#2"
+    ]
+  },
   "qml/components/methods/placement/EdgeAttach.qml": {
+    "facade-only": [
+      "_filletMargins:SurfaceOutline",
+      "_filletMargins:SurfaceOutline#2",
+      "place:SurfaceOutline"
+    ],
     "shape": [
       "_islandReach:ternary",
       "_offPills:ternary",
@@ -89,6 +149,13 @@
     ]
   },
   "qml/components/methods/placement/SurfaceContext.qml": {
+    "facade-only": [
+      "overBars:SurfaceOutline",
+      "overBars:SurfaceOutline#2",
+      "overBars:SurfaceOutline#3",
+      "ownFilletMargin:SurfaceOutline",
+      "submenuPlace:SurfaceOutline"
+    ],
     "shape": [
       "SurfaceContext:lines",
       "_attachFor:ternary",
@@ -117,6 +184,10 @@
       "BarContainer:EdgeAttach#2",
       "BarContainer:EdgeAttach#3",
       "BarContainer:EdgeAttach#4",
+      "BarContainer:PaintOrder",
+      "BarContainer:PaintOrder#2",
+      "BarContainer:PaintOrder#3",
+      "BarContainer:PaintOrder#4",
       "_joinStretch:EdgeAttach",
       "_solidJoinOf:SurfaceContext",
       "borderOpening:SurfaceContext",
@@ -128,11 +199,45 @@
       "CornerMerge:SurfaceContext"
     ]
   },
+  "qml/components/surfaces/border/BorderPanel.qml": {
+    "facade-only": [
+      "screenStrokePieces:FrameOutline",
+      "stripStroke:FrameOutline"
+    ]
+  },
+  "qml/components/surfaces/border/RoundedBorders.qml": {
+    "facade-only": [
+      "RoundedBorders:FrameOutline",
+      "RoundedBorders:FrameOutline#2",
+      "RoundedBorders:FrameOutline#3",
+      "RoundedBorders:FrameOutline#4",
+      "RoundedBorders:PaintOrder",
+      "blurPieces:FrameOutline",
+      "cornerSize:FrameOutline",
+      "framePath:FrameOutline"
+    ]
+  },
+  "qml/components/surfaces/dock/DockWindow.qml": {
+    "facade-only": [
+      "DockWindow:SurfaceOutline"
+    ]
+  },
   "qml/components/surfaces/menu/FreeMenu.qml": {
     "facade-only": [
       "_free:SurfaceContext",
       "place:FreeMenuPlace",
       "spot:FreeMenuPlace"
+    ]
+  },
+  "qml/components/surfaces/menu/IntegratedEdgeMenu.qml": {
+    "facade-only": [
+      "IntegratedEdgeMenu:PaintOrder",
+      "IntegratedEdgeMenu:PaintOrder#2"
+    ]
+  },
+  "qml/components/surfaces/menu/MenuTile.qml": {
+    "facade-only": [
+      "MenuTile:PaintOrder"
     ]
   },
   "qml/components/surfaces/notifications/ToastItem.qml": {
@@ -143,6 +248,8 @@
   },
   "qml/components/surfaces/notifications/ToastStack.qml": {
     "facade-only": [
+      "ToastStack:PaintOrder",
+      "ToastStack:PaintOrder#2",
       "ToastStack:SurfaceContext",
       "_offsets:ToastMotion",
       "_pickSlideEdge:ToastMotion",
@@ -161,6 +268,11 @@
       "withAutoColors:BarAutoFields"
     ]
   },
+  "qml/services/ui/BlurManager.qml": {
+    "facade-only": [
+      "backsOn:BackingRule"
+    ]
+  },
   "qml/services/ui/MenuManager.qml": {
     "facade-only": [
       "storePosition:FreeMenuPlace"
@@ -176,6 +288,12 @@
       "endsOptions:BarEnrich",
       "stackOn:BarStacks",
       "surfaceEnd:SurfaceContext"
+    ]
+  },
+  "qml/shell/BlurBackingWindow.qml": {
+    "facade-only": [
+      "_piecesOf:SurfaceOutline",
+      "_piecesOf:SurfaceOutline#2"
     ]
   },
   "tests/placement/Rows.js": {

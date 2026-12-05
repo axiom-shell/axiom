@@ -5,6 +5,7 @@ import QtQuick.Shapes
 import qs.config
 import qs.components.reusable
 import qs.components.methods
+import qs.components.methods.chrome
 
 // The shared "grows out of an edge" shape used by bar popouts, screen-edge
 // popouts and bar pills: a content box joined to the attach edge by two

@@ -101,7 +101,7 @@ for f in "${changed[@]}"; do
   # Files tst_EngineTrace loads besides its own
   qml/services/core/IpcTarget.qml | tests-layout/stubs/qs/services/core/BackendManager.qml) tests+=(EngineTrace) ;;&
   # The root and bar helpers the placement golden runs (the manifest maps the placement folder's)
-  qml/components/methods/SurfaceOutline.qml | qml/components/methods/PopoutGeometry.qml | qml/components/methods/ScreenEdge.qml | qml/components/methods/bar/*.qml) tests+=(PlacementMatrix) ;;&
+  qml/components/methods/chrome/SurfaceOutline.qml | qml/components/methods/PopoutGeometry.qml | qml/components/methods/ScreenEdge.qml | qml/components/methods/bar/*.qml) tests+=(PlacementMatrix) ;;&
   # (`*` crosses `/`: a domain helper under methods/<domain>/ matches too)
   qml/components/methods/*.qml)
     name="$(basename "$f" .qml)"

@@ -4,6 +4,7 @@ import QtQuick
 import qs.config
 import qs.components.reusable
 import qs.components.methods
+import qs.components.methods.chrome
 
 // An AttachedSurface growing out of a screen edge, wired from its
 // EdgePlacement (`geometry`) and, for a host with submenus, its

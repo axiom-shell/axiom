@@ -1,7 +1,7 @@
 pragma Singleton
 
 import QtQuick
-import qs.components.methods
+import qs.components.methods.chrome
 
 // The bar's rest layout, composed from BarSectionLayout, BarSections,
 // BarSizes and BarPills (restLayoutOf). It holds `restLayoutOf`, which finds

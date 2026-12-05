@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import qs.components.methods
+import qs.components.methods.chrome
 
 // The painter's order of the backing window's shapes (PaintOrder)
 TestCase {
