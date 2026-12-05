@@ -2,13 +2,21 @@ pragma Singleton
 import QtQuick
 
 // Stand-in for the shell's EditsManager in the layout harness: the number
-// field tells it about typing; here that does nothing.
+// field tells it about typing and ScrollMemory asks where a list was left;
+// here that does nothing (every list starts at the top).
 QtObject {
   // The editor libraries' A-Z / By category choice
   property bool libraryGrouped: true
 
   function setLibraryGrouped(value) {
     libraryGrouped = value;
+  }
+
+  function scrollOf(key) {
+    return 0;
+  }
+
+  function rememberScroll(key, y) {
   }
 
   function holdTyping(item, window) {
