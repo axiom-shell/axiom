@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import qs.components.methods.bar
+import qs.components.methods.placement
 import "bar/Fixtures.js" as Fixtures
 
 TestCase {
@@ -205,8 +206,8 @@ TestCase {
           "depth": pillGeo.depth
         })], opts);
       const name = opts.border ? "border on" : "border off";
-      compare(BarStacks.stackEdgeOf([solid], opts).reserved, 35, name);
-      compare(BarStacks.stackEdgeOf([pills], opts).reserved, 35, name);
+      compare(EdgeBands.stackEdgeOf([solid], opts).reserved, 35, name);
+      compare(EdgeBands.stackEdgeOf([pills], opts).reserved, 35, name);
       compare(solid.outer + solidGeo.crossStart, 4, name);
       compare(pills.outer + pillGeo.crossStart, 4, name);
       compare(solid.frame, pills.frame, name);
@@ -278,8 +279,8 @@ TestCase {
     // left edge (its start) and right edge (its end)
     const windowsAt = (bars, opts) => {
       const placed = BarEnds.withEnds(bars, opts);
-      const left = BarStacks.stackEdgeOf(placed.filter(b => b.left), opts).reserved + opts.gapsOut.left;
-      const right = BarStacks.stackEdgeOf(placed.filter(b => b.right), opts).reserved + opts.gapsOut.right;
+      const left = EdgeBands.stackEdgeOf(placed.filter(b => b.left), opts).reserved + opts.gapsOut.left;
+      const right = EdgeBands.stackEdgeOf(placed.filter(b => b.right), opts).reserved + opts.gapsOut.right;
       return [left, right];
     };
     // Where the line lies by the bar's ends: its window's start (past its

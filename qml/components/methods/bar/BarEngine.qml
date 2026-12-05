@@ -26,7 +26,7 @@ import QtQuick
 // by the configured reserve, zones by the effective one.
 //
 // Known gaps: requests are pushed (BarContainer.setRequest); the owner keeps
-// placement helpers (ScreenEdgeManager.edgesFor, stackOn, edgeOn, barStartOn).
+// placement helpers (ScreenEdgeManager.innerBarsOn, stackOn, edgeOn, barStartOn).
 QtObject {
   id: root
 

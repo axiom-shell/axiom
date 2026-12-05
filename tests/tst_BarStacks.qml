@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import qs.components.methods.bar
+import qs.components.methods.placement
 import "bar/Fixtures.js" as Fixtures
 
 // BarStacks' pure rules: where each bar on an edge lies in its stack, what it
@@ -12,7 +13,7 @@ TestCase {
     return BarEnds.withEnds(bars, opts);
   }
   function edge(bars, name, opts) {
-    return BarStacks.stackEdgeOf(BarStacks.stacksOn(placed(bars, opts), "DP-1")[name], opts);
+    return EdgeBands.stackEdgeOf(BarStacks.stacksOn(placed(bars, opts), "DP-1")[name], opts);
   }
 
   function test_a_lone_bar_places_as_before() {

@@ -203,6 +203,7 @@
         }
       ]
     },
+    "feeder": "ScreenEdgeManager.placementEnv",
     "owners": [
       "qml/services/ui/ScreenEdgeManager.qml"
     ],
@@ -229,6 +230,7 @@
         "SurfaceContext",
         "EdgeAttach"
       ],
+      "input": "ScreenEdgeManager.placementEnv",
       "output": "PlacementEngine.api",
       "consumer": "EdgePlacement",
       "tuning": "PlacementEngine.tuning"

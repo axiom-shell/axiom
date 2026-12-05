@@ -222,14 +222,7 @@
   },
   "qml/services/ui/ScreenEdgeManager.qml": {
     "facade-only": [
-      "awayOn:BarStacks",
-      "barStartOn:BarEnds",
-      "coveredOn:BarStacks",
-      "edgeOn:BarStacks",
-      "edgesFor:BarStacks",
-      "endsOptions:BarEnrich",
-      "stackOn:BarStacks",
-      "surfaceEnd:SurfaceContext"
+      "coveredOn:BarStacks"
     ]
   },
   "tests/placement/Rows.js": {

@@ -93,6 +93,10 @@ QtObject {
   // id the index of its owner in `_arrangedOwners`); replaced only when
   // something moved
   property var rects: ({})
+  // What axiom's own layers reserve on each output ({ [outputName]: { top,
+  // right, bottom, left } }: each output's rects reserved), replaced only
+  // when one changes, not on every frame a popout resizes
+  property var reserved: ({})
   // The owners the pass that made `rects` gave its ids to (id = index)
   property var _arrangedOwners: []
 
@@ -200,6 +204,11 @@ QtObject {
     if (JSON.stringify(next) !== JSON.stringify(root.rects)) {
       root.rects = next;
       root._check.restart();
+      const reserved = {};
+      for (const name in next)
+        reserved[name] = next[name].reserved;
+      if (JSON.stringify(reserved) !== JSON.stringify(root.reserved))
+        root.reserved = reserved;
     }
   }
 

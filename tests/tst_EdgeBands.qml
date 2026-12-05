@@ -5,9 +5,8 @@ import qs.components.methods.placement
 import "bar/Fixtures.js" as BarFixtures
 import "placement/Fixtures.js" as Fixtures
 
-// EdgeBands: a screen's scene, edge by edge. stackEdgeOf is held against the
-// bar model's own while both exist; the fixtures are placement/Fixtures.js'
-// models (userBar4, autoHideSolidTop, stripTop, dockBottomLeft, hypr).
+// EdgeBands: a screen's scene, edge by edge. stackEdgeOf is held against
+// literals; the fixtures are placement/Fixtures.js' models (userBar4, autoHideSolidTop, stripTop, dockBottomLeft, hypr).
 TestCase {
   id: root
   name: "EdgeBands"
@@ -58,31 +57,57 @@ TestCase {
   }
 
   function test_stack_edge_of_data() {
-    const fields = ["reserved", "frame", "corner", "strip", "solidZone", "insideTaken", "inner", "facing"];
-    const models = ["userBar4Model", "autoHideSolidTopModel", "stripTopModel"];
-    return [].concat(...models.map(model => fields.map(field => ({
-            "tag": model + " " + field,
-            "model": model,
-            "field": field
-          }))));
+    return [
+      {
+        "tag": "userBar4Model",
+        "model": "userBar4Model",
+        "expected": {
+          "reserved": 46,
+          "frame": 52,
+          "corner": 14,
+          "strip": false,
+          "solidZone": 0,
+          "insideTaken": 32,
+          "inner": "top",
+          "facing": "top"
+        }
+      },
+      {
+        "tag": "autoHideSolidTopModel",
+        "model": "autoHideSolidTopModel",
+        "expected": {
+          "reserved": 0,
+          "frame": 0,
+          "corner": 0,
+          "strip": false,
+          "solidZone": 0,
+          "insideTaken": 0,
+          "inner": null,
+          "facing": "top"
+        }
+      },
+      {
+        "tag": "stripTopModel",
+        "model": "stripTopModel",
+        "expected": {
+          "reserved": 46,
+          "frame": 52,
+          "corner": 14,
+          "strip": false,
+          "solidZone": 0,
+          "insideTaken": 32,
+          "inner": "top",
+          "facing": "top"
+        }
+      }
+    ];
   }
 
   function test_stack_edge_of(data) {
     const input = Fixtures[data.model]();
     const stack = EdgeBands.stacksOn(input.state.bars, "DP-1").top;
-    const options = root._optionsOf(input, stack);
-    compare(EdgeBands.stackEdgeOf(stack, options)[data.field], BarStacks.stackEdgeOf(stack, options)[data.field]);
-  }
-
-  function test_stack_edge_of_user_bar4_values() {
-    const input = Fixtures.userBar4Model();
-    const stack = EdgeBands.stacksOn(input.state.bars, "DP-1").top;
     const edge = EdgeBands.stackEdgeOf(stack, root._optionsOf(input, stack));
-    compare(edge.reserved, 46);
-    compare(edge.frame, 52);
-    compare(edge.corner, 14);
-    compare(edge.inner.id, "top");
-    compare(edge.facing.id, "top");
+    Object.keys(data.expected).forEach(field => compare(edge[field]?.id ?? edge[field], data.expected[field], field));
   }
 
   function test_bands_menu_zone_lies_at_the_screen_edge_and_shifts_the_bar() {
@@ -305,22 +330,17 @@ TestCase {
     const line = data.border ? 14 : 0;
     Fixtures.edgeNames.forEach(edgeName => {
       const edge = scene.edges[edgeName];
-      const expected = BarStacks.stackEdgeOf([], {
-        "border": data.border,
-        "margin": 14,
-        "away": []
-      });
       compare(edge.stack, []);
       compare(edge.bands, []);
       compare(edge.innerBarId, null);
       compare(edge.facingBarId, null);
       compare(edge.foreign, 0);
-      compare(edge.reserved, expected.reserved);
-      compare(edge.frame, expected.frame);
-      compare(edge.corner, expected.corner);
-      compare(edge.strip, expected.strip);
-      compare(edge.solidZone, expected.solidZone);
-      compare(edge.insideTaken, expected.insideTaken);
+      compare(edge.reserved, line);
+      compare(edge.frame, line);
+      compare(edge.corner, line);
+      compare(edge.strip, false);
+      compare(edge.solidZone, 0);
+      compare(edge.insideTaken, 0);
       compare(edge.frameLine, line);
       compare(edge.cornerLine, line);
       compare(edge.windowsLine, line + 6);

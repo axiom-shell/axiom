@@ -357,45 +357,6 @@ QtObject {
     return spans;
   }
 
-  /**
-   * What an edge's placed stack (placeStack) leaves on it, from its screen
-   * edge, integrated menus not counted: reserved (where windows start,
-   * before gaps_out: the border's margin and every bar's taken space),
-   * frame (the innermost bar's inner side, else the border's), corner
-   * (where the border's rounded inner corner lies: past the reserving
-   * solid bars, its strip on the last; 0 with the border off), strip (the
-   * border's strip lies over a reserving solid bar), solidZone
-   * (what the reserving solid bars reserve, before the border's strip),
-   * insideTaken (what the bars inside the border take, which the
-   * border's corner pieces are pulled back out past), inner (the
-   * innermost bar in place, or null), facing (the innermost reserving
-   * bar, which `reserved` ends at, else the innermost). `options.away`: the
-   * ids of the auto-hiding bars out of place (hidden, or sliding): the
-   * edge is measured as if they were absent (inner, frame), `reserved`
-   * and the rest from the whole stack, a hidden bar reserving nothing
-   * already.
-   */
-  function stackEdgeOf(placed, options) {
-    const margin = options.border ? options.margin : 0;
-    const inPlace = placed.filter(bar => !(options.away ?? []).includes(bar.id));
-    const last = bars => bars.length > 0 ? bars[bars.length - 1] : null;
-    const inner = last(inPlace);
-    const reserving = placed.filter(bar => root.reserves(bar));
-    const sum = (bars, key) => bars.reduce((total, bar) => total + bar[key], 0);
-    const solids = placed.filter(bar => bar.solid && bar.reserveSpace);
-    const solidZone = sum(solids, "zone");
-    return {
-      "reserved": margin + sum(placed, "taken"),
-      "frame": inner ? inner.frame : margin,
-      "corner": options.border ? solidZone + margin : 0,
-      "strip": options.border && solids.length > 0,
-      "solidZone": solidZone,
-      "insideTaken": sum(placed.filter(bar => bar.insideBorder), "taken"),
-      "inner": inner,
-      "facing": last(reserving) ?? last(placed)
-    };
-  }
-
   // Among the enabled bars on its screen edge sharing its namespace (its
   // record's `layerNamespace`: `island` and `islandPills` bars share
   // `axiom-bar-floating`), where a bar maps: `island` before `islandPills`, then in config
