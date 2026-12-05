@@ -90,6 +90,7 @@ Singleton {
   // the whole window), its ext-background-effect. It has an overview of its own (overview) and a
   // window switcher its config binds (compositorSwitcher). No release
   // binds, fullscreen opacity, blur contrast or focus-on-activate switch.
+  // No reservedReport: its outputs' `reserved` is only axiom's own layers.
   // Window rules can't match XWayland or allow tearing.
   // X11 apps run through xwayland-satellite, which niri starts on demand,
   // setting DISPLAY for what it spawns (axiom too, so the apps axiom

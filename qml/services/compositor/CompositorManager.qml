@@ -125,6 +125,8 @@ Singleton {
   //     checked in SwayFX 0.6), so LayerManager counts the move as a new map
   //     and the windows ordered over it map again; niri keeps the window's
   //     place (checked in 26.04)
+  //   `reservedReport`: an output's `reserved` counts every program's layers,
+  //     axiom's own included (Hyprland, sway); niri reports only axiom's own
   //   `blur`: the compositor blurs axiom's translucent surfaces
   //   `blurThreshold`: the blur leaves pixels under Appearance.blurThreshold
   //     out (Hyprland's `ignore_alpha`), so the blur window casts the chrome's
