@@ -7,6 +7,7 @@ import QtQuick
 // one saved, a plan of two steps.
 QtObject {
   readonly property QtObject page: QtObject {
+    property bool presetSheetShown: false
     readonly property var keyMapMods: []
 
     function toggleKeyMapMod(mod) {

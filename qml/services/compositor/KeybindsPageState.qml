@@ -60,6 +60,8 @@ QtObject {
   }
   // The Keybinds page shows the editor instead of the list
   property bool editing: false
+  // The preset sheet over the editor's list is open
+  property bool presetSheetShown: false
 
   // -- The reference (the page's list, the Cheatsheet) --
 
