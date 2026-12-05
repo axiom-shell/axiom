@@ -149,7 +149,37 @@
       ],
       "output": "ChromeEngine.api",
       "tuning": "ChromeEngine.tuning"
-    }
+    },
+    "alone": [
+      {
+        "regex": "\\b(HoledItem|shadowHoles)\\b",
+        "only": [],
+        "why": "the cutout items are deleted: the one chrome path draws every shape, so no code names them"
+      },
+      {
+        "regex": "\\bHoledCopy\\s*\\{",
+        "only": [
+          "qml/components/hosts/chrome/AttachedSurface.qml",
+          "qml/components/hosts/chrome/Copies.qml"
+        ],
+        "why": "the one chrome path draws a shape's cut-out copy; a surface draws it by giving the chrome path a shape, never with a HoledCopy of its own"
+      },
+      {
+        "regex": "\\bOutsideShadow\\s*\\{",
+        "only": [
+          "qml/components/hosts/chrome/ShapeShadow.qml"
+        ],
+        "why": "the one chrome path draws a shape's outside shadow; a surface gets its shadow from the chrome path, never from an OutsideShadow of its own"
+      },
+      {
+        "regex": "\\bAppearance\\.translucent\\b",
+        "only": [
+          "qml/services/ui/ScreenEdgeManager.qml",
+          "qml/services/ui/WallpaperToneManager.qml"
+        ],
+        "why": "whether the chrome is see-through is decided by these two services alone; everything else reads their results"
+      }
+    ]
   },
   "placement": {
     "prefix": "PL",
