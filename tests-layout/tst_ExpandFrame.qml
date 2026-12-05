@@ -56,21 +56,6 @@ TestCase {
     }
   }
 
-  // The box: the descendant Surface that is solid and outlined
-  function boxOf(item) {
-    const walk = it => {
-      if (it.solid === true && it.outlined === true && it.tone !== undefined)
-        return it;
-      for (const child of it.children) {
-        const found = walk(child);
-        if (found)
-          return found;
-      }
-      return null;
-    };
-    return walk(item);
-  }
-
   function make() {
     harness.configure({});
     const scope = createTemporaryObject(frameComp, root);
@@ -83,7 +68,7 @@ TestCase {
   function test_opens_at_the_rect_then_grows_and_settles_once() {
     const scope = make();
     const from = [100, 60, 120, 80];
-    const box = boxOf(scope.frame);
+    const box = harness.boxOf(scope.frame);
     verify(box, "the box");
     scope.frame.open(from);
     compare(box.x, from[0], "starts at the rect: x");
@@ -101,7 +86,7 @@ TestCase {
   function test_children_sit_at_the_grown_place_from_the_first_frame() {
     const scope = make();
     const frame = scope.frame;
-    const box = boxOf(frame);
+    const box = harness.boxOf(frame);
     const checkProbe = when => {
       const at = scope.probe.mapToItem(frame, 0, 0);
       compare(at.x, frame.inset, "child x " + when);
@@ -118,7 +103,7 @@ TestCase {
 
   function test_null_opens_from_the_whole_frame() {
     const scope = make();
-    const box = boxOf(scope.frame);
+    const box = harness.boxOf(scope.frame);
     scope.frame.open(null);
     compare(box.x, 0);
     compare(box.y, 0);
@@ -130,7 +115,7 @@ TestCase {
   function test_collapse_shrinks_into_from_closes_once_and_returns_focus() {
     const scope = make();
     const from = [100, 60, 120, 80];
-    const box = boxOf(scope.frame);
+    const box = harness.boxOf(scope.frame);
     scope.frame.open(from);
     tryCompare(scope, "settledCount", 1);
     verify(scope.frame.activeFocus, "the frame takes the keyboard");
@@ -149,7 +134,7 @@ TestCase {
     scope.frame.open(null);
     tryCompare(scope, "settledCount", 1);
     scope.frame.inset = 40;
-    tryCompare(boxOf(scope.frame), "x", 40);
+    tryCompare(harness.boxOf(scope.frame), "x", 40);
     mouseClick(scope, 10, 10);
     tryCompare(scope, "closedCount", 1);
   }
@@ -166,7 +151,7 @@ TestCase {
 
   function test_the_inside_sink_shows_an_arrow() {
     const scope = make();
-    const box = boxOf(scope.frame);
+    const box = harness.boxOf(scope.frame);
     const sink = box.children.find(child => child.objectName === "insideSink");
     verify(sink, "the inside sink");
     compare(sink.cursorShape, Qt.ArrowCursor);

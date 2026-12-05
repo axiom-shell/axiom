@@ -109,4 +109,16 @@ TestCase {
     verify(!fields.some(it => it.text === "Half"), "the half-typed name is gone");
     verify(fields.some(it => it.text === "Mine"), "the rename field holds the name");
   }
+
+  function test_gone_choice_falls_back_to_the_first_built_in() {
+    KeybindManager.page.presetId = "gone";
+    const sheet = makeSheet();
+    show(sheet);
+    tryVerify(() => sheet.opened);
+    verify(sheet.preset !== null, "a kept id that names nothing falls back");
+    compare(sheet.preset.id, "a");
+    sheet.close();
+    tryVerify(() => !sheet.visible);
+    sheet.destroy();
+  }
 }
