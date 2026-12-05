@@ -214,7 +214,11 @@
       "qml/components/hosts/popout"
     ],
     "pluginPaths": [],
-    "tables": {},
+    "tables": {
+      "EndOutcomes.rows": {
+        "kind": "cell"
+      }
+    },
     "tests": {
       "rows": "tests/placement/Rows.js",
       "golden": {
@@ -225,10 +229,12 @@
     },
     "doc": "docs/dev/popouts.md",
     "editPoints": {
+      "case": "EndOutcomes.rows",
       "rule": [
         "EdgeBands",
         "SurfaceContext",
-        "EdgeAttach"
+        "EdgeAttach",
+        "EndOutcomes"
       ],
       "input": "ScreenEdgeManager.placementEnv",
       "output": "PlacementEngine.api",
