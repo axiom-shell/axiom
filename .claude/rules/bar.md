@@ -14,6 +14,7 @@ paths:
 - **Corners and ends are `methods/bar/BarEnds`' alone** (`ends` on each `ScreenEdgeManager.bars` entry): read the end's `kind`; a new case is a `BarEnds` rule plus a `tst_BarEnds` row.
 - **Widget styles are traits in `methods/bar/BarLook`**: nothing else compares a `widgetStyle` string (`check_engines`: the `bar` entry's `alone` row). Code branches on the look's traits and resolved fields (`barConfig.look`); a schema asks `$bar.<trait>`. A new style is a row in each trait of `BarLookFlags` and `BarLookPaints` (`docs/dev/bar.md` › Adding a widget style).
 - **Colours:** `BarColors` (`resolve`, `foreground`/`background`, memoised `widgetColors`, pulse ladders) and `Style.shadowColor`; nothing under `bar/` outside `look/` reads `Theme`, and a pulse steps along `BarPalette.pulseLadder`, never mixing per frame ([bar](../../docs/dev/bar.md)).
+- **A bar reads what surfaces ask of it by binding**: each is a publisher registered at rest with `BarContainer.setPublisher` (a `PillStretch`), never a push; no publisher reads a drawn rect of the bar it publishes to.
 - Bars and the border never draw over a fullscreen window, and nothing maps a Top window in response to fullscreen.
 - Geometry animates what's drawn, never what's measured.
 - Before changing how surfaces sit on an edge, read `docs/dev/bar.md` › Model and `docs/dev/popouts.md` › Model.

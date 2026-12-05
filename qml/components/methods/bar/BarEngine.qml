@@ -1,31 +1,30 @@
 pragma Singleton
 import QtQuick
 
-// Role: every bar, as the live shell, the bar editor and the palettes run them
-// (pure). Owners: ScreenEdgeManager (`model` per screen, `solve` per bar),
-// BarManager (draft, samples, previews), WallpaperToneManager (palettes).
+// Role: every bar, as the shell, bar editor and palettes run them (pure).
+// Owners: ScreenEdgeManager (`model` per screen, `solve` per bar), BarManager
+// (draft, samples, previews), WallpaperToneManager (palettes).
 //
-// Stages: `model` answers one screen's bars (or the draft, or a lone sample)
-// as records: layout, look, palette, stack place, ends, reserve, window; one
-// stage, as a bar's place and ends read the other bars' kinds and depths.
-// `solve` lays one bar out at rest, `drawn` as this frame draws it. Style
-// layers (docs/dev/bar.md › The style system): `model` runs Look whole
-// (BarLook.resolve), Paint's palette and Auto colours (BarPalette.palette,
-// BarAutoColors.assign) and Shape's per-bar sizes (BarShapes.splitRoom,
-// BarTabs.tabFillet); per-state colours, caps, tabs, outlines and Kit are
-// drawing; Placement is `model` (stacks, ends, zones), `solve` (sections,
-// groups, pills, runs, tabs, a lone preview section), `drawn` (a frame's).
+// Stages: `model` answers a screen's bars (or a draft or sample) as records in
+// one stage, as a bar's place and ends read the other bars' kinds and depths.
+// `solve` lays a bar out at rest, `drawn` as drawn. Style layers
+// (docs/dev/bar.md): `model` runs Look whole (BarLook.resolve), the palette and
+// Auto colours (BarPalette.palette, BarAutoColors.assign), sizes
+// (BarShapes.splitRoom, BarTabs.tabFillet); state colours, caps, tabs,
+// outlines, Kit are drawing. Placement: `model` (stacks, ends, zones), `solve`
+// (sections, groups, pills, runs, tabs, a lone preview section), `drawn` (frames).
 // What a widget style is: BarLook and its trait tables (BarLookFlags,
 // BarLookPaints) alone (engines.json `alone`).
 //
-// Invariants: solid bars first, then pill, island, islandPills
-// and unbacked ones (BarStacks.stackRanks); of one kind, the shorter edge's
-// first. An end meets the frame, the stroke of the bar it makes way for, or
-// is held clear (BarEnds.endRows; each carries its `rule`). A look's traits
-// carry the ids of their rows (`traits.rules`). Stacks, corners and runs go
-// by the configured reserve, zones by the effective one.
+// Invariants: solid bars first, then pill, island, islandPills and unbacked
+// ones (BarStacks.stackRanks); of one kind, the shorter edge's first. An end
+// meets the frame, the stroke of the bar it makes way for, or is held clear
+// (BarEnds.endRows; each carries its `rule`). A look's traits carry the ids of
+// their rows (`traits.rules`). Stacks, corners and runs go by the configured
+// reserve, zones by the effective one.
 //
-// Known gaps: requests are pushed (BarContainer.setRequest); the owner keeps
+// Known gaps: `drawn`'s requests are publishers' transitional `{ stretch,
+// openings, endReaches }` (BarContainer.publishers); the owner keeps
 // placement helpers (ScreenEdgeManager.innerBarsOn, stackOn, edgeOn, barStartOn).
 QtObject {
   id: root
@@ -46,6 +45,7 @@ QtObject {
           "bars.*.zone": "BarStacks.placeStack",
           "bars.*.band": "BarStacks.placeStack",
           "bars.*.reserves": "BarStacks.reservesOf",
+          "bars.*.pillsClosed": "BarStacks.innerPillsCloseOutside",
           "bars.*.rules.reserves": "BarStacks.reservesOf",
           "bars.*.ends": "BarEnds.endsOf",
           "bars.*.ends.*.rule": "BarEnds.endRows",
@@ -81,6 +81,7 @@ QtObject {
           "endStraight": "BarPills.endReaches",
           "stretchedRects": "BarPills.stretchIslands",
           "stretches": "BarPills.shownStretches",
+          "stretches.*.rule": "BarPills.stretchFromRestStart",
           "shapes": "BarPills.shapesOf",
           "tabs": "BarEnds.tabBounds",
           "openings": "BarDrawnLayout.drawnLayoutOf",
@@ -89,6 +90,7 @@ QtObject {
           "accentSpans": "BarDrawnLayout.accentSpans",
           "givingWay": "BarDrawnLayout.coveredGivesWay",
           "rules.pills": "BarDrawnLayout.drawnLayoutOf",
+          "rules.stretches": "BarPills.publishersAllApply",
           "rules.givingWay": "BarDrawnLayout.coveredGivesWay"
         }
       },

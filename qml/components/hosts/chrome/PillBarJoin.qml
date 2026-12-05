@@ -10,8 +10,8 @@ import qs.components.methods.chrome
 
 // A surface's end joining a pill bar on a perpendicular screen edge: its
 // end sits on that bar's far stroke, and the bar's pill at this edge's end
-// runs out along the surface (BarContainer.setRequest's endReach: the end pill
-// stretched, or a stub grown where the bar has none there). Where the
+// runs out along the surface (its `endReach`, published to that bar: the end
+// pill stretched, or a stub grown where the bar has none there). Where the
 // bar's own pill already runs on past the surface's wall (`filleted`),
 // the end curves into its far stroke with a fillet, as into a solid bar's
 // stroke, the pill carried on past the fillet; otherwise the pill (or
@@ -63,10 +63,19 @@ PillStretch {
   readonly property var _wall: root._wallAt(root.joinReach)
   // ...and as drawn, sliding: what the pill and its opening follow
   readonly property var _drawnWall: root._wallAt(root.joinReach - root.hidden)
+  // That bar's pills at rest, in its own px ({ start, length }): the scene's
+  // (the pills it draws are shaped by what publishes to it, this among them)
+  readonly property var _restPills: {
+    const bar = ScreenEdgeManager.sceneOn(root.screen?.name ?? "").barsById[root._window?.barConfig.id ?? ""];
+    return bar ? bar.restPills.map(pill => ({
+          "start": pill.start - bar.restSpan.start,
+          "length": pill.end - pill.start
+        })) : [];
+  }
   // Whether one of the bar's own pills shows past the wall near enough to
   // be carried on past a fillet: the end then curves into it rather than
   // squaring a stub at the wall (EdgeAttach.pillJoinFilleted)
-  readonly property bool filleted: root._wall !== null && EdgeAttach.pillJoinFilleted(root._window.container.groupRects, root._wall, root._atStart, root._radius, root._window.barConfig.mergeGap ?? 0, Appearance.borderWidth)
+  readonly property bool filleted: root._wall !== null && EdgeAttach.pillJoinFilleted(root._restPills, root._wall, root._atStart, root._radius, root._window.barConfig.mergeGap ?? 0, Appearance.borderWidth)
   // Where the joined end covers that bar's far stroke to, as drawn: the
   // fillet's tip, or the wall
   readonly property var _reach: root._drawnWall === null ? null : !root.filleted ? root._drawnWall : root._atStart ? root._drawnWall + root._radius : root._drawnWall - root._radius

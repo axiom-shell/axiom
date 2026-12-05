@@ -50,19 +50,19 @@ var expected = {
     "twoTop/inner/chainEdge-right": "{\"lead\":12,\"trail\":0}"
   },
   "endReaches": {
-    "leftPillsTopTransparent/left/joinedEndStretched": "{\"rects\":[{\"start\":0,\"length\":348,\"startJoined\":true,\"endJoined\":false},{\"start\":900,\"length\":200,\"startJoined\":false,\"endJoined\":true}],\"stretches\":[{\"index\":1,\"start\":900,\"end\":1440,\"endJoined\":true,\"startSquare\":false}],\"startStraight\":false,\"endStraight\":false}",
-    "leftPillsTopTransparent/left/joinedStart": "{\"rects\":[{\"start\":0,\"length\":348,\"startJoined\":true,\"endJoined\":false},{\"start\":900,\"length\":200,\"startJoined\":false,\"endJoined\":true}],\"stretches\":[{\"index\":0,\"start\":0,\"end\":348,\"startJoined\":true,\"endSquare\":false}],\"startStraight\":false,\"endStraight\":false}",
-    "leftPillsTopTransparent/left/noRequest": "{\"rects\":[{\"start\":200,\"length\":300,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"length\":200,\"startJoined\":false,\"endJoined\":false}],\"stretches\":[],\"startStraight\":false,\"endStraight\":false}",
-    "leftPillsTopTransparent/left/reachingNowhere": "{\"rects\":[{\"start\":200,\"length\":300,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"length\":200,\"startJoined\":false,\"endJoined\":false}],\"stretches\":[],\"startStraight\":false,\"endStraight\":false}",
-    "leftPillsTopTransparent/left/straightSquare": "{\"rects\":[{\"start\":200,\"length\":300,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"length\":200,\"startJoined\":false,\"endJoined\":false}],\"stretches\":[{\"index\":0,\"start\":0,\"end\":700,\"startJoined\":true,\"endSquare\":true}],\"startStraight\":true,\"endStraight\":false}",
-    "leftPillsTopTransparent/left/stubBothEnds": "{\"rects\":[{\"start\":0,\"length\":24,\"startJoined\":true,\"endJoined\":false},{\"start\":200,\"length\":300,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"length\":200,\"startJoined\":false,\"endJoined\":false},{\"start\":1416,\"length\":24,\"startJoined\":false,\"endJoined\":true}],\"stretches\":[{\"index\":0,\"start\":0,\"end\":60,\"startJoined\":true,\"endSquare\":false},{\"index\":3,\"start\":1300,\"end\":1440,\"endJoined\":true,\"startSquare\":false}],\"startStraight\":false,\"endStraight\":false}",
-    "twoTop/inner/chainEdge": "{\"rects\":[{\"start\":0,\"length\":128,\"startJoined\":true,\"endJoined\":false},{\"start\":610,\"length\":102,\"startJoined\":false,\"endJoined\":false},{\"start\":1194,\"length\":174,\"startJoined\":false,\"endJoined\":false},{\"start\":2392,\"length\":170,\"startJoined\":false,\"endJoined\":true}],\"stretches\":[],\"startStraight\":false,\"endStraight\":false}",
-    "twoTop/inner/joinedEndStretched": "{\"rects\":[{\"start\":0,\"length\":348,\"startJoined\":true,\"endJoined\":false},{\"start\":900,\"length\":200,\"startJoined\":false,\"endJoined\":true}],\"stretches\":[{\"index\":1,\"start\":900,\"end\":2562,\"endJoined\":true,\"startSquare\":false}],\"startStraight\":false,\"endStraight\":false}",
-    "twoTop/inner/joinedStart": "{\"rects\":[{\"start\":0,\"length\":348,\"startJoined\":true,\"endJoined\":false},{\"start\":900,\"length\":200,\"startJoined\":false,\"endJoined\":true}],\"stretches\":[{\"index\":0,\"start\":0,\"end\":348,\"startJoined\":true,\"endSquare\":false}],\"startStraight\":false,\"endStraight\":false}",
-    "twoTop/inner/noRequest": "{\"rects\":[{\"start\":200,\"length\":300,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"length\":200,\"startJoined\":false,\"endJoined\":false}],\"stretches\":[],\"startStraight\":false,\"endStraight\":false}",
-    "twoTop/inner/reachingNowhere": "{\"rects\":[{\"start\":200,\"length\":300,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"length\":200,\"startJoined\":false,\"endJoined\":false}],\"stretches\":[],\"startStraight\":false,\"endStraight\":false}",
-    "twoTop/inner/straightSquare": "{\"rects\":[{\"start\":200,\"length\":300,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"length\":200,\"startJoined\":false,\"endJoined\":false}],\"stretches\":[{\"index\":0,\"start\":0,\"end\":700,\"startJoined\":true,\"endSquare\":true}],\"startStraight\":true,\"endStraight\":false}",
-    "twoTop/inner/stubBothEnds": "{\"rects\":[{\"start\":0,\"length\":24,\"startJoined\":true,\"endJoined\":false},{\"start\":200,\"length\":300,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"length\":200,\"startJoined\":false,\"endJoined\":false},{\"start\":2538,\"length\":24,\"startJoined\":false,\"endJoined\":true}],\"stretches\":[{\"index\":0,\"start\":0,\"end\":60,\"startJoined\":true,\"endSquare\":false},{\"index\":3,\"start\":2400,\"end\":2562,\"endJoined\":true,\"startSquare\":false}],\"startStraight\":false,\"endStraight\":false}"
+    "leftPillsTopTransparent/left/joinedEndStretched": "{\"rects\":[{\"start\":0,\"end\":348,\"startJoined\":true,\"endJoined\":false},{\"start\":900,\"end\":1100,\"startJoined\":false,\"endJoined\":true}],\"stretches\":[{\"index\":1,\"start\":900,\"end\":1440,\"endJoined\":true,\"startSquare\":false}],\"startStraight\":false,\"endStraight\":false}",
+    "leftPillsTopTransparent/left/joinedStart": "{\"rects\":[{\"start\":0,\"end\":348,\"startJoined\":true,\"endJoined\":false},{\"start\":900,\"end\":1100,\"startJoined\":false,\"endJoined\":true}],\"stretches\":[{\"index\":0,\"start\":0,\"end\":348,\"startJoined\":true,\"endSquare\":false}],\"startStraight\":false,\"endStraight\":false}",
+    "leftPillsTopTransparent/left/noRequest": "{\"rects\":[{\"start\":200,\"end\":500,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"end\":1100,\"startJoined\":false,\"endJoined\":false}],\"stretches\":[],\"startStraight\":false,\"endStraight\":false}",
+    "leftPillsTopTransparent/left/reachingNowhere": "{\"rects\":[{\"start\":200,\"end\":500,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"end\":1100,\"startJoined\":false,\"endJoined\":false}],\"stretches\":[],\"startStraight\":false,\"endStraight\":false}",
+    "leftPillsTopTransparent/left/straightSquare": "{\"rects\":[{\"start\":200,\"end\":500,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"end\":1100,\"startJoined\":false,\"endJoined\":false}],\"stretches\":[{\"index\":0,\"start\":0,\"end\":700,\"startJoined\":true,\"endSquare\":true}],\"startStraight\":true,\"endStraight\":false}",
+    "leftPillsTopTransparent/left/stubBothEnds": "{\"rects\":[{\"start\":0,\"end\":24,\"startJoined\":true,\"endJoined\":false},{\"start\":200,\"end\":500,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"end\":1100,\"startJoined\":false,\"endJoined\":false},{\"start\":1416,\"end\":1440,\"startJoined\":false,\"endJoined\":true}],\"stretches\":[{\"index\":0,\"start\":0,\"end\":60,\"startJoined\":true,\"endSquare\":false},{\"index\":3,\"start\":1300,\"end\":1440,\"endJoined\":true,\"startSquare\":false}],\"startStraight\":false,\"endStraight\":false}",
+    "twoTop/inner/chainEdge": "{\"rects\":[{\"start\":0,\"end\":128,\"startJoined\":true,\"endJoined\":false},{\"start\":610,\"end\":712,\"startJoined\":false,\"endJoined\":false},{\"start\":1194,\"end\":1368,\"startJoined\":false,\"endJoined\":false},{\"start\":2392,\"end\":2562,\"startJoined\":false,\"endJoined\":true}],\"stretches\":[],\"startStraight\":false,\"endStraight\":false}",
+    "twoTop/inner/joinedEndStretched": "{\"rects\":[{\"start\":0,\"end\":348,\"startJoined\":true,\"endJoined\":false},{\"start\":900,\"end\":1100,\"startJoined\":false,\"endJoined\":true}],\"stretches\":[{\"index\":1,\"start\":900,\"end\":2562,\"endJoined\":true,\"startSquare\":false}],\"startStraight\":false,\"endStraight\":false}",
+    "twoTop/inner/joinedStart": "{\"rects\":[{\"start\":0,\"end\":348,\"startJoined\":true,\"endJoined\":false},{\"start\":900,\"end\":1100,\"startJoined\":false,\"endJoined\":true}],\"stretches\":[{\"index\":0,\"start\":0,\"end\":348,\"startJoined\":true,\"endSquare\":false}],\"startStraight\":false,\"endStraight\":false}",
+    "twoTop/inner/noRequest": "{\"rects\":[{\"start\":200,\"end\":500,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"end\":1100,\"startJoined\":false,\"endJoined\":false}],\"stretches\":[],\"startStraight\":false,\"endStraight\":false}",
+    "twoTop/inner/reachingNowhere": "{\"rects\":[{\"start\":200,\"end\":500,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"end\":1100,\"startJoined\":false,\"endJoined\":false}],\"stretches\":[],\"startStraight\":false,\"endStraight\":false}",
+    "twoTop/inner/straightSquare": "{\"rects\":[{\"start\":200,\"end\":500,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"end\":1100,\"startJoined\":false,\"endJoined\":false}],\"stretches\":[{\"index\":0,\"start\":0,\"end\":700,\"startJoined\":true,\"endSquare\":true}],\"startStraight\":true,\"endStraight\":false}",
+    "twoTop/inner/stubBothEnds": "{\"rects\":[{\"start\":0,\"end\":24,\"startJoined\":true,\"endJoined\":false},{\"start\":200,\"end\":500,\"startJoined\":false,\"endJoined\":false},{\"start\":900,\"end\":1100,\"startJoined\":false,\"endJoined\":false},{\"start\":2538,\"end\":2562,\"startJoined\":false,\"endJoined\":true}],\"stretches\":[{\"index\":0,\"start\":0,\"end\":60,\"startJoined\":true,\"endSquare\":false},{\"index\":3,\"start\":2400,\"end\":2562,\"endJoined\":true,\"startSquare\":false}],\"startStraight\":false,\"endStraight\":false}"
   },
   "insets": {
     "topSlidingCenter/top/chainEdge-center": "[{\"lead\":0,\"trail\":0},{\"lead\":2,\"trail\":2},{\"lead\":0,\"trail\":0}]",
@@ -76,13 +76,13 @@ var expected = {
     "twoTop/inner/chainEdge-right": "[{\"lead\":0,\"trail\":0},{\"lead\":1,\"trail\":1},{\"lead\":0,\"trail\":0},{\"lead\":0,\"trail\":0}]"
   },
   "islandRects": {
-    "topIsland/top/chain": "[{\"start\":11,\"length\":2540,\"startJoined\":false,\"endJoined\":false}]",
-    "topIsland/top/groups": "[{\"start\":11,\"length\":2540,\"startJoined\":false,\"endJoined\":false}]",
-    "topIsland/top/overlap": "[{\"start\":11,\"length\":2540,\"startJoined\":false,\"endJoined\":false}]",
-    "topIsland/top/pastLimits": "[{\"start\":11,\"length\":2540,\"startJoined\":false,\"endJoined\":false}]",
-    "topIslandPills/top/groups": "[{\"start\":15,\"length\":290,\"startJoined\":false,\"endJoined\":false},{\"start\":1195,\"length\":210,\"startJoined\":false,\"endJoined\":false}]",
-    "topIslandPills/top/overlap": "[{\"start\":15,\"length\":490,\"startJoined\":false,\"endJoined\":false}]",
-    "topIslandPills/top/pastLimits": "[{\"start\":8,\"length\":97,\"startJoined\":false,\"endJoined\":false},{\"start\":2535,\"length\":17,\"startJoined\":false,\"endJoined\":false}]"
+    "topIsland/top/chain": "[{\"start\":11,\"end\":2551,\"startJoined\":false,\"endJoined\":false}]",
+    "topIsland/top/groups": "[{\"start\":11,\"end\":2551,\"startJoined\":false,\"endJoined\":false}]",
+    "topIsland/top/overlap": "[{\"start\":11,\"end\":2551,\"startJoined\":false,\"endJoined\":false}]",
+    "topIsland/top/pastLimits": "[{\"start\":11,\"end\":2551,\"startJoined\":false,\"endJoined\":false}]",
+    "topIslandPills/top/groups": "[{\"start\":15,\"end\":305,\"startJoined\":false,\"endJoined\":false},{\"start\":1195,\"end\":1405,\"startJoined\":false,\"endJoined\":false}]",
+    "topIslandPills/top/overlap": "[{\"start\":15,\"end\":505,\"startJoined\":false,\"endJoined\":false}]",
+    "topIslandPills/top/pastLimits": "[{\"start\":8,\"end\":105,\"startJoined\":false,\"endJoined\":false},{\"start\":2535,\"end\":2552,\"startJoined\":false,\"endJoined\":false}]"
   },
   "layoutSections": {
     "topIsland/top/chain": "[{\"offset\":16,\"length\":342},{\"offset\":1199,\"length\":164},{\"offset\":2390,\"length\":156}]",
@@ -153,14 +153,14 @@ var expected = {
     "twoTop/inner/chainEdge": "[[],[],[]]"
   },
   "pillRects": {
-    "leftPillsTopTransparent/left/closerThanApart": "[{\"start\":95,\"length\":610,\"startJoined\":false,\"endJoined\":false}]",
-    "leftPillsTopTransparent/left/endsWithinReach": "[{\"start\":0,\"length\":305,\"startJoined\":true,\"endJoined\":false},{\"start\":895,\"length\":545,\"startJoined\":false,\"endJoined\":true}]",
-    "leftPillsTopTransparent/left/groupsApart": "[{\"start\":95,\"length\":310,\"startJoined\":false,\"endJoined\":false},{\"start\":895,\"length\":310,\"startJoined\":false,\"endJoined\":false}]",
-    "twoTop/inner/chain": "[{\"start\":0,\"length\":348,\"startJoined\":true,\"endJoined\":false},{\"start\":1194,\"length\":174,\"startJoined\":false,\"endJoined\":false},{\"start\":2400,\"length\":162,\"startJoined\":false,\"endJoined\":true}]",
-    "twoTop/inner/chainEdge": "[{\"start\":0,\"length\":128,\"startJoined\":true,\"endJoined\":false},{\"start\":610,\"length\":102,\"startJoined\":false,\"endJoined\":false},{\"start\":1194,\"length\":174,\"startJoined\":false,\"endJoined\":false},{\"start\":2392,\"length\":170,\"startJoined\":false,\"endJoined\":true}]",
-    "twoTop/inner/closerThanApart": "[{\"start\":95,\"length\":610,\"startJoined\":false,\"endJoined\":false}]",
-    "twoTop/inner/endsWithinReach": "[{\"start\":0,\"length\":305,\"startJoined\":true,\"endJoined\":false},{\"start\":895,\"length\":1667,\"startJoined\":false,\"endJoined\":true}]",
-    "twoTop/inner/groupsApart": "[{\"start\":95,\"length\":310,\"startJoined\":false,\"endJoined\":false},{\"start\":895,\"length\":310,\"startJoined\":false,\"endJoined\":false}]"
+    "leftPillsTopTransparent/left/closerThanApart": "[{\"start\":95,\"end\":705,\"startJoined\":false,\"endJoined\":false}]",
+    "leftPillsTopTransparent/left/endsWithinReach": "[{\"start\":0,\"end\":305,\"startJoined\":true,\"endJoined\":false},{\"start\":895,\"end\":1440,\"startJoined\":false,\"endJoined\":true}]",
+    "leftPillsTopTransparent/left/groupsApart": "[{\"start\":95,\"end\":405,\"startJoined\":false,\"endJoined\":false},{\"start\":895,\"end\":1205,\"startJoined\":false,\"endJoined\":false}]",
+    "twoTop/inner/chain": "[{\"start\":0,\"end\":348,\"startJoined\":true,\"endJoined\":false},{\"start\":1194,\"end\":1368,\"startJoined\":false,\"endJoined\":false},{\"start\":2400,\"end\":2562,\"startJoined\":false,\"endJoined\":true}]",
+    "twoTop/inner/chainEdge": "[{\"start\":0,\"end\":128,\"startJoined\":true,\"endJoined\":false},{\"start\":610,\"end\":712,\"startJoined\":false,\"endJoined\":false},{\"start\":1194,\"end\":1368,\"startJoined\":false,\"endJoined\":false},{\"start\":2392,\"end\":2562,\"startJoined\":false,\"endJoined\":true}]",
+    "twoTop/inner/closerThanApart": "[{\"start\":95,\"end\":705,\"startJoined\":false,\"endJoined\":false}]",
+    "twoTop/inner/endsWithinReach": "[{\"start\":0,\"end\":305,\"startJoined\":true,\"endJoined\":false},{\"start\":895,\"end\":2562,\"startJoined\":false,\"endJoined\":true}]",
+    "twoTop/inner/groupsApart": "[{\"start\":95,\"end\":405,\"startJoined\":false,\"endJoined\":false},{\"start\":895,\"end\":1205,\"startJoined\":false,\"endJoined\":false}]"
   },
   "runs": {
     "topIsland/top/chain-center": "[{\"start\":0,\"count\":1,\"members\":[0]}]",

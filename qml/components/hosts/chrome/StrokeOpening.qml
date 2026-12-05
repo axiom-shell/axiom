@@ -29,8 +29,6 @@ QtObject {
   id: root
 
   required property ShellScreen screen
-  // Unique per opening, for the solid bar's owner-keyed openings
-  required property string owner
   property var span: null
   property var sink: null
   // The bar whose own stroke a "solid" sink is, when it's one of the
@@ -55,7 +53,6 @@ QtObject {
   }
   readonly property var _solid: PillStretch {
     readonly property var window: root.sink === "solid" && root.span ? ScreenEdgeManager.barOn(root.screen, ScreenEdge.fromName(root.span.edge), root.barId) : null
-    owner: root.owner
     container: window?.visible && (window.barConfig?.innerStroke ?? false) ? window.container : null
     opening: {
       const origin = container?.blurOrigin ?? null;

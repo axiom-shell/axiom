@@ -230,17 +230,35 @@ TestCase {
   }
 
   // The pills a bar draws ignore the stretches asked of them: two `drawn`
-  // calls differing only in `state.requests.stretches` give the same `pillRects`
+  // calls differing only in a publisher's `stretch` give the same `pillRects`
   // and `groupRects` (the container's readers wait on them), the shown
   // stretches alone differ
+  // An island bar's one island (its stretchedRects, 11 to 2551 px from the
+  // bar's start 0) gives way to a covered span lying over its middle
+  function test_drawn_island_gives_way_to_covered() {
+    const input = Fixtures.drawnInput(Fixtures.topIsland(), "topIsland/top", Fixtures.chainWidgets());
+    input.state.covered = [
+      {
+        "start": 1000,
+        "end": 1100
+      }
+    ];
+    compare(JSON.stringify(BarEngine.drawn(input).givingWay.islands), "[0]");
+  }
+
   function test_drawn_pill_rects_ignore_stretches() {
     const plain = Fixtures.modelInputs.twoTopChainAtRest();
     const stretched = Fixtures.modelInputs.twoTopChainAtRest();
-    stretched.state.requests.stretches = [
+    stretched.state.requests = [
       {
-        "index": 0,
-        "start": 0,
-        "end": 900
+        "stretch": {
+          "barId": "inner",
+          "pillId": "left:0",
+          "start": 0,
+          "end": 900
+        },
+        "openings": [],
+        "endReaches": []
       }
     ];
     const a = BarEngine.drawn(plain);
@@ -440,7 +458,13 @@ TestCase {
     cases.forEach(c => {
       const input = Fixtures.drawnInput(c.set, c.bar, c.widgets);
       input.motion.gliding = c.gliding;
-      input.state.requests.endReaches = c.requests;
+      input.state.requests = [
+        {
+          "stretch": null,
+          "openings": [],
+          "endReaches": c.requests
+        }
+      ];
       const drawn = BarEngine.drawn(input);
       // the bars' mergeGap 4 and pillGap 5 (islandGap 5 on the island bar),
       // Fixtures.env()'s connectorGap 24, the join reach 1.5 (tst_BarMatrix's

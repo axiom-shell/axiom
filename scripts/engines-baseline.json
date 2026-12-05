@@ -10,17 +10,7 @@
     ]
   },
   "qml/components/hosts/chrome/PillStretch.qml": {
-    "apply": [
-      "PillStretch:Qt.callLater",
-      "PillStretch:Qt.callLater#2",
-      "PillStretch:Qt.callLater#3",
-      "PillStretch:Qt.callLater#4",
-      "PillStretch:onStretchChanged",
-      "_clear:setRequest",
-      "_push:setRequest"
-    ],
     "facade-only": [
-      "_drawn:BarPills",
       "_drawn:EdgeAttach"
     ]
   },
@@ -126,9 +116,6 @@
     ]
   },
   "qml/components/surfaces/bar/BarContainer.qml": {
-    "apply": [
-      "setRequest:setRequest"
-    ],
     "facade-only": [
       "BarContainer:EdgeAttach",
       "BarContainer:EdgeAttach#2",

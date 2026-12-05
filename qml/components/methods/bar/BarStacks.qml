@@ -248,6 +248,18 @@ QtObject {
   }
 
   /**
+   * Whether a pill bar's pills close on their outer side: it lies right
+   * inside another pill bar on its edge's placed stack (`stack`, outer
+   * first, each with its `stackIndex`), so its pills have no stroke to
+   * grow out of there and are drawn closed, as an island bar's are. A solid
+   * bar between them gives them one (joinedFrom), so only a pill bar right
+   * outside counts.
+   */
+  function innerPillsCloseOutside(bar, stack) {
+    return bar.kind === "pills" && stack[bar.stackIndex - 1]?.kind === "pills";
+  }
+
+  /**
    * The bar a bar's own popouts grow out of, in its edge's placed stack
    * (placeStack, outer first): past every connected bar lying inside it,
    * the innermost of the run. A solid or pill bar connects to the

@@ -22,7 +22,7 @@
 //   away            the auto-hiding bar ids out of place (ScreenEdgeManager.awayOn)
 //   pills           { [barId]: [{ id, start, length, startJoined, endJoined }] }:
 //                   each bar's pills at rest, px along the bar from its
-//                   window's start (BarContainer.pillRects' shape, with the
+//                   window's start (the pill shape EdgeAttach.place reads, with the
 //                   pill's id); absent = none
 //   gapsKnown       whether a compositor backend answered the gaps (absent = true)
 //   wallRoom        { [radius]: px }, hand-worked from the fixture's values and

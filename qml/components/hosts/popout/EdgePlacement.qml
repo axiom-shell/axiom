@@ -504,27 +504,23 @@ QtObject {
   }
   property StrokeOpening _ownOpening: StrokeOpening {
     screen: root.screen
-    owner: root.owner + ":stroke"
     barId: root.barConfig?.id ?? ""
     sink: root._layout.ownSink
     span: root._hollow ? null : root._coverSpan
   }
   property StrokeOpening _submenuOpening: StrokeOpening {
     screen: root.screen
-    owner: root.owner + ":submenuStroke"
     barId: root.barConfig?.id ?? ""
     sink: root._layout.ownSink
     span: root.submenuSpan ? root._edgeSpan(root.submenuSpan.start, root.submenuSpan.end) : null
   }
   property StrokeOpening _startOpening: StrokeOpening {
     screen: root.screen
-    owner: root.owner + ":joinStartStroke"
     sink: root.startEnd.sink
     span: !root._hollow && root.attachedSurface?.startJoined ? root._contactSpan(true) : null
   }
   property StrokeOpening _endOpening: StrokeOpening {
     screen: root.screen
-    owner: root.owner + ":joinEndStroke"
     sink: root.endEnd.sink
     span: !root._hollow && root.attachedSurface?.endJoined ? root._contactSpan(false) : null
   }
@@ -538,7 +534,6 @@ QtObject {
     screen: root.screen
     edge: root.edge
     side: root.startSide
-    owner: root.owner + ":startJoined"
     open: root.open
     joined: root.place.startJoined && root.startEnd.sink === "pillBar"
     showing: root.showing
@@ -551,7 +546,6 @@ QtObject {
     screen: root.screen
     edge: root.edge
     side: root.endSide
-    owner: root.owner + ":endJoined"
     open: root.open
     joined: root.place.endJoined && root.endEnd.sink === "pillBar"
     showing: root.showing
@@ -571,24 +565,33 @@ QtObject {
       "end": end + root._toBar
     };
   }
-  // A stretch in the bar's coordinates, with
-  // the pill it stands on at rest (`pill`: BarPills.pillIndex finds it
-  // again should the bar's pills change before it's sent anew)
-  function _toBarStretch(stretch) {
-    const pill = root.place.pill;
-    return Object.assign({}, stretch, root._toBarSpan(stretch.start, stretch.end), {
-      "pill": pill ? {
-        "start": pill.start + root._toBar,
-        "length": pill.length
-      } : null
-    });
+  // The pill the box stands on at rest, on screen (`place.pill`, which
+  // carries the rest pill's id), or null
+  readonly property var _restPill: root.place.pill ? {
+    "id": root.place.pill.id,
+    "start": root._toScreen(root.place.pill.start),
+    "end": root._toScreen(root.place.pill.start) + root.place.pill.length
+  } : null
+  // A stretch (host coordinates, with EdgeAttach.place's flags) in px from
+  // that pill's start, as the bar reads it (S11)
+  function _toPillStretch(stretch) {
+    return {
+      "barId": root.barConfig.id,
+      "pillId": root._restPill.id,
+      "start": root._toScreen(stretch.start) - root._restPill.start,
+      "end": root._toScreen(stretch.end) - root._restPill.start,
+      "startSquare": stretch.startSquare,
+      "endSquare": stretch.endSquare,
+      "startJoined": stretch.startJoined,
+      "endJoined": stretch.endJoined
+    };
   }
   property PillStretch _stretch: PillStretch {
     container: root.container
-    owner: root.owner
     glides: root.stretchGlides
     open: root.open
-    stretch: root.showing && root.stretch ? root._toBarStretch(root.stretch) : null
+    restPill: root._restPill
+    restStretch: root.showing && root.stretch ? root._toPillStretch(root.stretch) : null
     opening: {
       if (root._hollow || !root.showing || !root.onPill)
         return null;
@@ -601,9 +604,9 @@ QtObject {
   }
   property PillStretch _submenuStretch: PillStretch {
     container: root.container
-    owner: root.owner + ":submenu"
     tracks: true
-    stretch: root.showing && root._submenuReach ? root._toBarStretch(root._submenuReach) : null
+    restPill: root._restPill
+    restStretch: root.showing && root._submenuReach ? root._toPillStretch(root._submenuReach) : null
     opening: {
       if (!root.showing || !root.onPill || !root.submenuSpan)
         return null;

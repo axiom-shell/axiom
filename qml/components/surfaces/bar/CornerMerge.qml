@@ -7,7 +7,7 @@ import qs.components.hosts.chrome
 
 // One end of a pill bar that makes way for a pill bar at its corner
 // (BarEnds "pillBar"), with its end pill joined there: that bar's end pill
-// (grown if the bar has none there, BarContainer.setRequest) runs on past
+// (grown if the bar has none there, BarPills.endReaches) runs on past
 // this pill's join fillet, straight off its own end, its far stroke left
 // open where this pill joins it, so the two read as one with a single
 // concave corner, as against a solid bar. The far stroke opens where the
@@ -43,7 +43,6 @@ PillStretch {
   // runs on the centre line, half a stroke in from the pills' far edge
   readonly property real _filletTip: (root._right ? root._far - root._radius + Appearance.borderWidth / 2 : root._far + root._radius - Appearance.borderWidth / 2) - root._otherAt
 
-  owner: "corner:" + root.bar.barConfig.id + (root.atStart ? ":start" : ":end")
   open: true
   container: root._joins ? (root.atStart ? root.bar.pillBarStart : root.bar.pillBarEnd) : null
   // Past the join's fillet, with room for the other pill's own corner
