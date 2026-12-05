@@ -5,7 +5,6 @@ import QtQuick.Layouts
 import qs.config
 import qs.components.reusable
 import qs.components.content.base
-import qs.components.content.parts
 
 // A page's home of entry tiles (the entry-page kit; ToolPane's tabs and empty
 // state over TileFlow's columns). One line holds the tabs (`tabModel`,
@@ -13,25 +12,27 @@ import qs.components.content.parts
 // right the search (`searchPlaceholder`, `searchText`, `searchEdited`), the
 // sort (`sortOptions`, `sortBy`, `sortPicked`), the add button (`addText`,
 // `addRequested`; `addRect` is where it is, for a sheet beside it) and help
-// (`helpTooltip`, `helpRequested`) and, while `dirty`, Save and Discard (`save`, `reset`; on every tab); under it the `filterChips` (`filters` says
-// which are on, `filterToggled`) and the count. A tab marked coming soon
-// shows its tabs and an EmptyState with its `description`, nothing else of
-// the toolbar but Save and Discard. The entries are square tiles, a PreviewTile each, in rows of
-// as many columns of at least `minTileWidth` as fit: `preview` is made in
-// every tile's box (a page-tone frame) with its `entryId`, and `entryAt(id)` gives what the tile
-// shows ({ id, title, description, marked, dimmed }; null for one being removed: its tile keeps
-// what it showed until `ids` drops it): an entry changing in
-// place updates its tile, never rebuilds it. `ids` are the shown entries in
-// order. One ListView of rows builds only the rows in view; the rows come
-// from the ids and the column count through a string, so equal ids never
-// rebuild them, and it keeps a focus ring's width free on every side so an
-// edge tile's ring is whole. `count` is the shown count and `total` the count
-// before search and chips narrow them (-1 unknown); while `count` is 0 the
-// `empty` slot (an EmptyState) shows instead of the tiles. A click is
-// `openRequested(id, from)` with the tile's rect; a right click opens a menu
-// of `menuItems`, a pick is `menuTriggered(id, item)`. `rectOf(id)` and
-// `focusEntry(id)` first scroll the entry's row into view, so its tile is
-// built. `scrollKey` keeps where the list was scrolled.
+// (`helpTooltip`, `helpRequested`) and, while `dirty`, Save and Discard
+// (`save`, `reset`; on every tab); under it the `filterChips` (`filters` says
+// which are on, `filterToggled`) and the count. A tab marked coming soon shows
+// its tabs and an EmptyState with its `description`, nothing else of the
+// toolbar but Save and Discard. The entries are square tiles, a PreviewTile
+// each, in rows of as many columns of at least `minTileWidth` as fit: `preview`
+// is made in every tile's box (a page-tone frame) with its `entryId`, and
+// `entryAt(id)` gives what the tile shows ({ id, title, description, marked,
+// dimmed }; null for one being removed: its tile keeps what it showed until
+// `ids` drops it): an entry changing in place updates its tile, never rebuilds
+// it. `ids` are the shown entries in order. One ListView of rows builds only
+// the rows in view; the rows come from the ids and the column count through a
+// string, so equal ids never rebuild them, and it keeps a focus ring's width
+// free on every side so an edge tile's ring is whole. `count` is the shown
+// count and `total` the count before search and chips narrow them (-1 unknown);
+// while `count` is 0 an EmptyState shows instead of the tiles (`emptyIcon`,
+// `emptyText`, `emptyHint`, `emptyActionText`, `emptyTriggered`, as
+// ToolPane's). A click is `openRequested(id, from)` with the tile's rect; a
+// right click opens a menu of `menuItems`, a pick is `menuTriggered(id, item)`.
+// `rectOf(id)` and `focusEntry(id)` first scroll the entry's row into view, so
+// its tile is built. `scrollKey` keeps where the list was scrolled.
 Item {
   id: root
 
@@ -63,12 +64,15 @@ Item {
   }
   // "" for no help button
   property string helpTooltip: ""
+  // The empty state while `count` is 0, as ToolPane's: its icon, line, hint and action button ("" none)
+  property string emptyIcon: ""
+  property string emptyText: ""
+  property string emptyHint: ""
+  property string emptyActionText: ""
   // Unsaved changes on the page: Save and Discard show at the line's end
   property bool dirty: false
   // A Component made in each tile's box with `entryId` (required property)
   property Component preview: null
-  // An EmptyState, shown while `count === 0`
-  property alias empty: emptyHolder.data
   // The shown entries' ids, in order
   property var ids: []
   readonly property int count: root.ids.length
@@ -94,6 +98,8 @@ Item {
   signal helpRequested
   signal save
   signal reset
+  // The empty state's action button
+  signal emptyTriggered
   // from: [x, y, w, h] px in the home
   signal openRequested(string id, var from)
   signal menuTriggered(string entryId, string itemId)
@@ -155,8 +161,8 @@ Item {
       count: root._soon ? -1 : root.count
       total: root.total
       countWithFilters: true
-      // The first line's width: tabs, search, tail, Save and Discard while dirty, and the gaps between
-      wrapAt: (root.tabModel.length > 0 ? tabs.implicitWidth : 0) + bar.searchWidth + trailingRow.implicitWidth + Widget.spacing * 3 + (root.dirty ? actions.implicitWidth + Widget.spacing : 0)
+      // The first line's width: tabs, search, tail, Save and Discard while dirty, and the gaps between (on a coming-soon tab the tabs, Save and Discard)
+      wrapAt: (root.tabModel.length > 0 ? tabs.implicitWidth : 0) + (root._soon ? Widget.spacing * 2 : bar.searchWidth + trailingRow.implicitWidth + Widget.spacing * 3) + (root.dirty ? actions.implicitWidth + (root._soon ? 0 : Widget.spacing) : 0)
       onSearchEdited: {
         root.searchText = bar.searchText;
         root.searchEdited();
@@ -320,20 +326,13 @@ Item {
         }
       }
 
-      ColumnLayout {
-        id: emptyHolder
-        anchors.fill: parent
-        visible: !root._soon && root.count === 0
-      }
-
-      EmptyState {
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.top
-        anchors.topMargin: Math.max(Style.space4, Math.round(parent.height / 3) - Style.iconXl)
-        width: Math.min(parent.width, implicitWidth)
-        visible: root._soon
-        icon: "hourglass_empty"
-        text: root.tabInfo[root.tabIndex]?.description ?? ""
+      PaneEmptyState {
+        visible: root._soon || root.count === 0
+        icon: root._soon ? "hourglass_empty" : root.emptyIcon
+        text: root._soon ? (root.tabInfo[root.tabIndex]?.description ?? "") : root.emptyText
+        hint: root._soon ? "" : root.emptyHint
+        actionText: root._soon ? "" : root.emptyActionText
+        onTriggered: root.emptyTriggered()
       }
     }
   }

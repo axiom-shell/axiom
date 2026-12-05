@@ -36,6 +36,14 @@ TestCase {
   }
 
   Component {
+    id: emptySpyComp
+
+    SignalSpy {
+      signalName: "emptyTriggered"
+    }
+  }
+
+  Component {
     id: homeComp
 
     EntryHome {
@@ -107,20 +115,8 @@ TestCase {
     root.gone = [];
   }
 
-  function findAll(item, pred) {
-    const out = [];
-    const walk = it => {
-      if (pred(it))
-        out.push(it);
-      for (const child of it.children)
-        walk(child);
-    };
-    walk(item);
-    return out;
-  }
-
   function tiles(home) {
-    return findAll(home, it => it.menus !== undefined && it.card !== undefined);
+    return harness.findAll(home, it => it.menus !== undefined && it.card !== undefined);
   }
 
   function expectedColumns(width) {
@@ -128,7 +124,7 @@ TestCase {
   }
 
   function byText(home, text) {
-    return findAll(home, it => it.text === text && it.visible)[0] ?? null;
+    return harness.findAll(home, it => it.text === text && it.visible)[0] ?? null;
   }
 
   function centreY(item, home) {
@@ -198,16 +194,16 @@ TestCase {
       ]
     });
     waitForRendering(home);
-    const search = () => findAll(home, it => it.placeholderText === "Find" && it.visible)[0];
+    const search = () => harness.findAll(home, it => it.placeholderText === "Find" && it.visible)[0];
     verify(search(), "search on a normal tab");
     verify(byText(home, "New"), "add on a normal tab");
     compare(tiles(home).length > 0, true);
     home.tabIndex = 1;
     tryVerify(() => !search(), 1000, "no search on a coming-soon tab");
     compare(byText(home, "New"), null);
-    compare(findAll(home, it => it.tooltipText === "Help" && it.visible).length, 0, "no help");
-    compare(findAll(home, it => it.options !== undefined && it.picked !== undefined && it.visible).length, 0, "no sort");
-    compare(findAll(home, it => it.iconText !== undefined && it.toggled !== undefined && it.visible).length, 0, "no chips");
+    compare(harness.findAll(home, it => it.tooltipText === "Help" && it.visible).length, 0, "no help");
+    compare(harness.findAll(home, it => it.options !== undefined && it.picked !== undefined && it.visible).length, 0, "no sort");
+    compare(harness.findAll(home, it => it.iconText !== undefined && it.toggled !== undefined && it.visible).length, 0, "no chips");
     verify(byText(home, "Mine") && byText(home, "Community"), "the tabs show");
     verify(byText(home, "Soon"), "the coming-soon tab's tag");
     verify(byText(home, "Soon here"), "its description shows");
@@ -216,14 +212,40 @@ TestCase {
 
   function test_empty_shows_while_count_is_zero() {
     const home = createTemporaryObject(homeComp, root, {
-      "ids": []
+      "ids": [],
+      "emptyIcon": "widgets",
+      "emptyText": "Nothing yet",
+      "emptyHint": "Add one",
+      "emptyActionText": "Learn",
+      "tabModel": ["Mine", "Community"],
+      "tabInfo": [
+        {
+          "comingSoon": false,
+          "description": ""
+        },
+        {
+          "comingSoon": true,
+          "description": "Soon here"
+        }
+      ]
     });
-    const note = Qt.createQmlObject("import QtQuick; Rectangle { implicitHeight: 10; implicitWidth: 10 }", home);
-    home.empty.push(note);
+    const spy = createTemporaryObject(emptySpyComp, root, {
+      "target": home
+    });
     waitForRendering(home);
-    verify(note.visible);
+    verify(byText(home, "Nothing yet"));
+    verify(byText(home, "Add one"));
+    const state = harness.findAll(home, it => it.text === "Nothing yet" && it.lineCount !== undefined)[0].parent;
+    verify(Math.abs(state.y - Math.max(Style.space4, Math.round(state.parent.height / 3) - Style.iconXl)) <= 1, "a third down");
+    verify(Math.abs(state.x + state.width / 2 - state.parent.width / 2) <= 1, "centred");
+    mouseClick(byText(home, "Learn"));
+    compare(spy.count, 1);
+    home.tabIndex = 1;
+    tryVerify(() => byText(home, "Soon here"), 1000, "the tab's description shows");
+    compare(byText(home, "Learn"), null);
+    home.tabIndex = 0;
     home.ids = ["w0"];
-    tryVerify(() => !note.visible);
+    tryVerify(() => !byText(home, "Nothing yet") && !byText(home, "Add one"));
   }
 
   function test_rect_and_focus_of_an_id_scrolled_out_of_view() {
@@ -290,11 +312,11 @@ TestCase {
         compare(tile.height, tile.width, "square");
         verify(tile.width >= home.minTileWidth - Style.cardGap, "no narrower than the minimum less a gap");
         compare(tile.width, home.tileWidth);
-        const caption = findAll(tile, it => it.text === "Bar and module · used on 99" && it.truncated !== undefined && it.visible)[0];
+        const caption = harness.findAll(tile, it => it.text === "Bar and module · used on 99" && it.truncated !== undefined && it.visible)[0];
         compare(caption.truncated, false, "the meta line fits whole at " + width);
       }
       const long = built.find(tile => tile.title.startsWith("A very long"));
-      const label = findAll(long, it => it.text === long.title && it.truncated !== undefined && it.visible)[0];
+      const label = harness.findAll(long, it => it.text === long.title && it.truncated !== undefined && it.visible)[0];
       compare(label.truncated, true, "a long title elides");
       const at = label.mapToItem(long, 0, 0);
       verify(at.x >= 0 && at.x + label.width <= long.width, "its label stays inside the tile");
@@ -309,7 +331,7 @@ TestCase {
       const below = spotOf("w" + home.columns);
       compare(below[1] - (first[1] + first[3]), Style.cardGap, "the gap between rows");
       home.focusEntry("w0");
-      const list = findAll(home, it => it.positionViewAtIndex !== undefined)[0];
+      const list = harness.findAll(home, it => it.positionViewAtIndex !== undefined)[0];
       const tile = home.rectOf("w0");
       const corner = home.mapToItem(list, tile[0] - Style.focusWidth, tile[1] - Style.focusWidth);
       verify(corner.x >= 0 && corner.y >= 0, "the ring's top left is inside the list");
@@ -333,12 +355,12 @@ TestCase {
       ]
     });
     waitForRendering(home);
-    const tabs = findAll(home, it => it.tabs !== undefined && it.currentIndex !== undefined)[0];
-    const search = findAll(home, it => it.placeholderText === "Find")[0];
-    const add = findAll(home, it => it.text === "New" && it.kind === "primary")[0];
-    const help = findAll(home, it => it.tooltipText === "Help")[0];
-    const chip = findAll(home, it => it.text === "Bar" && it.toggled !== undefined)[0];
-    const count = findAll(home, it => it.text === "20" && it.visible)[0];
+    const tabs = harness.findAll(home, it => it.tabs !== undefined && it.currentIndex !== undefined)[0];
+    const search = harness.findAll(home, it => it.placeholderText === "Find")[0];
+    const add = harness.findAll(home, it => it.text === "New" && it.kind === "primary")[0];
+    const help = harness.findAll(home, it => it.tooltipText === "Help")[0];
+    const chip = harness.findAll(home, it => it.text === "Bar" && it.toggled !== undefined)[0];
+    const count = harness.findAll(home, it => it.text === "20" && it.visible)[0];
     verify(Math.abs(centreY(tabs, home) - centreY(search, home)) <= 1, "tabs and search share a line");
     compare(search.width, Widget.textPx(240));
     const addAt = add.mapToItem(home, 0, 0);
@@ -359,15 +381,15 @@ TestCase {
       "width": 1100
     });
     waitForRendering(home);
-    const chip = findAll(home, it => it.text === "Unused" && it.toggled !== undefined)[0];
+    const chip = harness.findAll(home, it => it.text === "Unused" && it.toggled !== undefined)[0];
     const at = chip.mapToItem(home, chip.width / 2, chip.height / 2);
     mouseClick(home, at.x, at.y);
     compare(home.events, [["filter", "use", "unused"]]);
-    const combo = findAll(home, it => it.options !== undefined && it.picked !== undefined)[0];
+    const combo = harness.findAll(home, it => it.options !== undefined && it.picked !== undefined)[0];
     compare(combo.input.text, "Recently edited", "the combo shows sortBy's label");
     combo.pick("name");
     compare(home.events[1], ["sort", "name"]);
-    const add = findAll(home, it => it.text === "New" && it.kind === "primary")[0];
+    const add = harness.findAll(home, it => it.text === "New" && it.kind === "primary")[0];
     add.clicked();
     compare(home.events[2], ["add"]);
     const addAt = add.mapToItem(home, 0, 0);
@@ -375,7 +397,7 @@ TestCase {
     compare(home.addRect.y, addAt.y);
     compare(home.addRect.width, add.width);
     compare(home.addRect.height, add.height);
-    findAll(home, it => it.tooltipText === "Help")[0].clicked();
+    harness.findAll(home, it => it.tooltipText === "Help")[0].clicked();
     compare(home.events[3], ["help"]);
   }
 
@@ -399,11 +421,11 @@ TestCase {
     });
     waitForRendering(home);
     const built = tiles(home);
-    tryVerify(() => findAll(home, it => it.objectName.startsWith("probe:")).length === built.length, 2000, "one per tile");
-    const probes = findAll(home, it => it.objectName.startsWith("probe:")).map(it => it.objectName).sort();
+    tryVerify(() => harness.findAll(home, it => it.objectName.startsWith("probe:")).length === built.length, 2000, "one per tile");
+    const probes = harness.findAll(home, it => it.objectName.startsWith("probe:")).map(it => it.objectName).sort();
     compare(probes, built.map(tile => "probe:" + tile.modelData).sort());
     for (const tile of built) {
-      const slot = findAll(tile, it => it.label === "preview tile")[0];
+      const slot = harness.findAll(tile, it => it.label === "preview tile")[0];
       compare(slot.height, home.tileWidth - 2 * tile.inset - Widget.height - tile.captionRoom);
       compare(tile.inset, Style.space3);
     }
@@ -443,9 +465,9 @@ TestCase {
     });
     waitForRendering(home);
     const tile = tiles(home)[0];
-    tryVerify(() => findAll(tile, it => it.objectName === "previewArea").length === 1, 2000);
-    const area = findAll(tile, it => it.objectName === "previewArea")[0];
-    const layer = findAll(tile, it => it.dragged !== undefined && it.hovered !== undefined && it.visible)[0];
+    tryVerify(() => harness.findAll(tile, it => it.objectName === "previewArea").length === 1, 2000);
+    const area = harness.findAll(tile, it => it.objectName === "previewArea")[0];
+    const layer = harness.findAll(tile, it => it.dragged !== undefined && it.hovered !== undefined && it.visible)[0];
     const spot = area.mapToItem(home, area.width / 2, area.height / 2);
     mouseMove(home, spot.x, spot.y);
     tryVerify(() => layer.hovered, 1000, "tile hovered over its preview");
@@ -466,7 +488,7 @@ TestCase {
     verify(built.length > 0);
     for (const tile of built) {
       compare(tile.previewTone, "page");
-      const frame = findAll(tile, it => it.objectName === "previewFrame")[0];
+      const frame = harness.findAll(tile, it => it.objectName === "previewFrame")[0];
       verify(frame.visible);
       compare(frame.height, home.tileWidth - 2 * tile.inset - Widget.height - tile.captionRoom);
     }
@@ -517,15 +539,15 @@ TestCase {
     resetSpy.target = home;
     saveSpy.clear();
     resetSpy.clear();
-    const help = findAll(home, it => it.tooltipText === "Help")[0];
-    const search = findAll(home, it => it.placeholderText === "Find")[0];
+    const help = harness.findAll(home, it => it.tooltipText === "Help")[0];
+    const search = harness.findAll(home, it => it.placeholderText === "Find")[0];
     const rightOf = item => item.mapToItem(home, 0, 0).x + item.width;
     compare(byText(home, "Save"), null, "no Save while clean");
     compare(byText(home, "Discard"), null, "no Discard while clean");
     verify(Math.abs(rightOf(help) - home.width) <= 1, "help is last while clean");
     home.dirty = true;
     tryVerify(() => byText(home, "Save") && byText(home, "Discard"), 1000, "both show while dirty");
-    const save = findAll(home, it => it.text === "Save" && it.kind === "primary" && it.visible)[0];
+    const save = harness.findAll(home, it => it.text === "Save" && it.kind === "primary" && it.visible)[0];
     const discard = byText(home, "Discard");
     verify(save, "Save is a primary button");
     waitForRendering(home);
@@ -539,11 +561,39 @@ TestCase {
     mouseClick(discard);
     compare(resetSpy.count, 1);
     home.tabIndex = 1;
-    tryVerify(() => !findAll(home, it => it.placeholderText === "Find" && it.visible)[0], 1000, "no search on a coming-soon tab");
+    tryVerify(() => !harness.findAll(home, it => it.placeholderText === "Find" && it.visible)[0], 1000, "no search on a coming-soon tab");
     verify(byText(home, "Save"), "Save still shows");
     home.dirty = false;
     home.tabIndex = 0;
     tryVerify(() => !byText(home, "Save") && !byText(home, "Discard"), 1000, "hidden once clean");
     tryVerify(() => Math.abs(rightOf(help) - home.width) <= 1, 1000, "help is last again");
+  }
+
+  // On a coming-soon tab the hidden search and tail take no first-line room:
+  // Save and Discard stay beside the tabs
+  function test_save_stays_on_the_first_line_of_a_coming_soon_tab() {
+    const home = createTemporaryObject(homeComp, root, {
+      "tabModel": ["Mine", "Community"],
+      "tabIndex": 1,
+      "dirty": true,
+      "tabInfo": [
+        {
+          "comingSoon": false,
+          "description": ""
+        },
+        {
+          "comingSoon": true,
+          "description": "Soon here"
+        }
+      ]
+    });
+    waitForRendering(home);
+    const save = harness.findAll(home, it => it.text === "Save" && it.kind === "primary" && it.visible)[0];
+    const discard = byText(home, "Discard");
+    const mine = byText(home, "Mine");
+    verify(save && discard && mine, "Save, Discard and the tabs show");
+    verify(Math.abs(centreY(save, home) - centreY(mine, home)) <= 1, `Save at ${centreY(save, home)}, the tabs at ${centreY(mine, home)}`);
+    verify(Math.abs(centreY(discard, home) - centreY(mine, home)) <= 1, "Discard on the first line");
+    verify(Math.abs(discard.mapToItem(home, 0, 0).x + discard.width - home.width) <= 1, "Discard is the line's last");
   }
 }

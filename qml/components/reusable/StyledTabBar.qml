@@ -4,14 +4,15 @@ import QtQuick.Layouts
 import qs.config
 import qs.components.methods
 
-// A row of equal-width tabs (at its own width each as wide as the widest needs) (StyledTabButtons), one per label in `tabs`
-// (`marked` tabs show an unsaved dot, a tab with a `tags` entry a chip).
-// The owner keeps the current index: set `currentIndex`, and update it
-// from tabClicked. The current tab's highlight is the bar's own, sliding
-// from tab to tab: a highest pill under the current tab and a 2 px accent
-// underline under its label, both sliding, on a full-width baseline. `scrollable` keeps every label whole instead:
-// the tabs take their own widths, packed at the start, in a row that
-// scrolls sideways, the current tab kept in view.
+// A row of equal-width tabs (StyledTabButtons), one per label in `tabs`, each
+// as wide as the widest needs at the bar's own width (`marked` tabs show an
+// unsaved dot, a tab with a `tags` entry a chip). The owner keeps the current
+// index: set `currentIndex`, and update it from tabClicked. The current tab's
+// highlight is the bar's own, sliding from tab to tab: a highest pill under
+// the current tab and a 2 px accent underline under its label, both sliding,
+// on a full-width baseline. `scrollable` keeps every label whole instead: the
+// tabs take their own widths, packed at the start, in a row that scrolls
+// sideways, the current tab kept in view.
 Item {
   id: root
 

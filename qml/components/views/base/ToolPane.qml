@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import qs.config
 import qs.components.reusable
 import qs.components.content.base
-import qs.components.content.parts
 
 // A tool page's pane (docs/recipes/tool-page.md): a TitledCard whose title is
 // the kind of pane, except an entry detail's, which is the entry's name
@@ -92,11 +91,7 @@ TitledCard {
       Layout.preferredHeight: root.bodyHeight
 
       sourceComponent: Item {
-        EmptyState {
-          anchors.horizontalCenter: parent.horizontalCenter
-          anchors.top: parent.top
-          anchors.topMargin: Math.max(Style.space4, Math.round(root.bodyHeight / 3) - Style.iconXl)
-          width: Math.min(parent.width, implicitWidth)
+        PaneEmptyState {
           icon: root._emptyIcon
           text: root.emptyText
           hint: root.emptyHint

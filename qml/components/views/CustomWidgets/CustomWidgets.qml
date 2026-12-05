@@ -7,7 +7,6 @@ import qs.services.ui
 import qs.components.methods
 import qs.components.reusable
 import qs.components.forms
-import qs.components.content.parts
 import qs.components.views.base
 
 // The Custom widgets page (`qml/components/methods/CustomWidgetData.qml`), an
@@ -238,29 +237,18 @@ BaseView {
         helpTooltip: I18n.tr("How custom widgets work")
         onHelpRequested: root.editor.openHelp("output")
 
-        empty: Item {
-          Layout.fillWidth: true
-          Layout.fillHeight: true
-
-          EmptyState {
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
-            anchors.topMargin: Math.max(Style.space4, Math.round(parent.height / 3) - Style.iconXl)
-            width: Math.min(parent.width, implicitWidth)
-            icon: home.total === 0 ? "widgets" : "search_off"
-            text: home.total === 0 ? I18n.tr("No custom widgets yet") : I18n.tr("No matches")
-            hint: home.total === 0 ? I18n.tr("Add a custom widget with New: point it at a script, then pick what its output shows on the bar and in its module.") : ""
-            actionText: home.total === 0 ? I18n.tr("How custom widgets work") : I18n.tr("Clear")
-            onTriggered: {
-              if (home.total === 0) {
-                root.editor.openHelp("output");
-                return;
-              }
-              root.page.clearFilters();
-              root.page.query = "";
-              home.searchText = "";
-            }
+        emptyIcon: home.total === 0 ? "widgets" : "search_off"
+        emptyText: home.total === 0 ? I18n.tr("No custom widgets yet") : I18n.tr("No matches")
+        emptyHint: home.total === 0 ? I18n.tr("Add a custom widget with New: point it at a script, then pick what its output shows on the bar and in its module.") : ""
+        emptyActionText: home.total === 0 ? I18n.tr("How custom widgets work") : I18n.tr("Clear")
+        onEmptyTriggered: {
+          if (home.total === 0) {
+            root.editor.openHelp("output");
+            return;
           }
+          root.page.clearFilters();
+          root.page.query = "";
+          home.searchText = "";
         }
       }
     }

@@ -21,25 +21,19 @@ PageSheet {
 
   title: I18n.tr("Presets")
   onCloseRequested: KeybindManager.page.presetSheetShown = false
-  onAboutToShow: root.choose(root.presetId !== "" ? root.presetId : (KeybindManager.editor.presets[0]?.id ?? ""))
+  onAboutToShow: root.choose(KeybindManager.page.presetId !== "" ? KeybindManager.page.presetId : (KeybindManager.editor.presets[0]?.id ?? ""))
 
-  property string presetId: ""
   // Its plan, and the keys (BindKeys.keyId) checked
   property var plan: []
   property var chosen: []
-  readonly property var preset: KeybindManager.editor.presets.find(p => p.id === root.presetId) ?? KeybindManager.editor.savedPresets.find(p => p.id === root.presetId) ?? null
+  readonly property var preset: KeybindManager.editor.presets.find(p => p.id === KeybindManager.page.presetId) ?? KeybindManager.editor.savedPresets.find(p => p.id === KeybindManager.page.presetId) ?? null
   readonly property bool saved: root.preset?.saved === true
-  // A saved preset: "replace" every bind, or "merge" it like a built-in one
-  property string mode: "replace"
-  readonly property bool merging: !root.saved || root.mode === "merge"
-  // Groups folded, for the session
-  property bool builtInFolded: false
-  property bool savedFolded: false
+  readonly property bool merging: !root.saved || KeybindManager.page.presetMode === "merge"
 
   function choose(id) {
     // A half-typed name stays only while the same preset is re-chosen
-    const keepName = id === root.presetId && nameField.input.activeFocus;
-    root.presetId = id;
+    const keepName = id === KeybindManager.page.presetId && nameField.input.activeFocus;
+    KeybindManager.page.presetId = id;
     root.plan = KeybindManager.editor.presetPlan(id);
     root.chosen = root.plan.filter(step => step.chosen).map(step => step.id);
     if (!keepName)
@@ -51,8 +45,8 @@ PageSheet {
     if (id === "")
       return;
     newName.input.text = "";
-    root.mode = "replace";
-    root.savedFolded = false;
+    KeybindManager.page.presetMode = "replace";
+    KeybindManager.page.presetSavedFolded = false;
     root.choose(id);
   }
 
@@ -87,9 +81,9 @@ PageSheet {
 
         FoldingSection {
           title: I18n.tr("Built-in")
-          collapsed: root.builtInFolded
+          collapsed: KeybindManager.page.presetBuiltInFolded
           bodySpacing: 2
-          onToggled: root.builtInFolded = !root.builtInFolded
+          onToggled: KeybindManager.page.presetBuiltInFolded = !KeybindManager.page.presetBuiltInFolded
 
           Repeater {
             model: KeybindManager.editor.presets
@@ -99,7 +93,7 @@ PageSheet {
               required property var modelData
               icon: presetRow.modelData.replaces ? "swap_horiz" : "playlist_add"
               label: presetRow.modelData.title
-              selected: root.presetId === presetRow.modelData.id
+              selected: KeybindManager.page.presetId === presetRow.modelData.id
               onClicked: root.choose(presetRow.modelData.id)
 
               badges: StyledText {
@@ -118,9 +112,9 @@ PageSheet {
 
         FoldingSection {
           title: I18n.tr("Saved") + "  " + KeybindManager.editor.savedPresets.length
-          collapsed: root.savedFolded
+          collapsed: KeybindManager.page.presetSavedFolded
           bodySpacing: 2
-          onToggled: root.savedFolded = !root.savedFolded
+          onToggled: KeybindManager.page.presetSavedFolded = !KeybindManager.page.presetSavedFolded
 
           Repeater {
             model: KeybindManager.editor.savedPresets
@@ -130,7 +124,7 @@ PageSheet {
               required property var modelData
               icon: "bookmark"
               label: savedRow.modelData.title
-              selected: root.presetId === savedRow.modelData.id
+              selected: KeybindManager.page.presetId === savedRow.modelData.id
               onClicked: root.choose(savedRow.modelData.id)
 
               badges: StyledText {
@@ -145,7 +139,7 @@ PageSheet {
                 iconText: "delete"
                 tooltipText: I18n.tr("Remove this preset")
                 onClicked: {
-                  if (root.presetId === savedRow.modelData.id)
+                  if (KeybindManager.page.presetId === savedRow.modelData.id)
                     root.choose(KeybindManager.editor.presets[0]?.id ?? "");
                   KeybindManager.editor.deletePreset(savedRow.modelData.id);
                 }
@@ -226,7 +220,7 @@ PageSheet {
           Layout.fillWidth: true
           Layout.preferredHeight: Widget.height
           placeholderText: I18n.tr("Preset name")
-          onAccepted: KeybindManager.editor.renamePreset(root.presetId, nameField.text)
+          onAccepted: KeybindManager.editor.renamePreset(KeybindManager.page.presetId, nameField.text)
         }
 
         StyledTextButton {
@@ -235,7 +229,7 @@ PageSheet {
           text: I18n.tr("Save current binds over it")
           onClicked: {
             KeybindManager.editor.savePreset(root.preset.title);
-            root.choose(root.presetId);
+            root.choose(KeybindManager.page.presetId);
           }
         }
       }
@@ -247,8 +241,8 @@ PageSheet {
             "replace": I18n.tr("Replace all binds"),
             "merge": I18n.tr("Merge")
           })
-        value: root.mode
-        onPicked: value => root.mode = value
+        value: KeybindManager.page.presetMode
+        onPicked: value => KeybindManager.page.presetMode = value
       }
 
       StyledScrollView {
@@ -365,9 +359,9 @@ PageSheet {
           kind: "primary"
           onClicked: {
             if (root.merging)
-              KeybindManager.editor.applyPreset(root.presetId, root.chosen);
+              KeybindManager.editor.applyPreset(KeybindManager.page.presetId, root.chosen);
             else
-              KeybindManager.editor.restorePreset(root.presetId);
+              KeybindManager.editor.restorePreset(KeybindManager.page.presetId);
             root.close();
           }
         }

@@ -5,8 +5,8 @@ import qs.components.views.base
 
 // ToolBar's count caption: the bare number, or "count of total" while a
 // search or chips narrow the list under its `total`; a fixed `searchWidth`
-// (the search at the row's right) and `countWithFilters` (the count at the
-// filters row's end).
+// (the search at the row's right, a wrapped tail at the right beside it) and
+// `countWithFilters` (the count at the filters row's end).
 TestCase {
   id: root
 
@@ -47,18 +47,6 @@ TestCase {
     verify(root.captions(bar).includes("10"), "nothing hidden: the bare count");
   }
 
-  function findAll(item, pred) {
-    const out = [];
-    const walk = it => {
-      if (pred(it))
-        out.push(it);
-      for (const child of it.children)
-        walk(child);
-    };
-    walk(item);
-    return out;
-  }
-
   function test_search_width_puts_the_search_at_the_right() {
     const bar = createTemporaryObject(barComp, root, {
       "searchable": true,
@@ -68,13 +56,31 @@ TestCase {
     const tail = Qt.createQmlObject("import QtQuick; Rectangle { objectName: 'tailItem'; implicitWidth: 50; implicitHeight: 20 }", bar);
     bar.trailing.push(tail);
     waitForRendering(bar);
-    const search = findAll(bar, it => it.placeholderText === "Find")[0];
+    const search = harness.findAll(bar, it => it.placeholderText === "Find")[0];
     compare(search.width, 240);
     const end = tail.mapToItem(bar, 0, 0).x;
     verify(Math.abs(search.mapToItem(bar, 0, 0).x + search.width + Widget.spacing - end) <= 1, "the search meets the tail");
     verify(Math.abs(end + tail.width - bar.width) <= 1, "the tail is at the row's end");
     bar.searchWidth = 0;
     tryVerify(() => search.width > 240);
+  }
+
+  function test_search_width_wraps_the_tail_to_the_right() {
+    const bar = createTemporaryObject(barComp, root, {
+      "searchable": true,
+      "searchPlaceholder": "Find",
+      "searchWidth": 240,
+      "wrapAt": 2000
+    });
+    const tail = Qt.createQmlObject("import QtQuick; Rectangle { objectName: 'tailItem'; implicitWidth: 50; implicitHeight: 20 }", bar);
+    bar.trailing.push(tail);
+    waitForRendering(bar);
+    const search = harness.findAll(bar, it => it.placeholderText === "Find")[0];
+    verify(bar.wrapped, "wrapped");
+    verify(tail.mapToItem(bar, 0, 0).y >= search.mapToItem(bar, 0, 0).y + search.height, "the tail is on the second line");
+    verify(Math.abs(tail.mapToItem(bar, 0, 0).x + tail.width - bar.width) <= 1, "the tail is at the right");
+    bar.searchWidth = 0;
+    tryVerify(() => Math.abs(tail.mapToItem(bar, 0, 0).x) <= 1);
   }
 
   function test_count_with_filters_ends_the_filters_row() {
@@ -85,7 +91,7 @@ TestCase {
     const chip = Qt.createQmlObject("import QtQuick; Rectangle { implicitWidth: 40; implicitHeight: 20 }", bar);
     bar.filters.push(chip);
     waitForRendering(bar);
-    const count = findAll(bar, it => it.text === "3" && it.visible)[0];
+    const count = harness.findAll(bar, it => it.text === "3" && it.visible)[0];
     const countAt = count.mapToItem(bar, 0, 0);
     const chipAt = chip.mapToItem(bar, 0, 0);
     verify(Math.abs(countAt.x + count.width - bar.width) <= 1, "the count is at the filters row's right end");

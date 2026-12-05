@@ -8,6 +8,10 @@ import QtQuick
 QtObject {
   readonly property QtObject page: QtObject {
     property bool presetSheetShown: false
+    property string presetId: ""
+    property string presetMode: "replace"
+    property bool presetBuiltInFolded: false
+    property bool presetSavedFolded: false
     readonly property var keyMapMods: []
 
     function toggleKeyMapMod(mod) {

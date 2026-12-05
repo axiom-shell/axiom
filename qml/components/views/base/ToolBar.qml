@@ -7,10 +7,11 @@ import qs.components.reusable
 // A tool page's toolbar (ToolPane's `toolbar` slot): `leading` controls, a
 // search field that fills the row (or, with `searchWidth`, takes that width at
 // the row's right), `trailing` controls and a `count`. Under `wrapAt` the
-// trailing controls and the count move to a second line, the search never
-// narrower than 160 px of text. `filters` is a second row of its own, taking
-// no room while nothing in it shows; with `countWithFilters` the count sits at
-// that row's end instead of the first line's tail.
+// trailing controls and the count move to a second line (at its right with a
+// `searchWidth`), the search never narrower than 160 px of text. `filters` is
+// a second row of its own, taking no room while nothing in it shows; with
+// `countWithFilters` the count sits at that row's end instead of the first
+// line's tail.
 ColumnLayout {
   id: root
 
@@ -20,7 +21,7 @@ ColumnLayout {
   property alias searchText: search.text
   property string searchPlaceholder: ""
   // The search's width in px (0: it fills the row); above 0 it and the tail
-  // sit at the row's right
+  // sit at the row's right, and a wrapped tail at the second line's right
   property real searchWidth: 0
   property alias trailing: trailingRow.data
   // A caption at the end (the shown count); hidden below 0
@@ -84,14 +85,22 @@ ColumnLayout {
       Layout.fillWidth: root.wrapped
       spacing: Widget.spacing
 
+      // Wrapped beside a fixed-width search, the tail keeps to the line's right,
+      // as on one line
+      Item {
+        visible: root.wrapped && root.searchWidth > 0
+        Layout.fillWidth: true
+      }
+
       RowLayout {
         id: trailingRow
         visible: children.length > 0
         spacing: Widget.spacing
       }
 
+      // Else, wrapped, the trailing controls at the left and the count at the right
       Item {
-        visible: root.wrapped
+        visible: root.wrapped && root.searchWidth <= 0
         Layout.fillWidth: true
       }
 
