@@ -38,7 +38,7 @@ Item {
     return ScreenEdgeManager.edgeOn(root.screen, ScreenEdge.fromName(edge));
   }
   function cornerMargin(edge) {
-    const docks = DockManager.zoneOn(root.screen?.name ?? "", edge);
+    const docks = ScreenEdgeManager.dockZoneOn(root.screen?.name ?? "", edge);
     return -root._edge(edge).insideTaken - root.strokeWidth - docks;
   }
   // How far in from a screen edge the frame's inner edge lies: past the
