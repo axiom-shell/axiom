@@ -1,11 +1,12 @@
 import QtQuick
 import QtTest
 import qs.config
+import qs.services.compositor
 import qs.components.views.Keybinds
 
 // Keybinds' preset sheet over the list side: a modal box centred on the list
 // side, as wide as it less four paddings and four fifths as high, that closes
-// on Escape and on a press outside it.
+// on Escape and on a press outside it, and keeps its choices across opens.
 TestCase {
   id: root
 
@@ -76,5 +77,36 @@ TestCase {
     tryVerify(() => sheet.opened);
     mouseClick(root, 5, 5);
     tryVerify(() => !sheet.visible);
+  }
+
+  // The chosen preset, a folded group and Replace/Merge outlive the sheet; a
+  // half-typed name does not
+  function test_choices_kept_across_opens() {
+    KeybindManager.page.presetId = "";
+    KeybindManager.page.presetMode = "replace";
+    KeybindManager.page.presetBuiltInFolded = false;
+    KeybindManager.page.presetSavedFolded = false;
+    const sheet = makeSheet();
+    show(sheet);
+    tryVerify(() => sheet.opened);
+    compare(sheet.preset.id, "a");
+    sheet.choose("s");
+    const section = title => harness.findAll(sheet.contentItem, it => it.title === title && it.toggled !== undefined)[0];
+    section("Built-in").toggled();
+    harness.findAll(sheet.contentItem, it => it.options !== undefined && it.picked !== undefined && it.options[1] === "merge")[0].picked("merge");
+    const entries = () => harness.findAll(sheet.contentItem, it => it.placeholderText === "Preset name" && it.visible);
+    entries().find(it => it.text === "").input.text = "Half";
+    sheet.close();
+    tryVerify(() => !sheet.visible);
+    sheet.destroy();
+    const again = makeSheet();
+    show(again);
+    tryVerify(() => again.opened);
+    compare(again.preset.id, "s");
+    compare(again.merging, true);
+    verify(harness.findAll(again.contentItem, it => it.title === "Built-in" && it.toggled !== undefined)[0].collapsed, "Built-in stays folded");
+    const fields = harness.findAll(again.contentItem, it => it.placeholderText === "Preset name" && it.visible);
+    verify(!fields.some(it => it.text === "Half"), "the half-typed name is gone");
+    verify(fields.some(it => it.text === "Mine"), "the rename field holds the name");
   }
 }

@@ -8,8 +8,9 @@ import qs.services.core
 // time the overlay opens): the reference's search, chips and how it's
 // shown (remembered, and followed by the Cheatsheet), the combo looked
 // up, the editor's search and chips and what they leave showing, and the
-// key map's modifiers. Not a singleton: KeybindManager holds one as
-// `page`, beside its `editor` (KeybindEditor), whose binds it reads.
+// key map's modifiers and the preset sheet's choices. Not a singleton:
+// KeybindManager holds one as `page`, beside its `editor` (KeybindEditor),
+// whose binds it reads.
 QtObject {
   id: root
 
@@ -62,6 +63,12 @@ QtObject {
   property bool editing: false
   // The preset sheet over the editor's list is open
   property bool presetSheetShown: false
+  // The preset sheet's choices, kept for the session: the chosen preset (""
+  // the first built-in), a saved one's "replace" | "merge", its folded groups
+  property string presetId: ""
+  property string presetMode: "replace"
+  property bool presetBuiltInFolded: false
+  property bool presetSavedFolded: false
 
   // -- The reference (the page's list, the Cheatsheet) --
 

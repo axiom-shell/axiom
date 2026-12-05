@@ -21,7 +21,7 @@ ColumnLayout {
 
   function _expand(page) {
     const value = String(root.value ?? "");
-    return value === "" ? page.replace(":{value}", "") : page.replace("{value}", value);
+    return value === "" ? page.replace(":{value}", "") : page.replace("{value}", () => value);
   }
 
   // Whether any link shows, worked out as SettingsLink does: not from its

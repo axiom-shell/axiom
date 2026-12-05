@@ -70,6 +70,8 @@ TestCase {
     });
     verify(links);
     compare(links._expand("CustomWidgets:{value}"), "CustomWidgets:clock");
+    links.value = "a$&b";
+    compare(links._expand("CustomWidgets:{value}"), "CustomWidgets:a$&b");
     links.value = "";
     compare(links._expand("CustomWidgets:{value}"), "CustomWidgets");
     compare(links._expand("Layouts:greeter"), "Layouts:greeter");

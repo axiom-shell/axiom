@@ -628,6 +628,18 @@ QtObject {
   // never blocks Remove
   // I18n.tr("Used on {0}")
   function usedBy(index) {
+    const names = root._placesOf(index);
+    return names.length > 0 ? I18n.tr("Used on {0}", names.join(", ")) : "";
+  }
+
+  // How many places hold the definition at `index`, each once (usedBy's names)
+  function usedCount(index) {
+    return root._placesOf(index).length;
+  }
+
+  // Where the definition at `index` is placed: each place's name once, as
+  // usedBy shows it
+  function _placesOf(index) {
     const id = root.items[index]?.id;
     const names = [];
     for (const ref of CustomWidgetsManager.widgetRefs) {
@@ -635,14 +647,7 @@ QtObject {
       if (ref.id === id && !names.includes(name))
         names.push(name);
     }
-    return names.length > 0 ? I18n.tr("Used on {0}", names.join(", ")) : "";
-  }
-
-  // How many places hold the definition at `index` (the references to its id)
-  function usedCount(index) {
-    const id = root.items[index]?.id;
-    const refs = CustomWidgetsManager.widgetRefs;
-    return refs.filter(ref => ref.id === id).length;
+    return names;
   }
 
   // The ids the home shows, as a JSON list: the search (by name), the `use`
@@ -807,11 +812,13 @@ QtObject {
     const local = root._local();
     if (!local.items[index])
       return;
+    const id = root.selectedId;
     if (index === root.selectedIndex)
       root.page.closeDetail();
     local.items.splice(index, 1);
     root._apply();
-    root.selectDefinition(Math.min(root.selectedIndex, local.items.length - 1));
+    const at = local.items.findIndex(def => def.id === id);
+    root.selectDefinition(at >= 0 ? at : Math.min(root.selectedIndex, local.items.length - 1));
   }
 
   // Sets a key of the selected definition: `path` a key or a list of keys

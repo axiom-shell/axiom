@@ -232,6 +232,18 @@ TestCase {
   }
 
   Component {
+    id: toolPaneEmptyComp
+
+    ToolPane {
+      title: "Rules"
+      emptyKind: "none"
+      emptyIcon: "widgets"
+      emptyText: "Nothing yet"
+      emptyActionText: "Add"
+    }
+  }
+
+  Component {
     id: toolPanePinnedComp
 
     ToolPane {
@@ -758,6 +770,19 @@ TestCase {
     state.availableHeight = full;
     waitForRendering(state, 1000);
     compare(state.implicitHeight, full);
+  }
+
+  // A tool pane's empty state sits a third of the way down its body, centred
+  function test_tool_pane_empty_state_sits_a_third_down() {
+    const pane = createTemporaryObject(toolPaneEmptyComp, root, {
+      "width": 400,
+      "height": 600
+    });
+    waitForRendering(pane);
+    const state = find(pane, it => it.text === "Nothing yet" && it.lineCount !== undefined, [])[0].parent;
+    fuzzyCompare(state.parent.height, pane.bodyHeight, 1);
+    fuzzyCompare(state.y, Math.max(Style.space4, Math.round(pane.bodyHeight / 3) - Style.iconXl), 1);
+    fuzzyCompare(state.x + state.width / 2, state.parent.width / 2, 1);
   }
 
   // The key map: every blank (modifier) key's name whole in its key, and the
