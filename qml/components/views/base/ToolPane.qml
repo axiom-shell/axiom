@@ -7,7 +7,8 @@ import qs.components.content.base
 import qs.components.content.parts
 
 // A tool page's pane (docs/recipes/tool-page.md): a TitledCard whose title is
-// the kind of pane (never the selection's name), with, in this order, a
+// the kind of pane, except an entry detail's, which is the entry's name
+// (EntryDetail), with, in this order, a
 // `pinned` list above its tabs (`tabModel`), a `toolbar`, the scrolling body
 // (children) and a fixed `footer`. While `emptyKind` is set the body shows
 // that empty state instead: "none" (nothing yet, with the way to add), "select"
