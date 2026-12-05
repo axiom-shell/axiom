@@ -293,25 +293,6 @@ QtObject {
     }
   }
 
-  // The zones menus and docks reserve, `[{id, kind, screenName, edgeName,
-  // size}]`, from the two registries that hold them until one does
-  readonly property var _zoneRecords: Object.keys(root.zones).map(menuId => ({
-        "id": "menu:" + menuId,
-        "kind": "menu",
-        "screenName": root.zones[menuId].screen,
-        "edgeName": root.zones[menuId].edge,
-        "size": root.zones[menuId].size
-      })).concat(Object.keys(DockManager.zones).map(key => {
-    const [screenName, edgeName, ...dockId] = key.split(":");
-    return {
-      "id": "dock:" + dockId.join(":"),
-      "kind": "dock",
-      "screenName": screenName,
-      "edgeName": edgeName,
-      "size": DockManager.zones[key]
-    };
-  }))
-
   // Each screen's scene (PlacementEngine.model), `{[screenName]: scene}`,
   // built at once with `bars` and kept the same object while equal (a
   // KeptList); a screen has none until the first pass (sceneOn)
@@ -325,7 +306,7 @@ QtObject {
   // Built with _placementEnvFor inline, as _freshBars is, and reading the
   // records and their results in one expression (as _freshResults does), so a
   // scene never pairs a bar with another turn's pills
-  readonly property var _freshScenes: root._freshScenesFor(root._placementEnvFor(CompositorManager.backend, CompositorManager.gapsOut), root.bars, root.barResults, root._zoneRecords, root._reportedReserved, root.revealedById, General.outputs)
+  readonly property var _freshScenes: root._freshScenesFor(root._placementEnvFor(CompositorManager.backend, CompositorManager.gapsOut), root.bars, root.barResults, root._zones.values, root._reportedReserved, root.revealedById, General.outputs)
   // One PlacementEngine.model per screen, its output with the screen's name,
   // what it read and answered kept in the EngineTrace, its problems logged
   // as the bar stages' are (_logProblems).
@@ -588,27 +569,31 @@ QtObject {
     };
   }
 
-  // Space open integrated menus reserve, by menu id: { screen, edge
-  // ("top" | "bottom" | "left" | "right"), size }, for surfaces that place
-  // themselves against the perpendicular edges (BarPopouts). A menu's
-  // replaces what it set before, so one that moves edge or screen leaves
-  // nothing behind; 0 clears it
-  property var zones: ({})
+  // What menus and docks reserve, one entry per reporting object (setZone):
+  // `{id, kind, screenName, edgeName, size}`
+  property OwnerRegistry _zones: OwnerRegistry {}
 
-  function setZone(menuId, screenName, edgeName, size) {
-    const old = root.zones[menuId];
-    if ((old?.size ?? 0) === size && (size === 0 || (old.screen === screenName && old.edge === edgeName)))
-      return;
-    root.zones = Utils.withEntry(root.zones, menuId, size > 0 ? {
-      "screen": screenName,
-      "edge": edgeName,
-      "size": size
-    } : undefined);
+  // `owner`'s zone, `{id: "menu:<menu id>" | "dock:<dock id>", kind: "menu"
+  // (outside the frame) | "dock" (inside it, reached past), screenName,
+  // edgeName ("top" | "bottom" | "left" | "right"), size}`, for surfaces that
+  // place themselves against the perpendicular edges. It replaces what
+  // `owner` set before, so one that moves edge or screen leaves nothing
+  // behind; size 0 or none drops it
+  function setZone(owner, zone) {
+    if (zone && zone.size > 0)
+      root._zones.set(owner, zone);
+    else
+      root.dropZone(owner);
+  }
+
+  // An owner that's gone, or reserves nothing
+  function dropZone(owner) {
+    root._zones.drop(owner);
   }
 
   // What the zones of `kind` ("menu" or "dock") reserve on a screen edge, together
   function _zoneSumOn(screenName, edgeName, kind) {
-    return root._zoneRecords.filter(zone => zone.kind === kind && zone.screenName === screenName && zone.edgeName === edgeName).reduce((sum, zone) => sum + zone.size, 0);
+    return root._zones.values.filter(zone => zone.kind === kind && zone.screenName === screenName && zone.edgeName === edgeName).reduce((sum, zone) => sum + zone.size, 0);
   }
 
   // What the menus open on a screen edge reserve, together

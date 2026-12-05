@@ -243,7 +243,7 @@ PopoutWrapperBase {
   // past them, on its own edge and at both ends
   // (Over a fullscreen window it ignores every zone: none to reach past)
   function dockZone(edgeName) {
-    return root.bare ? 0 : DockManager.zoneOn(root.screen?.name ?? "", edgeName);
+    return root.bare ? 0 : ScreenEdgeManager.dockZoneOn(root.screen?.name ?? "", edgeName);
   }
 
   // The perpendicular edges at its start and end (ScreenEdges)
