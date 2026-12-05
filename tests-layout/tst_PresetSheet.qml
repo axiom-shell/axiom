@@ -35,10 +35,8 @@ TestCase {
 
     PresetSheet {
       parent: listSide
-      width: listSide.width - Widget.padding * 4
-      height: listSide.height * 0.8
-      x: (listSide.width - width) / 2
-      y: (listSide.height - height) / 2
+      sheetWidth: listSide.width - Widget.padding * 4
+      sheetHeight: listSide.height * 0.8
     }
   }
 
@@ -48,7 +46,7 @@ TestCase {
   }
 
   function show(sheet) {
-    sheet.open();
+    sheet.shown = true;
   }
 
   // -- Cases --

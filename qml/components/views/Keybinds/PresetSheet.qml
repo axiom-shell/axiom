@@ -1,12 +1,11 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import qs.config
 import qs.services.compositor
 import qs.components.methods
 import qs.components.reusable
-import qs.components.content.base
+import qs.components.views.base
 import qs.components.content.parts
 
 // The Keybinds editor's presets, over the list: on the left the built-in
@@ -17,8 +16,12 @@ import qs.components.content.parts
 // the checked ones. A saved preset replaces every bind instead, unless
 // switched to Merge. Like any edit it waits for Save, and Undo takes it
 // back; saving or removing a preset is saved at once.
-Popup {
+PageSheet {
   id: root
+
+  title: I18n.tr("Presets")
+  onCloseRequested: KeybindManager.page.presetSheetShown = false
+  onAboutToShow: root.choose(root.presetId !== "" ? root.presetId : (KeybindManager.editor.presets[0]?.id ?? ""))
 
   property string presetId: ""
   // Its plan, and the keys (BindKeys.keyId) checked
@@ -57,350 +60,315 @@ Popup {
     root.chosen = root.chosen.includes(id) ? root.chosen.filter(c => c !== id) : root.chosen.concat([id]);
   }
 
-  modal: true
-  focus: true
-  padding: Widget.padding
-  closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-  onAboutToShow: root.choose(root.presetId !== "" ? root.presetId : (KeybindManager.editor.presets[0]?.id ?? ""))
-
-  // The modal card, over the dimmed list (the shared modal pieces)
-  background: ModalCard {
-    shown: true
-    solid: true
+  StyledText {
+    text: I18n.tr("Sets of binds to start from. Pick what to add; keys already in use are left alone unless you tick them, which pauses the bind there.")
+    role: "caption"
+    tone: "muted"
+    overflow: "wrap"
+    Layout.fillWidth: true
   }
 
-  Overlay.modal: ModalScrim {
-    shown: true
-  }
+  RowLayout {
+    Layout.fillWidth: true
+    Layout.fillHeight: true
+    spacing: Widget.spacing * 2
 
-  contentItem: ColumnLayout {
-    spacing: Widget.spacing * 1.5
+    // The presets
+    StyledScrollView {
+      id: presetScroll
+      Layout.preferredWidth: root.width * 0.32
+      Layout.fillHeight: true
+      contentPadding: 0
+      showScrollBar: true
 
-    RowLayout {
-      Layout.fillWidth: true
+      ColumnLayout {
+        width: presetScroll.availableWidth
+        spacing: Widget.spacing
 
-      CardHeader {
-        title: I18n.tr("Presets")
-        showActions: false
-      }
+        FoldingSection {
+          title: I18n.tr("Built-in")
+          collapsed: root.builtInFolded
+          bodySpacing: 2
+          onToggled: root.builtInFolded = !root.builtInFolded
 
-      SquareIconButton {
-        iconText: "close"
-        tooltipText: I18n.tr("Close")
-        onClicked: root.close()
+          Repeater {
+            model: KeybindManager.editor.presets
+
+            delegate: ListEntryRow {
+              id: presetRow
+              required property var modelData
+              icon: presetRow.modelData.replaces ? "swap_horiz" : "playlist_add"
+              label: presetRow.modelData.title
+              selected: root.presetId === presetRow.modelData.id
+              onClicked: root.choose(presetRow.modelData.id)
+
+              badges: StyledText {
+                text: presetRow.modelData.binds.length
+                role: "caption"
+                textColor: presetRow.inkMuted
+              }
+            }
+          }
+        }
+
+        StyledSeparator {
+          Layout.fillWidth: true
+          backTone: "raised"
+        }
+
+        FoldingSection {
+          title: I18n.tr("Saved") + "  " + KeybindManager.editor.savedPresets.length
+          collapsed: root.savedFolded
+          bodySpacing: 2
+          onToggled: root.savedFolded = !root.savedFolded
+
+          Repeater {
+            model: KeybindManager.editor.savedPresets
+
+            delegate: ListEntryRow {
+              id: savedRow
+              required property var modelData
+              icon: "bookmark"
+              label: savedRow.modelData.title
+              selected: root.presetId === savedRow.modelData.id
+              onClicked: root.choose(savedRow.modelData.id)
+
+              badges: StyledText {
+                text: savedRow.modelData.binds.length
+                role: "caption"
+                textColor: savedRow.inkMuted
+              }
+
+              RowAction {
+                row: savedRow
+                danger: true
+                iconText: "delete"
+                tooltipText: I18n.tr("Remove this preset")
+                onClicked: {
+                  if (root.presetId === savedRow.modelData.id)
+                    root.choose(KeybindManager.editor.presets[0]?.id ?? "");
+                  KeybindManager.editor.deletePreset(savedRow.modelData.id);
+                }
+              }
+            }
+          }
+
+          StyledText {
+            visible: KeybindManager.editor.savedPresets.length === 0
+            text: I18n.tr("Save your binds as they are to come back to them later.")
+            role: "caption"
+            tone: "muted"
+            overflow: "wrap"
+            Layout.fillWidth: true
+          }
+
+          // Saves the binds as the editor has them, unsaved edits too
+          RowLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: Widget.spacing
+            spacing: Widget.spacing
+
+            StyledTextEntry {
+              id: newName
+              Layout.fillWidth: true
+              Layout.preferredHeight: Widget.height
+              placeholderText: I18n.tr("Preset name")
+              onAccepted: root.saveAs(newName.text)
+            }
+
+            SquareIconButton {
+              iconText: "save"
+              tooltipText: KeybindManager.editor.savedPresets.some(p => p.title === newName.text.trim()) ? I18n.tr("Save over the preset by this name") : I18n.tr("Save the binds as a preset")
+              enabled: newName.text.trim() !== ""
+              onClicked: root.saveAs(newName.text)
+            }
+          }
+        }
       }
     }
 
-    StyledText {
-      text: I18n.tr("Sets of binds to start from. Pick what to add; keys already in use are left alone unless you tick them, which pauses the bind there.")
-      role: "caption"
-      tone: "muted"
-      overflow: "wrap"
-      Layout.fillWidth: true
+    StyledSeparator {
+      Layout.fillHeight: true
+      Layout.preferredWidth: Style.dividerWidth
+      backTone: "raised"
     }
 
-    RowLayout {
+    // What it would do
+    ColumnLayout {
       Layout.fillWidth: true
       Layout.fillHeight: true
-      spacing: Widget.spacing * 2
+      spacing: Widget.spacing
 
-      // The presets
+      StyledLabel {
+        visible: !root.saved
+        text: root.preset?.title ?? ""
+        role: "headline"
+      }
+
+      StyledText {
+        visible: !root.saved
+        text: root.preset?.description ?? ""
+        role: "caption"
+        tone: "muted"
+        overflow: "wrap"
+        Layout.fillWidth: true
+      }
+
+      // A saved preset: its name (Enter renames it), saving the binds
+      // over it, and how it applies
+      RowLayout {
+        visible: root.saved
+        Layout.fillWidth: true
+        spacing: Widget.spacing
+
+        StyledTextEntry {
+          id: nameField
+          Layout.fillWidth: true
+          Layout.preferredHeight: Widget.height
+          placeholderText: I18n.tr("Preset name")
+          onAccepted: KeybindManager.editor.renamePreset(root.presetId, nameField.text)
+        }
+
+        StyledTextButton {
+          implicitHeight: Widget.height
+          iconText: "save"
+          text: I18n.tr("Save current binds over it")
+          onClicked: {
+            KeybindManager.editor.savePreset(root.preset.title);
+            root.choose(root.presetId);
+          }
+        }
+      }
+
+      StyledToggle {
+        visible: root.saved
+        options: ["replace", "merge"]
+        labels: ({
+            "replace": I18n.tr("Replace all binds"),
+            "merge": I18n.tr("Merge")
+          })
+        value: root.mode
+        onPicked: value => root.mode = value
+      }
+
       StyledScrollView {
-        id: presetScroll
-        Layout.preferredWidth: root.width * 0.32
+        id: planScroll
+        Layout.fillWidth: true
         Layout.fillHeight: true
         contentPadding: 0
         showScrollBar: true
 
         ColumnLayout {
-          width: presetScroll.availableWidth
-          spacing: Widget.spacing
+          width: planScroll.availableWidth
+          spacing: Widget.spacing / 2
 
-          FoldingSection {
-            title: I18n.tr("Built-in")
-            collapsed: root.builtInFolded
-            bodySpacing: 2
-            onToggled: root.builtInFolded = !root.builtInFolded
+          Repeater {
+            model: root.plan
 
-            Repeater {
-              model: KeybindManager.editor.presets
+            delegate: ListEntryRow {
+              id: step
+              required property var modelData
+              readonly property bool can: root.merging && step.modelData.status !== "same"
+              readonly property bool on: step.can && root.chosen.includes(step.modelData.id)
+              readonly property var parts: KeyNames.split(step.modelData.bind.key)
+              readonly property var taken: KeybindManager.editor.binds[step.modelData.takenBy[0]] ?? null
+              readonly property string pauses: I18n.tr("Pauses {0}", step.taken ? (step.taken.description || BindActions.defaultLabel(KeybindManager.actionTable, step.taken) || KeybindManager.actionLabels[step.taken.action]) : "") + (step.modelData.takenBy.length > 1 ? " +" + (step.modelData.takenBy.length - 1) : "")
 
-              delegate: ListEntryRow {
-                id: presetRow
-                required property var modelData
-                icon: presetRow.modelData.replaces ? "swap_horiz" : "playlist_add"
-                label: presetRow.modelData.title
-                selected: root.presetId === presetRow.modelData.id
-                onClicked: root.choose(presetRow.modelData.id)
-
-                badges: StyledText {
-                  text: presetRow.modelData.binds.length
-                  role: "caption"
-                  textColor: presetRow.inkMuted
+              icon: !root.merging ? "" : !step.can ? "check" : step.on ? "check_box" : "check_box_outline_blank"
+              label: BindActions.defaultLabel(KeybindManager.actionTable, step.modelData.bind) || (KeybindManager.actionLabels[step.modelData.bind.action] ?? "")
+              dimmed: root.merging && !step.can
+              issue: root.merging && step.modelData.status === "taken" ? "warning" : ""
+              issueTip: step.pauses
+              subtitle: {
+                if (!root.merging)
+                  return "";
+                switch (step.modelData.status) {
+                case "same":
+                  return I18n.tr("Already bound");
+                case "resume":
+                  return I18n.tr("Resumes the paused bind");
+                case "taken":
+                  return step.pauses;
                 }
+                return I18n.tr("New");
               }
-            }
-          }
+              onClicked: {
+                if (step.can)
+                  root.toggle(step.modelData.id);
+              }
 
-          StyledSeparator {
-            Layout.fillWidth: true
-            backTone: "raised"
-          }
+              leading: RowLayout {
+                Layout.preferredWidth: Widget.height * 5
+                Layout.maximumWidth: Widget.height * 5
+                spacing: Widget.spacing / 2
+                clip: true
+                opacity: step.dimmed ? Style.opacityDisabled : 1
 
-          FoldingSection {
-            title: I18n.tr("Saved") + "  " + KeybindManager.editor.savedPresets.length
-            collapsed: root.savedFolded
-            bodySpacing: 2
-            onToggled: root.savedFolded = !root.savedFolded
+                Repeater {
+                  model: step.parts.mods
 
-            Repeater {
-              model: KeybindManager.editor.savedPresets
-
-              delegate: ListEntryRow {
-                id: savedRow
-                required property var modelData
-                icon: "bookmark"
-                label: savedRow.modelData.title
-                selected: root.presetId === savedRow.modelData.id
-                onClicked: root.choose(savedRow.modelData.id)
-
-                badges: StyledText {
-                  text: savedRow.modelData.binds.length
-                  role: "caption"
-                  textColor: savedRow.inkMuted
-                }
-
-                RowAction {
-                  row: savedRow
-                  danger: true
-                  iconText: "delete"
-                  tooltipText: I18n.tr("Remove this preset")
-                  onClicked: {
-                    if (root.presetId === savedRow.modelData.id)
-                      root.choose(KeybindManager.editor.presets[0]?.id ?? "");
-                    KeybindManager.editor.deletePreset(savedRow.modelData.id);
+                  delegate: KeyCap {
+                    required property string modelData
+                    text: KeyNames.modifierLabel(modelData)
                   }
                 }
-              }
-            }
 
-            StyledText {
-              visible: KeybindManager.editor.savedPresets.length === 0
-              text: I18n.tr("Save your binds as they are to come back to them later.")
-              role: "caption"
-              tone: "muted"
-              overflow: "wrap"
-              Layout.fillWidth: true
-            }
+                KeyCap {
+                  text: KeybindManager.displayKey(step.parts.key)
+                }
 
-            // Saves the binds as the editor has them, unsaved edits too
-            RowLayout {
-              Layout.fillWidth: true
-              Layout.topMargin: Widget.spacing
-              spacing: Widget.spacing
-
-              StyledTextEntry {
-                id: newName
-                Layout.fillWidth: true
-                Layout.preferredHeight: Widget.height
-                placeholderText: I18n.tr("Preset name")
-                onAccepted: root.saveAs(newName.text)
-              }
-
-              SquareIconButton {
-                iconText: "save"
-                tooltipText: KeybindManager.editor.savedPresets.some(p => p.title === newName.text.trim()) ? I18n.tr("Save over the preset by this name") : I18n.tr("Save the binds as a preset")
-                enabled: newName.text.trim() !== ""
-                onClicked: root.saveAs(newName.text)
+                Item {
+                  Layout.fillWidth: true
+                }
               }
             }
           }
         }
       }
 
-      StyledSeparator {
-        Layout.fillHeight: true
-        Layout.preferredWidth: Style.dividerWidth
-        backTone: "raised"
-      }
-
-      // What it would do
-      ColumnLayout {
+      RowLayout {
         Layout.fillWidth: true
-        Layout.fillHeight: true
         spacing: Widget.spacing
 
-        StyledLabel {
-          visible: !root.saved
-          text: root.preset?.title ?? ""
-          role: "headline"
-        }
+        readonly property var picked: root.plan.filter(step => step.status !== "same" && root.chosen.includes(step.id))
+        readonly property int pausing: picked.reduce((sum, step) => sum + (step.status === "taken" ? step.takenBy.length : 0), 0)
+        readonly property int adding: picked.filter(step => step.status !== "resume").length
+        readonly property int resuming: picked.filter(step => step.status === "resume").length
 
         StyledText {
-          visible: !root.saved
-          text: root.preset?.description ?? ""
+          overflow: "wrap"
+          text: {
+            if (!root.merging)
+              return I18n.tr("Replaces your {0} binds with these {1}", KeybindManager.editor.binds.length, root.plan.length);
+            if (parent.resuming > 0)
+              return I18n.tr("Adds {0}, pauses {1}, resumes {2}", parent.adding, parent.pausing, parent.resuming);
+            if (parent.pausing > 0)
+              return I18n.tr("Adds {0}, pauses {1}", parent.adding, parent.pausing);
+            return I18n.tr("Adds {0}", parent.adding);
+          }
           role: "caption"
           tone: "muted"
-          overflow: "wrap"
           Layout.fillWidth: true
         }
 
-        // A saved preset: its name (Enter renames it), saving the binds
-        // over it, and how it applies
-        RowLayout {
-          visible: root.saved
-          Layout.fillWidth: true
-          spacing: Widget.spacing
-
-          StyledTextEntry {
-            id: nameField
-            Layout.fillWidth: true
-            Layout.preferredHeight: Widget.height
-            placeholderText: I18n.tr("Preset name")
-            onAccepted: KeybindManager.editor.renamePreset(root.presetId, nameField.text)
-          }
-
-          StyledTextButton {
-            implicitHeight: Widget.height
-            iconText: "save"
-            text: I18n.tr("Save current binds over it")
-            onClicked: {
-              KeybindManager.editor.savePreset(root.preset.title);
-              root.choose(root.presetId);
-            }
-          }
+        StyledTextButton {
+          implicitHeight: Widget.height
+          text: I18n.tr("Cancel")
+          onClicked: root.close()
         }
 
-        StyledToggle {
-          visible: root.saved
-          options: ["replace", "merge"]
-          labels: ({
-              "replace": I18n.tr("Replace all binds"),
-              "merge": I18n.tr("Merge")
-            })
-          value: root.mode
-          onPicked: value => root.mode = value
-        }
-
-        StyledScrollView {
-          id: planScroll
-          Layout.fillWidth: true
-          Layout.fillHeight: true
-          contentPadding: 0
-          showScrollBar: true
-
-          ColumnLayout {
-            width: planScroll.availableWidth
-            spacing: Widget.spacing / 2
-
-            Repeater {
-              model: root.plan
-
-              delegate: ListEntryRow {
-                id: step
-                required property var modelData
-                readonly property bool can: root.merging && step.modelData.status !== "same"
-                readonly property bool on: step.can && root.chosen.includes(step.modelData.id)
-                readonly property var parts: KeyNames.split(step.modelData.bind.key)
-                readonly property var taken: KeybindManager.editor.binds[step.modelData.takenBy[0]] ?? null
-                readonly property string pauses: I18n.tr("Pauses {0}", step.taken ? (step.taken.description || BindActions.defaultLabel(KeybindManager.actionTable, step.taken) || KeybindManager.actionLabels[step.taken.action]) : "") + (step.modelData.takenBy.length > 1 ? " +" + (step.modelData.takenBy.length - 1) : "")
-
-                icon: !root.merging ? "" : !step.can ? "check" : step.on ? "check_box" : "check_box_outline_blank"
-                label: BindActions.defaultLabel(KeybindManager.actionTable, step.modelData.bind) || (KeybindManager.actionLabels[step.modelData.bind.action] ?? "")
-                dimmed: root.merging && !step.can
-                issue: root.merging && step.modelData.status === "taken" ? "warning" : ""
-                issueTip: step.pauses
-                subtitle: {
-                  if (!root.merging)
-                    return "";
-                  switch (step.modelData.status) {
-                  case "same":
-                    return I18n.tr("Already bound");
-                  case "resume":
-                    return I18n.tr("Resumes the paused bind");
-                  case "taken":
-                    return step.pauses;
-                  }
-                  return I18n.tr("New");
-                }
-                onClicked: {
-                  if (step.can)
-                    root.toggle(step.modelData.id);
-                }
-
-                leading: RowLayout {
-                  Layout.preferredWidth: Widget.height * 5
-                  Layout.maximumWidth: Widget.height * 5
-                  spacing: Widget.spacing / 2
-                  clip: true
-                  opacity: step.dimmed ? Style.opacityDisabled : 1
-
-                  Repeater {
-                    model: step.parts.mods
-
-                    delegate: KeyCap {
-                      required property string modelData
-                      text: KeyNames.modifierLabel(modelData)
-                    }
-                  }
-
-                  KeyCap {
-                    text: KeybindManager.displayKey(step.parts.key)
-                  }
-
-                  Item {
-                    Layout.fillWidth: true
-                  }
-                }
-              }
-            }
-          }
-        }
-
-        RowLayout {
-          Layout.fillWidth: true
-          spacing: Widget.spacing
-
-          readonly property var picked: root.plan.filter(step => step.status !== "same" && root.chosen.includes(step.id))
-          readonly property int pausing: picked.reduce((sum, step) => sum + (step.status === "taken" ? step.takenBy.length : 0), 0)
-          readonly property int adding: picked.filter(step => step.status !== "resume").length
-          readonly property int resuming: picked.filter(step => step.status === "resume").length
-
-          StyledText {
-            overflow: "wrap"
-            text: {
-              if (!root.merging)
-                return I18n.tr("Replaces your {0} binds with these {1}", KeybindManager.editor.binds.length, root.plan.length);
-              if (parent.resuming > 0)
-                return I18n.tr("Adds {0}, pauses {1}, resumes {2}", parent.adding, parent.pausing, parent.resuming);
-              if (parent.pausing > 0)
-                return I18n.tr("Adds {0}, pauses {1}", parent.adding, parent.pausing);
-              return I18n.tr("Adds {0}", parent.adding);
-            }
-            role: "caption"
-            tone: "muted"
-            Layout.fillWidth: true
-          }
-
-          StyledTextButton {
-            implicitHeight: Widget.height
-            text: I18n.tr("Cancel")
-            onClicked: root.close()
-          }
-
-          StyledTextButton {
-            implicitHeight: Widget.height
-            iconText: "done"
-            text: I18n.tr("Apply")
-            enabled: root.merging ? root.chosen.length > 0 : root.preset !== null
-            kind: "primary"
-            onClicked: {
-              if (root.merging)
-                KeybindManager.editor.applyPreset(root.presetId, root.chosen);
-              else
-                KeybindManager.editor.restorePreset(root.presetId);
-              root.close();
-            }
+        StyledTextButton {
+          implicitHeight: Widget.height
+          iconText: "done"
+          text: I18n.tr("Apply")
+          enabled: root.merging ? root.chosen.length > 0 : root.preset !== null
+          kind: "primary"
+          onClicked: {
+            if (root.merging)
+              KeybindManager.editor.applyPreset(root.presetId, root.chosen);
+            else
+              KeybindManager.editor.restorePreset(root.presetId);
+            root.close();
           }
         }
       }
