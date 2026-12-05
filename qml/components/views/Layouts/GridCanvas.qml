@@ -92,6 +92,10 @@ WorkArea {
   // Whether that right click keeps a selected group (the owner's menu acts on
   // it); off, it selects the tile alone
   property bool contextKeepsGroup: false
+  // Whether the selected tile shows a settings button, and its press on
+  // tile `index` (the owner opens the settings it wants)
+  property bool showSettings: false
+  signal settingsRequested(int index)
 
   // Whether the canvas shows its own Undo/Redo (off: the host has a pair)
   property bool showUndo: true
@@ -171,6 +175,12 @@ WorkArea {
   function rectFor(place) {
     const r = GridPlacement.canvasRect(root.fit, place);
     return Qt.rect(r.x, r.y, r.width, r.height);
+  }
+
+  // The rect of tile `index` in this canvas's frame, empty without a place
+  function tileRect(index) {
+    const place = root.list[index]?.place;
+    return place ? area.mapToItem(root, root.rectFor(place)) : Qt.rect(0, 0, 0, 0);
   }
 
   anchors.fill: parent
@@ -679,7 +689,9 @@ WorkArea {
           growth: root.growthOf(tile.index)
           tileContent: root.tileContent
           contextKeepsGroup: root.contextKeepsGroup
+          showSettings: root.showSettings
           onContextRequested: (x, y) => root.tileContext(tile.index, tile, x, y)
+          onSettingsRequested: root.settingsRequested(tile.index)
         }
       }
     }

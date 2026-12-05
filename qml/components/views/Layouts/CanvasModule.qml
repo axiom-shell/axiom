@@ -9,7 +9,10 @@ import qs.components.reusable
 // modules whose look depends on their properties). Click to edit it, drag
 // it to move it (onto a module of its size: they swap; onto others: they
 // make way), drag any edge or corner to resize it from that side. One
-// that grows (`properties.grow`) shows how far, dashed, round it.
+// that grows (`properties.grow`) shows how far, dashed, round it. With
+// `showSettings`, the primary selection has a settings button in its
+// top-right corner (above the tile's content, clear of the resize zones;
+// above the tile on a small one, or one it doesn't fit inside).
 // Positioned and sized by GridCanvas.
 Rectangle {
   id: root
@@ -59,10 +62,16 @@ Rectangle {
   // Whether a right click on a tile of a selected group keeps the group (its
   // menu acts on it); off, the click selects the tile alone
   property bool contextKeepsGroup: false
+  // Whether the primary selection shows a settings button; it asks for the
+  // settings with `settingsRequested`
+  property bool showSettings: false
+  signal settingsRequested
 
   // The side being dragged to resize it ("n", "ne", … "nw"), else ""
   property string resizing: ""
   readonly property bool small: root.width < Appearance.fontSize * 7 || root.height < Appearance.fontSize * 4
+  // The resize corners' size: the zones' and the settings button's inset
+  readonly property real _cornerSize: Math.max(Widget.px(5), Math.min(Widget.px(16), root.width / 4, root.height / 4))
 
   z: root.selected || root.resizing !== "" ? 2 : 1
   // Set by GridCanvas, matching its lattice
@@ -209,6 +218,26 @@ Rectangle {
     }
   }
 
+  // Settings button on the primary selection, over the tile's content and
+  // the resize zones' z, inset by the corner zone so it covers none; a small
+  // tile, or one it doesn't fit clear of the zones, has it just above its
+  // top-right corner where the canvas has room
+  Loader {
+    readonly property bool above: (root.small || height > root.height - 2 * root._cornerSize || width > root.width - 2 * root._cornerSize) && (root.parent?.y ?? 0) >= height + Widget.px(2)
+
+    active: root.showSettings && root.editor?.selected === root.index && root.dragLayer?.dragging === null
+    z: 5
+    x: root.width - root._cornerSize - width
+    y: above ? -height - Widget.px(1) : root._cornerSize
+
+    sourceComponent: StyledIconButton {
+      kind: "tonal"
+      iconText: "settings"
+      tooltipText: I18n.tr("Settings")
+      onClicked: root.settingsRequested()
+    }
+  }
+
   // Resize zones along each edge and in each corner, thinner on a small
   // tile so its middle is still there to move it by. Dragging one moves
   // that side (or both, at a corner) by whole units; the others stay
@@ -224,17 +253,16 @@ Rectangle {
       readonly property bool west: zone.modelData.includes("w")
       readonly property bool corner: zone.modelData.length === 2
       readonly property real edge: Math.max(3, Math.min(8, root.width / 5, root.height / 5))
-      readonly property real cornerSize: Math.max(Widget.px(5), Math.min(Widget.px(16), root.width / 4, root.height / 4))
       // Where the drag started, in the drag layer, and the place then.
       // Not in the tile's parent: that moves as the top (or left) edge
       // does, so the pointer's offset from it drifts mid-drag
       property point start: Qt.point(0, 0)
       property var startPlace: null
 
-      x: zone.west ? 0 : zone.east ? root.width - zone.width : zone.cornerSize
-      y: zone.north ? 0 : zone.south ? root.height - zone.height : zone.cornerSize
-      width: zone.corner ? zone.cornerSize : zone.north || zone.south ? root.width - 2 * zone.cornerSize : zone.edge
-      height: zone.corner ? zone.cornerSize : zone.east || zone.west ? root.height - 2 * zone.cornerSize : zone.edge
+      x: zone.west ? 0 : zone.east ? root.width - zone.width : root._cornerSize
+      y: zone.north ? 0 : zone.south ? root.height - zone.height : root._cornerSize
+      width: zone.corner ? root._cornerSize : zone.north || zone.south ? root.width - 2 * root._cornerSize : zone.edge
+      height: zone.corner ? root._cornerSize : zone.east || zone.west ? root.height - 2 * root._cornerSize : zone.edge
       z: 3
       hoverEnabled: true
       preventStealing: true
