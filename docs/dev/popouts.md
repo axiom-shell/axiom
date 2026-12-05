@@ -113,3 +113,4 @@ This doc holds what spans them: how each end meets what is there, where a box go
 
 ## Testing
 Checks for fullscreen and layer changes: [testing.md](testing.md) › Popout and layering checks.
+Today's placement is recorded in `tst_PlacementMatrix` (`tests/placement/PlacementMatrix.js`), re-recorded only through `fixtures.py golden PlacementMatrix --allow <file>`.

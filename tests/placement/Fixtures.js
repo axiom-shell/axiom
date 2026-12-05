@@ -1,0 +1,217 @@
+.pragma library
+// The placement golden's fixtures (tst_PlacementMatrix): plain data, the named
+// screens of the placement engine's spec, each a bar set's entries and what
+// ScreenEdgeManager gathers besides. The test builds the bar set from them
+// (bar/Fixtures.js barSet) and derives the env's connectorGap and
+// islandGaps itself, so a fixture never writes either.
+//
+// A builder returns { entries, over, screenName, zones, away, pills?,
+// gapsKnown?, wallRoom? }:
+//   entries, over   as barSet takes them: `over.env` has screenBorder,
+//                   borderWidth, radius, screenMargin; `over.gapsOut` is per
+//                   edge name. A key left out takes barSet's and
+//                   Fixtures.env's default: radius 12, screenMargin 8,
+//                   borderWidth 1, screenBorder false, gaps 10 on every edge
+//   screenName      the screen (DP-1, 2560x1440: barSet's default output)
+//   zones           { [owner]: { screenName, edgeName, size } (the target zone record's names; today's ScreenEdgeManager.zones entry names them screen and edge) }: a `menu:*`
+//                   owner is an integrated menu's zone (ScreenEdgeManager.zones),
+//                   a `dock:*` one a dock's (DockManager.zones), which no
+//                   placement helper reads today
+//   away            the auto-hiding bar ids out of place (ScreenEdgeManager.awayOn)
+//   pills           { [barId]: [{ start, length, startJoined, endJoined }] }: each
+//                   bar's pills at rest, px along the bar from its window's
+//                   start (BarContainer.pillRects' shape); absent = none
+//   gapsKnown       whether a compositor backend answered the gaps (absent = true)
+//   wallRoom        { [radius]: px }, hand-worked from the fixture's values and
+//                   never by calling placement code
+//
+// Not here, with their rows: hypr and niri (no code reads a reserved report
+// yet), toast3 (ToastMotion), submenuRight (submenuPlace).
+
+// The one rest pill of the pill bars here, 100-400 px along the bar
+function _pill() {
+  return {
+    "start": 100,
+    "length": 300,
+    "startJoined": false,
+    "endJoined": false
+  };
+}
+
+function _fixture(entries, over, extra) {
+  return Object.assign({
+    "entries": entries,
+    "over": over ?? {},
+    "screenName": "DP-1",
+    "zones": {},
+    "away": []
+  }, extra);
+}
+
+// The user's bar: border on, width 1, radius 26, screen margin 14, compositor
+// gaps 6; one top bar with no surface, reserving, thickness 26, edge padding 6.
+// The windows line on the top edge is 52 = margin 14 + thickness 26 + 2 x edge
+// padding 6 (a transparent bar inside the border is 1 + 6 + 26 + 6 = 39 deep
+// from where it lies at margin - 1 = 13; it reserves that less its gaps_out
+// trim, and the windows line adds gaps_out back). The frame's corner arc ends
+// at margin + radius, so the room a wall fillet has is 52 - (14 + radius):
+// 12 at radius 26, 8 at 30, -12 at 50.
+function userBar4() {
+  return _fixture([
+    {
+      "id": "top",
+      "surface": "none",
+      "thickness": 26,
+      "edgePadding": 6
+    }
+  ], {
+    "env": {
+      "screenBorder": true,
+      "borderWidth": 1,
+      "radius": 26,
+      "screenMargin": 14
+    },
+    "gapsOut": {
+      "top": 6,
+      "right": 6,
+      "bottom": 6,
+      "left": 6
+    }
+  }, {
+    "wallRoom": {
+      "26": 12,
+      "30": 8,
+      "50": -12
+    }
+  });
+}
+
+// userBar4 with the top bar 15 thick: the windows line is 14 + 15 + 2 x 6 = 41,
+// the room 41 - (14 + 26) = 1, below the floor of 2
+function cornerSqueeze() {
+  const f = userBar4();
+  f.entries[0].thickness = 15;
+  f.wallRoom = {
+    "26": 1
+  };
+  return f;
+}
+
+// userBar4 with the top bar a pill bar, one pill at rest
+function pillTop() {
+  const f = userBar4();
+  f.entries[0].surface = "pills";
+  f.pills = {
+    "top": [_pill()]
+  };
+  delete f.wallRoom;
+  return f;
+}
+
+// A reserving solid top bar with a pill bar inside it, border off
+function solidPillsTop() {
+  return _fixture([
+    {
+      "id": "top",
+      "surface": "bar"
+    },
+    {
+      "id": "pill",
+      "surface": "pills"
+    }
+  ], {}, {
+    "pills": {
+      "pill": [_pill()]
+    }
+  });
+}
+
+// solidPillsTop with the pill bar auto-hiding, hidden
+function hiddenPillInSolid() {
+  const f = solidPillsTop();
+  f.entries[1].autoHide = "always";
+  f.away = ["pill"];
+  return f;
+}
+
+// An auto-hiding solid top bar, hidden, border off
+function autoHideSolidTop() {
+  return _fixture([
+    {
+      "id": "top",
+      "surface": "bar",
+      "autoHide": "always"
+    }
+  ], {}, {
+    "away": ["top"]
+  });
+}
+
+// A shown transparent top bar reserving nothing
+function nonReservingTop() {
+  return _fixture([
+    {
+      "id": "top",
+      "surface": "none",
+      "reserveSpace": false
+    }
+  ]);
+}
+
+// A floating pill bar (an island per group) showing no islands
+function floatingNoIslands() {
+  return _fixture([
+    {
+      "id": "top",
+      "surface": "pills",
+      "floating": true
+    }
+  ]);
+}
+
+// userBar4 plus an integrated top menu's zone of 120
+function stripTop() {
+  const f = userBar4();
+  f.zones = {
+    "menu:a": {
+      "screenName": "DP-1",
+      "edgeName": "top",
+      "size": 120
+    }
+  };
+  delete f.wallRoom;
+  return f;
+}
+
+// userBar4 plus two docks, which no helper reads: it records what userBar4 does
+function dockBottomLeft() {
+  const f = userBar4();
+  f.zones = {
+    "dock:a": {
+      "screenName": "DP-1",
+      "edgeName": "bottom",
+      "size": 60
+    },
+    "dock:b": {
+      "screenName": "DP-1",
+      "edgeName": "left",
+      "size": 50
+    }
+  };
+  delete f.wallRoom;
+  return f;
+}
+
+// userBar4's bar with no compositor backend: no gaps, none answered
+function noBackend() {
+  const f = userBar4();
+  f.over.gapsOut = {
+    "top": 0,
+    "right": 0,
+    "bottom": 0,
+    "left": 0
+  };
+  f.gapsKnown = false;
+  delete f.wallRoom;
+  return f;
+}
