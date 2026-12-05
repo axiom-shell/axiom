@@ -1616,6 +1616,8 @@ class Manifests(unittest.TestCase):
             (root / "scripts" / "patterns.json").write_text("{}")
             code, out = run_check(root, "manifests.py", "--tests-for", "qml/x.qml")
             self.assertEqual((code, out), (0, ""))
+            code, out = run_check(root, "manifests.py", "--pixel-tests")
+            self.assertEqual((code, out), (0, "tests-layout/tst_DemoPixels.qml\n"))
             code, out = run_check(root, "manifests.py", "--other")
             self.assertEqual(code, 2)
             self.assertIn("--tests-for", out)
@@ -3595,12 +3597,12 @@ class RunTests(unittest.TestCase):
               'exit "${STUB_STATUS:-0}"\n')
         (self.root / "bin/qmltestrunner").chmod(0o755)
 
-    def run_script(self, recording=None, status=0):
+    def run_script(self, recording=None, status=0, names=("X",)):
         env = {**os.environ, "QT_BIN": str(self.root / "bin"), "MARKER": str(self.marker), "STUB_STATUS": str(status)}
         env.pop("AXIOM_RECORDING", None)
         if recording is not None:
             env["AXIOM_RECORDING"] = recording
-        proc = subprocess.run([str(self.root / "scripts/run_tests.sh"), "X"], cwd=self.root, env=env,
+        proc = subprocess.run([str(self.root / "scripts/run_tests.sh"), *names], cwd=self.root, env=env,
                               capture_output=True, text=True)
         return proc.returncode, proc.stdout + proc.stderr
 
@@ -3621,6 +3623,24 @@ class RunTests(unittest.TestCase):
         code, out = self.run_script("fixture", status=1)
         self.assertNotEqual(code, 0, out)
         self.assertFalse(self.marker.exists())
+
+    def test_pixel_runs_under_xvfb(self):
+        write(self.root, "scripts/engines.json", manifest_text(demo_entry()))
+        write(self.root, "tests-layout/tst_DemoPixels.qml", "")
+        write(self.root, "tests-layout/tst_Other.qml", "")
+        write(self.root, "bin/qmltestrunner",
+              '#!/bin/bash\necho "ran $(basename "${@: -1}") scale=${QT_SCALE_FACTOR:-1}"\n')
+        write(self.root, "bin/xvfb-run", '#!/bin/bash\nwhile [ "$1" != -s ]; do shift; done\nshift 2\necho tagged\nexec "$@"\n')
+        for stub in ("qmltestrunner", "xvfb-run"):
+            (self.root / "bin" / stub).chmod(0o755)
+        env = {**os.environ, "PATH": f"{self.root / 'bin'}:{os.environ['PATH']}"}
+        env.pop("GITHUB_ACTIONS", None)
+        for names, expected in ((("DemoPixels",), ["tagged", "ran tst_DemoPixels.qml scale=1", "tagged",
+                                                   "ran tst_DemoPixels.qml scale=1.25"]),
+                                (("Other",), ["ran tst_Other.qml scale=1"])):
+            done = subprocess.run([str(self.root / "scripts/run_tests.sh"), *names], cwd=self.root,
+                                  env={**env, "QT_BIN": str(self.root / "bin")}, capture_output=True, text=True)
+            self.assertEqual(done.stdout.split("\n")[:-1], expected, done.stdout + done.stderr)
 
 
 class FixturesGolden(unittest.TestCase):

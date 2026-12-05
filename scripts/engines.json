@@ -137,7 +137,9 @@
       },
       "timeline": "",
       "sweep": [],
-      "pixel": []
+      "pixel": [
+        "tests-layout/tst_ChromePixels.qml"
+      ]
     },
     "doc": "docs/dev/popouts.md",
     "editPoints": {

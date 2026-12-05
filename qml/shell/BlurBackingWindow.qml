@@ -14,7 +14,7 @@ import qs.components.reusable
 
 // One backing window (BlurBacking): click-through, keeping a copy of each
 // of `shapes` (every BlurShape on its screen) and drawing them, fill and
-// stroke in painter's order (PaintOrder), as one image (ChromeComposite),
+// stroke in painter's order (PaintOrder), as one image (ChromeDrawing),
 // with their shadows cast once per look, from the shapes' outlines (fill
 // and stroke), and kept outside every shape's outline. `part` keeps one of
 // the two: where the compositor blurs every pixel that isn't clear, the
@@ -144,47 +144,15 @@ PanelWindow {
     visible: backing.part !== "fills"
   }
 
-  // Every shape's fill and stroke in painter's order, as the two captures
-  // ChromeComposite reads (a window drawing only shadows draws neither): the
-  // colour premultiplied, and the alpha in grey, each stroke blended over
-  // what is under it. Sampled 1:1: the window's buffer in device pixels
-  Copies {
-    id: colorCopies
-    screen: backing.screen
-    shapes: backing.part !== "shadows" ? backing.shapes : []
-    draws: "chrome"
-    onChanged: nudge.burst()
-  }
-  Copies {
-    id: alphaCopies
-    screen: backing.screen
-    shapes: backing.part !== "shadows" ? backing.shapes : []
-    draws: "chrome"
-    asAlpha: true
-  }
-  ShaderEffectSource {
-    id: colorCapture
+  // Every shape's fill and stroke in painter's order (a window drawing only
+  // shadows draws none)
+  ChromeDrawing {
     anchors.fill: parent
-    visible: false
-    sourceItem: backing.part !== "shadows" && backing.shapes.length > 0 ? colorCopies : null
-    hideSource: true
-    smooth: false
-    textureSize: Qt.size(Math.ceil(backing.width * backing.devicePixelRatio), Math.ceil(backing.height * backing.devicePixelRatio))
-  }
-  ShaderEffectSource {
-    id: alphaCapture
-    anchors.fill: parent
-    visible: false
-    sourceItem: backing.part !== "shadows" && backing.shapes.length > 0 ? alphaCopies : null
-    hideSource: true
-    smooth: false
-    textureSize: colorCapture.textureSize
-  }
-  ChromeComposite {
-    anchors.fill: parent
-    colorSource: colorCapture
-    alphaSource: alphaCapture
     visible: backing.part !== "shadows"
+    screen: backing.screen
+    shapes: backing.part !== "shadows" ? backing.shapes : []
+    devicePixelRatio: backing.devicePixelRatio
+    onChanged: nudge.burst()
   }
 
   // Every shape, as the shadows' cut: each is kept outside them all,

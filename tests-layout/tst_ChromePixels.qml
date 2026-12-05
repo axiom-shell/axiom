@@ -8,15 +8,15 @@ import qs.components.reusable
 import qs.config
 import qs.services.core
 
-// The backing window's chrome composite (BlurBackingWindow's chrome copies +
-// ChromeComposite), as pixels: real BlurShapes over real sources
+// The backing window's chrome composite (the ChromeDrawing BlurBackingWindow
+// draws), as pixels: real BlurShapes over real sources
 // (AttachedSurfaces, Rectangles, a frame fixture), drawn by the real `Copies`
 // (a fill opaque in premultiplied colour, then the stroke blended over it; the
 // same in grey for the alpha capture), z by PaintOrder, strokes cut by
 // HoledCopy, over the BlurManager layout stub. Where the
 // scene graph is GPU-backed (scripts/run_tests.sh runs this file under xvfb
 // with llvmpipe when it is installed) the two captures go through the real
-// ChromeComposite and its shader, sampled 1:1. Under the offscreen platform Qt
+// ChromeDrawing's composite and its shader, sampled 1:1. Under the offscreen platform Qt
 // Quick renders in software, where a ShaderEffect draws nothing and a clipped
 // Shape is drawn wrong (so the rows through HoledCopy skip there, with a reason
 // that starts `software scene graph:`, which CI fails on): each
@@ -28,14 +28,14 @@ import qs.services.core
 TestCase {
   id: root
 
-  name: "ChromeComposite"
+  name: "ChromePixels"
   when: windowShown
   visible: true
   width: 400
   height: 300
 
   readonly property real dpr: root.Window.window?.devicePixelRatio ?? 1
-  // A GPU-backed scene graph: the real ChromeComposite draws
+  // A GPU-backed scene graph: the real ChromeDrawing's composite draws
   readonly property bool gpu: GraphicsInfo.api !== GraphicsInfo.Software
   // The tolerance, in 8-bit levels (a grab's unit)
   readonly property int tol: 2
@@ -73,7 +73,6 @@ TestCase {
       property bool backdrop: true
       property color backColor: "black"
       property string draws: "chrome"
-      property alias copies: copies
 
       Rectangle {
         anchors.fill: parent
@@ -82,7 +81,6 @@ TestCase {
       }
 
       Copies {
-        id: copies
         screen: ""
         shapes: layer.shapes
         draws: layer.draws
@@ -91,11 +89,9 @@ TestCase {
     }
   }
 
-  // The scene: both captures of `shapes` and, where the scene graph
-  // is GPU-backed, the real ChromeComposite over `back`. The two
-  // `ShaderEffectSource`s are written as BlurBackingWindow's `colorCapture` and
-  // `alphaCapture` have them: harness plumbing, not a second rule. Without a GPU the layers sit
-  // one over the other, each grabbed over black.
+  // The scene: where the scene graph is GPU-backed, the real ChromeDrawing of
+  // `shapes` over `back`; the software path's layers are capture()'s own,
+  // each grabbed over black (harness, not a second rule).
   Component {
     id: sceneComp
 
@@ -105,8 +101,7 @@ TestCase {
       property color back: "black"
       property real lw: 160
       property real lh: 100
-      readonly property Item colorLayer: colorLoader.item
-      readonly property Item alphaLayer: alphaLoader.item
+      readonly property Item colorCopies: drawing.colorCopies
       readonly property Item hold: hold
       // (whole device px, as a window's size is: a capture's scale is then dpr)
       width: Math.ceil(scene.lw * root.dpr) / root.dpr
@@ -122,52 +117,13 @@ TestCase {
         visible: root.gpu
         color: scene.back
       }
-      Loader {
-        id: colorLoader
-        width: scene.width
-        height: scene.height
-        sourceComponent: layerComp
-        onLoaded: {
-          item.shapes = Qt.binding(() => scene.shapes);
-          item.backdrop = !root.gpu;
-          item.asAlpha = false;
-        }
-      }
-      Loader {
-        id: alphaLoader
-        y: root.gpu ? 0 : scene.height + 10
-        width: scene.width
-        height: scene.height
-        sourceComponent: layerComp
-        onLoaded: {
-          item.shapes = Qt.binding(() => scene.shapes);
-          item.backdrop = !root.gpu;
-          item.asAlpha = true;
-        }
-      }
-      ShaderEffectSource {
-        id: colorCapture
-        anchors.fill: parent
-        visible: false
-        sourceItem: root.gpu ? colorLoader.item : null
-        hideSource: true
-        smooth: false
-        textureSize: Qt.size(Math.ceil(scene.width * root.dpr), Math.ceil(scene.height * root.dpr))
-      }
-      ShaderEffectSource {
-        id: alphaCapture
-        anchors.fill: parent
-        visible: false
-        sourceItem: root.gpu ? alphaLoader.item : null
-        hideSource: true
-        smooth: false
-        textureSize: colorCapture.textureSize
-      }
-      ChromeComposite {
+      ChromeDrawing {
+        id: drawing
         anchors.fill: parent
         visible: root.gpu
-        colorSource: colorCapture
-        alphaSource: alphaCapture
+        screen: ""
+        shapes: scene.shapes
+        devicePixelRatio: root.dpr
       }
     }
   }
@@ -646,7 +602,7 @@ TestCase {
     const scene = root.makeScene([root.attachedSpec(src, "surface", root.solid, root.line(1), h)]);
     wait(0);
     const spy = createTemporaryObject(changedSpyComp, root, {
-      "target": scene.colorLayer.copies,
+      "target": scene.colorCopies,
       "signalName": "changed"
     });
     src.strokeHoles = h.map(r => Qt.rect(r.x, r.y, r.width, r.height));
