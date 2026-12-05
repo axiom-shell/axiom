@@ -6,6 +6,7 @@ import qs.components.methods
 import qs.services.core
 import qs.services.compositor
 import qs.services.session
+import qs.services.apps
 
 // OverlayManager holds the layouts editor's working copy of Overlay.items
 // (the editor is the pinned last page). Edits only affect localViews and
@@ -193,8 +194,9 @@ QtObject {
     })
 
   // What a page link leads to inside its page: one the layouts editor
-  // edits ("Layouts:lockscreen"), or a bar's own setting in the bar editor
-  // ("BarEditor:<Bar key>", its schema title: the tab holding it is shown)
+  // edits ("Layouts:lockscreen"), a bar's own setting in the bar editor
+  // ("BarEditor:<Bar key>", its schema title: the tab holding it is shown),
+  // or one custom widget ("CustomWidgets:<id>", followed in followPageLink)
   function _linkTarget(link) {
     const parts = link.split(":");
     if (parts[0] === "BarEditor" && parts[1]) {
@@ -211,10 +213,12 @@ QtObject {
   // what it edits can be edited
   function pageLinkAvailable(link) {
     const target = link.split(":")[1] ?? "";
-    if (target === "lockscreen" && !root.lockscreenEditable)
-      return false;
-    if (target === "greeter" && !root.greeterEditable)
-      return false;
+    if (link.split(":")[0] === "Layouts") {
+      if (target === "lockscreen" && !root.lockscreenEditable)
+        return false;
+      if (target === "greeter" && !root.greeterEditable)
+        return false;
+    }
     return OverlayConfig.hasPage(link.split(":")[0]);
   }
 
@@ -233,14 +237,18 @@ QtObject {
   // Follows a page link from the current page (the navigator offers the
   // way back), showing what it edits first
   function followPageLink(link) {
+    const page = link.split(":")[0];
     const target = link.split(":")[1] ?? "";
-    if (target === "lockscreen")
+    if (page === "CustomWidgets" && target !== "") {
+      CustomWidgetsManager.editor.ensureLoaded();
+      CustomWidgetsManager.page.openDetail(target, null);
+    } else if (page === "Layouts" && target === "lockscreen")
       root.editLockscreen();
-    else if (target === "greeter")
+    else if (page === "Layouts" && target === "greeter")
       root.editGreeter();
-    else if (target === "desktop")
+    else if (page === "Layouts" && target === "desktop")
       root.editDesktop();
-    else if (target !== "" && link.split(":")[0] === "BarEditor")
+    else if (target !== "" && page === "BarEditor")
       BarManager.showBarField(target);
     ShellManager.followLink(link.split(":")[0]);
   }

@@ -5,6 +5,7 @@ import qs.config
 import qs.components.forms
 
 // SettingsLink: in less room than its label needs, the label elides.
+// FieldLinks: a link's `{value}` is the field's value.
 TestCase {
   id: root
 
@@ -25,6 +26,16 @@ TestCase {
       width: 60
       text: "A very long link label that cannot fit"
       run: () => {}
+    }
+  }
+
+  Component {
+    id: fieldLinksComp
+
+    FieldLinks {
+      links: ({
+          "page": "CustomWidgets:{value}"
+        })
     }
   }
 
@@ -51,5 +62,16 @@ TestCase {
     verify(label);
     verify(label.truncated, "elided in 60 px: label " + label.width);
     verify(label.width < 60, "within the link's width");
+  }
+
+  function test_field_links_fill_value() {
+    const links = createTemporaryObject(fieldLinksComp, root, {
+      "value": "clock"
+    });
+    verify(links);
+    compare(links._expand("CustomWidgets:{value}"), "CustomWidgets:clock");
+    links.value = "";
+    compare(links._expand("CustomWidgets:{value}"), "CustomWidgets");
+    compare(links._expand("Layouts:greeter"), "Layouts:greeter");
   }
 }

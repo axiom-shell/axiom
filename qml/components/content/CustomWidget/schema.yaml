@@ -11,4 +11,4 @@ settings:
     default: ''
     x-options: customWidgets
     x-ref: {kind: customWidget, nested: true, usedBy: 'Used on {0}', name: name}
-    x-link: {page: CustomWidgets}
+    x-link: {page: 'CustomWidgets:{value}'}
