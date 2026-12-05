@@ -61,7 +61,7 @@ QtObject {
     };
     // The list at `path` of `items`: its fields, then the lists inside its
     // items (`inner`: the list is itself inside an item, so only nested refs)
-    const inList = (items, path, inner) => {
+    function inList(items, path, inner) {
       const item = resolve(items);
       const options = item?.oneOf ? item.oneOf.map(resolve) : [item];
       options.forEach(option => {
@@ -69,8 +69,8 @@ QtObject {
         fieldsOf(option, option, path, [], type, inner || !!item?.oneOf);
         walk(option, path.concat(["[]"]), true);
       });
-    };
-    const walk = (node, path, inner) => {
+    }
+    function walk(node, path, inner) {
       const properties = resolve(node)?.properties ?? {};
       Object.keys(properties).forEach(key => {
         const prop = resolve(properties[key]);
@@ -79,7 +79,7 @@ QtObject {
         else if (prop?.properties)
           walk(prop, path.concat([key]), inner);
       });
-    };
+    }
     walk(schema, [], false);
     return out;
   }
