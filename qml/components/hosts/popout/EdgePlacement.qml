@@ -25,8 +25,10 @@ import qs.components.methods
 // Given `held`, `distance` and `heldDepth`, the room a box keeps at an
 // unjoined end (insetStart/insetEnd) is its gaps when held, else
 // SurfaceContext.endRoom: its fillet's room past the corner into the
-// perpendicular edge. Without that room the fillet's run along the stroke
-// would draw a straight stub beside the corner's arc.
+// perpendicular edge, and at a wall, where windows start with the fillet
+// shrunk to the room there (SurfaceContext.wallFillet). Without that room
+// the fillet's run along the stroke would draw a straight stub beside the
+// corner's arc.
 QtObject {
   id: root
 
@@ -208,6 +210,10 @@ QtObject {
   // end, where a joined end sits (as a bar's inside the border does)
   readonly property real strokeInsetStart: root.startEnd.strokeInset
   readonly property real strokeInsetEnd: root.endEnd.strokeInset
+  // The radius each unjoined end curves with, a wall's shrunk to the room
+  // there (SurfaceContext.wallFillet)
+  readonly property real startFillet: root.startEnd.fillet
+  readonly property real endFillet: root.endEnd.fillet
   // In the host's coordinates: where windows start past the perpendicular
   // edges (what an edge popout's window spans), where an unjoined box may
   // reach, where joined ends sit, and where a floating bar's islands may

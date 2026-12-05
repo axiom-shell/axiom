@@ -443,28 +443,280 @@ TestCase {
     compare(f.startEnd.strokeInset, 60 - (66 - fm));
   }
 
-  function test_frame_wall_clears_the_frame_corner() {
-    // Windows start too near the frame's corner for the fillet to fit
-    // beside its arc: the box moves in just far enough, at either end
-    const room = SurfaceContext.endRoom(false, true, 2, 12);
-    const near = {
-      "frame": 24,
-      "reserved": 20,
+  // The user's top bar: reserved 46 and gaps_out 6, so windows start at 52,
+  // under a frame whose rounded inner corner (corner 14) reaches 14 + radius
+  function wallInput(extra) {
+    return Object.assign({
+      "windows": 52,
+      "corner": 14,
+      "border": true,
+      "ownBare": false,
+      "stroke": 1,
+      "radius": 26
+    }, extra);
+  }
+
+  function test_wall_fillet_data() {
+    return [
+      {
+        "tag": "PL-01 wallFillet radius 26 shrinks to the room",
+        "input": wallInput(),
+        "want": {
+          "line": 52,
+          "fillet": 12,
+          "rule": "wallFillet"
+        }
+      },
+      {
+        "tag": "PL-02 radius 6 fits whole",
+        "input": wallInput({
+          "radius": 6
+        }),
+        "want": {
+          "line": 52,
+          "fillet": 6,
+          "rule": "wallFillet"
+        }
+      },
+      {
+        "tag": "PL-03 radius past the room shrinks to it",
+        "input": wallInput({
+          "radius": 30
+        }),
+        "want": {
+          "line": 52,
+          "fillet": 8,
+          "rule": "wallFillet"
+        }
+      },
+      {
+        "tag": "PL-03 room between margin and radius shrinks",
+        "input": wallInput({
+          "windows": 37,
+          "stroke": 2,
+          "radius": 12
+        }),
+        "want": {
+          "line": 37,
+          "fillet": 11,
+          "rule": "wallFillet"
+        }
+      },
+      {
+        "tag": "PL-04 radius 50 keeps the floor",
+        "input": wallInput({
+          "radius": 50
+        }),
+        "want": {
+          "line": 52,
+          "fillet": 2,
+          "rule": "wallFilletFloorWins"
+        }
+      },
+      {
+        "tag": "PL-04 corner squeeze keeps the floor",
+        "input": wallInput({
+          "windows": 41
+        }),
+        "want": {
+          "line": 41,
+          "fillet": 2,
+          "rule": "wallFilletFloorWins"
+        }
+      },
+      {
+        "tag": "PL-05 radius 0 has no fillet",
+        "input": wallInput({
+          "radius": 0
+        }),
+        "want": {
+          "line": 52,
+          "fillet": 0,
+          "rule": "wallFillet"
+        }
+      },
+      {
+        "tag": "own edge bare runs straight",
+        "input": wallInput({
+          "ownBare": true
+        }),
+        "want": {
+          "line": 52,
+          "fillet": 0,
+          "rule": "wallFillet"
+        }
+      }
+    ];
+  }
+
+  function test_wall_fillet(data) {
+    compare(SurfaceContext.wallFillet(data.input), data.want);
+  }
+
+  // A wall on the user's numbers (stroke 1, windows at 52, corner 14), at
+  // either end: the end stands on the windows line, its fillet shrunk
+  function test_frame_wall_data() {
+    const user = {
+      "frame": 40,
+      "reserved": 46,
+      "gapsOut": 6,
       "corner": 14
     };
+    return [
+      {
+        "tag": "radius 26 start",
+        "side": "start",
+        "radius": 26,
+        "wall": user,
+        "want": {
+          "line": 52,
+          "fillet": 12,
+          "rule": "wallFillet",
+          "wall": 40,
+          "strokeInset": 6
+        }
+      },
+      {
+        "tag": "radius 26 end",
+        "side": "end",
+        "radius": 26,
+        "wall": user,
+        "want": {
+          "line": 52,
+          "fillet": 12,
+          "rule": "wallFillet",
+          "wall": 40,
+          "strokeInset": 6
+        }
+      },
+      {
+        "tag": "radius 50 floor",
+        "side": "start",
+        "radius": 50,
+        "wall": user,
+        "want": {
+          "line": 52,
+          "fillet": 2,
+          "rule": "wallFilletFloorWins",
+          "wall": 50,
+          "strokeInset": 0
+        }
+      },
+      {
+        "tag": "radius 0",
+        "side": "start",
+        "radius": 0,
+        "wall": user,
+        "want": {
+          "line": 52,
+          "fillet": 0,
+          "rule": "wallFillet",
+          "wall": 52,
+          "strokeInset": 0
+        }
+      },
+      {
+        "tag": "corner squeeze",
+        "side": "start",
+        "radius": 26,
+        "wall": Object.assign({}, user, {
+          "reserved": 35
+        }),
+        "want": {
+          "line": 41,
+          "fillet": 2,
+          "rule": "wallFilletFloorWins",
+          "wall": 39,
+          "strokeInset": 0
+        }
+      },
+      {
+        "tag": "wall own edge bare stands on the windows line",
+        "side": "start",
+        "radius": 26,
+        "over": {
+          "bareEdge": true
+        },
+        "wall": user,
+        "want": {
+          "line": 52,
+          "fillet": 0,
+          "rule": "wallFillet",
+          "wall": 52,
+          "strokeInset": 0,
+          "layout": [52, 0]
+        }
+      },
+      {
+        "tag": "wall border off shrinks the fillet",
+        "side": "start",
+        "radius": 26,
+        "over": {
+          "border": false
+        },
+        "wall": {
+          "frame": 0,
+          "reserved": 0,
+          "gapsOut": 6
+        },
+        "want": {
+          "line": 6,
+          "fillet": 6,
+          "rule": "wallFillet",
+          "wall": 0,
+          "strokeInset": 0,
+          "layout": [6, 6]
+        }
+      }
+    ];
+  }
+
+  function test_frame_wall(data) {
+    const p = params(Object.assign({
+      "stroke": 1,
+      "radius": data.radius,
+      [data.side]: side("none", data.wall)
+    }, data.over ?? {}));
+    const f = SurfaceContext.frame(p);
+    const end = data.side === "start" ? f.startEnd : f.endEnd;
+    const at = d => data.side === "start" ? d : 1000 - d;
+    compare(end.kind, "wall");
+    compare(end.line, data.want.line);
+    compare(end.fillet, data.want.fillet);
+    compare(end.rule, data.want.rule);
+    compare(data.side === "start" ? f.lo : f.hi, at(data.want.line));
+    compare(data.side === "start" ? f.wallStart : f.wallEnd, at(data.want.wall));
+    compare(end.strokeInset, data.want.strokeInset);
+    if (data.want.layout !== undefined) {
+      const l = SurfaceContext.layout(f, Object.assign({}, p, {
+        "centre": 150,
+        "aligned": 0,
+        "length": 300,
+        "startJoined": false,
+        "endJoined": false,
+        "frameLine": 0,
+        "reserved": 0
+      }));
+      compare([l.start, l.startMargin], data.want.layout);
+    }
+  }
+
+  // The other end of a surface keeps its radius whole
+  function test_frame_other_ends_keep_the_radius() {
     const f = SurfaceContext.frame(params({
-      "start": side("none", near),
-      "end": side("island", near)
+      "stroke": 1,
+      "radius": 26,
+      "start": side("none", {
+        "frame": 40,
+        "reserved": 46,
+        "gapsOut": 6,
+        "corner": 14
+      })
     }));
-    compare(f.lo, 14 + room);
-    compare(f.hi, 1000 - 14 - room);
-    compare(f.wallStart, 14 + 12);
-    compare(f.wallEnd, 1000 - 14 - 12);
-    // Its fillet starts past where windows start: no reach back
-    compare(f.startEnd.strokeInset, 0);
-    compare(f.endEnd.strokeInset, 0);
-    compare(SurfaceContext.wallAt(30, 14, 22, 34), 26);
-    compare(SurfaceContext.wallAt(80, 14, 22, 34), 58);
+    compare(f.startEnd.fillet, 12);
+    compare(f.endEnd.fillet, 26);
+    compare(f.endEnd.rule, undefined);
+    compare(f.endEnd.line, undefined);
   }
 
   function test_frame_detached_lines_up_with_the_windows() {
@@ -1331,5 +1583,59 @@ TestCase {
     });
     compare(sharp.start, 100);
     verify(sharp.startFlush);
+  }
+
+  // The user's bar, end to end: the frame's per-end fillets reach the
+  // layout and the outline (the spec as AttachedSurface._baseSpec builds
+  // it; a pure test can't import hosts)
+  function test_user_bar_end_to_end() {
+    const p = params({
+      "span": 1440,
+      "stroke": 1,
+      "radius": 26,
+      "start": side("none", {
+        "frame": 40,
+        "reserved": 46,
+        "gapsOut": 6,
+        "corner": 14
+      })
+    });
+    const f = SurfaceContext.frame(p);
+    const l = SurfaceContext.layout(f, Object.assign({}, p, {
+      "centre": 150,
+      "aligned": 0,
+      "length": 300,
+      "startJoined": false,
+      "endJoined": false,
+      "frameLine": 0,
+      "reserved": 0
+    }));
+    compare(l.start, 52);
+    compare(l.startMargin, 12);
+    compare(l.surfaceStart, 40);
+    const m = SurfaceOutline.metrics({
+      "edge": p.edge,
+      "boxAlong": 300,
+      "boxDepth": 100,
+      "strokeWidth": 1,
+      "filletRadius": 26,
+      "attachFilletRadius": 26,
+      "startAttachFilletRadius": f.startEnd.fillet,
+      "endAttachFilletRadius": f.endEnd.fillet,
+      "startCornerRadius": 25.5,
+      "endCornerRadius": 25.5,
+      "connectorGap": 52,
+      "startJoined": false,
+      "endJoined": false,
+      "startFlush": false,
+      "endFlush": false,
+      "detached": false,
+      "detachedOffset": 0,
+      "backfill": 0,
+      "straight": false
+    });
+    compare(m.startMargin, 12);
+    compare(m.endMargin, 26);
+    compare(m.endMargin, EdgeAttach.filletMargin(1, 26));
   }
 }

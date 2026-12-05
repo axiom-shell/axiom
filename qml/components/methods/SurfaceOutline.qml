@@ -12,7 +12,7 @@ import QtQuick
 // mapped onto the real one by `toItem`. `edge` is a ScreenEdge. No files,
 // services or config: the caller passes the shape's settings in a spec:
 //   { edge, boxAlong, boxDepth, strokeWidth, filletRadius,
-//     attachFilletRadius, cornerRadius, startCornerRadius,
+//     attachFilletRadius, startAttachFilletRadius, endAttachFilletRadius, cornerRadius, startCornerRadius,
 //     endCornerRadius, connectorGap, startJoined, endJoined, startFlush, endFlush, flushStartThrough, flushEndThrough,
 //     detached, detachedOffset, backfill, straight, straightJoins,
 //     startStraightJoin, endStraightJoin, joinBackfill }
@@ -23,7 +23,9 @@ import QtQuick
 // which a straight join's far wall runs on through. attachFilletRadius:
 // the attach side's fillets' alone, where they and the far corners are
 // scaled to fit a fixed depth, fitRadii; defaults to filletRadius, which
-// joined ends keep)
+// joined ends keep. startAttachFilletRadius/End: one end's attach fillet
+// alone, where the two differ (a wall end's shrunk to the room); each
+// defaults to attachFilletRadius)
 QtObject {
   id: root
 
@@ -50,24 +52,24 @@ QtObject {
   function metrics(s) {
     const half = s.strokeWidth / 2;
     const R = s.filletRadius;
-    // The attach side's fillets (their own radius: fitRadii)
+    // The attach side's fillets (their own radius: fitRadii), each end's own
     const Ra = s.attachFilletRadius ?? R;
+    const startR = s.startAttachFilletRadius ?? Ra;
+    const endR = s.endAttachFilletRadius ?? Ra;
     const detached = !!s.detached;
     const back = detached ? 0 : (s.backfill ?? 0);
     const lead = detached ? (s.detachedOffset ?? 0) : 0;
     // A radius under half the stroke is too tight for a fillet: the walls
     // run straight into what they attach to
     const sharp = R < half;
-    const attachSharp = Ra < half;
-    const startFilleted = !attachSharp && !s.startJoined && !s.startFlush && !s.straight;
-    const endFilleted = !attachSharp && !s.endJoined && !s.endFlush && !s.straight;
+    const startFilleted = !(startR < half) && !s.startJoined && !s.startFlush && !s.straight;
+    const endFilleted = !(endR < half) && !s.endJoined && !s.endFlush && !s.straight;
     const startStraightJoin = !!(s.startStraightJoin ?? s.straightJoins) || sharp;
     const endStraightJoin = !!(s.endStraightJoin ?? s.straightJoins) || sharp;
     const joinFillet = (!!s.startJoined && !startStraightJoin) || (!!s.endJoined && !endStraightJoin);
     // A fillet's room along the edge: its arc's run (EdgeAttach.filletMargin)
-    const full = EdgeAttach.filletMargin(s.strokeWidth, Ra);
-    const startMargin = startFilleted ? full : 0;
-    const endMargin = endFilleted ? full : 0;
+    const startMargin = startFilleted ? EdgeAttach.filletMargin(s.strokeWidth, startR) : 0;
+    const endMargin = endFilleted ? EdgeAttach.filletMargin(s.strokeWidth, endR) : 0;
     const alongLength = startMargin + s.boxAlong + endMargin;
     const cs = s.startCornerRadius ?? s.cornerRadius;
     const ce = s.endCornerRadius ?? s.cornerRadius;
@@ -75,12 +77,13 @@ QtObject {
     if (detached) {
       naturalBoxStart = lead + s.connectorGap / 2;
     } else {
-      const fillet = startFilleted || endFilleted ? Ra + half : 0;
+      const fillet = startFilleted || endFilleted ? Math.max(startFilleted ? startR : 0, endFilleted ? endR : 0) + half : 0;
       naturalBoxStart = Math.max(0, Math.min(s.connectorGap / 2, Math.ceil(fillet + Math.max(cs, ce) + half - s.boxDepth)));
     }
     return withBoxStart(s, {
       "half": half,
-      "attachR": Ra,
+      "startAttachR": startR,
+      "endAttachR": endR,
       "back": back,
       "sharp": sharp,
       "startFilleted": startFilleted,
@@ -112,12 +115,12 @@ QtObject {
   // radius is: past it, a wall would run backwards and the outline cross
   // itself. The radius never changes the box's size.
   function withBoxStart(s, m, boxStart) {
-    const h = m.half, R = m.attachR;
+    const h = m.half;
     const along = Math.max(0, s.boxAlong / 2 - h);
-    const room = filleted => Math.max(0, Math.min(along, boxStart + s.boxDepth - h - (filleted ? h + R : 0)));
+    const room = (filleted, R) => Math.max(0, Math.min(along, boxStart + s.boxDepth - h - (filleted ? h + R : 0)));
     return Object.assign({}, m, {
-      "startCornerRadius": Math.min(s.startCornerRadius ?? s.cornerRadius, room(m.startFilleted)),
-      "endCornerRadius": Math.min(s.endCornerRadius ?? s.cornerRadius, room(m.endFilleted)),
+      "startCornerRadius": Math.min(s.startCornerRadius ?? s.cornerRadius, room(m.startFilleted, m.startAttachR)),
+      "endCornerRadius": Math.min(s.endCornerRadius ?? s.cornerRadius, room(m.endFilleted, m.endAttachR)),
       "boxStart": boxStart,
       "depth": m.back + boxStart + s.boxDepth + s.connectorGap / 2 + (m.joinFillet ? s.filletRadius : 0),
       "farV": boxStart + s.boxDepth - m.half
@@ -189,7 +192,7 @@ QtObject {
   // fillet runs from `joinV` (default: where it meets the stroke it joins,
   // farV + R) along its own arc.
   function _outline(s, m, p, startWith, joinV, capInset) {
-    const R = s.filletRadius, Ra = m.attachR, cs = m.startCornerRadius, ce = m.endCornerRadius, h = m.half;
+    const R = s.filletRadius, Rs = m.startAttachR, Re = m.endAttachR, cs = m.startCornerRadius, ce = m.endCornerRadius, h = m.half;
     const sideU = m.sideU, farSideU = m.farSideU, farV = m.farV, L = m.alongLength;
     const jv = joinV ?? farV + R;
     // How far in from the end the fillet's arc is at jv
@@ -198,7 +201,7 @@ QtObject {
     // end, or its arc does where it reaches that far (`du` past the arc's
     // end on the edge)
     const ci = capInset ?? 0;
-    const arcV = du => h + Ra - Math.sqrt(Math.max(0, Ra * Ra - du * du));
+    const arcV = (Ra, du) => h + Ra - Math.sqrt(Math.max(0, Ra * Ra - du * du));
     // A flush wall runs on through the backfill, its stroke covering the
     // end of the stroke it continues there, which the backfill leaves open
     const fv0 = m.throughStart ? -m.back : 0, fv1 = m.throughEnd ? -m.back : 0;
@@ -213,13 +216,13 @@ QtObject {
       d += p.line(sideU, farV - cs);
       d += p.arc(cs, false, sideU + cs, farV);
     } else {
-      if (sideU - Ra >= ci) {
+      if (sideU - Rs >= ci) {
         d += startWith(ci, h);
-        d += p.line(sideU - Ra, h);
+        d += p.line(sideU - Rs, h);
       } else {
-        d += startWith(ci, arcV(ci - (sideU - Ra)));
+        d += startWith(ci, arcV(Rs, ci - (sideU - Rs)));
       }
-      d += p.arc(Ra, true, sideU, h + Ra);
+      d += p.arc(Rs, true, sideU, h + Rs);
       d += p.line(sideU, farV - cs);
       d += p.arc(cs, false, sideU + cs, farV);
     }
@@ -235,12 +238,12 @@ QtObject {
     } else {
       d += p.line(farSideU - ce, farV);
       d += p.arc(ce, false, farSideU, farV - ce);
-      d += p.line(farSideU, h + Ra);
-      if (farSideU + Ra <= L - ci) {
-        d += p.arc(Ra, true, farSideU + Ra, h);
+      d += p.line(farSideU, h + Re);
+      if (farSideU + Re <= L - ci) {
+        d += p.arc(Re, true, farSideU + Re, h);
         d += p.line(L - ci, h);
       } else {
-        d += p.arc(Ra, true, L - ci, arcV(farSideU + Ra - (L - ci)));
+        d += p.arc(Re, true, L - ci, arcV(Re, farSideU + Re - (L - ci)));
       }
     }
     return d;
@@ -304,11 +307,10 @@ QtObject {
       return [boxRect(s, m, w, h)];
     // Attached, the box reaches back to the attach edge
     const out = [rect(m.startMargin, 0, s.boxAlong, m.boxStart + s.boxDepth)];
-    const filletDeep = m.attachR + m.half;
     if (m.startFilleted && m.startMargin > 0)
-      out.push(rect(0, 0, m.startMargin, filletDeep));
+      out.push(rect(0, 0, m.startMargin, m.startAttachR + m.half));
     if (m.endFilleted && m.endMargin > 0)
-      out.push(rect(m.startMargin + s.boxAlong, 0, m.endMargin, filletDeep));
+      out.push(rect(m.startMargin + s.boxAlong, 0, m.endMargin, m.endAttachR + m.half));
     if (s.startJoined && !m.startStraightJoin)
       out.push(rect(0, m.farV, m.half + R, R + m.half));
     if (s.endJoined && !m.endStraightJoin)
@@ -329,7 +331,7 @@ QtObject {
    * rounded as drawn and its near ones `near` ({ start, end }).
    */
   function blurRegion(s, m, w, h, dx, dy, near) {
-    const R = s.filletRadius, Ra = m.attachR, half = m.half, L = m.alongLength, back = m.back;
+    const R = s.filletRadius, Rs = m.startAttachR, Re = m.endAttachR, half = m.half, L = m.alongLength, back = m.back;
     const outer = r => r > 0 ? r + half : 0;
     const far = m.farV + half;
     // Edge-local pieces: u, v, along, deep, corner radii (start/end, far/
@@ -371,12 +373,12 @@ QtObject {
           "u": 0,
           "v": 0,
           "along": m.startMargin,
-          "deep": half + Ra,
+          "deep": half + Rs,
           "cuts": [
             {
-              "u": m.sideU - Ra,
-              "v": half + Ra,
-              "r": Ra - half
+              "u": m.sideU - Rs,
+              "v": half + Rs,
+              "r": Rs - half
             }
           ]
         });
@@ -385,12 +387,12 @@ QtObject {
           "u": L - m.endMargin,
           "v": 0,
           "along": m.endMargin,
-          "deep": half + Ra,
+          "deep": half + Re,
           "cuts": [
             {
-              "u": m.farSideU + Ra,
-              "v": half + Ra,
-              "r": Ra - half
+              "u": m.farSideU + Re,
+              "v": half + Re,
+              "r": Re - half
             }
           ]
         });

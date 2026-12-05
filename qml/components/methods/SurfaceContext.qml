@@ -12,6 +12,8 @@ import QtQuick
 // which ends may join, which are walls, the room kept at each, whether it's
 // detached, and how it casts its shadow.
 // Its rules cover joins, walls, room, detached, shadow and the stroke openings.
+// An end at a wall stands on the windows line, its fillet shrunk to the room
+// there (wallFillet).
 QtObject {
   id: root
 
@@ -77,14 +79,41 @@ QtObject {
     return Math.max(frameLine, reserved + gapsOut);
   }
 
-  // Where a surface meeting a wall stops, its fillet included, from the
-  // perpendicular screen edge: its box in line with the windows (`windows`,
-  // wallLine), its fillet past that beside the stroke it stands on, pushed
-  // in only as far as that fillet needs to clear the frame's rounded inner
-  // corner (`corner`, ScreenEdgeManager.cornerLine; `room`, endRoom: the fillet's
-  // `fm` and the corner's arc)
-  function wallAt(windows, corner, fm, room) {
-    return Math.max(windows - fm, corner + room - fm);
+  // The smallest wall fillet, in border widths: below it the fillet keeps
+  // that floor and runs under the wall's bar
+  readonly property int wallFilletFloorBorders: 2
+
+  // Where a surface meeting a wall stands and how round its fillet there is,
+  // from the perpendicular screen edge: the end always on the windows line
+  // (`windows`, wallLine), its fillet the radius while the room between that
+  // line and where the frame's rounded inner corner ends (`corner`,
+  // ScreenEdgeManager.cornerLine, plus the radius while the border is on)
+  // holds it, else shrunk to that room, never below wallFilletFloorBorders
+  // border widths (or the radius, if smaller; then it runs that much under
+  // the bar: rule "wallFilletFloorWins"); a bare own edge has no fillet.
+  // `input`: windows, corner, border, ownBare, stroke, radius, in px.
+  // Returns { line, fillet, rule }
+  function wallFillet(input) {
+    const clear = input.corner + (input.border && !input.ownBare ? input.radius : 0);
+    const room = Math.floor(input.windows - clear);
+    const floor = Math.min(input.radius, root.wallFilletFloorBorders * input.stroke);
+    if (input.ownBare || input.radius <= 0)
+      return {
+        "line": input.windows,
+        "fillet": 0,
+        "rule": "wallFillet"
+      };
+    if (room >= floor)
+      return {
+        "line": input.windows,
+        "fillet": Math.min(input.radius, room),
+        "rule": "wallFillet"
+      };
+    return {
+      "line": input.windows,
+      "fillet": floor,
+      "rule": "wallFilletFloorWins"
+    };
   }
 
   // One end of a surface, from what it meets (endKind) and the surface.
@@ -98,10 +127,9 @@ QtObject {
   //   joined end to sit on its outer edge), straight (a joined end runs
   //   straight off it rather than curving in with a fillet; a pill bar's
   //   end decides that itself, PillBarJoin.filleted), wall (its box stops
-  //   in line with the windows there, its fillet past them, clear of the
-  //   frame's corner: wallAt), sink (where the
-  //   stroke a joined end covers is left open: "border", "solid" or
-  //   "pillBar"; null for none) }
+  //   in line with the windows there, its fillet past them: wallFillet),
+  //   sink (where the stroke a joined end covers is left open: "border",
+  //   "solid" or "pillBar"; null for none) }
   function end(e, s) {
     const joins = e.joinable && !s.held && !s.detached && !s.ownIsland;
     return {
@@ -209,12 +237,14 @@ QtObject {
    *     barHeld (the followed bar's end there is held clear of a bar) },
    *     each in px from that side's own screen edge
    * Returns { startEnd, endEnd (end(), their strokeInset widened to reach an
-   *   unjoined end's fillet where it starts short of `reserved`), lo, hi
+   *   unjoined end's fillet where it starts short of `reserved`, and their
+   *   `fillet` (the end's radius: a wall's shrunk to the room there) with,
+   *   at a wall, `line` and `rule` (wallFillet; else undefined)), lo, hi
    *   (where an unjoined box may
    *   reach, fillets in), joinStart, joinEnd (where a joined end sits),
    *   strokeFrom, strokeTo (the perpendicular strokes' outer edges, or a
    *   floating bar's island reach), wallStart, wallEnd (where a surface
-   *   meeting a wall stops, its fillet included: wallAt; or undefined),
+   *   meeting a wall stops, its fillet included: wallFillet; or undefined),
    *   pillFrom, pillTo, islandStart, islandEnd }
    */
   function frame(p) {
@@ -241,17 +271,29 @@ QtObject {
       // Unjoined: held, its gap past the frame line (no nearer than where
       // windows start); detached, in line with the windows (it has no
       // fillet to keep clear of the frame's corner); at a wall, in line
-      // with the windows past it, its fillet clear of the frame's corner
-      // (wallAt); on a floating bar, its islands' reach; else the frame's
-      // corner room
-      let limit, wall;
+      // with the windows past it, its fillet shrunk to the room left
+      // (wallFillet); on a floating bar, its islands' reach; else the
+      // frame's corner room
+      let limit, wall, fillet = p.radius, sideFm = fm, line, rule;
       if (p.held)
         limit = at(side, Math.max(q.reserved, q.frame + (p.gaps?.[side] ?? 0)));
       else if (detached)
         limit = at(side, root.wallLine(q.frame, q.reserved, q.gapsOut));
       else if (e.wall) {
-        wall = at(side, root.wallAt(root.wallLine(q.frame, q.reserved, q.gapsOut), q.corner ?? 0, fm, room));
-        limit = wall + sign(side) * fm;
+        const w = root.wallFillet({
+          "windows": root.wallLine(q.frame, q.reserved, q.gapsOut),
+          "corner": q.corner ?? 0,
+          "border": p.border,
+          "ownBare": p.bareEdge,
+          "stroke": p.stroke,
+          "radius": p.radius
+        });
+        fillet = w.fillet;
+        line = w.line;
+        rule = w.rule;
+        sideFm = root.filletMargin(p.bareEdge, p.stroke, fillet);
+        wall = at(side, line - sideFm);
+        limit = at(side, line);
       } else if (island)
         limit = (side === "start" ? p.islandStart : p.islandEnd) + sign(side) * fm;
       else
@@ -262,11 +304,14 @@ QtObject {
       // surface may: a joined end onto the stroke it sits on, an unjoined
       // one to where its fillet starts (a wall's past the windows' line,
       // over what's reserved there), or that part of it is clipped
-      const from = p.held || detached ? limit : limit - sign(side) * fm;
+      const from = p.held || detached ? limit : limit - sign(side) * sideFm;
       const reach = Math.ceil(sign(side) * (at(side, q.reserved) - from));
       sides[side] = {
         "end": Object.assign({}, e, {
-          "strokeInset": Math.max(e.strokeInset, reach)
+          "strokeInset": Math.max(e.strokeInset, reach),
+          "fillet": fillet,
+          "line": line,
+          "rule": rule
         }),
         "limit": limit,
         "stroke": stroke,
@@ -394,6 +439,8 @@ QtObject {
       "hi": f.hi,
       "wallStart": f.wallStart,
       "wallEnd": f.wallEnd,
+      "startFillet": f.startEnd.fillet,
+      "endFillet": f.endEnd.fillet,
       "islandStart": f.islandStart,
       "islandEnd": f.islandEnd,
       "straight": p.bareEdge,

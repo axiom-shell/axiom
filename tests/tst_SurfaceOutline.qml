@@ -306,7 +306,48 @@ TestCase {
     compare(j.depth, 28 + 7 + 28 + 28, "the join's fillet at the full radius");
     compare(j.endMargin, 16);
     // Without one, the attach fillets are filletRadius's
-    compare(SurfaceOutline.metrics(spec({})).attachR, 28);
+    const plain = SurfaceOutline.metrics(spec({}));
+    compare(plain.startAttachR, 28);
+    compare(plain.endAttachR, 28);
+  }
+
+  // Each end's own attach fillet: the margin, the path's arc, the footprint
+  // square and the blur piece's cut all read it
+  function test_per_end_attach_fillet() {
+    const s = spec({
+      "startAttachFilletRadius": 12,
+      "endAttachFilletRadius": 26
+    });
+    const m = SurfaceOutline.metrics(s);
+    compare(m.startMargin, 11);
+    compare(m.endMargin, 25);
+    compare(m.startAttachR, 12);
+    compare(m.endAttachR, 26);
+    const path = SurfaceOutline.strokePath(s, m, m.alongLength, m.depth);
+    verify(path.indexOf("A 12 12") >= 0, path);
+    verify(path.indexOf("A 26 26") >= 0, path);
+    const fp = SurfaceOutline.footprint(s, m, m.alongLength, m.depth);
+    const squares = fp.filter(r => r.y === 0 && r.height < m.boxStart + s.boxDepth);
+    compare(squares.map(r => [r.width, r.height]), [[11, 13], [25, 27]]);
+    const blur = SurfaceOutline.blurRegion(s, m, m.alongLength, m.depth, 0, 0);
+    const cuts = blur.filter(r => r.cuts && r.cuts.length > 0).map(r => r.cuts[0].width / 2);
+    compare(cuts, [11, 25]);
+    // An end under half a stroke is sharp on its own
+    const sharp = SurfaceOutline.metrics(spec({
+      "startAttachFilletRadius": 0
+    }));
+    verify(!sharp.startFilleted && sharp.endFilleted);
+    compare(sharp.startMargin, 0);
+    compare(sharp.endMargin, 27);
+    // The box's natural start clears the larger filleted end's radius
+    const natural = (a, b) => SurfaceOutline.metrics(spec({
+        "boxDepth": 40,
+        "startAttachFilletRadius": a,
+        "endAttachFilletRadius": b
+      })).naturalBoxStart;
+    compare(natural(12, 26), 15);
+    compare(natural(26, 12), 15);
+    compare(natural(0, 12), 1);
   }
 
   function test_to_item_edges() {

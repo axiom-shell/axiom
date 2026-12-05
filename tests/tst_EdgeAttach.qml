@@ -357,6 +357,79 @@ TestCase {
     }
   }
 
+  // A wall end whose fillet shrank to 12 (radius 26): its margin is that
+  // fillet's (stroke 2: 11), the pill's corner beyond keeps the radius;
+  // `at` is the box edge on `side`
+  function test_wall_end_fillet_data() {
+    return [
+      {
+        "tag": "off pills",
+        "side": "start",
+        "extra": {
+          "aligned": 0,
+          "wallStart": 200,
+          "startFillet": 12
+        },
+        "at": 211,
+        "margin": 11
+      },
+      {
+        "tag": "on a pill",
+        "side": "start",
+        "extra": {
+          "pills": [pill(190, 700)],
+          "pillBar": true,
+          "centre": 400,
+          "aligned": 0,
+          "pillGrows": true,
+          "wallStart": 200,
+          "startFillet": 12
+        },
+        "at": 211,
+        "margin": 11,
+        "stretch": 174
+      },
+      {
+        "tag": "off pills end",
+        "side": "end",
+        "extra": {
+          "aligned": 900,
+          "wallEnd": 800,
+          "endFillet": 12
+        },
+        "at": 789,
+        "margin": 11
+      },
+      {
+        "tag": "on a pill end",
+        "side": "end",
+        "extra": {
+          "pills": [pill(110, 700)],
+          "pillBar": true,
+          "centre": 600,
+          "aligned": 900,
+          "pillGrows": true,
+          "wallEnd": 800,
+          "endFillet": 12
+        },
+        "at": 789,
+        "margin": 11,
+        "stretch": 826
+      }
+    ];
+  }
+  function test_wall_end_fillet(data) {
+    const p = EdgeAttach.place(spec(Object.assign({
+      "radius": 26
+    }, data.extra)));
+    const start = data.side === "start";
+    compare(start ? p.startMargin : p.endMargin, data.margin);
+    compare(start ? p.start : p.end, data.at);
+    compare(start ? p.surfaceStart : p.surfaceStart + p.surfaceLength, start ? data.at - data.margin : data.at + data.margin);
+    if (data.stretch !== undefined)
+      compare(start ? p.stretch.start : p.stretch.end, data.stretch);
+  }
+
   function test_island_wall_pushes_the_box() {
     // A floating bar owning the corner: its island reaches past the wall
     // over the bar it pushes aside. Short of room for a full fillet inside
