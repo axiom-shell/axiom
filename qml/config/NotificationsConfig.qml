@@ -13,7 +13,7 @@ QtObject {
   readonly property var screen: _c.screen
 
   // Where the stack sits: a ScreenEdge, 0-1 along it, held off it, and the
-  // gap when held (null: Auto, ScreenEdgeManager.detachedGaps)
+  // gap when held (null: Auto, ScreenEdgeManager.autoGaps)
   readonly property int edge: ScreenEdge.fromConfig(_c.edge)
   readonly property real position: _c.position / 100
   readonly property bool detached: _c.detached

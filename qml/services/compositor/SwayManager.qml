@@ -72,6 +72,8 @@ Singleton {
     "windowGeometry": true,
     "outputCapture": true,
     "layerRestack": true,
+    // Its outputs' `reserved` counts every program's layers
+    "reservedReport": true,
     "windowBorders": true,
     "windowShape": true,
     "windowGaps": true,

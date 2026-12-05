@@ -40,73 +40,74 @@ TestCase {
 
   // Every fixture of the golden, in the file's words
   readonly property var fixtureNames: ["userBar4", "cornerSqueeze", "pillTop", "solidPillsTop", "hiddenPillInSolid", "autoHideSolidTop", "nonReservingTop", "floatingNoIslands", "stripTop", "dockBottomLeft", "noBackend"]
-  readonly property var edgeNames: ["top", "right", "bottom", "left"]
   readonly property var anchorNames: ["start", "centre", "end"]
   // The content's length along the edge, and the box's depth, at every anchor
   readonly property real contentLength: 300
   readonly property real boxDepth: 200
 
-  // A fixture's bar set run through the bar model, as ScreenEdgeManager runs
-  // it: `fixture`, the env (`env`, with connectorGap and islandGaps derived
-  // after barSet and Fixtures.env fill their defaults), the screen's size and
-  // its placed bars
-  function _scene(fixture) {
-    const set0 = BarFixtures.barSet(fixture.entries, fixture.over);
-    const e = BarFixtures.env(set0.env);
-    const over = Object.assign({}, fixture.over, {
-      "env": Object.assign({}, fixture.over.env, {
-        // Appearance.connectorGap: twice the radius (ScreenEdgeManager.barEnv)
-        "connectorGap": 2 * e.radius
-      }),
-      // ScreenEdgeManager.qml:84-88
-      "islandGaps": BarEngine.islandGapsOf({
-        "gapsOut": set0.gapsOut,
-        "gapsKnown": fixture.gapsKnown ?? true,
-        "screenMargin": e.screenMargin
-      })
-    });
-    const set = BarFixtures.barSet(fixture.entries, over);
-    const input = BarFixtures.modelInput(set, fixture.screenName);
-    const output = set.env.outputs.find(o => o.name === fixture.screenName);
-    return {
-      "fixture": fixture,
-      "env": input.env,
-      "width": output.width,
-      "height": output.height,
-      "bars": BarEngine.model(input).bars
-    };
-  }
-
   // What the edge `e` (a name) of the screen has, its bars out of place
-  // (`away`) absent: ScreenEdgeManager.edgeOn (:230-234, :206, :216-218)
+  // (`away`) absent: the scene's edge (PlacementEngine.model over the placed
+  // bars, no zones or report; ScreenEdgeManager.edgeOn's `reserved`, `frame`,
+  // `corner`, `strip`, `solidZone`, `insideTaken`, and `inner` as the bar)
   function _edgeOn(s, away, e) {
-    return BarStacks.stackEdgeOf(BarStacks.stacksOn(s.bars, s.fixture.screenName)[e], Object.assign({}, BarEnrich.endsOptions(s.env.gapsOut, s.env.islandGaps, s.env), {
-      "away": away
-    }));
+    const scene = PlacementEngine.model({
+      "state": {
+        "bars": s.bars.map(bar => Object.assign({}, bar, {
+            "restPills": []
+          })),
+        "zones": [],
+        "reported": {},
+        "revealedById": Object.assign({}, ...s.bars.map(bar => ({
+              [bar.id]: {
+                "value": !away.includes(bar.id),
+                "rule": bar.autoHiding ? "revealedOnceInPlace" : "shownWithoutAutoHide"
+              }
+            }))),
+        "fullscreen": false,
+        "overlayOpen": false
+      },
+      "env": {
+        "screen": s.screen,
+        "border": s.env.screenBorder,
+        "strokeWidth": s.env.borderWidth,
+        "radius": s.env.radius,
+        "margin": s.env.screenMargin,
+        "connectorGap": s.env.connectorGap,
+        "gapsOut": s.env.gapsOut,
+        "islandGaps": s.env.islandGaps,
+        "supports": {
+          "reservedReport": false
+        }
+      }
+    });
+    const edge = scene.edges[e];
+    return Object.assign({}, edge, {
+      "inner": s.bars.find(bar => bar.id === edge.innerBarId) ?? null
+    });
   }
 
   // What the integrated menus open on edge `e` reserve together: the sum of
   // the sizes of the fixture's `menu:*` zones there (ScreenEdgeManager.zoneOn,
-  // :408-410)
+  // :600-602)
   function _menuZone(s, e) {
     return Object.keys(s.fixture.zones).filter(owner => owner.startsWith("menu:")).map(owner => s.fixture.zones[owner]).filter(zone => zone.screenName === s.fixture.screenName && zone.edgeName === e).reduce((sum, zone) => sum + zone.size, 0);
   }
 
   // Where a bar's window starts along its edge, at its start or end
-  // (ScreenEdgeManager.barStartOn, :267-271)
+  // (ScreenEdgeManager.barStartOn, :456)
   function _barStartOn(s, bar, atStart) {
     const end = atStart ? bar.ends.start : bar.ends.end;
     return root._menuZone(s, BarEnds.endEdges(bar)[atStart ? 0 : 1]) + end.yieldLine - end.reach;
   }
 
   // The gaps a surface held off edge `edgeName` keeps, automatic, not over a
-  // fullscreen window (ScreenEdgeManager.detachedGaps, :349-364, reached
-  // through heldGaps at distance 0, :373-376)
+  // fullscreen window (ScreenEdgeManager.autoGaps, reached
+  // through detachedGaps at distance 0)
   function _detachedGaps(s, away, edgeName) {
     const env = s.env;
     const edgeOn = e => root._edgeOn(s, away, e);
     const bar = edgeOn(edgeName).inner;
-    // ScreenEdgeManager.windowsPast (:317-320)
+    // ScreenEdgeManager.windowsPast (:500)
     const windowsPast = (side, frame, trim) => Math.max(edgeOn(side).reserved + (env.gapsOut[side] ?? 0) - frame, (env.gapsOut[side] ?? 0) - trim);
     const windowGap = side => bar?.island && side === edgeName ? bar.floatingGap : side === edgeName && bar ? Math.max(0, windowsPast(side, edgeOn(side).frame, bar.trim)) : Math.max(0, edgeOn(side).reserved + (bar?.island ? env.islandGaps : env.gapsOut)[side] - edgeOn(side).frame);
     const vertical = edgeName === "left" || edgeName === "right";
@@ -133,13 +134,13 @@ TestCase {
     list.push({
       "key": "edgePopout",
       "kind": "edgePopout",
-      "edgeNames": root.edgeNames,
+      "edgeNames": Fixtures.edgeNames,
       "held": false
     });
     list.push({
       "key": "edgeMenu",
       "kind": "edgeMenu",
-      "edgeNames": root.edgeNames,
+      "edgeNames": Fixtures.edgeNames,
       "held": true
     });
     return list;
@@ -152,13 +153,13 @@ TestCase {
     const edgeOn = root._edgeOn(s, away, location);
     const zone = root._menuZone(s, location);
     return {
-      // surfaceEnd (ScreenEdgeManager.qml:276-284)
+      // surfaceEnd (ScreenEdgeManager.qml:465)
       "kind": SurfaceContext.endKind({
         "border": s.env.screenBorder,
         "bar": edgeOn.inner,
         "menuZone": zone
       }),
-      // frameLineOn (:422-424), reservedWithMenusOn (:415-417), cornerLineOn (:428-430)
+      // frameLineOn :619, reservedWithMenusOn :612, cornerLineOn :625
       "frame": edgeOn.frame + zone,
       "reserved": edgeOn.reserved + zone,
       "corner": edgeOn.corner + zone,
@@ -181,10 +182,10 @@ TestCase {
     const edgeOn = e => root._edgeOn(s, away, e);
     const zone = e => root._menuZone(s, e);
     const vertical = edgeName === "left" || edgeName === "right";
-    const span = vertical ? s.height : s.width;
-    // :152 -> screenEdgeOpen (ScreenEdgeManager.qml:288-292) over edgesFor (:211-213)
+    const span = vertical ? s.screen.height : s.screen.width;
+    // :152 -> screenEdgeOpen (ScreenEdgeManager.qml:471) over innerBarsOn
     const bareEdge = !env.screenBorder && !BarStacks.innerBarsOn(s.bars, name)[edgeName];
-    // edgeAway (ScreenEdgeManager.qml:238-240; not a bar popout's, :56-59)
+    // edgeAway (ScreenEdgeManager.qml:425; not a bar popout's, :56-59)
     const edgeAway = !barPopout && !env.screenBorder && BarStacks.stacksOn(s.bars, name)[edgeName].length > 0 && edgeOn(edgeName).inner === null;
     const held = surface.held || edgeAway;
     const gaps = held ? root._detachedGaps(s, away, edgeName) : null;
@@ -207,7 +208,7 @@ TestCase {
     // :159
     const barLength = bar ? span - root._barStartOn(s, bar, true) - root._barStartOn(s, bar, false) : span;
     // :200-201 <- BarContainer.qml:49-50: the bar's solve result, requested as
-    // _solveRequestFor does (ScreenEdgeManager.qml:161-171), no measures (the
+    // _solveRequestFor does (ScreenEdgeManager.qml:164-174), no measures (the
     // limits read none)
     const solved = bar ? BarEngine.solve({
       "request": {
@@ -250,7 +251,7 @@ TestCase {
         "start": p.start + barStart
       })) : [];
     // :250: detachedPush (BarsConfig.detachedPush,
-    // BarsConfig.qml:170-174, over windowsPast, ScreenEdgeManager.qml:317-320)
+    // BarsConfig.qml:170-174, over windowsPast, ScreenEdgeManager.qml:500)
     const gapOut = env.gapsOut[edgeName] ?? 0;
     const windowsPast = bar ? Math.max(edgeOn(edgeName).reserved + gapOut - bar.frame, gapOut - bar.trim) : 0;
     const detachedPush = bar && bar.kind === "none" ? windowsPast - env.connectorGap / 2 : 0;
@@ -382,10 +383,10 @@ TestCase {
       },
       "bottom": {
         "x": layout.surfaceStart,
-        "y": s.height - near - h
+        "y": s.screen.height - near - h
       },
       "right": {
-        "x": s.width - near - w,
+        "x": s.screen.width - near - w,
         "y": layout.surfaceStart
       }
     };
@@ -464,7 +465,7 @@ TestCase {
       "footprint": {},
       "slideEdge": {}
     };
-    root.fixtureNames.forEach(fixtureName => _addScene(all, fixtureName, _scene(Fixtures[fixtureName]())));
+    root.fixtureNames.forEach(fixtureName => _addScene(all, fixtureName, Fixtures.barModelOf(Fixtures[fixtureName]())));
     return all;
   }
 
@@ -519,7 +520,7 @@ TestCase {
       }
     ];
     cases.forEach(c => {
-      const s = _scene(c.fixture);
+      const s = Fixtures.barModelOf(c.fixture);
       const surface = {
         "kind": "edgePopout",
         "held": false

@@ -79,7 +79,7 @@ Scope {
   // the stroke it joins, as EdgePopout's); a detached one's on the screen
   // edge (slideDistance). A preview reserves nothing, so the docks' zones on
   // its edge push it in: it reaches back past them to where a dock sits
-  readonly property real edgeMargin: root.attachAt - root.reservedHere - root.backfill - root.slideDistance - (root.preview ? DockManager.zoneOn(root.screen?.name ?? "", root._edgeName) : 0)
+  readonly property real edgeMargin: root.attachAt - root.reservedHere - root.backfill - root.slideDistance - (root.preview ? ScreenEdgeManager.dockZoneOn(root.screen?.name ?? "", root._edgeName) : 0)
   // From the window's edge to the box of icons
   readonly property real boxOffset: root.backfill + surface.boxStart + (root.attached ? placement.attachClearance : 0)
   // The window: the gap to the edge, the box, and room for icons to grow
@@ -440,24 +440,29 @@ Scope {
     // What it takes off the work area (Hyprland counts the edge margin
     // in), for the EdgePopouts and border corners that reach past it
     readonly property real reserved: panelWindow.visible && exclusiveZone > 0 ? exclusiveZone + root.edgeMargin : 0
-    // Where it's reported. The zone set last is kept, so moving the dock to
-    // another edge (or renaming it) moves its zone instead of leaving the
-    // old one behind, and destruction clears it even once `dock` is gone.
+    // Where it's reported (ScreenEdgeManager.setZone, by this window: a dock
+    // moved to another edge, or renamed, moves its zone instead of leaving
+    // the old one behind). The compositor is asked to re-read once it has
+    // one, as the exclusive zone's change does
     readonly property var zoneKey: root.dock && !root.preview ? [root.screen?.name ?? "", root._edgeName, root.dock.id] : null
-    property var _zoneSet: null
     function _publishZone() {
       const key = panelWindow.zoneKey;
-      const old = panelWindow._zoneSet;
-      if (old && (!key || old.join(":") !== key.join(":"))) {
-        DockManager.setZone(old[0], old[1], old[2], 0);
-        DockManager.refreshSoon();
-      }
       if (key)
-        DockManager.setZone(key[0], key[1], key[2], panelWindow.reserved);
-      panelWindow._zoneSet = key;
+        ScreenEdgeManager.setZone(panelWindow, {
+          "id": "dock:" + key[2],
+          "kind": "dock",
+          "screenName": key[0],
+          "edgeName": key[1],
+          "size": panelWindow.reserved
+        });
+      else
+        ScreenEdgeManager.dropZone(panelWindow);
     }
     onReservedChanged: panelWindow._publishZone()
-    onZoneKeyChanged: panelWindow._publishZone()
+    onZoneKeyChanged: {
+      panelWindow._publishZone();
+      DockManager.refreshSoon();
+    }
     Component.onCompleted: {
       panelWindow._publishZone();
       // The preview's blur region, attached only where the compositor
@@ -466,11 +471,7 @@ Scope {
       if (CompositorManager.supports.blurRegion === true)
         BackgroundEffect.blurRegion = Qt.binding(() => root.preview && BlurManager.regionsOn(root.screen) ? previewBlur : null);
     }
-    Component.onDestruction: {
-      const old = panelWindow._zoneSet;
-      if (old)
-        DockManager.setZone(old[0], old[1], old[2], 0);
-    }
+    Component.onDestruction: ScreenEdgeManager.dropZone(panelWindow)
 
     anchors {
       top: root.edge !== ScreenEdge.Bottom

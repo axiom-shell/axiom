@@ -42,7 +42,7 @@ QtObject {
   // window switcher, or a surface over a fullscreen window): it follows no
   // bar, joins nothing, and keeps `gaps` from the frame lines: the
   // automatic ones, `distance` (0-0.5) across the free screen from its edge
-  // for a box `heldDepth` deep (ScreenEdgeManager.heldGaps)
+  // for a box `heldDepth` deep (ScreenEdgeManager.detachedGaps)
   property bool held: false
   property real distance: 0
   property real heldDepth: 0
@@ -60,7 +60,7 @@ QtObject {
   // Whether it is a box of its own held off the edge: the host's `held`
   // (EdgePopout's includes over a fullscreen window) or an edge away
   readonly property bool holds: root.held || root.edgeAway
-  readonly property var gaps: root.holds ? ScreenEdgeManager.heldGaps(root.screen, root.edge, root.distance, root.heldDepth, root.bare) : null
+  readonly property var gaps: root.holds ? ScreenEdgeManager.detachedGaps(root.screen, root.edge, root.distance, root.heldDepth, root.bare) : null
   readonly property int connectorGap: Appearance.connectorGap
 
   // The bar it follows: a bar popout's own (`followWindow`, solid

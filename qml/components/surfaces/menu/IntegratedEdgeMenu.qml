@@ -30,8 +30,10 @@ import qs.components.hosts.window
 // An integrated edge menu holds no popout claim: it takes no part in
 // resolving which popouts give way to which (PopoutManager's); its exclusive
 // zone pushes the others inwards instead.
-// It reports its zone by its id (ScreenEdgeManager.setZone: one that moves
-// edge or screen leaves nothing behind, and menus on one edge add up).
+// It reports its zone, and takes its exclusive zone, at its depth from config
+// (MenusConfig.stripDepthOf), so a module that grows draws over the windows
+// and moves nothing (ScreenEdgeManager.setZone: one that moves edge or
+// screen leaves nothing behind, and menus on one edge add up).
 // It has no SubPopout, so Submenu rows are inert here. Its framed box
 // keeps its fill and stroke in the menu window in every mode, the one
 // exception to a backed chrome drawing its content only.
@@ -95,15 +97,22 @@ PopoutWrapperBase {
     frame: root.frame
     onWarpRequested: CompositorManager.warpCursorToLayer("axiom-edge-menu", root.screen?.name ?? "", panel.width, panel.height, loader.x + loader.width / 2, loader.y + loader.height / 2)
   }
-  Component.onDestruction: ScreenEdgeManager.setZone(root._zoneId, "", "", 0)
+  Component.onDestruction: ScreenEdgeManager.dropZone(root)
 
   // Report the space taken, for surfaces laid out against this edge
   readonly property string _edgeName: ScreenEdge.name(root.edge)
-  readonly property int reserved: panel.visible && !menuSlot.idle ? root.depth : 0
-  // Its zone, by its id (kept for onDestruction)
-  readonly property string _zoneId: root.menu.id
-  readonly property var _zone: [root.screen?.name ?? "", root._edgeName, root.reserved]
-  on_ZoneChanged: ScreenEdgeManager.setZone(root._zoneId, ...root._zone)
+  // The strip's depth from config: its zone and exclusive zone (`depth` only
+  // sizes and draws the window)
+  readonly property int zoneDepth: MenusConfig.stripDepthOf(root.menu, root.screen)
+  readonly property int reserved: panel.visible && !menuSlot.idle ? root.zoneDepth : 0
+  readonly property var _zone: ({
+      "id": "menu:" + root.menu.id,
+      "kind": "menu",
+      "screenName": root.screen?.name ?? "",
+      "edgeName": root._edgeName,
+      "size": root.reserved
+    })
+  on_ZoneChanged: ScreenEdgeManager.setZone(root, root._zone)
 
   EdgeTriggerWindow {
     id: trigger
@@ -143,7 +152,7 @@ PopoutWrapperBase {
     WlrLayershell.namespace: panel.layerNamespace
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     exclusionMode: ExclusionMode.Normal
-    exclusiveZone: menuSlot.idle ? 0 : root.depth
+    exclusiveZone: menuSlot.idle ? 0 : root.zoneDepth
     // No input while idle (LayerSlot.held)
     mask: menuSlot.idle ? panel._noInput : null
     property Region _noInput: Region {}

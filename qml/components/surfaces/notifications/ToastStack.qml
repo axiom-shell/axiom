@@ -195,7 +195,7 @@ Scope {
   readonly property real areaHeight: area.height
   // Over a fullscreen window (which covers the bars and the border) as if
   // the screen's edges were bare: Auto is the gap windows keep from one
-  readonly property var _gaps: ScreenEdgeManager.detachedGaps(root.screen, NotificationsConfig.edge, NotificationsConfig.gap, root.fullscreen)
+  readonly property var _gaps: ScreenEdgeManager.autoGaps(root.screen, NotificationsConfig.edge, NotificationsConfig.gap, root.fullscreen)
   // Attached, the stack's box (and so its claim, which covers the box across
   // the edge from the frame line out, and along it NotificationsConfig.width)
   // grows from the frame line with no gap, and reaches past the docks' zones

@@ -1238,9 +1238,6 @@
     ]
   },
   "qml/components/surfaces/dock/DockWindow.qml": {
-    "collection-suffix": [
-      "DockWindow:_zoneSet"
-    ],
     "spelling": [
       "centre:centre"
     ],
