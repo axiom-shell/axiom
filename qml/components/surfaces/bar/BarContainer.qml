@@ -560,8 +560,11 @@ Rectangle {
             return null;
           const run = EdgeAttach.strokeHoleAlong(start, end, 0, root.vertical ? island.height : island.width);
           const sw = Appearance.borderWidth;
-          const band = EdgeAttach.strokeHoleAcross(root.barConfig.left || root.barConfig.top ? (root.vertical ? island.width : island.height) - sw : 0, sw);
-          return root.vertical ? Qt.rect(band.start, run.start, band.size, run.end - run.start) : Qt.rect(run.start, band.start, run.end - run.start, band.size);
+          const band = ChromeEngine.strokeHoleAcross({
+            "near": root.barConfig.left || root.barConfig.top ? (root.vertical ? island.width : island.height) - sw : 0,
+            "strokeWidth": sw
+          });
+          return root.vertical ? Qt.rect(band.near, run.start, band.far - band.near, run.end - run.start) : Qt.rect(run.start, band.near, run.end - run.start, band.far - band.near);
         }).filter(hole => hole !== null)
 
         Rectangle {
@@ -725,9 +728,12 @@ Rectangle {
         // (`inner`) that fringe's row inside the pill alone, taken from the
         // pill's own far stroke (`farV`, its centre line) as drawn
         function _farHole(start, end, inner) {
-          const band = EdgeAttach.strokeHoleAcross(pill.farV - pill.half, pill.strokeWidth);
+          const band = ChromeEngine.strokeHoleAcross({
+            "near": pill.farV - pill.half,
+            "strokeWidth": pill.strokeWidth
+          });
           const along = root.vertical ? pill.y : pill.x;
-          return pill.rectFrom(start - along, band.start, end - start, inner ? 1 : band.size);
+          return pill.rectFrom(start - along, band.near, end - start, inner ? 1 : band.far - band.near);
         }
         BlurShape {
           source: pill

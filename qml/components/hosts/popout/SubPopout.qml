@@ -343,8 +343,11 @@ Item {
           if (!submenuPopup.visible)
             return null;
           const sw = Appearance.borderWidth;
-          const band = EdgeAttach.strokeHoleAcross(outer.openToLeft ? root.attachRect.x : root.attachRect.x + root.attachRect.width - sw, sw);
-          return Qt.rect(band.start, surface.inParentY + surface.coverStart, band.size, surface.coverEnd - surface.coverStart);
+          const band = ChromeEngine.strokeHoleAcross({
+            "near": outer.openToLeft ? root.attachRect.x : root.attachRect.x + root.attachRect.width - sw,
+            "strokeWidth": sw
+          });
+          return Qt.rect(band.near, surface.inParentY + surface.coverStart, band.far - band.near, surface.coverEnd - surface.coverStart);
         }
         onParentHoleChanged: {
           if (outer.slot)

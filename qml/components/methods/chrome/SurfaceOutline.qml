@@ -91,6 +91,23 @@ QtObject {
     };
   }
 
+  // Where a stroke hole lies across a stroke, wherever a copy draws it (every
+  // stroke-hole publisher reads it through ChromeEngine.strokeHoleAcross): the
+  // stroke's own width and the anti-aliased fringe a pixel either side.
+  // `near` is the stroke's edge at the smaller coordinate across it, as px;
+  // `{ near, far, rule }` is where the hole begins and ends across
+  function strokeAndFringe(input) {
+    const {
+      near,
+      strokeWidth
+    } = input;
+    return {
+      "near": near - 1,
+      "far": near + strokeWidth + 1,
+      "rule": "strokeAndFringe"
+    };
+  }
+
   // A stretch of a stroke left open, on whole pixels so neither the stroke
   // nor a fillet's cap half-covers one (ChromeEngine.opening): `{ start, end,
   // startFillet?, endFillet?, rule }`, or null when nothing is left of it

@@ -40,29 +40,6 @@ TestCase {
     };
   }
 
-  // The band a stroke hole cuts: the stroke's width and a pixel of fringe each side
-  function test_stroke_hole_across_data() {
-    return [
-      {
-        "tag": "stroke 1",
-        "from": 9,
-        "width": 1
-      },
-      {
-        "tag": "stroke 2",
-        "from": 8,
-        "width": 2
-      }
-    ];
-  }
-  function test_stroke_hole_across(data) {
-    const band = EdgeAttach.strokeHoleAcross(data.from, data.width);
-    compare(band.start, data.from - 1);
-    compare(band.size, data.width + 2);
-    // centred on the stroke's rows
-    compare(band.start + band.size / 2, data.from + data.width / 2);
-  }
-
   function test_stroke_hole_along_data() {
     return [
       {

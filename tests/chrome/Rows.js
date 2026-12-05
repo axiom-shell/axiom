@@ -70,5 +70,19 @@ var rows = [
       "margin": 9,
       "rule": "filletMarginOnWholePixel"
     }
+  },
+  {
+    "id": "CH-06",
+    "why": "a stroke hole lies across the stroke's own width with a pixel of anti-aliased fringe either side",
+    "call": "strokeHoleAcross",
+    "input": {
+      "near": 8,
+      "strokeWidth": 2
+    },
+    "expect": {
+      "near": 7,
+      "far": 11,
+      "rule": "strokeAndFringe"
+    }
   }
 ]

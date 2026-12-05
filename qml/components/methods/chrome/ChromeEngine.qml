@@ -7,9 +7,10 @@ import QtQuick
 //
 // Inputs: `opening` takes the stretch of a stroke to leave open and the
 // radius a surface curves into it with at each end; `filletMargin` a stroke
-// width and a fillet radius; all in px.
+// width and a fillet radius; `strokeHoleAcross` a stroke's width and its edge
+// at the smaller coordinate across it; all in px.
 //
-// Stages: none yet, extras only (`opening`, `filletMargin`); the kits SurfaceOutline,
+// Stages: none yet, extras only (`opening`, `filletMargin`, `strokeHoleAcross`); the kits SurfaceOutline,
 // FrameOutline, PaintOrder and BackingRule are still read directly.
 //
 // Invariants: openings and fillet margins fall on whole pixels, so a
@@ -36,6 +37,13 @@ QtObject {
           "": "SurfaceOutline.filletMarginOnWholePixel"
         },
         "extra": true
+      },
+      "strokeHoleAcross": {
+        "in": ["near", "strokeWidth"],
+        "out": {
+          "": "SurfaceOutline.strokeAndFringe"
+        },
+        "extra": true
       }
     })
   // Nothing tunable yet
@@ -59,5 +67,14 @@ QtObject {
       radius
     } = input;
     return SurfaceOutline.filletMarginOnWholePixel(input);
+  }
+
+  // Where a stroke hole lies across a stroke, fringe included: `{ near, far, rule }`
+  function strokeHoleAcross(input) {
+    const {
+      near,
+      strokeWidth
+    } = input;
+    return SurfaceOutline.strokeAndFringe(input);
   }
 }

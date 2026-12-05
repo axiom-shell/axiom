@@ -826,8 +826,11 @@ TestCase {
       }, 48, 4 + pill.farV - pill.half);
       root.settle([pill, pop]);
       // the pill's far stroke and its fringe under the popout (BarContainer's _farHole)
-      const across = EdgeAttach.strokeHoleAcross(pill.farV - pill.half, pill.strokeWidth);
-      const hole = pill.rectFrom(pop.x + pop.coverStart - pill.x, across.start, pop.coverEnd - pop.coverStart, across.size);
+      const across = ChromeEngine.strokeHoleAcross({
+        "near": pill.farV - pill.half,
+        "strokeWidth": pill.strokeWidth
+      });
+      const hole = pill.rectFrom(pop.x + pop.coverStart - pill.x, across.near, pop.coverEnd - pop.coverStart, across.far - across.near);
       return {
         "w": 180,
         "h": 110,
@@ -857,8 +860,11 @@ TestCase {
       }, wall - sw, par.y + 14);
       root.settle([par, sub]);
       // the wall's stroke and its fringe where the submenu covers it (SubPopout.parentHole)
-      const across = EdgeAttach.strokeHoleAcross(wall - sw, sw);
-      const win = Qt.rect(across.start, sub.y + sub.coverStart, across.size, sub.coverEnd - sub.coverStart);
+      const across = ChromeEngine.strokeHoleAcross({
+        "near": wall - sw,
+        "strokeWidth": sw
+      });
+      const win = Qt.rect(across.near, sub.y + sub.coverStart, across.far - across.near, sub.coverEnd - sub.coverStart);
       const holes = par.submenuHoles(win, false, false);
       return {
         "w": 180,
@@ -937,8 +943,11 @@ TestCase {
         "startJoined": true
       }, left.farV + left.half, 0);
       root.settle([left, top]);
-      const across = EdgeAttach.strokeHoleAcross(left.farV - left.half, left.strokeWidth);
-      const hole = left.rectFrom(0, across.start, 8 + Math.floor(top.joinCover), across.size);
+      const across = ChromeEngine.strokeHoleAcross({
+        "near": left.farV - left.half,
+        "strokeWidth": left.strokeWidth
+      });
+      const hole = left.rectFrom(0, across.near, 8 + Math.floor(top.joinCover), across.far - across.near);
       return {
         "w": 180,
         "h": 110,
@@ -976,14 +985,17 @@ TestCase {
       compare(pop.y + pop.boxRect.y + pop.boxRect.height, pill.y + pill.boxRect.y + pill.boxRect.height);
       const wallOuter = pop.y + pop.boxRect.y + pop.boxRect.height;
       // the far stroke's band as BarContainer's _farHole takes it, under the opening PillBarJoin gives
-      const across = EdgeAttach.strokeHoleAcross(pill.farV - pill.half, pill.strokeWidth);
+      const across = ChromeEngine.strokeHoleAcross({
+        "near": pill.farV - pill.half,
+        "strokeWidth": pill.strokeWidth
+      });
       const o = ChromeEngine.opening({
         "start": 0,
         "end": wallOuter - sw
       });
       const from = Math.max(o.start, pill.y);
       // (it stops a pixel short of the wall: BarContainer's farEnd)
-      const band = pill.rectFrom(from - pill.y, across.start, o.end - 1 - from, across.size);
+      const band = pill.rectFrom(from - pill.y, across.near, o.end - 1 - from, across.far - across.near);
       // the corner under the wall, from where the popout's copy begins across the stroke (the pill's strokeHoles)
       const far = pill.rectFrom(0, pill.farV, 0, 0);
       const v = pill.farV + (pop.x - pill.x - far.x);
@@ -1029,13 +1041,16 @@ TestCase {
       pop.y = pill.y + pill.boxRect.y - pop.boxRect.y;
       compare(pop.y + pop.boxRect.y, pill.y + pill.boxRect.y);
       const wallOuter = pop.y + pop.boxRect.y;
-      const across = EdgeAttach.strokeHoleAcross(pill.farV - pill.half, pill.strokeWidth);
+      const across = ChromeEngine.strokeHoleAcross({
+        "near": pill.farV - pill.half,
+        "strokeWidth": pill.strokeWidth
+      });
       const o = ChromeEngine.opening({
         "start": wallOuter + sw,
         "end": pill.y + pill.alongLength
       });
       // (it starts a pixel past the wall: BarContainer's farStart)
-      const band = pill.rectFrom(o.start + 1 - pill.y, across.start, o.end - o.start - 1, across.size);
+      const band = pill.rectFrom(o.start + 1 - pill.y, across.near, o.end - o.start - 1, across.far - across.near);
       const far = pill.rectFrom(0, pill.farV, 0, 0);
       const v = pill.farV + (pop.x - pill.x - far.x);
       const corner = pill.rectFrom(pill.startMargin - 1, v, o.start + 1 - pill.y - pill.startMargin + 1, pill.farV + pill.half + 1 - v);
@@ -1065,9 +1080,12 @@ TestCase {
         "boxHeight": 30
       }, 50, m - sw);
       root.settle([dock]);
-      // (the stroke's rows the strips leave open: EdgeAttach.strokeHoleAcross)
-      const edge = EdgeAttach.strokeHoleAcross(m - sw, sw);
-      const band = Qt.rect(dock.x + dock.coverStart, edge.start, dock.coverEnd - dock.coverStart, edge.size);
+      // (the stroke's rows the strips leave open: ChromeEngine.strokeHoleAcross)
+      const edge = ChromeEngine.strokeHoleAcross({
+        "near": m - sw,
+        "strokeWidth": sw
+      });
+      const band = Qt.rect(dock.x + dock.coverStart, edge.near, dock.coverEnd - dock.coverStart, edge.far - edge.near);
       const along = {
         "edge": "top",
         "start": band.x,
@@ -1094,9 +1112,12 @@ TestCase {
       "startJoined": true
     }, m, m - sw);
     root.settle([pill]);
-    const edge = EdgeAttach.strokeHoleAcross(m - sw, sw);
-    const top = Qt.rect(pill.x + pill.coverStart, edge.start, pill.coverEnd - pill.coverStart, edge.size);
-    const side = Qt.rect(edge.start, m + 1, edge.size, Math.floor(m - sw + pill.joinCover) - (m + 1));
+    const edge = ChromeEngine.strokeHoleAcross({
+      "near": m - sw,
+      "strokeWidth": sw
+    });
+    const top = Qt.rect(pill.x + pill.coverStart, edge.near, pill.coverEnd - pill.coverStart, edge.far - edge.near);
+    const side = Qt.rect(edge.near, m + 1, edge.far - edge.near, Math.floor(m - sw + pill.joinCover) - (m + 1));
     const openings = [
       {
         "edge": "top",
@@ -1875,28 +1896,34 @@ TestCase {
         "startCornerRadius": 0,
         "endCornerRadius": 0
       }, 0, 4);
-      const across = EdgeAttach.strokeHoleAcross(pill.farV - pill.half, pill.strokeWidth);
+      const across = ChromeEngine.strokeHoleAcross({
+        "near": pill.farV - pill.half,
+        "strokeWidth": pill.strokeWidth
+      });
       pop = root.placed({
         "boxWidth": data.w,
         "boxHeight": 40,
         "startFlush": true,
         "endFlush": true
-      }, 0, 4 + across.start);
+      }, 0, 4 + across.near);
       root.settle([pill, pop]);
       pill.x = data.left - pill.boxRect.x;
       pop.x = data.left - pop.boxRect.x;
       const along = EdgeAttach.strokeHoleAlong(pop.x + pop.coverStart - pill.x, pop.x + pop.coverEnd - pill.x, pill.startMargin, pill.alongLength - pill.endMargin);
-      lower = root.attachedSpec(pill, "bar", black, root.line(1), [pill.rectFrom(along.start, across.start, along.end - along.start, across.size)]);
+      lower = root.attachedSpec(pill, "bar", black, root.line(1), [pill.rectFrom(along.start, across.near, along.end - along.start, across.far - across.near)]);
       top = pill.y + pill.boxRect.y + pill.filletRadius + 3;
     } else {
       const iy = 4, ih = 18;
-      const across = EdgeAttach.strokeHoleAcross(ih - data.sw, data.sw);
+      const across = ChromeEngine.strokeHoleAcross({
+        "near": ih - data.sw,
+        "strokeWidth": data.sw
+      });
       pop = root.placed({
         "boxWidth": data.w,
         "boxHeight": 40,
         "startFlush": true,
         "endFlush": true
-      }, 0, iy + across.start);
+      }, 0, iy + across.near);
       root.settle([pop]);
       pop.x = data.left - pop.boxRect.x;
       const along = EdgeAttach.strokeHoleAlong(0, data.w, 0, data.w);
@@ -1912,9 +1939,9 @@ TestCase {
           "a": 1
         },
         "stroke": root.line(1),
-        "holes": [Qt.rect(along.start, across.start, along.end - along.start, across.size)]
+        "holes": [Qt.rect(along.start, across.near, along.end - along.start, across.far - across.near)]
       };
-      top = iy + across.start;
+      top = iy + across.near;
     }
     const px = root.render([lower, root.attachedSpec(pop, "surface", black, root.line(1))], {
       "w": 120,
@@ -2023,8 +2050,11 @@ TestCase {
     root.setStroke(2);
     const c = root.detachedCase();
     const box = c.box, b = c.src.boxRect;
-    const edge = EdgeAttach.strokeHoleAcross(b.x + b.width - 2, 2);
-    const hole = Qt.rect(edge.start, b.y + 12, edge.size, 14);
+    const edge = ChromeEngine.strokeHoleAcross({
+      "near": b.x + b.width - 2,
+      "strokeWidth": 2
+    });
+    const hole = Qt.rect(edge.near, b.y + 12, edge.far - edge.near, 14);
     const cut = root.render([root.attachedSpec(c.src, "surface", root.solid, root.line(1), [hole])]);
     const clear = root.render([root.attachedSpec(c.src, "surface", root.solid, null, [hole])]);
     const whole = root.render([root.attachedSpec(c.src, "surface", root.solid, root.line(1))]);

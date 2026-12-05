@@ -77,7 +77,6 @@
       "SubPopout:Qt.callLater"
     ],
     "facade-only": [
-      "SubPopout:EdgeAttach",
       "SubPopout:PaintOrder",
       "SubPopout:SurfaceContext"
     ]
@@ -94,7 +93,6 @@
   },
   "qml/components/methods/bar/BarLayout.qml": {
     "facade-only": [
-      "_endMarginOf:SurfaceOutline",
       "_pillRadiiOf:SurfaceOutline"
     ]
   },
@@ -119,11 +117,6 @@
     ]
   },
   "qml/components/methods/placement/EdgeAttach.qml": {
-    "facade-only": [
-      "_filletMargins:SurfaceOutline",
-      "_filletMargins:SurfaceOutline#2",
-      "place:SurfaceOutline"
-    ],
     "shape": [
       "_islandReach:ternary",
       "_offPills:ternary",
@@ -142,9 +135,7 @@
     "facade-only": [
       "overBars:SurfaceOutline",
       "overBars:SurfaceOutline#2",
-      "overBars:SurfaceOutline#3",
-      "ownFilletMargin:SurfaceOutline",
-      "submenuPlace:SurfaceOutline"
+      "overBars:SurfaceOutline#3"
     ],
     "shape": [
       "SurfaceContext:lines",
@@ -172,8 +163,6 @@
     "facade-only": [
       "BarContainer:EdgeAttach",
       "BarContainer:EdgeAttach#2",
-      "BarContainer:EdgeAttach#3",
-      "BarContainer:EdgeAttach#4",
       "BarContainer:PaintOrder",
       "BarContainer:PaintOrder#2",
       "BarContainer:PaintOrder#3",

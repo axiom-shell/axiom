@@ -13,7 +13,7 @@ import qs.components.methods.chrome
 // EdgeAttach places the box along its edge; this decides what it's given:
 // which ends may join, which are walls, the room kept at each, whether it's
 // detached, and how it casts its shadow.
-// Its rules cover joins, walls, room, detached, shadow and the stroke openings.
+// Its rules cover joins, walls, room, detached and shadow.
 // An end at a wall stands on the windows line, its fillet shrunk to the room
 // there (wallFillet).
 QtObject {
@@ -61,10 +61,13 @@ QtObject {
   }
 
   // Room a side wall's fillet takes along the edge: none on a bare screen
-  // edge, which the surface runs straight off, else SurfaceOutline's (none
+  // edge, which the surface runs straight off, else ChromeEngine.filletMargin's (none
   // with a radius too tight for one)
   function ownFilletMargin(ownBare, stroke, radius) {
-    return ownBare ? 0 : SurfaceOutline.filletMargin(stroke, radius);
+    return ownBare ? 0 : ChromeEngine.filletMargin({
+      "strokeWidth": stroke,
+      "radius": radius
+    }).margin;
   }
 
   // The least room a box keeps from an end it doesn't join: its fillet's,
@@ -643,7 +646,10 @@ QtObject {
    * corner clear of it. Returns EdgeAttach.place's result.
    */
   function submenuPlace(p) {
-    const need = SurfaceOutline.filletMargin(p.stroke, p.radius) + p.radius;
+    const need = ChromeEngine.filletMargin({
+      "strokeWidth": p.stroke,
+      "radius": p.radius
+    }).margin + p.radius;
     const top = p.joinTop ? p.joinLine : p.attach.start + (p.freeTop ? 0 : need);
     const bottom = p.joinBottom ? p.joinLine : p.attach.start + p.attach.length - (p.freeBottom ? 0 : need);
     let aligned = p.wanted;
