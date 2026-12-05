@@ -88,13 +88,13 @@ TestCase {
 
   // What the integrated menus open on edge `e` reserve together: the sum of
   // the sizes of the fixture's `menu:*` zones there (ScreenEdgeManager.zoneOn,
-  // :584-586)
+  // :600-602)
   function _menuZone(s, e) {
     return Object.keys(s.fixture.zones).filter(owner => owner.startsWith("menu:")).map(owner => s.fixture.zones[owner]).filter(zone => zone.screenName === s.fixture.screenName && zone.edgeName === e).reduce((sum, zone) => sum + zone.size, 0);
   }
 
   // Where a bar's window starts along its edge, at its start or end
-  // (ScreenEdgeManager.barStartOn, :444-448)
+  // (ScreenEdgeManager.barStartOn, :456)
   function _barStartOn(s, bar, atStart) {
     const end = atStart ? bar.ends.start : bar.ends.end;
     return root._menuZone(s, BarEnds.endEdges(bar)[atStart ? 0 : 1]) + end.yieldLine - end.reach;
@@ -107,7 +107,7 @@ TestCase {
     const env = s.env;
     const edgeOn = e => root._edgeOn(s, away, e);
     const bar = edgeOn(edgeName).inner;
-    // ScreenEdgeManager.windowsPast (:488-491)
+    // ScreenEdgeManager.windowsPast (:500)
     const windowsPast = (side, frame, trim) => Math.max(edgeOn(side).reserved + (env.gapsOut[side] ?? 0) - frame, (env.gapsOut[side] ?? 0) - trim);
     const windowGap = side => bar?.island && side === edgeName ? bar.floatingGap : side === edgeName && bar ? Math.max(0, windowsPast(side, edgeOn(side).frame, bar.trim)) : Math.max(0, edgeOn(side).reserved + (bar?.island ? env.islandGaps : env.gapsOut)[side] - edgeOn(side).frame);
     const vertical = edgeName === "left" || edgeName === "right";
@@ -153,13 +153,13 @@ TestCase {
     const edgeOn = root._edgeOn(s, away, location);
     const zone = root._menuZone(s, location);
     return {
-      // surfaceEnd (ScreenEdgeManager.qml:453-455)
+      // surfaceEnd (ScreenEdgeManager.qml:465)
       "kind": SurfaceContext.endKind({
         "border": s.env.screenBorder,
         "bar": edgeOn.inner,
         "menuZone": zone
       }),
-      // frameLineOn (:603-605), reservedWithMenusOn (:596-598), cornerLineOn (:609-611)
+      // frameLineOn :619, reservedWithMenusOn :612, cornerLineOn :625
       "frame": edgeOn.frame + zone,
       "reserved": edgeOn.reserved + zone,
       "corner": edgeOn.corner + zone,
@@ -183,9 +183,9 @@ TestCase {
     const zone = e => root._menuZone(s, e);
     const vertical = edgeName === "left" || edgeName === "right";
     const span = vertical ? s.screen.height : s.screen.width;
-    // :152 -> screenEdgeOpen (ScreenEdgeManager.qml:459-463) over innerBarsOn
+    // :152 -> screenEdgeOpen (ScreenEdgeManager.qml:471) over innerBarsOn
     const bareEdge = !env.screenBorder && !BarStacks.innerBarsOn(s.bars, name)[edgeName];
-    // edgeAway (ScreenEdgeManager.qml:413-415; not a bar popout's, :56-59)
+    // edgeAway (ScreenEdgeManager.qml:425; not a bar popout's, :56-59)
     const edgeAway = !barPopout && !env.screenBorder && BarStacks.stacksOn(s.bars, name)[edgeName].length > 0 && edgeOn(edgeName).inner === null;
     const held = surface.held || edgeAway;
     const gaps = held ? root._detachedGaps(s, away, edgeName) : null;
@@ -251,7 +251,7 @@ TestCase {
         "start": p.start + barStart
       })) : [];
     // :250: detachedPush (BarsConfig.detachedPush,
-    // BarsConfig.qml:170-174, over windowsPast, ScreenEdgeManager.qml:488-491)
+    // BarsConfig.qml:170-174, over windowsPast, ScreenEdgeManager.qml:500)
     const gapOut = env.gapsOut[edgeName] ?? 0;
     const windowsPast = bar ? Math.max(edgeOn(edgeName).reserved + gapOut - bar.frame, gapOut - bar.trim) : 0;
     const detachedPush = bar && bar.kind === "none" ? windowsPast - env.connectorGap / 2 : 0;

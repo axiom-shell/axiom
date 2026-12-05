@@ -23,9 +23,11 @@ import QtQuick
 // an edge stays attached to it; past it, it detaches at that distance
 // (EdgeAttach.attachSnap).
 //
-// Known gaps: no owner runs `model` yet, hosts still read ScreenEdgeManager's
-// queries; `solve` and `drawn` do not exist; SurfaceContext, EdgeAttach, FreeMenuPlace and ToastMotion are
-// still called directly by hosts (engines-baseline.json lists each call);
+// Known gaps: ScreenEdgeManager runs `model` per screen, but no host reads the
+// scene yet (hosts call its queries, which read it through `sceneOn`); `solve`
+// and `drawn` do not exist; SurfaceContext, EdgeAttach, FreeMenuPlace and
+// ToastMotion are still called directly by hosts (engines-baseline.json lists
+// each call);
 // `$flat.SurfaceContext` keeps its rows (engines.json); the wall
 // fillet's floor is still SurfaceContext.wallFilletFloorBorders, not `tuning`,
 // as no stage reaches `wallFillet` yet.
