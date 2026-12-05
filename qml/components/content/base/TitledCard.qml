@@ -19,6 +19,8 @@ Card {
   property alias canSave: header.canSave
   property alias canReset: header.canReset
   property alias saveLabel: header.saveLabel
+  // Controls at the header's left, before the icon (a Back button)
+  property alias headerLeadingTools: header.leadingTools
   // Controls at the header's right, before Save and Discard (an Undo/Redo
   // pair)
   property alias headerTools: header.trailingTools
