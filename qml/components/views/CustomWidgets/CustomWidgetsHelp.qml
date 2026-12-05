@@ -80,7 +80,7 @@ ColumnLayout {
     description: I18n.tr("A button on the module, a command behind it.")
 
     Steps {
-      lines: [I18n.tr("Open the Module tab and drag a Button from the library onto the canvas."), I18n.tr("Select it. In Runs, open On press and choose New action…."), I18n.tr("Type the command to run, and name the action."), I18n.tr("Leave Wait for it to finish on, unless the command opens an app."), I18n.tr("Turn on Test actions above the previews to press it for real.")]
+      lines: [I18n.tr("Open the Module tab, press Add element and drag a Button onto the canvas."), I18n.tr("Select it and press the settings button on it. In Runs, open On press and choose New action…."), I18n.tr("Type the command to run, and name the action."), I18n.tr("Leave Wait for it to finish on, unless the command opens an app."), I18n.tr("Turn on Test actions above the previews to press it for real.")]
     }
   }
 
@@ -90,7 +90,7 @@ ColumnLayout {
     description: I18n.tr("Red above a limit, green below it.")
 
     Steps {
-      lines: [I18n.tr("Select the Text on the Module tab."), I18n.tr("In Colors, pick By state… in the color's list."), I18n.tr("Pick the Key the script prints (a number or a word)."), I18n.tr("Add rules, such as is above 80 → Error and is below 80 → Success.")]
+      lines: [I18n.tr("Select the Text on the Module tab and press the settings button on it."), I18n.tr("In Colors, pick By state… in the color's list."), I18n.tr("Pick the Key the script prints (a number or a word)."), I18n.tr("Add rules, such as is above 80 → Error and is below 80 → Success.")]
     }
   }
 
@@ -100,7 +100,7 @@ ColumnLayout {
     description: I18n.tr("Rows from the script's items.")
 
     Steps {
-      lines: [I18n.tr("Make the script print {\"items\": [{\"text\": \"one\"}, {\"text\": \"two\"}]} or a JSON array."), I18n.tr("Drag a List onto the Module tab."), I18n.tr("In Look, set Row text to {name} to show another key of each row."), I18n.tr("To act on a row, give On press an action: it receives the row's id.")]
+      lines: [I18n.tr("Make the script print {\"items\": [{\"text\": \"one\"}, {\"text\": \"two\"}]} or a JSON array."), I18n.tr("Press Add element on the Module tab and drag a List onto the canvas, then press the settings button on it."), I18n.tr("In Look, set Row text to {name} to show another key of each row."), I18n.tr("To act on a row, give On press an action: it receives the row's id.")]
     }
   }
 
@@ -110,7 +110,7 @@ ColumnLayout {
     description: I18n.tr("A second screen, shown on a press.")
 
     Steps {
-      lines: [I18n.tr("On the Module tab press + beside Base to add a screen."), I18n.tr("Open the Data tab and add an action of the kind Go to screen, with that screen."), I18n.tr("Select a Button on the base and pick the action in On press."), I18n.tr("On the screen, add a Button whose action is Go to screen: Base, to come back.")]
+      lines: [I18n.tr("On the Module tab press + beside Base to add a screen."), I18n.tr("Open the Data tab and add an action of the kind Go to screen, with that screen."), I18n.tr("Select a Button on the base, press the settings button on it and pick the action in On press."), I18n.tr("On the screen, add a Button whose action is Go to screen: Base, to come back.")]
     }
   }
 
