@@ -2294,7 +2294,6 @@
     "Elements": "",
     "Copy this element": "",
     "Remove this element": "",
-    "Back to the elements": "",
     "Never on the lock screen.": "",
     "Notifications (SwayNC)": "",
     "Do not disturb (dunst)": "",
@@ -2306,7 +2305,6 @@
     "Import": "",
     "This script refreshes Waybar with a signal (pkill -RTMIN…), which does nothing here: change it to run {0}.": "",
     "{0} × {1}": "",
-    "Drag elements here from the left: the module's box fits them.": "",
     "Drag one onto the module, or click it to add it where there's room.": "",
     "The output's own": "",
     "Each value the output holds, by its path: the module's elements show them. The bar reads Waybar's keys (text, alt, tooltip, class, percentage) and axiom's (icon, value, min, max, unit, subtext, state, badge, urgent, image, items, hidden).": "",
@@ -4302,7 +4300,6 @@
     "The menu's box, or with Box set to None, the tile under each card. Auto: the theme's surface colour.": "",
     "Auto: the screen frame's outline colour.": "",
     "How it looks on the bar, with the last output.": "",
-    "An empty module: drag elements here from the left, or click one to add it where there's room.": "",
     "Rule": "",
     "Nothing to edit yet": "",
     "Take axiom's lines out of {0}": "",
@@ -4729,6 +4726,11 @@
     "Switch widget": "",
     "Soon": "",
     "{0} · used on {1}": "",
-    "{0} · unused": ""
+    "{0} · unused": "",
+    "Press Add element to put elements here: the module's box fits them.": "",
+    "An empty module: press Add element, then drag an element here or click it to add it where there's room.": "",
+    "Element settings": "",
+    "Module settings": "",
+    "Add element": ""
   }
 }

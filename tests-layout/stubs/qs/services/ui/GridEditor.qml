@@ -20,6 +20,33 @@ QtObject {
   function toggleSelected(index) {
   }
 
+  // The selection as indices: the group, the one selected, or []
+  function selection() {
+    return group.length > 0 ? group : selected >= 0 ? [selected] : [];
+  }
+
+  function clearSelection() {
+    group = [];
+    selected = -1;
+  }
+
+  function selectGroup(indices) {
+  }
+
+  // Frame the guides snap to: none without places
+  function guideFrame(places, exclude) {
+    return null;
+  }
+
+  readonly property bool canUndo: false
+  readonly property bool canRedo: false
+
+  function undo() {
+  }
+
+  function redo() {
+  }
+
   function planResize(index, place) {
     return null;
   }

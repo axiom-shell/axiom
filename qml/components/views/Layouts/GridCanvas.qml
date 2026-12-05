@@ -20,7 +20,8 @@ import qs.components.views.base
 // A WorkArea: the icon, title and count in its header, then at its
 // right undo / redo before Save and Discard; the nudge, the grid
 // offset and how it fits in its status line, which says how to use the
-// canvas while nothing is selected. Keys while it has focus: Ctrl+Z,
+// canvas while nothing is selected. Keys while it has focus (a host gives
+// it with takeFocus()): Ctrl+Z,
 // Ctrl+Shift+Z (Ctrl+Y); with a selection, arrows move it, Shift+arrows
 // resize a single module, Delete removes it, Escape deselects it.
 // Geometry is scaled by hand (not Item.scale) so text and controls stay
@@ -102,6 +103,11 @@ WorkArea {
   readonly property bool editable: root.modules !== null && root.modules !== undefined
   readonly property var list: root.editable ? root.modules : []
   readonly property var bounds: GridPlacement.bounds(root.underlay.length > 0 ? root.list.concat(root.underlay) : root.list)
+
+  // Gives the canvas its keys (its `area` holds them): for a host handing focus back
+  function takeFocus() {
+    area.forceActiveFocus();
+  }
 
   // How a growing module (`properties.grow`) grows alone: { up, down } rows
   // (GridPlacement.growthAround; a bottom menu grows towards its bottom
