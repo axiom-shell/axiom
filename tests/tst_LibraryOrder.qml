@@ -165,4 +165,17 @@ TestCase {
     compare(sections.map(s => s.name), ["Media"]);
     compare(names(sections[0].types), ["Media", "Volume"]);
   }
+
+  function test_ranked() {
+    const rank = {
+      "Volume": 2,
+      "Clock": 5,
+      "Mystery": 2,
+      "Media": 0,
+      "Agenda": 5
+    };
+    compare(names(LibraryOrder.ranked(types, type => rank[type.type], label)), ["Agenda", "Clock", "Mystery", "Volume", "Media"], "highest rank first, ties by label");
+    compare(names(LibraryOrder.ranked(types, () => 0, label)), names(LibraryOrder.sorted(types, label)), "all ranks 0 is sorted");
+    compare(LibraryOrder.ranked(null, () => 0, label), []);
+  }
 }

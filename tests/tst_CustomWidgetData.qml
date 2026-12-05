@@ -3018,4 +3018,45 @@ TestCase {
     out.colorStates[0].when = "y";
     compare(source.colorStates[0].when, "x", "cloned, not shared");
   }
+
+  function test_kind_of() {
+    compare(CustomWidgetData.kindOf({
+      "module": {}
+    }), "bar", "no elements or screens");
+    compare(CustomWidgetData.kindOf({
+      "module": {
+        "elements": [
+          {
+            "type": "Text"
+          }
+        ]
+      }
+    }), "both", "elements");
+    compare(CustomWidgetData.kindOf({
+      "module": {
+        "elements": [],
+        "views": [
+          {
+            "id": "v"
+          }
+        ]
+      }
+    }), "both", "screens only");
+    compare(CustomWidgetData.kindOf(null), "bar");
+  }
+
+  function test_use_passes() {
+    verify(CustomWidgetData.usePasses("bar", 3, []), "no chips pass");
+    verify(CustomWidgetData.usePasses("bar", 0, null));
+    verify(CustomWidgetData.usePasses("bar", 1, ["bar"]));
+    verify(CustomWidgetData.usePasses("both", 1, ["bar"]));
+    verify(!CustomWidgetData.usePasses("bar", 1, ["module"]));
+    verify(CustomWidgetData.usePasses("both", 1, ["module"]));
+    verify(CustomWidgetData.usePasses("bar", 0, ["unused"]));
+    verify(!CustomWidgetData.usePasses("bar", 2, ["unused"]));
+    verify(CustomWidgetData.usePasses("bar", 2, ["bar", "unused"]), "chips are alternatives");
+    for (const kind of ["bar", "both"])
+      for (const used of [0, 2])
+        verify(CustomWidgetData.usePasses(kind, used, ["bar"]), "Bar narrows nothing yet");
+  }
 }
