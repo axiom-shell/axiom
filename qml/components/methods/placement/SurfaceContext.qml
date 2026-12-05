@@ -555,15 +555,42 @@ QtObject {
         return w - r.x;
       }
     };
-    const path = (p.footprint ?? []).map(r => SurfaceOutline.rectFrom(p.edge, w, h, 0, u(r), 0, len(r), far(r)));
+    const path = (p.footprint ?? []).map(r => ScreenEdge.rectFrom({
+        "edge": p.edge,
+        "width": w,
+        "height": h,
+        "back": 0,
+        "start": u(r),
+        "near": 0,
+        "length": len(r),
+        "depth": far(r)
+      }));
     const near = r => far(r) - (vertical ? r.width : r.height);
     const docks = (p.entries ?? []).filter(e => e.kind === "dock" && e.phase === "open" && e.screen === p.screen && e.id !== p.id && PopoutGeometry.intersects(path, e.footprint));
     const line = Math.max(Math.min(p.frameLine, ...(p.footprint ?? []).map(near)), ...[].concat(...docks.map(e => e.footprint.map(far))));
     if (line <= 0)
       return null;
     return {
-      "over": SurfaceOutline.rectFrom(p.edge, w, h, 0, 0, 0, L, line),
-      "past": SurfaceOutline.rectFrom(p.edge, w, h, 0, 0, line, L, D - line)
+      "over": ScreenEdge.rectFrom({
+        "edge": p.edge,
+        "width": w,
+        "height": h,
+        "back": 0,
+        "start": 0,
+        "near": 0,
+        "length": L,
+        "depth": line
+      }),
+      "past": ScreenEdge.rectFrom({
+        "edge": p.edge,
+        "width": w,
+        "height": h,
+        "back": 0,
+        "start": 0,
+        "near": line,
+        "length": L,
+        "depth": D - line
+      })
     };
   }
 

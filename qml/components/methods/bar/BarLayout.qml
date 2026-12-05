@@ -55,10 +55,29 @@ QtObject {
     return end.held ? end.over + end.gap : BarEnds.windowInset(barConfig, end, atStart, options);
   }
 
+  // An attach-side fillet and the far corner beyond it, both scaled by the
+  // same ratio when together they're deeper than `room` (the most fillet
+  // + corner a fixed-depth box such as a pill fits: SurfaceOutline.withBoxStart's room),
+  // so the two arcs meet as one S-curve rather than the corner being cut
+  // down to what the fillet leaves. -> { fillet, corner }
+  function fitRadii(room, fillet, corner) {
+    const total = fillet + corner;
+    if (!(total > room) || total <= 0)
+      return {
+        "fillet": fillet,
+        "corner": corner
+      };
+    const k = Math.max(0, room) / total;
+    return {
+      "fillet": fillet * k,
+      "corner": corner * k
+    };
+  }
+
   // A pill's depth from the stroke it hangs off (`pillReach`: the window's
   // outer edge, or past the frame a pill bar on the border reaches back
   // over, stripCover) and its fillets off the bar's outer edge and far
-  // corners fitted to that depth (`radii`, SurfaceOutline.fitRadii: at a
+  // corners fitted to that depth (`radii`, BarLayout.fitRadii: at a
   // high radius both don't fit, so they scale down by the same ratio until
   // they meet as one curve), from `{ barConfig, env }`
   function _pillRadiiOf(input) {
@@ -69,7 +88,7 @@ QtObject {
     const pillReach = Math.max(0, barConfig.pillDepth - barConfig.stripCover);
     return {
       "pillReach": pillReach,
-      "radii": SurfaceOutline.fitRadii(pillReach - env.borderWidth, env.radius, Math.max(0, env.radius - env.borderWidth / 2))
+      "radii": root.fitRadii(pillReach - env.borderWidth, env.radius, Math.max(0, env.radius - env.borderWidth / 2))
     };
   }
 

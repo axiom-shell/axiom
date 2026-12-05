@@ -990,9 +990,7 @@
   },
   "qml/components/methods/chrome/SurfaceOutline.qml": {
     "positional-args": [
-      "blurRegion:blurRegion",
-      "rectFrom:rectFrom",
-      "toItem:toItem"
+      "blurRegion:blurRegion"
     ],
     "short-params": [
       "blurRegion:dx",
@@ -1014,20 +1012,10 @@
       "footprint:s",
       "footprint:w",
       "metrics:s",
-      "placeRegion:dx",
-      "placeRegion:dy",
-      "rectFrom:h",
-      "rectFrom:u",
-      "rectFrom:v",
-      "rectFrom:w",
       "strokePath:h",
       "strokePath:m",
       "strokePath:s",
       "strokePath:w",
-      "toItem:h",
-      "toItem:u",
-      "toItem:v",
-      "toItem:w",
       "withBoxStart:m",
       "withBoxStart:s"
     ]

@@ -389,4 +389,48 @@ QtObject {
   function subtractHoles(bounds, holes) {
     return root.subtractRects(bounds, root.insetUnion(bounds, holes, root.tieInset));
   }
+
+  // Blur region pieces (SurfaceOutline.blurRegion's) moved by `origin`
+  // ({ x, y }) and cut to `clip` ({ x, y, width, height }, null for none), in
+  // whole pixels (a region's): a piece cut short keeps its corners' radii, no
+  // bigger than it is.
+  function placeRegion(pieces, origin, clip) {
+    const out = [];
+    for (const p of pieces) {
+      let x0 = p.x + origin.x, y0 = p.y + origin.y, x1 = x0 + p.width, y1 = y0 + p.height;
+      if (clip) {
+        x0 = Math.max(x0, clip.x);
+        y0 = Math.max(y0, clip.y);
+        x1 = Math.min(x1, clip.x + clip.width);
+        y1 = Math.min(y1, clip.y + clip.height);
+      }
+      x0 = Math.floor(x0);
+      y0 = Math.floor(y0);
+      x1 = Math.ceil(x1);
+      y1 = Math.ceil(y1);
+      if (x1 <= x0 || y1 <= y0)
+        continue;
+      const most = Math.floor(Math.min(x1 - x0, y1 - y0) / 2);
+      const radius = r => Math.min(most, Math.round(r ?? 0));
+      out.push({
+        "x": x0,
+        "y": y0,
+        "width": x1 - x0,
+        "height": y1 - y0,
+        "topLeft": radius(p.topLeft),
+        "topRight": radius(p.topRight),
+        "bottomLeft": radius(p.bottomLeft),
+        "bottomRight": radius(p.bottomRight),
+        "cuts": (p.cuts ?? []).map(c => ({
+              "x": Math.round(c.x + origin.x),
+              "y": Math.round(c.y + origin.y),
+              "width": Math.round(c.width),
+              "height": Math.round(c.height),
+              "ellipse": c.ellipse === true,
+              "radius": Math.round(c.radius ?? 0)
+            }))
+      });
+    }
+    return out;
+  }
 }

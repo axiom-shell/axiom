@@ -80,4 +80,77 @@ QtObject {
       "across": nearest
     };
   }
+
+  // An edge-local point (`along` the edge, `across` away from it, `back`
+  // behind it) in the coordinates of an item `width` by `height`:
+  // `{ edge, width, height, back, along, across }` -> { x, y }
+  function toItem(input) {
+    const {
+      edge,
+      width,
+      height,
+      back,
+      along,
+      across
+    } = input;
+    switch (edge) {
+    case ScreenEdge.Left:
+      return {
+        "x": across + back,
+        "y": along
+      };
+    case ScreenEdge.Right:
+      return {
+        "x": width - across - back,
+        "y": along
+      };
+    case ScreenEdge.Bottom:
+      return {
+        "x": along,
+        "y": height - across - back
+      };
+    default:
+      return {
+        "x": along,
+        "y": across + back
+      };
+    }
+  }
+
+  // An edge-local rect (from `start` along the edge, `near` across it,
+  // `length` by `depth`) in the item's coordinates:
+  // `{ edge, width, height, back, start, near, length, depth }` ->
+  // { x, y, width, height }
+  function rectFrom(input) {
+    const {
+      edge,
+      width,
+      height,
+      back,
+      start,
+      near,
+      length,
+      depth
+    } = input;
+    const frame = {
+      "edge": edge,
+      "width": width,
+      "height": height,
+      "back": back
+    };
+    const a = root.toItem(Object.assign({}, frame, {
+      "along": start,
+      "across": near
+    }));
+    const b = root.toItem(Object.assign({}, frame, {
+      "along": start + length,
+      "across": near + depth
+    }));
+    return {
+      "x": Math.min(a.x, b.x),
+      "y": Math.min(a.y, b.y),
+      "width": Math.abs(b.x - a.x),
+      "height": Math.abs(b.y - a.y)
+    };
+  }
 }

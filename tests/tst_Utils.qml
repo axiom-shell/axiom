@@ -549,4 +549,51 @@ TestCase {
     compare(Utils.temperatureSymbol("celsius"), "°C");
     compare(Utils.temperatureSymbol("fahrenheit"), "°F");
   }
+
+  function test_place_region() {
+    const placed = Utils.placeRegion([
+      {
+        "x": 0.5,
+        "y": 0,
+        "width": 10,
+        "height": 10,
+        "topLeft": 8,
+        "cuts": [
+          {
+            "x": 1,
+            "y": 1,
+            "width": 4,
+            "height": 4,
+            "ellipse": true
+          }
+        ]
+      }
+    ], {
+      "x": 100,
+      "y": 50
+    }, {
+      "x": 100,
+      "y": 50,
+      "width": 6,
+      "height": 100
+    });
+    compare([placed[0].x, placed[0].y, placed[0].width, placed[0].height, placed[0].topLeft], [100, 50, 6, 10, 3]);
+    compare([placed[0].cuts[0].x, placed[0].cuts[0].y], [101, 51]);
+    compare(Utils.placeRegion([
+      {
+        "x": 0,
+        "y": 0,
+        "width": 4,
+        "height": 4
+      }
+    ], {
+      "x": 0,
+      "y": 0
+    }, {
+      "x": 10,
+      "y": 10,
+      "width": 4,
+      "height": 4
+    }), [], "nothing past the clip");
+  }
 }

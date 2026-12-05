@@ -483,7 +483,7 @@ TestCase {
   // or island line from its rect trimmed by a corner at an unjoined end), with
   // the fixture env's radius 12 and border width 1 where that code reads
   // Appearance's, as the live bar env does. A pill's corner is
-  // SurfaceOutline.fitRadii's over its 35 px depth (11.5 on the inner side,
+  // BarLayout.fitRadii's over its 35 px depth (11.5 on the inner side,
   // none on the outer), an island's the radius.
   function test_accent_spans_as_today() {
     // [name, set, bar, accent side, [start, end] per line]

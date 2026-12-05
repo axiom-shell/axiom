@@ -10,7 +10,6 @@
       "depthFor:SurfaceOutline#3",
       "fillPath:SurfaceOutline",
       "footprint:SurfaceOutline",
-      "rectFrom:SurfaceOutline",
       "strokePath:SurfaceOutline"
     ]
   },
@@ -91,11 +90,6 @@
       "SwitchStill:Qt.callLater"
     ]
   },
-  "qml/components/methods/bar/BarLayout.qml": {
-    "facade-only": [
-      "_pillRadiiOf:SurfaceOutline"
-    ]
-  },
   "qml/components/methods/chrome/FrameOutline.qml": {
     "shape": [
       "cornerCovered:ternary",
@@ -112,6 +106,7 @@
       "blurRegion:ternary#2",
       "blurRegion:ternary#3",
       "fillPath:ternary",
+      "metrics:lines",
       "metrics:ternary",
       "metrics:ternary#2"
     ]
@@ -132,11 +127,6 @@
     ]
   },
   "qml/components/methods/placement/SurfaceContext.qml": {
-    "facade-only": [
-      "overBars:SurfaceOutline",
-      "overBars:SurfaceOutline#2",
-      "overBars:SurfaceOutline#3"
-    ],
     "shape": [
       "SurfaceContext:lines",
       "_attachFor:ternary",
@@ -186,11 +176,6 @@
       "blurPieces:FrameOutline",
       "cornerSize:FrameOutline",
       "framePath:FrameOutline"
-    ]
-  },
-  "qml/components/surfaces/dock/DockWindow.qml": {
-    "facade-only": [
-      "DockWindow:SurfaceOutline"
     ]
   },
   "qml/components/surfaces/menu/FreeMenu.qml": {
@@ -259,12 +244,6 @@
       "endsOptions:BarEnrich",
       "stackOn:BarStacks",
       "surfaceEnd:SurfaceContext"
-    ]
-  },
-  "qml/shell/BlurBackingWindow.qml": {
-    "facade-only": [
-      "_piecesOf:SurfaceOutline",
-      "_piecesOf:SurfaceOutline#2"
     ]
   },
   "tests/placement/Rows.js": {

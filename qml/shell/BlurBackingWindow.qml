@@ -9,7 +9,7 @@ import qs.services.compositor
 import qs.services.ui
 import qs.components.hosts.popout
 import qs.components.hosts.window
-import qs.components.methods.chrome
+import qs.components.methods
 import qs.components.reusable
 
 // One backing window (BlurBacking): click-through, keeping a copy of each
@@ -84,7 +84,10 @@ PanelWindow {
     };
     if (shape.kind === "frame") {
       // The screen less the stroke's inner side, as frameMirror draws it
-      return SurfaceOutline.placeRegion(src.blurPieces(backing.width, backing.height), 0, 0, clip);
+      return Utils.placeRegion(src.blurPieces(backing.width, backing.height), {
+        "x": 0,
+        "y": 0
+      }, clip);
     }
     const pieces = shape.kind === "rect" ? [
       {
@@ -98,7 +101,10 @@ PanelWindow {
         "bottomRight": src.bottomRightRadius
       }
     ] : src.blurPieces();
-    return SurfaceOutline.placeRegion(pieces, shape.x, shape.y, clip);
+    return Utils.placeRegion(pieces, {
+      "x": shape.x,
+      "y": shape.y
+    }, clip);
   }
 
   // (attached only there: attached at all, it claims the window's blur, and

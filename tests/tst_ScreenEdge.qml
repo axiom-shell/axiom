@@ -83,4 +83,78 @@ TestCase {
       "across": 0
     });
   }
+
+  function test_to_item_edges() {
+    // 100 wide, 50 high; 10 along the edge, 5 away from it
+    compare(ScreenEdge.toItem({
+      "edge": ScreenEdge.Top,
+      "width": 100,
+      "height": 50,
+      "back": 0,
+      "along": 10,
+      "across": 5
+    }), {
+      "x": 10,
+      "y": 5
+    });
+    compare(ScreenEdge.toItem({
+      "edge": ScreenEdge.Bottom,
+      "width": 100,
+      "height": 50,
+      "back": 0,
+      "along": 10,
+      "across": 5
+    }), {
+      "x": 10,
+      "y": 45
+    });
+    compare(ScreenEdge.toItem({
+      "edge": ScreenEdge.Left,
+      "width": 50,
+      "height": 100,
+      "back": 1,
+      "along": 10,
+      "across": 5
+    }), {
+      "x": 6,
+      "y": 10
+    });
+    compare(ScreenEdge.toItem({
+      "edge": ScreenEdge.Right,
+      "width": 50,
+      "height": 100,
+      "back": 0,
+      "along": 10,
+      "across": 5
+    }), {
+      "x": 45,
+      "y": 10
+    });
+  }
+
+  function test_rect_from_edges() {
+    // 100 wide, 50 high; from 10 along, 5 away, 20 long and 8 deep
+    const from = edge => ScreenEdge.rectFrom({
+        "edge": edge,
+        "width": 100,
+        "height": 50,
+        "back": 0,
+        "start": 10,
+        "near": 5,
+        "length": 20,
+        "depth": 8
+      });
+    compare(from(ScreenEdge.Top), {
+      "x": 10,
+      "y": 5,
+      "width": 20,
+      "height": 8
+    });
+    compare(from(ScreenEdge.Bottom), {
+      "x": 10,
+      "y": 37,
+      "width": 20,
+      "height": 8
+    });
+  }
 }

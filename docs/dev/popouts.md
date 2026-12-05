@@ -76,7 +76,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 
 ## Invariants
 - The content does not move to make its box fit. It sits at its anchor or its `position` and moves only to stay on the screen or on its island; a box that must reach a joined stroke, an island's end or a pill stroke it would just miss grows around it. Hosts place it at `contentOffset`, never centred or stretched.
-- A wall end stands on the windows line; its fillet shrinks to the room left before the frame's corner, never below two border widths or the radius, if smaller (then it runs that much under the bar). Corners and every other fillet are whole, except a pill's fillets and far corners, which scale together to fit its depth (`SurfaceOutline.fitRadii`).
+- A wall end stands on the windows line; its fillet shrinks to the room left before the frame's corner, never below two border widths or the radius, if smaller (then it runs that much under the bar). Corners and every other fillet are whole, except a pill's fillets and far corners, which scale together to fit its depth (`BarLayout.fitRadii`).
 - The owner sets the pace of a pill stretch and the bar draws what it's sent, as sent. The bar animates none of it, so a surface and the pill it stands on can't drift apart.
 - Decisions (whether an end fillets, which pill it lands on) are made from where things rest, never from what's drawn. What moves with the surface:
   - Context across the slide grows first, then the surface slides; closing mirrors it.
@@ -111,7 +111,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 ## Engines and patterns
 Placement is an engine: `PlacementEngine` in `methods/placement/` (`SurfaceContext`, `EdgeAttach`, `FreeMenuPlace`, `ToastMotion`), its rows `tests/placement/Rows.js` and its golden `PlacementMatrix` in its `scripts/engines.json` entry. Its known gaps are in the facade's purpose comment (`qml/components/methods/placement/PlacementEngine.qml`). `SurfaceContext` also keeps its `$flat` entry, with rows `tests/flat/SurfaceContext.js` run by `tst_SurfaceContext`; its purpose comment states its rules. The menu's hosting rules are `methods/menu/MenuHosting`.
 
-Chrome is an engine too: `ChromeEngine` in `methods/chrome/` (`SurfaceOutline`, `FrameOutline`, `PaintOrder`, `BackingRule`), its rows `tests/chrome/Rows.js` in its `scripts/engines.json` entry; for now it has one extra, `filletMargin`. Its known gaps are in the facade's purpose comment (`qml/components/methods/chrome/ChromeEngine.qml`).
+Chrome is an engine too: `ChromeEngine` in `methods/chrome/` (`SurfaceOutline`, `FrameOutline`, `PaintOrder`, `BackingRule`), its rows `tests/chrome/Rows.js` in its `scripts/engines.json` entry. Its extras and known gaps are in the facade's purpose comment (`qml/components/methods/chrome/ChromeEngine.qml`).
 
 ## Testing
 Checks for fullscreen and layer changes: [testing.md](testing.md) › Popout and layering checks.

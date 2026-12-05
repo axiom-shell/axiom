@@ -7,7 +7,6 @@ import qs.config
 import qs.services.compositor
 import qs.services.ui
 import qs.components.methods
-import qs.components.methods.chrome
 import qs.components.hosts.popout
 import qs.components.hosts.window
 import qs.components.reusable
@@ -527,7 +526,10 @@ Scope {
     // what a window asks, its shape as drawn (attached in onCompleted)
     BlurRegion {
       id: previewBlur
-      pieces: root.preview && BlurManager.regionsOn(root.screen) ? SurfaceOutline.placeRegion(surface.blurPieces(), surface.x, surface.y, null) : []
+      pieces: root.preview && BlurManager.regionsOn(root.screen) ? Utils.placeRegion(surface.blurPieces(), {
+        "x": surface.x,
+        "y": surface.y
+      }, null) : []
     }
 
     // Where the window is on screen: the blur window draws the dock's fill

@@ -203,7 +203,7 @@ Item {
   // -- Geometry, in edge-local coordinates --
   // u runs along the attach edge, v away from it (v = 0 is the attach
   // edge). Everything below is laid out as if attached to the Top edge,
-  // then mapped onto the real edge (SurfaceOutline.toItem).
+  // then mapped onto the real edge (ScreenEdge.toItem).
   readonly property real strokeWidth: Appearance.borderWidth
   // Stroke centre line offset, so the full stroke lies inside the shape
   readonly property real half: strokeWidth / 2
@@ -212,7 +212,7 @@ Item {
   readonly property real filletRadius: Appearance.borderRadius
   readonly property real cornerRadius: Math.max(0, Appearance.borderRadius - half)
   // The attach side's fillets alone: a pill, too shallow for both a full
-  // fillet and its far corners, scales them alike (SurfaceOutline.fitRadii)
+  // fillet and its far corners, scales them alike (BarLayout.fitRadii)
   property real attachFilletRadius: filletRadius
   // ...and each end's own (a wall end's shrunk to the room there,
   // EdgePlacement.startFillet), as the far corners have theirs
@@ -331,7 +331,16 @@ Item {
   // An edge-local rectangle (start and length along the edge, near and depth
   // across it) in item coordinates
   function rectFrom(start, near, length, depth) {
-    const r = SurfaceOutline.rectFrom(edge, width, height, _back, start, near, length, depth);
+    const r = ScreenEdge.rectFrom({
+      "edge": edge,
+      "width": width,
+      "height": height,
+      "back": _back,
+      "start": start,
+      "near": near,
+      "length": length,
+      "depth": depth
+    });
     return Qt.rect(r.x, r.y, r.width, r.height);
   }
   // Its attach side's fillet at its start or end, with its anti-aliased
