@@ -483,7 +483,6 @@
     ],
     "positional-args": [
       "colorFor:colorFor",
-      "previewZoom:previewZoom",
       "rect:rect"
     ],
     "retired": [

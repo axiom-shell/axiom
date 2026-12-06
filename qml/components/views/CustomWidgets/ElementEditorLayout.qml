@@ -33,6 +33,9 @@ GridDragLayer {
   property real card: Widget.px(400)
   // What the host puts above the canvas (the previews, the layers, a screen's form)
   property alias canvasTop: topColumn.data
+  // What floats over the canvas's well (the previews): a Component whose root
+  // fills it and takes no input outside what it draws; null for none
+  property Component cornerContent: null
 
   // What the inspector sheet shows ("" none): the open target, unless it is
   // an element's with nothing selected; else, while pinned, the selected
@@ -340,6 +343,15 @@ GridDragLayer {
           icon: "widgets"
           emptyText: I18n.tr("Press Add element to put elements here: the module's box fits them.")
           emptyHint: I18n.tr("An empty module: press Add element, then drag an element here or click it to add it where there's room.")
+
+          // Floats over the well, so it moves left with the canvas when the column is pinned
+          Loader {
+            id: cornerLoader
+            anchors.fill: parent
+            z: 2
+            active: root.cornerContent !== null
+            sourceComponent: root.cornerContent
+          }
         }
       }
     }

@@ -7,14 +7,14 @@ import qs.components.reusable
 
 // Custom widgets page, Module tab: the element library and the selected
 // element down the left, the full height of the tab, and in the column beside
-// it the previews (the module as it's drawn: the bar widget's popout, and the
-// sizes a page may give it), the layer strip (the base elements and a button
+// it the layer strip (the base elements and a button
 // per screen), the selected screen's form, and the layouts editor's canvas
 // filling the rest, editing the layer's elements as it edits a submenu's
 // modules (drag in, move, resize from any side, push, box-select, guides,
 // undo). The module's box fits the elements of every layer; the base is drawn
-// dimmed under a screen being edited. The previews draw the edited screen's
-// sample (kept in the definition, else the last one seen live:
+// dimmed under a screen being edited. The previews (the module as it's drawn,
+// at a size picked from chips) float over the canvas's top-right corner and
+// draw the edited screen's sample (kept in the definition, else the last one seen live:
 // CustomWidgetsEditor.previewFields), so every screen can be designed before
 // the script reaches it. A screen's form only ever pushes the canvas down,
 // never the inspector.
@@ -47,13 +47,16 @@ Item {
           "element": e
         })) : []
 
-    canvasTop: [
+    // The previews float over the canvas's top-right corner
+    cornerContent: Component {
       ModulePreviews {
         definition: root.definition
         card: layout.card
         designSize: root.designSize
-        tabHeight: root.availableHeight
-      },
+      }
+    }
+
+    canvasTop: [
       ScreenStrip {
         views: root.views
         onMenuRequested: (index, item, x, y) => {
