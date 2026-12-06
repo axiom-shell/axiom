@@ -68,6 +68,12 @@ GridDragLayer {
       CustomWidgetsManager.page.closeInspector();
   }
 
+  // Closes the open inspector and hands the canvas its keys back (Close, Escape)
+  function _closeInspector() {
+    CustomWidgetsManager.page.closeInspector();
+    canvas.takeFocus();
+  }
+
   // The inspector takes the keys (a user opened it): at once, or once built
   function focusInspector() {
     const sheet = inspectorLoader.item as InspectorSheet;
@@ -101,8 +107,7 @@ GridDragLayer {
   // (none open, or a pinned column with no Close) it goes on to the detail
   Keys.onEscapePressed: event => {
     if (CustomWidgetsManager.page.inspector !== "" && ((inspectorLoader.item as InspectorSheet)?.closable ?? true)) {
-      CustomWidgetsManager.page.closeInspector();
-      canvas.takeFocus();
+      root._closeInspector();
     } else {
       event.accepted = false;
     }
@@ -381,10 +386,7 @@ GridDragLayer {
       closable: !EditsManager.inspectorPinned || CustomWidgetsManager.page.inspector === "module" || CustomWidgetsManager.page.inspector === "library"
       anchorRect: root._inspectorTarget === "element" ? canvas.mapToItem(root, canvas.tileRect(root.editor.selected)) : Qt.rect(root.width, 0, 0, 0)
       onPinRequested: pinned => EditsManager.setInspectorPinned(pinned)
-      onCloseRequested: {
-        CustomWidgetsManager.page.closeInspector();
-        canvas.takeFocus();
-      }
+      onCloseRequested: root._closeInspector()
 
       KeyedLoader {
         id: inspectorBody

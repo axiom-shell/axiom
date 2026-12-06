@@ -131,6 +131,7 @@ TestCase {
         id: behind
         property int presses: 0
         anchors.fill: parent
+        hoverEnabled: true
         onPressed: presses++
       }
 
@@ -268,6 +269,19 @@ TestCase {
     compare(host.area.presses, 1, "outside the box");
   }
 
+  function test_hover_on_the_box_does_not_reach_whats_under_it() {
+    harness.configure({});
+    const host = createTemporaryObject(behindComp, stage);
+    const sheet = harness.findAll(host, it => it.objectName === "inner")[0];
+    const b = root.box(sheet);
+    const p = b.mapToItem(root, b.width - 3, 3);
+    mouseMove(root, p.x, p.y);
+    compare(host.area.containsMouse, false, "box padding");
+    const out = host.mapToItem(root, 5, 5);
+    mouseMove(root, out.x, out.y);
+    compare(host.area.containsMouse, true, "outside the box");
+  }
+
   function test_escape_and_close_ask_to_close() {
     const sheet = makeSheet();
     sheet.forceActiveFocus();
@@ -283,11 +297,13 @@ TestCase {
     const sheet = makeSheet();
     const pin = root.buttonNamed(sheet, "push_pin");
     compare(pin.tooltipText, "Pin");
+    compare(pin.kind, "tonal");
     pin.clicked();
     compare(pinSpy.count, 1);
     compare(pinSpy.signalArguments[0][0], true);
     sheet.pinned = true;
     compare(pin.tooltipText, "Unpin");
+    compare(pin.kind, "primary");
     pin.clicked();
     compare(pinSpy.signalArguments[1][0], false);
   }

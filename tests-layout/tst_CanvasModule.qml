@@ -32,6 +32,7 @@ TestCase {
       property var dragging: null
       property real tileWidth: 200
       property real tileHeight: 120
+      property real slotX: 0
       property real slotY: 0
       property Component tileContent: null
       property alias tile: tile
@@ -60,6 +61,7 @@ TestCase {
       }
 
       Item {
+        x: layer.slotX
         y: layer.slotY
 
         CanvasModule {
@@ -190,6 +192,18 @@ TestCase {
     mouseClick(root.button(layer));
     compare(settingsSpy.count, 1);
     compare(cover.presses, 0);
+  }
+
+  function test_button_stays_inside_the_canvas_at_its_left() {
+    const layer = createTemporaryObject(layerComp, root, {
+      "tileWidth": 20,
+      "tileHeight": 40,
+      "slotX": 0,
+      "slotY": 60
+    });
+    const settings = root.button(layer);
+    verify(settings !== null);
+    verify(settings.mapToItem(layer.tile, 0, 0).x >= -layer.slotX);
   }
 
   function cleanup() {

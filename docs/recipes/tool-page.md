@@ -16,7 +16,7 @@ Pick one: a list of rows beside the selection's inspector, or an entry page whos
 - `PageSheet`: a modal box over a dimmed page for a form or list that belongs to the page; the page builds it only while shown (a `StreamedLoader` with `wanted`) and closes it on `closeRequested`.
 - `InspectorSheet`: an in-page settings box beside the selection (not a modal): it flips side, caps its size and scrolls, shows one target at a time, docks as a right column while pinned, and takes focus only when the user opens it. The page keeps the open target in `EntryPageState.inspector` and the pin in `EditsManager.inspectorPinned`, and builds the sheet only while it shows (a `StreamedLoader` with `wanted`, as `PageSheet`).
 - `EntryPageState` (`qml/services/ui/`): the owner's `page`, holding which detail or sheet is open, the search and sort, in memory for the shell's session; a restart starts at home. The page's tiles, detail and sheets read it and never keep the open state themselves.
-- Escape closes the inspector sheet first, then the sheet, then the detail, then the home, then the overlay.
+- Escape closes an inspector sheet that shows Close first, then the sheet, then the detail, then the home, then the overlay.
 
 ## Which piece for which job
 | You need | Use |

@@ -221,13 +221,13 @@ Rectangle {
   // Settings button on the primary selection, over the tile's content and
   // the resize zones' z, inset by the corner zone so it covers none; a small
   // tile, or one it doesn't fit clear of the zones, has it just above its
-  // top-right corner where the canvas has room
+  // top-right corner where the canvas has room; kept inside the canvas at its left
   Loader {
     readonly property bool above: (root.small || height > root.height - 2 * root._cornerSize || width > root.width - 2 * root._cornerSize) && (root.parent?.y ?? 0) >= height + Widget.px(2)
 
     active: root.showSettings && root.editor?.selected === root.index && root.dragLayer?.dragging === null
     z: 5
-    x: root.width - root._cornerSize - width
+    x: Math.max(-(root.parent?.x ?? 0), root.width - root._cornerSize - width)
     y: above ? -height - Widget.px(1) : root._cornerSize
 
     sourceComponent: StyledIconButton {

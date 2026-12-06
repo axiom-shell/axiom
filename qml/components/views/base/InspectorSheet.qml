@@ -57,9 +57,10 @@ Item {
       event.accepted = false;
   }
 
-  // Takes presses on the box, so none reach what lies under it
+  // Takes presses and hover on the box, so none reach what lies under it
   MouseArea {
     visible: box.visible
+    hoverEnabled: true
     anchors.fill: box
     cursorShape: Qt.ArrowCursor
   }
@@ -86,6 +87,7 @@ Item {
 
       SquareIconButton {
         iconText: "push_pin"
+        kind: root.pinned ? "primary" : "tonal"
         tooltipText: root.pinned ? I18n.tr("Unpin") : I18n.tr("Pin")
         onClicked: root.pinRequested(!root.pinned)
       }
