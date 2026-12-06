@@ -302,19 +302,6 @@ BaseView {
             onUndo: root.editor.elements.undo()
             onRedo: root.editor.elements.redo()
           },
-          // The Module tab's element library and the module's own settings
-          StyledTextButton {
-            visible: root.editor.tab === 2
-            iconText: "add"
-            text: I18n.tr("Add element")
-            onClicked: root.page.openInspector("library")
-          },
-          FlatIconButton {
-            visible: root.editor.tab === 2
-            iconText: "settings"
-            tooltipText: I18n.tr("Module settings")
-            onClicked: root.page.openInspector("module")
-          },
           FlatIconButton {
             iconText: "content_copy"
             tooltipText: I18n.tr("Duplicate")

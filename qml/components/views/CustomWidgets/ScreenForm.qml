@@ -3,19 +3,19 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services.apps
-import qs.components.methods
 import qs.components.reusable
 import qs.components.forms
-import qs.components.views.base
 
-// Custom widgets page, Module tab, between the strip and the canvas: the
-// selected screen's form as form rows in two groups side by side
-// (GroupColumns, as the Data and Bar tabs): Screen (its name, whether the
-// base shows under it, Remove) and Show when (the key, the test and the
-// values), and nothing at all while the base is edited. A screen with no condition says only an action shows it and offers
-// one that does. Below it, a line while the sample picks no screen.
+// Custom widgets page, Module tab: the selected screen's form as form rows,
+// one group per popdown (`section`): Screen (its name, whether the base shows
+// under it, Remove) or Show when (the key, the test and the values), and
+// nothing at all while the base is edited. A screen with no condition says
+// only an action shows it and offers one that does.
 ColumnLayout {
   id: root
+
+  // "screen" or "when": the group shown ("" none)
+  property string section: ""
 
   readonly property var editor: CustomWidgetsManager.editor
   readonly property var definition: root.editor.selected
@@ -23,7 +23,10 @@ ColumnLayout {
   readonly property var view: root.views[root.editor.viewIndex] ?? null
   // Its "Go to" action exists already
   readonly property bool hasGoTo: root.view !== null && (root.definition?.actions?.items ?? []).some(a => a.kind === "axiom" && a.axiom === "screen:" + root.view.id)
-  readonly property string formKey: root.view ? root.editor.selectedId + "/" + root.editor.viewIndex : ""
+  readonly property string formKey: root.view && root.section !== "" ? root.editor.selectedId + "/" + root.editor.viewIndex + "/" + root.section : ""
+  readonly property var when: root.view?.when ?? ({})
+  readonly property bool noKey: (root.when.key ?? "") === ""
+  readonly property bool listed: root.when.test === "is" || root.when.test === "isNot"
   // The paths a screen's condition can read, then the failure
   readonly property var keyOptions: [
     {
@@ -52,53 +55,50 @@ ColumnLayout {
             "unset": I18n.tr("Is not set")
           })[value]
       }))
-  // The base is empty and the sample picks no screen: nothing to draw
-  readonly property bool nothingDrawn: root.editor.viewIndex < 0 && root.views.length > 0 && root.editor.layerElements.length === 0 && CustomWidgetData.pickView(root.definition?.module, CustomWidgetsManager.fields[root.editor.selectedId] ?? null, null).index < 0
 
   Layout.fillWidth: true
   spacing: Widget.spacing
 
-  // Rebuilt per screen (a form reused for another would write the old values onto it)
+  // Rebuilt per screen and section (a form reused for another would write the old values onto it)
   KeyedLoader {
     visible: root.view !== null
     Layout.fillWidth: true
     Layout.preferredHeight: root.view !== null ? childrenRect.height : 0
     key: root.formKey
+    sourceComponent: root.section === "when" ? whenGroup : screenGroup
 
-    sourceComponent: GroupColumns {
-      id: screen
+    // The screen itself: its name, whether the base shows under it, Remove
+    Component {
+      id: screenGroup
 
-      // The key it was made for (the loader's model): a flag raised for the
-      // next form must not be taken by one that is going
-      required property string modelData
-      readonly property var when: root?.view?.when ?? ({})
-      readonly property bool noKey: (screen.when.key ?? "") === ""
-      readonly property bool listed: screen.when.test === "is" || screen.when.test === "isNot"
-
-      width: parent?.width ?? 0
-
-      // A new screen (or Rename) takes the focus in its Name: a flag, read when
-      // the form is built (a counter would reach the form that is going)
-      function focusName() {
-        // (root is null while the form is torn down with the page)
-        if (!root || !root.editor.focusScreenName || screen.modelData !== root.formKey)
-          return;
-        root.editor.focusScreenName = false;
-        nameEntry.input.forceActiveFocus();
-        nameEntry.input.selectAll();
-      }
-      Component.onCompleted: screen.focusName()
-      Connections {
-        target: root.editor
-        function onFocusScreenNameChanged() {
-          screen.focusName();
-        }
-      }
-
-      // The screen itself: its name, whether the base shows under it, Remove
       FieldGroup {
-        Layout.fillWidth: true
+        id: screen
+
+        // The key it was made for (the loader's model): a flag raised for the
+        // next form must not be taken by one that is going
+        required property string modelData
+
+        width: parent?.width ?? 0
         title: I18n.tr("Screen")
+
+        // A new screen (or Rename) takes the focus in its Name: a flag, read when
+        // the form is built (a counter would reach the form that is going)
+        function focusName() {
+          // (root is null while the form is torn down with the page)
+          if (!root || !root.editor.focusScreenName || screen.modelData !== root.formKey)
+            return;
+          root.editor.focusScreenName = false;
+          nameEntry.input.forceActiveFocus();
+          nameEntry.input.selectAll();
+        }
+        Component.onCompleted: screen.focusName()
+        Connections {
+          target: root.editor
+          function onFocusScreenNameChanged() {
+            screen.focusName();
+          }
+        }
+
         headerExtras: StyledIconButton {
           kind: "danger"
           iconText: "delete"
@@ -129,11 +129,17 @@ ColumnLayout {
           }
         }
       }
+    }
 
-      // When it is drawn: "[key] [is one of] [values]"; with no key, what
-      // shows it instead
+    // When it is drawn: "[key] [is one of] [values]"; with no key, what
+    // shows it instead
+    Component {
+      id: whenGroup
+
       FieldGroup {
-        Layout.fillWidth: true
+        required property string modelData
+
+        width: parent?.width ?? 0
         title: I18n.tr("Show when")
 
         FormColumn {
@@ -150,7 +156,7 @@ ColumnLayout {
               id: keyField
               Layout.fillWidth: true
               editable: true
-              value: screen.when.key ?? ""
+              value: root.when.key ?? ""
               placeholderText: I18n.tr("Only an action")
               options: root.keyOptions
               onPicked: value => root.editor.setViewKey(root.editor.viewIndex, value)
@@ -158,7 +164,7 @@ ColumnLayout {
           }
 
           FieldRow {
-            shown: !screen.noKey
+            shown: !root.noKey
             shortControl: true
             label: I18n.tr("Test")
             activates: testField
@@ -166,21 +172,21 @@ ColumnLayout {
             StyledComboEntry {
               id: testField
               Layout.fillWidth: true
-              value: screen.when.test ?? "is"
+              value: root.when.test ?? "is"
               options: root.testOptions
               onPicked: value => root.editor.setView(["when", "test"], value)
             }
           }
 
           FieldRow {
-            shown: !screen.noKey && screen.listed
+            shown: !root.noKey && root.listed
             besideLabel: true
             label: I18n.tr("Values")
 
             CommitEntry {
               Layout.fillWidth: true
               live: true
-              value: (screen.when.values ?? []).join(", ")
+              value: (root.when.values ?? []).join(", ")
               placeholderText: root.editor.seenStates.length > 0 ? I18n.tr("e.g. {0}", root.editor.seenStates.slice(0, 2).join(", ")) : I18n.tr("Values, separated by commas")
               onEdited: text => root.editor.setView(["when", "values"], text.split(",").map(v => v.trim()).filter(v => v !== ""))
             }
@@ -188,7 +194,7 @@ ColumnLayout {
 
           // No key: only an action shows it, and the one that does
           FormRow {
-            shown: screen.noKey
+            shown: root.noKey
             bodyHeight: actionLine.implicitHeight
 
             RowLayout {
@@ -222,14 +228,5 @@ ColumnLayout {
         }
       }
     }
-  }
-
-  StyledText {
-    visible: root.nothingDrawn
-    Layout.fillWidth: true
-    text: I18n.tr("No screen for this sample: the base elements are empty, so pick a screen to design it.")
-    role: "caption"
-    tone: "warning"
-    overflow: "wrap"
   }
 }
