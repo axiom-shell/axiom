@@ -18,9 +18,11 @@ import qs.components.methods
 // Also how the editors are laid out, which outlives their pages (saved in
 // state/editors.json): whether the libraries group their types, and the
 // Keybinds editor's folded sections and the layouts editor's list
-// sections (open or closed), and when each entry of an entry page (the
-// custom widgets) was last saved (editTimesOf). And, in memory, where each panel was
-// scrolled to (ScrollMemory).
+// sections (open or closed), whether the inspector sheet is pinned as a
+// column, whether the Module tab's previews are folded to a button and
+// which size chip they last picked, and when each entry of an entry page
+// (the custom widgets) was last saved (editTimesOf). And, in memory, where
+// each panel was scrolled to (ScrollMemory).
 QtObject {
   id: root
 
@@ -70,8 +72,15 @@ QtObject {
   readonly property var sectionFolds: root._sectionFolds
   // The inspector sheet docks as a column beside the canvas
   readonly property bool inspectorPinned: root._inspectorPinned
+  // The Module tab's previews are folded to a small button
+  readonly property bool previewsFolded: root._previewsFolded
+  // The size chip picked on the previews, one for every widget: a preview's
+  // key, "" = each widget's start size
+  readonly property string previewPick: root._previewPick
   property bool _libraryGrouped: false
   property bool _inspectorPinned: false
+  property bool _previewsFolded: false
+  property string _previewPick: ""
   property var _sectionFolds: ({})
   // When each entry was last saved, by page type then entry id, in ms since
   // the epoch; in `state/editors.json` as `editTimes`
@@ -85,6 +94,16 @@ QtObject {
 
   function setInspectorPinned(value) {
     root._inspectorPinned = value;
+    root._saveState();
+  }
+
+  function setPreviewsFolded(value) {
+    root._previewsFolded = value;
+    root._saveState();
+  }
+
+  function setPreviewPick(value) {
+    root._previewPick = value;
     root._saveState();
   }
 
@@ -152,6 +171,8 @@ QtObject {
     root._state.save({
       "libraryGrouped": root._libraryGrouped,
       "inspectorPinned": root._inspectorPinned,
+      "previewsFolded": root._previewsFolded,
+      "previewPick": root._previewPick,
       "sectionFolds": root._sectionFolds,
       "editTimes": root._editTimes
     });
@@ -161,6 +182,8 @@ QtObject {
     const saved = root._state.load({});
     root._libraryGrouped = saved.libraryGrouped === true;
     root._inspectorPinned = saved.inspectorPinned === true;
+    root._previewsFolded = saved.previewsFolded === true;
+    root._previewPick = saved.previewPick ?? "";
     root._sectionFolds = SectionFolds.fromSaved(saved);
     root._editTimes = saved.editTimes ?? {};
   }
