@@ -637,6 +637,14 @@ QtObject {
     return root._placesOf(index).length;
   }
 
+  // The size, in grid units ([w, h]), the definition at `index` is placed at: its
+  // first place's in the config's order (any place that sizes it), null with none
+  function placedSize(index) {
+    const id = root.items[index]?.id;
+    const ref = CustomWidgetsManager.widgetRefs.find(r => r.id === id && r.place);
+    return ref ? [ref.place.w, ref.place.h] : null;
+  }
+
   // Where the definition at `index` is placed: each place's name once, as
   // usedBy shows it
   function _placesOf(index) {

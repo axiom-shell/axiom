@@ -435,6 +435,12 @@ TestCase {
         "modules": [
           {
             "type": "Custom",
+            "place": {
+              "x": 1,
+              "y": 2,
+              "w": 4,
+              "h": 3
+            },
             "properties": {
               "definition": "w2"
             }
@@ -442,7 +448,16 @@ TestCase {
         ]
       }
     };
-    compare(SchemaRefs.references(config, sites).map(r => r.id + "@" + r.name + ":" + r.translate), ["w1@Top:false", "w1@b2:false", "w2@Lock screen:true"], "the type's items only, the outermost item's name or id, the section's title when no item names the place");
+    const refs = SchemaRefs.references(config, sites);
+    compare(refs.map(r => r.id + "@" + r.name + ":" + r.translate), ["w1@Top:false", "w1@b2:false", "w2@Lock screen:true"], "the type's items only, the outermost item's name or id, the section's title when no item names the place");
+    compare(refs.map(r => r.place), [null, null,
+      {
+        "x": 1,
+        "y": 2,
+        "w": 4,
+        "h": 3
+      }
+    ], "a module's grid place, null for a bar widget");
   }
 
   // The built schema's sites: the keybinds' and hot corners' argument, a rule's special workspace; a rule's paused shortcuts

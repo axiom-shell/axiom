@@ -85,44 +85,45 @@ QtObject {
   }
 
   // The ids the config refers to, from `sites`: [{ id, usedBy, name,
-  // translate }] for each id held by each item of `config` whose field's
+  // translate, place }] for each id held by each item of `config` whose field's
   // object `when` matches: a string field's non-empty value, or each non-empty
   // string of an array field. `usedBy` is the source text of the reason,
   // `name` what it names (the item's `name` key, an empty one falling back to
   // its `id`, or the field's `x-enumLabels` entry, `translate` then true, as
   // source text). A nested site (a "[]" in its `path`) skips items whose
   // `type` isn't its `type` and is named by the outermost list item it sits in,
-  // or by its `sectionTitle` (`translate` true) when it sits in none.
+  // or by its `sectionTitle` (`translate` true) when it sits in none. `place` is
+  // the referring item's grid place ({x, y, w, h}), `null` for a bar widget.
   function references(config, sites) {
     const out = [];
     (sites ?? []).forEach(site => {
       // The lists at the site's path, each with its outermost item
-      let places = [
+      let lists = [
         {
           "items": config
         }
       ];
       for (const key of site.path) {
         const next = [];
-        places.forEach(place => {
+        lists.forEach(list => {
           if (key !== "[]")
             next.push({
-              "items": place.items?.[key],
-              "outer": place.outer
+              "items": list.items?.[key],
+              "outer": list.outer
             });
           else
-            (Array.isArray(place.items) ? place.items : []).forEach(item => next.push({
+            (Array.isArray(list.items) ? list.items : []).forEach(item => next.push({
                 "items": item,
-                "outer": place.outer ?? item
+                "outer": list.outer ?? item
               }));
         });
-        places = next;
+        lists = next;
       }
-      places.forEach(place => {
-        if (!Array.isArray(place.items))
+      lists.forEach(list => {
+        if (!Array.isArray(list.items))
           return;
-        const bySection = place.outer === undefined && site.sectionTitle !== undefined;
-        place.items.forEach(item => {
+        const bySection = list.outer === undefined && site.sectionTitle !== undefined;
+        list.items.forEach(item => {
           if (site.type && item?.type !== site.type)
             return;
           let parent = item;
@@ -131,7 +132,7 @@ QtObject {
           const value = parent?.[site.field[site.field.length - 1]];
           if (!SchemaLayout.showIfHolds(site.when, key => parent?.[key]))
             return;
-          const holder = place.outer ?? item;
+          const holder = list.outer ?? item;
           const raw = bySection ? site.sectionTitle : String(holder?.[site.name] ?? "") || String(holder?.id ?? "");
           const label = bySection ? raw : site.nameLabels?.[raw];
           (site.many ? (Array.isArray(value) ? value : []) : [value]).forEach(id => {
@@ -141,7 +142,8 @@ QtObject {
               "id": id,
               "usedBy": site.usedBy,
               "name": label ?? raw,
-              "translate": label !== undefined
+              "translate": label !== undefined,
+              "place": item?.place ?? null
             });
           });
         });
