@@ -149,7 +149,7 @@ QtObject {
   property bool open: false
   // Its pill's ends glide to a new stretch once out (PillStretch.glides):
   // off for a surface whose box eases its own size, which the pill then
-  // follows as sent
+  // follows as published
   property bool stretchGlides: true
   readonly property bool stretchReady: root._stretch.ready && root._startPill.ready && root._endPill.ready
   // Its pill still carries its stretch, grown out or drawing back after

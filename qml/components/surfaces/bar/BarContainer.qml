@@ -99,7 +99,7 @@ Rectangle {
   // Whether an end reach asked for its end pill to run straight off the bar
   readonly property bool startStraight: root.drawn?.startStraight ?? false
   readonly property bool endStraight: root.drawn?.endStraight ?? false
-  // The stretches as drawn: as their owners send them, already paced (a pill
+  // The stretches as drawn: as their publishers publish them, already paced (a pill
   // grows out to carry a surface before it slides out, and draws back after
   // it; one joining from the perpendicular edge follows it along)
   readonly property string _stretchesKey: JSON.stringify(root.drawn?.stretches ?? [])

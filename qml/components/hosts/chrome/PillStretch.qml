@@ -36,7 +36,7 @@ QtObject {
   // surface along its slide itself (PillBarJoin), so it holds nothing back.
   property var endReach: null
   // The stretch follows its surface along a slide by itself (a submenu's
-  // pill reach, sent as its outer wall is drawn): shown as sent, at once
+  // pill reach, published as its outer wall is drawn): drawn as published, at once
   property bool tracks: false
 
   // Whether its surface is to show (open, not closing): set by the host
@@ -86,7 +86,7 @@ QtObject {
     enabled: !root.tracks
   }
   // Its ends glide to a new stretch once out: off where the surface's box
-  // eases its own size (an edge popout's), so the pill follows it as sent
+  // eases its own size (an edge popout's), so the pill follows it as published
   // rather than chasing it with a second ease
   property bool glides: true
   // The stretch it shows: the one asked for, kept while it draws back
@@ -101,7 +101,7 @@ QtObject {
   Glide on _shownEnd {
     enabled: root._settled && root.glides
   }
-  // A closing surface never moves, so neither does its stretch: one sent
+  // A closing surface never moves, so neither does its stretch: one asked for
   // while it closes is left out (its content unloading may move its box
   // for a pass, which drew the pill back toward another one), unless it
   // tracks its surface or nothing shows yet

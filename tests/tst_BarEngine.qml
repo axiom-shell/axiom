@@ -229,10 +229,6 @@ TestCase {
     });
   }
 
-  // The pills a bar draws ignore the stretches asked of them: two `drawn`
-  // calls differing only in a publisher's `stretch` give the same `pillRects`
-  // and `groupRects` (the container's readers wait on them), the shown
-  // stretches alone differ
   // An island bar's one island (its stretchedRects, 11 to 2551 px from the
   // bar's start 0) gives way to a covered span lying over its middle
   function test_drawn_island_gives_way_to_covered() {
@@ -246,6 +242,10 @@ TestCase {
     compare(JSON.stringify(BarEngine.drawn(input).givingWay.islands), "[0]");
   }
 
+  // The pills a bar draws ignore the stretches asked of them: two `drawn`
+  // calls differing only in a publisher's `stretch` give the same `pillRects`
+  // and `groupRects` (the container's readers wait on them), the shown
+  // stretches alone differ
   function test_drawn_pill_rects_ignore_stretches() {
     const plain = Fixtures.modelInputs.twoTopChainAtRest();
     const stretched = Fixtures.modelInputs.twoTopChainAtRest();

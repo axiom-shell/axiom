@@ -356,8 +356,8 @@ QtObject {
 
   // The stretches on pill `index` (each { index, start, end, startSquare,
   // endSquare, startJoined, endJoined, rule }: one per surface standing on it) as
-  // one, or null. An end is squared (or joins the perpendicular edge) when
-  // a stretch reaching furthest that way does (any of them, on a tie).
+  // one, or null; its `rule` is a publisher's stretch's (stretchFromRestStart), null where only end reaches are.
+  // An end is squared (or joins the perpendicular edge) when a stretch reaching furthest that way does (any of them, on a tie).
   function stretchOf(stretches, index) {
     const on = (stretches ?? []).filter(s => s?.index === index);
     if (on.length === 0)
