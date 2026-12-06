@@ -5,6 +5,7 @@ import qs.config
 import qs.components.methods
 import qs.components.reusable
 import qs.components.surfaces.osd.design
+import qs.services.ui
 import qs.components.content.base
 import qs.components.content.parts
 import qs.components.views.base
@@ -729,6 +730,89 @@ TestCase {
     for (const t of harness.texts(header)) {
       if (t.text === header.title)
         compare(t.lineCount, 1);
+    }
+  }
+
+  // The labels drop to icons before the title starts to elide: the row lays
+  // title, spacer and Save/Discard with two gaps, and `compact` counts both
+  function test_card_header_drops_labels_before_the_title_elides() {
+    harness.configure({});
+    const header = createTemporaryObject(cardHeaderComp, root, {
+      "title": "Widgets",
+      "dirty": true,
+      "height": Widget.height * 2
+    });
+    const title = find(header, it => it.text === "Widgets" && it.truncated !== undefined, [])[0];
+    const actions = find(header, it => it.fullWidth !== undefined && it.canReset !== undefined, [])[0];
+    verify(title && actions);
+    const edge = Math.ceil(title.implicitWidth) + 2 * Widget.spacing + actions.fullWidth;
+    header.width = edge - 1;
+    waitForRendering(header);
+    compare(actions.compact, true, "a gap short");
+    compare(title.truncated, false, "title whole, a gap short");
+    header.width = edge;
+    waitForRendering(header);
+    compare(actions.compact, false, "at the edge");
+    // the buttons lay a pixel wider than their label measure here (`fullWidth`)
+    header.width = edge + Math.ceil(actions.width - actions.fullWidth);
+    waitForRendering(header);
+    compare(title.truncated, false, "title whole where the buttons fit");
+  }
+
+  // `extrasRoom`: the width less the title, the gaps and Save/Discard (while
+  // they show; an empty slot keeps its gap with no tools at the right)
+  function test_card_header_extras_room() {
+    harness.configure({});
+    const header = createTemporaryObject(cardHeaderComp, root, {
+      "title": "Widgets",
+      "dirty": true,
+      "width": 900,
+      "height": Widget.height * 2
+    });
+    header.extras = [createTemporaryQmlObject("import QtQuick; Item { implicitWidth: 50 }", header)];
+    const title = find(header, it => it.text === "Widgets" && it.truncated !== undefined, [])[0];
+    const actions = find(header, it => it.fullWidth !== undefined && it.canReset !== undefined, [])[0];
+    waitForRendering(header);
+    const base = 900 - Math.ceil(title.implicitWidth) - 3 * Widget.spacing;
+    compare(header.extrasRoom, base - actions.fullWidth, "dirty");
+    header.dirty = false;
+    compare(header.extrasRoom, base, "clean");
+  }
+
+  // Save shown only because a box holds typed text lays out like a dirty one
+  function test_card_header_counts_typed_text() {
+    harness.configure({});
+    const header = createTemporaryObject(cardHeaderComp, root, {
+      "title": "Widgets",
+      "dirty": false,
+      "height": Widget.height * 2
+    });
+    header.trailingTools = [createTemporaryQmlObject("import QtQuick; Item { implicitWidth: 30 }", header)];
+    const title = find(header, it => it.text === "Widgets" && it.truncated !== undefined, [])[0];
+    const actions = find(header, it => it.fullWidth !== undefined && it.canReset !== undefined, [])[0];
+    try {
+      EditsManager.typingField = header;
+      EditsManager.typingWindow = header.Window.window;
+      compare(actions.shown, true, "shown for typed text");
+      const edge = Math.ceil(title.implicitWidth) + 30 + 3 * Widget.spacing + actions.fullWidth;
+      header.width = edge - 1;
+      waitForRendering(header);
+      compare(actions.compact, true, "a gap short");
+      compare(title.truncated, false, "title whole, a gap short");
+      header.width = edge;
+      waitForRendering(header);
+      compare(actions.compact, false, "at the edge");
+      // the buttons lay a pixel wider than their label measure here (`fullWidth`)
+      header.width = edge + Math.ceil(actions.width - actions.fullWidth);
+      waitForRendering(header);
+      compare(title.truncated, false, "title whole where the buttons fit");
+      header.extras = [createTemporaryQmlObject("import QtQuick; Item { implicitWidth: 50 }", header)];
+      header.width = 900;
+      waitForRendering(header);
+      compare(header.extrasRoom, 900 - Math.ceil(title.implicitWidth) - 30 - 4 * Widget.spacing - actions.fullWidth, "extrasRoom");
+    } finally {
+      EditsManager.typingField = null;
+      EditsManager.typingWindow = null;
     }
   }
 

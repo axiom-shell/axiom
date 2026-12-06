@@ -9,6 +9,7 @@ import qs.config
 // placed inside sit just after the title (`leadingTools` sit before the icon,
 // `trailingTools` at the right, before the buttons). The title elides and the buttons
 // drop to icons when the row is too narrow. The buttons take room only while they show.
+// `extrasRoom` is the room the extras have before the title elides.
 Item {
   id: root
   property string title
@@ -37,6 +38,11 @@ Item {
   signal save
   signal reset
 
+  // The row's parts but the extras and Save/Discard, at the widths it lays them, and every gap it lays: what `compact` and `extrasRoom` both count
+  readonly property real _partsWidth: (leadingToolsRow.visible ? Math.ceil(leadingToolsRow.implicitWidth) : 0) + (root.icon !== "" ? Math.ceil(titleIcon.implicitWidth) : 0) + Math.ceil(titleText.implicitWidth) + (countText.visible ? Math.ceil(countText.implicitWidth) : 0) + (helpIcon.visible ? Math.ceil(helpIcon.implicitWidth) : 0) + (trailingToolsRow.visible ? Math.ceil(trailingToolsRow.implicitWidth) : 0) + headerRow.spacing * (1 + (leadingToolsRow.visible ? 1 : 0) + (root.icon !== "" ? 1 : 0) + (countText.visible ? 1 : 0) + (helpIcon.visible ? 1 : 0) + (extrasRow.visible ? 1 : 0) + (trailingToolsRow.visible ? 1 : 0) + (root.showActions && (actions.shown || !trailingToolsRow.visible) ? 1 : 0))
+  // The width the extras can take without the title or any other part going under its preferred width (Save/Discard at `fullWidth`, a label measure), never under 0
+  readonly property real extrasRoom: Math.max(0, root.width - root._partsWidth - (root.showActions && actions.shown ? actions.fullWidth : 0))
+
   Layout.fillWidth: true
   Layout.preferredHeight: Math.max(Widget.height + Widget.padding, headerRow.implicitHeight)
 
@@ -52,6 +58,7 @@ Item {
     }
 
     StyledIcon {
+      id: titleIcon
       visible: root.icon !== ""
       text: root.icon
       size: root.iconSize
@@ -116,7 +123,7 @@ Item {
       visible: children.length > 0
       // The gap before the empty slot taken back (a negative margin on the
       // slot itself is clamped to nothing), only while the slot shows
-      Layout.rightMargin: root.showActions && actions.implicitWidth === 0 ? -Widget.spacing : 0
+      Layout.rightMargin: root.showActions && !actions.shown ? -Widget.spacing : 0
       spacing: Widget.spacing / 2
     }
 
@@ -138,7 +145,7 @@ Item {
         canSave: root.canSave
         canReset: root.canReset
         saveLabel: root.saveLabel
-        compact: root.width < titleText.implicitWidth + (helpIcon.visible ? helpIcon.implicitWidth + headerRow.spacing : 0) + (root.icon !== "" ? Style.iconSize(root.iconSize) + headerRow.spacing : 0) + (leadingToolsRow.visible ? leadingToolsRow.implicitWidth + headerRow.spacing : 0) + (countText.visible ? countText.implicitWidth + headerRow.spacing : 0) + (extrasRow.visible ? extrasRow.implicitWidth + headerRow.spacing : 0) + (trailingToolsRow.visible ? trailingToolsRow.implicitWidth + headerRow.spacing : 0) + headerRow.spacing + fullWidth
+        compact: root.width < root._partsWidth + (extrasRow.visible ? extrasRow.implicitWidth : 0) + fullWidth
         onSave: root.save()
         onReset: root.reset()
       }

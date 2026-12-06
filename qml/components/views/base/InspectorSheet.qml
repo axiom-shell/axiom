@@ -16,6 +16,9 @@ import qs.components.content.base
 // close (`closeRequested`) on Escape and its close button while `closable`;
 // the page owns whether it is shown and builds the sheet only while it is
 // (a StreamedLoader with `wanted`), so nothing hangs about hidden.
+// Not `pinnable`, it is a popdown: no pin, the box under the anchor (the anchored
+// rule of PageSheet) and a left click outside it closes it (`closeRequested`),
+// and is taken.
 // Children go in the body, under the header.
 Item {
   id: root
@@ -23,6 +26,8 @@ Item {
   // -- Public API --
   property bool shown: true
   property bool pinned: false
+  // False for a popdown (see above)
+  property bool pinnable: true
   property string title: ""
   property string icon: ""
   // The body's scroll position is kept under this key
@@ -42,6 +47,8 @@ Item {
 
   // -- Implementation --
   readonly property real _floatX: {
+    if (!root.pinnable)
+      return Math.max(Widget.spacing, Math.min(root.width - Widget.spacing - box.width, root.anchorRect.x + box.width > root.width ? root.anchorRect.x + root.anchorRect.width - box.width : root.anchorRect.x));
     const right = root.anchorRect.x + root.anchorRect.width + Widget.spacing;
     const left = root.anchorRect.x - Widget.spacing - box.width;
     const x = right + box.width > root.width - Widget.spacing ? left : right;
@@ -55,6 +62,14 @@ Item {
       root.closeRequested();
     else
       event.accepted = false;
+  }
+
+  // A popdown: a click outside the box closes it and reaches nothing else
+  Pressable {
+    tabStop: false
+    tinted: false
+    visible: !root.pinnable && box.visible
+    onClicked: root.closeRequested()
   }
 
   // Takes presses and hover on the box, so none reach what lies under it
@@ -73,7 +88,7 @@ Item {
     width: root.pinned ? root.dockedWidth : Math.min(root.maxWidth, root.width - Widget.spacing * 2)
     height: root.pinned ? root.height : Math.min(root.maxHeight, Widget.padding * 2 + headerRow.implicitHeight + Widget.spacing + (box.scroll?.contentHeight ?? 0))
     x: root.pinned ? root.width - root.dockedWidth : root._floatX
-    y: root.pinned ? 0 : Math.max(Widget.spacing, Math.min(root.height - Widget.spacing - box.height, root.anchorRect.y))
+    y: root.pinned ? 0 : Math.max(Widget.spacing, Math.min(root.height - Widget.spacing - box.height, root.pinnable ? root.anchorRect.y : root.anchorRect.y + root.anchorRect.height + Widget.spacing))
 
     header: RowLayout {
       id: headerRow
@@ -86,6 +101,7 @@ Item {
       }
 
       SquareIconButton {
+        visible: root.pinnable
         iconText: "push_pin"
         kind: root.pinned ? "primary" : "tonal"
         tooltipText: root.pinned ? I18n.tr("Unpin") : I18n.tr("Pin")
