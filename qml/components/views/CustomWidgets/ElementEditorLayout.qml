@@ -376,7 +376,9 @@ GridDragLayer {
     Item {
       id: inspectorSlot
       visible: EditsManager.inspectorPinned
-      Layout.preferredWidth: Math.min(Widget.textPx(340), Math.round(root.width * 0.34))
+      // Two columns of the cards (FlowColumns.widthFor), the sheet's padding either side
+      // and its body's scroll lane, up to 0.6 of the page
+      Layout.preferredWidth: Math.min(FlowColumns.widthFor(2, Style.columnTarget, Style.columnMin, Style.cardGap) + Widget.padding * 2 + Widget.px(12), Math.round(root.width * 0.6))
       Layout.fillHeight: true
     }
   }
@@ -403,6 +405,7 @@ GridDragLayer {
 
     sourceComponent: InspectorSheet {
       pinned: EditsManager.inspectorPinned
+      maxWidth: inspectorSlot.Layout.preferredWidth
       dockedWidth: inspectorSlot.Layout.preferredWidth
       title: root._inspectorTarget === "element" ? I18n.tr("Element settings") : root._inspectorTarget === "module" ? I18n.tr("Module settings") : I18n.tr("Add element")
       icon: root._inspectorTarget === "element" ? (CustomWidgetsConfig.elementKind(CustomWidgetsManager.editor.element?.type ?? "")?.icon ?? "widgets") : root._inspectorTarget === "module" ? "settings" : "add"

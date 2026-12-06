@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtTest
 import qs.config
+import qs.components.methods
 import qs.components.reusable
 import qs.components.views.base
 
@@ -33,6 +34,13 @@ TestCase {
     height: 400
   }
 
+  // Wide enough for the element sheet's box (the stage is narrower)
+  Item {
+    id: wideStage
+    width: 1000
+    height: 400
+  }
+
   Component {
     id: sheetComp
 
@@ -44,6 +52,34 @@ TestCase {
       Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: sheet.bodyHeight
+      }
+    }
+  }
+
+  // The element sheet's body: two FieldGroups in a GroupColumns as wide as the box's body
+  Component {
+    id: columnsComp
+
+    InspectorSheet {
+      id: sheet
+      title: "Title"
+      maxWidth: FlowColumns.widthFor(2, Style.columnTarget, Style.columnMin, Style.cardGap) + Widget.padding * 2 + Widget.px(12)
+
+      property alias cols: cols
+
+      GroupColumns {
+        id: cols
+        Layout.fillWidth: true
+
+        FieldGroup {
+          Layout.fillWidth: true
+          title: "One"
+        }
+
+        FieldGroup {
+          Layout.fillWidth: true
+          title: "Two"
+        }
       }
     }
   }
@@ -281,6 +317,18 @@ TestCase {
     const out = host.mapToItem(root, 5, 5);
     mouseMove(root, out.x, out.y);
     compare(host.area.containsMouse, true, "outside the box");
+  }
+
+  function test_two_columns_fit_the_sheet_width() {
+    harness.configure({});
+    const sheet = createTemporaryObject(columnsComp, wideStage);
+    verify(sheet);
+    const b = root.box(sheet);
+    tryCompare(b, "width", sheet.maxWidth);
+    tryCompare(sheet.cols, "count", 2, 1000, "at maxWidth");
+    sheet.maxWidth -= 1;
+    tryCompare(b, "width", sheet.maxWidth);
+    tryCompare(sheet.cols, "count", 1, 1000, "a pixel less");
   }
 
   function test_escape_and_close_ask_to_close() {

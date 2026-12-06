@@ -1211,6 +1211,11 @@
       "cycle:ModuleChip"
     ]
   },
+  "qml/components/views/CustomWidgets/ElementInspector.qml": {
+    "layering": [
+      "cycle:GroupColumns"
+    ]
+  },
   "qml/components/views/Keybinds/BindSection.qml": {
     "layering": [
       "cycle:ListSection"
