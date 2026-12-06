@@ -6,7 +6,6 @@ import qs.services.apps
 import qs.services.ui
 import qs.components.methods
 import qs.components.reusable
-import qs.components.forms
 import qs.components.views.base
 
 // The Custom widgets page (`qml/components/methods/CustomWidgetData.qml`), an
@@ -320,35 +319,6 @@ BaseView {
           }
         ]
 
-        // Where it is used (the tile's line says only how many)
-        StyledText {
-          Layout.fillWidth: true
-          visible: text !== ""
-          role: "caption"
-          tone: "muted"
-          overflow: "wrap"
-          text: root.editor.usedBy(root.editor.selectedIndex)
-        }
-
-        // Where to put it: hints only (nothing here writes a bar or a page);
-        // hidden while unsaved, so no bar or page names an unsaved id
-        RowLayout {
-          Layout.fillWidth: true
-          spacing: Widget.spacing
-          visible: !detail.dirty
-
-          SettingsLink {
-            page: "BarEditor"
-            text: I18n.tr("Put it on a bar")
-            icon: "toolbar"
-          }
-          SettingsLink {
-            page: "Layouts"
-            text: I18n.tr("Put it on a page")
-            icon: "dashboard"
-          }
-        }
-
         Notice {
           Layout.fillWidth: true
           visible: root.editor.copyNote !== ""
@@ -361,6 +331,7 @@ BaseView {
         // Only the shown tab is built (the pane's own bleed keeps its rows'
         // hover whole)
         KeyedLoader {
+          id: tabLoader
           Layout.fillWidth: true
           Layout.preferredHeight: childrenRect.height
           key: root.editor.tab + ":" + root.editor.selectedId
@@ -373,7 +344,9 @@ BaseView {
         }
         Component {
           id: dataTab
-          DataTab {}
+          DataTab {
+            dirty: detail.dirty
+          }
         }
         Component {
           id: barTab
@@ -385,7 +358,7 @@ BaseView {
           id: moduleTab
           ModuleTab {
             grid: root.grid
-            availableHeight: detail.bodyHeight
+            availableHeight: detail.bodyHeight - tabLoader.y
           }
         }
       }

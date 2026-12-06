@@ -4571,7 +4571,6 @@
     "A button on the module, a command behind it.": "",
     "Type the command to run, and name the action.": "",
     "Leave Wait for it to finish on, unless the command opens an app.": "",
-    "Turn on Test actions above the previews to press it for real.": "",
     "Color text by a value": "",
     "Red above a limit, green below it.": "",
     "Pick the Key the script prints (a number or a word).": "",
@@ -4618,9 +4617,7 @@
     "Pick a color, or By state… to pick it from a value.": "",
     "Copy look to the selected": "",
     "Press Run now: what it printed shows under Last output.": "",
-    "Save, then put it on a bar from the link in the header.": "",
     "In Colors, pick By state… in the color's list.": "",
-    "Save, then use the links in the page header: Put it on a bar and Put it on a page.": "",
     "By state…": "",
     "Otherwise": "",
     "Becomes {value}, all of it as one word. Quoted for you: it can't run anything.": "",
@@ -4734,6 +4731,9 @@
     "Select a Button on the base, press the settings button on it and pick the action in On press.": "",
     "Placed": "",
     "Show the previews": "",
-    "Hide the previews": ""
+    "Hide the previews": "",
+    "Save, then put it on a bar from the link on the Data tab.": "",
+    "Turn on Test actions in the previews to press it for real.": "",
+    "Save, then use the links on the Data tab: Put it on a bar and Put it on a page.": ""
   }
 }
