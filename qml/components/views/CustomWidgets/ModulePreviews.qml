@@ -21,7 +21,7 @@ import qs.components.content.parts.custom
 // makes the shown size live, with its actions on, and the log of what it ran
 // under it; the header never moves. The previews draw the edited screen's
 // sample (CustomWidgetsEditor.previewFields). The card takes presses and hover
-// itself (the sink before it), so none reach the canvas under it. The fold and
+// itself (`takesInput`), so none reach the canvas under it. The fold and
 // the picked size are EditsManager's, kept across restarts.
 Item {
   id: root
@@ -105,23 +105,16 @@ Item {
     label: "module previews"
 
     sourceComponent: Item {
-      // Takes presses and hover on the box, so none reach the canvas under it
-      MouseArea {
-        visible: box.visible
-        hoverEnabled: true
-        anchors.fill: box
-        cursorShape: Qt.ArrowCursor
-      }
-
       InspectorCard {
         id: box
 
         scrolls: false
+        takesInput: true
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.margins: Widget.spacing
         width: Math.min(root.width - 2 * Widget.spacing, Widget.padding * 2 + Math.max(headerRow.implicitWidth, body.implicitWidth))
-        height: Widget.padding * 2 + headerRow.implicitHeight + Widget.spacing + body.implicitHeight
+        height: box.fullHeight
 
         header: RowLayout {
           id: headerRow

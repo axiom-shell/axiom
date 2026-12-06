@@ -11,7 +11,8 @@ import qs.components.reusable
 // body keeps where it was scrolled across the overlay closing (ScrollMemory).
 // `scrolls: false` builds no CardScroll: the children sit in a plain column
 // filling the rest, for a host whose body scrolls inside itself (two panes
-// side by side). The one default slot is the same either way.
+// side by side). The one default slot is the same either way. With `takesInput`
+// it takes presses and hover itself (a box floating over other content).
 Surface {
   id: root
 
@@ -20,11 +21,22 @@ Surface {
   // Where the body was scrolled to is kept under this key; none keeps nothing
   property string scrollKey: ""
   property bool scrolls: true
+  // Takes presses and hover on the card, so none reach what lies under it (a box floating over other content)
+  property bool takesInput: false
   default property alias content: slot.data
   // The body's CardScroll (null while `scrolls` is off)
   readonly property CardScroll scroll: scrollLoader.item as CardScroll
+  // The height showing the header and the whole body, unscrolled (a host sizing a floating box to it)
+  readonly property real fullHeight: Widget.padding * 2 + headerSlot.implicitHeight + (headerSlot.children.length > 0 ? outer.spacing : 0) + (root.scrolls ? (root.scroll?.contentHeight ?? 0) : slot.implicitHeight)
 
   tone: "surface"
+
+  MouseArea {
+    visible: root.takesInput
+    hoverEnabled: true
+    anchors.fill: parent
+    cursorShape: Qt.ArrowCursor
+  }
 
   ColumnLayout {
     id: outer

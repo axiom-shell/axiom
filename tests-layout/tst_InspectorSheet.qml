@@ -407,6 +407,20 @@ TestCase {
     compare(host.area.presses, 0, "taken");
   }
 
+  function test_click_outside_an_unclosable_popdown_passes() {
+    harness.configure({});
+    const host = createTemporaryObject(behindComp, stage);
+    const sheet = harness.findAll(host, it => it.objectName === "inner")[0];
+    sheet.pinnable = false;
+    sheet.closable = false;
+    closeSpy.clear();
+    closeSpy.target = sheet;
+    const out = host.mapToItem(root, 5, 5);
+    mouseClick(root, out.x, out.y);
+    compare(closeSpy.count, 0, "no closeRequested");
+    compare(host.area.presses, 1, "reaches what lies under the sheet");
+  }
+
   function test_escape_closes_an_unpinnable() {
     const sheet = makeSheet({
       "pinnable": false

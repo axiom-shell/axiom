@@ -87,7 +87,10 @@ TestCase {
     compare(FlowColumns.widthFor(3, 560, 400, 8), 1400);
   }
 
-  // The element sheet (ElementEditorLayout's inspector slot) on the overlay's
+  // Restates ElementEditorLayout's inspectorSlot width (`:375`: padding 10 either side, the
+  // CardScroll lane Widget.px(12), 0.6 of the host) at the default density: it pins
+  // FlowColumns' arithmetic at those widths, not the slot; a change to the slot is
+  // mirrored here. The element sheet (ElementEditorLayout's inspector slot) on the overlay's
   // screens, 1920x1080, 2560x1440 and 3440x1440: the page's width (BaseView:
   // 1640, 2288, 2288) less the detail's chrome 40 is the host; the sheet is two
   // columns' width plus its padding either side (10) and its scroll lane (12),

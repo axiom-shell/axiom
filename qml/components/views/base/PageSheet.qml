@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.config
+import qs.components.methods
 import qs.components.reusable
 import qs.components.content.base
 
@@ -37,10 +38,11 @@ Popup {
   readonly property bool _anchored: root.anchorRect.width > 0 || root.anchorRect.height > 0
   readonly property real _parentWidth: root.parent?.width ?? root.sheetWidth
   readonly property real _parentHeight: root.parent?.height ?? root.sheetHeight
+  readonly property var _under: Utils.spotUnder(root.anchorRect, Qt.size(root.width, root.height), Qt.size(root._parentWidth, root._parentHeight), Widget.spacing)
   width: Math.min(root.sheetWidth, root._anchored ? root._parentWidth - Widget.spacing * 2 : root._parentWidth)
   height: Math.min(root.sheetHeight, root._anchored ? root._parentHeight - Widget.spacing * 2 : root._parentHeight)
-  x: root._anchored ? Math.max(Widget.spacing, Math.min(root._parentWidth - Widget.spacing - root.width, root.anchorRect.x + root.width > root._parentWidth ? root.anchorRect.x + root.anchorRect.width - root.width : root.anchorRect.x)) : (root._parentWidth - root.width) / 2
-  y: root._anchored ? Math.max(Widget.spacing, Math.min(root._parentHeight - Widget.spacing - root.height, root.anchorRect.y + root.anchorRect.height + Widget.spacing)) : (root._parentHeight - root.height) / 2
+  x: root._anchored ? root._under.x : (root._parentWidth - root.width) / 2
+  y: root._anchored ? root._under.y : (root._parentHeight - root.height) / 2
   modal: true
   focus: true
   padding: Widget.padding

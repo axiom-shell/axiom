@@ -36,22 +36,13 @@ Item {
   property int menuView: 0
   // The open popdown: "" none, "screen" or "when" (the tab's, not remembered)
   property string popdown: ""
-  // A button opened the popdown before it was built: it takes the keys once built
-  property bool _focusOnLoad: false
 
-  // The popdown takes the keys (a button opened it): at once, or once built
-  function _focusPopdown() {
-    const sheet = popdownLoader.item as InspectorSheet;
-    if (sheet)
-      sheet.forceActiveFocus();
-    else
-      root._focusOnLoad = true;
-  }
-
-  // No screen picked (the base, or the screen went): no popdown
+  // No screen picked (the base, or the screen went): no popdown, and the canvas takes the keys back
   onViewChanged: {
-    if (root.view === null)
+    if (root.view === null && root.popdown !== "") {
       root.popdown = "";
+      layout.focusCanvas();
+    }
   }
 
   // "+" and Rename (both raise this flag) open the Screen popdown; its form
@@ -116,7 +107,7 @@ Item {
         kind: root.popdown === "screen" ? "primary" : "tonal"
         onClicked: {
           root.popdown = "screen";
-          root._focusPopdown();
+          popdownLoader.focusItem();
         }
       }
       StyledTextButton {
@@ -128,7 +119,7 @@ Item {
         kind: root.popdown === "when" ? "primary" : "tonal"
         onClicked: {
           root.popdown = "when";
-          root._focusPopdown();
+          popdownLoader.focusItem();
         }
       }
     }
@@ -192,16 +183,6 @@ Item {
     z: 2
     wanted: root.popdown !== "" && root.view !== null
     label: "screen popdown"
-    onLoaded: {
-      if (root._focusOnLoad) {
-        root._focusOnLoad = false;
-        root._focusPopdown();
-      }
-    }
-    onWantedChanged: {
-      if (!popdownLoader.wanted)
-        root._focusOnLoad = false;
-    }
 
     sourceComponent: InspectorSheet {
       pinnable: false

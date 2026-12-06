@@ -52,9 +52,6 @@ GridDragLayer {
       return "";
     return root.editor.selected >= 0 ? "element" : "library";
   }
-  // The sheet was opened by the user before it was built: it takes the keys
-  // once its loader builds it
-  property bool _focusOnLoad: false
 
   // What the lock screen does to the selected definition, while it is offered
   // there ("" when it holds nothing affected): CustomWidgetData.lockIssues
@@ -88,11 +85,7 @@ GridDragLayer {
 
   // The inspector takes the keys (a user opened it): at once, or once built
   function focusInspector() {
-    const sheet = inspectorLoader.item as InspectorSheet;
-    if (sheet)
-      sheet.forceActiveFocus();
-    else
-      root._focusOnLoad = true;
+    inspectorLoader.focusItem();
   }
 
   // Base is empty and the sample picks no screen: nothing to draw (the module
@@ -377,7 +370,8 @@ GridDragLayer {
       id: inspectorSlot
       visible: EditsManager.inspectorPinned
       // Two columns of the cards (FlowColumns.widthFor), the sheet's padding either side
-      // and its body's scroll lane, up to 0.6 of the page
+      // and its body's scroll lane, up to 0.6 of the page (tests/tst_FlowColumns.qml
+      // restates this at the overlay's widths)
       Layout.preferredWidth: Math.min(FlowColumns.widthFor(2, Style.columnTarget, Style.columnMin, Style.cardGap) + Widget.padding * 2 + Widget.px(12), Math.round(root.width * 0.6))
       Layout.fillHeight: true
     }
@@ -392,16 +386,6 @@ GridDragLayer {
     z: 1
     wanted: root._inspectorTarget !== ""
     label: "module inspector"
-    onLoaded: {
-      if (root._focusOnLoad) {
-        root._focusOnLoad = false;
-        root.focusInspector();
-      }
-    }
-    onWantedChanged: {
-      if (!inspectorLoader.wanted)
-        root._focusOnLoad = false;
-    }
 
     sourceComponent: InspectorSheet {
       pinned: EditsManager.inspectorPinned

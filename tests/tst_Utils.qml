@@ -596,4 +596,18 @@ TestCase {
       "height": 4
     }), [], "nothing past the clip");
   }
+
+  function test_spot_under() {
+    const anchor = Qt.rect(20, 40, 120, 32);
+    compare(Utils.spotUnder(anchor, Qt.size(560, 300), Qt.size(1200, 700), 8), {
+      "x": 20,
+      "y": 80
+    }, "left aligned when it fits, under the anchor");
+    compare(Utils.spotUnder(Qt.rect(1000, 40, 120, 32), Qt.size(560, 300), Qt.size(1200, 700), 8), {
+      "x": 560,
+      "y": 80
+    }, "right aligned past the right edge");
+    compare(Utils.spotUnder(Qt.rect(1000, 40, 120, 32), Qt.size(1184, 300), Qt.size(1200, 700), 8).x, 8, "wider than the room: clamped inside");
+    compare(Utils.spotUnder(anchor, Qt.size(560, 650), Qt.size(1200, 700), 8).y, 42, "y clamped at the bottom");
+  }
 }

@@ -137,8 +137,6 @@ ColumnLayout {
       id: whenGroup
 
       FieldGroup {
-        required property string modelData
-
         width: parent?.width ?? 0
         title: I18n.tr("Show when")
 
