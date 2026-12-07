@@ -95,5 +95,9 @@ EditTarget {
       "to": root.place.lattice.last - root.place.cell
     }) : null
   editable: root.menu !== null
+  canPreview: root.menu !== null
+  previewHint: OverlayManager.menus.canPreview(root.menu) ? "" : I18n.tr("Enable the menu to show it.")
+  previewing: !!root.menu && OverlayManager.menus.previewing !== "" && OverlayManager.menus.previewing === root.menu.id
+  togglePreviewing: () => OverlayManager.menus.togglePreviewing()
   notEditableHint: I18n.tr("Add a menu to put modules in it")
 }

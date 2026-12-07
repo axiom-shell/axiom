@@ -57,6 +57,12 @@ QtObject {
   // Whether modules can be added (else `notEditableHint` in the inspector)
   property bool editable: false
   property string notEditableHint: ""
+  // Show on screen: whether it is offered, why it can't run now ("" when it
+  // can), whether it shows now, and showing or hiding it
+  property bool canPreview: false
+  property string previewHint: ""
+  property bool previewing: false
+  property var togglePreviewing: () => {}
 
   // The line under the Size row at `path` of a form
   // (SchemaPropertiesForm.fieldNote; TargetSettings takes this target for

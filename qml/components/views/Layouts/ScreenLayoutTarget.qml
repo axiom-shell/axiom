@@ -17,9 +17,6 @@ EditTarget {
   property string description: ""
   // Its layout's own fields in groups (`x-group`), for TargetSettings
   required property var fieldGroups
-  // Whether Show on screen is offered (the editor's startPreview): not for
-  // a draft that already shows live (`previewSection`)
-  readonly property bool canPreview: root.screenEditor.previewSection === ""
   readonly property var layout: root.screenEditor.localLayout
   readonly property var grid: root.screenEditor.grid
   // The fit line for a layout fitted to each monitor, "" without one
@@ -45,4 +42,9 @@ EditTarget {
     }) : null
   fitText: root.stretchText
   editable: root.layout !== null
+  // Show on screen (the editor's startPreview): not for a draft that already
+  // shows live (`previewSection`)
+  canPreview: root.screenEditor.previewSection === ""
+  previewing: root.screenEditor.previewing
+  togglePreviewing: () => root.screenEditor.startPreview()
 }
