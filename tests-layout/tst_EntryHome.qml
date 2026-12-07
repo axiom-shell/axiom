@@ -11,7 +11,8 @@ import qs.components.views.base
 // the caption's origin and hidden marks, each entry's own right-click menu,
 // a tile dragged to reorder within its section, keyed rows kept through a
 // fold and a search, a card section's short tiles, the eye and grip shown
-// under the pointer, the jump strip and the count while narrowed.
+// under the pointer, the jump strip and the count while narrowed, a row an
+// unfold adds landing under its header.
 TestCase {
   id: root
 
@@ -679,6 +680,28 @@ TestCase {
     mouseClick(home, at.x, at.y);
     compare(toggles, [["b", true]]);
     compare(sectionRows(home)[1].open, false, "the page keeps the state");
+  }
+
+  function test_unfolding_a_section_lands_its_rows_under_its_header() {
+    const home = sectionedHome();
+    waitForRendering(home);
+    tryCompare(sectionRows(home), "length", 2);
+    const list = harness.findAll(home, it => it.displaced !== undefined && it.contentItem !== undefined)[0];
+    const fold = open => {
+      home.sections = home.sections.map(section => Object.assign({}, section, {
+          "open": section.id === "a" ? open : section.open
+        }));
+    };
+    fold(false);
+    wait(Appearance.animNormal + Appearance.animFast);
+    fold(true);
+    wait(Appearance.animNormal + Appearance.animFast);
+    compare(list.count, 4, "Alpha, its tiles, Beta, its tiles");
+    for (let i = 1; i < list.count; i++) {
+      const above = list.itemAtIndex(i - 1);
+      const row = list.itemAtIndex(i);
+      verify(row.y >= above.y + above.height + list.spacing - 0.5, "row " + i + " at " + row.y + ", under row " + (i - 1) + " ending at " + (above.y + above.height));
+    }
   }
 
   function test_folding_a_section_keeps_the_tiles_below() {
