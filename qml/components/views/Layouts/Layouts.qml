@@ -1,22 +1,230 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import qs.config
+import qs.services.session
 import qs.services.ui
+import qs.components.methods
 import qs.components.reusable
 import qs.components.views.base
 
 // The layouts editor: always the last page (pinned by OverlayPages; not
-// part of config). The overlay pages, edge menus, the desktop, the lock
-// screen and the login screen on the left; the selected one's modules on a
-// canvas (drag to move, drag a corner to resize) above the selected
-// module's options, or the library to add from. Edits go through
+// part of config), an entry page (docs/recipes/tool-page.md; the home and
+// its flow to the detail are EntryPage's). The home is the layouts as tiles
+// in four sections that fold (EditsManager.layoutSectionOpen: Overlay pages,
+// Tool pages, Menus, Screens), each tile previewing its layout as a
+// schematic, pages and menus dragged to reorder within their section, a
+// tile's menu to duplicate, remove or hide it and New to add a page or a
+// menu. An entry's id is "page:<view id>", "menu:<menu id>", "desktop",
+// "lockscreen" or "greeter" (OverlayManager.editEntryId). The open entry is
+// the editor's selection; its detail is a header only until the editor's body
+// comes. Where the page was is OverlayManager.layoutsPage. Edits go through
 // OverlayManager's (pages and menus), DesktopManager's, LockManager's and
-// GreeterManager's drafts until saved; a menu's and the desktop's show
-// live on screen.
+// GreeterManager's drafts until saved; a menu's and the desktop's show live
+// on screen.
 BaseView {
   id: root
 
+  readonly property var page: OverlayManager.layoutsPage
+
+  // The entries the home shows (their ids and titles, in section then config
+  // order): from the drafts only
+  readonly property var _entries: [].concat(root._entriesOf("pages"), root._entriesOf("tools"), root._entriesOf("menus"), root._entriesOf("screens"))
+  readonly property var _editors: ({
+      "desktop": DesktopManager.editor,
+      "lockscreen": LockManager.editor,
+      "greeter": GreeterManager.editor
+    })
+
   // What's being edited (OverlayManager.editTarget), as the canvas shows it
   readonly property EditTarget target: OverlayManager.editTarget === "menu" ? menuTarget : OverlayManager.editTarget === "desktop" ? desktopTarget : OverlayManager.editTarget === "lockscreen" ? lockscreenTarget : OverlayManager.editTarget === "greeter" ? greeterTarget : pageTarget
+
+  // The section's entries [{ id, title }] in config order
+  function _entriesOf(section) {
+    const views = OverlayManager.localViews ?? [];
+    if (section === "pages" || section === "tools")
+      return views.map((view, i) => ({
+            "id": "page:" + view.id,
+            "title": OverlayConfig.viewLabel(view, i),
+            "tool": OverlayConfig.isTool(view.type)
+          })).filter(entry => entry.tool === (section === "tools"));
+    if (section === "menus")
+      return (OverlayManager.menus.localMenus ?? []).map((menu, i) => ({
+            "id": "menu:" + menu.id,
+            "title": OverlayManager.menus.menuLabel(menu, i)
+          }));
+    if (section !== "screens")
+      return [];
+    return [
+      {
+        "id": "desktop",
+        "title": I18n.tr("Desktop")
+      }
+    ].concat(OverlayManager.lockscreenEditable ? [
+      {
+        "id": "lockscreen",
+        "title": I18n.tr("Lock screen")
+      }
+    ] : [], OverlayManager.greeterEditable ? [
+      {
+        "id": "greeter",
+        "title": I18n.tr("Login screen")
+      }
+    ] : []);
+  }
+
+  function _viewIndex(id) {
+    return (OverlayManager.localViews ?? []).findIndex(view => "page:" + view.id === id);
+  }
+
+  function _menuIndex(id) {
+    return (OverlayManager.menus.localMenus ?? []).findIndex(menu => "menu:" + menu.id === id);
+  }
+
+  function _countLabel(n) {
+    return n === 0 ? I18n.tr("No modules") : n === 1 ? I18n.tr("1 module") : I18n.tr("{0} modules", n);
+  }
+
+  // I18n.tr("Edge") I18n.tr("Strip") I18n.tr("Free") (a menu's placement label)
+  function _placementLabel(menu) {
+    return I18n.tr(MenusConfig.placementLabels[menu.placement] ?? menu.placement);
+  }
+
+  function _entryIcon(id) {
+    const view = OverlayManager.localViews?.[root._viewIndex(id)];
+    const menu = OverlayManager.menus.localMenus?.[root._menuIndex(id)];
+    if (view)
+      return OverlayConfig.pageIcon(view);
+    if (menu)
+      return MenusConfig.isFree(menu) ? "menu_open" : Utils.edgeArrow(menu.edge);
+    return id === "desktop" ? "desktop_windows" : id === "lockscreen" ? "lock" : id === "greeter" ? "login" : "";
+  }
+
+  // What a tile shows (EntryHome.entryAt); null for an id the drafts no
+  // longer hold
+  function _entry(id) {
+    const view = OverlayManager.localViews?.[root._viewIndex(id)];
+    const menu = OverlayManager.menus.localMenus?.[root._menuIndex(id)];
+    if (view) {
+      const tool = OverlayConfig.isTool(view.type);
+      const hidden = view.visible === false;
+      const items = tool ? [] : [
+        {
+          "id": "duplicate",
+          "icon": "content_copy",
+          "text": I18n.tr("Duplicate this page")
+        },
+        {
+          "id": "remove",
+          "icon": "delete",
+          "text": I18n.tr("Remove this page")
+        }
+      ];
+      return {
+        "id": id,
+        "title": OverlayConfig.viewLabel(view, root._viewIndex(id)),
+        "description": tool ? "" : root._countLabel(view.layout.modules.length),
+        "section": tool ? "tools" : "pages",
+        "origin": tool ? "builtin" : "mine",
+        "hidden": hidden,
+        "marked": OverlayManager.viewChanged(root._viewIndex(id)),
+        "dimmed": false,
+        "menuItems": items.concat([
+          {
+            "id": "visibility",
+            "icon": hidden ? "visibility_off" : "visibility",
+            "text": hidden ? I18n.tr("Show in the navigator") : I18n.tr("Hide from the navigator")
+          }
+        ])
+      };
+    }
+    if (menu) {
+      const placement = root._placementLabel(menu);
+      return {
+        "id": id,
+        "title": OverlayManager.menus.menuLabel(menu, root._menuIndex(id)),
+        "description": OverlayManager.menus.previewing === menu.id ? I18n.tr("{0} · {1}", placement, I18n.tr("Shown on screen")) : placement,
+        "section": "menus",
+        "origin": "mine",
+        "hidden": false,
+        "marked": OverlayManager.menus.menuChanged(root._menuIndex(id)),
+        "dimmed": menu.enabled === false,
+        "menuItems": [
+          {
+            "id": "duplicate",
+            "icon": "content_copy",
+            "text": I18n.tr("Duplicate this menu")
+          },
+          {
+            "id": "remove",
+            "icon": "delete",
+            "text": I18n.tr("Remove this menu")
+          }
+        ]
+      };
+    }
+    const editor = root._editors[id];
+    if (!editor)
+      return null;
+    return {
+      "id": id,
+      "title": root._entriesOf("screens").find(entry => entry.id === id)?.title ?? "",
+      "description": root._countLabel(editor.localLayout?.modules?.length ?? 0),
+      "section": "screens",
+      "origin": "mine",
+      "hidden": false,
+      "dimmed": false,
+      "menuItems": []
+    };
+  }
+
+  // What a tile's preview draws: a tool page's `icon`, else a layout's
+  // `modules` with its menu `edge` and `screenBox` (read from the entry's own
+  // layout only)
+  function _previewOf(id) {
+    const view = OverlayManager.localViews?.[root._viewIndex(id)];
+    const menu = OverlayManager.menus.localMenus?.[root._menuIndex(id)];
+    const editor = root._editors[id];
+    if (view && OverlayConfig.isTool(view.type))
+      return {
+        "icon": OverlayConfig.viewIcon(view.type),
+        "modules": [],
+        "edge": "",
+        "screenBox": null
+      };
+    if (view)
+      return {
+        "icon": "",
+        "modules": view.layout.modules,
+        "edge": "",
+        "screenBox": null
+      };
+    if (menu)
+      return {
+        "icon": "",
+        "modules": menu.layout.modules,
+        "edge": MenusConfig.isFree(menu) ? "" : menu.edge,
+        "screenBox": OverlayManager.menus.screenBoxOf(menu)
+      };
+    return {
+      "icon": "",
+      "modules": editor?.localLayout?.modules ?? [],
+      "edge": "",
+      "screenBox": editor?.localLayout ? ({
+          "x": 0,
+          "y": 0,
+          "w": editor.grid.cols,
+          "h": editor.grid.rows
+        }) : null
+    };
+  }
+
+  // Moves page `from` to place `to` within `group` (indices into the
+  // views), counted as if it were still in place
+  function moveWithin(group, from, to) {
+    if (group.length === 0)
+      return;
+    OverlayManager.moveView(from, to < group.length ? group[to] : group[group.length - 1] + 1);
+  }
 
   PageTarget {
     id: pageTarget
@@ -38,57 +246,193 @@ BaseView {
   // The page unloads `keptFor` after the overlay closes (or it pages two away)
   Component.onDestruction: OverlayManager.menus.stopPreviewing()
 
-  LayoutsEditorLayout {
-    id: layout
-    grid: root.grid
-    page: root
-    mainWidth: root.editorWidth
-    editor: root.target.editor
-    canvas.modules: root.target.modules
-    canvas.icon: root.target.icon
-    canvas.title: root.target.title
-    canvas.emptyText: root.target.emptyText
-    canvas.edge: root.target.edge
-    canvas.screenBox: root.target.screenBox
-    canvas.screenSize: root.target.screenSize
-    canvas.reservedDepth: root.target.reservedDepth
-    canvas.reservedLabel: root.target.reservedLabel
-    canvas.ghosts: root.target.ghosts
-    canvas.fitText: root.target.fitText
-    canvas.fitWarning: root.target.fitWarning
-    canvas.fitLink: root.target.fitLink
-    canvas.nudgeText: root.target.nudgeText
-    canvas.nudgeVertical: root.target.nudgeVertical
-    canvas.canNudgeBack: root.target.canNudgeBack
-    canvas.canNudgeForward: root.target.canNudgeForward
-    canvas.canCentre: root.target.canCentre
-    canvas.nudge: root.target.nudge
-    canvas.centre: root.target.centre
-    canvas.gridOffset: root.target.gridOffset
-    canvas.gridOffsetLimit: root.target.gridOffsetLimit
-    canvas.setGridOffset: root.target.setGridOffset
-    canvas.latticeSpan: root.target.latticeSpan
-    canvas.dirty: OverlayManager.layoutsDirty
-    canvas.canSave: OverlayManager.layoutsProblems.length === 0
-    inspector.editable: root.target.editable
-    inspector.notEditableHint: root.target.notEditableHint
-    inspector.moduleNote: root.target.moduleSizingNote
-    onSave: OverlayManager.saveLayouts()
-    onReset: OverlayManager.resetLayouts()
+  EntryPage {
+    id: entryPage
+    page: root.page
+    homeLabel: "layouts home"
+    detailLabel: "layout"
+    implicitWidth: root.windowedWidth(root.pageWidth, 0, root.pageWidth, root.grid.roomWidth)
+    implicitHeight: root.pageHeight
 
-    // Streamed in a moment after the page (StreamedLoader), at its size
-    StreamedLoader {
-      width: layout.sideWidth
-      height: layout.pageHeight
-      label: "layouts panel"
+    homeComponent: EntryHome {
+      id: home
 
-      sourceComponent: LayoutsPanel {
-        view: OverlayManager.editTarget === "page" ? pageTarget.view : null
-        menu: OverlayManager.editTarget === "menu" ? menuTarget.menu : null
-        screenTarget: OverlayManager.editTarget === "desktop" ? desktopTarget : OverlayManager.editTarget === "lockscreen" ? lockscreenTarget : OverlayManager.editTarget === "greeter" ? greeterTarget : null
-        target: root.target
-        dragLayer: layout
+      sections: [
+        {
+          "id": "pages",
+          "title": I18n.tr("Overlay pages"),
+          "hint": "",
+          "open": EditsManager.layoutSectionOpen("pages"),
+          "reorderable": true
+        },
+        {
+          "id": "tools",
+          "title": I18n.tr("Tool pages"),
+          "hint": "",
+          "open": EditsManager.layoutSectionOpen("tools"),
+          "reorderable": true
+        },
+        {
+          "id": "menus",
+          "title": I18n.tr("Menus"),
+          "hint": "",
+          "open": EditsManager.layoutSectionOpen("menus"),
+          "reorderable": true
+        },
+        {
+          "id": "screens",
+          "title": I18n.tr("Screens"),
+          "hint": I18n.tr("The desktop, lock screen and login screen."),
+          "open": EditsManager.layoutSectionOpen("screens"),
+          "reorderable": false
+        }
+      ]
+      onSectionToggled: (id, open) => EditsManager.setLayoutSectionOpen(id, open)
+
+      ids: LibraryOrder.filtered(root._entries, root.page.query, entry => entry.title, () => "").map(entry => entry.id)
+      total: root._entries.length
+      entryAt: id => root._entry(id)
+      preview: Component {
+        Item {
+          id: preview
+
+          required property string entryId
+          readonly property var shown: root._previewOf(preview.entryId)
+
+          // Never reaches the layout: the tile takes the click
+          enabled: false
+
+          StyledIcon {
+            anchors.centerIn: parent
+            visible: preview.shown.icon !== ""
+            text: preview.shown.icon
+            size: "xl"
+          }
+
+          Loader {
+            anchors.fill: parent
+            active: preview.shown.icon === ""
+            sourceComponent: LayoutSchematic {
+              modules: preview.shown.modules
+              edge: preview.shown.edge
+              screenBox: preview.shown.screenBox
+            }
+          }
+        }
       }
+      scrollKey: "Layouts/home"
+
+      reorderable: root.page.query === ""
+      onMoveRequested: (id, toIndex) => {
+        if (id.startsWith("menu:")) {
+          OverlayManager.menus.moveMenu(root._menuIndex(id), toIndex);
+          return;
+        }
+        const tool = root._entry(id)?.section === "tools";
+        const group = (OverlayManager.localViews ?? []).map((view, i) => i).filter(i => OverlayConfig.isTool(OverlayManager.localViews[i].type) === tool);
+        root.moveWithin(group, root._viewIndex(id), toIndex);
+      }
+
+      onOpenRequested: (id, from) => root.page.openDetail(id, from)
+      onMenuTriggered: (id, item) => {
+        const index = root._viewIndex(id);
+        const menuIndex = root._menuIndex(id);
+        if (item === "visibility")
+          OverlayManager.setViewVisible(index, OverlayManager.localViews[index].visible === false);
+        else if (item === "duplicate" && index >= 0)
+          OverlayManager.duplicateView(index);
+        else if (item === "duplicate")
+          OverlayManager.menus.duplicateMenu(menuIndex);
+        else if (index >= 0)
+          OverlayManager.removeView(index);
+        else
+          OverlayManager.menus.removeMenu(menuIndex);
+      }
+
+      searchPlaceholder: I18n.tr("Search layouts")
+      searchText: root.page.query
+      onSearchEdited: root.page.query = home.searchText
+      addText: I18n.tr("New")
+      onAddRequested: newMenu.openAt(home, home.addRect.x, home.addRect.y + home.addRect.height)
+      dirty: OverlayManager.layoutsDirty
+      onSave: OverlayManager.saveLayouts()
+      onReset: OverlayManager.resetLayouts()
+
+      emptyIcon: "search_off"
+      emptyText: I18n.tr("No matches")
+      emptyActionText: I18n.tr("Clear")
+      onEmptyTriggered: {
+        root.page.query = "";
+        home.searchText = "";
+      }
+
+      // What New adds: a page, or a menu asking what it is for
+      // (MenuSeeds.purposes: how it starts out); the new entry opens
+      StyledContextMenu {
+        id: newMenu
+        parent: home
+        items: [
+          {
+            "id": "page",
+            "icon": "add",
+            "text": I18n.tr("New page")
+          },
+          {
+            "id": "menu",
+            "icon": "menu_open",
+            "text": I18n.tr("New menu"),
+            "submenu": [
+              {
+                "id": "edge",
+                "icon": "border_outer",
+                "text": I18n.tr("On a screen edge")
+              },
+              {
+                "id": "popout",
+                "icon": "web_asset",
+                "text": I18n.tr("A bar widget's popout")
+              },
+              {
+                "id": "submenu",
+                "icon": "menu_open",
+                "text": I18n.tr("A submenu")
+              },
+              {
+                "id": "free",
+                "icon": "picture_in_picture",
+                "text": I18n.tr("Free")
+              }
+            ]
+          }
+        ]
+        onTriggered: id => {
+          if (id === "page") {
+            OverlayManager.addView();
+          } else {
+            OverlayManager.menus.addMenu(id);
+            OverlayManager.editMenu(OverlayManager.menus.selectedMenuIndex);
+          }
+          root.page.openDetail(OverlayManager.editEntryId, null);
+        }
+      }
+    }
+
+    detailComponent: EntryDetail {
+      id: detail
+
+      title: root._entry(root.page.detailId)?.title ?? ""
+      icon: root._entryIcon(root.page.detailId)
+      entryId: root.page.detailId
+      siblings: root._entriesOf(root._entry(root.page.detailId)?.section ?? "").map(entry => ({
+            "id": entry.id,
+            "title": entry.title,
+            "icon": root._entryIcon(entry.id)
+          }))
+      switcherTooltip: I18n.tr("Switch layout")
+      dirty: OverlayManager.layoutsDirty
+      canSave: OverlayManager.layoutsProblems.length === 0
+      onSave: OverlayManager.saveLayouts()
+      onReset: OverlayManager.resetLayouts()
     }
   }
 }

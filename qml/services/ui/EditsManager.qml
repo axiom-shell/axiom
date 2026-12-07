@@ -66,8 +66,8 @@ QtObject {
   // schema's `x-libraryGroups`), else by name
   readonly property bool libraryGrouped: root._libraryGrouped
   // The editors' foldable list sections, open or closed by id (SectionFolds:
-  // the layouts editor's Overlay pages, Tools, Menus and Screens, Tools
-  // starting shut; the Keybinds editor's sections as "bind:<section name>")
+  // the Layouts home's Overlay pages, Tool pages, Menus and Screens, Tool
+  // pages starting shut; the Keybinds editor's sections as "bind:<section name>")
   readonly property var sectionFolds: root._sectionFolds
   // The Module tab's previews are folded to a small button
   readonly property bool previewsFolded: root._previewsFolded

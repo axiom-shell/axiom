@@ -366,6 +366,24 @@
     ],
     "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
   },
+  "Layouts.EntryPage": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
+  },
+  "Layouts.EntryHome": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
+  },
+  "Layouts.EntryDetail": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
+  },
   "ElementEditorLayout.InspectorSheet": {
     "rules": [
       "layering"
