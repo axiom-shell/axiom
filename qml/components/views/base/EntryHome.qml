@@ -222,6 +222,18 @@ Item {
     return (list.itemAtIndex(row) as RowDelegate)?.tileRow?.repeater.itemAt(root._rows[row].ids.indexOf(id)) ?? null;
   }
 
+  // Unfolds a shut section (the page keeps the state) and scrolls its row to the top
+  function _jumpTo(id) {
+    const section = root.sections.find(s => s.id === id);
+    if (!section)
+      return;
+    if (!section.open)
+      root.sectionToggled(id, true);
+    const at = root._rows.findIndex(r => r.kind === "section" && r.section === id);
+    if (at >= 0)
+      list.positionViewAtIndex(at, ListView.Beginning);
+  }
+
   // A row of the list: a section's row or a row of its tiles
   component RowDelegate: Item {
     id: row
@@ -432,11 +444,11 @@ Item {
       searchable: !root._soon
       searchPlaceholder: root.searchPlaceholder
       searchWidth: Widget.textPx(240)
-      count: root._soon ? -1 : root.count
+      count: root._soon || (root.sections.length > 0 && root.count === root.total) ? -1 : root.count
       total: root.total
       countWithFilters: true
       // The first line's width: tabs, search, tail, Save and Discard while dirty, and the gaps between (on a coming-soon tab the tabs, Save and Discard)
-      wrapAt: (root.tabModel.length > 0 ? tabs.implicitWidth : 0) + (root._soon ? Widget.spacing * 2 : bar.searchWidth + trailingRow.implicitWidth + Widget.spacing * 3) + (root.dirty ? actions.implicitWidth + (root._soon ? 0 : Widget.spacing) : 0)
+      wrapAt: (root.tabModel.length > 0 ? tabs.implicitWidth : jumps.visible ? jumps.implicitWidth : 0) + (root._soon ? Widget.spacing * 2 : bar.searchWidth + trailingRow.implicitWidth + Widget.spacing * 3) + (root.dirty ? actions.implicitWidth + (root._soon ? 0 : Widget.spacing) : 0)
       onSearchEdited: {
         root.searchText = bar.searchText;
         root.searchEdited();
@@ -459,6 +471,15 @@ Item {
           tags: root.tabInfo.map(info => info.comingSoon ? I18n.tr("Soon") : "")
           currentIndex: root.tabIndex
           onTabClicked: index => root.tabClicked(index)
+        },
+        JumpStrip {
+          id: jumps
+          visible: root.tabModel.length === 0 && root.sections.length > 0
+          items: root.sections.map(section => ({
+                "id": section.id,
+                "label": section.title
+              }))
+          onJumpRequested: id => root._jumpTo(id)
         }
       ]
 

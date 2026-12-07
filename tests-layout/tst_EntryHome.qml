@@ -10,8 +10,8 @@ import qs.components.views.base
 // and focus read for an id scrolled out of view, sections (rows, folds, actions),
 // the caption's origin and hidden marks, each entry's own right-click menu,
 // a tile dragged to reorder within its section, keyed rows kept through a
-// fold and a search, a card section's short tiles and the eye and grip shown
-// under the pointer.
+// fold and a search, a card section's short tiles, the eye and grip shown
+// under the pointer, the jump strip and the count while narrowed.
 TestCase {
   id: root
 
@@ -1127,5 +1127,92 @@ TestCase {
     overTile(home, "a2");
     wait(50);
     verify(!gripOf(home, "a2").visible, "a section that cannot drag shows none");
+  }
+
+  function jumpButton(home, text) {
+    return harness.findAll(home, it => it.kind === "outlined" && it.text === text && it.visible)[0] ?? null;
+  }
+
+  function test_a_jump_unfolds_and_scrolls_to_its_section() {
+    const ids = Array.from({
+      "length": 12
+    }, (_, i) => "a" + i).concat(Array.from({
+      "length": 6
+    }, (_, i) => "b" + i), Array.from({
+      "length": 6
+    }, (_, i) => "c" + i));
+    const keys = {};
+    for (const id of ids)
+      keys[id] = {
+        "section": id[0]
+      };
+    root.entryKeys = keys;
+    const home = createTemporaryObject(homeComp, root, {
+      "height": 300,
+      "ids": ids,
+      "total": ids.length,
+      "sections": [
+        {
+          "id": "a",
+          "title": "Alpha",
+          "open": true
+        },
+        {
+          "id": "b",
+          "title": "Beta",
+          "open": false
+        },
+        {
+          "id": "c",
+          "title": "Gamma",
+          "open": true
+        }
+      ]
+    });
+    const toggles = [];
+    home.sectionToggled.connect((id, open) => toggles.push([id, open]));
+    waitForRendering(home);
+    const list = harness.findAll(home, it => it.contentY !== undefined && it.model !== undefined && it.cacheBuffer !== undefined)[0];
+    const beta = jumpButton(home, "Beta");
+    verify(beta, "the strip has Beta");
+    const at = beta.mapToItem(home, beta.width / 2, beta.height / 2);
+    mouseClick(home, at.x, at.y);
+    compare(toggles, [["b", true]]);
+    home.sections = home.sections.map(section => Object.assign({}, section, {
+        "open": true
+      }));
+    tryVerify(() => sectionRows(home).length === 3);
+    const betaRow = sectionRows(home).find(row => row.title === "Beta");
+    // the row's own focus-ring margin sits above its header
+    tryVerify(() => Math.abs(betaRow.mapToItem(list, 0, 0).y - Style.focusWidth) <= 1);
+    const gamma = jumpButton(home, "Gamma");
+    const gammaAt = gamma.mapToItem(home, gamma.width / 2, gamma.height / 2);
+    mouseClick(home, gammaAt.x, gammaAt.y);
+    compare(toggles, [["b", true]], "a jump to an open section asks for no fold");
+  }
+
+  function test_the_jump_strip_shows_with_sections_and_no_tabs() {
+    const home = sectionedHome();
+    waitForRendering(home);
+    verify(jumpButton(home, "Alpha") && jumpButton(home, "Beta"), "sections and no tabs: shown");
+    home.tabModel = ["One", "Two"];
+    tryVerify(() => jumpButton(home, "Alpha") === null);
+    home.tabModel = [];
+    home.sections = [];
+    tryVerify(() => jumpButton(home, "Alpha") === null);
+  }
+
+  function test_with_sections_the_count_shows_only_while_narrowed() {
+    const home = sectionedHome({
+      "total": 4
+    });
+    waitForRendering(home);
+    tryCompare(sectionRows(home), "length", 2);
+    verify(harness.findAll(home, it => it.text === "4" && it.visible).length === 0, "no count at rest");
+    home.total = 8;
+    tryVerify(() => harness.findAll(home, it => it.text === "4 of 8" && it.visible).length === 1);
+    home.sections = [];
+    home.total = 4;
+    tryVerify(() => harness.findAll(home, it => it.text === "4" && it.visible).length === 1);
   }
 }
