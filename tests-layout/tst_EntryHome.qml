@@ -10,7 +10,7 @@ import qs.components.views.base
 // and focus read for an id scrolled out of view, sections (rows, folds, actions),
 // the caption's origin and hidden marks, each entry's own right-click menu,
 // a tile dragged to reorder within its section, keyed rows kept through a
-// fold, a search and a drop, a card section's short tiles, the eye and grip shown
+// fold, a search and a drop, and keyed tiles sliding within their row, a card section's short tiles, the eye and grip shown
 // under the pointer, the jump strip and the count while narrowed, a row an
 // unfold adds landing under its header.
 TestCase {
@@ -1316,5 +1316,58 @@ TestCase {
     home.sections = [];
     home.total = 4;
     tryVerify(() => harness.findAll(home, it => it.text === "4" && it.visible).length === 1);
+  }
+
+  // The place of a tile in its home, sampled while it settles: the held tile, its first and last places, and whether one sample lay strictly between
+  function slideOf(home, id, change) {
+    const tile = home._tileOf(id);
+    const from = tile.mapToItem(home, 0, 0);
+    change();
+    const seen = [];
+    for (let n = 0; n < 30; n++) {
+      seen.push(tile.mapToItem(home, 0, 0));
+      wait(15);
+    }
+    wait(Appearance.animNormal);
+    const to = home._tileOf(id).mapToItem(home, 0, 0);
+    return {
+      "tile": tile,
+      "to": to,
+      "between": seen.some(p => p.x !== from.x && p.x !== to.x),
+      "last": seen[seen.length - 1]
+    };
+  }
+
+  function test_a_reorder_in_a_row_keeps_and_slides_its_tiles() {
+    const home = reorderHome(["p1", "p2", "p3"], 3);
+    waitForRendering(home);
+    wait(50);
+    const slide = slideOf(home, "p3", () => home.ids = ["p3", "p1", "p2"]);
+    compare(home._tileOf("p3"), slide.tile);
+    verify(slide.between, "p3 passes between its places");
+    compare(slide.last.x, slide.to.x);
+  }
+
+  function test_a_search_slides_the_tiles_after_the_one_it_takes() {
+    const home = reorderHome(["p1", "p2", "p3"], 3);
+    waitForRendering(home);
+    wait(50);
+    const slide = slideOf(home, "p3", () => home.ids = ["p1", "p3"]);
+    compare(home._tileOf("p3"), slide.tile);
+    verify(slide.between, "p3 passes between its places");
+    compare(slide.last.x, slide.to.x);
+  }
+
+  function test_tiles_land_in_place_when_built() {
+    const home = reorderHome(["p1", "p2", "p3"], 3, {
+      "width": 0
+    });
+    home.width = 700;
+    const tile = home._tileOf("p3");
+    const first = tile.mapToItem(home, 0, 0).x;
+    for (let n = 0; n < 20; n++) {
+      wait(15);
+      compare(tile.mapToItem(home, 0, 0).x, first);
+    }
   }
 }

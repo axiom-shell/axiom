@@ -44,7 +44,7 @@ import qs.components.content.base
 // rows in view; the rows come from the ids, their sections, the column count
 // and the sections through a string, each keyed by its place (a
 // ScriptModel, which updates a kept row in place), so a fold, a search or a drop keeps every row it leaves and
-// the rows around a change glide (MotionListView); it keeps a focus ring's
+// the rows around a change glide (MotionListView); in a row a tile keeps its delegate while its id stays there and glides to its new place (a drop, a search); it keeps a focus ring's
 // width free on every side so an edge tile's ring is whole. `count` is the shown count and `total` the count before search and
 // chips narrow them (-1 unknown);
 // while `count` is 0 an EmptyState shows instead of the tiles (`emptyIcon`,
@@ -320,16 +320,28 @@ Item {
     repeater: tileRepeater
     implicitHeight: tileLayout.implicitHeight
 
-    RowLayout {
+    // A tile whose place in the row changes (a drop, a search) glides there, as the rows do
+    Row {
       id: tileLayout
 
-      width: tiles.width
       spacing: Style.cardGap
+      move: Transition {
+        enabled: Appearance.animations
+
+        NumberAnimation {
+          properties: "x,y"
+          duration: Appearance.animNormal
+          easing.type: Appearance.easing
+        }
+      }
 
       Repeater {
         id: tileRepeater
 
-        model: tiles.ids
+        // Keyed by id: a tile whose id stays in the row keeps its delegate
+        model: ScriptModel {
+          values: tiles.ids
+        }
 
         PreviewTile {
           id: tile
@@ -348,8 +360,8 @@ Item {
           readonly property string _caption: [tile.entry.origin === "builtin" ? I18n.tr("Built-in") : "", tile.entry.description, tile._hidden ? I18n.tr("Hidden") : ""].filter(part => part !== "").reduce((joined, part) => joined === "" ? part : I18n.tr("{0} · {1}", joined, part), "")
 
           // A preview tile is square (the preview box is what the width leaves over), a card as tall as its content
-          Layout.preferredWidth: root.tileWidth
-          Layout.preferredHeight: tile._card ? tile.implicitHeight : root.tileWidth
+          width: root.tileWidth
+          height: tile._card ? tile.implicitHeight : root.tileWidth
           title: tile.entry.title
           icon: tile._card ? (tile.entry.icon ?? "") : ""
           description: tile._card ? tile._caption : ""
@@ -426,10 +438,6 @@ Item {
             }
           }
         }
-      }
-
-      Item {
-        Layout.fillWidth: true
       }
     }
   }

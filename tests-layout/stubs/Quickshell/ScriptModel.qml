@@ -1,8 +1,9 @@
 import QtQuick
 
 // Stand-in for Quickshell's ScriptModel in the layout harness: a ListModel
-// rebuilt from `values` (a row each, its value under `value`); with
-// `objectProp`, rows whose key stays are kept (moved, not rebuilt) and updated in place, as Quickshell's
+// kept in step with `values` (a row each, its value under `value`): rows whose
+// key stays (`objectProp`'s value, else the value itself, compared by
+// structure) are kept (moved, not rebuilt) and updated in place, as Quickshell's
 ListModel {
   id: root
 
@@ -10,15 +11,7 @@ ListModel {
   property string objectProp: ""
 
   onValuesChanged: {
-    if (root.objectProp === "") {
-      root.clear();
-      for (const v of root.values)
-        root.append({
-          "value": v
-        });
-      return;
-    }
-    const key = v => v[root.objectProp];
+    const key = v => root.objectProp === "" ? JSON.stringify(v) : v[root.objectProp];
     const wanted = root.values.map(key);
     for (let i = root.count - 1; i >= 0; i--)
       if (!wanted.includes(key(root.get(i).value)))
