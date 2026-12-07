@@ -12,8 +12,8 @@ import qs.components.views.base
 // part of config), an entry page (docs/recipes/tool-page.md; the home and
 // its flow to the detail are EntryPage's). The home is the layouts as tiles
 // in four sections that fold (EditsManager.layoutSectionOpen: Overlay pages,
-// Menus, Screens, Tool pages), an empty one saying so, each tile previewing its layout as a
-// schematic, pages and menus dragged to reorder within their section, a
+// Menus, Screens, Tool pages), an empty one saying so, each page, menu and screen tile previewing its
+// layout as a schematic, a tool page a short card, pages and menus dragged to reorder within their section, a
 // tile's menu to duplicate, remove or hide it and a + on Overlay pages and
 // Menus to add one. An entry's id is "page:<view id>", "menu:<menu id>", "desktop",
 // "lockscreen" or "greeter" (OverlayManager.editEntryId). The open entry is
@@ -142,6 +142,7 @@ BaseView {
         "description": tool ? "" : root._countLabel(found.view.layout.modules.length),
         "section": tool ? "tools" : "pages",
         "origin": tool ? "builtin" : "mine",
+        "icon": tool ? OverlayConfig.viewIcon(found.view.type) : "",
         "hidden": hidden,
         "marked": OverlayManager.viewChanged(found.viewIndex),
         "dimmed": false,
@@ -194,34 +195,23 @@ BaseView {
     };
   }
 
-  // What a tile's preview draws: a tool page's `icon`, else a layout's
-  // `modules` with its menu `edge` and `screenBox` (read from the entry's own
+  // What a tile's preview draws: a layout's `modules` with its menu `edge` and `screenBox` (read from the entry's own
   // layout only)
   function _previewOf(id) {
     const found = root._resolve(id);
-    if (found.view && OverlayConfig.isTool(found.view.type))
-      return {
-        "icon": OverlayConfig.viewIcon(found.view.type),
-        "modules": [],
-        "edge": "",
-        "screenBox": null
-      };
     if (found.view)
       return {
-        "icon": "",
         "modules": found.view.layout.modules,
         "edge": "",
         "screenBox": null
       };
     if (found.menu)
       return {
-        "icon": "",
         "modules": found.menu.layout.modules,
         "edge": MenusConfig.isFree(found.menu) ? "" : found.menu.edge,
         "screenBox": OverlayManager.menus.screenBoxOf(found.menu)
       };
     return {
-      "icon": "",
       "modules": found.editor?.localLayout?.modules ?? [],
       "edge": "",
       "screenBox": found.editor?.localLayout ? ({
@@ -333,6 +323,7 @@ BaseView {
           "id": "tools",
           "title": I18n.tr("Tool pages"),
           "open": EditsManager.layoutSectionOpen("tools"),
+          "look": "card",
           "reorderable": true
         }
       ]
@@ -367,21 +358,11 @@ BaseView {
           // Never reaches the layout: the tile takes the click
           enabled: false
 
-          StyledIcon {
-            anchors.centerIn: parent
-            visible: preview.shown.icon !== ""
-            text: preview.shown.icon
-            size: "xl"
-          }
-
-          Loader {
+          LayoutSchematic {
             anchors.fill: parent
-            active: preview.shown.icon === ""
-            sourceComponent: LayoutSchematic {
-              modules: preview.shown.modules
-              edge: preview.shown.edge
-              screenBox: preview.shown.screenBox
-            }
+            modules: preview.shown.modules
+            edge: preview.shown.edge
+            screenBox: preview.shown.screenBox
           }
         }
       }

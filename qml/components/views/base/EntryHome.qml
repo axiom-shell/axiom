@@ -18,14 +18,15 @@ import qs.components.content.base
 // which are on, `filterToggled`) and the count. A tab marked coming soon shows
 // its tabs and an EmptyState with its `description`, nothing else of the
 // toolbar but Save and Discard. The entries are square tiles, a PreviewTile
-// each, in rows of as many columns of at least `minTileWidth` as fit: `preview`
+// each (a section with `look` "card": short card tiles, the entry's `icon`,
+// title and caption, no preview), in rows of as many columns of at least `minTileWidth` as fit: `preview`
 // is made in every tile's box (a page-tone frame) with its `entryId`, and
 // `entryAt(id)` gives what the tile shows ({ id, title, description, section,
-// origin, hidden, marked, dimmed, menuItems }; null for one being removed: its
+// origin, hidden, marked, dimmed, icon, menuItems }; null for one being removed: its
 // tile keeps what it showed until `ids` drops it; in sections such an id has
 // none, so its tile goes at once): an entry changing in place
 // updates its tile, never rebuilds it. `ids` are the shown entries in order.
-// `sections` ([{ id, title, open, reorderable, emptyText, actions }]; [] is one unnamed
+// `sections` ([{ id, title, open, reorderable, look, emptyText, actions }]; [] is one unnamed
 // section) groups them: each entry's `section` names its section, which has a
 // ListSection row (title, count) folding by click (`sectionToggled(id,
 // open)` asks for the state, the page keeps it) and, while open, its tiles;
@@ -99,14 +100,15 @@ Item {
   property var ids: []
   readonly property int count: root.ids.length
   property int total: -1
-  // [{ id, title, open, reorderable, emptyText, actions }]: the sections in
-  // order ([] one unnamed section); `open` is the fold, `emptyText` (optional)
+  // [{ id, title, open, reorderable, look, emptyText, actions }]: the sections in
+  // order ([] one unnamed section); `open` is the fold, `look` ("preview", the
+  // default, or "card": short card tiles) the look of its tiles, `emptyText` (optional)
   // the line under the title while the section is empty, `actions` ([{ id,
   // icon, tooltip, menuItems }], optional) the buttons at the row's right end
   property var sections: []
   // id -> { id, title, description, section, origin ("mine" or "builtin"),
-  // hidden, marked, dimmed, menuItems }: description is the tile's muted line,
-  // section an id of `sections`, `menuItems` optional; null for an id the data
+  // hidden, marked, dimmed, icon, menuItems }: description is the tile's muted line,
+  // section an id of `sections`, `icon` (optional) a card tile's icon, `menuItems` optional; null for an id the data
   // no longer has
   property var entryAt: id => null
   // StyledContextMenu items for a tile's right click, for an entry with no
@@ -168,7 +170,7 @@ Item {
   readonly property string _rowsKey: JSON.stringify([root.ids, root.ids.map(id => root.entryAt(id)?.section ?? ""), root.columns, root.sections, root.total])
   // Per section in order: its row ({ kind: "section", section, count }:
   // the section's id; none for no sections) then, while it is open, its tile
-  // rows ({ kind: "tiles", section, ids, start }: `start` the first tile's
+  // rows ({ kind: "tiles", section, look, ids, start }: `start` the first tile's
   // place among the section's ids); each row's `key` is its JSON as built
   readonly property var _rows: {
     const [ids, owners, columns, sections, total] = JSON.parse(root._rowsKey);
@@ -192,6 +194,7 @@ Item {
         rows.push({
           "kind": "tiles",
           "section": section.id,
+          "look": section.look ?? "preview",
           "ids": mine.slice(i, i + columns),
           "start": i
         });
@@ -276,6 +279,7 @@ Item {
       TileRow {
         ids: row.modelData.ids
         targetKind: row.modelData.section
+        look: row.modelData.look
         start: row.modelData.start
       }
     }
@@ -286,6 +290,8 @@ Item {
     id: tiles
 
     required property var ids
+    // The tiles' look: "preview" or "card" (its section's)
+    required property string look
     // The row's first tile's place among its section's shown ids
     required property int start
 
@@ -316,18 +322,22 @@ Item {
           readonly property var entry: tile._held.value
           readonly property var _menuItems: tile.entry.menuItems ?? root.menuItems
           readonly property bool _hidden: tile.entry.hidden === true
-
-          // Square: the preview box is what the width leaves over
-          Layout.preferredWidth: root.tileWidth
-          Layout.preferredHeight: root.tileWidth
-          title: tile.entry.title
+          readonly property bool _card: tiles.look === "card"
           // Built-in, description and Hidden, empty parts dropped
-          caption: [tile.entry.origin === "builtin" ? I18n.tr("Built-in") : "", tile.entry.description, tile._hidden ? I18n.tr("Hidden") : ""].filter(part => part !== "").reduce((joined, part) => joined === "" ? part : I18n.tr("{0} · {1}", joined, part), "")
+          readonly property string _caption: [tile.entry.origin === "builtin" ? I18n.tr("Built-in") : "", tile.entry.description, tile._hidden ? I18n.tr("Hidden") : ""].filter(part => part !== "").reduce((joined, part) => joined === "" ? part : I18n.tr("{0} · {1}", joined, part), "")
+
+          // A preview tile is square (the preview box is what the width leaves over), a card as tall as its content
+          Layout.preferredWidth: root.tileWidth
+          Layout.preferredHeight: tile._card ? tile.implicitHeight : root.tileWidth
+          title: tile.entry.title
+          icon: tile._card ? (tile.entry.icon ?? "") : ""
+          description: tile._card ? tile._caption : ""
+          caption: tile._card ? "" : tile._caption
           captionLines: 1
           inset: Style.space3
           previewTone: "page"
-          previewHeight: root.tileWidth - 2 * tile.inset - Widget.height - tile.captionRoom
-          preview: root.preview
+          previewHeight: tile._card ? 0 : root.tileWidth - 2 * tile.inset - Widget.height - tile.captionRoom
+          preview: tile._card ? null : root.preview
           previewProperties: ({
               "entryId": tile.modelData
             })

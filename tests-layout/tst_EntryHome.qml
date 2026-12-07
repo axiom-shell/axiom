@@ -9,8 +9,8 @@ import qs.components.views.base
 // count), the coming-soon tab, the preview made in each tile, a tile's rect
 // and focus read for an id scrolled out of view, sections (rows, folds, actions),
 // the caption's origin and hidden marks, each entry's own right-click menu,
-// a tile dragged to reorder within its section and keyed rows kept through a
-// fold and a search.
+// a tile dragged to reorder within its section, keyed rows kept through a
+// fold and a search and a card section's short tiles.
 TestCase {
   id: root
 
@@ -741,6 +741,37 @@ TestCase {
     tryVerify(() => harness.findAll(home, it => it.text === "None yet" && it.visible).length === 1);
     home.ids = ["a1", "a2", "b1"];
     tryVerify(() => harness.findAll(home, it => it.text === "None yet" && it.visible).length === 0);
+  }
+
+  function test_a_card_section_draws_short_card_tiles() {
+    const home = sectionedHome({
+      "ids": ["a1", "b1"]
+    });
+    root.entryKeys = Object.assign({}, root.entryKeys, {
+      "b1": {
+        "section": "b",
+        "icon": "build",
+        "origin": "builtin",
+        "hidden": true
+      }
+    });
+    home.sections = home.sections.map(section => section.id !== "b" ? section : Object.assign({}, section, {
+        "look": "card"
+      }));
+    waitForRendering(home);
+    tryVerify(() => tiles(home).length === 2);
+    const square = tiles(home).find(t => t.modelData === "a1");
+    const card = tiles(home).find(t => t.modelData === "b1");
+    verify(!square.card, "a preview section's tile is no card");
+    compare(square.height, home.tileWidth);
+    verify(card.card, "a card section's tile is a card");
+    compare(card.icon, "build");
+    compare(card.description, "Built-in \u00b7 Text \u00b7 Hidden");
+    compare(card.caption, "");
+    compare(card.previewHeight, 0);
+    compare(card.preview, null);
+    compare(card.height, card.implicitHeight);
+    verify(card.height < home.tileWidth, "shorter than a square");
   }
 
   function actionHome(items) {
