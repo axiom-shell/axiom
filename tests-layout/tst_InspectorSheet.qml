@@ -10,10 +10,9 @@ import qs.components.views.base
 // InspectorSheet, the in-page settings box: sits right of its `anchorRect` or
 // flips left, kept inside the parent, its y the anchor's top clamped; as tall
 // as its body up to `maxHeight`; one box that takes presses while the sheet
-// outside it passes them on; Escape and close ask to close (unless
-// `closable` is off, then Escape passes on), the pin asks to flip; docked it
-// is the host's right column; a loader that isn't wanted leaves none built.
-// Not `pinnable` (a popdown): no pin, under its anchor, a click outside closes it.
+// outside it passes them on; Escape and close ask to close; a loader that
+// isn't wanted leaves none built.
+// A `popdown`: under its anchor, a click outside closes it.
 // A body that fits shows no scroll bar; one that overflows shows it.
 TestCase {
   id: root
@@ -98,68 +97,6 @@ TestCase {
   }
 
   Component {
-    id: hostComp
-
-    Item {
-      id: host
-      property bool pinned: false
-      property alias slot: inspectorSlot
-      property alias canvas: canvasStandIn
-      property alias sheetItem: inspectorLoader.item
-      anchors.fill: parent
-
-      RowLayout {
-        anchors.fill: parent
-        spacing: 0
-
-        Rectangle {
-          id: canvasStandIn
-          Layout.fillWidth: true
-          Layout.fillHeight: true
-        }
-
-        Item {
-          id: inspectorSlot
-          visible: host.pinned
-          Layout.preferredWidth: 200
-          Layout.fillHeight: true
-        }
-      }
-
-      Loader {
-        id: inspectorLoader
-        anchors.fill: parent
-        sourceComponent: InspectorSheet {
-          pinned: host.pinned
-          dockedWidth: inspectorSlot.Layout.preferredWidth
-        }
-      }
-    }
-  }
-
-  Component {
-    id: escapeHostComp
-
-    Item {
-      property alias spy: escapeSpy
-      property alias sheetItem: inner
-      signal escaped
-      anchors.fill: parent
-      Keys.onEscapePressed: escaped()
-
-      InspectorSheet {
-        id: inner
-      }
-
-      SignalSpy {
-        id: escapeSpy
-        target: parent
-        signalName: "escaped"
-      }
-    }
-  }
-
-  Component {
     id: behindComp
 
     Item {
@@ -187,18 +124,11 @@ TestCase {
     signalName: "closeRequested"
   }
 
-  SignalSpy {
-    id: pinSpy
-    signalName: "pinRequested"
-  }
-
   function makeSheet(props) {
     harness.configure({});
     const sheet = createTemporaryObject(sheetComp, stage, props ?? {});
     closeSpy.clear();
     closeSpy.target = sheet;
-    pinSpy.clear();
-    pinSpy.target = sheet;
     verify(sheet);
     wait(50);
     return sheet;
@@ -305,13 +235,15 @@ TestCase {
     }
     compare(surfaces, 0, "no Surface above the card");
     verify(b.header.length > 0, "header row in its slot");
-    compare(root.buttons(sheet).filter(b => b.visible).length, 2, "pin and close");
+    compare(root.buttons(sheet).filter(b => b.visible).length, 1, "close");
   }
 
   function test_press_on_the_box_does_not_reach_whats_under_it() {
     harness.configure({});
     const host = createTemporaryObject(behindComp, stage);
     const sheet = harness.findAll(host, it => it.objectName === "inner")[0];
+    closeSpy.clear();
+    closeSpy.target = sheet;
     const b = root.box(sheet);
     const p = b.mapToItem(root, b.width - 3, 3);
     mouseClick(root, p.x, p.y);
@@ -319,6 +251,7 @@ TestCase {
     const out = host.mapToItem(root, 5, 5);
     mouseClick(root, out.x, out.y);
     compare(host.area.presses, 1, "outside the box");
+    compare(closeSpy.count, 0, "an outside click asks nothing");
   }
 
   function test_hover_on_the_box_does_not_reach_whats_under_it() {
@@ -357,32 +290,9 @@ TestCase {
     compare(closeSpy.count, 2, "close button");
   }
 
-  function test_pin_asks_to_flip_and_names_its_state() {
-    const sheet = makeSheet();
-    const pin = root.buttonNamed(sheet, "push_pin");
-    compare(pin.tooltipText, "Pin");
-    compare(pin.kind, "tonal");
-    pin.clicked();
-    compare(pinSpy.count, 1);
-    compare(pinSpy.signalArguments[0][0], true);
-    sheet.pinned = true;
-    compare(pin.tooltipText, "Unpin");
-    compare(pin.kind, "primary");
-    pin.clicked();
-    compare(pinSpy.signalArguments[1][0], false);
-  }
-
-  function test_unpinnable_has_no_pin() {
+  function test_popdown_sits_under_its_anchor() {
     const sheet = makeSheet({
-      "pinnable": false
-    });
-    compare(root.buttonNamed(sheet, "push_pin").visible, false, "no pin");
-    compare(root.buttons(sheet).filter(b => b.visible).length, 1, "close only");
-  }
-
-  function test_unpinnable_sits_under_its_anchor() {
-    const sheet = makeSheet({
-      "pinnable": false,
+      "popdown": true,
       "anchorRect": Qt.rect(100, 50, 40, 40)
     });
     const b = root.box(sheet);
@@ -390,26 +300,26 @@ TestCase {
     compare(b.y, 50 + 40 + Widget.spacing, "y is the anchor's bottom and a gap");
   }
 
-  function test_unpinnable_keeps_to_the_right_edge() {
+  function test_popdown_keeps_to_the_right_edge() {
     const sheet = makeSheet({
-      "pinnable": false,
+      "popdown": true,
       "anchorRect": Qt.rect(500, 50, 40, 40)
     });
     const b = root.box(sheet);
     compare(b.x + b.width, 540, "right edges aligned");
     const edge = makeSheet({
-      "pinnable": false,
+      "popdown": true,
       "anchorRect": Qt.rect(590, 50, 40, 40)
     });
     const e = root.box(edge);
     compare(e.x + e.width, 600 - Widget.spacing, "kept inside");
   }
 
-  function test_click_outside_an_unpinnable_closes_it() {
+  function test_click_outside_a_popdown_closes_it() {
     harness.configure({});
     const host = createTemporaryObject(behindComp, stage);
     const sheet = harness.findAll(host, it => it.objectName === "inner")[0];
-    sheet.pinnable = false;
+    sheet.popdown = true;
     closeSpy.clear();
     closeSpy.target = sheet;
     const b = root.box(sheet);
@@ -422,23 +332,9 @@ TestCase {
     compare(host.area.presses, 0, "taken");
   }
 
-  function test_click_outside_an_unclosable_popdown_passes() {
-    harness.configure({});
-    const host = createTemporaryObject(behindComp, stage);
-    const sheet = harness.findAll(host, it => it.objectName === "inner")[0];
-    sheet.pinnable = false;
-    sheet.closable = false;
-    closeSpy.clear();
-    closeSpy.target = sheet;
-    const out = host.mapToItem(root, 5, 5);
-    mouseClick(root, out.x, out.y);
-    compare(closeSpy.count, 0, "no closeRequested");
-    compare(host.area.presses, 1, "reaches what lies under the sheet");
-  }
-
-  function test_escape_closes_an_unpinnable() {
+  function test_escape_closes_a_popdown() {
     const sheet = makeSheet({
-      "pinnable": false
+      "popdown": true
     });
     sheet.forceActiveFocus();
     keyClick(Qt.Key_Escape);
@@ -450,19 +346,6 @@ TestCase {
     verify(!sheet.activeFocus);
   }
 
-  function test_not_closable_has_no_close_and_escape_passes_on() {
-    harness.configure({});
-    const host = createTemporaryObject(escapeHostComp, stage);
-    host.sheetItem.closable = false;
-    closeSpy.clear();
-    closeSpy.target = host.sheetItem;
-    compare(root.buttonNamed(host.sheetItem, "close").visible, false, "no close button");
-    host.sheetItem.forceActiveFocus();
-    keyClick(Qt.Key_Escape);
-    compare(closeSpy.count, 0, "no closeRequested");
-    compare(host.spy.count, 1, "reaches the parent's Keys");
-  }
-
   function test_not_built_while_not_wanted() {
     harness.configure({});
     const loader = createTemporaryObject(loaderComp, stage);
@@ -471,22 +354,5 @@ TestCase {
     tryVerify(() => loader.item !== null);
     loader.shown = false;
     compare(loader.item, null);
-  }
-
-  function test_docked_is_the_hosts_right_column() {
-    harness.configure({});
-    const host = createTemporaryObject(hostComp, stage);
-    const b = root.box(host.sheetItem);
-    verify(!host.slot.visible, "slot hidden");
-    host.pinned = true;
-    tryVerify(() => host.slot.visible);
-    tryVerify(() => host.slot.mapToItem(host, 0, 0).x === b.x);
-    const r = host.slot.mapToItem(host, 0, 0);
-    compare(b.y, r.y, "y");
-    compare(b.width, host.slot.width, "width");
-    compare(b.height, host.slot.height, "height");
-    host.pinned = false;
-    verify(!host.slot.visible, "slot hidden again");
-    tryCompare(host.canvas, "width", host.width);
   }
 }

@@ -2436,6 +2436,24 @@ TestCase {
     verify(CustomWidgetData.fitZoom([8, 2], 100, 150, 400) < CustomWidgetData.fitZoom([2, 2], 100, 150, 400), "a wider module is drawn smaller");
   }
 
+  function test_cards_of() {
+    compare(CustomWidgetData.cardsOf({
+      "slots": ["text"],
+      "actions": ["click"],
+      "colors": [
+        {}
+      ],
+      "lookOrder": ["size"]
+    }), ["general", "shows", "runs", "colors", "look"], "every part");
+    compare(CustomWidgetData.cardsOf({
+      "slots": [],
+      "actions": [],
+      "colors": [],
+      "lookOrder": []
+    }), ["general"], "none");
+    compare(CustomWidgetData.cardsOf(null), ["general"], "no kind");
+  }
+
   function test_lock_issues() {
     compare(CustomWidgetData.lockIssues(null), []);
     compare(CustomWidgetData.lockIssues({

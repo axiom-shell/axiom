@@ -2322,6 +2322,22 @@ QtObject {
     return out;
   }
 
+  // The element sheet's cards a kind shows (CustomWidgetsConfig.elementKind),
+  // in order: "general" always, "shows" with text slots, "runs" with actions,
+  // "colors" with colours, "look" with look options. ["general"] for no kind
+  function cardsOf(kind) {
+    const cards = ["general"];
+    if ((kind?.slots ?? []).length > 0)
+      cards.push("shows");
+    if ((kind?.actions?.length ?? 0) > 0)
+      cards.push("runs");
+    if ((kind?.colors?.length ?? 0) > 0)
+      cards.push("colors");
+    if ((kind?.lookOrder?.length ?? 0) > 0)
+      cards.push("look");
+    return cards;
+  }
+
   // The text Copy puts on the clipboard: T30's wrapper around `definition`
   // without its id (the new owner's list gives it one), as JSON
   function exportOf(definition) {

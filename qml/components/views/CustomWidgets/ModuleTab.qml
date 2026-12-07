@@ -12,7 +12,7 @@ import qs.components.views.base
 // move, resize from any side, push, box-select, guides, undo). Its header row
 // holds the screen chips (Base, a tab per screen, "+": they scroll sideways in
 // the room left); the selected screen's chip carries a caret and opens one
-// popdown under it (name, base, Show when, Duplicate, Move, Remove; not pinned;
+// popdown under it (name, base, Show when, Duplicate, Move, Remove;
 // it closes on Close, Escape or a click outside, and the canvas gets its keys
 // back); Module settings and Add element sit at the row's right end. The module's box fits
 // the elements of every layer; the base is drawn dimmed under a screen being
@@ -104,7 +104,7 @@ Item {
     label: "screen popdown"
 
     sourceComponent: InspectorSheet {
-      pinnable: false
+      popdown: true
       maxWidth: Style.columnTarget
       title: I18n.tr("Screen")
       // The selected chip's place; the width, the room, the strip's scroll and the tab's x are read so a resize or the chips scrolling re-reads it

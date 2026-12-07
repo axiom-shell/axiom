@@ -14,9 +14,11 @@ import qs.components.views.base
 // one row), its text fields (Shows: a ValueField per slot of its kind), the
 // actions it runs and when they can (Enabled), its colours (a ColorField
 // each) and its look (the rest of its kind's options,
-// CustomWidgetsConfig.elementKinds). The cards are in two columns at the
-// sheet's width (GroupColumns); the header above and "More in Help" under
-// them are full width.
+// CustomWidgetsConfig.elementKinds). The cards it shows are
+// `CustomWidgetData.cardsOf(kind)` (each card's `visible` reads its key there:
+// a new card needs one), which also sets the sheet's width: two columns
+// (GroupColumns) for more than one card, else one; the header above and "More
+// in Help" under them are full width.
 ColumnLayout {
   id: root
 
@@ -26,6 +28,7 @@ ColumnLayout {
   readonly property var grid: root.editor.elements
   readonly property var element: root.editor.element
   readonly property var kind: CustomWidgetsConfig.elementKind(root.element?.type ?? "")
+  readonly property var cards: CustomWidgetData.cardsOf(root.kind)
   readonly property string elementKey: root.element ? root.editor.selectedId + "/" + root.editor.viewIndex + "/" + root.element.id : ""
 
   // The titles of an element's triggers ("On press", "On change"…): every
@@ -195,7 +198,7 @@ ColumnLayout {
         }
 
         FieldGroup {
-          visible: (root.kind?.slots ?? []).length > 0
+          visible: root.cards.includes("shows")
           Layout.fillWidth: true
           title: I18n.tr("Shows")
           headerExtras: TipIcon {
@@ -224,7 +227,7 @@ ColumnLayout {
         }
 
         FieldGroup {
-          visible: (root.kind?.actions.length ?? 0) > 0
+          visible: root.cards.includes("runs")
           Layout.fillWidth: true
           title: I18n.tr("Runs")
           headerExtras: TipIcon {
@@ -265,7 +268,7 @@ ColumnLayout {
         }
 
         FieldGroup {
-          visible: (root.kind?.colors.length ?? 0) > 0
+          visible: root.cards.includes("colors")
           Layout.fillWidth: true
           title: I18n.tr("Colors")
           headerExtras: TipIcon {
@@ -300,7 +303,7 @@ ColumnLayout {
         }
 
         FieldGroup {
-          visible: (root.kind?.lookOrder.length ?? 0) > 0
+          visible: root.cards.includes("look")
           Layout.fillWidth: true
           title: I18n.tr("Look")
 
