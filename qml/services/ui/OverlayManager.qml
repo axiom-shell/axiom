@@ -19,7 +19,8 @@ import qs.services.apps
 // screen LockManager's), the selected
 // page, and each overlay's room (for the canvas's "fits" line). The
 // selected page's modules are edited through `layout` (GridEditor, which
-// also holds the selected module).
+// also holds the selected module). The Layouts page's view state is
+// `layoutsPage`: its open entry is `editEntryId`.
 QtObject {
   id: root
 
@@ -173,6 +174,53 @@ QtObject {
     GreeterManager.editor.ensureLoaded();
   }
 
+  // The entry the editor shows, by id: "page:<view id>", "menu:<menu id>",
+  // or "desktop", "lockscreen", "greeter"; "" when the selection names
+  // nothing (drafts not loaded, no menus)
+  readonly property string editEntryId: {
+    const target = root.editTarget;
+    if (target === "page")
+      return root.localViews?.[root.selectedViewIndex] ? "page:" + root.localViews[root.selectedViewIndex].id : "";
+    if (target === "menu")
+      return root.menus.localMenus?.[root.menus.selectedMenuIndex] ? "menu:" + root.menus.localMenus[root.menus.selectedMenuIndex].id : "";
+    return target;
+  }
+
+  // Selects an entry by its id (editEntryId's inverse), through the
+  // edit verbs; an unknown id selects nothing
+  function editEntry(id) {
+    const [kind, key] = id.split(/:(.*)/);
+    const page = kind === "page" ? (root.localViews?.findIndex(view => view.id === key) ?? -1) : -1;
+    const menu = kind === "menu" ? (root.menus.localMenus?.findIndex(item => item.id === key) ?? -1) : -1;
+    if (page >= 0)
+      root.editPage(page);
+    else if (menu >= 0)
+      root.editMenu(menu);
+    else if (kind === "desktop")
+      root.editDesktop();
+    else if (kind === "lockscreen")
+      root.editLockscreen();
+    else if (kind === "greeter")
+      root.editGreeter();
+  }
+
+  // The Layouts page's view state (its open entry is the editor's selection)
+  readonly property EntryPageState layoutsPage: EntryPageState {
+    detailId: root.editEntryId
+    selectEntry: id => root.editEntry(id)
+    sortBy: "manual"
+  }
+
+  // Opens the detail of what the editor edits (loading the drafts first),
+  // or the home when it edits nothing
+  function openEditedDetail() {
+    root.loadLayouts();
+    if (root.editEntryId !== "")
+      root.layoutsPage.openDetail(root.editEntryId, null);
+    else
+      root.layoutsPage.closeDetail();
+  }
+
   // -- Links to a page (`x-link`'s and `x-links`' `page`) --
 
   // A page link is a view type ("Themes"), or the layouts editor on what it
@@ -242,22 +290,15 @@ QtObject {
     if (page === "CustomWidgets" && target !== "") {
       CustomWidgetsManager.editor.ensureLoaded();
       CustomWidgetsManager.page.openDetail(target, null);
-    } else if (page === "Layouts" && target === "lockscreen")
-      root.editLockscreen();
-    else if (page === "Layouts" && target === "greeter")
-      root.editGreeter();
-    else if (page === "Layouts" && target === "desktop")
-      root.editDesktop();
-    else if (target !== "" && page === "BarEditor")
+    } else if (page === "Layouts" && target !== "") {
+      root.loadLayouts();
+      root.layoutsPage.openDetail(target, null);
+    } else if (target !== "" && page === "BarEditor")
       BarManager.showBarField(target);
     ShellManager.followLink(link.split(":")[0]);
   }
 
-  // The pages, or the menus, keeping what was selected in each
-  function editPages() {
-    root._editTarget = "page";
-  }
-
+  // The menus, keeping the one selected before
   function editMenus() {
     root._editTarget = "menu";
   }
@@ -525,6 +566,7 @@ QtObject {
       root.editMenu(target.index);
     else
       root.editPage(target.index);
+    root.openEditedDetail();
     ShellManager.followLink("Layouts");
   }
 
@@ -556,6 +598,7 @@ QtObject {
     ])[key];
     BarManager.updateWidgetProperty(zone, index, key, value);
     root.editMenu(root.menus.selectedMenuIndex);
+    root.openEditedDetail();
     ShellManager.followLink("Layouts");
   }
 

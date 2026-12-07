@@ -446,6 +446,7 @@ Singleton {
     // Opens the layouts editor on the menus
     function edit(): void {
       OverlayManager.editMenus();
+      OverlayManager.openEditedDetail();
       ShellManager.openOverlayPage("Layouts");
     }
 
