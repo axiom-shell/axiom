@@ -10,7 +10,7 @@ import qs.components.views.base
 // and focus read for an id scrolled out of view, sections (rows, folds, actions),
 // the caption's origin and hidden marks, each entry's own right-click menu,
 // a tile dragged to reorder within its section, keyed rows kept through a
-// fold and a search, a card section's short tiles, the eye and grip shown
+// fold, a search and a drop, a card section's short tiles, the eye and grip shown
 // under the pointer, the jump strip and the count while narrowed, a row an
 // unfold adds landing under its header.
 TestCase {
@@ -702,6 +702,40 @@ TestCase {
       const row = list.itemAtIndex(i);
       verify(row.y >= above.y + above.height + list.spacing - 0.5, "row " + i + " at " + row.y + ", under row " + (i - 1) + " ending at " + (above.y + above.height));
     }
+  }
+
+  function test_a_drop_keeps_the_rows_it_changes() {
+    const home = reorderHome(["p1", "p2", "p3", "p4", "p5"], 3);
+    waitForRendering(home);
+    const list = harness.findAll(home, it => it.displaced !== undefined && it.contentItem !== undefined)[0];
+    wait(50);
+    const first = list.itemAtIndex(1);
+    const second = list.itemAtIndex(2);
+    home.ids = ["p4", "p1", "p2", "p3", "p5"];
+    let minOpacity = 1;
+    for (let n = 0; n < 30; n++) {
+      for (const child of list.contentItem.children)
+        if (child.modelData !== undefined)
+          minOpacity = Math.min(minOpacity, child.opacity);
+      wait(15);
+    }
+    wait(Appearance.animNormal);
+    compare(list.itemAtIndex(1), first);
+    compare(list.itemAtIndex(2), second);
+    compare(minOpacity, 1, "no row faded");
+    compare(list.itemAtIndex(1).modelData.ids, ["p4", "p1", "p2"]);
+    compare(list.itemAtIndex(2).modelData.ids, ["p3", "p5"]);
+  }
+
+  function test_a_count_change_keeps_the_section_row() {
+    const home = sectionedHome();
+    waitForRendering(home);
+    tryCompare(sectionRows(home), "length", 2);
+    const held = sectionRows(home)[0];
+    home.ids = ["a1", "b1", "b2"];
+    wait(Appearance.animNormal + 50);
+    compare(sectionRows(home)[0], held);
+    compare(held.count, 1);
   }
 
   function test_folding_a_section_keeps_the_tiles_below() {

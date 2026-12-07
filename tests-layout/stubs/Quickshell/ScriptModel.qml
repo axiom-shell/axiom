@@ -2,7 +2,7 @@ import QtQuick
 
 // Stand-in for Quickshell's ScriptModel in the layout harness: a ListModel
 // rebuilt from `values` (a row each, its value under `value`); with
-// `objectProp`, rows whose key stays are kept (moved, not rebuilt), as Quickshell's
+// `objectProp`, rows whose key stays are kept (moved, not rebuilt) and updated in place, as Quickshell's
 ListModel {
   id: root
 
@@ -33,8 +33,14 @@ ListModel {
         root.insert(i, {
           "value": v
         });
-      else if (at > i)
-        root.move(at, i, 1);
+      else {
+        if (at > i)
+          root.move(at, i, 1);
+        if (JSON.stringify(root.get(i).value) !== JSON.stringify(v))
+          root.set(i, {
+            "value": v
+          });
+      }
     }
   }
 }

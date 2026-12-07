@@ -42,8 +42,8 @@ import qs.components.content.base
 // `origin` of "builtin"), the description and "Hidden" (`hidden`, which also
 // dims the tile), empty parts dropped. One ListView of rows builds only the
 // rows in view; the rows come from the ids, their sections, the column count
-// and the sections through a string, each keyed by what it shows (a
-// ScriptModel), so a fold or a search keeps every row it leaves as it was and
+// and the sections through a string, each keyed by its place (a
+// ScriptModel, which updates a kept row in place), so a fold, a search or a drop keeps every row it leaves and
 // the rows around a change glide (MotionListView); it keeps a focus ring's
 // width free on every side so an edge tile's ring is whole. `count` is the shown count and `total` the count before search and
 // chips narrow them (-1 unknown);
@@ -179,7 +179,7 @@ Item {
   // Per section in order: its row ({ kind: "section", section, count }:
   // the section's id; none for no sections) then, while it is open, its tile
   // rows ({ kind: "tiles", section, look, ids, start }: `start` the first tile's
-  // place among the section's ids); each row's `key` is its JSON as built
+  // place among the section's ids); each row's `key` is its place (kind, section, `start`): a row whose tiles or count change keeps its delegate and updates in place
   readonly property var _rows: {
     const [ids, owners, columns, sections, total] = JSON.parse(root._rowsKey);
     const rows = [];
@@ -208,7 +208,7 @@ Item {
         });
     }
     for (const row of rows)
-      row.key = JSON.stringify(row);
+      row.key = JSON.stringify([row.kind, row.section, row.start ?? 0]);
     return rows;
   }
 
