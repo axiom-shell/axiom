@@ -58,7 +58,8 @@ TestCase {
   }
 
   // The canvas's header row as the Module tab builds it: a chips stand-in
-  // (a Flickable, as ScreenStrip) in `extras`, two tools
+  // (a Flickable holding SegmentTabs and "+", as ScreenStrip) in `extras`,
+  // two tools
   Component {
     id: rowComp
 
@@ -103,16 +104,28 @@ TestCase {
             contentWidth: 600
             contentHeight: 30
             clip: true
+
+            SegmentTabs {
+              count: 2
+              current: 1
+              labelAt: i => ["Base", "front"][i]
+
+              SegmentButton {
+                iconText: "add"
+              }
+            }
           }
         }
 
         tools: [
           FlatIconButton {
             iconText: "settings"
+            size: Widget.height
           },
           StyledTextButton {
             text: "Add element"
             iconText: "add"
+            implicitHeight: Widget.height
           }
         ]
       }
@@ -142,7 +155,7 @@ TestCase {
     const header = harness.findAll(layer, it => it.extrasRoom !== undefined && it.leadingTools !== undefined)[0];
     const title = harness.findAll(header, it => it.text === "Module" && it.truncated !== undefined)[0];
     const chips = harness.findAll(layer, it => it.objectName === "chips")[0];
-    const buttons = harness.findAll(header, it => it.iconText !== undefined && it.tooltipText !== undefined && ["settings", "add"].includes(it.iconText));
+    const buttons = harness.findAll(header, it => it.iconText !== undefined && it.tooltipText !== undefined && (it.iconText === "settings" || it.text === "Add element"));
     verify(header && title && chips);
     compare(buttons.length, 2, "the row's buttons");
     const chrome = layer.width - header.width;
@@ -158,7 +171,7 @@ TestCase {
     verify(place(chips, "x") >= place(title, "x") + title.width - 0.5, "chips after the title");
     const firstTool = buttons.find(b => b.iconText === "settings");
     verify(place(chips, "x") < place(firstTool, "x"), "chips before the tools");
-    const last = buttons.find(b => b.iconText === "add");
+    const last = buttons.find(b => b.text === "Add element");
     verify(Math.abs(place(last, "x") + last.width - header.width) <= 1, `last tool at the right end ${place(last, "x") + last.width} of ${header.width}`);
     compare(header.extrasRoom, header.width - fixed, "extrasRoom at the wide host");
     // narrow: one 60 px chip left, every button whole and apart
@@ -184,5 +197,27 @@ TestCase {
     for (const b of buttons)
       compare(b.width, b.implicitWidth, `whole ${b.iconText}`);
     verify(title.width < title.implicitWidth, "title gave way");
+  }
+
+  // Every control of the row (each chip, the "+", the settings and Add
+  // element buttons) is one control height and centred on the title
+  function test_header_row_controls_share_one_height() {
+    const layer = createTemporaryObject(rowComp, root);
+    verify(layer);
+    waitForRendering(layer);
+    const header = harness.findAll(layer, it => it.extrasRoom !== undefined && it.leadingTools !== undefined)[0];
+    const title = harness.findAll(header, it => it.text === "Module" && it.truncated !== undefined)[0];
+    const chips = harness.findAll(layer, it => it.objectName === "chips")[0];
+    verify(header && title && chips);
+    const segments = harness.findAll(chips, it => it instanceof SegmentButton);
+    compare(segments.length, 3, "two chips and the plus");
+    const tools = harness.findAll(header, it => it.tooltipText !== undefined && (it.iconText === "settings" || it.text === "Add element"));
+    compare(tools.length, 2, "the tools");
+    const centre = b => b.mapToItem(header, 0, b.height / 2).y;
+    const titleCentre = title.mapToItem(header, 0, title.height / 2).y;
+    for (const b of segments.concat(tools)) {
+      compare(b.height, Widget.height, `${b.text || b.iconText} height`);
+      verify(Math.abs(centre(b) - titleCentre) <= 0.5, `${b.text || b.iconText} centre ${centre(b)} against the title's ${titleCentre}`);
+    }
   }
 }

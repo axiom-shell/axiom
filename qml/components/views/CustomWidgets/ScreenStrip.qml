@@ -8,9 +8,9 @@ import qs.components.reusable
 // Custom widgets page, Module tab: the layers being edited. SegmentTabs of
 // "Base" and a tab per screen (the first whose condition holds is drawn over
 // the base; the selected screen's tab carries a caret and opens the host's
-// popdown), then "+", which adds a blank screen and selects it at once. One
-// line that scrolls sideways in its own space: in its host's row it is the
-// only part that shrinks.
+// popdown), then "+" as its last segment (never a tab), which adds a blank
+// screen and selects it at once. One line that scrolls sideways in its own
+// space: in its host's row it is the only part that shrinks.
 Flickable {
   id: root
 
@@ -48,10 +48,10 @@ Flickable {
 
     // A blank screen over the base, named "Screen n", its Name focused: it is
     // shown by a Go to action until its condition is set
-    SquareIconButton {
+    SegmentButton {
       iconText: "add"
       tooltipText: I18n.tr("Add a screen")
-      enabled: root.editor.selected !== null
+      available: root.editor.selected !== null
       onClicked: {
         root.editor.addView(I18n.tr("Screen {0}", root.views.length + 1));
         root.editor.focusScreenName = true;

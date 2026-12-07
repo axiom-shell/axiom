@@ -330,6 +330,7 @@ GridDragLayer {
         FlatIconButton {
           id: moduleSettingsButton
           iconText: "settings"
+          size: Widget.height
           tooltipText: I18n.tr("Module settings")
           Layout.minimumWidth: moduleSettingsButton.implicitWidth
           onClicked: CustomWidgetsManager.page.openInspector("module")
@@ -338,6 +339,7 @@ GridDragLayer {
           id: addElementButton
           iconText: "add"
           text: I18n.tr("Add element")
+          implicitHeight: Widget.height
           onClicked: CustomWidgetsManager.page.openInspector("library")
         }
       ]

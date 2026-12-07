@@ -237,7 +237,7 @@ TestCase {
     compare(toggles.length, 1);
   }
 
-  // The entry tabs are default-height segment buttons (not shortened) showing their label whole
+  // The entry tabs are segment buttons of the control height showing their label whole
   function test_entry_tabs_default_height() {
     const tabs = createTemporaryObject(tabsComp, root, {
       "width": 400
@@ -246,8 +246,7 @@ TestCase {
     const buttons = Array.prototype.filter.call(tabs.children, c => c instanceof SegmentButton);
     compare(buttons.length, 3);
     for (const b of buttons) {
-      verify(b.height >= Widget.height, `tab ${b.text} is ${b.height}, under ${Widget.height}`);
-      compare(b.height, buttons[0].height);
+      compare(b.height, Widget.height, `tab ${b.text}`);
     }
     for (const t of harness.texts(tabs))
       verify(!t.truncated, `"${t.text}" is elided`);

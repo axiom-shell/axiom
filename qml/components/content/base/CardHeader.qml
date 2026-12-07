@@ -105,7 +105,7 @@ Item {
       size: "sm"
       tip: root.help
       tipWidth: Widget.textPx(320)
-      tone: helpIcon.hovered ? "accent" : "faint"
+      tone: helpIcon.hovered ? "accent" : "muted"
     }
 
     RowLayout {
