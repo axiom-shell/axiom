@@ -118,8 +118,6 @@ QtObject {
   // The sample the edited layer is previewed with, as JSON text to edit
   readonly property string sampleText: root.previewSampleSource === null ? "{}" : JSON.stringify(root.previewSampleSource, null, 2)
   readonly property var previewSampleSource: root.pageShown ? CustomWidgetData.sampleForView(root.selected, root.viewIndex, root.seen, CustomWidgetsManager.fields[root.selectedId] ?? null) : null
-  // Where it comes from: "saved", "live" or "none"
-  readonly property string sampleSource: root.pageShown ? CustomWidgetData.sampleSource(root.selected, root.viewIndex, root.seen, CustomWidgetsManager.fields[root.selectedId] ?? null) : "none"
 
   // -- Actions (the definition's actions.items; elements and the bar pick one by id) --
 
@@ -296,11 +294,6 @@ QtObject {
   // when another definition is selected
   property var actionLog: []
 
-  // Test mode (D2): the module's preview runs its actions and Entries
-  // for real, against the real commands. Never saved; off each time the
-  // page shows and for each definition
-  property bool testMode: false
-
   // The page's tab: 0 data, 1 bar, 2 module, 3 help (selectTab)
   property int tab: 0
   // The Help section open (a task: "task-bar", "task-button", "task-color",
@@ -329,7 +322,6 @@ QtObject {
 
   // While the page shows, the selected definition runs
   property bool pageShown: false
-  onPageShownChanged: root.testMode = false
 
   // Loads the draft unless it holds unsaved edits (the page is rebuilt
   // whenever the overlay reopens). Where the editor was (definition, screen,
@@ -377,7 +369,6 @@ QtObject {
     root.editingAction = "";
     root.focusAction = "";
     root.viewIndex = -1;
-    root.testMode = false;
     root.seen = {};
     root.seenStates = [];
     root.elements.clearSelection();

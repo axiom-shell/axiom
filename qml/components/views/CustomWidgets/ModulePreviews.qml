@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import Quickshell
 import qs.config
 import qs.services.apps
 import qs.services.ui
@@ -12,17 +11,17 @@ import qs.components.content.parts.custom
 
 // Custom widgets page, Module tab: the previews, floating over the canvas's
 // top-right corner (the canvas's well, through ElementEditorLayout's
-// `cornerContent`): one card holding a header line (what the previews draw
-// with, Keep, the Test actions chip, the fold button) and the module as it's
-// drawn at the size picked from the chips (Placed, the size the widget sits at
-// on a page, first while it is on one; then Popout, the design size, and the
-// sizes a page may give it), zoomed into the card's room. Folded, only a small
-// button is built and the canvas under the corner stays reachable. Test mode
-// makes the shown size live, with its actions on, and the log of what it ran
-// under it; the header never moves. The previews draw the edited screen's
-// sample (CustomWidgetsEditor.previewFields). The card takes presses and hover
-// itself (`takesInput`), so none reach the canvas under it. The fold and
-// the picked size are EditsManager's, kept across restarts.
+// `cornerContent`): one card holding a header line (the title, the fold
+// button) and the module as it's drawn at the size picked from the chips
+// (Placed, the size the widget sits at on a page, first while it is on one;
+// then Popout, the design size, and the sizes a page may give it), zoomed into
+// the card's room. Folded, only a small button is built and the canvas under
+// the corner stays reachable. The preview is always live: the widget's own
+// output, its actions and Entries on, and the log of what it ran under it; the
+// header never moves. Before the script's first output it draws the edited
+// screen's sample (CustomWidgetsEditor.previewFields). The card takes presses
+// and hover itself (`takesInput`), so none reach the canvas under it. The fold
+// and the picked size are EditsManager's, kept across restarts.
 Item {
   id: root
 
@@ -37,11 +36,9 @@ Item {
   readonly property var noSample: ({
       "noSample": true
     })
-  // The live output the test preview draws (null before the script's first
-  // output: the previewed sample then)
+  // The live output the preview draws (null before the script's first output:
+  // `previewFields` then)
   readonly property var liveFields: CustomWidgetsManager.fields[root.editor.selectedId] ?? null
-  // Why the live sample can't be kept (its count or size limit), or ""
-  readonly property string keepReason: root.editor.keepRefused === "count" ? I18n.tr("{0} samples are kept: remove one first", root.editor.sampleLimits.entries) : root.editor.keepRefused === "size" ? I18n.tr("The samples are over {0} KB: remove one first", root.editor.sampleLimits.bytes / 1024) : ""
   // The size the widget is placed at on a page (null: on none)
   readonly property var placedSize: root.editor.placedSize(root.editor.selectedIndex)
   // The size chips: Placed while the widget is on a page, then the popout at
@@ -128,38 +125,8 @@ Item {
             text: I18n.tr("Previews")
             role: "label"
           }
-          StatusChip {
-            Layout.alignment: Qt.AlignVCenter
-            text: root.editor.sampleSource === "saved" ? I18n.tr("Previewing: saved") : root.editor.sampleSource === "live" ? I18n.tr("Previewing: live") : I18n.tr("Previewing: none")
-            tone: root.editor.sampleSource === "saved" ? "success" : root.editor.sampleSource === "live" ? "info" : "neutral"
-          }
-          // Keeps the live sample as the edited screen's
-          StyledTextButton {
-            visible: root.editor.sampleSource === "live"
-            Layout.alignment: Qt.AlignVCenter
-            implicitHeight: Widget.height
-            kind: "text"
-            enabled: root.editor.liveSample !== null && root.keepReason === ""
-            iconText: "bookmark_add"
-            text: I18n.tr("Keep")
-            tooltipText: root.keepReason
-            onClicked: root.editor.keepSample()
-          }
           Item {
             Layout.fillWidth: true
-          }
-          // Test mode: not saved, off each time the page opens
-          ToggleChip {
-            Layout.alignment: Qt.AlignVCenter
-            text: I18n.tr("Test actions")
-            checked: root.editor.testMode
-            onToggled: root.editor.testMode = !root.editor.testMode
-          }
-          StatusChip {
-            visible: root.editor.testMode
-            Layout.alignment: Qt.AlignVCenter
-            text: I18n.tr("Runs real commands")
-            tone: "warning"
           }
           SquareIconButton {
             iconText: "expand_less"
@@ -181,11 +148,10 @@ Item {
             onPicked: i => EditsManager.setPreviewPick(root.previews[i].key)
           }
 
-          // A module card sits on the overlay's page colour, as on a real page. In
-          // test mode the same preview is live: its actions and Entries on (they
-          // run the real commands), the live output, the screen a Go to action chose
+          // A module card sits on the overlay's page colour, as on a real page.
+          // The preview is live: its actions and Entries on (they run the real
+          // commands), the live output, the screen a Go to action chose
           ZoomFrame {
-            id: preview
             Layout.preferredWidth: GridPlacement.span(root.picked.size[0], root.card) * root.zoom
             Layout.preferredHeight: GridPlacement.span(root.picked.size[1], root.card) * root.zoom
             naturalWidth: GridPlacement.span(root.picked.size[0], root.card)
@@ -196,36 +162,21 @@ Item {
               anchors.fill: parent
               tone: "page"
 
-              HoverHandler {
-                id: previewHover
-              }
-              LazyLoader {
-                active: previewHover.hovered && !root.editor.testMode
-                StyledToolTip {
-                  target: preview
-                  text: I18n.tr("Turn on Test actions to click")
-                }
-              }
-
               CustomLayout {
                 anchors.fill: parent
                 anchors.margins: Widget.cardPadding
                 definition: root.definition
-                fields: root.editor.testMode ? (root.liveFields ?? root.editor.previewFields ?? root.noSample) : (root.editor.previewFields ?? root.noSample)
+                fields: root.liveFields ?? root.editor.previewFields ?? root.noSample
                 history: CustomWidgetsManager.history[root.editor.selectedId] ?? ({})
-                actionsEnabled: root.editor.testMode
-                keysHost: root.editor.testMode
-                viewIndex: root.editor.testMode && root.liveFields ? CustomWidgetData.pickView(root.definition?.module, root.liveFields, CustomWidgetsManager.viewChoices[root.editor.selectedId] ?? null).index : root.editor.viewIndex
+                keysHost: true
+                viewIndex: root.liveFields ? CustomWidgetData.pickView(root.definition?.module, root.liveFields, CustomWidgetsManager.viewChoices[root.editor.selectedId] ?? null).index : root.editor.viewIndex
               }
             }
           }
 
-          // What the test ran, under the preview, in a box that scrolls (built
-          // only in test mode)
+          // What the preview ran, under it, in a box that scrolls
           StreamedLoader {
             id: logLoader
-            wanted: root.editor.testMode
-            visible: root.editor.testMode
             label: "previews log"
             Layout.fillWidth: true
             // Its width is the box's: its implicit width would feed body's back

@@ -2501,44 +2501,6 @@ TestCase {
     compare(CustomWidgetData.freeName("cpu", ["cpu 2"]), "cpu", "a gap elsewhere is no clash");
   }
 
-  function test_sample_source() {
-    const module = {
-      "views": [
-        {
-          "id": "a",
-          "when": {
-            "key": "state",
-            "test": "is",
-            "values": ["playing"]
-          }
-        },
-        {
-          "id": "e",
-          "when": {
-            "key": "error",
-            "test": "set"
-          }
-        }
-      ]
-    };
-    const def = {
-      "module": module,
-      "samples": {
-        "a": {
-          "state": "playing"
-        }
-      }
-    };
-    compare(CustomWidgetData.sampleSource(def, 0, {}, null), "saved");
-    compare(CustomWidgetData.sampleSource(def, 1, {
-      "e": {
-        "error": "x"
-      }
-    }, null), "live", "seen is live");
-    compare(CustomWidgetData.sampleSource(def, 1, {}, null), "none");
-    compare(CustomWidgetData.sampleSource(def, -1, {}, null), "none");
-  }
-
   function test_fit_zoom() {
     compare(CustomWidgetData.fitZoom([4, 4], 100, 10000, 10000), 1, "never past full size");
     verify(CustomWidgetData.fitZoom([4, 4], 100, 50, 10000) < 1, "narrow: smaller");

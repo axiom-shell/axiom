@@ -2468,17 +2468,6 @@ QtObject {
     return (list ?? []).concat([entry]).slice(-cap);
   }
 
-  // Where the sample a screen (-1: none) is previewed with comes from, as
-  // sampleForView picks it: "saved" (kept in the definition), "live" (the
-  // last one seen, or the output now) or "none"
-  function sampleSource(definition, index, seen, liveFields) {
-    const key = root.viewKey(definition?.module, index);
-    const kept = definition?.samples?.[key];
-    if (kept !== undefined && kept !== null)
-      return "saved";
-    return root.sampleForView(definition, index, seen, liveFields) === null ? "none" : "live";
-  }
-
   // What a definition offered on the lock screen holds that doesn't work
   // there or shows a script's text to whoever sees the screen: "actions"
   // (an element or the bar runs an action), "entry" (an

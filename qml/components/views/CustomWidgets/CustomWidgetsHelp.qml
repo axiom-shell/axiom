@@ -80,7 +80,7 @@ ColumnLayout {
     description: I18n.tr("A button on the module, a command behind it.")
 
     Steps {
-      lines: [I18n.tr("Open the Module tab, press Add element and drag a Button onto the canvas."), I18n.tr("Select it and press the settings button on it. In Runs, open On press and choose New action…."), I18n.tr("Type the command to run, and name the action."), I18n.tr("Leave Wait for it to finish on, unless the command opens an app."), I18n.tr("Turn on Test actions in the previews to press it for real.")]
+      lines: [I18n.tr("Open the Module tab, press Add element and drag a Button onto the canvas."), I18n.tr("Select it and press the settings button on it. In Runs, open On press and choose New action…."), I18n.tr("Type the command to run, and name the action."), I18n.tr("Leave Wait for it to finish on, unless the command opens an app."), I18n.tr("Press it in the previews: it runs for real.")]
     }
   }
 

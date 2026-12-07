@@ -4359,9 +4359,6 @@
     "Playing": "",
     "Error": "",
     "error (the script failed)": "",
-    "Previewing: saved": "",
-    "Previewing: live": "",
-    "Previewing: none": "",
     "When it fails": "",
     "Values, separated by commas": "",
     "Copy to screen": "",
@@ -4372,8 +4369,6 @@
     "now: {0}": "",
     "hidden": "",
     "Shown on the canvas. Empty: the kind.": "",
-    "Test actions": "",
-    "Runs real commands": "",
     "State": "",
     "Text the script prints is readable by anyone who sees the lock screen.": "",
     "On the lock screen": "",
@@ -4550,7 +4545,6 @@
     "Show {0}": "",
     "No screen for this sample: the base elements are empty, so pick a screen to design it.": "",
     "Previews": "",
-    "Turn on Test actions to click": "",
     "e.g. ~/bin/cpu.sh": "",
     "Auto reads Waybar's or axiom's JSON, else the text.": "",
     "Put it on a bar": "",
@@ -4733,7 +4727,7 @@
     "Show the previews": "",
     "Hide the previews": "",
     "Save, then put it on a bar from the link on the Data tab.": "",
-    "Turn on Test actions in the previews to press it for real.": "",
-    "Save, then use the links on the Data tab: Put it on a bar and Put it on a page.": ""
+    "Save, then use the links on the Data tab: Put it on a bar and Put it on a page.": "",
+    "Press it in the previews: it runs for real.": ""
   }
 }
