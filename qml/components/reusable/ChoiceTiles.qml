@@ -24,7 +24,7 @@ TileFlow {
   // disabledReason }]: `preview` (optional) a Component drawn over the
   // label, its root declaring `required property var value` (handed the
   // option's) and any previewProperties; `icon` or `description` make
-  // the tile a card instead (a `tag` shows in either look); a non-empty `disabledReason` is why it can't be
+  // the tile a card instead (a `tag` shows by a card's title or on a preview's corner, so a tagged option needs one of them); a non-empty `disabledReason` is why it can't be
   // picked (see PreviewTile)
   property var options: []
   // "grid": the even grid; "rows": two to a line (one option, one), every

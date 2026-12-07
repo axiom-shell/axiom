@@ -11,7 +11,7 @@ import qs.components.methods
 // tall, 0 for none, the content `inset` from the tile's edges, in a box that `previewTone` fills) and under it a
 // muted `caption` (wrapping, at most `captionLines`; while set the tile
 // reserves all those lines, so tiles in a row stay even; `contentHeight` is
-// the height that holds them all, for a host sizing the tile from its preview). A `tag` (a StatusChip in `tagTone`) shows in either look: by a card's title, on a preview's top-left corner. Titles are names: plain text, never markup. `selected` fills it with the accent container and rings
+// the height that holds them all, for a host sizing the tile from its preview). A `tag` (a StatusChip in `tagTone`) shows by a card's title or on the preview box's top-left corner (a tile with neither shows none). Titles are names: plain text, never markup. `selected` fills it with the accent container and rings
 // it in the accent (an unselected one tints under the pointer); a non-empty
 // `disabledReason` ignores clicks and says why: a card greys its content and
 // shows the reason under the description (a warning line), a preview tile greys and says it in a tooltip

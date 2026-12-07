@@ -364,7 +364,6 @@
     "Separator": "区切り",
     "Modules": "モジュール",
     "No pages": "ページなし",
-    "No pages yet: add one with New page.": "ページがありません：「新しいページ」で追加してください。",
     "This module has no options": "このモジュールにはオプションがありません",
     "Remove this page": "このページを削除",
     "New page": "新しいページ",
@@ -4726,6 +4725,7 @@
     "No menus yet: add one with the + beside Menus.": "",
     "No overlay pages yet": "",
     "No menus yet": "",
-    "On screen": ""
+    "On screen": "",
+    "No pages yet: add one with the + beside Overlay pages.": ""
   }
 }
