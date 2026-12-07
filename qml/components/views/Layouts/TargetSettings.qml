@@ -27,8 +27,6 @@ ColumnLayout {
   required property var target
   readonly property var screenLayout: root.screenTarget?.layout ?? null
   readonly property bool isDesktop: OverlayManager.editTarget === "desktop"
-  // A monitor of the desktop's (not all monitors or the primary one)
-  readonly property bool isDesktopMonitor: root.isDesktop && DesktopManager.isMonitorTarget(DesktopManager.selectedTarget)
   readonly property bool isCustom: root.view?.type === "Custom"
   // What blocks saving, as IssueList's items (LayoutsEditorLayout's)
   required property var issues
@@ -176,58 +174,10 @@ ColumnLayout {
     }
   }
 
-  // The desktop: which layout is edited (all monitors, the primary one,
-  // a monitor), whether it shows, and a monitor's own layout added or
-  // taken away
-  FieldGroup {
-    visible: root.isDesktop
-    title: I18n.tr("Desktop")
-    description: root.screenTarget?.description ?? ""
-
-    FormRow {
-      bodyHeight: targetCombo.implicitHeight
-
-      StyledComboEntry {
-        id: targetCombo
-        width: parent.width
-        icon: "monitor"
-        options: DesktopManager.targets.map(target => ({
-              "value": target.key,
-              "label": I18n.tr("{0} — {1}", target.label, target.status)
-            }))
-        value: DesktopManager.selectedTarget
-        onPicked: value => DesktopManager.selectTarget(value)
-      }
-    }
-
-    SwitchRow {
-      shown: root.screenLayout !== null
-      label: root.isDesktopMonitor ? I18n.tr("Show on this monitor") : I18n.tr("Show on the desktop")
-      description: root.isDesktopMonitor ? I18n.tr("Off leaves this monitor's desktop empty.") : ""
-      checked: root.screenLayout?.enabled ?? false
-      onToggled: newValue => DesktopManager.setEnabled(newValue)
-    }
-
-    StyledTextButton {
-      visible: root.isDesktopMonitor && root.screenLayout === null
-      Layout.topMargin: Style.space2
-      iconText: "add"
-      text: I18n.tr("Give it its own layout")
-      onClicked: DesktopManager.createForTarget()
-    }
-
-    StyledTextButton {
-      visible: root.isDesktopMonitor && root.screenLayout !== null
-      Layout.topMargin: Style.space2
-      iconText: "delete"
-      text: I18n.tr("Remove its own layout")
-      onClicked: DesktopManager.removeTarget()
-    }
-  }
-
   // A screen layout (`screenTarget`) other than the desktop (its description
-  // is in the Desktop group): what it is, then its fields. As for the menu,
-  // the condition keeps the model the same while it's selected
+  // is in the monitor popdown, DesktopMonitorForm): what it is, then its
+  // fields. As for the menu, the condition keeps the model the same while it's
+  // selected
   FieldGroup {
     visible: root.screenLayout !== null && !root.isDesktop
     title: root.screenTarget?.title ?? ""

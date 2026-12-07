@@ -19,9 +19,11 @@ import qs.components.views.base
 // "lockscreen" or "greeter" (OverlayManager.editEntryId). The open entry is
 // the editor's selection; its detail is its canvas with its sheets over it
 // (the module's settings, the entry's own, TargetSettings, and the module
-// library: LayoutsEditorLayout), and it closes when the selection names
-// nothing (a discarded new page, the last menu gone, a lock or login screen
-// no longer editable). Where the page was is OverlayManager.layoutsPage.
+// library: LayoutsEditorLayout; the desktop's monitor choice drops from a
+// Monitor button on the canvas row: DesktopMonitorForm), and it closes when
+// the selection names nothing (a discarded new page, the last menu gone, a
+// lock or login screen no longer editable). Where the page was is
+// OverlayManager.layoutsPage.
 // Edits go through OverlayManager's (pages and menus), DesktopManager's,
 // LockManager's and GreeterManager's drafts until saved; a menu's and the
 // desktop's show live on screen.
@@ -457,13 +459,75 @@ BaseView {
       onReset: OverlayManager.resetLayouts()
 
       Item {
+        id: body
+
+        // The Monitor popdown is open (the detail's, not remembered)
+        property bool monitorOpen: false
+
         Layout.fillWidth: true
         Layout.preferredHeight: detail.bodyHeight
 
+        // Another entry: no popdown, and the canvas takes the keys back
+        Connections {
+          target: OverlayManager
+
+          function onEditTargetChanged() {
+            if (OverlayManager.editTarget !== "desktop" && body.monitorOpen) {
+              body.monitorOpen = false;
+              editorLayout.focusCanvas();
+            }
+          }
+        }
+
         LayoutsEditorLayout {
+          id: editorLayout
           anchors.fill: parent
           grid: root.grid
           target: root.target
+
+          // The desktop's monitor, in the room the header leaves
+          canvasExtras: StyledTextButton {
+            id: monitorButton
+            visible: OverlayManager.editTarget === "desktop"
+            Layout.maximumWidth: editorLayout.canvasExtrasRoom
+            implicitHeight: Widget.height
+            text: desktopTarget.target?.label ?? ""
+            iconText: "arrow_drop_down"
+            iconAfter: true
+            tooltipText: I18n.tr("Monitor")
+            onClicked: {
+              body.monitorOpen = true;
+              popdownLoader.focusItem();
+            }
+          }
+        }
+
+        // The Monitor popdown, under its button, built only while open
+        StreamedLoader {
+          id: popdownLoader
+          anchors.fill: parent
+          z: 2
+          wanted: body.monitorOpen && OverlayManager.editTarget === "desktop"
+          label: "monitor popdown"
+
+          sourceComponent: InspectorSheet {
+            popdown: true
+            maxWidth: Style.columnTarget
+            title: I18n.tr("Monitor")
+            // The button's place; the width and the room are read so a resize re-reads it
+            anchorRect: {
+              void (body.width + editorLayout.canvasExtrasRoom);
+              return monitorButton.mapToItem(body, 0, 0, monitorButton.width, monitorButton.height);
+            }
+            onCloseRequested: {
+              body.monitorOpen = false;
+              editorLayout.focusCanvas();
+            }
+
+            DesktopMonitorForm {
+              screenTarget: desktopTarget
+            }
+          }
         }
       }
     }

@@ -13,7 +13,7 @@ EditTarget {
 
   // The ScreenLayoutEditor being edited
   required property var screenEditor
-  // What it is, over its fields in TargetSettings
+  // What it is: over its fields in TargetSettings, the desktop's in its monitor popdown (DesktopMonitorForm)
   property string description: ""
   // Its layout's own fields in groups (`x-group`), for TargetSettings
   required property var fieldGroups
