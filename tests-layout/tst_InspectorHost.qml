@@ -8,10 +8,11 @@ import qs.components.views.base
 // shows only while something is selected and is dropped once nothing is (and
 // at completion); a settings key gives the sheet the keys, the selection's
 // never does; a key `bodies` lacks shows nothing, asks nothing and lets
-// Escape through; a shown key `bodies` stops holding is closed, a key it
-// never held is kept; Escape and the sheet's Close clear the page's inspector
-// and call `returnKeys` once; `maxWidth` reaches the sheet; closing a body
-// that sizes to its parent warns nothing.
+// Escape through; a shown key `bodies` stops holding is closed (no
+// binding loop), a key it never held or no longer shows is kept; Escape and the
+// sheet's Close clear the page's inspector and call `returnKeys` once;
+// `maxWidth` reaches the sheet; closing a body that sizes to its parent warns
+// nothing.
 TestCase {
   id: root
 
@@ -157,6 +158,7 @@ TestCase {
   }
 
   function test_bodies_losing_the_open_key_unbuilds_the_sheet() {
+    failOnWarning(/Binding loop/);
     const s = make(null, "library");
     verify(sheetOf(s.host) !== null);
     s.host.bodies = {
@@ -165,6 +167,22 @@ TestCase {
     compare(s.host.key, "");
     compare(s.page.inspector, "");
     compare(sheetOf(s.host), null);
+  }
+
+  function test_bodies_changing_keep_a_key_shown_elsewhere() {
+    const s = make(null, "library");
+    s.page.closeInspector();
+    s.page.openInspector("other");
+    s.host.bodies = {
+      "element": bodyComp
+    };
+    compare(s.page.inspector, "other");
+    s.page.inspector = "library";
+    s.host.bodies = {
+      "element": bodyComp,
+      "module": bodyComp
+    };
+    compare(s.page.inspector, "library");
   }
 
   function test_escape_closes_and_returns_the_keys() {

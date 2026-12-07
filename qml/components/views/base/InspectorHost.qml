@@ -38,7 +38,7 @@ Item {
   property real maxWidth: Widget.textPx(340)
   // Hands the work surface its keys back
   property var returnKeys: () => {}
-  // The key last shown here
+  // The key last shown here, while it is still the page's inspector ("" none)
   property string _shownKey: ""
 
   // Closes the open inspector and hands the work surface its keys back (Close, Escape)
@@ -74,22 +74,31 @@ Item {
   Component.onCompleted: root._dropStaleSelection()
 
   // A key this host showed that its bodies stop holding is closed, as the
-  // selection's (`_dropStaleSelection`); another host's key never showed here
-  // and stays (spec-2 D12)
-  onKeyChanged: {
-    if (root.key === "" && root._shownKey !== "" && root.page.inspector === root._shownKey && root.bodies[root._shownKey] === undefined)
+  // selection's (`_dropStaleSelection`), from `bodies` itself: closing from
+  // `onKeyChanged` would change `key`'s input while `key` is written (a
+  // binding loop); another host's key never showed here and stays (spec-2 D12)
+  function _dropUnheldKey() {
+    if (root._shownKey !== "" && root.page.inspector === root._shownKey && root.bodies[root._shownKey] === undefined)
       root.page.closeInspector();
-    root._shownKey = root.key;
+  }
+
+  onBodiesChanged: root._dropUnheldKey()
+  onKeyChanged: {
+    if (root.key !== "")
+      root._shownKey = root.key;
   }
 
   // A key other than the selection's (a settings or library key) gives the
   // sheet the keys; the selection's never does (the canvas keeps its arrows,
-  // Delete and Escape)
+  // Delete and Escape); a new key drops the one last shown here
   Connections {
     target: root.page
 
     function onInspectorChanged() {
       const key = root.page.inspector;
+      // The key last shown here counts only while it is still the page's
+      if (key !== root._shownKey)
+        root._shownKey = "";
       if (key !== root.selectionTarget && root.bodies[key] !== undefined)
         root.focusSheet();
     }
