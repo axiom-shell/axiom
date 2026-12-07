@@ -1200,7 +1200,6 @@
     "Unpin: close as usual": "固定解除：通常どおり閉じる",
     "Pin: keep this menu open": "固定：このメニューを開いたままにする",
     "Layouts": "レイアウト",
-    "Holds the menu open on its screen while you edit it, showing unsaved changes.": "編集中はメニューを画面に開いたままにし、未保存の変更を表示します。",
     "Enable the menu to show it.": "表示するにはメニューを有効にしてください。",
     "Also opened by": "ほかに開く方法",
     "Nothing else yet: it opens when the pointer rests on its edge.": "ほかにはまだありません：ポインターを辺に置くと開きます。",
@@ -1686,7 +1685,6 @@
     "{0} popout on {1}": "{1} の{0}ポップアウト",
     "No modules in this menu yet": "このメニューにはまだモジュールがありません",
     "This menu is gone": "このメニューは削除されました",
-    "Holds it open beside the menu it opens from while you edit it, showing unsaved changes.": "編集中は開き元のメニューの横に開いたままにし、未保存の変更を表示します。",
     "{0}: a Submenu module opens the menu it's in": "{0}: サブメニューモジュールが自身のあるメニューを開いています",
     "Submenu module in {0}": "{0} のサブメニューモジュール",
     "Submenu": "サブメニュー",
@@ -3414,7 +3412,6 @@
     "Across": "",
     "Opens at": "",
     "Its centre, from the screen's left edge.": "",
-    "Holds it open where a keybind opens it while you edit it, showing unsaved changes.": "",
     "Nothing yet: add a bar button or keybind, make it a bar widget's popout, or pick it in a menu's Submenu module.": "",
     "No edge: it opens at its widget or anchor, or beside a menu from its Submenu module": "",
     "Pop-out button": "",
@@ -4725,6 +4722,9 @@
     "Menu settings": "",
     "Screen settings": "",
     "Page settings": "",
-    "Add module": ""
+    "Add module": "",
+    "Show on screen: holds it open beside the menu it opens from while you edit it, showing unsaved changes.": "",
+    "Show on screen: holds it open where a keybind opens it while you edit it, showing unsaved changes.": "",
+    "Show on screen: holds the menu open on its screen while you edit it, showing unsaved changes.": ""
   }
 }

@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import qs.config
 import qs.components.forms
 
 // What the layouts editor edits (OverlayManager.editTarget), as its canvas
@@ -57,9 +58,11 @@ QtObject {
   // Whether modules can be added (Add module; else the canvas's `emptyText` says why)
   property bool editable: false
   // Show on screen: whether it is offered, why it can't run now ("" when it
-  // can) and whether it shows now
+  // can), what it does and whether it shows now
   property bool canPreview: false
   property string previewHint: ""
+  // The Show on screen tool's tooltip while it can run and is off
+  property string previewTooltip: I18n.tr("Show on screen")
   property bool previewing: false
   // Why its settings (the ⚙) can't open now, "" when they can
   property string settingsHint: ""

@@ -6,7 +6,8 @@ import qs.services.ui
 import qs.components.views.Layouts
 
 // MenuOpening: one button, "Show other menus", that toggles to "Hide other
-// menus" (Show on screen is the canvas row's tool).
+// menus" (Show on screen is the canvas row's tool), and no caption about Show
+// on screen (its tooltip says it).
 TestCase {
   id: root
 
@@ -77,5 +78,21 @@ TestCase {
     button.clicked();
     compare(button.text, "Show other menus");
     compare(button.kind, "tonal");
+  }
+
+  function test_show_on_screen_has_no_caption_here() {
+    const host = createTemporaryObject(hostComp, root, {
+      "width": 700
+    });
+    waitForRendering(host);
+    const captions = item => {
+      const out = [];
+      if (typeof item.text === "string" && (item.text.startsWith("Holds") || item.text === "Enable the menu to show it."))
+        out.push(item);
+      for (const child of item.children)
+        out.push(...captions(child));
+      return out;
+    };
+    compare(captions(host.opening).length, 0, "no caption under Show other menus");
   }
 }

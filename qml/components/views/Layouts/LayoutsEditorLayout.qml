@@ -105,7 +105,7 @@ GridDragLayer {
           kind: root.target.previewing ? "primary" : "text"
           iconText: root.target.previewing ? "visibility_off" : "visibility"
           size: Widget.height
-          tooltipText: root.target.previewHint !== "" ? root.target.previewHint : root.target.previewing ? I18n.tr("Hide from screen") : I18n.tr("Show on screen")
+          tooltipText: root.target.previewHint !== "" ? root.target.previewHint : root.target.previewing ? I18n.tr("Hide from screen") : root.target.previewTooltip
           onClicked: root.target.togglePreviewing()
         },
         StyledTextButton {

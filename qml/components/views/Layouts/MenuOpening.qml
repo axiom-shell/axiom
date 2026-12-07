@@ -6,9 +6,9 @@ import qs.services.ui
 import qs.components.reusable
 import qs.components.forms
 
-// An edge menu's Opening section: Show other menus, how to try it (the canvas
-// row's Show on screen), what opens it besides hovering its edge (links to
-// each, SettingsLink), and buttons that add a bar button or a keybind for it.
+// An edge menu's Opening section: Show other menus, what opens it besides
+// hovering its edge (links to each, SettingsLink), and buttons that add a bar
+// button or a keybind for it.
 // What else opens the menu comes from OverlayManager.menus.references: bar
 // Buttons and widgets opening it as their menu popout, in the bar editor's
 // draft or saved bars, and binds in the keybind editor's draft or
@@ -18,10 +18,8 @@ ColumnLayout {
 
   required property var menu
   readonly property var references: OverlayManager.menus.references(root.menu?.id ?? "")
-  // A free menu has no edge to hover: shown beside a menu opening it from
-  // a Submenu module, else on its own (MenuEditor.canPreview)
+  // A free menu has no edge to hover (what else opens it)
   readonly property bool free: MenusConfig.isFree(root.menu)
-  readonly property bool besideParent: root.free && OverlayManager.menus.submenuParentOf(root.menu?.id ?? "") !== null
 
   Layout.fillWidth: true
   spacing: Widget.spacing
@@ -33,20 +31,6 @@ ColumnLayout {
     text: OverlayManager.menus.showingOthers ? I18n.tr("Hide other menus") : I18n.tr("Show other menus")
     textPadding: Widget.smallPadding
     onClicked: OverlayManager.menus.toggleShowingOthers()
-  }
-
-  StyledText {
-    Layout.fillWidth: true
-    overflow: "wrap"
-    text: {
-      if (root.besideParent)
-        return I18n.tr("Holds it open beside the menu it opens from while you edit it, showing unsaved changes.");
-      if (root.free)
-        return OverlayManager.menus.canPreview(root.menu) ? I18n.tr("Holds it open where a keybind opens it while you edit it, showing unsaved changes.") : I18n.tr("Enable the menu to show it.");
-      return OverlayManager.menus.canPreview(root.menu) ? I18n.tr("Holds the menu open on its screen while you edit it, showing unsaved changes.") : I18n.tr("Enable the menu to show it.");
-    }
-    role: "caption"
-    tone: "muted"
   }
 
   SectionHeading {
