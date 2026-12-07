@@ -225,14 +225,14 @@ if [[ ${#tests[@]} -gt 0 ]]; then
   step "unit tests (${tests[*]})" scripts/run_tests.sh "${quiet[@]}" "${tests[@]}"
 fi
 if [[ ${#script_tests[@]} -gt 0 ]]; then
-  if printf '%s\n' "${script_tests[@]}" | grep -qx all; then
+  if grep -qx all <<<"$(printf '%s\n' "${script_tests[@]}")"; then
     step "script tests (all)" python3 tests/scripts/test_scripts.py
   else
     mapfile -t script_tests < <(printf '%s\n' "${script_tests[@]}" | sort -u)
     step "script tests (${script_tests[*]})" python3 tests/scripts/test_scripts.py "${script_tests[@]}"
   fi
 fi
-if printf '%s\n' "${changed[@]}" | grep -qE '^(\.claude/hooks/|\.claude/skills/orchestrate/|tests/scripts/test_guard\.py|\.claude/skills/keep-order/|\.claude/skills/review-branch/|\.claude/templates/)'; then
+if grep -qE '^(\.claude/hooks/|\.claude/skills/orchestrate/|tests/scripts/test_guard\.py|\.claude/skills/keep-order/|\.claude/skills/review-branch/|\.claude/templates/)' <<<"$(printf '%s\n' "${changed[@]}")"; then
   step "guard tests" python3 tests/scripts/test_guard.py
 fi
 if [[ $fixtures -eq 1 ]]; then

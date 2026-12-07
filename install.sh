@@ -318,7 +318,8 @@ do_uninstall() {
   fi
   # The binary this script installed, when it is axiom's
   if [[ "$bin" == "$bin_home/axiom" && -e "$bin" ]]; then
-    if "$bin" version 2>/dev/null | grep -q '^axiom '; then
+    local out
+    if out=$("$bin" version 2>/dev/null) && grep -q '^axiom ' <<<"$out"; then
       run rm -f -- "$bin"
       ((dry_run)) || ok "Removed $bin"
     fi
@@ -1240,7 +1241,7 @@ for name in "${compositors[@]}"; do
     ;;
   esac
 done
-if [[ " ${compositors[*]} " == *" sway "* ]] && ! sway --version 2>/dev/null | grep -qi swayfx; then
+if [[ " ${compositors[*]} " == *" sway "* ]] && ! { out=$(sway --version 2>/dev/null) && grep -qi swayfx <<<"$out"; }; then
   info "For blur and rounded corners under sway, SwayFX replaces sway in place (Arch: the AUR's swayfx; Fedora: COPR swayfx/swayfx). This script doesn't install it."
 fi
 ((${#compositors[@]})) || info "Start axiom from your compositor with \`'$AXIOM_BIN' run\`."

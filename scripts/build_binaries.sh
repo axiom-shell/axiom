@@ -26,10 +26,12 @@ for arch in amd64 arm64; do
     -o "$dist/axiom-linux-$arch" ./cmd/axiom
 done
 
-"$dist/axiom-linux-amd64" version | tee /dev/stderr | grep -qF "axiom $version " ||
-  { echo "::error::the binary doesn't report $version"; exit 1; }
-"$dist/axiom-linux-amd64" version --json | grep -qF "\"commit\": \"$commit\"" ||
-  { echo "::error::the binary doesn't name $commit as its commit"; exit 1; }
+if ! { out=$("$dist/axiom-linux-amd64" version | tee /dev/stderr) && grep -qF "axiom $version " <<<"$out"; }; then
+  echo "::error::the binary doesn't report $version"; exit 1
+fi
+if ! { out=$("$dist/axiom-linux-amd64" version --json) && grep -qF "\"commit\": \"$commit\"" <<<"$out"; }; then
+  echo "::error::the binary doesn't name $commit as its commit"; exit 1
+fi
 
 echo "$commit" >"$dist/COMMIT"
 (cd "$dist" && sha256sum axiom-linux-* COMMIT >SHA256SUMS && cat SHA256SUMS)
