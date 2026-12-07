@@ -25,7 +25,7 @@ import qs.components.content.base
 // tile keeps what it showed until `ids` drops it; in sections such an id has
 // none, so its tile goes at once): an entry changing in place
 // updates its tile, never rebuilds it. `ids` are the shown entries in order.
-// `sections` ([{ id, title, open, reorderable, actions }]; [] is one unnamed
+// `sections` ([{ id, title, open, reorderable, emptyText, actions }]; [] is one unnamed
 // section) groups them: each entry's `section` names its section, which has a
 // ListSection row (title, count) folding by click (`sectionToggled(id,
 // open)` asks for the state, the page keeps it) and, while open, its tiles;
@@ -33,8 +33,8 @@ import qs.components.content.base
 // right end, a click `sectionTriggered(sectionId, actionId)` (with `menuItems`,
 // the home's menu opens under the button and its pick is
 // `sectionTriggered(sectionId, itemId)`). A section with no shown ids keeps
-// its row while nothing is narrowed (`count` equals `total`), none while a
-// search or chip narrows. A tile's caption joins "Built-in" (an
+// its row while nothing is narrowed (`count` equals `total`), its `emptyText`
+// under its title, none while a search or chip narrows. A tile's caption joins "Built-in" (an
 // `origin` of "builtin"), the description and "Hidden" (`hidden`, which also
 // dims the tile), empty parts dropped. One ListView of rows builds only the
 // rows in view; the rows come from the ids, their sections, the column count
@@ -99,9 +99,10 @@ Item {
   property var ids: []
   readonly property int count: root.ids.length
   property int total: -1
-  // [{ id, title, open, reorderable, actions }]: the sections in order ([] one
-  // unnamed section); `open` is the fold, `actions` ([{ id, icon, tooltip,
-  // menuItems }], optional) the buttons at the row's right end
+  // [{ id, title, open, reorderable, emptyText, actions }]: the sections in
+  // order ([] one unnamed section); `open` is the fold, `emptyText` (optional)
+  // the line under the title while the section is empty, `actions` ([{ id,
+  // icon, tooltip, menuItems }], optional) the buttons at the row's right end
   property var sections: []
   // id -> { id, title, description, section, origin ("mine" or "builtin"),
   // hidden, marked, dimmed, menuItems }: description is the tile's muted line,
@@ -239,6 +240,7 @@ Item {
       ListSection {
         title: row.section.title
         count: row.modelData.count
+        hint: row.modelData.count === 0 ? (row.section.emptyText ?? "") : ""
         collapsible: true
         open: row.section.open
         onToggled: root.sectionToggled(row.section.id, !row.section.open)

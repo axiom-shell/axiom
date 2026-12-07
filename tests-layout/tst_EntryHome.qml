@@ -729,6 +729,20 @@ TestCase {
     tryVerify(() => sectionRows(home).length === 1);
   }
 
+  function test_an_empty_section_says_so_under_its_title() {
+    const home = sectionedHome({
+      "ids": ["a1", "a2"],
+      "total": 2
+    });
+    home.sections = home.sections.map(section => section.id !== "b" ? section : Object.assign({}, section, {
+        "emptyText": "None yet"
+      }));
+    waitForRendering(home);
+    tryVerify(() => harness.findAll(home, it => it.text === "None yet" && it.visible).length === 1);
+    home.ids = ["a1", "a2", "b1"];
+    tryVerify(() => harness.findAll(home, it => it.text === "None yet" && it.visible).length === 0);
+  }
+
   function actionHome(items) {
     const home = sectionedHome();
     home.triggers = [];

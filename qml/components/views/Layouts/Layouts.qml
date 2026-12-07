@@ -12,7 +12,7 @@ import qs.components.views.base
 // part of config), an entry page (docs/recipes/tool-page.md; the home and
 // its flow to the detail are EntryPage's). The home is the layouts as tiles
 // in four sections that fold (EditsManager.layoutSectionOpen: Overlay pages,
-// Tool pages, Menus, Screens), each tile previewing its layout as a
+// Menus, Screens, Tool pages), an empty one saying so, each tile previewing its layout as a
 // schematic, pages and menus dragged to reorder within their section, a
 // tile's menu to duplicate, remove or hide it and a + on Overlay pages and
 // Menus to add one. An entry's id is "page:<view id>", "menu:<menu id>", "desktop",
@@ -34,7 +34,7 @@ BaseView {
 
   // The entries the home shows (their ids and titles, in section then config
   // order): from the drafts only
-  readonly property var _entries: [].concat(root._entriesOf("pages"), root._entriesOf("tools"), root._entriesOf("menus"), root._entriesOf("screens"))
+  readonly property var _entries: [].concat(root._entriesOf("pages"), root._entriesOf("menus"), root._entriesOf("screens"), root._entriesOf("tools"))
   readonly property var _editors: ({
       "desktop": DesktopManager.editor,
       "lockscreen": LockManager.editor,
@@ -284,12 +284,7 @@ BaseView {
               "tooltip": I18n.tr("New page")
             }
           ],
-          "reorderable": true
-        },
-        {
-          "id": "tools",
-          "title": I18n.tr("Tool pages"),
-          "open": EditsManager.layoutSectionOpen("tools"),
+          "emptyText": I18n.tr("No overlay pages yet"),
           "reorderable": true
         },
         {
@@ -325,6 +320,7 @@ BaseView {
               ]
             }
           ],
+          "emptyText": I18n.tr("No menus yet"),
           "reorderable": true
         },
         {
@@ -332,6 +328,12 @@ BaseView {
           "title": I18n.tr("Screens"),
           "open": EditsManager.layoutSectionOpen("screens"),
           "reorderable": false
+        },
+        {
+          "id": "tools",
+          "title": I18n.tr("Tool pages"),
+          "open": EditsManager.layoutSectionOpen("tools"),
+          "reorderable": true
         }
       ]
       onSectionToggled: (id, open) => EditsManager.setLayoutSectionOpen(id, open)

@@ -4724,6 +4724,8 @@
     "Show on screen: holds it open beside the menu it opens from while you edit it, showing unsaved changes.": "",
     "Show on screen: holds it open where a keybind opens it while you edit it, showing unsaved changes.": "",
     "Show on screen: holds the menu open on its screen while you edit it, showing unsaved changes.": "",
-    "No menus yet: add one with the + beside Menus.": ""
+    "No menus yet: add one with the + beside Menus.": "",
+    "No overlay pages yet": "",
+    "No menus yet": ""
   }
 }
