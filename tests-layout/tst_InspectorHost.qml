@@ -1,0 +1,232 @@
+import QtQuick
+import QtTest
+import qs.services.ui
+import qs.components.views.base
+
+// InspectorHost, the plumbing an InspectorSheet needs on a canvas page: the
+// sheet is built only while a key `bodies` holds shows; the selection's key
+// shows only while something is selected and is dropped once nothing is (and
+// at completion); a settings key gives the sheet the keys, the selection's
+// never does; a key `bodies` lacks shows nothing, asks nothing and lets
+// Escape through; Escape and the sheet's Close clear the page's inspector
+// and call `returnKeys` once; `maxWidth` reaches the sheet.
+TestCase {
+  id: root
+
+  name: "InspectorHost"
+  when: windowShown
+  visible: true
+  width: 800
+  height: 600
+
+  Harness {
+    id: harness
+  }
+
+  Component {
+    id: bodyComp
+
+    Rectangle {
+      width: 50
+      height: 20
+    }
+  }
+
+  Component {
+    id: hostComp
+
+    Item {
+      id: stage
+      width: 600
+      height: 400
+      property alias host: host
+      property alias page: page
+      property int returned: 0
+
+      EntryPageState {
+        id: page
+      }
+
+      InspectorHost {
+        id: host
+        page: page
+        selectionTarget: "element"
+        bodies: ({
+            "element": bodyComp,
+            "library": bodyComp
+          })
+        returnKeys: () => stage.returned++
+        maxWidth: 333
+      }
+    }
+  }
+
+  function make(props, inspector) {
+    harness.configure({});
+    const stage = createTemporaryObject(hostComp, root, {});
+    if (props)
+      Object.assign(stage.host, props);
+    if (inspector !== undefined)
+      stage.page.inspector = inspector;
+    return stage;
+  }
+
+  // The built sheet, else null
+  function sheetOf(host) {
+    for (let i = 0; i < host.children.length; i++) {
+      const item = host.children[i].item;
+      if (item)
+        return item;
+    }
+    return null;
+  }
+
+  function escapeEvent() {
+    return {
+      "accepted": true
+    };
+  }
+
+  function test_nothing_open_builds_no_sheet() {
+    const s = make();
+    compare(s.host.key, "");
+    compare(sheetOf(s.host), null);
+  }
+
+  function test_a_settings_key_builds_the_sheet_and_gives_it_the_keys() {
+    const s = make();
+    s.page.openInspector("library");
+    compare(s.host.key, "library");
+    const sheet = sheetOf(s.host);
+    verify(sheet !== null);
+    tryVerify(() => sheet.activeFocus);
+  }
+
+  function test_the_selection_key_shows_only_with_a_selection() {
+    const s = make({
+      "hasSelection": false
+    });
+    s.page.openInspector("element");
+    compare(s.host.key, "");
+    compare(s.page.inspector, "element");
+    compare(sheetOf(s.host), null);
+    s.host.hasSelection = true;
+    compare(s.host.key, "element");
+    const sheet = sheetOf(s.host);
+    verify(sheet !== null);
+    verify(!sheet.activeFocus);
+  }
+
+  function test_the_selection_going_clears_its_key() {
+    const s = make({
+      "hasSelection": true
+    }, "element");
+    compare(s.host.key, "element");
+    s.host.hasSelection = false;
+    compare(s.page.inspector, "");
+    compare(sheetOf(s.host), null);
+  }
+
+  function test_a_key_without_a_body_shows_nothing() {
+    const s = make();
+    s.page.openInspector("other");
+    compare(s.host.key, "");
+    compare(sheetOf(s.host), null);
+    const event = escapeEvent();
+    s.host.takeEscape(event);
+    compare(event.accepted, false);
+    compare(s.returned, 0);
+    s.host.hasSelection = true;
+    s.page.openInspector("element");
+    compare(s.host.key, "element");
+    verify(sheetOf(s.host) !== null);
+    verify(!sheetOf(s.host).activeFocus);
+  }
+
+  function test_bodies_losing_the_open_key_unbuilds_the_sheet() {
+    const s = make(null, "library");
+    verify(sheetOf(s.host) !== null);
+    s.host.bodies = {
+      "element": bodyComp
+    };
+    compare(s.host.key, "");
+    compare(sheetOf(s.host), null);
+  }
+
+  function test_escape_closes_and_returns_the_keys() {
+    const s = make(null, "library");
+    const event = escapeEvent();
+    s.host.takeEscape(event);
+    compare(event.accepted, true);
+    compare(s.page.inspector, "");
+    compare(s.returned, 1);
+  }
+
+  function test_the_sheets_close_does_the_same() {
+    const s = make(null, "library");
+    sheetOf(s.host).closeRequested();
+    compare(s.page.inspector, "");
+    compare(s.returned, 1);
+  }
+
+  function test_close_without_return_keys_runs() {
+    const stage = createTemporaryObject(bareComp, root, {});
+    stage.page.openInspector("library");
+    stage.host.close();
+    compare(stage.page.inspector, "");
+  }
+
+  function test_max_width_reaches_the_sheet() {
+    const s = make(null, "library");
+    compare(sheetOf(s.host).maxWidth, 333);
+  }
+
+  function test_a_stale_selection_key_is_cleared_at_completion() {
+    harness.configure({});
+    const stage = createTemporaryObject(staleComp, root, {});
+    compare(stage.page.inspector, "");
+  }
+
+  Component {
+    id: bareComp
+
+    Item {
+      property alias host: host
+      property alias page: page
+
+      EntryPageState {
+        id: page
+      }
+
+      InspectorHost {
+        id: host
+        page: page
+        bodies: ({
+            "library": bodyComp
+          })
+      }
+    }
+  }
+
+  Component {
+    id: staleComp
+
+    Item {
+      id: stage
+      property alias page: page
+
+      EntryPageState {
+        id: page
+        inspector: "element"
+      }
+
+      InspectorHost {
+        page: page
+        selectionTarget: "element"
+        bodies: ({
+            "element": bodyComp
+          })
+      }
+    }
+  }
+}
