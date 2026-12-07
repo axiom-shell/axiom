@@ -10,7 +10,8 @@ import qs.components.views.base
 // and focus read for an id scrolled out of view, sections (rows, folds, actions),
 // the caption's origin and hidden marks, each entry's own right-click menu,
 // a tile dragged to reorder within its section, keyed rows kept through a
-// fold and a search and a card section's short tiles.
+// fold and a search, a card section's short tiles and the eye and grip shown
+// under the pointer.
 TestCase {
   id: root
 
@@ -1051,5 +1052,80 @@ TestCase {
     const top = list.mapToItem(home, 0, 0).y;
     dragTile(home, "p5", first[0] + first[2] / 2, top - 20);
     compare(home.moves, [], "the cached first row takes no drop");
+  }
+
+  function eyeOf(home, id) {
+    return harness.findAll(tiles(home).find(t => t.modelData === id), it => it.iconText === "visibility" || it.iconText === "visibility_off")[0];
+  }
+
+  function gripOf(home, id) {
+    return harness.findAll(tiles(home).find(t => t.modelData === id), it => it.text === "drag_indicator")[0];
+  }
+
+  function overTile(home, id) {
+    const rect = home.rectOf(id);
+    mouseMove(home, rect[0] + rect[2] / 2, rect[1] + rect[3] / 2);
+  }
+
+  function test_a_hideable_tile_shows_its_eye_under_the_pointer() {
+    const home = sectionedHome({
+      "hideTooltip": "Hide",
+      "showTooltip": "Show"
+    });
+    home.sections = home.sections.map(section => section.id !== "a" ? section : Object.assign({}, section, {
+        "hideable": true
+      }));
+    const hides = [];
+    home.hiddenToggled.connect((id, hidden) => hides.push([id, hidden]));
+    waitForRendering(home);
+    tryVerify(() => tiles(home).length === 4);
+    verify(!eyeOf(home, "a1").visible, "no eye before the pointer");
+    overTile(home, "a1");
+    tryVerify(() => eyeOf(home, "a1").visible);
+    compare(eyeOf(home, "a1").iconText, "visibility");
+    compare(eyeOf(home, "a1").tooltipText, "Hide");
+    const at = eyeOf(home, "a1").mapToItem(home, eyeOf(home, "a1").width / 2, eyeOf(home, "a1").height / 2);
+    mouseClick(home, at.x, at.y);
+    compare(hides, [["a1", true]]);
+    compare(home.opened, []);
+    compare(home.moves, []);
+    root.entryKeys = Object.assign({}, root.entryKeys, {
+      "a1": {
+        "section": "a",
+        "hidden": true
+      }
+    });
+    tryCompare(eyeOf(home, "a1"), "iconText", "visibility_off");
+    compare(eyeOf(home, "a1").tooltipText, "Show");
+    const again = eyeOf(home, "a1").mapToItem(home, eyeOf(home, "a1").width / 2, eyeOf(home, "a1").height / 2);
+    mouseClick(home, again.x, again.y);
+    compare(hides, [["a1", true], ["a1", false]]);
+    overTile(home, "b1");
+    tryVerify(() => !eyeOf(home, "a1").visible);
+    verify(!eyeOf(home, "b1").visible, "a tile of a section that is not hideable has no eye");
+  }
+
+  function test_a_card_tile_that_drags_shows_its_grip_under_the_pointer() {
+    const home = sectionedHome();
+    home.reorderable = true;
+    home.sections = home.sections.map(section => section.id !== "a" ? section : Object.assign({}, section, {
+        "look": "card"
+      }));
+    waitForRendering(home);
+    tryVerify(() => tiles(home).length === 4);
+    verify(!gripOf(home, "a1").visible, "no grip before the pointer");
+    overTile(home, "a1");
+    tryVerify(() => gripOf(home, "a1").visible);
+    verify(!gripOf(home, "b1").visible, "a preview section's tile has none");
+    overTile(home, "b1");
+    tryVerify(() => !gripOf(home, "a1").visible);
+    verify(!gripOf(home, "b1").visible, "a preview tile under the pointer shows none");
+    const rect = home.rectOf("a2");
+    dragTile(home, "a1", rect[0] + rect[2] * 0.75, rect[1] + rect[3] / 2);
+    compare(home.moves, [["a1", 2]]);
+    home.reorderable = false;
+    overTile(home, "a2");
+    wait(50);
+    verify(!gripOf(home, "a2").visible, "a section that cannot drag shows none");
   }
 }

@@ -26,14 +26,17 @@ import qs.components.content.base
 // tile keeps what it showed until `ids` drops it; in sections such an id has
 // none, so its tile goes at once): an entry changing in place
 // updates its tile, never rebuilds it. `ids` are the shown entries in order.
-// `sections` ([{ id, title, open, reorderable, look, emptyText, actions }]; [] is one unnamed
+// `sections` ([{ id, title, open, reorderable, hideable, look, emptyText, actions }]; [] is one unnamed
 // section) groups them: each entry's `section` names its section, which has a
 // ListSection row (title, count) folding by click (`sectionToggled(id,
 // open)` asks for the state, the page keeps it) and, while open, its tiles;
 // its `actions` ([{ id, icon, tooltip, menuItems }]) are buttons at the row's
 // right end, a click `sectionTriggered(sectionId, actionId)` (with `menuItems`,
 // the home's menu opens under the button and its pick is
-// `sectionTriggered(sectionId, itemId)`). A section with no shown ids keeps
+// `sectionTriggered(sectionId, itemId)`). Under the pointer a tile shows a grip
+// (a card tile that drags: a hint, the whole tile drags) and, in a `hideable`
+// section, an eye (`hiddenToggled(id, hidden)` asks for the wanted state;
+// `hideTooltip`/`showTooltip` are its words). A section with no shown ids keeps
 // its row while nothing is narrowed (`count` equals `total`), its `emptyText`
 // under its title, none while a search or chip narrows. A tile's caption joins "Built-in" (an
 // `origin` of "builtin"), the description and "Hidden" (`hidden`, which also
@@ -100,8 +103,8 @@ Item {
   property var ids: []
   readonly property int count: root.ids.length
   property int total: -1
-  // [{ id, title, open, reorderable, look, emptyText, actions }]: the sections in
-  // order ([] one unnamed section); `open` is the fold, `look` ("preview", the
+  // [{ id, title, open, reorderable, hideable, look, emptyText, actions }]: the sections in
+  // order ([] one unnamed section); `open` is the fold, `hideable` shows an eye on its tiles, `look` ("preview", the
   // default, or "card": short card tiles) the look of its tiles, `emptyText` (optional)
   // the line under the title while the section is empty, `actions` ([{ id,
   // icon, tooltip, menuItems }], optional) the buttons at the row's right end
@@ -117,6 +120,9 @@ Item {
   property string scrollKey: ""
   // Tiles drag to reorder within their section (the section's `reorderable` too)
   property bool reorderable: false
+  // The eye's tooltips: hide the entry, show it again
+  property string hideTooltip: ""
+  property string showTooltip: ""
   // Holds the longest meta line ("Bar and module · used on 99") whole in
   // the narrowest tile less its two insets
   property real minTileWidth: Widget.textPx(228)
@@ -139,6 +145,8 @@ Item {
   signal menuTriggered(string entryId, string itemId)
   // The section row's fold clicked: its id and the wanted state
   signal sectionToggled(string id, bool open)
+  // A tile's eye clicked: its id and the wanted state
+  signal hiddenToggled(string id, bool hidden)
   // A section's action ran: its id and the action's, or the picked item's, id
   signal sectionTriggered(string sectionId, string itemId)
   // A tile dropped within its section: its id and the place among the
@@ -369,6 +377,39 @@ Item {
                 "label": tile.entry.title
               })
             onTapped: root.openRequested(tile.modelData, root.rectOf(tile.modelData))
+          }
+
+          readonly property bool _hideable: root.sections.find(s => s.id === tile.entry.section)?.hideable === true
+
+          HoverHandler {
+            id: tileHover
+          }
+
+          // Shown under the pointer: the grip (a hint, the whole tile drags) and the eye
+          RowLayout {
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.margins: Style.space1
+            spacing: Widget.spacing / 2
+            visible: tileHover.hovered || eye.activeFocus
+
+            StyledIcon {
+              id: grip
+
+              visible: tile._card && area.enabled
+              text: "drag_indicator"
+              tone: "muted"
+            }
+
+            FlatIconButton {
+              id: eye
+
+              visible: tile._hideable
+              size: Widget.smallHeight
+              iconText: tile._hidden ? "visibility_off" : "visibility"
+              tooltipText: tile._hidden ? root.showTooltip : root.hideTooltip
+              onClicked: root.hiddenToggled(tile.modelData, !tile._hidden)
+            }
           }
         }
       }

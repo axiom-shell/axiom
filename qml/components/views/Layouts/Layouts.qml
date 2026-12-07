@@ -275,6 +275,7 @@ BaseView {
             }
           ],
           "emptyText": I18n.tr("No overlay pages yet"),
+          "hideable": true,
           "reorderable": true
         },
         {
@@ -324,9 +325,13 @@ BaseView {
           "title": I18n.tr("Tool pages"),
           "open": EditsManager.layoutSectionOpen("tools"),
           "look": "card",
+          "hideable": true,
           "reorderable": true
         }
       ]
+      hideTooltip: I18n.tr("Hide from the navigator")
+      showTooltip: I18n.tr("Show in the navigator")
+      onHiddenToggled: (id, hidden) => OverlayManager.setViewVisible(root._viewIndex(id), !hidden)
       onSectionToggled: (id, open) => EditsManager.setLayoutSectionOpen(id, open)
       // A + on Overlay pages adds a page; on Menus a pick of what the menu is for
       // (MenuSeeds.purposes: how it starts out) adds one; the new entry opens
