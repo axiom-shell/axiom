@@ -61,6 +61,8 @@ QtObject {
   property bool canPreview: false
   property string previewHint: ""
   property bool previewing: false
+  // Why its settings (the ⚙) can't open now, "" when they can
+  property string settingsHint: ""
 
   // Shows it on screen or hides it (a target that can: canPreview)
   function togglePreviewing() {

@@ -20,6 +20,8 @@ ScreenLayoutTarget {
   title: root.target ? I18n.tr("Desktop: {0}", root.target.label) : I18n.tr("Desktop")
   description: I18n.tr("Modules on the desktop, under your windows. They take clicks but not typing. A monitor shows its own layout if it has one, else the primary monitor's, else the one for all monitors.")
   emptyText: root.target ? I18n.tr("{0}: give it a layout of its own to edit it here.", root.target.status) : ""
+  // Nothing to set until it has a layout: the canvas's reason
+  settingsHint: root.layout === null ? root.emptyText : ""
   fitText: !root.layout ? "" : !root.layout.enabled ? I18n.tr("Turned off: the desktop doesn't show it") : root.screenEditor.shrunk ? root.shrinkText : I18n.tr("{0} × {1} units, fitted to {2} × {3} px inside the bars and border; modules keep to their nearest edge on other monitors", root.grid.cols, root.grid.rows, Math.round(root.screenEditor.room.width), Math.round(root.screenEditor.room.height))
   fitWarning: root.layout !== null && (!root.layout.enabled || root.screenEditor.shrunk)
 }

@@ -11,7 +11,7 @@ import qs.components.views.base
 // GridCanvas filling this item (the layouts detail), in one GridDragLayer so
 // modules are carried from the library onto it. The canvas's own header row
 // holds what the host puts after the title (`canvasExtras`, within
-// `canvasExtrasRoom`) and, at the right end, the entry's settings, Show on
+// `canvasExtrasRoom`) and, at the right end, the entry's settings (greyed, saying why, while it has none), Show on
 // screen and Add module; what blocks saving is a line under it. The selected
 // module's settings, the entry's own settings and the module library open in
 // an InspectorSheet over it (one at a time, OverlayManager.layoutsPage.inspector;
@@ -94,7 +94,8 @@ GridDragLayer {
           id: settingsButton
           iconText: "settings"
           size: Widget.height
-          tooltipText: root._settingsTitle
+          enabled: root.target.settingsHint === ""
+          tooltipText: root.target.settingsHint !== "" ? root.target.settingsHint : root._settingsTitle
           Layout.minimumWidth: settingsButton.implicitWidth
           onClicked: OverlayManager.layoutsPage.openInspector("target")
         },
@@ -164,9 +165,10 @@ GridDragLayer {
     returnKeys: () => root.focusCanvas()
     maxWidth: Style.columnTarget
     bodies: Object.assign({
-      "module": moduleBody,
+      "module": moduleBody
+    }, root.target.settingsHint === "" ? {
       "target": targetBody
-    }, root.target.editable ? {
+    } : {}, root.target.editable ? {
       "library": libraryBody
     } : {})
     title: inspectorHost.key === "module" ? I18n.tr("Module settings") : inspectorHost.key === "target" ? root._settingsTitle : I18n.tr("Add module")

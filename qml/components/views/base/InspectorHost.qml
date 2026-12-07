@@ -13,8 +13,8 @@ import qs.components.reusable
 // (`close()`, `takeEscape()`: the page's inspector closed and the work surface
 // handed its keys back by `returnKeys`), the keys given to the sheet when a
 // user opens a settings key (`focusSheet()`, and on its own for a key other
-// than the selection's), and the selection's key dropped once nothing is
-// selected. The sheet takes its `title`, `icon`, `scrollKey`, `anchorRect` and
+// than the selection's), the selection's key dropped once nothing is
+// selected, and a shown key closed once `bodies` stops holding it. The sheet takes its `title`, `icon`, `scrollKey`, `anchorRect` and
 // `maxWidth` from here, its body from `bodies` by key. z 1: above the work
 // surface's row, below the drag ghost (GridDragLayer, z 10), so a module
 // carried from a library shows over the sheet.
@@ -38,6 +38,8 @@ Item {
   property real maxWidth: Widget.textPx(340)
   // Hands the work surface its keys back
   property var returnKeys: () => {}
+  // The key last shown here
+  property string _shownKey: ""
 
   // Closes the open inspector and hands the work surface its keys back (Close, Escape)
   function close() {
@@ -70,6 +72,15 @@ Item {
 
   onHasSelectionChanged: root._dropStaleSelection()
   Component.onCompleted: root._dropStaleSelection()
+
+  // A key this host showed that its bodies stop holding is closed, as the
+  // selection's (`_dropStaleSelection`); another host's key never showed here
+  // and stays (spec-2 D12)
+  onKeyChanged: {
+    if (root.key === "" && root._shownKey !== "" && root.page.inspector === root._shownKey && root.bodies[root._shownKey] === undefined)
+      root.page.closeInspector();
+    root._shownKey = root.key;
+  }
 
   // A key other than the selection's (a settings or library key) gives the
   // sheet the keys; the selection's never does (the canvas keeps its arrows,
