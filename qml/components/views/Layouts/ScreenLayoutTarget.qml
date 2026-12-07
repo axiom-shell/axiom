@@ -46,5 +46,8 @@ EditTarget {
   // shows live (`previewSection`)
   canPreview: root.screenEditor.previewSection === ""
   previewing: root.screenEditor.previewing
-  togglePreviewing: () => root.screenEditor.startPreview()
+
+  function togglePreviewing() {
+    root.screenEditor.startPreview();
+  }
 }

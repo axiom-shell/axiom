@@ -2,10 +2,11 @@ import QtQuick
 import QtQuick.Layouts
 import QtTest
 import qs.config
+import qs.services.ui
 import qs.components.views.Layouts
 
-// MenuOpening: "Show on screen" and "Show other menus" share a row while both
-// fit at their widest, and stack one under the other when they don't.
+// MenuOpening: one button, "Show other menus", that toggles to "Hide other
+// menus" (Show on screen is the canvas row's tool).
 TestCase {
   id: root
 
@@ -46,6 +47,11 @@ TestCase {
     harness.configure({});
   }
 
+  // The stub is a singleton shared by the cases
+  function init() {
+    OverlayManager.menus.showingOthers = false;
+  }
+
   function buttons(item, out) {
     if (item.iconText !== undefined && item.kind !== undefined && item.text !== undefined)
       out.push(item);
@@ -54,21 +60,22 @@ TestCase {
     return out;
   }
 
-  function test_buttons_share_a_row_only_while_both_fit() {
+  function test_one_button_shows_other_menus() {
     const host = createTemporaryObject(hostComp, root, {
       "width": 700
     });
     waitForRendering(host);
-    const pair = root.buttons(host.opening, []).filter(b => b.iconText === "visibility" || b.iconText === "layers");
-    compare(pair.length, 2);
-    const need = pair[0].implicitWidth + pair[1].implicitWidth + Widget.spacing;
-    verify(need < 700, "both buttons fit a wide row");
-    compare(pair[0].y, pair[1].y, "side by side at a wide width");
-    verify(pair[0].width >= pair[0].implicitWidth - 1 && pair[1].width >= pair[1].implicitWidth - 1, "neither is squeezed");
-
-    host.width = Math.ceil(need) - 20;
-    waitForRendering(host);
-    verify(pair[1].y > pair[0].y + pair[0].height - 1, "stacked at a narrow width");
-    verify(pair[0].width >= pair[0].implicitWidth - 1 && pair[1].width >= pair[1].implicitWidth - 1, "neither is squeezed when stacked");
+    const found = () => root.buttons(host.opening, []);
+    compare(found().filter(b => b.iconText === "visibility" || b.iconText === "visibility_off").length, 0, "no Show on screen here");
+    compare(found().filter(b => b.iconText === "layers").length, 1);
+    const button = found().find(b => b.iconText === "layers");
+    compare(button.text, "Show other menus");
+    compare(button.kind, "tonal");
+    button.clicked();
+    compare(button.text, "Hide other menus");
+    compare(button.kind, "primary");
+    button.clicked();
+    compare(button.text, "Show other menus");
+    compare(button.kind, "tonal");
   }
 }

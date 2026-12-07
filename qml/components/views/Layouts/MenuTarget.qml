@@ -98,6 +98,8 @@ EditTarget {
   canPreview: root.menu !== null
   previewHint: OverlayManager.menus.canPreview(root.menu) ? "" : I18n.tr("Enable the menu to show it.")
   previewing: !!root.menu && OverlayManager.menus.previewing !== "" && OverlayManager.menus.previewing === root.menu.id
-  togglePreviewing: () => OverlayManager.menus.togglePreviewing()
-  notEditableHint: I18n.tr("Add a menu to put modules in it")
+
+  function togglePreviewing() {
+    OverlayManager.menus.togglePreviewing();
+  }
 }

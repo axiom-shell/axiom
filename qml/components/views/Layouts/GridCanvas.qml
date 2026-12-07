@@ -20,8 +20,8 @@ import qs.components.views.base
 // A WorkArea: the icon, title and count in its header, then at its
 // right undo / redo before Save and Discard; the nudge, the grid
 // offset and how it fits in its status line, which says how to use the
-// canvas while nothing is selected. Keys while it has focus (a host gives
-// it with takeFocus()): Ctrl+Z,
+// canvas while nothing is selected, and what blocks saving (`issues`). Keys
+// while it has focus (a host gives it with takeFocus()): Ctrl+Z,
 // Ctrl+Shift+Z (Ctrl+Y); with a selection, arrows move it, Shift+arrows
 // resize a single module, Delete removes it, Escape deselects it.
 // Geometry is scaled by hand (not Item.scale) so text and controls stay
@@ -56,6 +56,9 @@ WorkArea {
   property bool fitWarning: false
   // A link beside it (EditTarget.fitLink), or null
   property var fitLink: null
+  // What blocks saving, listed last in the status line (IssueList's shape):
+  // shown whether or not there are modules to edit
+  property var issues: []
   // Arrows under the title moving it along its edge (EditTarget's nudge
   // fields): hidden while `nudgeText` is ""
   property string nudgeText: ""
@@ -205,7 +208,7 @@ WorkArea {
 
   // How the result moves along its edge and fits
   status: ColumnLayout {
-    visible: root.editable && (root.nudgeText !== "" || root.fitText !== "")
+    visible: root.editable && (root.nudgeText !== "" || root.fitText !== "") || root.issues.length > 0
     Layout.fillWidth: true
     spacing: Widget.spacing / 2
 
@@ -272,6 +275,11 @@ WorkArea {
         Layout.fillWidth: true
         links: root.fitLink ?? undefined
       }
+    }
+
+    IssueList {
+      issues: root.issues
+      textSize: Style.typeCaption
     }
   }
 

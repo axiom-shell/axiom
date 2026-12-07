@@ -3,8 +3,10 @@ import QtQuick
 
 // Stand-in for the shell's OverlayManager in the layout harness: the menu
 // editor's answers MenuOpening reads, all fixed (nothing previewing, nothing
-// referencing the menu, saved).
+// referencing the menu, saved), but `showingOthers`, which its toggle flips.
 QtObject {
+  id: root
+
   function pageLinkAvailable(page) {
     return false;
   }
@@ -45,6 +47,7 @@ QtObject {
     }
 
     function toggleShowingOthers() {
+      root.menus.showingOthers = !root.menus.showingOthers;
     }
 
     function goToReference(ref) {

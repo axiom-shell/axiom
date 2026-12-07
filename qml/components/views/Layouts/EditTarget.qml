@@ -3,7 +3,7 @@ import QtQuick
 import qs.components.forms
 
 // What the layouts editor edits (OverlayManager.editTarget), as its canvas
-// and inspector show it: PageTarget, MenuTarget, LockscreenTarget, GreeterTarget. See
+// and its sheets show it: PageTarget, MenuTarget, LockscreenTarget, GreeterTarget. See
 // GridCanvas for what each field draws.
 QtObject {
   id: root
@@ -54,15 +54,17 @@ QtObject {
   // The cells of a menu's lattice along its edge ({ from, to } in units
   // from the grid's origin; null for none): the canvas tints the rest
   property var latticeSpan: null
-  // Whether modules can be added (else `notEditableHint` in the inspector)
+  // Whether modules can be added (Add module; else the canvas's `emptyText` says why)
   property bool editable: false
-  property string notEditableHint: ""
   // Show on screen: whether it is offered, why it can't run now ("" when it
-  // can), whether it shows now, and showing or hiding it
+  // can) and whether it shows now
   property bool canPreview: false
   property string previewHint: ""
   property bool previewing: false
-  property var togglePreviewing: () => {}
+
+  // Shows it on screen or hides it (a target that can: canPreview)
+  function togglePreviewing() {
+  }
 
   // The line under the Size row at `path` of a form
   // (SchemaPropertiesForm.fieldNote; TargetSettings takes this target for

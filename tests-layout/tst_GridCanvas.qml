@@ -9,7 +9,8 @@ import qs.components.views.Layouts
 // GridCanvas: a host that took the focus away (an inspector sheet) hands the
 // canvas its keys back with takeFocus(); its header row holds the screen
 // chips beside the title (they scroll in the room left) and the tools at the
-// right, every button whole on one line.
+// right, every button whole on one line; what blocks saving (`issues`) is a
+// line under the row, with or without modules to edit.
 TestCase {
   id: root
 
@@ -219,5 +220,28 @@ TestCase {
       compare(b.height, Widget.height, `${b.text || b.iconText} height`);
       verify(Math.abs(centre(b) - titleCentre) <= 0.5, `${b.text || b.iconText} centre ${centre(b)} against the title's ${titleCentre}`);
     }
+  }
+
+  // What blocks saving lists under the header row, on a canvas with nothing to edit too
+  function test_issues_show_under_the_header() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    layer.canvas.modules = null;
+    layer.canvas.issues = [
+      {
+        "level": "error",
+        "text": "x"
+      }
+    ];
+    waitForRendering(layer);
+    const header = harness.findAll(layer, it => it.extrasRoom !== undefined && it.leadingTools !== undefined)[0];
+    const list = harness.findAll(layer, it => it instanceof IssueList)[0];
+    const line = harness.findAll(list, it => it.text === "x")[0];
+    verify(header && list && line);
+    verify(list.visible && line.visible, "the issue shows");
+    verify(list.mapToItem(layer, 0, 0).y >= header.mapToItem(layer, 0, header.height).y - 0.5, "below the header row");
+    layer.canvas.issues = [];
+    waitForRendering(layer);
+    verify(!list.visible, "none without issues");
   }
 }

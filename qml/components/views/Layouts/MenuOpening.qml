@@ -6,17 +6,17 @@ import qs.services.ui
 import qs.components.reusable
 import qs.components.forms
 
-// An edge menu's Opening section: try it on screen, what opens
-// it besides hovering its edge (links to each, SettingsLink), and buttons that
-// add a bar button or a keybind for it. What else opens the menu comes from
-// OverlayManager.menus.references: bar Buttons and widgets opening it as their
-// menu popout, in the bar editor's draft or saved bars, and binds in the
-// keybind editor's draft or KeybindsConfig.binds.
+// An edge menu's Opening section: Show other menus, how to try it (the canvas
+// row's Show on screen), what opens it besides hovering its edge (links to
+// each, SettingsLink), and buttons that add a bar button or a keybind for it.
+// What else opens the menu comes from OverlayManager.menus.references: bar
+// Buttons and widgets opening it as their menu popout, in the bar editor's
+// draft or saved bars, and binds in the keybind editor's draft or
+// KeybindsConfig.binds.
 ColumnLayout {
   id: root
 
   required property var menu
-  readonly property bool previewingThis: !!root.menu && OverlayManager.menus.previewing !== "" && OverlayManager.menus.previewing === root.menu.id
   readonly property var references: OverlayManager.menus.references(root.menu?.id ?? "")
   // A free menu has no edge to hover: shown beside a menu opening it from
   // a Submenu module, else on its own (MenuEditor.canPreview)
@@ -26,37 +26,13 @@ ColumnLayout {
   Layout.fillWidth: true
   spacing: Widget.spacing
 
-  // One row while both buttons fit at their widest, else one under the other
-  // (decided from implicit widths only, as SchemaToggle's `stacked` is)
-  GridLayout {
-    id: buttons
+  StyledTextButton {
     Layout.fillWidth: true
-    // Its two-column least width must not hold the pane open: below it, it stacks
-    Layout.minimumWidth: 0
-    columnSpacing: Widget.spacing
-    rowSpacing: Widget.spacing
-    columns: buttons.width > 0 && previewButton.implicitWidth + othersButton.implicitWidth + buttons.columnSpacing > buttons.width ? 1 : 2
-
-    StyledTextButton {
-      id: previewButton
-      Layout.fillWidth: true
-      enabled: OverlayManager.menus.canPreview(root.menu)
-      kind: root.previewingThis ? "primary" : "tonal"
-      iconText: root.previewingThis ? "visibility_off" : "visibility"
-      text: root.previewingThis ? I18n.tr("Hide from screen") : I18n.tr("Show on screen")
-      textPadding: Widget.smallPadding
-      onClicked: OverlayManager.menus.togglePreviewing()
-    }
-
-    StyledTextButton {
-      id: othersButton
-      Layout.fillWidth: true
-      kind: OverlayManager.menus.showingOthers ? "primary" : "tonal"
-      iconText: "layers"
-      text: OverlayManager.menus.showingOthers ? I18n.tr("Hide other menus") : I18n.tr("Show other menus")
-      textPadding: Widget.smallPadding
-      onClicked: OverlayManager.menus.toggleShowingOthers()
-    }
+    kind: OverlayManager.menus.showingOthers ? "primary" : "tonal"
+    iconText: "layers"
+    text: OverlayManager.menus.showingOthers ? I18n.tr("Hide other menus") : I18n.tr("Show other menus")
+    textPadding: Widget.smallPadding
+    onClicked: OverlayManager.menus.toggleShowingOthers()
   }
 
   StyledText {

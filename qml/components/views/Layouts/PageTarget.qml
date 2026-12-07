@@ -39,5 +39,4 @@ EditTarget {
   }
   fitWarning: root.shrunk.length > 0
   editable: root.isCustom
-  notEditableHint: I18n.tr("Pick one of your pages to add modules to it")
 }

@@ -365,7 +365,6 @@
     "Modules": "モジュール",
     "No pages": "ページなし",
     "No pages yet: add one with New page.": "ページがありません：「新しいページ」で追加してください。",
-    "Library": "ライブラリ",
     "This module has no options": "このモジュールにはオプションがありません",
     "Remove this page": "このページを削除",
     "New page": "新しいページ",
@@ -909,7 +908,6 @@
     "The output (as in `output`) this one mirrors, or empty.": "ミラー元の出力（`output` と同じ形式）、または空。",
     "First screen": "最初の画面",
     "All monitors": "すべてのモニター",
-    "Add a menu to put modules in it": "メニューを追加してモジュールを配置します",
     "Auto": "自動",
     "Next wallpaper": "次の壁紙",
     "Fixed": "固定",
@@ -1199,7 +1197,6 @@
     "Takes its whole edge": "辺全体を使います",
     "Longer than its edge: it scrolls": "辺より長いためスクロールします",
     "{0} px along its edge": "辺に沿って {0} px",
-    "Pick one of your pages to add modules to it": "モジュールを追加するページを選んでください",
     "Unpin: close as usual": "固定解除：通常どおり閉じる",
     "Pin: keep this menu open": "固定：このメニューを開いたままにする",
     "Layouts": "レイアウト",
@@ -4724,6 +4721,10 @@
     "Tool pages": "",
     "Search layouts": "",
     "Switch layout": "",
-    "A tool page: it has no layout to edit.": ""
+    "A tool page: it has no layout to edit.": "",
+    "Menu settings": "",
+    "Screen settings": "",
+    "Page settings": "",
+    "Add module": ""
   }
 }
