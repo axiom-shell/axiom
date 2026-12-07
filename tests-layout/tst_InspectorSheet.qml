@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import QtTest
 import qs.config
@@ -13,6 +14,7 @@ import qs.components.views.base
 // `closable` is off, then Escape passes on), the pin asks to flip; docked it
 // is the host's right column; a loader that isn't wanted leaves none built.
 // Not `pinnable` (a popdown): no pin, under its anchor, a click outside closes it.
+// A body that fits shows no scroll bar; one that overflows shows it.
 TestCase {
   id: root
 
@@ -277,6 +279,19 @@ TestCase {
     sheet.bodyHeight = 2000;
     tryCompare(b, "height", sheet.maxHeight);
     verify(b.scroll.contentHeight > b.scroll.availableHeight, "scrolls");
+  }
+
+  function test_a_body_that_fits_shows_no_scroll_bar() {
+    const sheet = makeSheet({
+      "bodyHeight": 60
+    });
+    const scroll = harness.findAll(sheet, it => it.showScrollBar !== undefined)[0];
+    verify(!scroll.ScrollBar.vertical.contentItem.visible, "fits: no handle");
+    verify(!scroll.ScrollBar.vertical.background.visible, "fits: no track");
+    sheet.bodyHeight = 2000;
+    tryVerify(() => scroll.contentHeight > scroll.availableHeight);
+    verify(scroll.ScrollBar.vertical.contentItem.visible, "overflows: handle");
+    verify(scroll.ScrollBar.vertical.background.visible, "overflows: track");
   }
 
   function test_one_box_with_the_header_in_its_slot() {
