@@ -58,13 +58,12 @@ Item {
     const tab = root._current;
     if (!root.scrollable || !tab)
       return;
-    const max = Math.max(0, flick.contentWidth - flick.width);
     const left = row.x + tab.x - Style.focusWidth;
     const right = row.x + tab.x + tab.width + Style.focusWidth;
-    if (left < flick.contentX)
-      flick.contentX = Math.max(0, Math.min(max, left));
-    else if (right > flick.contentX + flick.width)
-      flick.contentX = Math.min(max, right - flick.width);
+    flick.contentX = Utils.revealOffset(flick.contentX, flick.width, flick.contentWidth, {
+      "start": left,
+      "end": right
+    });
   }
   onCurrentIndexChanged: Qt.callLater(root._reveal)
   onScrollableChanged: Qt.callLater(root._reveal)

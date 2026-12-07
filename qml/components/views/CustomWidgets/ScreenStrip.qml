@@ -4,13 +4,14 @@ import QtQuick.Layouts
 import qs.config
 import qs.services.apps
 import qs.components.reusable
+import qs.components.methods
 
 // Custom widgets page, Module tab: the layers being edited. SegmentTabs of
 // "Base" and a tab per screen (the first whose condition holds is drawn over
 // the base; the selected screen's tab carries a caret and opens the host's
 // popdown), then "+" as its last segment (never a tab), which adds a blank
 // screen and selects it at once. One line that scrolls sideways in its own
-// space: in its host's row it is the only part that shrinks.
+// space, the selected screen's chip kept in view: in its host's row it is the only part that shrinks.
 Flickable {
   id: root
 
@@ -34,6 +35,30 @@ Flickable {
   Layout.minimumWidth: 0
   Layout.preferredWidth: root.contentWidth
   Layout.maximumWidth: root.contentWidth
+
+  // Scrolls the strip so the selected screen's chip is whole in view (the popdown hangs under it)
+  function _reveal() {
+    const tab = root.currentTab;
+    if (!tab)
+      return;
+    const start = tab.mapToItem(root.contentItem, 0, 0).x;
+    root.contentX = Utils.revealOffset(root.contentX, root.width, root.contentWidth, {
+      "start": start,
+      "end": start + tab.width
+    });
+  }
+  onCurrentTabChanged: Qt.callLater(root._reveal)
+  onWidthChanged: Qt.callLater(root._reveal)
+  onContentWidthChanged: Qt.callLater(root._reveal)
+
+  // The Flow places a new or moved chip after the index changes
+  Connections {
+    target: root.currentTab
+
+    function onXChanged() {
+      Qt.callLater(root._reveal);
+    }
+  }
 
   // Tab 0 is the base, tab n + 1 is screen n; the "+" follows the last tab
   SegmentTabs {

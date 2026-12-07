@@ -4596,7 +4596,6 @@
     "{value}: what the element sends. {arg}: the trigger's argument (else added at the end). {rev} and {tree} too. Quoted for you.": "",
     "The text each trigger adds to its action's command, as words (quoted for the shell, never run).": "",
     "The text each click or scroll adds to its action's command, as words (quoted for the shell, never run).": "",
-    "No output yet: run the script or keep a sample": "",
     "Pick a color, or By state… to pick it from a value.": "",
     "Copy look to the selected": "",
     "Press Run now: what it printed shows under Last output.": "",
@@ -4718,6 +4717,7 @@
     "Save, then use the links on the Data tab: Put it on a bar and Put it on a page.": "",
     "Press it in the previews: it runs for real.": "",
     "The last actions this widget ran, from its buttons, rows, toggles and the previews. Not saved.": "",
-    "Edit this screen": ""
+    "Edit this screen": "",
+    "No output yet: run the script": ""
   }
 }

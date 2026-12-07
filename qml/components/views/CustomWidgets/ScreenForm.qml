@@ -225,7 +225,7 @@ ColumnLayout {
     }
   }
 
-  // Act on the edited screen; Duplicate and Move leave it selected, Remove selects the base
+  // Act on the edited screen; Duplicate selects the copy, Move keeps the moved screen selected, Remove selects the base
   RowLayout {
     visible: root.view !== null
     Layout.fillWidth: true

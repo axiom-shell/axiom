@@ -17,9 +17,10 @@ import qs.components.views.base
 // back); Module settings and Add element sit at the row's right end. The module's box fits
 // the elements of every layer; the base is drawn dimmed under a screen being
 // edited. The previews (the module as it's drawn, at a size picked from
-// chips) float over the canvas's top-right corner and draw the edited screen's
-// sample (the last one seen live: CustomWidgetsEditor.previewFields), else
-// empty values before the script reaches the screen.
+// chips) float over the canvas's top-right corner: the widget live, at the
+// screen its output picks (ModulePreviews); before the script's first output,
+// the edited screen's last seen sample (CustomWidgetsEditor.previewFields),
+// else empty values.
 Item {
   id: root
 

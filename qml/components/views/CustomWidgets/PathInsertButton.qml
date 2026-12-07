@@ -31,7 +31,7 @@ SquareIconButton {
   Layout.alignment: Qt.AlignVCenter
   iconText: "data_object"
   enabled: root.editor.bindPaths.length > 0
-  tooltipText: root.enabled ? I18n.tr("Insert a value from the output") : I18n.tr("No output yet: run the script or keep a sample")
+  tooltipText: root.enabled ? I18n.tr("Insert a value from the output") : I18n.tr("No output yet: run the script")
   onClicked: {
     root.insertFrom = Math.min(root.entry.input.selectionStart, root.entry.input.selectionEnd);
     root.insertTo = Math.max(root.entry.input.selectionStart, root.entry.input.selectionEnd);

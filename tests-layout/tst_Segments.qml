@@ -4,6 +4,8 @@ import QtTest
 import qs.config
 import qs.components.reusable
 import qs.components.methods
+import qs.services.apps
+import qs.components.views.CustomWidgets
 
 // The choice controls (the layout harness): a SegmentRow and a StyledToggle are
 // one Tab stop that Left, Right and Space drive, the text buttons are Tab
@@ -270,6 +272,43 @@ TestCase {
     tabs.iconAfter = true;
     waitForRendering(tabs);
     verify(place() > 0, "the icon is past the label");
+  }
+
+  Component {
+    id: stripComp
+
+    ScreenStrip {}
+  }
+
+  // The screen chips scroll to the selected one (the popdown hangs under it)
+  function test_screen_strip_keeps_the_selected_chip_in_view() {
+    const screens = n => Array.from({
+        "length": n
+      }, (_, i) => ({
+            "id": "s" + i,
+            "name": "Screen " + i
+          }));
+    CustomWidgetsManager.editor.viewIndex = -1;
+    const strip = createTemporaryObject(stripComp, root, {
+      "width": Widget.px(320),
+      "views": screens(8)
+    });
+    waitForRendering(strip);
+    verify(strip.contentWidth > strip.width, "the chips overflow");
+    const inView = () => {
+      const x = strip.currentTab.mapToItem(strip, 0, 0).x;
+      return x >= -0.5 && x + strip.currentTab.width <= strip.width + 0.5;
+    };
+    CustomWidgetsManager.editor.selectView(7);
+    tryVerify(() => strip.currentTab !== null, 2000, "a screen chip is selected");
+    verify(strip.currentTab.width <= strip.width, "a chip fits the strip");
+    tryVerify(inView, 2000, "the last chip is scrolled into view");
+    strip.views = screens(9);
+    CustomWidgetsManager.editor.selectView(8);
+    tryVerify(inView, 2000, "an added chip is scrolled into view");
+    CustomWidgetsManager.editor.selectView(0);
+    tryVerify(inView, 2000, "the first chip is scrolled back into view");
+    CustomWidgetsManager.editor.viewIndex = -1;
   }
 
   function findAll(item, match) {
