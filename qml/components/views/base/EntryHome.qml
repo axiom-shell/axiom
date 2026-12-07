@@ -19,18 +19,28 @@ import qs.components.content.base
 // toolbar but Save and Discard. The entries are square tiles, a PreviewTile
 // each, in rows of as many columns of at least `minTileWidth` as fit: `preview`
 // is made in every tile's box (a page-tone frame) with its `entryId`, and
-// `entryAt(id)` gives what the tile shows ({ id, title, description, marked,
-// dimmed }; null for one being removed: its tile keeps what it showed until
-// `ids` drops it): an entry changing in place updates its tile, never rebuilds
-// it. `ids` are the shown entries in order. One ListView of rows builds only
-// the rows in view; the rows come from the ids and the column count through a
-// string, so equal ids never rebuild them, and it keeps a focus ring's width
-// free on every side so an edge tile's ring is whole. `count` is the shown
+// `entryAt(id)` gives what the tile shows ({ id, title, description, section,
+// origin, hidden, marked, dimmed, menuItems }; null for one being removed: its
+// tile keeps what it showed until `ids` drops it; in sections such an id has none, so its tile goes at once): an entry changing in place
+// updates its tile, never rebuilds it. `ids` are the shown entries in order.
+// `sections` ([{ id, title, hint, open, reorderable }]; [] is one unnamed
+// section) groups them: each entry's `section` names its section, which has a
+// ListSection row (title, hint, count) folding by click (`sectionToggled(id,
+// open)` asks for the state, the page keeps it) and, while open, its tiles; a
+// section with no shown ids has no row. A tile's caption joins "Built-in" (an
+// `origin` of "builtin"), the description and "Hidden" (`hidden`, which also
+// dims the tile), empty parts dropped. One ListView of rows builds only the
+// rows in view; the rows come from the ids, their sections, the column count
+// and the sections through a string, so equal ones never rebuild them, and it
+// keeps a focus ring's width free on every side so an edge tile's ring is
+// whole. `count` is the shown
 // count and `total` the count before search and chips narrow them (-1 unknown);
 // while `count` is 0 an EmptyState shows instead of the tiles (`emptyIcon`,
 // `emptyText`, `emptyHint`, `emptyActionText`, `emptyTriggered`, as
 // ToolPane's). A click is `openRequested(id, from)` with the tile's rect; a
-// right click opens a menu of `menuItems`, a pick is `menuTriggered(id, item)`.
+// right click opens a menu of the entry's `menuItems` (else the home's
+// `menuItems`; none when empty: the click is left alone), a pick is
+// `menuTriggered(id, item)`.
 // `rectOf(id)` and `focusEntry(id)` first scroll the entry's row into view, so
 // its tile is built. `scrollKey` keeps where the list was scrolled.
 Item {
@@ -77,10 +87,16 @@ Item {
   property var ids: []
   readonly property int count: root.ids.length
   property int total: -1
-  // id -> { id, title, description, marked, dimmed }: description is the
-  // tile's muted line; null for an id the data no longer has
+  // [{ id, title, hint, open, reorderable }]: the sections in order ([] one
+  // unnamed section); `open` is the fold, `hint` one faint line under the title
+  property var sections: []
+  // id -> { id, title, description, section, origin ("mine" or "builtin"),
+  // hidden, marked, dimmed, menuItems }: description is the tile's muted line,
+  // section an id of `sections`, `menuItems` optional; null for an id the data
+  // no longer has
   property var entryAt: id => null
-  // StyledContextMenu items for a tile's right click
+  // StyledContextMenu items for a tile's right click, for an entry with no
+  // `menuItems` of its own
   property var menuItems: []
   property string scrollKey: ""
   // Holds the longest meta line ("Bar and module · used on 99") whole in
@@ -103,6 +119,8 @@ Item {
   // from: [x, y, w, h] px in the home
   signal openRequested(string id, var from)
   signal menuTriggered(string entryId, string itemId)
+  // The section row's fold clicked: its id and the wanted state
+  signal sectionToggled(string id, bool open)
 
   // [x, y, w, h] of a tile in the home ([] for an id not shown)
   function rectOf(id) {
@@ -125,25 +143,149 @@ Item {
   // The rows' width: the list keeps a focus ring's width free on each side
   readonly property real _rowWidth: root.width - 2 * Style.focusWidth
   readonly property bool _soon: root.tabInfo[root.tabIndex]?.comingSoon === true
-  // The rows' ids by the column count, through a string
-  readonly property string _rowsKey: JSON.stringify([root.ids, root.columns])
+  // The rows' ids, their sections, the column count and the sections, through a string
+  readonly property string _rowsKey: JSON.stringify([root.ids, root.ids.map(id => root.entryAt(id)?.section ?? ""), root.columns, root.sections])
+  // Per section in order: its row ({ kind: "section", section, count }; none
+  // for no sections) then, while it is open, its tile rows ({ kind: "tiles",
+  // section, ids, start }: `start` the first tile's place among the section's ids)
   readonly property var _rows: {
-    const [ids, columns] = JSON.parse(root._rowsKey);
+    const [ids, owners, columns, sections] = JSON.parse(root._rowsKey);
     const rows = [];
-    for (let i = 0; i < ids.length; i += columns)
-      rows.push(ids.slice(i, i + columns));
+    for (const section of sections.length > 0 ? sections : [
+      {
+        "id": "",
+        "open": true
+      }
+    ]) {
+      const mine = sections.length > 0 ? ids.filter((id, i) => owners[i] === section.id) : ids;
+      if (mine.length === 0)
+        continue;
+      if (sections.length > 0)
+        rows.push({
+          "kind": "section",
+          "section": section,
+          "count": mine.length
+        });
+      for (let i = 0; section.open && i < mine.length; i += columns)
+        rows.push({
+          "kind": "tiles",
+          "section": section.id,
+          "ids": mine.slice(i, i + columns),
+          "start": i
+        });
+    }
     return rows;
   }
 
-  // The built tile of `id`, its row scrolled into view first
+  // The built tile of `id`, its row scrolled into view first (null in a folded section)
   function _tileOf(id) {
-    const row = root._rows.findIndex(ids => ids.includes(id));
+    const row = root._rows.findIndex(r => r.kind === "tiles" && r.ids.includes(id));
     if (row < 0)
       return null;
     list.positionViewAtIndex(row, ListView.Contain);
     list.forceLayout();
-    // The delegate's one child is the row of tiles
-    return list.itemAtIndex(row)?.children[0].children.find(child => child.modelData === id) ?? null;
+    return (list.itemAtIndex(row) as RowDelegate)?.tileRow?.repeater.itemAt(root._rows[row].ids.indexOf(id)) ?? null;
+  }
+
+  // A row of the list: a section's row or a row of its tiles
+  component RowDelegate: Item {
+    id: row
+
+    required property var modelData
+    readonly property bool isSection: row.modelData.kind === "section"
+    // The row of tiles, once built (null on a section row)
+    readonly property TileRow tileRow: row.isSection ? null : body.item as TileRow
+
+    width: ListView.view.width
+    height: ((body.item as Item)?.implicitHeight ?? 0) + 2 * Style.focusWidth
+
+    Loader {
+      id: body
+
+      x: Style.focusWidth
+      y: Style.focusWidth
+      width: root._rowWidth
+      sourceComponent: row.isSection ? sectionRowComponent : tileRowComponent
+    }
+
+    Component {
+      id: sectionRowComponent
+
+      ListSection {
+        title: row.modelData.section.title
+        hint: row.modelData.section.hint
+        count: row.modelData.count
+        collapsible: true
+        open: row.modelData.section.open
+        onToggled: root.sectionToggled(row.modelData.section.id, !row.modelData.section.open)
+      }
+    }
+
+    Component {
+      id: tileRowComponent
+
+      TileRow {
+        ids: row.modelData.ids
+      }
+    }
+  }
+
+  // A row of tiles, `ids` in order
+  component TileRow: RowLayout {
+    id: tiles
+
+    readonly property Repeater repeater: tileRepeater
+    required property var ids
+
+    spacing: Style.cardGap
+
+    Repeater {
+      id: tileRepeater
+
+      model: tiles.ids
+
+      PreviewTile {
+        id: tile
+
+        required property string modelData
+        readonly property var _found: root.entryAt(tile.modelData)
+        // As last found, so a tile whose entry is being removed keeps it until `ids` drops it
+        property LastFound _held: LastFound {
+          source: tile._found
+        }
+        readonly property var entry: tile._held.value
+        readonly property var _menuItems: tile.entry.menuItems ?? root.menuItems
+        readonly property bool _hidden: tile.entry.hidden === true
+
+        // Square: the preview box is what the width leaves over
+        Layout.preferredWidth: root.tileWidth
+        Layout.preferredHeight: root.tileWidth
+        title: tile.entry.title
+        // Built-in, description and Hidden, empty parts dropped
+        caption: [tile.entry.origin === "builtin" ? I18n.tr("Built-in") : "", tile.entry.description, tile._hidden ? I18n.tr("Hidden") : ""].filter(part => part !== "").reduce((joined, part) => joined === "" ? part : I18n.tr("{0} · {1}", joined, part), "")
+        captionLines: 1
+        inset: Style.space3
+        previewTone: "page"
+        previewHeight: root.tileWidth - 2 * tile.inset - Widget.height - tile.captionRoom
+        preview: root.preview
+        previewProperties: ({
+            "entryId": tile.modelData
+          })
+        marked: tile.entry.marked
+        dimmed: tile.entry.dimmed || tile._hidden
+        menus: tile._menuItems.length > 0
+        onClicked: root.openRequested(tile.modelData, root.rectOf(tile.modelData))
+        onMenuRequested: (x, y) => {
+          menu.entryId = tile.modelData;
+          menu.items = tile._menuItems;
+          menu.openAt(tile, x, y);
+        }
+      }
+    }
+
+    Item {
+      Layout.fillWidth: true
+    }
   }
 
   ColumnLayout {
@@ -260,65 +402,7 @@ Item {
         model: root._rows
         Controls.ScrollIndicator.vertical: StyledScrollIndicator {}
 
-        delegate: Item {
-          id: row
-
-          required property var modelData
-
-          width: ListView.view.width
-          height: tiles.implicitHeight + 2 * Style.focusWidth
-
-          RowLayout {
-            id: tiles
-
-            x: Style.focusWidth
-            y: Style.focusWidth
-            width: root._rowWidth
-            spacing: Style.cardGap
-
-            Repeater {
-              model: row.modelData
-
-              PreviewTile {
-                id: tile
-
-                required property string modelData
-                readonly property var _found: root.entryAt(tile.modelData)
-                // As last found, so a tile whose entry is being removed keeps it until `ids` drops it
-                property LastFound _held: LastFound {
-                  source: tile._found
-                }
-                readonly property var entry: tile._held.value
-
-                // Square: the preview box is what the width leaves over
-                Layout.preferredWidth: root.tileWidth
-                Layout.preferredHeight: root.tileWidth
-                title: tile.entry.title
-                caption: tile.entry.description
-                captionLines: 1
-                inset: Style.space3
-                previewTone: "page"
-                previewHeight: root.tileWidth - 2 * tile.inset - Widget.height - tile.captionRoom
-                preview: root.preview
-                previewProperties: ({
-                    "entryId": tile.modelData
-                  })
-                marked: tile.entry.marked
-                dimmed: tile.entry.dimmed
-                menus: root.menuItems.length > 0
-                onClicked: root.openRequested(tile.modelData, root.rectOf(tile.modelData))
-                onMenuRequested: (x, y) => {
-                  menu.entryId = tile.modelData;
-                  menu.openAt(tile, x, y);
-                }
-              }
-            }
-
-            Item {
-              Layout.fillWidth: true
-            }
-          }
-        }
+        delegate: RowDelegate {}
 
         ScrollMemory {
           flickable: list
@@ -344,7 +428,6 @@ Item {
     property string entryId: ""
 
     parent: root
-    items: root.menuItems
     onTriggered: itemId => root.menuTriggered(menu.entryId, itemId)
   }
 }

@@ -6,8 +6,9 @@ import qs.components.views.base
 // EntryHome (the layout harness): rows from the ids at the width's column
 // count, square tiles with their focus rings whole, an entry changed in place
 // updating its tile, its toolbar (tabs, search, sort, add, help, chips and
-// count), the coming-soon tab, the preview made in each tile, and a tile's
-// rect and focus read for an id scrolled out of view.
+// count), the coming-soon tab, the preview made in each tile, a tile's rect
+// and focus read for an id scrolled out of view, sections (rows, folds, hint),
+// the caption's origin and hidden marks and each entry's own right-click menu.
 TestCase {
   id: root
 
@@ -22,6 +23,8 @@ TestCase {
   }
 
   property var titles: ({})
+  // id -> keys merged over that id's entry (section, origin, hidden, menuItems, description…)
+  property var entryKeys: ({})
   // Ids the entryAt below answers null for (read by a tile's binding, not by `ids`)
   property var gone: []
 
@@ -91,13 +94,13 @@ TestCase {
         "length": 20
       }, (_, i) => "w" + i)
       total: 20
-      entryAt: id => ({
-            "id": id,
-            "title": root.titles[id] ?? "Title " + id,
-            "description": "Text",
-            "marked": false,
-            "dimmed": false
-          })
+      entryAt: id => Object.assign({
+          "id": id,
+          "title": root.titles[id] ?? "Title " + id,
+          "description": "Text",
+          "marked": false,
+          "dimmed": false
+        }, root.entryKeys[id] ?? {})
       menuItems: [
         {
           "id": "remove",
@@ -112,6 +115,7 @@ TestCase {
   function init() {
     harness.configure({});
     root.titles = ({});
+    root.entryKeys = ({});
     root.gone = [];
   }
 
@@ -142,7 +146,7 @@ TestCase {
       compare(home.count, 20);
       compare(home.total, 20);
       compare(home._rows.length, Math.ceil(20 / columns));
-      compare(home._rows[0].length, columns);
+      compare(home._rows[0].ids.length, columns);
       const first = home.rectOf("w0");
       compare(first[2], home.tileWidth);
       verify(first[0] + first[2] <= width - Style.focusWidth, "no tile past the right edge, and room for its ring");
@@ -595,5 +599,182 @@ TestCase {
     verify(Math.abs(centreY(save, home) - centreY(mine, home)) <= 1, `Save at ${centreY(save, home)}, the tabs at ${centreY(mine, home)}`);
     verify(Math.abs(centreY(discard, home) - centreY(mine, home)) <= 1, "Discard on the first line");
     verify(Math.abs(discard.mapToItem(home, 0, 0).x + discard.width - home.width) <= 1, "Discard is the line's last");
+  }
+
+  function sectionRows(home) {
+    return harness.findAll(home, it => it.collapsible === true && it.toggled !== undefined);
+  }
+
+  function sectionedHome(extra) {
+    root.entryKeys = {
+      "a1": {
+        "section": "a"
+      },
+      "a2": {
+        "section": "a"
+      },
+      "b1": {
+        "section": "b"
+      },
+      "b2": {
+        "section": "b"
+      }
+    };
+    return createTemporaryObject(homeComp, root, Object.assign({
+      "height": 600,
+      "ids": ["a1", "a2", "b1", "b2"],
+      "sections": [
+        {
+          "id": "a",
+          "title": "Alpha",
+          "hint": "",
+          "open": true,
+          "reorderable": true
+        },
+        {
+          "id": "b",
+          "title": "Beta",
+          "hint": "",
+          "open": true,
+          "reorderable": true
+        }
+      ]
+    }, extra ?? {}));
+  }
+
+  function test_sections_put_a_row_before_their_tiles_in_order() {
+    const home = sectionedHome();
+    waitForRendering(home);
+    tryCompare(sectionRows(home), "length", 2);
+    const rows = sectionRows(home);
+    compare(rows[0].title, "Alpha");
+    compare(rows[0].count, 2);
+    compare(rows[1].title, "Beta");
+    const a1 = home.rectOf("a1");
+    const b1 = home.rectOf("b1");
+    verify(rows[0].mapToItem(home, 0, 0).y < a1[1], "Alpha's row above its tiles");
+    verify(a1[1] < rows[1].mapToItem(home, 0, 0).y, "Beta's row under Alpha's tiles");
+    verify(rows[1].mapToItem(home, 0, 0).y < b1[1], "Beta's row above its tiles");
+  }
+
+  function test_a_closed_section_keeps_its_row_and_no_tiles() {
+    const home = sectionedHome();
+    const toggles = [];
+    home.sectionToggled.connect((id, open) => toggles.push([id, open]));
+    home.sections = home.sections.map(section => Object.assign({}, section, {
+        "open": section.id !== "b"
+      }));
+    waitForRendering(home);
+    tryCompare(sectionRows(home), "length", 2);
+    compare(tiles(home).length, 2);
+    compare(home.rectOf("b1"), []);
+    verify(home.rectOf("a1").length === 4);
+    const row = sectionRows(home)[1];
+    const at = row.mapToItem(home, row.width / 2, row.height / 2);
+    mouseClick(home, at.x, at.y);
+    compare(toggles, [["b", true]]);
+    compare(sectionRows(home)[1].open, false, "the page keeps the state");
+  }
+
+  function test_a_section_shows_its_hint_and_an_empty_one_has_no_row() {
+    const home = sectionedHome({
+      "ids": ["a1", "a2"],
+      "sections": [
+        {
+          "id": "a",
+          "title": "Alpha",
+          "hint": "h",
+          "open": true,
+          "reorderable": true
+        },
+        {
+          "id": "b",
+          "title": "Beta",
+          "hint": "",
+          "open": true,
+          "reorderable": true
+        }
+      ]
+    });
+    waitForRendering(home);
+    tryCompare(sectionRows(home), "length", 1);
+    compare(sectionRows(home)[0].title, "Alpha");
+    verify(byText(home, "h"), "the hint shows");
+  }
+
+  function test_no_sections_keeps_the_tile_rows_only() {
+    const home = createTemporaryObject(homeComp, root);
+    waitForRendering(home);
+    compare(sectionRows(home).length, 0);
+    compare(tiles(home).length > 0, true);
+    verify(home.rectOf("w1").length === 4);
+  }
+
+  function captionOf(entry) {
+    root.entryKeys = {
+      "w0": entry
+    };
+    const home = createTemporaryObject(homeComp, root, {
+      "ids": ["w0"]
+    });
+    waitForRendering(home);
+    const tile = tiles(home)[0];
+    return [tile.caption, tile.dimmed];
+  }
+
+  function test_caption_joins_origin_description_and_hidden() {
+    compare(captionOf({
+      "origin": "builtin",
+      "description": "x"
+    }), ["Built-in · x", false]);
+    compare(captionOf({
+      "hidden": true,
+      "description": "x"
+    }), ["x · Hidden", true]);
+    compare(captionOf({
+      "origin": "builtin",
+      "hidden": true,
+      "description": "x"
+    }), ["Built-in · x · Hidden", true]);
+    compare(captionOf({
+      "description": "x"
+    }), ["x", false]);
+    compare(captionOf({
+      "origin": "builtin",
+      "hidden": true,
+      "description": ""
+    }), ["Built-in · Hidden", true]);
+    compare(captionOf({
+      "description": ""
+    }), ["", false]);
+  }
+
+  function test_an_entry_menu_replaces_the_homes_and_an_empty_one_takes_no_click() {
+    root.entryKeys = {
+      "w0": {
+        "menuItems": [
+          {
+            "id": "own",
+            "label": "Own"
+          }
+        ]
+      },
+      "w1": {
+        "menuItems": []
+      }
+    };
+    const home = createTemporaryObject(homeComp, root);
+    waitForRendering(home);
+    const byId = id => tiles(home).find(tile => tile.modelData === id);
+    compare(byId("w0").menus, true);
+    compare(byId("w1").menus, false);
+    compare(byId("w2").menus, true);
+    const rect = home.rectOf("w0");
+    mouseClick(home, rect[0] + rect[2] / 2, rect[1] + rect[3] / 2, Qt.RightButton);
+    const menu = home.data.find(it => it.objectName === "tileMenu");
+    tryVerify(() => menu.visible);
+    compare(menu.items.map(item => item.id), ["own"]);
+    menu.triggered("own");
+    compare(home.picked, [["w0", "own"]]);
   }
 }

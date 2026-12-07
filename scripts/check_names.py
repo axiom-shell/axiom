@@ -57,7 +57,7 @@ RULES = {
 
 # The kinds `is<Noun>` may test: a type of thing, not a state
 KIND_TESTS = {"Break", "Color", "Custom", "Day", "Desktop", "DesktopMonitor", "Entry", "Hex", "Input", "Label", "Local",
-              "Master", "Mic", "Run", "Screen", "Slider", "Streams", "Symbol", "Task", "User", "Value"}
+              "Master", "Mic", "Run", "Screen", "Section", "Slider", "Streams", "Symbol", "Task", "User", "Value"}
 REQUEST_VERBS = "show|hide|toggle|open|close|save|reset|remove|select"
 CALLBACK_PARAMS = {"callback", "cb", "then", "fn"}
 SHORT_PARAMS_OK = set("ijknxy") | {"id", "on", "to", "at", "by", "up", "ok"}
