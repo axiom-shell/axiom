@@ -4712,7 +4712,6 @@
     "No output yet: run the script": "",
     "No modules": "",
     "1 module": "",
-    "Shown on screen": "",
     "Tool pages": "",
     "Search layouts": "",
     "Switch layout": "",
@@ -4726,6 +4725,7 @@
     "Show on screen: holds the menu open on its screen while you edit it, showing unsaved changes.": "",
     "No menus yet: add one with the + beside Menus.": "",
     "No overlay pages yet": "",
-    "No menus yet": ""
+    "No menus yet": "",
+    "On screen": ""
   }
 }

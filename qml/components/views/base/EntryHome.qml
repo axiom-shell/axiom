@@ -22,7 +22,7 @@ import qs.components.content.base
 // title and caption, no preview), in rows of as many columns of at least `minTileWidth` as fit: `preview`
 // is made in every tile's box (a page-tone frame) with its `entryId`, and
 // `entryAt(id)` gives what the tile shows ({ id, title, description, section,
-// origin, hidden, marked, dimmed, icon, menuItems }; null for one being removed: its
+// origin, hidden, marked, dimmed, icon, tag, menuItems }; null for one being removed: its
 // tile keeps what it showed until `ids` drops it; in sections such an id has
 // none, so its tile goes at once): an entry changing in place
 // updates its tile, never rebuilds it. `ids` are the shown entries in order.
@@ -111,7 +111,7 @@ Item {
   property var sections: []
   // id -> { id, title, description, section, origin ("mine" or "builtin"),
   // hidden, marked, dimmed, icon, menuItems }: description is the tile's muted line,
-  // section an id of `sections`, `icon` (optional) a card tile's icon, `menuItems` optional; null for an id the data
+  // section an id of `sections`, `icon` (optional) a card tile's icon, `tag` (optional) a badge on the tile, `menuItems` optional; null for an id the data
   // no longer has
   property var entryAt: id => null
   // StyledContextMenu items for a tile's right click, for an entry with no
@@ -353,6 +353,7 @@ Item {
           icon: tile._card ? (tile.entry.icon ?? "") : ""
           description: tile._card ? tile._caption : ""
           caption: tile._card ? "" : tile._caption
+          tag: tile.entry.tag ?? ""
           captionLines: 1
           inset: Style.space3
           previewTone: "page"

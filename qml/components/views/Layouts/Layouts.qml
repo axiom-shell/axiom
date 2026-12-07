@@ -160,7 +160,8 @@ BaseView {
       return {
         "id": id,
         "title": OverlayManager.menus.menuLabel(found.menu, found.menuIndex),
-        "description": OverlayManager.menus.previewing === found.menu.id ? I18n.tr("{0} · {1}", placement, I18n.tr("Shown on screen")) : placement,
+        "description": placement,
+        "tag": OverlayManager.menus.previewing === found.menu.id ? I18n.tr("On screen") : "",
         "section": "menus",
         "origin": "mine",
         "hidden": false,

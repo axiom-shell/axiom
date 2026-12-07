@@ -744,6 +744,24 @@ TestCase {
     tryVerify(() => harness.findAll(home, it => it.text === "None yet" && it.visible).length === 0);
   }
 
+  function test_an_entry_tag_shows_on_its_tile() {
+    const home = sectionedHome({
+      "ids": ["a1", "a2"]
+    });
+    root.entryKeys = Object.assign({}, root.entryKeys, {
+      "a1": {
+        "section": "a",
+        "tag": "T"
+      }
+    });
+    waitForRendering(home);
+    tryVerify(() => tiles(home).length === 2);
+    const tagged = tiles(home).find(t => t.modelData === "a1");
+    compare(tagged.tag, "T");
+    verify(!tagged.card, "a tag makes no card");
+    compare(tiles(home).find(t => t.modelData === "a2").tag, "");
+  }
+
   function test_a_card_section_draws_short_card_tiles() {
     const home = sectionedHome({
       "ids": ["a1", "b1"]

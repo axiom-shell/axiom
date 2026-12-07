@@ -6,13 +6,12 @@ import qs.config
 import qs.components.methods
 
 // A clickable tile, a Surface and a Pressable: a picture, template or
-// choice. Two looks. With an `icon`, `description` or `tag` it is a card: the
-// icon, the `title` with its tag chip (`tag`, a StatusChip `tagTone`) and the
-// description. Otherwise it is a `preview` over the `title` (`previewHeight`
+// choice. Two looks. With an `icon` or `description` it is a card: the
+// icon, the `title` with its tag chip and the description. Otherwise it is a `preview` over the `title` (`previewHeight`
 // tall, 0 for none, the content `inset` from the tile's edges, in a box that `previewTone` fills) and under it a
 // muted `caption` (wrapping, at most `captionLines`; while set the tile
 // reserves all those lines, so tiles in a row stay even; `contentHeight` is
-// the height that holds them all, for a host sizing the tile from its preview). Titles are names: plain text, never markup. `selected` fills it with the accent container and rings
+// the height that holds them all, for a host sizing the tile from its preview). A `tag` (a StatusChip in `tagTone`) shows in either look: by a card's title, on a preview's top-left corner. Titles are names: plain text, never markup. `selected` fills it with the accent container and rings
 // it in the accent (an unselected one tints under the pointer); a non-empty
 // `disabledReason` ignores clicks and says why: a card greys its content and
 // shows the reason under the description (a warning line), a preview tile greys and says it in a tooltip
@@ -61,8 +60,10 @@ Surface {
   // A right click asks for a menu (`menuRequested`)
   property bool menus: false
   // The height its content needs (a host may stretch it with `height`)
-  readonly property bool card: root.icon !== "" || root.description !== "" || root.tag !== ""
+  readonly property bool card: root.icon !== "" || root.description !== ""
   readonly property bool disabled: root.disabledReason !== ""
+  // On the selected tile's accent container an accent chip would vanish
+  readonly property string _tagTone: root.selected && root.tagTone === "accent" ? "neutral" : root.tagTone
   readonly property bool _faded: root.disabled || root.dimmed
   // The room the caption reserves (its lines, while it is set)
   readonly property real captionRoom: root.caption === "" ? 0 : root.captionLines * captionMetrics.lineSpacing
@@ -146,8 +147,7 @@ Surface {
         StatusChip {
           visible: root.tag !== ""
           text: root.tag
-          // On the selected tile's accent container an accent chip would vanish
-          tone: root.selected && root.tagTone === "accent" ? "neutral" : root.tagTone
+          tone: root._tagTone
         }
       }
 
@@ -253,6 +253,16 @@ Surface {
             }
           }
         }
+      }
+
+      StatusChip {
+        objectName: "previewTag"
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.margins: Style.space1
+        visible: root.tag !== ""
+        text: root.tag
+        tone: root._tagTone
       }
 
       // The preview takes no pointer input: the tile stays hovered and clickable over it

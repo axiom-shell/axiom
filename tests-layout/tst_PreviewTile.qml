@@ -104,6 +104,27 @@ TestCase {
     }
   }
 
+  function test_a_tag_shows_in_either_look() {
+    const preview = createTemporaryObject(tileComp, root, {
+      "tag": "On screen"
+    });
+    verify(!preview.card, "a tag alone makes no card");
+    const chip = findAll(preview, it => it.objectName === "previewTag")[0];
+    verify(chip.visible, "the badge shows");
+    compare(chip.text, "On screen");
+    const frame = findAll(preview, it => it.objectName === "previewFrame")[0];
+    const at = chip.mapToItem(preview, 0, 0);
+    const box = frame.mapToItem(preview, 0, 0);
+    verify(at.x >= box.x && at.y >= box.y && at.x + chip.width <= box.x + frame.width && at.y + chip.height <= box.y + frame.height, "inside the preview box");
+    const card = createTemporaryObject(tileComp, root, {
+      "tag": "On screen",
+      "icon": "star"
+    });
+    verify(card.card);
+    verify(!findAll(card, it => it.objectName === "previewTag")[0].visible, "no corner badge on a card");
+    verify(findAll(card, it => it.text === "On screen" && it.visible && it.objectName !== "previewTag").length > 0, "the tag is by the title");
+  }
+
   function test_dimmed_greys_the_content_and_still_clicks() {
     const tile = createTemporaryObject(tileComp, root, {
       "icon": "star",
