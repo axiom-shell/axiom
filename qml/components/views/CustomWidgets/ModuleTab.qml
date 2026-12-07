@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import qs.config
 import qs.services.apps
 import qs.components.methods
-import qs.components.reusable
 import qs.components.views.base
 
 // Custom widgets page, Module tab: the layouts editor's canvas filling the
@@ -32,16 +31,6 @@ Item {
   readonly property var views: root.definition?.module?.views ?? []
   readonly property var view: root.views[root.editor.viewIndex] ?? null
   readonly property var designSize: CustomWidgetData.designSize(CustomWidgetData.allElements(root.definition?.module), root.definition?.module?.size)
-  // The screen popdown is open (the tab's, not remembered)
-  property bool screenOpen: false
-
-  // No screen picked (the base, or the screen went): no popdown, and the canvas takes the keys back
-  onViewChanged: {
-    if (root.view === null && root.screenOpen) {
-      root.screenOpen = false;
-      layout.focusCanvas();
-    }
-  }
 
   // "+" (it raises this flag) opens the screen popdown; its form focuses the Name, so the sheet is not given the keys here
   Connections {
@@ -49,7 +38,7 @@ Item {
 
     function onFocusScreenNameChanged() {
       if (root.editor.focusScreenName)
-        root.screenOpen = true;
+        screenPopdown.open = true;
     }
   }
 
@@ -89,37 +78,27 @@ Item {
         id: strip
         views: root.views
         onOpenRequested: {
-          root.screenOpen = true;
-          popdownLoader.focusItem();
+          screenPopdown.open = true;
+          screenPopdown.focusSheet();
         }
       }
     }
   }
 
-  // The screen popdown, under the selected chip, built only while open
-  StreamedLoader {
-    id: popdownLoader
-    anchors.fill: parent
-    z: 2
-    wanted: root.screenOpen && root.view !== null
+  // The screen popdown, under the selected chip
+  PopdownHost {
+    id: screenPopdown
+    available: root.view !== null
+    title: I18n.tr("Screen")
     label: "screen popdown"
-
-    sourceComponent: InspectorSheet {
-      popdown: true
-      maxWidth: Style.columnTarget
-      title: I18n.tr("Screen")
-      // The selected chip's place; the width, the room, the strip's scroll and the tab's x are read so a resize or the chips scrolling re-reads it
-      anchorRect: {
-        const tab = strip.currentTab;
-        void (root.width + layout.canvasExtrasRoom + strip.contentX + (tab?.x ?? 0));
-        return tab ? tab.mapToItem(root, 0, 0, tab.width, tab.height) : Qt.rect(0, 0, 0, 0);
-      }
-      onCloseRequested: {
-        root.screenOpen = false;
-        layout.focusCanvas();
-      }
-
-      ScreenForm {}
+    // The selected chip's place; the width, the room, the strip's scroll and the tab's x are read so a resize or the chips scrolling re-reads it
+    anchorRect: {
+      const tab = strip.currentTab;
+      void (root.width + layout.canvasExtrasRoom + strip.contentX + (tab?.x ?? 0));
+      return tab ? tab.mapToItem(root, 0, 0, tab.width, tab.height) : Qt.rect(0, 0, 0, 0);
     }
+    returnKeys: () => layout.focusCanvas()
+
+    ScreenForm {}
   }
 }

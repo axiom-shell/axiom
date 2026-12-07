@@ -18,7 +18,6 @@ ColumnLayout {
   // A monitor of the desktop's (not all monitors or the primary one)
   readonly property bool isDesktopMonitor: DesktopManager.isMonitorTarget(DesktopManager.selectedTarget)
 
-  Layout.fillWidth: true
   spacing: Widget.spacing
 
   FieldGroup {

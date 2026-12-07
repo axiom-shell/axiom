@@ -461,23 +461,8 @@ BaseView {
       Item {
         id: body
 
-        // The Monitor popdown is open (the detail's, not remembered)
-        property bool monitorOpen: false
-
         Layout.fillWidth: true
         Layout.preferredHeight: detail.bodyHeight
-
-        // Another entry: no popdown, and the canvas takes the keys back
-        Connections {
-          target: OverlayManager
-
-          function onEditTargetChanged() {
-            if (OverlayManager.editTarget !== "desktop" && body.monitorOpen) {
-              body.monitorOpen = false;
-              editorLayout.focusCanvas();
-            }
-          }
-        }
 
         LayoutsEditorLayout {
           id: editorLayout
@@ -496,37 +481,27 @@ BaseView {
             iconAfter: true
             tooltipText: I18n.tr("Monitor")
             onClicked: {
-              body.monitorOpen = true;
-              popdownLoader.focusItem();
+              monitorPopdown.open = true;
+              monitorPopdown.focusSheet();
             }
           }
         }
 
-        // The Monitor popdown, under its button, built only while open
-        StreamedLoader {
-          id: popdownLoader
-          anchors.fill: parent
-          z: 2
-          wanted: body.monitorOpen && OverlayManager.editTarget === "desktop"
+        // The Monitor popdown, under its button
+        PopdownHost {
+          id: monitorPopdown
+          available: OverlayManager.editTarget === "desktop"
+          title: I18n.tr("Monitor")
           label: "monitor popdown"
+          // The button's place; the width and the room are read so a resize re-reads it
+          anchorRect: {
+            void (body.width + editorLayout.canvasExtrasRoom);
+            return monitorButton.mapToItem(body, 0, 0, monitorButton.width, monitorButton.height);
+          }
+          returnKeys: () => editorLayout.focusCanvas()
 
-          sourceComponent: InspectorSheet {
-            popdown: true
-            maxWidth: Style.columnTarget
-            title: I18n.tr("Monitor")
-            // The button's place; the width and the room are read so a resize re-reads it
-            anchorRect: {
-              void (body.width + editorLayout.canvasExtrasRoom);
-              return monitorButton.mapToItem(body, 0, 0, monitorButton.width, monitorButton.height);
-            }
-            onCloseRequested: {
-              body.monitorOpen = false;
-              editorLayout.focusCanvas();
-            }
-
-            DesktopMonitorForm {
-              screenTarget: desktopTarget
-            }
+          DesktopMonitorForm {
+            screenTarget: desktopTarget
           }
         }
       }
