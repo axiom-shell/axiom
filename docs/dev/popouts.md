@@ -25,7 +25,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
   - a filleted join
   - straight join otherwise: the end runs into a pill or stub that goes only as far as the wall and squares there.
 - The wall is where the surface's far wall rests (its layout's `attachAt`), never where it is drawn: the decision resizes the surface and its window a frame apart and the surface slides in, so a measured wall moved and flipped the decision back.
-- A dock reports what it reserves (`setZone` / `zoneOn`, per screen edge). What it would otherwise push in reaches past it instead: an `EdgePopout` (`EdgePopout.dockZone`: the OSD and edge menus, on the dock's own edge and at both ends) and the border's corner pieces (`RoundedBorders.cornerMargin`).
+- A dock reports what it reserves, as an integrated edge menu does, to the one zone registry (`ScreenEdgeManager.setZone(owner, zone)` / `dropZone(owner)`, the owner the window itself; `dockZoneOn`, per screen edge). What it would otherwise push in reaches past it instead: an `EdgePopout` (`EdgePopout.dockZone`: the OSD and edge menus, on the dock's own edge and at both ends) and the border's corner pieces (`RoundedBorders.cornerMargin`).
 
 ### Held off an edge and detached
 - Edge menus, docks, OSDs, the launcher and the window switcher with `detached` set are held off their edge as islands, all placed and drawn one way. Edge popouts are also held over a fullscreen window. A new surface held off an edge gets `EdgePlacement` `held`/`distance` and uses these rules rather than distances of its own.
@@ -109,7 +109,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 - On SwayFX, which blurs every pixel that isn't clear (no `supports.blurThreshold`), shadows cast in a blurred window mean it would frost the whole halo, so they are cast from a window beside each backing window, in a namespace nothing blurs.
 
 ## Engines and patterns
-Placement is an engine: `PlacementEngine` in `methods/placement/` (`SurfaceContext`, `EdgeAttach`, `FreeMenuPlace`, `ToastMotion`), its rows `tests/placement/Rows.js` and its golden `PlacementMatrix` in its `scripts/engines.json` entry. Its known gaps are in the facade's purpose comment (`qml/components/methods/placement/PlacementEngine.qml`). `SurfaceContext` also keeps its `$flat` entry, with rows `tests/flat/SurfaceContext.js` run by `tst_SurfaceContext`; its purpose comment states its rules. The menu's hosting rules are `methods/menu/MenuHosting`.
+Placement is an engine: `PlacementEngine` in `methods/placement/` (`SurfaceContext`, `EdgeAttach`, `FreeMenuPlace`, `ToastMotion`, `EdgeBands`), its rows `tests/placement/Rows.js` and its golden `PlacementMatrix` in its `scripts/engines.json` entry. Its known gaps are in the facade's purpose comment (`qml/components/methods/placement/PlacementEngine.qml`). `SurfaceContext` also keeps its `$flat` entry, with rows `tests/flat/SurfaceContext.js` run by `tst_SurfaceContext`; its purpose comment states its rules. The menu's hosting rules are `methods/menu/MenuHosting`.
 
 Chrome is an engine too: `ChromeEngine` in `methods/chrome/` (`SurfaceOutline`, `FrameOutline`, `PaintOrder`, `BackingRule`), its rows `tests/chrome/Rows.js` in its `scripts/engines.json` entry. Its extras and known gaps are in the facade's purpose comment (`qml/components/methods/chrome/ChromeEngine.qml`).
 

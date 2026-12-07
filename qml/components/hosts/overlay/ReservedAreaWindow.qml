@@ -51,7 +51,7 @@ PanelWindow {
   // reserved space by that gap (none with an inner accent line, which it
   // reserves up to). A floating bar reserves up to its islands' inner
   // side: land on their stroke, as on any other bar's. The innermost
-  // reserving bar on the edge decides (BarStacks.stackEdgeOf's facing), where
+  // reserving bar on the edge decides (ScreenEdgeManager.edgeOn's facing), where
   // the reserved space ends.
   function _margin(side, location) {
     if (ScreenEdgeManager.screenEdgeOpen(root.screen, location))

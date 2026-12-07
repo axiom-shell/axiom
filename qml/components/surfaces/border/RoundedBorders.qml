@@ -32,13 +32,13 @@ Item {
   // Corners sit in the space left once every edge is reserved, so bars
   // or a dock inside the border (reserving their own space) would push
   // them in past it. Pull them back out to the border's corners: past
-  // what the bars inside the border take (BarStacks.stackEdgeOf's insideTaken)
+  // what the bars inside the border take (ScreenEdgeManager.edgeOn's insideTaken)
   // and the stroke they reach back onto.
   function _edge(edge) {
     return ScreenEdgeManager.edgeOn(root.screen, ScreenEdge.fromName(edge));
   }
   function cornerMargin(edge) {
-    const docks = DockManager.zoneOn(root.screen?.name ?? "", edge);
+    const docks = ScreenEdgeManager.dockZoneOn(root.screen?.name ?? "", edge);
     return -root._edge(edge).insideTaken - root.strokeWidth - docks;
   }
   // How far in from a screen edge the frame's inner edge lies: past the

@@ -123,6 +123,16 @@ QtObject {
     return root.frameInsetOf(menu) + (menu.frame ? Appearance.borderWidth : 0);
   }
 
+  // An integrated menu's strip's depth across its edge on `screen`, from
+  // config alone: its modules' grid at its card size, the padding and frame
+  // on both sides and the inner stroke, ceiled once. It is what the strip
+  // reserves, where its loaded body's own size would follow a growing module
+  function stripDepthOf(menu, screen) {
+    const layout = root.layoutOf(menu, screen);
+    const vertical = menu.edge === "left" || menu.edge === "right";
+    return Math.ceil(root.gridLengthOf(menu, !vertical, layout.unit, layout.gap) + (root.outerPadOf(menu) + PopoutsConfig.padding) * 2 + root.innerStroke);
+  }
+
   // An integrated strip's own inner stroke: with the screen border off
   // (with it on, the border's strip inside it draws it)
   readonly property int innerStroke: Appearance.screenBorder ? 0 : Appearance.borderWidth

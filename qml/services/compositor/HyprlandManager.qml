@@ -53,6 +53,8 @@ Singleton {
       "focusGrab": true,
       "blurThreshold": true,
       "layerRestack": true,
+      // Its outputs' `reserved` counts every program's layers
+      "reservedReport": true,
       // Hyprland keeps axiom's order itself: true only while axiom's order
       // rules are in
       "layerOrder": _layerRules.ordered,
