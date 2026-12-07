@@ -73,7 +73,7 @@ Surface {
   implicitHeight: root.contentHeight
   tone: root.selected ? "accentContainer" : "surface"
   outlined: true
-  border.width: root.selected ? Style.focusWidth : Style.hairline
+  border.width: root.selected ? Style.focusWidth : hover.hovered && !root.disabled ? Style.hairline : 0
   border.color: root.selected ? Style.accent : Style.borderSubtle
 
   Pressable {
