@@ -74,9 +74,12 @@ ColumnLayout {
         text: String(root.count)
       }
 
+      // Only as wide as what's in it (a layout fills by default, which took
+      // half the header from the line)
       RowLayout {
         id: trailingRow
         visible: children.length > 0
+        Layout.fillWidth: false
         spacing: Widget.spacing
       }
     }
