@@ -40,7 +40,11 @@ import qs.components.content.base
 // ToolPane's). A click is `openRequested(id, from)` with the tile's rect; a
 // right click opens a menu of the entry's `menuItems` (else the home's
 // `menuItems`; none when empty: the click is left alone), a pick is
-// `menuTriggered(id, item)`.
+// `menuTriggered(id, item)`. While `reorderable` (and its section's
+// `reorderable`) a tile drags within its section and a drop is
+// `moveRequested(id, toIndex)` (the place among the section's shown ids it
+// goes before; the page moves it); a drag past the list's edge or onto another
+// section does nothing, and there is no auto-scroll.
 // `rectOf(id)` and `focusEntry(id)` first scroll the entry's row into view, so
 // its tile is built. `scrollKey` keeps where the list was scrolled.
 Item {
@@ -99,6 +103,8 @@ Item {
   // `menuItems` of its own
   property var menuItems: []
   property string scrollKey: ""
+  // Tiles drag to reorder within their section (the section's `reorderable` too)
+  property bool reorderable: false
   // Holds the longest meta line ("Bar and module · used on 99") whole in
   // the narrowest tile less its two insets
   property real minTileWidth: Widget.textPx(228)
@@ -121,6 +127,9 @@ Item {
   signal menuTriggered(string entryId, string itemId)
   // The section row's fold clicked: its id and the wanted state
   signal sectionToggled(string id, bool open)
+  // A tile dropped within its section: its id and the place among the
+  // section's shown ids it goes before (the count: last)
+  signal moveRequested(string id, int toIndex)
 
   // [x, y, w, h] of a tile in the home ([] for an id not shown)
   function rectOf(id) {
@@ -226,65 +235,94 @@ Item {
 
       TileRow {
         ids: row.modelData.ids
+        targetKind: row.modelData.section
+        start: row.modelData.start
       }
     }
   }
 
   // A row of tiles, `ids` in order
-  component TileRow: RowLayout {
+  component TileRow: FlowDropTarget {
     id: tiles
 
-    readonly property Repeater repeater: tileRepeater
     required property var ids
+    // The row's first tile's place among its section's shown ids
+    required property int start
 
-    spacing: Style.cardGap
+    dragLayer: carrier
+    repeater: tileRepeater
+    implicitHeight: tileLayout.implicitHeight
 
-    Repeater {
-      id: tileRepeater
+    RowLayout {
+      id: tileLayout
 
-      model: tiles.ids
+      width: tiles.width
+      spacing: Style.cardGap
 
-      PreviewTile {
-        id: tile
+      Repeater {
+        id: tileRepeater
 
-        required property string modelData
-        readonly property var _found: root.entryAt(tile.modelData)
-        // As last found, so a tile whose entry is being removed keeps it until `ids` drops it
-        property LastFound _held: LastFound {
-          source: tile._found
-        }
-        readonly property var entry: tile._held.value
-        readonly property var _menuItems: tile.entry.menuItems ?? root.menuItems
-        readonly property bool _hidden: tile.entry.hidden === true
+        model: tiles.ids
 
-        // Square: the preview box is what the width leaves over
-        Layout.preferredWidth: root.tileWidth
-        Layout.preferredHeight: root.tileWidth
-        title: tile.entry.title
-        // Built-in, description and Hidden, empty parts dropped
-        caption: [tile.entry.origin === "builtin" ? I18n.tr("Built-in") : "", tile.entry.description, tile._hidden ? I18n.tr("Hidden") : ""].filter(part => part !== "").reduce((joined, part) => joined === "" ? part : I18n.tr("{0} · {1}", joined, part), "")
-        captionLines: 1
-        inset: Style.space3
-        previewTone: "page"
-        previewHeight: root.tileWidth - 2 * tile.inset - Widget.height - tile.captionRoom
-        preview: root.preview
-        previewProperties: ({
-            "entryId": tile.modelData
-          })
-        marked: tile.entry.marked
-        dimmed: tile.entry.dimmed || tile._hidden
-        menus: tile._menuItems.length > 0
-        onClicked: root.openRequested(tile.modelData, root.rectOf(tile.modelData))
-        onMenuRequested: (x, y) => {
-          menu.entryId = tile.modelData;
-          menu.items = tile._menuItems;
-          menu.openAt(tile, x, y);
+        PreviewTile {
+          id: tile
+
+          required property string modelData
+          readonly property var _found: root.entryAt(tile.modelData)
+          // As last found, so a tile whose entry is being removed keeps it until `ids` drops it
+          property LastFound _held: LastFound {
+            source: tile._found
+          }
+          readonly property var entry: tile._held.value
+          readonly property var _menuItems: tile.entry.menuItems ?? root.menuItems
+          readonly property bool _hidden: tile.entry.hidden === true
+
+          // Square: the preview box is what the width leaves over
+          Layout.preferredWidth: root.tileWidth
+          Layout.preferredHeight: root.tileWidth
+          title: tile.entry.title
+          // Built-in, description and Hidden, empty parts dropped
+          caption: [tile.entry.origin === "builtin" ? I18n.tr("Built-in") : "", tile.entry.description, tile._hidden ? I18n.tr("Hidden") : ""].filter(part => part !== "").reduce((joined, part) => joined === "" ? part : I18n.tr("{0} · {1}", joined, part), "")
+          captionLines: 1
+          inset: Style.space3
+          previewTone: "page"
+          previewHeight: root.tileWidth - 2 * tile.inset - Widget.height - tile.captionRoom
+          preview: root.preview
+          previewProperties: ({
+              "entryId": tile.modelData
+            })
+          marked: tile.entry.marked
+          dimmed: tile.entry.dimmed || tile._hidden
+          menus: tile._menuItems.length > 0
+          // The carried tile fades (as EntryListRow)
+          opacity: carrier.dragging?.id === tile.modelData ? Style.opacityDisabled : 1
+          onClicked: root.openRequested(tile.modelData, root.rectOf(tile.modelData))
+          onMenuRequested: (x, y) => {
+            menu.entryId = tile.modelData;
+            menu.items = tile._menuItems;
+            menu.openAt(tile, x, y);
+          }
+
+          // Takes the left press only while the tile can move; else the tile's Pressable does
+          DragArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton
+            enabled: root.reorderable && (root.sections.length === 0 || root.sections.find(s => s.id === tile.entry.section)?.reorderable === true)
+            dragLayer: carrier
+            payload: ({
+                "kind": "tile",
+                "section": tile.entry.section ?? "",
+                "id": tile.modelData,
+                "label": tile.entry.title
+              })
+            onTapped: root.openRequested(tile.modelData, root.rectOf(tile.modelData))
+          }
         }
       }
-    }
 
-    Item {
-      Layout.fillWidth: true
+      Item {
+        Layout.fillWidth: true
+      }
     }
   }
 
@@ -390,6 +428,17 @@ Item {
     Item {
       Layout.fillWidth: true
       Layout.fillHeight: true
+
+      // Carries a tile within its section's rows: only a row of the carried
+      // tile's section in view takes it (the ListView keeps built rows outside the view)
+      InlineDragLayer {
+        id: carrier
+        accepts: (target, drag) => {
+          const y = target.mapToItem(list, 0, 0).y;
+          return target.targetKind === drag.section && y + target.height > 0 && y < list.height;
+        }
+        onDropped: (drag, target, index) => root.moveRequested(drag.id, target.start + index)
+      }
 
       ListView {
         id: list

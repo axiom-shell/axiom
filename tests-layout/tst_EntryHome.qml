@@ -8,7 +8,8 @@ import qs.components.views.base
 // updating its tile, its toolbar (tabs, search, sort, add, help, chips and
 // count), the coming-soon tab, the preview made in each tile, a tile's rect
 // and focus read for an id scrolled out of view, sections (rows, folds, hint),
-// the caption's origin and hidden marks and each entry's own right-click menu.
+// the caption's origin and hidden marks, each entry's own right-click menu and
+// a tile dragged to reorder within its section.
 TestCase {
   id: root
 
@@ -54,6 +55,7 @@ TestCase {
 
       property var opened: []
       property var picked: []
+      property var moves: []
 
       width: 700
       height: 300
@@ -109,6 +111,7 @@ TestCase {
       ]
       onOpenRequested: (id, from) => opened.push([id, from])
       onMenuTriggered: (entryId, itemId) => picked.push([entryId, itemId])
+      onMoveRequested: (id, toIndex) => moves.push([id, toIndex])
     }
   }
 
@@ -776,5 +779,136 @@ TestCase {
     compare(menu.items.map(item => item.id), ["own"]);
     menu.triggered("own");
     compare(home.picked, [["w0", "own"]]);
+  }
+
+  // Press on `from`'s tile, move to (x, y) in the home in steps, release
+  function dragTile(home, from, x, y) {
+    const rect = home.rectOf(from);
+    const sx = rect[0] + rect[2] / 2;
+    const sy = rect[1] + rect[3] / 2;
+    mousePress(home, sx, sy);
+    for (let step = 1; step <= 6; step++)
+      mouseMove(home, sx + (x - sx) * step / 6, sy + (y - sy) * step / 6, 0, Qt.LeftButton);
+    mouseRelease(home, x, y);
+  }
+
+  // `ids` in one reorderable section, `columns` per row at the home's width
+  function reorderHome(ids, columns, extra) {
+    const entries = {};
+    for (const id of ids)
+      entries[id] = {
+        "section": "a"
+      };
+    root.entryKeys = entries;
+    return createTemporaryObject(homeComp, root, Object.assign({
+      "width": 700,
+      "height": 600,
+      "reorderable": true,
+      "ids": ids,
+      "minTileWidth": 696 / (columns + 0.5),
+      "sections": [
+        {
+          "id": "a",
+          "title": "A",
+          "hint": "",
+          "open": true,
+          "reorderable": true
+        }
+      ]
+    }, extra ?? {}));
+  }
+
+  function test_a_tile_dragged_past_the_last_in_its_row_moves_to_the_end() {
+    const home = reorderHome(["p1", "p2", "p3"], 3);
+    waitForRendering(home);
+    compare(home.columns, 3);
+    const last = home.rectOf("p3");
+    dragTile(home, "p1", last[0] + last[2] * 0.75, last[1] + last[3] / 2);
+    compare(home.moves, [["p1", 3]]);
+  }
+
+  function test_a_tile_dragged_before_a_tile_on_another_row_takes_its_place() {
+    const home = reorderHome(["p1", "p2", "p3"], 2);
+    waitForRendering(home);
+    compare(home.columns, 2);
+    const third = home.rectOf("p3");
+    dragTile(home, "p1", third[0] + third[2] * 0.25, third[1] + third[3] / 2);
+    compare(home.moves, [["p1", 2]]);
+  }
+
+  function test_a_drop_on_another_sections_row_does_nothing() {
+    const home = sectionedHome({
+      "reorderable": true
+    });
+    waitForRendering(home);
+    const other = home.rectOf("b1");
+    dragTile(home, "a1", other[0] + other[2] / 2, other[1] + other[3] / 2);
+    compare(home.moves, []);
+    const row = sectionRows(home)[1];
+    const at = row.mapToItem(home, row.width / 2, row.height / 2);
+    dragTile(home, "a1", at.x, at.y);
+    compare(home.moves, [], "a section header takes no drop");
+  }
+
+  function test_while_reorderable_a_click_opens_and_a_right_click_opens_the_menu() {
+    const home = reorderHome(["p1", "p2", "p3"], 3);
+    waitForRendering(home);
+    const rect = home.rectOf("p2");
+    mouseClick(home, rect[0] + rect[2] / 2, rect[1] + rect[3] / 2);
+    compare(home.opened.length, 1);
+    compare(home.opened[0][0], "p2");
+    mouseClick(home, rect[0] + rect[2] / 2, rect[1] + rect[3] / 2, Qt.RightButton);
+    const menu = home.data.find(it => it.objectName === "tileMenu");
+    tryVerify(() => menu.visible);
+    compare(menu.entryId, "p2");
+    compare(home.moves, []);
+  }
+
+  function test_without_reorderable_nothing_drags_and_a_click_opens() {
+    for (const off of [
+      {
+        "reorderable": false
+      },
+      {
+        "sections": [
+          {
+            "id": "a",
+            "title": "A",
+            "hint": "",
+            "open": true,
+            "reorderable": false
+          }
+        ]
+      }
+    ]) {
+      const home = reorderHome(["p1", "p2", "p3"], 3, off);
+      waitForRendering(home);
+      const last = home.rectOf("p3");
+      dragTile(home, "p1", last[0] + last[2] * 0.75, last[1] + last[3] / 2);
+      compare(home.moves, []);
+      const rect = home.rectOf("p2");
+      mouseClick(home, rect[0] + rect[2] / 2, rect[1] + rect[3] / 2);
+      compare(home.opened.map(o => o[0]), ["p2"]);
+      home.destroy();
+    }
+  }
+
+  function test_a_drop_on_a_cached_row_outside_the_list_does_nothing() {
+    const home = reorderHome(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"], 2, {
+      "width": 400,
+      "minTileWidth": 180
+    });
+    waitForRendering(home);
+    compare(home.columns, 2);
+    const list = harness.findAll(home, it => it.contentY !== undefined && it.model !== undefined && it.cacheBuffer !== undefined)[0];
+    const first = home.rectOf("p1");
+    const rowStep = home.rectOf("p3")[1] - first[1];
+    home.height += 2 * rowStep - list.height;
+    waitForRendering(home);
+    list.contentY = rowStep;
+    waitForRendering(home);
+    const top = list.mapToItem(home, 0, 0).y;
+    dragTile(home, "p5", first[0] + first[2] / 2, top - 20);
+    compare(home.moves, [], "the cached first row takes no drop");
   }
 }

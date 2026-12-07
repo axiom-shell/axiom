@@ -871,11 +871,6 @@
       "FlashOutline:views"
     ]
   },
-  "qml/components/reusable/FlowDropTarget.qml": {
-    "piece-home": [
-      "FlowDropTarget:forms"
-    ]
-  },
   "qml/components/reusable/FoldRow.qml": {
     "piece-home": [
       "FoldRow:content"
