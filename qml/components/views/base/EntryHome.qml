@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
+import Quickshell
 import qs.config
 import qs.components.reusable
 import qs.components.content.base
@@ -37,9 +38,10 @@ import qs.components.content.base
 // `origin` of "builtin"), the description and "Hidden" (`hidden`, which also
 // dims the tile), empty parts dropped. One ListView of rows builds only the
 // rows in view; the rows come from the ids, their sections, the column count
-// and the sections through a string, so equal ones never rebuild them, and it
-// keeps a focus ring's width free on every side so an edge tile's ring is
-// whole. `count` is the shown count and `total` the count before search and
+// and the sections through a string, each keyed by what it shows (a
+// ScriptModel), so a fold or a search keeps every row it leaves as it was and
+// the rows around a change glide (MotionListView); it keeps a focus ring's
+// width free on every side so an edge tile's ring is whole. `count` is the shown count and `total` the count before search and
 // chips narrow them (-1 unknown);
 // while `count` is 0 an EmptyState shows instead of the tiles (`emptyIcon`,
 // `emptyText`, `emptyHint`, `emptyActionText`, `emptyTriggered`, as
@@ -163,9 +165,10 @@ Item {
   readonly property bool _soon: root.tabInfo[root.tabIndex]?.comingSoon === true
   // The rows' ids, their sections, the column count and the sections, through a string
   readonly property string _rowsKey: JSON.stringify([root.ids, root.ids.map(id => root.entryAt(id)?.section ?? ""), root.columns, root.sections, root.total])
-  // Per section in order: its row ({ kind: "section", section, count }; none
-  // for no sections) then, while it is open, its tile rows ({ kind: "tiles",
-  // section, ids, start }: `start` the first tile's place among the section's ids)
+  // Per section in order: its row ({ kind: "section", section, count }:
+  // the section's id; none for no sections) then, while it is open, its tile
+  // rows ({ kind: "tiles", section, ids, start }: `start` the first tile's
+  // place among the section's ids); each row's `key` is its JSON as built
   readonly property var _rows: {
     const [ids, owners, columns, sections, total] = JSON.parse(root._rowsKey);
     const rows = [];
@@ -181,7 +184,7 @@ Item {
       if (sections.length > 0)
         rows.push({
           "kind": "section",
-          "section": section,
+          "section": section.id,
           "count": mine.length
         });
       for (let i = 0; section.open && i < mine.length; i += columns)
@@ -192,6 +195,8 @@ Item {
           "start": i
         });
     }
+    for (const row of rows)
+      row.key = JSON.stringify(row);
     return rows;
   }
 
@@ -211,6 +216,8 @@ Item {
 
     required property var modelData
     readonly property bool isSection: row.modelData.kind === "section"
+    // The section the row is of (read live: a fold changes it, not the row's key)
+    readonly property var section: root.sections.find(s => s.id === row.modelData.section) ?? ({})
     // The row of tiles, once built (null on a section row)
     readonly property TileRow tileRow: row.isSection ? null : body.item as TileRow
 
@@ -230,13 +237,13 @@ Item {
       id: sectionRowComponent
 
       ListSection {
-        title: row.modelData.section.title
+        title: row.section.title
         count: row.modelData.count
         collapsible: true
-        open: row.modelData.section.open
-        onToggled: root.sectionToggled(row.modelData.section.id, !row.modelData.section.open)
+        open: row.section.open
+        onToggled: root.sectionToggled(row.section.id, !row.section.open)
         trailing: Repeater {
-          model: row.modelData.section.actions ?? []
+          model: row.section.actions ?? []
 
           FlatIconButton {
             id: sectionAction
@@ -248,11 +255,11 @@ Item {
             tooltipText: sectionAction.modelData.tooltip ?? ""
             onClicked: {
               if (!sectionAction.modelData.menuItems) {
-                root.sectionTriggered(row.modelData.section.id, sectionAction.modelData.id);
+                root.sectionTriggered(row.section.id, sectionAction.modelData.id);
                 return;
               }
               menu.entryId = "";
-              menu.sectionId = row.modelData.section.id;
+              menu.sectionId = row.section.id;
               menu.items = sectionAction.modelData.menuItems;
               menu.openAt(sectionAction, 0, sectionAction.height);
             }
@@ -474,7 +481,7 @@ Item {
         onDropped: (drag, target, index) => root.moveRequested(drag.id, target.start + index)
       }
 
-      ListView {
+      MotionListView {
         id: list
         anchors.fill: parent
         visible: !root._soon && root.count > 0
@@ -482,7 +489,10 @@ Item {
         // Each row keeps a focus ring's width free around its tiles
         spacing: Style.cardGap - 2 * Style.focusWidth
         boundsBehavior: Flickable.StopAtBounds
-        model: root._rows
+        model: ScriptModel {
+          values: root._rows
+          objectProp: "key"
+        }
         Controls.ScrollIndicator.vertical: StyledScrollIndicator {}
 
         delegate: RowDelegate {}

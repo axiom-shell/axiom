@@ -926,11 +926,6 @@
       "MonitorMap:surfaces"
     ]
   },
-  "qml/components/reusable/MotionListView.qml": {
-    "piece-home": [
-      "MotionListView:content"
-    ]
-  },
   "qml/components/reusable/PinnedList.qml": {
     "piece-home": [
       "PinnedList:views"

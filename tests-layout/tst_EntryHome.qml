@@ -8,8 +8,9 @@ import qs.components.views.base
 // updating its tile, its toolbar (tabs, search, sort, add, help, chips and
 // count), the coming-soon tab, the preview made in each tile, a tile's rect
 // and focus read for an id scrolled out of view, sections (rows, folds, actions),
-// the caption's origin and hidden marks, each entry's own right-click menu and
-// a tile dragged to reorder within its section.
+// the caption's origin and hidden marks, each entry's own right-click menu,
+// a tile dragged to reorder within its section and keyed rows kept through a
+// fold and a search.
 TestCase {
   id: root
 
@@ -679,6 +680,33 @@ TestCase {
     compare(sectionRows(home)[1].open, false, "the page keeps the state");
   }
 
+  function test_folding_a_section_keeps_the_tiles_below() {
+    const home = sectionedHome();
+    waitForRendering(home);
+    tryCompare(sectionRows(home), "length", 2);
+    const b1 = tiles(home).find(t => t.modelData === "b1");
+    const betaRow = sectionRows(home)[1];
+    verify(b1, "b1's tile is built");
+    home.sections = home.sections.map(section => Object.assign({}, section, {
+        "open": section.id !== "a"
+      }));
+    tryVerify(() => tiles(home).length === 2);
+    verify(tiles(home).find(t => t.modelData === "b1") === b1, "b1's tile is the same object");
+    verify(sectionRows(home)[1] === betaRow, "Beta's row is the same object");
+  }
+
+  function test_a_search_keeps_the_tiles_it_still_shows() {
+    const home = sectionedHome();
+    waitForRendering(home);
+    tryCompare(tiles(home), "length", 4);
+    const b1 = tiles(home).find(t => t.modelData === "b1");
+    const b2 = tiles(home).find(t => t.modelData === "b2");
+    home.ids = ["b1", "b2"];
+    tryVerify(() => tiles(home).length === 2);
+    verify(tiles(home).find(t => t.modelData === "b1") === b1, "b1's tile is the same object");
+    verify(tiles(home).find(t => t.modelData === "b2") === b2, "b2's tile is the same object");
+  }
+
   function test_an_empty_section_has_no_row() {
     const home = sectionedHome({
       "ids": ["a1", "a2"]
@@ -698,7 +726,7 @@ TestCase {
     compare(sectionRows(home)[1].title, "Beta");
     compare(sectionRows(home)[1].count, 0);
     home.total = 4;
-    tryCompare(sectionRows(home), "length", 1);
+    tryVerify(() => sectionRows(home).length === 1);
   }
 
   function actionHome(items) {
