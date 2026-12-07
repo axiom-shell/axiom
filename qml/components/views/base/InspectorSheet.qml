@@ -92,7 +92,7 @@ Item {
     header: RowLayout {
       id: headerRow
       Layout.fillWidth: true
-      spacing: Widget.spacing
+      spacing: Style.space1
 
       CardHeader {
         title: root.title
