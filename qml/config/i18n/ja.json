@@ -3429,7 +3429,6 @@
     "Closes the menu, unpinning it if it's pinned.": "",
     "Close button": "",
     "No menus": "",
-    "No menus yet: add one with New menu.": "",
     "Edit the overlay pages and menus": "",
     "Edit the menus": "",
     "a menu": "",
@@ -4147,7 +4146,6 @@
     "Drag widgets to arrange them, across sections too.": "",
     "Saves this bar: its settings and its widgets": "",
     "Drag a module to move it, an edge or corner to resize it, a box on the background to select several (Shift adds). Arrows move the selection, Shift+arrows resize a single module, Delete removes it, Escape deselects, Ctrl+Z undoes.": "",
-    "The desktop, lock screen and login screen.": "",
     "No binds yet": "",
     "Add one, or start from a preset.": "",
     "Filters": "",
@@ -4725,6 +4723,7 @@
     "Add module": "",
     "Show on screen: holds it open beside the menu it opens from while you edit it, showing unsaved changes.": "",
     "Show on screen: holds it open where a keybind opens it while you edit it, showing unsaved changes.": "",
-    "Show on screen: holds the menu open on its screen while you edit it, showing unsaved changes.": ""
+    "Show on screen: holds the menu open on its screen while you edit it, showing unsaved changes.": "",
+    "No menus yet: add one with the + beside Menus.": ""
   }
 }

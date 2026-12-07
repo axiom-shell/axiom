@@ -44,7 +44,7 @@ EditTarget {
   modules: root.menu ? root.menu.layout.modules : null
   icon: root.free ? "menu_open" : root.menu ? Utils.edgeArrow(root.menu.edge) : "side_navigation"
   title: root.menu ? OverlayManager.menus.menuLabel(root.menu, OverlayManager.menus.selectedMenuIndex) : I18n.tr("No menus")
-  emptyText: I18n.tr("No menus yet: add one with New menu.")
+  emptyText: I18n.tr("No menus yet: add one with the + beside Menus.")
   edge: root.menu && !root.free ? root.menu.edge : ""
   screenBox: root.editor.screenBox
   screenSize: root.screen && !root.free ? ({

@@ -14,8 +14,8 @@ import qs.components.views.base
 // in four sections that fold (EditsManager.layoutSectionOpen: Overlay pages,
 // Tool pages, Menus, Screens), each tile previewing its layout as a
 // schematic, pages and menus dragged to reorder within their section, a
-// tile's menu to duplicate, remove or hide it and New to add a page or a
-// menu. An entry's id is "page:<view id>", "menu:<menu id>", "desktop",
+// tile's menu to duplicate, remove or hide it and a + on Overlay pages and
+// Menus to add one. An entry's id is "page:<view id>", "menu:<menu id>", "desktop",
 // "lockscreen" or "greeter" (OverlayManager.editEntryId). The open entry is
 // the editor's selection; its detail is its canvas with its sheets over it
 // (the module's settings, the entry's own, TargetSettings, and the module
@@ -276,33 +276,76 @@ BaseView {
         {
           "id": "pages",
           "title": I18n.tr("Overlay pages"),
-          "hint": "",
           "open": EditsManager.layoutSectionOpen("pages"),
+          "actions": [
+            {
+              "id": "page",
+              "icon": "add",
+              "tooltip": I18n.tr("New page")
+            }
+          ],
           "reorderable": true
         },
         {
           "id": "tools",
           "title": I18n.tr("Tool pages"),
-          "hint": "",
           "open": EditsManager.layoutSectionOpen("tools"),
           "reorderable": true
         },
         {
           "id": "menus",
           "title": I18n.tr("Menus"),
-          "hint": "",
           "open": EditsManager.layoutSectionOpen("menus"),
+          "actions": [
+            {
+              "id": "menu",
+              "icon": "add",
+              "tooltip": I18n.tr("New menu"),
+              "menuItems": [
+                {
+                  "id": "edge",
+                  "icon": "border_outer",
+                  "text": I18n.tr("On a screen edge")
+                },
+                {
+                  "id": "popout",
+                  "icon": "web_asset",
+                  "text": I18n.tr("A bar widget's popout")
+                },
+                {
+                  "id": "submenu",
+                  "icon": "menu_open",
+                  "text": I18n.tr("A submenu")
+                },
+                {
+                  "id": "free",
+                  "icon": "picture_in_picture",
+                  "text": I18n.tr("Free")
+                }
+              ]
+            }
+          ],
           "reorderable": true
         },
         {
           "id": "screens",
           "title": I18n.tr("Screens"),
-          "hint": I18n.tr("The desktop, lock screen and login screen."),
           "open": EditsManager.layoutSectionOpen("screens"),
           "reorderable": false
         }
       ]
       onSectionToggled: (id, open) => EditsManager.setLayoutSectionOpen(id, open)
+      // A + on Overlay pages adds a page; on Menus a pick of what the menu is for
+      // (MenuSeeds.purposes: how it starts out) adds one; the new entry opens
+      onSectionTriggered: (sectionId, itemId) => {
+        if (sectionId === "pages") {
+          OverlayManager.addView();
+        } else {
+          OverlayManager.menus.addMenu(itemId);
+          OverlayManager.editMenu(OverlayManager.menus.selectedMenuIndex);
+        }
+        root.page.openDetail(OverlayManager.editEntryId, null);
+      }
 
       ids: LibraryOrder.filtered(root._entries, root.page.query, entry => entry.title, () => "").map(entry => entry.id)
       total: root._entries.length
@@ -373,8 +416,6 @@ BaseView {
       searchPlaceholder: I18n.tr("Search layouts")
       searchText: root.page.query
       onSearchEdited: root.page.query = home.searchText
-      addText: I18n.tr("New")
-      onAddRequested: newMenu.openAt(home, home.addRect.x, home.addRect.y + home.addRect.height)
       dirty: OverlayManager.layoutsDirty
       onSave: OverlayManager.saveLayouts()
       onReset: OverlayManager.resetLayouts()
@@ -385,56 +426,6 @@ BaseView {
       onEmptyTriggered: {
         root.page.query = "";
         home.searchText = "";
-      }
-
-      // What New adds: a page, or a menu asking what it is for
-      // (MenuSeeds.purposes: how it starts out); the new entry opens
-      StyledContextMenu {
-        id: newMenu
-        parent: home
-        items: [
-          {
-            "id": "page",
-            "icon": "add",
-            "text": I18n.tr("New page")
-          },
-          {
-            "id": "menu",
-            "icon": "menu_open",
-            "text": I18n.tr("New menu"),
-            "submenu": [
-              {
-                "id": "edge",
-                "icon": "border_outer",
-                "text": I18n.tr("On a screen edge")
-              },
-              {
-                "id": "popout",
-                "icon": "web_asset",
-                "text": I18n.tr("A bar widget's popout")
-              },
-              {
-                "id": "submenu",
-                "icon": "menu_open",
-                "text": I18n.tr("A submenu")
-              },
-              {
-                "id": "free",
-                "icon": "picture_in_picture",
-                "text": I18n.tr("Free")
-              }
-            ]
-          }
-        ]
-        onTriggered: id => {
-          if (id === "page") {
-            OverlayManager.addView();
-          } else {
-            OverlayManager.menus.addMenu(id);
-            OverlayManager.editMenu(OverlayManager.menus.selectedMenuIndex);
-          }
-          root.page.openDetail(OverlayManager.editEntryId, null);
-        }
       }
     }
 

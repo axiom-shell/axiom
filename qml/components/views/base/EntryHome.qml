@@ -24,11 +24,16 @@ import qs.components.content.base
 // tile keeps what it showed until `ids` drops it; in sections such an id has
 // none, so its tile goes at once): an entry changing in place
 // updates its tile, never rebuilds it. `ids` are the shown entries in order.
-// `sections` ([{ id, title, hint, open, reorderable }]; [] is one unnamed
+// `sections` ([{ id, title, open, reorderable, actions }]; [] is one unnamed
 // section) groups them: each entry's `section` names its section, which has a
-// ListSection row (title, hint, count) folding by click (`sectionToggled(id,
-// open)` asks for the state, the page keeps it) and, while open, its tiles; a
-// section with no shown ids has no row. A tile's caption joins "Built-in" (an
+// ListSection row (title, count) folding by click (`sectionToggled(id,
+// open)` asks for the state, the page keeps it) and, while open, its tiles;
+// its `actions` ([{ id, icon, tooltip, menuItems }]) are buttons at the row's
+// right end, a click `sectionTriggered(sectionId, actionId)` (with `menuItems`,
+// the home's menu opens under the button and its pick is
+// `sectionTriggered(sectionId, itemId)`). A section with no shown ids keeps
+// its row while nothing is narrowed (`count` equals `total`), none while a
+// search or chip narrows. A tile's caption joins "Built-in" (an
 // `origin` of "builtin"), the description and "Hidden" (`hidden`, which also
 // dims the tile), empty parts dropped. One ListView of rows builds only the
 // rows in view; the rows come from the ids, their sections, the column count
@@ -92,8 +97,9 @@ Item {
   property var ids: []
   readonly property int count: root.ids.length
   property int total: -1
-  // [{ id, title, hint, open, reorderable }]: the sections in order ([] one
-  // unnamed section); `open` is the fold, `hint` one faint line under the title
+  // [{ id, title, open, reorderable, actions }]: the sections in order ([] one
+  // unnamed section); `open` is the fold, `actions` ([{ id, icon, tooltip,
+  // menuItems }], optional) the buttons at the row's right end
   property var sections: []
   // id -> { id, title, description, section, origin ("mine" or "builtin"),
   // hidden, marked, dimmed, menuItems }: description is the tile's muted line,
@@ -128,6 +134,8 @@ Item {
   signal menuTriggered(string entryId, string itemId)
   // The section row's fold clicked: its id and the wanted state
   signal sectionToggled(string id, bool open)
+  // A section's action ran: its id and the action's, or the picked item's, id
+  signal sectionTriggered(string sectionId, string itemId)
   // A tile dropped within its section: its id and the place among the
   // section's shown ids it goes before (the count: last)
   signal moveRequested(string id, int toIndex)
@@ -154,12 +162,12 @@ Item {
   readonly property real _rowWidth: root.width - 2 * Style.focusWidth
   readonly property bool _soon: root.tabInfo[root.tabIndex]?.comingSoon === true
   // The rows' ids, their sections, the column count and the sections, through a string
-  readonly property string _rowsKey: JSON.stringify([root.ids, root.ids.map(id => root.entryAt(id)?.section ?? ""), root.columns, root.sections])
+  readonly property string _rowsKey: JSON.stringify([root.ids, root.ids.map(id => root.entryAt(id)?.section ?? ""), root.columns, root.sections, root.total])
   // Per section in order: its row ({ kind: "section", section, count }; none
   // for no sections) then, while it is open, its tile rows ({ kind: "tiles",
   // section, ids, start }: `start` the first tile's place among the section's ids)
   readonly property var _rows: {
-    const [ids, owners, columns, sections] = JSON.parse(root._rowsKey);
+    const [ids, owners, columns, sections, total] = JSON.parse(root._rowsKey);
     const rows = [];
     for (const section of sections.length > 0 ? sections : [
       {
@@ -168,7 +176,7 @@ Item {
       }
     ]) {
       const mine = sections.length > 0 ? ids.filter((id, i) => owners[i] === section.id) : ids;
-      if (mine.length === 0)
+      if (mine.length === 0 && ids.length !== total)
         continue;
       if (sections.length > 0)
         rows.push({
@@ -223,11 +231,33 @@ Item {
 
       ListSection {
         title: row.modelData.section.title
-        hint: row.modelData.section.hint
         count: row.modelData.count
         collapsible: true
         open: row.modelData.section.open
         onToggled: root.sectionToggled(row.modelData.section.id, !row.modelData.section.open)
+        trailing: Repeater {
+          model: row.modelData.section.actions ?? []
+
+          FlatIconButton {
+            id: sectionAction
+
+            required property var modelData
+
+            size: Widget.height
+            iconText: sectionAction.modelData.icon
+            tooltipText: sectionAction.modelData.tooltip ?? ""
+            onClicked: {
+              if (!sectionAction.modelData.menuItems) {
+                root.sectionTriggered(row.modelData.section.id, sectionAction.modelData.id);
+                return;
+              }
+              menu.entryId = "";
+              menu.sectionId = row.modelData.section.id;
+              menu.items = sectionAction.modelData.menuItems;
+              menu.openAt(sectionAction, 0, sectionAction.height);
+            }
+          }
+        }
       }
     }
 
@@ -301,6 +331,7 @@ Item {
           onClicked: root.openRequested(tile.modelData, root.rectOf(tile.modelData))
           onMenuRequested: (x, y) => {
             menu.entryId = tile.modelData;
+            menu.sectionId = "";
             menu.items = tile._menuItems;
             menu.openAt(tile, x, y);
           }
@@ -478,8 +509,9 @@ Item {
     objectName: "tileMenu"
 
     property string entryId: ""
+    property string sectionId: ""
 
     parent: root
-    onTriggered: itemId => root.menuTriggered(menu.entryId, itemId)
+    onTriggered: itemId => menu.sectionId !== "" ? root.sectionTriggered(menu.sectionId, itemId) : root.menuTriggered(menu.entryId, itemId)
   }
 }

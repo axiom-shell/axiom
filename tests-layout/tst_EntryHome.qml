@@ -7,7 +7,7 @@ import qs.components.views.base
 // count, square tiles with their focus rings whole, an entry changed in place
 // updating its tile, its toolbar (tabs, search, sort, add, help, chips and
 // count), the coming-soon tab, the preview made in each tile, a tile's rect
-// and focus read for an id scrolled out of view, sections (rows, folds, hint),
+// and focus read for an id scrolled out of view, sections (rows, folds, actions),
 // the caption's origin and hidden marks, each entry's own right-click menu and
 // a tile dragged to reorder within its section.
 TestCase {
@@ -56,6 +56,8 @@ TestCase {
       property var opened: []
       property var picked: []
       property var moves: []
+      property var triggers: []
+      property var toggles: []
 
       width: 700
       height: 300
@@ -630,14 +632,12 @@ TestCase {
         {
           "id": "a",
           "title": "Alpha",
-          "hint": "",
           "open": true,
           "reorderable": true
         },
         {
           "id": "b",
           "title": "Beta",
-          "hint": "",
           "open": true,
           "reorderable": true
         }
@@ -679,30 +679,78 @@ TestCase {
     compare(sectionRows(home)[1].open, false, "the page keeps the state");
   }
 
-  function test_a_section_shows_its_hint_and_an_empty_one_has_no_row() {
+  function test_an_empty_section_has_no_row() {
     const home = sectionedHome({
-      "ids": ["a1", "a2"],
-      "sections": [
-        {
-          "id": "a",
-          "title": "Alpha",
-          "hint": "h",
-          "open": true,
-          "reorderable": true
-        },
-        {
-          "id": "b",
-          "title": "Beta",
-          "hint": "",
-          "open": true,
-          "reorderable": true
-        }
-      ]
+      "ids": ["a1", "a2"]
     });
     waitForRendering(home);
     tryCompare(sectionRows(home), "length", 1);
     compare(sectionRows(home)[0].title, "Alpha");
-    verify(byText(home, "h"), "the hint shows");
+  }
+
+  function test_an_empty_section_keeps_its_row_while_nothing_is_narrowed() {
+    const home = sectionedHome({
+      "ids": ["a1", "a2"],
+      "total": 2
+    });
+    waitForRendering(home);
+    tryCompare(sectionRows(home), "length", 2);
+    compare(sectionRows(home)[1].title, "Beta");
+    compare(sectionRows(home)[1].count, 0);
+    home.total = 4;
+    tryCompare(sectionRows(home), "length", 1);
+  }
+
+  function actionHome(items) {
+    const home = sectionedHome();
+    home.triggers = [];
+    home.toggles = [];
+    home.sectionTriggered.connect((id, item) => home.triggers.push([id, item]));
+    home.sectionToggled.connect((id, open) => home.toggles.push([id, open]));
+    home.sections = home.sections.map(section => section.id !== "b" ? section : Object.assign({}, section, {
+        "actions": [Object.assign({
+            "id": "add",
+            "icon": "add",
+            "tooltip": "Add"
+          }, items ?? {})]
+      }));
+    waitForRendering(home);
+    return home;
+  }
+
+  function actionButton(home) {
+    tryVerify(() => harness.findAll(home, it => it.tooltipText === "Add" && it.visible).length === 1);
+    return harness.findAll(home, it => it.tooltipText === "Add" && it.visible)[0];
+  }
+
+  function test_a_section_action_emits_section_triggered_without_folding() {
+    const home = actionHome();
+    const button = actionButton(home);
+    const at = button.mapToItem(home, button.width / 2, button.height / 2);
+    mouseClick(home, at.x, at.y);
+    compare(home.triggers, [["b", "add"]]);
+    compare(home.toggles, []);
+  }
+
+  function test_a_section_action_with_items_opens_the_menu() {
+    const home = actionHome({
+      "menuItems": [
+        {
+          "id": "edge",
+          "text": "Edge"
+        }
+      ]
+    });
+    const button = actionButton(home);
+    const at = button.mapToItem(home, button.width / 2, button.height / 2);
+    mouseClick(home, at.x, at.y);
+    const menu = home.data.find(it => it.objectName === "tileMenu");
+    tryVerify(() => menu.visible);
+    compare(menu.items.map(it => it.id), ["edge"]);
+    menu.triggered("edge");
+    compare(home.triggers, [["b", "edge"]]);
+    compare(home.toggles, []);
+    compare(home.picked, []);
   }
 
   function test_no_sections_keeps_the_tile_rows_only() {
@@ -810,7 +858,6 @@ TestCase {
         {
           "id": "a",
           "title": "A",
-          "hint": "",
           "open": true,
           "reorderable": true
         }
@@ -896,7 +943,6 @@ TestCase {
           {
             "id": "a",
             "title": "A",
-            "hint": "",
             "open": true,
             "reorderable": false
           }
