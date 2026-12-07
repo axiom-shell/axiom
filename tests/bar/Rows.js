@@ -1767,5 +1767,121 @@ var rows = [
         }
       ]
     }
+  },
+  {
+    "id": "BAR-32",
+    "why": "a pill's stretch is measured from that pill's rest start, on whole pixels, wherever the pill is drawn",
+    "call": "drawn",
+    "fixture": "twoTopChainAtRest",
+    "with": {
+      "state": {
+        "requests": [
+          {
+            "stretch": {
+              "barId": "inner",
+              "pillId": "center:0",
+              "start": -5.6,
+              "end": 30.4
+            },
+            "openings": [],
+            "endReaches": []
+          }
+        ]
+      }
+    },
+    "expect": {
+      "stretches": [
+        {
+          "index": 1,
+          "start": 1188,
+          "end": 1368,
+          "rule": "stretchFromRestStart"
+        }
+      ],
+      "stretchedRects": [
+        {
+          "start": 0,
+          "end": 348
+        },
+        {
+          "start": 1188,
+          "end": 1368
+        },
+        {
+          "start": 2400,
+          "end": 2562
+        }
+      ]
+    }
+  },
+  {
+    "id": "BAR-34",
+    "why": "every publisher's stretch is applied: two surfaces stretching two pills of one bar both show",
+    "call": "drawn",
+    "fixture": "twoTopChainAtRest",
+    "with": {
+      "state": {
+        "requests": [
+          {
+            "stretch": {
+              "barId": "inner",
+              "pillId": "left:0",
+              "start": 0,
+              "end": 368
+            },
+            "openings": [],
+            "endReaches": []
+          },
+          {
+            "stretch": {
+              "barId": "inner",
+              "pillId": "right:0",
+              "start": -10,
+              "end": 162
+            },
+            "openings": [],
+            "endReaches": []
+          }
+        ]
+      }
+    },
+    "expect": {
+      "stretches": [
+        {
+          "index": 0,
+          "start": 0,
+          "end": 368
+        },
+        {
+          "index": 2,
+          "start": 2390,
+          "end": 2562
+        }
+      ],
+      "rules": {
+        "stretches": "publishersAllApply"
+      }
+    }
+  },
+  {
+    "id": "BAR-40",
+    "why": "a pill bar inside another pill bar closes its pills on their outer side, as an island bar's are",
+    "call": "model",
+    "fixture": "twoTopPills",
+    "expect": {
+      "bars": [
+        {
+          "id": "outer",
+          "pillsClosed": false
+        },
+        {
+          "id": "inner",
+          "pillsClosed": true,
+          "rules": {
+            "pillsClosed": "innerPillsCloseOutside"
+          }
+        }
+      ]
+    }
   }
 ];

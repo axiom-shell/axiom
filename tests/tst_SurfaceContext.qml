@@ -2,8 +2,11 @@ import QtQuick
 import QtTest
 import qs.components.methods
 import qs.components.methods.placement
+import qs.components.methods.bar
 import qs.components.methods.chrome
 import "flat/SurfaceContext.js" as Rows
+import "bar/Fixtures.js" as BarFixtures
+import "placement/Fixtures.js" as Fixtures
 
 TestCase {
   id: test
@@ -35,113 +38,6 @@ TestCase {
     };
   }
 
-  readonly property var surface: ({
-      "held": false,
-      "detached": false,
-      "ownIsland": false,
-      "ownEndHeld": false,
-      "stroke": 2
-    })
-
-  // Every perpendicular edge, border on and off: what an end meets, and
-  // what that makes it for an attached surface. One row per intersection,
-  // the same for bar popouts, edge popouts, docks and submenus alike.
-  function test_end_kinds_data() {
-    const rows = [];
-    const expect = [[null, ["border", "bare"]], ["solid", ["border", "solidStroke"]], ["pills", ["pillBar", "pillBar"]], ["none", ["wall", "wall"]], ["island", ["wall", "wall"]], ["islandPills", ["wall", "wall"]]];
-    for (const [background, kinds] of expect) {
-      [true, false].forEach((border, i) => rows.push({
-          "tag": `${background ?? "no bar"}, border ${border ? "on" : "off"}`,
-          "bar": background ? bar(background) : null,
-          "border": border,
-          "kind": kinds[i]
-        }));
-    }
-    return rows;
-  }
-  function test_end_kinds(data) {
-    const e = SurfaceContext.endKind({
-      "border": data.border,
-      "bar": data.bar
-    });
-    compare(e.kind, data.kind);
-    compare(e.joinable, data.kind !== "wall");
-    const end = SurfaceContext.end(e, surface);
-    compare(end.joins, data.kind !== "wall");
-    compare(end.wall, data.kind === "wall");
-    compare(end.straight, data.kind === "bare");
-    compare(end.strokeInset, data.kind === "wall" || data.kind === "bare" ? 0 : 2);
-    compare(end.sink, {
-      "border": "border",
-      "bare": null,
-      "solidStroke": "solid",
-      "pillBar": "pillBar",
-      "wall": null
-    }[data.kind]);
-  }
-
-  function test_menu_strip_is_a_wall() {
-    compare(SurfaceContext.endKind({
-      "border": true,
-      "bar": null,
-      "menuZone": 40
-    }).kind, "wall");
-  }
-
-  // Held, detached or on an island, no end joins (each host once gated
-  // this differently); only a held surface has no walls (it keeps its
-  // gaps), nor an island at a bar its own end is held clear of
-  function test_nothing_joins_data() {
-    return [
-      {
-        "tag": "held",
-        "s": {
-          "held": true
-        },
-        "wall": false
-      },
-      {
-        "tag": "detached",
-        "s": {
-          "detached": true
-        },
-        "wall": true
-      },
-      {
-        "tag": "island",
-        "s": {
-          "ownIsland": true
-        },
-        "wall": true
-      },
-      {
-        "tag": "island, end held",
-        "s": {
-          "ownIsland": true,
-          "ownEndHeld": true
-        },
-        "wall": false
-      }
-    ];
-  }
-  function test_nothing_joins(data) {
-    const s = Object.assign({}, surface, data.s);
-    for (const background of [null, "solid", "pills"]) {
-      const end = SurfaceContext.end(SurfaceContext.endKind({
-        "border": true,
-        "bar": background ? bar(background) : null
-      }), s);
-      verify(!end.joins, `${background} joins`);
-      compare(end.strokeInset, 0);
-      compare(end.sink, null);
-    }
-    const wall = SurfaceContext.end(SurfaceContext.endKind({
-      "border": true,
-      "bar": bar("none")
-    }), s);
-    compare(wall.wall, data.wall);
-  }
-
   function test_margins() {
     // gap 48, stroke 2, radius 24
     compare(SurfaceContext.ownFilletMargin(false, 2, 24), 23);
@@ -154,75 +50,41 @@ TestCase {
     compare(SurfaceContext.wallLine(60, 40, 10), 60);
   }
 
-  function test_detached_data() {
+  // A floating bar showing no islands is a box of its own (EdgeAttach.place's
+  // mode "plain" there), showing some it is not; `detachedOnce` says so
+  function test_attach_island_detached_once_it_shows_no_islands_data() {
     return [
       {
-        "tag": "held",
-        "held": true,
-        "bar": "solid",
-        "mode": "plain",
-        "detached": true
+        "tag": "no islands",
+        "fixture": "floatingNoIslandsSolve",
+        "detached": true,
+        "rule": "detachedOnce"
       },
       {
-        "tag": "no bar",
-        "held": false,
-        "bar": null,
-        "mode": "plain",
-        "detached": false
-      },
-      {
-        "tag": "solid",
-        "held": false,
-        "bar": "solid",
-        "mode": "plain",
-        "detached": false
-      },
-      {
-        "tag": "none",
-        "held": false,
-        "bar": "none",
-        "mode": "plain",
-        "detached": true
-      },
-      {
-        "tag": "pills",
-        "held": false,
-        "bar": "pills",
-        "mode": "pill",
-        "detached": false
-      },
-      {
-        "tag": "pills, none showing",
-        "held": false,
-        "bar": "pills",
-        "mode": "merged",
-        "detached": false
-      },
-      {
-        "tag": "island",
-        "held": false,
-        "bar": "island",
-        "mode": "island",
-        "detached": false
-      },
-      {
-        "tag": "floating, between islands",
-        "held": false,
-        "bar": "island",
-        "mode": "between",
-        "detached": false
-      },
-      {
-        "tag": "floating, no islands",
-        "held": false,
-        "bar": "island",
-        "mode": "plain",
-        "detached": true
+        "tag": "an island",
+        "fixture": "floatingIslandTopSolve",
+        "detached": false,
+        "rule": "followOneBar"
       }
     ];
   }
-  function test_detached(data) {
-    compare(SurfaceContext.detached(data.held, data.bar ? bar(data.bar) : null, data.mode), data.detached);
+  function test_attach_island_detached_once_it_shows_no_islands(data) {
+    const input = Fixtures[data.fixture]();
+    const attach = SurfaceContext.surfaceAttachOf(Object.assign({}, input, {
+      "request": Object.assign({}, input.request, {
+        "surface": "barPopout",
+        "edgeName": "top",
+        "anchor": {
+          "kind": "start",
+          "at": 0,
+          "barId": "top"
+        },
+        "follow": "opener"
+      })
+    }));
+    compare(attach.detached, data.detached);
+    compare(attach.rule, data.rule);
+    compare(attach.barId, "top");
   }
 
   // A surface's shadow is what it grows out of: joined shapes then land in
@@ -315,16 +177,34 @@ TestCase {
 
   // A 1000 px edge, border on (2 px stroke, radius 12, gap 24), the
   // perpendicular edges' inner sides 20 px in, windows starting there
-  function side(kind, extra) {
+  function side(extra) {
     return Object.assign({
-      "kind": SurfaceContext.endKind({
-        "border": true,
-        "bar": kind ? bar(kind) : null
-      }),
       "frame": 20,
       "reserved": 20,
       "gapsOut": 10,
       "barHeld": false
+    }, extra ?? {});
+  }
+  // What `solve` decided at both ends, each meeting `face` and doing
+  // `outcome` ("join", "wall", "flush" or "free"), at the radius; `extra`
+  // ({ start, end }, each an end from ends().start) replaces one
+  function ends(face, outcome, extra) {
+    const end = {
+      "outcome": outcome,
+      "line": null,
+      "fillet": 12,
+      "sink": null,
+      "sinkId": null,
+      "face": face,
+      "rule": "",
+      "rules": {
+        "fillet": null,
+        "own": ""
+      }
+    };
+    return Object.assign({
+      "start": end,
+      "end": end
     }, extra ?? {});
   }
   function params(extra) {
@@ -338,13 +218,16 @@ TestCase {
       "radius": 12,
       "held": false,
       "gaps": null,
+      "bare": false,
+      "ends": ends("border", "join"),
+      "detached": false,
       "bar": null,
       "barStart": 0,
       "barLength": 1000,
       "islandStart": 0,
       "islandEnd": 1000,
-      "start": side(null),
-      "end": side(null)
+      "start": side(),
+      "end": side()
     }, extra ?? {});
   }
 
@@ -361,314 +244,13 @@ TestCase {
   }
 
   function test_frame_bare_edges_join_flush() {
-    const bare = s => Object.assign(side(null), {
-        "kind": SurfaceContext.endKind({
-          "border": false,
-          "bar": null
-        })
-      });
     const f = SurfaceContext.sides(params({
       "border": false,
-      "start": bare(),
-      "end": bare()
+      "ends": ends("bare", "join")
     }));
     compare(f.joinStart, 20);
     compare(f.joinEnd, 980);
     verify(f.startEnd.straight);
-  }
-
-  function test_frame_wall_where_windows_start() {
-    // A transparent bar on the start side: a wall at its reserved line
-    // plus gaps_out, never nearer than its frame line
-    const f = SurfaceContext.sides(params({
-      "start": side("none", {
-        "frame": 40,
-        "reserved": 34
-      })
-    }));
-    verify(!f.startEnd.joins);
-    // The box in line with the windows, its fillet past them
-    const fm = SurfaceContext.ownFilletMargin(false, 2, 12);
-    compare(f.startLimit, 44);
-    compare(f.wallStart, 44 - fm);
-    // Its window reaches back over the reserved space to hold that fillet
-    compare(f.startEnd.strokeInset, Math.ceil(34 - (44 - fm)));
-    compare(f.endEnd.strokeInset, 2);
-  }
-
-  function test_frame_wall_window_holds_the_fillet() {
-    // Windows start just past a transparent bar: the fillet starts over
-    // its reserved space, and the window reaches back to it
-    const fm = SurfaceContext.ownFilletMargin(false, 2, 12);
-    const f = SurfaceContext.sides(params({
-      "start": side("none", {
-        "frame": 60,
-        "reserved": 60,
-        "gapsOut": 6,
-        "corner": 14
-      })
-    }));
-    compare(f.startLimit, 66);
-    compare(f.wallStart, 66 - fm);
-    compare(f.startEnd.strokeInset, 60 - (66 - fm));
-  }
-
-  // The user's top bar: reserved 46 and gaps_out 6, so windows start at 52,
-  // under a frame whose rounded inner corner (corner 14) reaches 14 + radius
-  function wallInput(extra) {
-    return Object.assign({
-      "windows": 52,
-      "corner": 14,
-      "border": true,
-      "ownBare": false,
-      "stroke": 1,
-      "radius": 26
-    }, extra);
-  }
-
-  function test_wall_fillet_data() {
-    return [
-      {
-        "tag": "PL-01 wallFillet radius 26 shrinks to the room",
-        "input": wallInput(),
-        "want": {
-          "line": 52,
-          "fillet": 12,
-          "rule": "wallFillet"
-        }
-      },
-      {
-        "tag": "PL-02 radius 6 fits whole",
-        "input": wallInput({
-          "radius": 6
-        }),
-        "want": {
-          "line": 52,
-          "fillet": 6,
-          "rule": "wallFillet"
-        }
-      },
-      {
-        "tag": "PL-03 radius past the room shrinks to it",
-        "input": wallInput({
-          "radius": 30
-        }),
-        "want": {
-          "line": 52,
-          "fillet": 8,
-          "rule": "wallFillet"
-        }
-      },
-      {
-        "tag": "PL-03 room between margin and radius shrinks",
-        "input": wallInput({
-          "windows": 37,
-          "stroke": 2,
-          "radius": 12
-        }),
-        "want": {
-          "line": 37,
-          "fillet": 11,
-          "rule": "wallFillet"
-        }
-      },
-      {
-        "tag": "PL-04 radius 50 keeps the floor",
-        "input": wallInput({
-          "radius": 50
-        }),
-        "want": {
-          "line": 52,
-          "fillet": 2,
-          "rule": "wallFilletFloorWins"
-        }
-      },
-      {
-        "tag": "PL-04 corner squeeze keeps the floor",
-        "input": wallInput({
-          "windows": 41
-        }),
-        "want": {
-          "line": 41,
-          "fillet": 2,
-          "rule": "wallFilletFloorWins"
-        }
-      },
-      {
-        "tag": "PL-05 radius 0 has no fillet",
-        "input": wallInput({
-          "radius": 0
-        }),
-        "want": {
-          "line": 52,
-          "fillet": 0,
-          "rule": "wallFillet"
-        }
-      },
-      {
-        "tag": "own edge bare runs straight",
-        "input": wallInput({
-          "ownBare": true
-        }),
-        "want": {
-          "line": 52,
-          "fillet": 0,
-          "rule": "wallFillet"
-        }
-      }
-    ];
-  }
-
-  function test_wall_fillet(data) {
-    compare(SurfaceContext.wallFillet(data.input), data.want);
-  }
-
-  // A wall on the user's numbers (stroke 1, windows at 52, corner 14), at
-  // either end: the end stands on the windows line, its fillet shrunk
-  function test_frame_wall_data() {
-    const user = {
-      "frame": 40,
-      "reserved": 46,
-      "gapsOut": 6,
-      "corner": 14
-    };
-    return [
-      {
-        "tag": "radius 26 start",
-        "side": "start",
-        "radius": 26,
-        "wall": user,
-        "want": {
-          "line": 52,
-          "fillet": 12,
-          "rule": "wallFillet",
-          "wall": 40,
-          "strokeInset": 6
-        }
-      },
-      {
-        "tag": "radius 26 end",
-        "side": "end",
-        "radius": 26,
-        "wall": user,
-        "want": {
-          "line": 52,
-          "fillet": 12,
-          "rule": "wallFillet",
-          "wall": 40,
-          "strokeInset": 6
-        }
-      },
-      {
-        "tag": "radius 50 floor",
-        "side": "start",
-        "radius": 50,
-        "wall": user,
-        "want": {
-          "line": 52,
-          "fillet": 2,
-          "rule": "wallFilletFloorWins",
-          "wall": 50,
-          "strokeInset": 0
-        }
-      },
-      {
-        "tag": "radius 0",
-        "side": "start",
-        "radius": 0,
-        "wall": user,
-        "want": {
-          "line": 52,
-          "fillet": 0,
-          "rule": "wallFillet",
-          "wall": 52,
-          "strokeInset": 0
-        }
-      },
-      {
-        "tag": "corner squeeze",
-        "side": "start",
-        "radius": 26,
-        "wall": Object.assign({}, user, {
-          "reserved": 35
-        }),
-        "want": {
-          "line": 41,
-          "fillet": 2,
-          "rule": "wallFilletFloorWins",
-          "wall": 39,
-          "strokeInset": 0
-        }
-      },
-      {
-        "tag": "wall own edge bare stands on the windows line",
-        "side": "start",
-        "radius": 26,
-        "over": {
-          "bareEdge": true
-        },
-        "wall": user,
-        "want": {
-          "line": 52,
-          "fillet": 0,
-          "rule": "wallFillet",
-          "wall": 52,
-          "strokeInset": 0,
-          "layout": [52, 0]
-        }
-      },
-      {
-        "tag": "wall border off shrinks the fillet",
-        "side": "start",
-        "radius": 26,
-        "over": {
-          "border": false
-        },
-        "wall": {
-          "frame": 0,
-          "reserved": 0,
-          "gapsOut": 6
-        },
-        "want": {
-          "line": 6,
-          "fillet": 6,
-          "rule": "wallFillet",
-          "wall": 0,
-          "strokeInset": 0,
-          "layout": [6, 6]
-        }
-      }
-    ];
-  }
-
-  function test_frame_wall(data) {
-    const p = params(Object.assign({
-      "stroke": 1,
-      "radius": data.radius,
-      [data.side]: side("none", data.wall)
-    }, data.over ?? {}));
-    const f = SurfaceContext.sides(p);
-    const end = data.side === "start" ? f.startEnd : f.endEnd;
-    const at = d => data.side === "start" ? d : 1000 - d;
-    compare(end.kind, "wall");
-    compare(end.line, data.want.line);
-    compare(end.fillet, data.want.fillet);
-    compare(end.rule, data.want.rule);
-    compare(data.side === "start" ? f.startLimit : f.endLimit, at(data.want.line));
-    compare(data.side === "start" ? f.wallStart : f.wallEnd, at(data.want.wall));
-    compare(end.strokeInset, data.want.strokeInset);
-    if (data.want.layout !== undefined) {
-      const l = SurfaceContext.layout(f, Object.assign({}, p, {
-        "centre": 150,
-        "aligned": 0,
-        "length": 300,
-        "startJoined": false,
-        "endJoined": false,
-        "frameLine": 0,
-        "reserved": 0
-      }));
-      compare([l.start, l.startMargin], data.want.layout);
-    }
   }
 
   // The other end of a surface keeps its radius whole
@@ -676,14 +258,28 @@ TestCase {
     const f = SurfaceContext.sides(params({
       "stroke": 1,
       "radius": 26,
-      "start": side("none", {
+      "ends": ends("border", "join", {
+        "start": Object.assign(ends("none", "wall").start, {
+          "line": 52,
+          "fillet": 12,
+          "rules": {
+            "fillet": "wallFillet",
+            "own": ""
+          }
+        }),
+        "end": Object.assign(ends("border", "join").end, {
+          "fillet": 26
+        })
+      }),
+      "start": side({
         "frame": 40,
         "reserved": 46,
-        "gapsOut": 6,
-        "corner": 14
+        "gapsOut": 6
       })
     }));
     compare(f.startEnd.fillet, 12);
+    compare(f.startEnd.line, 52);
+    compare(f.startEnd.rule, "wallFillet");
     compare(f.endEnd.fillet, 26);
     compare(f.endEnd.rule, undefined);
     compare(f.endEnd.line, undefined);
@@ -698,11 +294,15 @@ TestCase {
     });
     const f = SurfaceContext.sides(params({
       "bar": transparent,
-      "start": side(null, {
+      "ends": ends("border", "free", {
+        "end": ends("none", "free").end
+      }),
+      "detached": true,
+      "start": side({
         "reserved": 0,
         "gapsOut": 0
       }),
-      "end": side("none", {
+      "end": side({
         "frame": 40,
         "reserved": 34,
         "gapsOut": 10
@@ -724,7 +324,9 @@ TestCase {
         "start": 8,
         "end": 0
       },
-      "end": side(null, {
+      "ends": ends("border", "free"),
+      "detached": true,
+      "end": side({
         "reserved": 30
       })
     }));
@@ -745,7 +347,10 @@ TestCase {
       "islandEnd": 970,
       // Its end held clear of a bar there: its islands already keep to
       // the windows, so no wall
-      "start": side("none", {
+      "ends": ends("border", "flush", {
+        "start": ends("none", "flush").start
+      }),
+      "start": side({
         "barHeld": true
       })
     }));
@@ -798,10 +403,12 @@ TestCase {
     // Held: a connector gap short of its gap past the frame line
     compare(at({
       "held": true,
+      "detached": true,
       "across": 10
     }).attachAt, 38);
     verify(at({
       "held": true,
+      "detached": true,
       "across": 10
     }).detached);
     // Past a transparent bar: detached, its box (half a connector gap past
@@ -813,6 +420,7 @@ TestCase {
     });
     const past = at({
       "bar": clear,
+      "detached": true,
       "detachedPush": 6 - 12
     });
     verify(past.detached);
@@ -823,6 +431,7 @@ TestCase {
     // them, in line with the windows there
     const inside = at({
       "bar": clear,
+      "detached": true,
       "frameLine": 110,
       "reserved": 100,
       "detachedPush": 10 - 12
@@ -1209,7 +818,8 @@ TestCase {
     });
     compare(at(Object.assign({
       "bar": clear,
-      "ownBar": clear
+      "ownBar": clear,
+      "detached": true
     }, floating)).attachFill, 0, "detached past a transparent bar");
   }
 
@@ -1226,6 +836,7 @@ TestCase {
         "endJoined": false,
         "frameLine": 40,
         "reserved": 40,
+        "detached": true,
         "bar": Object.assign(bar("none"), {
           "depth": 40
         })
@@ -1287,10 +898,12 @@ TestCase {
       "innerStroke": true
     });
     verify(!at({
-      "bar": solid
+      "bar": solid,
+      "detached": false
     }).slidesFromEdge);
     compare(SurfaceContext.slideFrom(at({
-      "bar": solid
+      "bar": solid,
+      "detached": false
     })), 0);
     // Over a fullscreen window: from the screen edge, as everywhere
     const bare = at({
@@ -1566,11 +1179,23 @@ TestCase {
       "span": 1440,
       "stroke": 1,
       "radius": 26,
-      "start": side("none", {
+      "ends": ends("border", "join", {
+        "start": Object.assign(ends("none", "wall").start, {
+          "line": 52,
+          "fillet": 12,
+          "rules": {
+            "fillet": "wallFillet",
+            "own": ""
+          }
+        }),
+        "end": Object.assign(ends("border", "join").end, {
+          "fillet": 26
+        })
+      }),
+      "start": side({
         "frame": 40,
         "reserved": 46,
-        "gapsOut": 6,
-        "corner": 14
+        "gapsOut": 6
       })
     });
     const f = SurfaceContext.sides(p);

@@ -10,9 +10,10 @@ import qs.services.ui
 // that stroke: every host publishes its openings through this, so one
 // joined the same way opens the same way. `span` is in screen px along its
 // `edge` ({ screen, edge, start, end, startFillet?, endFillet? }: what
-// EdgeAttach.joinOpening gives, or a stretch along the surface's own
-// edge), `sink` who draws it (SurfaceContext.end's `sink`, or for the
-// surface's own edge "border"/"solid"):
+// EdgeAttach.joinOpening gives: a popout's through its join contact,
+// PlacementEngine.drawn; or a stretch along the surface's own edge), `sink`
+// who draws it (an end's `sink`, EdgePlacement.startEnd, or for the surface's
+// own edge "border"/"solid"):
 // - "border": the border's strip (SurfaceManager.borderOpenings), open under
 //   the surface in every mode (the backing window's copies cut it)
 // - "solid": with the border off, a solid bar's own inner stroke, open
@@ -28,8 +29,6 @@ QtObject {
   id: root
 
   required property ShellScreen screen
-  // Unique per opening, for the solid bar's owner-keyed openings
-  required property string owner
   property var span: null
   property var sink: null
   // The bar whose own stroke a "solid" sink is, when it's one of the
@@ -54,7 +53,6 @@ QtObject {
   }
   readonly property var _solid: PillStretch {
     readonly property var window: root.sink === "solid" && root.span ? ScreenEdgeManager.barOn(root.screen, ScreenEdge.fromName(root.span.edge), root.barId) : null
-    owner: root.owner
     container: window?.visible && (window.barConfig?.innerStroke ?? false) ? window.container : null
     opening: {
       const origin = container?.blurOrigin ?? null;

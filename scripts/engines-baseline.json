@@ -10,17 +10,7 @@
     ]
   },
   "qml/components/hosts/chrome/PillStretch.qml": {
-    "apply": [
-      "PillStretch:Qt.callLater",
-      "PillStretch:Qt.callLater#2",
-      "PillStretch:Qt.callLater#3",
-      "PillStretch:Qt.callLater#4",
-      "PillStretch:onStretchChanged",
-      "_clear:setRequest",
-      "_push:setRequest"
-    ],
     "facade-only": [
-      "_drawn:BarPills",
       "_drawn:EdgeAttach"
     ]
   },
@@ -31,10 +21,8 @@
   },
   "qml/components/hosts/popout/EdgePlacement.qml": {
     "facade-only": [
-      "_joinSpan:EdgeAttach",
       "_joins:SurfaceContext",
       "_layout:SurfaceContext",
-      "_side:SurfaceContext",
       "contentFromBar:SurfaceContext",
       "frame:SurfaceContext",
       "overBars:SurfaceContext",
@@ -108,8 +96,7 @@
       "_onPillAt:ternary#2",
       "_onPillAt:ternary#3",
       "_onPillAt:ternary#4",
-      "_onPillAt:ternary#5",
-      "joinOpening:ternary"
+      "_onPillAt:ternary#5"
     ]
   },
   "qml/components/methods/placement/SurfaceContext.qml": {
@@ -117,7 +104,6 @@
       "SurfaceContext:lines",
       "_attachFor:ternary",
       "_attachFor:ternary#2",
-      "end:ternary",
       "layout:lines",
       "layout:ternary",
       "layout:ternary#2",
@@ -127,15 +113,9 @@
       "submenuJoin:ternary",
       "submenuPlace:ternary",
       "submenuPlace:ternary#2"
-    ],
-    "tables": [
-      "wallFillet:rule wallFilletFloorWins"
     ]
   },
   "qml/components/surfaces/bar/BarContainer.qml": {
-    "apply": [
-      "setRequest:setRequest"
-    ],
     "facade-only": [
       "BarContainer:EdgeAttach",
       "BarContainer:EdgeAttach#2",
@@ -223,12 +203,6 @@
   "qml/services/ui/ScreenEdgeManager.qml": {
     "facade-only": [
       "coveredOn:BarStacks"
-    ]
-  },
-  "tests/placement/Rows.js": {
-    "contract": [
-      "rule.wallFillet:no row",
-      "rule.wallFilletFloorWins:no row"
     ]
   }
 }

@@ -9,7 +9,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 ### One rule set
 - Bar popouts, edge popouts (OSDs, edge menus, the attached launcher), docks and submenus all ask `methods/placement/SurfaceContext` what each end meets. An intersection that fillets for one does for all.
 - Each end of a surface draws its own fillet radius (`SurfaceContext.wallFillet` → `EdgePlacement.startFillet`/`endFillet` → `AttachedSurface`).
-- `endKind` classifies what an end meets on the perpendicular edge (its kinds: `SurfaceContext.endKind`'s comment; a bar's own ends are `BarEnds`' kinds, a separate set). Its input is `ScreenEdgeManager.surfaceEnd`, the one place the bars, the border and integrated menus' zones are read for this. At a bare edge (no border and no bar there) surfaces run straight off it, with no fillets and no `-borderWidth` margin.
+- What an end does against what it meets on the perpendicular edge is one `EndOutcomes` cell (`PlacementEngine.solve`'s `ends`, from the scene's bands' `face`; a bar's own ends are `BarEnds`' kinds, a separate set). `EdgePlacement` reads it through `SurfaceContext.sides`. At a bare edge (no border and no bar there) surfaces run straight off it, with no fillets and no `-borderWidth` margin.
 - Surfaces arranged after every bar (edge popouts, docks, edge menus, the OSD) meet the innermost bar in place. A bar's own popouts grow out of their bar wherever it lies, or past the connected bars inside it.
 - What each host kind keeps:
   - Bar popout: one window per bar spanning its edge, the anchor, and switching in place.
@@ -77,7 +77,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 ## Invariants
 - The content does not move to make its box fit. It sits at its anchor or its `position` and moves only to stay on the screen or on its island; a box that must reach a joined stroke, an island's end or a pill stroke it would just miss grows around it. Hosts place it at `contentOffset`, never centred or stretched.
 - A wall end stands on the windows line; its fillet shrinks to the room left before the frame's corner, never below two border widths or the radius, if smaller (then it runs that much under the bar). Corners and every other fillet are whole, except a pill's fillets and far corners, which scale together to fit its depth (`BarLayout.fitRadii`).
-- The owner sets the pace of a pill stretch and the bar draws what it's sent, as sent. The bar animates none of it, so a surface and the pill it stands on can't drift apart.
+- A `PillStretch` sets the pace of a pill stretch and publishes it to its bar (`BarContainer.setPublisher`); the bar draws what it reads, as read. The bar animates none of it, so a surface and the pill it stands on can't drift apart.
 - Decisions (whether an end fillets, which pill it lands on) are made from where things rest, never from what's drawn. What moves with the surface:
   - Context across the slide grows first, then the surface slides; closing mirrors it.
   - Context along the slide follows the drawn far wall, never past where it rests, and nothing waits for it.
@@ -109,7 +109,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 - On SwayFX, which blurs every pixel that isn't clear (no `supports.blurThreshold`), shadows cast in a blurred window mean it would frost the whole halo, so they are cast from a window beside each backing window, in a namespace nothing blurs.
 
 ## Engines and patterns
-Placement is an engine: `PlacementEngine` in `methods/placement/` (`SurfaceContext`, `EdgeAttach`, `FreeMenuPlace`, `ToastMotion`, `EdgeBands`), its rows `tests/placement/Rows.js` and its golden `PlacementMatrix` in its `scripts/engines.json` entry. Its known gaps are in the facade's purpose comment (`qml/components/methods/placement/PlacementEngine.qml`). `SurfaceContext` also keeps its `$flat` entry, with rows `tests/flat/SurfaceContext.js` run by `tst_SurfaceContext`; its purpose comment states its rules. The menu's hosting rules are `methods/menu/MenuHosting`.
+Placement is an engine: `PlacementEngine` in `methods/placement/` (`SurfaceContext`, `EdgeAttach`, `SurfaceDrawn`, `EndOutcomes`, `FreeMenuPlace`, `ToastMotion`, `EdgeBands`), its rows `tests/placement/Rows.js` and its golden `PlacementMatrix` in its `scripts/engines.json` entry. Its known gaps are in the facade's purpose comment (`qml/components/methods/placement/PlacementEngine.qml`). `SurfaceContext` also keeps its `$flat` entry, with rows `tests/flat/SurfaceContext.js` run by `tst_SurfaceContext`; its purpose comment states its rules. The menu's hosting rules are `methods/menu/MenuHosting`.
 
 Chrome is an engine too: `ChromeEngine` in `methods/chrome/` (`SurfaceOutline`, `FrameOutline`, `PaintOrder`, `BackingRule`), its rows `tests/chrome/Rows.js` in its `scripts/engines.json` entry. Its extras and known gaps are in the facade's purpose comment (`qml/components/methods/chrome/ChromeEngine.qml`).
 

@@ -76,17 +76,34 @@ QtObject {
     });
   }
 
+  // The stretches the pills draw this frame: every publisher's
+  // (BarPills.publishersAllApply) and `reach`'s (a pill bar's end reaches')
+  // as shown (BarPills.shownStretches), and the rects they make
+  // (BarPills.stretchIslands): `{ stretches, rects, rule }`, from
+  // `{ rects, result, requests, reach }`
+  function _stretchedOf(input) {
+    const applied = BarPills.publishersAllApply(input);
+    const stretches = BarPills.shownStretches(input.rects, applied.stretches.concat(input.reach), input.result.drawnInputs.length);
+    return {
+      "stretches": stretches,
+      "rects": BarPills.stretchIslands(input.rects, stretches, input.result.drawnInputs.mergeGap),
+      "rule": applied.rule
+    };
+  }
+
   // The drawn pill chain over `groups` (the picked rule's), each step from the one before:
   // the pills of the groups (BarPills.pillRects), the pills as drawn (an
   // island bar's islandRects, a pill bar's end reaches' rects, else none),
-  // the stretches on them (BarPills.onPills, the end reaches' on a pill bar)
-  // as shown (BarPills.shownStretches) and the shapes they make
+  // the stretches on them (every publisher's, BarPills.publishersAllApply,
+  // and the end reaches' on a pill bar) as shown
+  // (BarPills.shownStretches) and the shapes they make
   // (BarPills.stretchIslands), from the bar's `result.drawnInputs`:
   // `{ groupRects, pillRects, startStraight, endStraight, stretches,
-  // stretchedRects, shapes, tabs }` (the shapes of the rects as stretched,
+  // stretchedRects, shapes, tabs, rules }`, each rect `{ start, end,
+  // ... }` along the bar (the shapes of the rects as stretched,
   // BarPills.shapesOf, and the tabs over an island bar's, BarEnds.tabBounds,
   // on the tab look), from `{ result, groups, spans, requests }` (`requests`
-  // the `drawn` state's)
+  // the `drawn` state's: each publisher's `{ stretch, openings, endReaches }`)
   function _drawnPillsOf(input) {
     const {
       result,
@@ -105,7 +122,7 @@ QtObject {
     }) : [];
     const reach = BarPills.endReaches({
       "rects": groupRects,
-      "requests": requests.endReaches,
+      "requests": [].concat(...requests.map(request => request.endReaches)),
       "length": inputs.length,
       "merge": inputs.mergeGap,
       "stub": inputs.connectorGap
@@ -121,19 +138,25 @@ QtObject {
       });
     else if (inputs.pills)
       pillRects = reach.rects;
-    const wanted = BarPills.onPills(pillRects, requests.stretches).concat(inputs.pills ? reach.stretches : []);
-    const stretches = BarPills.shownStretches(pillRects, wanted, inputs.length);
-    const stretchedRects = BarPills.stretchIslands(pillRects, stretches, inputs.mergeGap);
-    const bounded = inputs.island ? stretchedRects : [];
+    const stretched = root._stretchedOf({
+      "rects": pillRects,
+      "result": result,
+      "requests": requests,
+      "reach": inputs.pills ? reach.stretches : []
+    });
+    const bounded = inputs.island ? stretched.rects : [];
     return {
       "groupRects": groupRects,
       "pillRects": pillRects,
       "startStraight": reach.startStraight,
       "endStraight": reach.endStraight,
-      "stretches": stretches,
-      "stretchedRects": stretchedRects,
+      "stretches": stretched.stretches,
+      "rules": {
+        "stretches": stretched.rule
+      },
+      "stretchedRects": stretched.rects,
       "shapes": BarPills.shapesOf({
-        "rects": stretchedRects,
+        "rects": stretched.rects,
         "groups": groups,
         "spans": spans,
         "inputs": inputs
@@ -182,7 +205,7 @@ QtObject {
       const trail = unjoined(rect.endJoined);
       return {
         "start": rect.start + lead,
-        "end": rect.start + lead + Math.max(0, rect.length - lead - trail)
+        "end": Math.max(rect.start + lead, rect.end - trail)
       };
     });
   }
@@ -202,10 +225,7 @@ QtObject {
     const overlapping = spans => spans.map((span, i) => i).filter(i => overlaps(spans[i]));
     return {
       "sections": overlapping(sections),
-      "islands": overlapping(islands.map(island => ({
-            "start": island.start,
-            "end": island.start + island.length
-          }))),
+      "islands": overlapping(islands),
       "lines": pills ? [] : overlapping(lines),
       "rule": "coveredGivesWay"
     };
@@ -286,6 +306,7 @@ QtObject {
       },
       "rules": {
         "pills": null,
+        "stretches": null,
         "givingWay": null
       }
     };
@@ -295,10 +316,12 @@ QtObject {
   // `{ groupRects, pillRects, startStraight, endStraight, stretches,
   // stretchedRects, shapes, tabs, openings, sectionReaches, covered,
   // accentSpans, givingWay, rules }`, the pills' groups from the rule that
-  // fits `motion.gliding` (`rules.pills`), what gives way where
-  // `state.covered` lies over the bar (`givingWay`, `rules.givingWay`); a
-  // result with no `drawnInputs` (no bar) draws nothing and decides nothing
-  // (null rules): from `{ result, motion, state }`
+  // fits `motion.gliding` (`rules.pills`), the stretches of every publisher
+  // in `state.requests` (`rules.stretches`) and the openings of each, what
+  // gives way where `state.covered` lies over the bar (`givingWay`,
+  // `rules.givingWay`); a result with no `drawnInputs` (no bar) draws
+  // nothing and decides nothing (null rules): from `{ result, motion, state
+  // }`
   function drawnLayoutOf(input) {
     const {
       result,
@@ -331,7 +354,7 @@ QtObject {
       "covered": state.covered
     });
     return Object.assign(drawn, {
-      "openings": state.requests.openings,
+      "openings": [].concat(...state.requests.map(request => request.openings)),
       "sectionReaches": root.sectionReaches({
         "sections": result.sections,
         "spans": picked.spans
@@ -341,6 +364,7 @@ QtObject {
       "givingWay": giving.givingWay,
       "rules": {
         "pills": picked.rule,
+        "stretches": drawn.rules.stretches,
         "givingWay": giving.rule
       }
     });

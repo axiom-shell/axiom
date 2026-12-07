@@ -1053,13 +1053,13 @@ TestCase {
       const apart = [
         {
           "start": 200,
-          "length": 300,
+          "end": 500,
           "startJoined": false,
           "endJoined": false
         },
         {
           "start": 900,
-          "length": 200,
+          "end": 1100,
           "startJoined": false,
           "endJoined": false
         }
@@ -1067,13 +1067,13 @@ TestCase {
       const joined = [
         {
           "start": 0,
-          "length": 348,
+          "end": 348,
           "startJoined": true,
           "endJoined": false
         },
         {
           "start": 900,
-          "length": 200,
+          "end": 1100,
           "startJoined": false,
           "endJoined": true
         }
@@ -1136,25 +1136,25 @@ TestCase {
       "rects": [
         {
           "start": 0,
-          "length": 128,
+          "end": 128,
           "startJoined": true,
           "endJoined": false
         },
         {
           "start": 610,
-          "length": 102,
+          "end": 712,
           "startJoined": false,
           "endJoined": false
         },
         {
           "start": 1194,
-          "length": 174,
+          "end": 1368,
           "startJoined": false,
           "endJoined": false
         },
         {
           "start": 2392,
-          "length": 170,
+          "end": 2562,
           "startJoined": false,
           "endJoined": true
         }
@@ -1194,9 +1194,9 @@ TestCase {
     // Per bar: length: BarContainer.length; islands: BarContainer.stretchedRects
     // of an island bar (its islands along it, [] elsewhere); opts: the bar
     // set's border, the border width and the surfaces' radius
-    const island = (start, length) => ({
+    const island = (start, end) => ({
           "start": start,
-          "length": length,
+          "end": end,
           "startJoined": false,
           "endJoined": false,
           "startSquare": false,
@@ -1208,8 +1208,8 @@ TestCase {
         "id": "top",
         "length": 2562,
         "cases": {
-          "islands": [island(11, 600), island(900, 1200)],
-          "oneIsland": [island(11, 2540)]
+          "islands": [island(11, 611), island(900, 2100)],
+          "oneIsland": [island(11, 2551)]
         }
       },
       {
@@ -1240,7 +1240,7 @@ TestCase {
     }
     // chain: BarContainer.stretchedRects at rest (the one island along an island bar: the islandRects rect)
     const env = Fixtures.env(Fixtures.topIsland().env);
-    out["topIsland/top/chain"] = JSON.stringify(BarEnds.tabBounds(root.barOf("topIsland", "top"), Fixtures.chainLengths()["topIsland/top"], [island(11, 2540)], {
+    out["topIsland/top/chain"] = JSON.stringify(BarEnds.tabBounds(root.barOf("topIsland", "top"), Fixtures.chainLengths()["topIsland/top"], [island(11, 2551)], {
       "border": env.screenBorder,
       "borderWidth": env.borderWidth,
       "radius": env.radius
@@ -1472,10 +1472,10 @@ TestCase {
       const bar = `${c.key}/${which}`;
       compare(JSON.stringify(out.pills.map(pill => ({
             "start": pill.start,
-            "length": pill.end - pill.start
+            "end": pill.end
           }))), JSON.stringify(JSON.parse(pillCases[bar] ?? islandCases[bar] ?? "[]").map(rect => ({
             "start": rect.start,
-            "length": rect.length
+            "end": rect.end
           }))), `${c.key} pills`);
       compare(out.pills.map(pill => pill.island), out.pills.map(() => island !== undefined), `${c.key} islands`);
       compare(JSON.stringify(out.tabs), tabCases[bar] ?? "[]", `${c.key} tabs`);

@@ -100,7 +100,7 @@ QtObject {
   /**
    * What bounds tabs along a bar (BarTabs.tabLimits), from its start:
    * where a corner's curve takes a tab's outer corner at its end. A
-   * floating bar's islands (`islands`, [{ start, length }] along the
+   * floating bar's islands (`islands`, [{ start, end }] along the
    * bar), inside their stroke, their corners' curve inside it; on a
    * transparent bar inside the border, the frame's inner sides, the
    * border's rounded corner at an end meeting the border. Other bars'
@@ -114,7 +114,7 @@ QtObject {
     if (barConfig.island)
       return (islands ?? []).map(island => ({
             "start": island.start + bw,
-            "end": island.start + island.length - bw,
+            "end": island.end - bw,
             "startCornerRadius": curve,
             "endCornerRadius": curve
           }));
@@ -448,7 +448,9 @@ QtObject {
   // BarStacks.layerRankOf), its `ends` (endsOf) among the bars on its screen
   // and the id of the bar its popouts grow out of (`attachId`,
   // BarStacks.joinedFrom), whether it reserves its space (`reserves`) and the
-  // rule that says so (`rules.reserves`)
+  // rule that says so (`rules.reserves`), and whether its pills close on
+  // their outer side (`pillsClosed`, BarStacks.innerPillsCloseOutside; its
+  // rule `rules.pillsClosed` only where they do)
   function withEnds(bars, options) {
     const placedByBar = new Map();
     const screenNames = [...new Set(bars.map(bar => bar.screenName))];
@@ -466,13 +468,19 @@ QtObject {
         stacksByScreen.set(screenName, BarStacks.stacksOn(placed, screenName));
       return stacksByScreen.get(screenName);
     };
-    return placed.map(bar => Object.assign(bar, {
+    return placed.map(bar => {
+      const closed = BarStacks.innerPillsCloseOutside(bar, stacksOf(bar.screenName)[bar.edgeName]);
+      return Object.assign(bar, {
         "ends": root.endsOf(bar, stacksOf(bar.screenName), options),
         "attachId": BarStacks.joinedFrom(stacksOf(bar.screenName)[bar.edgeName], bar).id,
         "reserves": BarStacks.reserves(bar),
-        "rules": {
+        "pillsClosed": closed,
+        "rules": Object.assign({
           "reserves": BarStacks.reservesOf(bar).rule
-        }
-      }));
+        }, closed ? {
+          "pillsClosed": "innerPillsCloseOutside"
+        } : {})
+      });
+    });
   }
 }

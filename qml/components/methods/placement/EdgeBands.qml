@@ -35,8 +35,8 @@ QtObject {
    * before gaps_out: the border's margin and every bar's taken space),
    * frame (the innermost bar's inner side, else the border's), corner
    * (where the border's rounded inner corner lies: past the reserving
-   * solid bars, its strip on the last; 0 with the border off), strip (the
-   * border's strip lies over a reserving solid bar), solidZone
+   * solid bars, its strip on the last; 0 with the border off), borderStrip
+   * (the border's strip lies over a reserving solid bar), solidZone
    * (what the reserving solid bars reserve, before the border's strip),
    * insideTaken (what the bars inside the border take, which the
    * border's corner pieces are pulled back out past), inner (the
@@ -60,7 +60,7 @@ QtObject {
       "reserved": margin + sum(placed, "taken"),
       "frame": inner ? inner.frame : margin,
       "corner": options.border ? solidZone + margin : 0,
-      "strip": options.border && solids.length > 0,
+      "borderStrip": options.border && solids.length > 0,
       "solidZone": solidZone,
       "insideTaken": sum(placed.filter(bar => bar.insideBorder), "taken"),
       "inner": inner,
@@ -75,8 +75,8 @@ QtObject {
   // bar id, `value` true for a bar slid fully in). An edge has `stack`,
   // `bands`, stackEdgeOf's fields (`inner` and `facing` as `innerBarId` and
   // `facingBarId`), `frameLine` and `cornerLine` (menu zones included),
-  // `foreign`, `rule` (why), `windowsLine`, `endKind` and `lags`, px whole
-  // where they are new
+  // `foreign`, `rule` (why), `windowsLine` and `lags`, px whole where they
+  // are new
   function sceneEdges(input) {
     const {
       state,
@@ -100,6 +100,7 @@ QtObject {
     const menus = zones.filter(zone => zone.kind === "menu");
     const docks = zones.filter(zone => zone.kind === "dock");
     const sum = list => list.reduce((total, zone) => total + zone.size, 0);
+    const menuZone = sum(menus);
     const away = stack.filter(bar => state.revealedById[bar.id]?.value !== true).map(bar => bar.id);
     const facts = root.stackEdgeOf(stack, {
       "border": env.border,
@@ -107,25 +108,25 @@ QtObject {
       "away": away
     });
     const other = root.foreignOf(state.reported[screenName], edgeName, env);
-    const bars = stack.map(bar => root.bandFromBar(bar, sum(menus), state.revealedById[bar.id]?.value === true));
+    const bars = stack.map(bar => root.bandFromBar(bar, menuZone, state.revealedById[bar.id]?.value === true, env.border));
     return {
       "stack": stack.map(bar => bar.id),
-      "bands": root._zoneBands(menus, 0).concat(bars, root._zoneBands(docks, facts.reserved + sum(menus))),
+      "bands": root._zoneBands(menus, 0).concat(bars, root._zoneBands(docks, facts.reserved + menuZone)),
       "reserved": facts.reserved,
       "frame": facts.frame,
       "corner": facts.corner,
-      "strip": facts.strip,
+      "borderStrip": facts.borderStrip,
       "solidZone": facts.solidZone,
       "insideTaken": facts.insideTaken,
       "innerBarId": facts.inner?.id ?? null,
       "facingBarId": facts.facing?.id ?? null,
-      "frameLine": facts.frame + sum(menus),
-      "cornerLine": facts.corner + sum(menus),
+      "menuZone": menuZone,
+      "frameLine": facts.frame + menuZone,
+      "cornerLine": facts.corner + menuZone,
       "foreign": other.foreign,
       "rule": other.rule,
       "lags": other.lags,
-      "windowsLine": Math.round(facts.reserved + sum(menus) + sum(docks) + other.foreign + env.gapsOut[edgeName]),
-      "endKind": root.endKindOf(env, facts.inner, sum(menus))
+      "windowsLine": Math.round(facts.reserved + menuZone + sum(docks) + other.foreign + env.gapsOut[edgeName])
     };
   }
 
@@ -137,13 +138,32 @@ QtObject {
     return bands;
   }
 
+  // What a band is to an end that meets it (EndOutcomes' `face`), from its
+  // `kind` (a bar's, or a zone's `menu` or `dock`) and whether the screen
+  // border is on: a solid bar is the border's stroke while it is, else its
+  // own; a dock is never met (an end reaches past it), so it has none
+  function faceOf(kind, border) {
+    if (kind === "solid")
+      return border ? "border" : "stroke";
+    return root._faces[kind];
+  }
+  readonly property var _faces: ({
+      "pills": "pills",
+      "island": "islands",
+      "islandPills": "islands",
+      "none": "none",
+      "menu": "strip",
+      "dock": "none"
+    })
+
   // A bar's band on its edge, shifted out by the menu zones before it
   // (`menuZone`, which the compositor arranges first); `shown` whether it is
-  // slid fully in
-  function bandFromBar(bar, menuZone, shown) {
+  // slid fully in; `border` whether the screen border is on
+  function bandFromBar(bar, menuZone, shown, border) {
     return {
       "owner": bar.id,
       "kind": bar.kind,
+      "face": root.faceOf(bar.kind, border),
       "near": bar.band.near + menuZone,
       "far": bar.band.far + menuZone,
       "shown": shown,
@@ -157,6 +177,7 @@ QtObject {
     return {
       "owner": zone.id,
       "kind": zone.kind,
+      "face": root.faceOf(zone.kind, false),
       "near": near,
       "far": near + zone.size,
       "shown": true,
@@ -192,16 +213,6 @@ QtObject {
       "lags": false,
       "rule": "foreignOnlyWhereReported"
     };
-  }
-
-  // What a surface's end meets on an edge whose innermost bar in place is
-  // `bar` (or null), with `menuZone` of integrated menus before it
-  function endKindOf(env, bar, menuZone) {
-    return SurfaceContext.endKind({
-      "border": env.border,
-      "bar": bar,
-      "menuZone": menuZone
-    });
   }
 
   // The scene's problems: one for each edge where the compositor's report

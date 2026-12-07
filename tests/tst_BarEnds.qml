@@ -398,7 +398,7 @@ TestCase {
     }, 1000, [
       {
         "start": 20,
-        "length": 100
+        "end": 120
       }
     ], opts), [
       {

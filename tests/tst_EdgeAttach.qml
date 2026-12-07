@@ -19,8 +19,8 @@ TestCase {
       "endJoined": false,
       "joinStart": -2,
       "joinEnd": 1002,
-      "lo": 54,
-      "hi": 946,
+      "startLimit": 54,
+      "endLimit": 946,
       "islandStart": 0,
       "islandEnd": 1000,
       "straight": false,
@@ -1006,6 +1006,35 @@ TestCase {
       "pillGrows": true
     }));
     compare([p.start, p.end, p.grow, p.startFlush, p.endFlush], [300, 700, 0, true, true]);
+  }
+
+  function test_pill_fit_radii() {
+    // A pill shorter than twice the radius shrinks the curve to half its
+    // length, the pill keeping its length
+    compare(EdgeAttach.pillFitRadii({
+      "start": 100,
+      "length": 30
+    }, 26), {
+      "fillet": 15,
+      "rule": "pillFitRadii"
+    });
+    // Twice the radius or more fits whole
+    compare(EdgeAttach.pillFitRadii({
+      "start": 100,
+      "length": 60
+    }, 26), null);
+    compare(EdgeAttach.pillFitRadii({
+      "start": 100,
+      "length": 52
+    }, 26), null);
+    // No pill, no curve
+    compare(EdgeAttach.pillFitRadii({
+      "start": 100,
+      "length": 0
+    }, 26), {
+      "fillet": 0,
+      "rule": "pillFitRadii"
+    });
   }
 
   function test_progress_stretch() {

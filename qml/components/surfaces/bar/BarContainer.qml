@@ -61,7 +61,7 @@ Rectangle {
 
   // This bar's layout at rest (null until its window is placed), and the
   // bar as this frame draws it: that layout with the sections and widgets
-  // where they glide to, the requests made of it (setRequest) and the
+  // where they glide to, the requests made of it (`publishers`) and the
   // popouts lying over it. Each part read outside the container is kept by
   // itself below, so one changing never re-runs what reads the others.
   readonly property var _barResult: ScreenEdgeManager.barResults[root.barConfig.id] ?? null
@@ -77,16 +77,16 @@ Rectangle {
         }), {})
     },
     "state": {
-      "requests": {
-        "stretches": Object.keys(root._stretches).map(k => root._stretches[k]),
-        "endReaches": root._requestedEndReaches,
-        "openings": root._requestedOpenings
-      },
+      "requests": root.publishers.map(publisher => ({
+            "stretch": publisher.stretch,
+            "openings": publisher.openings,
+            "endReaches": publisher.endReaches
+          })),
       "covered": ScreenEdgeManager.coveredOn(root.window?.screen ?? null, root.barConfig)
     },
     "tuning": BarEngine.tuning
   }) : null
-  // One { start, length, startJoined, endJoined } per pill (or island) along
+  // One { start, end, startJoined, endJoined } per pill (or island) along
   // the bar, with the end reaches asked of it but no stretch
   readonly property string _pillRectsKey: JSON.stringify(root.drawn?.pillRects ?? [])
   readonly property var pillRects: JSON.parse(root._pillRectsKey)
@@ -99,7 +99,7 @@ Rectangle {
   // Whether an end reach asked for its end pill to run straight off the bar
   readonly property bool startStraight: root.drawn?.startStraight ?? false
   readonly property bool endStraight: root.drawn?.endStraight ?? false
-  // The stretches as drawn: as their owners send them, already paced (a pill
+  // The stretches as drawn: as their publishers publish them, already paced (a pill
   // grows out to carry a surface before it slides out, and draws back after
   // it; one joining from the perpendicular edge follows it along)
   readonly property string _stretchesKey: JSON.stringify(root.drawn?.stretches ?? [])
@@ -122,44 +122,31 @@ Rectangle {
 
   // What the surfaces standing on or joining this bar ask of it, by owner
   // (PillStretch: a bar popout, an edge popout, a dock, a submenu, a pill
-  // bar merging into this one's corner), each { stretch, opening,
-  // endReach }, drawn as sent: each owner sets the pace it changes at.
+  // bar merging into this one's corner): each registers itself
+  // (setPublisher) while it has this bar, and `drawn` reads what it
+  // publishes by binding, { stretch, openings, endReaches }, as published:
+  // each publisher sets the pace it changes at.
   // - stretch: a pill stretched past its ends to carry a surface's fillets
-  //   ({ index, start, end, startSquare, endSquare, startJoined, endJoined },
-  //   EdgeAttach.place's stretch). pillRects stays unstretched.
-  // - opening: where a surface covers a pill's (or island's) inner stroke,
-  //   { start, end } along the bar. The stroke is left open there (the
+  //   ({ barId, pillId, start, end, startSquare, endSquare, startJoined,
+  //   endJoined }: px from the start of the rest pill `pillId` names,
+  //   BarPills.stretchFromRestStart). pillRects stays unstretched.
+  // - openings: where a surface covers a pill's (or island's) inner stroke,
+  //   [{ start, end }] along the bar. The stroke is left open there (the
   //   copies cut it, opaque or not).
-  // - endReach: a pill asked to run from an end of the bar ({ atStart, to,
-  //   straight }, BarPills.endReaches), by a surface joining this bar from
-  //   the perpendicular edge: a pill bar merging into this one's corner
+  // - endReaches: a pill asked to run from an end of the bar ([{ atStart,
+  //   to, straight }], BarPills.endReaches), by a surface joining this bar
+  //   from the perpendicular edge: a pill bar merging into this one's corner
   //   (CornerMerge), a popout whose side joins it (PillBarJoin)
-  // The requests by owner, as sent (drawn's `state.requests`); `stretches`
-  // and `openings` above are what `drawn` shows of them.
-  property var _stretches: ({})
-  property var _endReaches: ({})
-  property var _openings: ({})
-  readonly property var _requestedEndReaches: Object.keys(root._endReaches).map(k => root._endReaches[k])
-  readonly property var _requestedOpenings: Object.keys(root._openings).map(k => root._openings[k])
-  // `map` with `owner`'s entry set to `value` (or with null cleared), or
-  // null where that changes nothing
-  function _withEntry(map, owner, value) {
-    return Utils.deepEqual(map[owner] ?? null, value ?? null) ? null : Utils.withEntry(map, owner, value || undefined);
+  // `stretches` and `openings` above are what `drawn` shows of them.
+  property OwnerRegistry _publishers: OwnerRegistry {}
+  readonly property var publishers: root._publishers.values
+  // Registers `owner` as a publisher (`publisher`, its PillStretch)
+  function setPublisher(owner, publisher) {
+    root._publishers.set(owner, publisher);
   }
-  // Sets (or with null clears) `owner`'s request
-  function setRequest(owner, request) {
-    // Each map is read right before it is written: a push made while another
-    // is written (a tracking stretch re-sent as an end reach reshapes
-    // pillRects) is never overwritten by a map read before it
-    const stretches = root._withEntry(root._stretches, owner, request?.stretch);
-    if (stretches)
-      root._stretches = stretches;
-    const endReaches = root._withEntry(root._endReaches, owner, request?.endReach);
-    if (endReaches)
-      root._endReaches = endReaches;
-    const openings = root._withEntry(root._openings, owner, request?.opening);
-    if (openings)
-      root._openings = openings;
+  // A publisher that's gone, or has left this bar
+  function dropPublisher(owner) {
+    root._publishers.drop(owner);
   }
 
   // A stretch changing while its popout is open (the calendar opening its
@@ -521,7 +508,7 @@ Rectangle {
         required property int index
         readonly property var rect: root.stretchedRects[index] ?? {
           "start": 0,
-          "length": 0,
+          "end": 0,
           "startSquare": false,
           "endSquare": false
         }
@@ -544,8 +531,8 @@ Rectangle {
 
         x: root.vertical ? across : rect.start
         y: root.vertical ? rect.start : across
-        width: root.vertical ? depth : rect.length
-        height: root.vertical ? rect.length : depth
+        width: root.vertical ? depth : rect.end - rect.start
+        height: root.vertical ? rect.end - rect.start : depth
         color: root.backed ? "transparent" : BlurManager.fillOn(Style.surfacePage, root.blurScreen)
         // The stroke drawn by the one below, left open where a popout joins
         border.width: 0
@@ -616,7 +603,7 @@ Rectangle {
         // Stretched to carry the surfaces open on it, as islands are
         readonly property var span: root.stretchedRects[index] ?? {
           "start": 0,
-          "length": 0,
+          "end": 0,
           "startJoined": false,
           "endJoined": false,
           "startSquare": false,
@@ -633,9 +620,13 @@ Rectangle {
 
         edge: ScreenEdge.fromName(root.barConfig.edgeName)
         active: true
+        // A pill bar inside another's closes on its outer side, as an island
+        // does: a plain rounded box, joined to nothing there (BarStacks.
+        // innerPillsCloseOutside)
+        detached: root.barConfig.pillsClosed
         connectorGap: root._drawnInputs?.connectorGap ?? 0
-        boxWidth: root.vertical ? depthBox : span.length
-        boxHeight: root.vertical ? span.length : depthBox
+        boxWidth: root.vertical ? depthBox : span.end - span.start
+        boxHeight: root.vertical ? span.end - span.start : depthBox
         startJoined: span.startJoined
         endJoined: span.endJoined
         // Without the border, pills grow straight out of the screen edges,
@@ -647,7 +638,7 @@ Rectangle {
         // Its fillets off the outer edge and its far corners, scaled
         // alike to meet across its depth (drawnInputs.radii); square where a
         // popout runs flush into it
-        attachFilletRadius: root._drawnInputs?.radii.fillet ?? 0
+        attachFilletRadius: root.barConfig.pillsClosed ? 0 : (root._drawnInputs?.radii.fillet ?? 0)
         startCornerRadius: span.startSquare ? 0 : (root._drawnInputs?.radii.corner ?? 0)
         endCornerRadius: span.endSquare ? 0 : (root._drawnInputs?.radii.corner ?? 0)
 
@@ -663,7 +654,7 @@ Rectangle {
         // Grown out of the border's stroke, which it covers there...
         readonly property real _along: root.vertical ? pill.y : pill.x
         BorderOpening {
-          opening: root.borderOpening(pill._along + pill.coverStart, pill._along + pill.coverEnd)
+          opening: root.barConfig.pillsClosed ? null : root.borderOpening(pill._along + pill.coverStart, pill._along + pill.coverEnd)
         }
         // ...and, joined to a perpendicular edge, that edge's
         // (not a pill bar's it merges into: its pill covers that, CornerMerge)
@@ -675,12 +666,10 @@ Rectangle {
         }
         // ...or, with the border off, a solid bar's own stroke there
         PillStretch {
-          owner: "solidJoin:" + root.barConfig.id + ":" + pill.index + ":start"
           container: pill.startJoined ? root.solidStart : null
           opening: root._solidJoinOf(pill, true, container)
         }
         PillStretch {
-          owner: "solidJoin:" + root.barConfig.id + ":" + pill.index + ":end"
           container: pill.endJoined ? root.solidEnd : null
           opening: root._solidJoinOf(pill, false, container)
         }

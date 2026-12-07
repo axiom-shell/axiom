@@ -155,7 +155,7 @@ QtObject {
   // between them) drawn as one. A pill whose end reaches within `reach`
   // of the bar's end there (the stroke it covers) runs on to it and joins
   // it, where that end is joinable (`joinable`: [start, end], BarEnds'
-  // `joinable`): the frame stands in for its gap. -> [{ start, length,
+  // `joinable`): the frame stands in for its gap. -> [{ start, end,
   // startJoined, endJoined }]
   function pillRects(input) {
     const {
@@ -180,7 +180,7 @@ QtObject {
         end = length;
       return {
         "start": start,
-        "length": end - start,
+        "end": end,
         "startJoined": startJoined,
         "endJoined": endJoined
       };
@@ -191,7 +191,7 @@ QtObject {
   // (mergeGroups): each grown by `gap` (its widgets' room to the island's
   // ends) within the limits, any that then overlap drawn as one. With
   // `whole`, one island from limit to limit. Shaped like pills ({ start,
-  // length, startJoined, endJoined }; an island joins nothing), so the pill
+  // end, startJoined, endJoined }; an island joins nothing), so the pill
   // code reads them.
   function islandRects(input) {
     const {
@@ -203,7 +203,7 @@ QtObject {
     } = input;
     const rect = (start, end) => ({
           "start": start,
-          "length": end - start,
+          "end": end,
           "startJoined": false,
           "endJoined": false
         });
@@ -216,16 +216,16 @@ QtObject {
     return root._mergeSpans(grown, 0).map(m => rect(m.start, m.end));
   }
 
-  // `rects` ({ start, length } along a bar, from `start` in screen px) as
+  // `rects` ({ start, end } along a bar, from `start` in screen px) as
   // `{ id, start, end }` in screen px, each `id` that of the first widget of
   // the first of `groups` (mergeGroups over `spans`, groupSpans') it holds
   function _restSpansOf(input) {
     return input.rects.map(rect => {
-      const first = input.groups.find(group => group.start >= rect.start && group.start <= rect.start + rect.length);
+      const first = input.groups.find(group => group.start >= rect.start && group.start <= rect.end);
       return {
         "id": first === undefined ? "" : input.spans[first.members[0]].id,
         "start": input.start + rect.start,
-        "end": input.start + rect.start + rect.length
+        "end": input.start + rect.end
       };
     });
   }
@@ -291,7 +291,7 @@ QtObject {
 
   // The stretches as drawn on `rects` (the pills along a bar `length`
   // long): one per pill reaching past its ends or squared, { index,
-  // start, end, startSquare, endSquare, startJoined, endJoined }, the
+  // start, end, startSquare, endSquare, startJoined, endJoined, rule }, the
   // stretches on it combined (stretchOf). One stretched on to an end to
   // join the edge there joins it once it's reached it.
   function shownStretches(rects, stretches, length) {
@@ -300,8 +300,8 @@ QtObject {
       const target = root.stretchOf(stretches, i);
       if (!target)
         return;
-      const start = Math.min(rect.start, target.start), end = Math.max(rect.start + rect.length, target.end);
-      if (start >= rect.start && end <= rect.start + rect.length && !target.startSquare && !target.endSquare)
+      const start = Math.min(rect.start, target.start), end = Math.max(rect.end, target.end);
+      if (start >= rect.start && end <= rect.end && !target.startSquare && !target.endSquare)
         return;
       shown.push({
         "index": i,
@@ -310,46 +310,54 @@ QtObject {
         "startSquare": target.startSquare,
         "endSquare": target.endSquare,
         "startJoined": target.startJoined && start <= 0.5,
-        "endJoined": target.endJoined && end >= length - 0.5
+        "endJoined": target.endJoined && end >= length - 0.5,
+        "rule": target.rule
       });
     });
     return shown;
   }
 
-  // The pill a stretch stands on, as an index into `rects` (the pills
-  // now): its `index`, unless it carries its pill at rest (`pill`, {
-  // start, length }) and that's no longer there, where an end reach's stub
-  // came or went before the stretch was sent again; then the pill over
-  // where that one was, or -1.
-  function pillIndex(rects, stretch) {
-    const i = stretch.index;
-    const pill = stretch.pill;
-    const at = (rects ?? [])[i];
-    if (!pill || at && Math.abs(at.start - pill.start) <= 0.5 && Math.abs(at.length - pill.length) <= 0.5)
-      return at ? i : -1;
-    const mid = pill.start + pill.length / 2;
-    return (rects ?? []).findIndex(r => r.start <= mid && mid <= r.start + r.length);
+  // A publisher's `stretch` (pill space: `{ barId, pillId, start, end, ... }`, in px
+  // from the start of the rest pill `pillId` names, in `pills`: restPills
+  // from where the bar starts, `origin`) on the pill of `rects` (as drawn)
+  // over that pill's middle, its ends on whole px from the pill's rest
+  // start; null where that pill is gone: `{ rects, pills, origin, stretch }`
+  function stretchFromRestStart(input) {
+    const rest = input.pills.find(pill => pill.id === input.stretch.pillId);
+    if (!rest)
+      return null;
+    const from = rest.start - input.origin;
+    const middle = (rest.start + rest.end) / 2 - input.origin;
+    const index = input.rects.findIndex(rect => rect.start <= middle && middle <= rect.end);
+    if (index < 0)
+      return null;
+    return Object.assign({}, input.stretch, {
+      "index": index,
+      "start": Math.round(from + input.stretch.start),
+      "end": Math.round(from + input.stretch.end),
+      "rule": "stretchFromRestStart"
+    });
   }
 
-  // `stretches` on the pills they stand on now (pillIndex), any whose
-  // pill has gone left out
-  function onPills(rects, stretches) {
-    return (stretches ?? []).map(st => {
-      const i = root.pillIndex(rects, st);
-      if (i === st.index)
-        return st;
-      if (i < 0)
-        return null;
-      return Object.assign({}, st, {
-        "index": i
-      });
-    }).filter(st => st !== null);
+  // Every publisher's stretch applied, none left out for another's: those
+  // of `requests` (each `{ stretch, openings, endReaches }`) whose pill
+  // is there, over the pills `rects` and `result`'s: `{ stretches, rule }`
+  function publishersAllApply(input) {
+    return {
+      "stretches": input.requests.filter(request => request.stretch).map(request => root.stretchFromRestStart({
+          "rects": input.rects,
+          "pills": input.result.pills,
+          "origin": input.result.drawnInputs.start,
+          "stretch": request.stretch
+        })).filter(stretch => stretch !== null),
+      "rule": "publishersAllApply"
+    };
   }
 
   // The stretches on pill `index` (each { index, start, end, startSquare,
-  // endSquare, startJoined, endJoined }: one per surface standing on it) as
-  // one, or null. An end is squared (or joins the perpendicular edge) when
-  // a stretch reaching furthest that way does (any of them, on a tie).
+  // endSquare, startJoined, endJoined, rule }: one per surface standing on it) as
+  // one, or null; its `rule` is a publisher's stretch's (stretchFromRestStart), null where only end reaches are.
+  // An end is squared (or joins the perpendicular edge) when a stretch reaching furthest that way does (any of them, on a tie).
   function stretchOf(stretches, index) {
     const on = (stretches ?? []).filter(s => s?.index === index);
     if (on.length === 0)
@@ -363,13 +371,14 @@ QtObject {
       "startSquare": on.some(s => s.start === start && (s.startSquare ?? false)),
       "endSquare": on.some(s => s.end === end && (s.endSquare ?? false)),
       "startJoined": on.some(s => s.start === start && (s.startJoined ?? false)),
-      "endJoined": on.some(s => s.end === end && (s.endJoined ?? false))
+      "endJoined": on.some(s => s.end === end && (s.endJoined ?? false)),
+      "rule": on.find(s => s.rule)?.rule ?? null
     };
   }
 
   // The islands (or pills) as drawn: `stretches` (see stretchOf) grow
   // them to carry the surfaces open on them, each then joining any it
-  // comes within `merge` of. { start, length, startJoined, endJoined,
+  // comes within `merge` of. { start, end, startJoined, endJoined,
   // startSquare, endSquare }: a squared end has its inner corner square,
   // where a popout runs flush into it; a joined one (a pill's) meets the
   // perpendicular edge, as does a pill stretched on to it to join it
@@ -378,10 +387,9 @@ QtObject {
   function stretchIslands(rects, stretches, merge) {
     const spans = rects.map((r, i) => {
       const stretch = root.stretchOf(stretches, i);
-      const end = r.start + r.length;
       return {
         "start": Math.min(r.start, stretch?.start ?? r.start),
-        "end": Math.max(end, stretch?.end ?? end),
+        "end": Math.max(r.end, stretch?.end ?? r.end),
         "startJoined": (r.startJoined ?? false) || (stretch?.startJoined ?? false),
         "endJoined": (r.endJoined ?? false) || (stretch?.endJoined ?? false),
         "startSquare": stretch?.startSquare ?? false,
@@ -390,7 +398,7 @@ QtObject {
     }).sort((a, b) => a.start - b.start);
     return root._mergeSpans(spans, merge).map(m => ({
           "start": m.start,
-          "length": m.end - m.start,
+          "end": m.end,
           "startJoined": m.startJoined ?? false,
           "endJoined": m.endJoined ?? false,
           "startSquare": m.startSquare ?? false,
@@ -431,11 +439,11 @@ QtObject {
       if (!first || !first.startJoined && first.start > to + merge)
         out.unshift({
           "start": 0,
-          "length": Math.min(stub, length, to),
+          "end": Math.min(stub, length, to),
           "startJoined": true,
           "endJoined": false
         });
-      const end = Math.max(out[0].start + out[0].length, to);
+      const end = Math.max(out[0].end, to);
       stretches.push({
         "index": 0,
         "start": 0,
@@ -447,13 +455,15 @@ QtObject {
     if (ends.length > 0) {
       const to = Math.min(...ends.map(r => r.to));
       const last = out[out.length - 1];
-      if (!last || !last.endJoined && last.start + last.length < to - merge)
+      if (!last || !last.endJoined && last.end < to - merge) {
+        const from = Math.max(0, length - stub, to);
         out.push({
-          "start": Math.max(0, length - stub, to),
-          "length": Math.min(stub, length, length - to),
+          "start": from,
+          "end": from + Math.min(stub, length, length - to),
           "startJoined": false,
           "endJoined": true
         });
+      }
       const start = Math.min(out[out.length - 1].start, to);
       stretches.push({
         "index": out.length - 1,

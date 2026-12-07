@@ -52,7 +52,7 @@ Item {
   // inner part (BarStacks.placeStack): there it draws only its stroke, past
   // the bar, so the bar and its widgets show through
   function frameColorFor(edge) {
-    return root.backed || root._edge(edge).strip ? "transparent" : root.frameColor;
+    return root.backed || root._edge(edge).borderStrip ? "transparent" : root.frameColor;
   }
 
   // The blur window draws the frame's fill (BlurManager): the strips and

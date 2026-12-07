@@ -28,8 +28,8 @@
 //     (chainWidgets() or chainEdgeWidgets()); the rows' solve inputs are in
 //     Fixtures.modelInputs too
 //   Fixtures.drawnInput(set, barKey, widgets)   BarEngine.drawn's input over
-//     that solve's result: nothing gliding, requested or covered; the rows'
-//     drawn inputs are in Fixtures.modelInputs too
+//     that solve's result: nothing gliding, no publisher, nothing covered; the
+//     rows' drawn inputs are in Fixtures.modelInputs too
 //   Fixtures.sampleInput(rawOver, envOver)   its input for a lone sample bar
 //   Fixtures.barConfigOf(rawOver, envOver)   { barConfig, env } of bar()
 //   Fixtures.withEndsValue(bar)   the string the withEnds group records
@@ -307,6 +307,24 @@ function twoTop() {
   });
 }
 
+// Two pill bars on the same edge, inside the screen border
+function twoTopPills() {
+  return barSet([
+    {
+      "id": "outer",
+      "surface": "pills"
+    },
+    {
+      "id": "inner",
+      "surface": "pills"
+    }
+  ], {
+    "env": {
+      "screenBorder": true
+    }
+  });
+}
+
 // A pill bar on the left and a bar with no surface on the top
 function leftPillsTopTransparent() {
   return barSet([
@@ -514,7 +532,7 @@ function solveInput(set, barKey, widgets) {
 }
 
 // BarEngine.drawn's input for the bar `solveInput` lays out (same arguments):
-// its result, nothing gliding, no request, nothing covering the bar
+// its result, nothing gliding, no publisher, nothing covering the bar
 function drawnInput(set, barKey, widgets) {
   return {
     "result": BarEngine.solve(solveInput(set, barKey, widgets)),
@@ -522,11 +540,7 @@ function drawnInput(set, barKey, widgets) {
       "gliding": {}
     },
     "state": {
-      "requests": {
-        "stretches": [],
-        "endReaches": [],
-        "openings": []
-      },
+      "requests": [],
       "covered": []
     },
     "tuning": BarEngine.tuning
@@ -550,6 +564,7 @@ var modelInputs = {
   "topSolidHidden": () => modelInput(topSolidHidden(), "DP-1"),
   "topSlidingCenter": () => modelInput(topSlidingCenter(), "DP-1"),
   "twoTop": () => modelInput(twoTop(), "DP-1"),
+  "twoTopPills": () => modelInput(twoTopPills(), "DP-1"),
   "leftPillsTopTransparent": () => modelInput(leftPillsTopTransparent(), "DP-1"),
   "autoHidePinned": () => modelInput(autoHidePinned(), "DP-1"),
   "twoScreens": () => modelInput(twoScreens(), "DP-1"),

@@ -200,6 +200,14 @@
         {
           "from": "bar.solve",
           "seam": "restPills"
+        },
+        {
+          "from": "bar.solve",
+          "seam": "restSpan"
+        },
+        {
+          "from": "bar.solve",
+          "seam": "islandSpan"
         }
       ]
     },
@@ -214,7 +222,11 @@
       "qml/components/hosts/popout"
     ],
     "pluginPaths": [],
-    "tables": {},
+    "tables": {
+      "EndOutcomes.rows": {
+        "kind": "cell"
+      }
+    },
     "tests": {
       "rows": "tests/placement/Rows.js",
       "golden": {
@@ -225,10 +237,13 @@
     },
     "doc": "docs/dev/popouts.md",
     "editPoints": {
+      "case": "EndOutcomes.rows",
       "rule": [
         "EdgeBands",
         "SurfaceContext",
-        "EdgeAttach"
+        "EdgeAttach",
+        "SurfaceDrawn",
+        "EndOutcomes"
       ],
       "input": "ScreenEdgeManager.placementEnv",
       "output": "PlacementEngine.api",
@@ -275,6 +290,26 @@
     "restPills": {
       "field": "state.bars[].restPills",
       "shape": "[{id, start, end, island}]",
+      "rate": "rest",
+      "producer": "bar.solve",
+      "consumers": [
+        "placement.model"
+      ],
+      "ruleOwner": "bar"
+    },
+    "restSpan": {
+      "field": "state.bars[].restSpan",
+      "shape": "{start, end}",
+      "rate": "rest",
+      "producer": "bar.solve",
+      "consumers": [
+        "placement.model"
+      ],
+      "ruleOwner": "bar"
+    },
+    "islandSpan": {
+      "field": "state.bars[].islandSpan",
+      "shape": "{start, end}",
       "rate": "rest",
       "producer": "bar.solve",
       "consumers": [

@@ -17,7 +17,7 @@ var detachedStates = [false, true];
 // What each kind of end sets on the spec, both ends alike: a `wall` is
 // filleted (no flags), a `join` meets another surface's stroke, a `flush` is
 // flush with the stroke it attaches to, a `bare` end is the bare screen edge the
-// surface runs straight off (`SurfaceContext.endKind`'s `bare`)
+// surface runs straight off (the `bare` face, EndOutcomes)
 var endFlags = {
   "wall": {},
   "join": {
