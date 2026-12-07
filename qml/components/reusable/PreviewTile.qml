@@ -42,7 +42,7 @@ Surface {
   property bool dimmed: false
   property string disabledReason: ""
   // A Component drawn over the title, made once from the build queue (a
-  // StreamedLoader with `always`) with `previewProperties` (its root declares
+  // StreamedLoader with `always`; it fades in in place, never rising) with `previewProperties` (its root declares
   // them as `required property`s) and kept up to date in place: only a
   // property that differs is set, so handing equal ones again redraws nothing
   property Component preview: null
@@ -216,6 +216,7 @@ Surface {
         id: slot
 
         always: true
+        rise: false
         label: "preview tile"
         wanted: root.previewHeight > 0 && root.preview !== null
         anchors.fill: parent

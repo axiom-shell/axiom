@@ -7,7 +7,7 @@ import qs.components.methods
 // PreviewTile's preview look (the layout harness): titles are plain text, a
 // caption reserves its lines so tiles in a row stay even, and a click on the
 // caption is a click on the tile; `marked` shows the unsaved dot and `dimmed`
-// greys the content while clicks still count.
+// greys the content while clicks still count; a preview fades in without rising.
 TestCase {
   id: root
 
@@ -174,6 +174,19 @@ TestCase {
         hoverEnabled: true
       }
     }
+  }
+
+  function test_a_preview_fades_in_without_rising() {
+    const tile = createTemporaryObject(tileComp, root, {
+      "preview": hoverComp
+    });
+    const slot = findAll(tile, it => it.label === "preview tile")[0];
+    let rose = 0;
+    slot._enterChanged.connect(() => rose = Math.max(rose, slot._enter));
+    tryVerify(() => slot.item !== null, 2000);
+    wait(Appearance.animNormal + 50);
+    compare(rose, 0, "the preview never slides");
+    compare(slot.transform.length, 0, "no slide built");
   }
 
   function test_hover_over_the_preview_keeps_the_tile_hovered() {
