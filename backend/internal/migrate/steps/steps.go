@@ -368,6 +368,27 @@ var all = []Step{
 	{Version: 117, Run: v117},
 	// v118: module options: Network popoutVpn and IdleInhibitor presets moved into popout.properties (v118.go)
 	{Version: 118, Run: v118},
+	// v119: a custom widget's saved samples (samples) went: the editor previews what the script prints
+	{Version: 119, Run: func(cfg *jsonx.Object) []string {
+		root := object(cfg, "CustomWidgets")
+		if root == nil {
+			return nil
+		}
+		items, _ := root.Value("items").(*jsonx.Array)
+		if items == nil {
+			return nil
+		}
+		changed := 0
+		for _, item := range items.Items {
+			if entry, _ := item.(*jsonx.Object); entry != nil && entry.Delete("samples") {
+				changed++
+			}
+		}
+		if changed == 0 {
+			return nil
+		}
+		return []string{fmt.Sprintf("%d custom widget(s): samples removed (the editor previews what the script prints)", changed)}
+	}},
 }
 
 // object is the object at path in cfg, nil when any part isn't one.

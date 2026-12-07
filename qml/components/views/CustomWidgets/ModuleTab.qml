@@ -18,9 +18,8 @@ import qs.components.views.base
 // the elements of every layer; the base is drawn dimmed under a screen being
 // edited. The previews (the module as it's drawn, at a size picked from
 // chips) float over the canvas's top-right corner and draw the edited screen's
-// sample (kept in the definition, else the last one seen live:
-// CustomWidgetsEditor.previewFields), so every screen can be designed before
-// the script reaches it.
+// sample (the last one seen live: CustomWidgetsEditor.previewFields), else
+// empty values before the script reaches the screen.
 Item {
   id: root
 

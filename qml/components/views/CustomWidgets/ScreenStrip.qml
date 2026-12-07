@@ -7,8 +7,7 @@ import qs.components.reusable
 
 // Custom widgets page, Module tab: the layers being edited. SegmentTabs of
 // "Base" and a tab per screen (the first whose condition holds is drawn over
-// the base; a bookmark marks one with a sample kept; right-click for its
-// menu), then "+", which adds a blank screen and selects it at once. One
+// the base; right-click for its menu), then "+", which adds a blank screen and selects it at once. One
 // line that scrolls sideways in its own space: in its host's row it is the
 // only part that shrinks.
 Flickable {
@@ -40,7 +39,6 @@ Flickable {
     count: root.views.length + 1
     current: root.editor.viewIndex + 1
     labelAt: i => i === 0 ? I18n.tr("Base") : (root.views[i - 1]?.name || root.views[i - 1]?.id || "")
-    iconAt: i => i > 0 && root.editor.selected?.samples?.[root.views[i - 1]?.id] !== undefined ? "bookmark" : ""
     tipAt: i => i > 0 ? I18n.tr("Right-click to rename, duplicate, move or remove") : ""
     onPicked: i => root.editor.selectView(i - 1)
     onMenuRequested: (i, item, x, y) => {
