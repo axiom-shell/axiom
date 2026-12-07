@@ -65,6 +65,7 @@ Item {
     id: box
 
     visible: root.shown
+    solid: true
     takesInput: true
     shadowed: true
     outlined: true

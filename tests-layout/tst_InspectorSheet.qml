@@ -6,6 +6,7 @@ import qs.config
 import qs.components.methods
 import qs.components.reusable
 import qs.components.views.base
+import qs.services.core
 
 // InspectorSheet, the in-page settings box: sits right of its `anchorRect` or
 // flips left, kept inside the parent, its y the anchor's top clamped; as tall
@@ -119,6 +120,37 @@ TestCase {
     }
   }
 
+  // A sheet whose body is a fitted library over a tall block
+  Component {
+    id: libraryComp
+
+    InspectorSheet {
+      title: "Title"
+
+      TypeLibrary {
+        Layout.fillWidth: true
+        fitsContent: true
+        types: [
+          {
+            "type": "a",
+            "label": "A",
+            "group": ""
+          }
+        ]
+        delegate: Rectangle {
+          required property var modelData
+          width: 100
+          height: 40
+        }
+      }
+
+      Rectangle {
+        Layout.fillWidth: true
+        Layout.preferredHeight: 2000
+      }
+    }
+  }
+
   SignalSpy {
     id: closeSpy
     signalName: "closeRequested"
@@ -222,6 +254,33 @@ TestCase {
     tryVerify(() => scroll.contentHeight > scroll.availableHeight);
     verify(scroll.ScrollBar.vertical.contentItem.visible, "overflows: handle");
     verify(scroll.ScrollBar.vertical.background.visible, "overflows: track");
+  }
+
+  function test_the_box_is_opaque_over_a_translucent_surface_setting() {
+    const sheet = makeSheet();
+    const live = JSON.parse(JSON.stringify(ConfigManager.live));
+    live.Appearance.surface.opacity = 80;
+    ConfigManager.live = live;
+    Appearance.compositorBlurs = true;
+    compare(Appearance.surfaceAlpha, 0.8, "the setting is translucent");
+    compare(root.box(sheet).color.a, 1, "the box stays opaque");
+    Appearance.compositorBlurs = false;
+  }
+
+  function test_wheel_over_a_fitted_library_scrolls_the_sheet() {
+    harness.configure({});
+    const sheet = createTemporaryObject(libraryComp, stage);
+    verify(sheet);
+    wait(50);
+    const b = root.box(sheet);
+    const flick = b.scroll.flickable;
+    verify(b.scroll.contentHeight > b.scroll.availableHeight, "the body overflows");
+    const lib = harness.findAll(sheet, it => it.fitsContent === true)[0];
+    const tiles = harness.findAll(lib, it => it.showScrollBar !== undefined)[0];
+    verify(tiles.height > 0, "the tiles show");
+    const p = tiles.mapToItem(root, tiles.width / 2, tiles.height / 2);
+    mouseWheel(root, p.x, p.y, 0, -120);
+    tryVerify(() => flick.contentY > 0);
   }
 
   function test_one_box_with_the_header_in_its_slot() {

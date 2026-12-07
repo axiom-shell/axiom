@@ -161,6 +161,7 @@ Item {
             Surface {
               anchors.fill: parent
               tone: "page"
+              solid: true
 
               CustomLayout {
                 anchors.fill: parent

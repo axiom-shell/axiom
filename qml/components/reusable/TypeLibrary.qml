@@ -12,7 +12,8 @@ import qs.components.methods
 // { type, label, group }; `labelOf` and `headingOf` give the label and a
 // group's heading as shown (the caller translates them). The caller keeps
 // `grouped` and sets it on `groupingChosen`; `groupable` off hides the
-// switch, `fitsContent` sizes the library to its tiles.
+// switch, `fitsContent` sizes the library to its tiles and leaves the wheel
+// (and the drag) to the pane around it, as its own view never scrolls.
 // The query lasts as long as the library is built (the layouts editor keeps it
 // under a module's options).
 ColumnLayout {
@@ -92,6 +93,14 @@ ColumnLayout {
     Layout.preferredHeight: root.fitsContent ? tiles.implicitHeight : -1
     contentPadding: 0
     showScrollBar: true
+    wheelEnabled: !root.fitsContent
+
+    Binding {
+      target: scroll.contentItem
+      property: "interactive"
+      value: false
+      when: root.fitsContent
+    }
 
     ColumnLayout {
       id: tiles
