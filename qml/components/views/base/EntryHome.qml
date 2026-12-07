@@ -21,7 +21,8 @@ import qs.components.content.base
 // is made in every tile's box (a page-tone frame) with its `entryId`, and
 // `entryAt(id)` gives what the tile shows ({ id, title, description, section,
 // origin, hidden, marked, dimmed, menuItems }; null for one being removed: its
-// tile keeps what it showed until `ids` drops it; in sections such an id has none, so its tile goes at once): an entry changing in place
+// tile keeps what it showed until `ids` drops it; in sections such an id has
+// none, so its tile goes at once): an entry changing in place
 // updates its tile, never rebuilds it. `ids` are the shown entries in order.
 // `sections` ([{ id, title, hint, open, reorderable }]; [] is one unnamed
 // section) groups them: each entry's `section` names its section, which has a
@@ -33,8 +34,8 @@ import qs.components.content.base
 // rows in view; the rows come from the ids, their sections, the column count
 // and the sections through a string, so equal ones never rebuild them, and it
 // keeps a focus ring's width free on every side so an edge tile's ring is
-// whole. `count` is the shown
-// count and `total` the count before search and chips narrow them (-1 unknown);
+// whole. `count` is the shown count and `total` the count before search and
+// chips narrow them (-1 unknown);
 // while `count` is 0 an EmptyState shows instead of the tiles (`emptyIcon`,
 // `emptyText`, `emptyHint`, `emptyActionText`, `emptyTriggered`, as
 // ToolPane's). A click is `openRequested(id, from)` with the tile's rect; a
@@ -292,6 +293,7 @@ Item {
               "entryId": tile.modelData
             })
           marked: tile.entry.marked
+          pressed: area.enabled && area.pressed
           dimmed: tile.entry.dimmed || tile._hidden
           menus: tile._menuItems.length > 0
           // The carried tile fades (as EntryListRow)
@@ -305,6 +307,7 @@ Item {
 
           // Takes the left press only while the tile can move; else the tile's Pressable does
           DragArea {
+            id: area
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton
             enabled: root.reorderable && (root.sections.length === 0 || root.sections.find(s => s.id === tile.entry.section)?.reorderable === true)

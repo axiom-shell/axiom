@@ -176,9 +176,12 @@ QtObject {
 
   // The entry the editor shows, by id: "page:<view id>", "menu:<menu id>",
   // or "desktop", "lockscreen", "greeter"; "" when the selection names
-  // nothing (drafts not loaded, no menus)
+  // nothing (drafts not loaded, no menus, a lock or login screen no longer
+  // editable)
   readonly property string editEntryId: {
     const target = root.editTarget;
+    if (target !== root._editTarget)
+      return "";
     if (target === "page")
       return root.localViews?.[root.selectedViewIndex] ? "page:" + root.localViews[root.selectedViewIndex].id : "";
     if (target === "menu")
@@ -210,7 +213,7 @@ QtObject {
     selectEntry: id => root.editEntry(id)
     sortBy: "manual"
   }
-  // The selection naming nothing closes its detail (a discarded new page, the last menu gone), loaded or not
+  // The selection naming nothing closes its detail (a discarded new page, the last menu gone, a lock or login screen no longer editable), loaded or not
   onEditEntryIdChanged: {
     if (root.editEntryId === "" && root.layoutsPage.detailShown)
       root.layoutsPage.closeDetail();

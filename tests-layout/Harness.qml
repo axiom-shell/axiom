@@ -59,6 +59,12 @@ QtObject {
     return root.findAll(item, it => it.solid === true && it.outlined === true && it.tone !== undefined)[0] ?? null;
   }
 
+  // The tint layer under `item`: the first visible item, itself included, that
+  // is a StateLayer (has `dragged` and `hovered`), or null
+  function stateLayerOf(item) {
+    return root.findAll(item, it => it.dragged !== undefined && it.hovered !== undefined && it.visible)[0] ?? null;
+  }
+
   // Every visible text-like item under `item` (a Text: advanceWidth-bearing, with painted sizes);
   // `skipIcons` leaves out the icons (the harness has no icon font: a glyph's name draws as text)
   function texts(item, skipIcons) {

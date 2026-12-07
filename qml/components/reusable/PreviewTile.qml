@@ -19,7 +19,7 @@ import qs.components.methods
 // on hover. `clicked` on a click or Space/Enter; `menus` makes a right click
 // `menuRequested(x, y)` (off, the click is left to what is under the tile). `tabStop: false` leaves the Tab stop
 // to a host that moves between tiles itself (ChoiceTiles, which sets `ringed`
-// on the tile its keys are on). `marked` puts an UnsavedDot after the title
+// on the tile its keys are on; `pressed` shows it pressed for a host's own press area over it). `marked` puts an UnsavedDot after the title
 // (unsaved edits); `dimmed` greys the content like a disabled tile does and
 // still takes clicks (an entry that does nothing yet).
 Surface {
@@ -56,6 +56,8 @@ Surface {
   // The Tab stop and the keyboard ring (a host that owns the keys: `ringed`)
   property bool tabStop: true
   property bool ringed: false
+  // Shown pressed by a host's own press area over the tile (EntryHome's drag area); its own press shows anyway
+  property bool pressed: false
   // A right click asks for a menu (`menuRequested`)
   property bool menus: false
   // The height its content needs (a host may stretch it with `height`)
@@ -89,7 +91,7 @@ Surface {
   StateLayer {
     visible: !root.selected
     hovered: hover.hovered && !root.disabled
-    pressed: press.pressed
+    pressed: press.pressed || root.pressed
   }
 
   FocusRing {

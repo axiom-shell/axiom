@@ -128,7 +128,6 @@ BaseView {
         }
       ]
       onTabClicked: index => root.page.selectHomeTab(index)
-      onOpenRequested: (id, from) => root.page.openDetail(id, from)
       menuItems: [
         {
           "id": "duplicate",

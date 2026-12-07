@@ -4,7 +4,7 @@ import qs.config
 import qs.services.ui
 
 // The layouts editor on the desktop (DesktopManager's draft of the Desktop
-// section): the layout of the target picked in the side panel (all
+// section): the layout of the target picked in the detail's settings (TargetSettings: all
 // monitors, the primary monitor, or one monitor), fitted inside the bars
 // and border of the screen it's laid out on. A monitor without a layout of
 // its own has nothing to edit until it's given one.

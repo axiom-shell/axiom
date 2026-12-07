@@ -13,9 +13,9 @@ EditTarget {
 
   // The ScreenLayoutEditor being edited
   required property var screenEditor
-  // What it is, over its fields in the side panel
+  // What it is, over its fields in TargetSettings
   property string description: ""
-  // Its layout's own fields in groups (`x-group`), for the side panel
+  // Its layout's own fields in groups (`x-group`), for TargetSettings
   required property var fieldGroups
   // Whether Show on screen is offered (the editor's startPreview): not for
   // a draft that already shows live (`previewSection`)

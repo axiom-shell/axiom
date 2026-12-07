@@ -270,11 +270,6 @@ TestCase {
     return rowsOf(tiles).reduce((all, row) => all.concat(row), []);
   }
 
-  // The tile's own tint (a PreviewTile's, drawn from its HoverHandler)
-  function stateLayerOf(tile) {
-    return findAll(tile, it => it.dragged !== undefined && it.hovered !== undefined && it.visible)[0];
-  }
-
   // A card says why it can't be picked under its description, not greyed
   function test_card_shows_disabled_reason() {
     harness.configure({});
@@ -323,8 +318,8 @@ TestCase {
     });
     waitForRendering(tiles);
     const [first, second] = tilesOf(tiles);
-    compare(stateLayerOf(first), undefined);
-    verify(stateLayerOf(second) !== undefined);
+    compare(harness.stateLayerOf(first), null);
+    verify(harness.stateLayerOf(second) !== null);
   }
 
   Component {

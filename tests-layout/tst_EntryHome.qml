@@ -864,6 +864,28 @@ TestCase {
     compare(home.moves, []);
   }
 
+  function test_a_pressed_reorderable_tile_shows_pressed() {
+    for (const extra of [
+      {},
+      {
+        "reorderable": false
+      }
+    ]) {
+      const home = reorderHome(["p1", "p2", "p3"], 3, extra);
+      waitForRendering(home);
+      const tile = tiles(home).find(it => it.title === "Title p2");
+      const rect = home.rectOf("p2");
+      const x = rect[0] + rect[2] / 2;
+      const y = rect[1] + rect[3] / 2;
+      mousePress(home, x, y);
+      compare(harness.stateLayerOf(tile).pressed, true);
+      mouseRelease(home, x, y);
+      compare(harness.stateLayerOf(tile).pressed, false);
+      compare(home.opened.map(o => o[0]), ["p2"]);
+      home.destroy();
+    }
+  }
+
   function test_without_reorderable_nothing_drags_and_a_click_opens() {
     for (const off of [
       {

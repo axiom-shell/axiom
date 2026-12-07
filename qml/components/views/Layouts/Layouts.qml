@@ -20,8 +20,9 @@ import qs.components.views.base
 // the editor's selection; its detail is the entry's settings (TargetSettings)
 // beside its canvas over the module inspector (LayoutsEditorLayout), and it
 // closes when the selection names nothing (a discarded new page, the last
-// menu gone). Where the page was is OverlayManager.layoutsPage. Edits go through
-// OverlayManager's (pages and menus), DesktopManager's, LockManager's and
+// menu gone, a lock or login screen no longer editable). Where the page was
+// is OverlayManager.layoutsPage. Edits go through OverlayManager's (pages
+// and menus), DesktopManager's, LockManager's and
 // GreeterManager's drafts until saved; a menu's and the desktop's show live
 // on screen.
 BaseView {
@@ -83,6 +84,19 @@ BaseView {
     return (OverlayManager.menus.localMenus ?? []).findIndex(menu => "menu:" + menu.id === id);
   }
 
+  // The drafts' objects an entry id names (null, or -1, for none)
+  function _resolve(id) {
+    const viewIndex = root._viewIndex(id);
+    const menuIndex = root._menuIndex(id);
+    return {
+      "view": OverlayManager.localViews?.[viewIndex] ?? null,
+      "viewIndex": viewIndex,
+      "menu": OverlayManager.menus.localMenus?.[menuIndex] ?? null,
+      "menuIndex": menuIndex,
+      "editor": root._editors[id] ?? null
+    };
+  }
+
   function _countLabel(n) {
     return n === 0 ? I18n.tr("No modules") : n === 1 ? I18n.tr("1 module") : I18n.tr("{0} modules", n);
   }
@@ -93,23 +107,21 @@ BaseView {
   }
 
   function _entryIcon(id) {
-    const view = OverlayManager.localViews?.[root._viewIndex(id)];
-    const menu = OverlayManager.menus.localMenus?.[root._menuIndex(id)];
-    if (view)
-      return OverlayConfig.pageIcon(view);
-    if (menu)
-      return MenusConfig.isFree(menu) ? "menu_open" : Utils.edgeArrow(menu.edge);
+    const found = root._resolve(id);
+    if (found.view)
+      return OverlayConfig.pageIcon(found.view);
+    if (found.menu)
+      return MenusConfig.isFree(found.menu) ? "menu_open" : Utils.edgeArrow(found.menu.edge);
     return id === "desktop" ? "desktop_windows" : id === "lockscreen" ? "lock" : id === "greeter" ? "login" : "";
   }
 
   // What a tile shows (EntryHome.entryAt); null for an id the drafts no
   // longer hold
   function _entry(id) {
-    const view = OverlayManager.localViews?.[root._viewIndex(id)];
-    const menu = OverlayManager.menus.localMenus?.[root._menuIndex(id)];
-    if (view) {
-      const tool = OverlayConfig.isTool(view.type);
-      const hidden = view.visible === false;
+    const found = root._resolve(id);
+    if (found.view) {
+      const tool = OverlayConfig.isTool(found.view.type);
+      const hidden = found.view.visible === false;
       const items = tool ? [] : [
         {
           "id": "duplicate",
@@ -124,12 +136,12 @@ BaseView {
       ];
       return {
         "id": id,
-        "title": OverlayConfig.viewLabel(view, root._viewIndex(id)),
-        "description": tool ? "" : root._countLabel(view.layout.modules.length),
+        "title": OverlayConfig.viewLabel(found.view, found.viewIndex),
+        "description": tool ? "" : root._countLabel(found.view.layout.modules.length),
         "section": tool ? "tools" : "pages",
         "origin": tool ? "builtin" : "mine",
         "hidden": hidden,
-        "marked": OverlayManager.viewChanged(root._viewIndex(id)),
+        "marked": OverlayManager.viewChanged(found.viewIndex),
         "dimmed": false,
         "menuItems": items.concat([
           {
@@ -140,17 +152,17 @@ BaseView {
         ])
       };
     }
-    if (menu) {
-      const placement = root._placementLabel(menu);
+    if (found.menu) {
+      const placement = root._placementLabel(found.menu);
       return {
         "id": id,
-        "title": OverlayManager.menus.menuLabel(menu, root._menuIndex(id)),
-        "description": OverlayManager.menus.previewing === menu.id ? I18n.tr("{0} · {1}", placement, I18n.tr("Shown on screen")) : placement,
+        "title": OverlayManager.menus.menuLabel(found.menu, found.menuIndex),
+        "description": OverlayManager.menus.previewing === found.menu.id ? I18n.tr("{0} · {1}", placement, I18n.tr("Shown on screen")) : placement,
         "section": "menus",
         "origin": "mine",
         "hidden": false,
-        "marked": OverlayManager.menus.menuChanged(root._menuIndex(id)),
-        "dimmed": menu.enabled === false,
+        "marked": OverlayManager.menus.menuChanged(found.menuIndex),
+        "dimmed": found.menu.enabled === false,
         "menuItems": [
           {
             "id": "duplicate",
@@ -165,7 +177,7 @@ BaseView {
         ]
       };
     }
-    const editor = root._editors[id];
+    const editor = found.editor;
     if (!editor)
       return null;
     return {
@@ -184,39 +196,37 @@ BaseView {
   // `modules` with its menu `edge` and `screenBox` (read from the entry's own
   // layout only)
   function _previewOf(id) {
-    const view = OverlayManager.localViews?.[root._viewIndex(id)];
-    const menu = OverlayManager.menus.localMenus?.[root._menuIndex(id)];
-    const editor = root._editors[id];
-    if (view && OverlayConfig.isTool(view.type))
+    const found = root._resolve(id);
+    if (found.view && OverlayConfig.isTool(found.view.type))
       return {
-        "icon": OverlayConfig.viewIcon(view.type),
+        "icon": OverlayConfig.viewIcon(found.view.type),
         "modules": [],
         "edge": "",
         "screenBox": null
       };
-    if (view)
+    if (found.view)
       return {
         "icon": "",
-        "modules": view.layout.modules,
+        "modules": found.view.layout.modules,
         "edge": "",
         "screenBox": null
       };
-    if (menu)
+    if (found.menu)
       return {
         "icon": "",
-        "modules": menu.layout.modules,
-        "edge": MenusConfig.isFree(menu) ? "" : menu.edge,
-        "screenBox": OverlayManager.menus.screenBoxOf(menu)
+        "modules": found.menu.layout.modules,
+        "edge": MenusConfig.isFree(found.menu) ? "" : found.menu.edge,
+        "screenBox": OverlayManager.menus.screenBoxOf(found.menu)
       };
     return {
       "icon": "",
-      "modules": editor?.localLayout?.modules ?? [],
+      "modules": found.editor?.localLayout?.modules ?? [],
       "edge": "",
-      "screenBox": editor?.localLayout ? ({
+      "screenBox": found.editor?.localLayout ? ({
           "x": 0,
           "y": 0,
-          "w": editor.grid.cols,
-          "h": editor.grid.rows
+          "w": found.editor.grid.cols,
+          "h": found.editor.grid.rows
         }) : null
     };
   }
@@ -341,10 +351,11 @@ BaseView {
         root.moveWithin(group, root._viewIndex(id), toIndex);
       }
 
-      onOpenRequested: (id, from) => root.page.openDetail(id, from)
       onMenuTriggered: (id, item) => {
-        const index = root._viewIndex(id);
-        const menuIndex = root._menuIndex(id);
+        const {
+          viewIndex: index,
+          menuIndex
+        } = root._resolve(id);
         if (item === "visibility")
           OverlayManager.setViewVisible(index, OverlayManager.localViews[index].visible === false);
         else if (item === "duplicate" && index >= 0)
