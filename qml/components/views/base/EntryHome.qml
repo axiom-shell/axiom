@@ -174,6 +174,8 @@ Item {
   // The rows' width: the list keeps a focus ring's width free on each side
   readonly property real _rowWidth: root.width - 2 * Style.focusWidth
   readonly property bool _soon: root.tabInfo[root.tabIndex]?.comingSoon === true
+  // A search or chip narrows the entries (`count` differs from `total`; -1 total: unknown, narrowed)
+  readonly property bool _narrowed: root.count !== root.total
   // The rows' ids, their sections, the column count and the sections, through a string
   readonly property string _rowsKey: JSON.stringify([root.ids, root.ids.map(id => root.entryAt(id)?.section ?? ""), root.columns, root.sections, root.total])
   // Per section in order: its row ({ kind: "section", section, count }:
@@ -181,7 +183,7 @@ Item {
   // rows ({ kind: "tiles", section, look, ids, start }: `start` the first tile's
   // place among the section's ids); each row's `key` is its place (kind, section, `start`): a row whose tiles or count change keeps its delegate and updates in place
   readonly property var _rows: {
-    const [ids, owners, columns, sections, total] = JSON.parse(root._rowsKey);
+    const [ids, owners, columns, sections] = JSON.parse(root._rowsKey);
     const rows = [];
     for (const section of sections.length > 0 ? sections : [
       {
@@ -190,7 +192,7 @@ Item {
       }
     ]) {
       const mine = sections.length > 0 ? ids.filter((id, i) => owners[i] === section.id) : ids;
-      if (mine.length === 0 && ids.length !== total)
+      if (mine.length === 0 && root._narrowed)
         continue;
       if (sections.length > 0)
         rows.push({
@@ -444,7 +446,7 @@ Item {
       searchable: !root._soon
       searchPlaceholder: root.searchPlaceholder
       searchWidth: Widget.textPx(240)
-      count: root._soon || (root.sections.length > 0 && root.count === root.total) ? -1 : root.count
+      count: root._soon || (root.sections.length > 0 && !root._narrowed) ? -1 : root.count
       total: root.total
       countWithFilters: true
       // The first line's width: tabs, search, tail, Save and Discard while dirty, and the gaps between (on a coming-soon tab the tabs, Save and Discard)
