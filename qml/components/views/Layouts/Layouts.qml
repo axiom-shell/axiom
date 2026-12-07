@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Layouts
 import qs.config
 import qs.services.session
 import qs.services.ui
@@ -16,8 +17,10 @@ import qs.components.views.base
 // tile's menu to duplicate, remove or hide it and New to add a page or a
 // menu. An entry's id is "page:<view id>", "menu:<menu id>", "desktop",
 // "lockscreen" or "greeter" (OverlayManager.editEntryId). The open entry is
-// the editor's selection; its detail is a header only until the editor's body
-// comes. Where the page was is OverlayManager.layoutsPage. Edits go through
+// the editor's selection; its detail is the entry's settings (TargetSettings)
+// beside its canvas over the module inspector (LayoutsEditorLayout), and it
+// closes when the selection names nothing (a discarded new page, the last
+// menu gone). Where the page was is OverlayManager.layoutsPage. Edits go through
 // OverlayManager's (pages and menus), DesktopManager's, LockManager's and
 // GreeterManager's drafts until saved; a menu's and the desktop's show live
 // on screen.
@@ -291,7 +294,12 @@ BaseView {
 
       ids: LibraryOrder.filtered(root._entries, root.page.query, entry => entry.title, () => "").map(entry => entry.id)
       total: root._entries.length
-      entryAt: id => root._entry(id)
+      entryAt: id => {
+        const entry = root._entry(id);
+        return entry?.section === "screens" ? Object.assign({}, entry, {
+          "marked": root._editors[id].isDirty
+        }) : entry;
+      }
       preview: Component {
         Item {
           id: preview
@@ -433,6 +441,56 @@ BaseView {
       canSave: OverlayManager.layoutsProblems.length === 0
       onSave: OverlayManager.saveLayouts()
       onReset: OverlayManager.resetLayouts()
+
+      RowLayout {
+        Layout.fillWidth: true
+        Layout.preferredHeight: detail.bodyHeight
+        spacing: OverlayConfig.cardSpacing
+
+        TargetSettings {
+          Layout.preferredWidth: root.sideWidth
+          Layout.fillHeight: true
+          view: OverlayManager.editTarget === "page" ? pageTarget.view : null
+          menu: OverlayManager.editTarget === "menu" ? menuTarget.menu : null
+          screenTarget: OverlayManager.editTarget === "desktop" ? desktopTarget : OverlayManager.editTarget === "lockscreen" ? lockscreenTarget : OverlayManager.editTarget === "greeter" ? greeterTarget : null
+          target: root.target
+        }
+
+        LayoutsEditorLayout {
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+          grid: root.grid
+          mainWidth: root.editorWidth
+          editor: root.target.editor
+          canvas.modules: root.target.modules
+          canvas.icon: root.target.icon
+          canvas.title: root.target.title
+          canvas.emptyText: root.target.emptyText
+          canvas.edge: root.target.edge
+          canvas.screenBox: root.target.screenBox
+          canvas.screenSize: root.target.screenSize
+          canvas.reservedDepth: root.target.reservedDepth
+          canvas.reservedLabel: root.target.reservedLabel
+          canvas.ghosts: root.target.ghosts
+          canvas.fitText: root.target.fitText
+          canvas.fitWarning: root.target.fitWarning
+          canvas.fitLink: root.target.fitLink
+          canvas.nudgeText: root.target.nudgeText
+          canvas.nudgeVertical: root.target.nudgeVertical
+          canvas.canNudgeBack: root.target.canNudgeBack
+          canvas.canNudgeForward: root.target.canNudgeForward
+          canvas.canCentre: root.target.canCentre
+          canvas.nudge: root.target.nudge
+          canvas.centre: root.target.centre
+          canvas.gridOffset: root.target.gridOffset
+          canvas.gridOffsetLimit: root.target.gridOffsetLimit
+          canvas.setGridOffset: root.target.setGridOffset
+          canvas.latticeSpan: root.target.latticeSpan
+          inspector.editable: root.target.editable
+          inspector.notEditableHint: root.target.notEditableHint
+          inspector.moduleNote: root.target.moduleSizingNote
+        }
+      }
     }
   }
 }

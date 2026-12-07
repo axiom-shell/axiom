@@ -210,6 +210,11 @@ QtObject {
     selectEntry: id => root.editEntry(id)
     sortBy: "manual"
   }
+  // The selection naming nothing closes its detail (a discarded new page, the last menu gone), loaded or not
+  onEditEntryIdChanged: {
+    if (root.editEntryId === "" && root.layoutsPage.detailShown)
+      root.layoutsPage.closeDetail();
+  }
 
   // Opens the detail of what the editor edits (loading the drafts first),
   // or the home when it edits nothing
