@@ -313,7 +313,7 @@ GridDragLayer {
     id: elementBody
 
     ElementInspector {
-      width: parent.width
+      width: parent?.width ?? 0
       dragLayer: root
     }
   }
@@ -323,7 +323,7 @@ GridDragLayer {
     id: moduleBody
 
     FieldGroup {
-      width: parent.width
+      width: parent?.width ?? 0
       title: I18n.tr("Module")
 
       SchemaPropertiesForm {
@@ -353,7 +353,7 @@ GridDragLayer {
     id: libraryBody
 
     ColumnLayout {
-      width: parent.width
+      width: parent?.width ?? 0
       spacing: Widget.spacing
 
       // Kind labels are the schema's; kinds have no groups

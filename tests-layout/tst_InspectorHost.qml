@@ -10,7 +10,8 @@ import qs.components.views.base
 // never does; a key `bodies` lacks shows nothing, asks nothing and lets
 // Escape through; a shown key `bodies` stops holding is closed, a key it
 // never held is kept; Escape and the sheet's Close clear the page's inspector
-// and call `returnKeys` once; `maxWidth` reaches the sheet.
+// and call `returnKeys` once; `maxWidth` reaches the sheet; closing a body
+// that sizes to its parent warns nothing.
 TestCase {
   id: root
 
@@ -29,6 +30,16 @@ TestCase {
 
     Rectangle {
       width: 50
+      height: 20
+    }
+  }
+
+  // A body sized to its parent, as the editors' are
+  Component {
+    id: sizedBodyComp
+
+    Rectangle {
+      width: parent?.width ?? 0
       height: 20
     }
   }
@@ -182,6 +193,24 @@ TestCase {
   function test_max_width_reaches_the_sheet() {
     const s = make(null, "library");
     compare(sheetOf(s.host).maxWidth, 333);
+  }
+
+  function test_closing_a_body_that_reads_its_parent_warns_nothing() {
+    failOnWarning(/of null/);
+    const s = make({
+      "bodies": ({
+          "library": sizedBodyComp,
+          "element": sizedBodyComp
+        })
+    });
+    s.page.openInspector("library");
+    verify(sheetOf(s.host) !== null);
+    sheetOf(s.host).closeRequested();
+    compare(sheetOf(s.host), null);
+    s.page.openInspector("library");
+    verify(sheetOf(s.host) !== null);
+    s.page.openInspector("other");
+    compare(sheetOf(s.host), null);
   }
 
   function test_a_stale_selection_key_is_cleared_at_completion() {

@@ -160,7 +160,7 @@ ColumnLayout {
     id: options
 
     ColumnLayout {
-      width: parent.width
+      width: parent?.width ?? 0
       spacing: Style.cardGap
 
       // Where its feature is set (the type's `x-link`)

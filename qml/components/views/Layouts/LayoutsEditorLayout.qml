@@ -124,7 +124,7 @@ GridDragLayer {
     id: moduleBody
 
     EditorInspector {
-      width: parent.width
+      width: parent?.width ?? 0
       dragLayer: root
       moduleNote: root.target.moduleSizingNote
     }
@@ -135,7 +135,7 @@ GridDragLayer {
     id: targetBody
 
     TargetSettings {
-      width: parent.width
+      width: parent?.width ?? 0
       view: (root.target as PageTarget)?.view ?? null
       menu: (root.target as MenuTarget)?.menu ?? null
       screenTarget: root.target as ScreenLayoutTarget
@@ -149,7 +149,7 @@ GridDragLayer {
     id: libraryBody
 
     ModuleLibrary {
-      width: parent.width
+      width: parent?.width ?? 0
       dragLayer: root
       fitsContent: true
     }
