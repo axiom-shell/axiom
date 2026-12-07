@@ -111,7 +111,7 @@ done
 # more at a fractional scale, where every test or the file by name was asked for
 for p in "${pixel[@]}"; do
   name="$(basename "$p" .qml)"
-  if [ $# -eq 0 ] || printf '%s\n' "$@" | grep -qx "${name#tst_}"; then
+  if [ $# -eq 0 ] || grep -qx "${name#tst_}" <<<"$(printf '%s\n' "$@")"; then
     case "$p" in tests/*) t="$tree/pure" ;; *) t="$layout_tree" ;; esac
     QT_SCALE_FACTOR=1.25 run_one "$root/$p" "$t"
   fi
