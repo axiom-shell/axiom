@@ -222,16 +222,15 @@ Item {
     return (list.itemAtIndex(row) as RowDelegate)?.tileRow?.repeater.itemAt(root._rows[row].ids.indexOf(id)) ?? null;
   }
 
-  // Unfolds a shut section (the page keeps the state) and scrolls its row to the top
+  // Unfolds a shut section (the page keeps the state) and scrolls its row to the top; nothing for a section without a row (a search emptied it)
   function _jumpTo(id) {
     const section = root.sections.find(s => s.id === id);
-    if (!section)
+    const at = root._rows.findIndex(r => r.kind === "section" && r.section === id);
+    if (!section || at < 0)
       return;
     if (!section.open)
       root.sectionToggled(id, true);
-    const at = root._rows.findIndex(r => r.kind === "section" && r.section === id);
-    if (at >= 0)
-      list.positionViewAtIndex(at, ListView.Beginning);
+    list.positionViewAtIndex(at, ListView.Beginning);
   }
 
   // A row of the list: a section's row or a row of its tiles

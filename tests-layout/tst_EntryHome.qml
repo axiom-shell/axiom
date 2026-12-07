@@ -1266,6 +1266,33 @@ TestCase {
     compare(toggles, [["b", true]], "a jump to an open section asks for no fold");
   }
 
+  function test_a_jump_to_a_section_a_search_emptied_does_nothing() {
+    const home = sectionedHome({
+      "ids": ["a1", "a2"],
+      "total": 4,
+      "sections": [
+        {
+          "id": "a",
+          "title": "Alpha",
+          "open": true
+        },
+        {
+          "id": "b",
+          "title": "Beta",
+          "open": false
+        }
+      ]
+    });
+    const toggles = [];
+    home.sectionToggled.connect((id, open) => toggles.push([id, open]));
+    waitForRendering(home);
+    const beta = jumpButton(home, "Beta");
+    verify(beta, "the strip has Beta");
+    const at = beta.mapToItem(home, beta.width / 2, beta.height / 2);
+    mouseClick(home, at.x, at.y);
+    compare(toggles, []);
+  }
+
   function test_the_jump_strip_shows_with_sections_and_no_tabs() {
     const home = sectionedHome();
     waitForRendering(home);
