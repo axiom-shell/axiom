@@ -110,6 +110,8 @@ Item {
 
         scrolls: false
         takesInput: true
+        shadowed: true
+        radius: Style.radiusOuter
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.margins: Widget.spacing

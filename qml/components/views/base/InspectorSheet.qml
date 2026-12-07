@@ -80,6 +80,9 @@ Item {
 
     visible: root.shown
     takesInput: true
+    shadowed: !root.pinned
+    outlined: !root.pinned
+    radius: root.pinned ? 0 : Style.radiusOuter
     scrollKey: root.scrollKey
     width: root.pinned ? root.dockedWidth : Math.min(root.maxWidth, root.width - Widget.spacing * 2)
     height: root.pinned ? root.height : Math.min(root.maxHeight, box.fullHeight)
@@ -89,6 +92,7 @@ Item {
     header: RowLayout {
       id: headerRow
       Layout.fillWidth: true
+      spacing: Widget.spacing
 
       CardHeader {
         title: root.title
@@ -111,5 +115,15 @@ Item {
         onClicked: root.closeRequested()
       }
     }
+  }
+
+  // The docked edge: the box's outline on its left side only, a sibling so it never lands in the body
+  Rectangle {
+    visible: root.pinned && box.visible
+    x: box.x
+    y: box.y
+    width: Style.hairline
+    height: box.height
+    color: Style.borderSubtle
   }
 }
