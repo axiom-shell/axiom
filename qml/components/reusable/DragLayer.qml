@@ -6,7 +6,7 @@ import QtQuick
 // the layouts editor's (GridDragLayer). Drop targets
 // register themselves; draggables (DragArea with this as `dragLayer`)
 // report their pointer. The target under the pointer is the visible one
-// that `accepts` the drag, the highest `priority` winning where targets
+// that `accepts` the drag at that point, the highest `priority` winning where targets
 // overlap; its `indexAt(point)`, if it has one, gives `hoverIndex`.
 // A drop over a target is `dropped`.
 // BarDragLayer's targets are the SectionLanes, plus a TrashTarget away from
@@ -23,10 +23,10 @@ Item {
   // The target under the pointer, and the index a drop there inserts at
   property var hoverTarget: null
   property int hoverIndex: -1
-  // Hooks: whether `target` takes `drag`, and which of two overlapping
-  // targets wins (by default its `dropPriority`, if it has one: a
-  // TrashTarget's is above the rest)
-  property var accepts: (target, drag) => true
+  // Hooks: whether `target` takes `drag` with the pointer at `point` (in
+  // this item, as `indexAt`'s), and which of two overlapping targets wins
+  // (by default its `dropPriority`, if it has one: a TrashTarget's is above the rest)
+  property var accepts: (target, drag, point) => true
   property var priority: target => target.dropPriority ?? 0
 
   property var _targets: []
@@ -60,7 +60,7 @@ Item {
     root.moved(p);
     let best = null;
     for (const target of root._targets) {
-      if (!target.visible || !root.accepts(target, root.dragging))
+      if (!target.visible || !root.accepts(target, root.dragging, p))
         continue;
       const q = root.mapToItem(target, p.x, p.y);
       if (q.x < 0 || q.y < 0 || q.x >= target.width || q.y >= target.height)

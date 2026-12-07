@@ -153,9 +153,12 @@ TestCase {
       compare(home.columns, columns);
       compare(home.count, 20);
       compare(home.total, 20);
-      compare(home._rows.length, Math.ceil(20 / columns));
-      compare(home._rows[0].ids.length, columns);
+      compare(home._rows.length, 1);
+      compare(home._rows[0].ids.length, 20);
       const first = home.rectOf("w0");
+      const at = n => tiles(home).find(it => it.title === "Title w" + n);
+      compare(at(columns - 1).y, at(0).y);
+      verify(at(columns).y > at(0).y, "the next tile wraps to a second row");
       compare(first[2], home.tileWidth);
       verify(first[0] + first[2] <= width - Style.focusWidth, "no tile past the right edge, and room for its ring");
     }
@@ -710,7 +713,6 @@ TestCase {
     const list = harness.findAll(home, it => it.displaced !== undefined && it.contentItem !== undefined)[0];
     wait(50);
     const first = list.itemAtIndex(1);
-    const second = list.itemAtIndex(2);
     home.ids = ["p4", "p1", "p2", "p3", "p5"];
     let minOpacity = 1;
     for (let n = 0; n < 30; n++) {
@@ -721,10 +723,8 @@ TestCase {
     }
     wait(Appearance.animNormal);
     compare(list.itemAtIndex(1), first);
-    compare(list.itemAtIndex(2), second);
     compare(minOpacity, 1, "no row faded");
-    compare(list.itemAtIndex(1).modelData.ids, ["p4", "p1", "p2"]);
-    compare(list.itemAtIndex(2).modelData.ids, ["p3", "p5"]);
+    compare(list.itemAtIndex(1).modelData.ids, ["p4", "p1", "p2", "p3", "p5"]);
   }
 
   function test_a_count_change_keeps_the_section_row() {
@@ -1110,7 +1110,7 @@ TestCase {
     }
   }
 
-  function test_a_drop_on_a_cached_row_outside_the_list_does_nothing() {
+  function test_a_drop_on_a_block_part_scrolled_out_of_view_does_nothing() {
     const home = reorderHome(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"], 2, {
       "width": 400,
       "minTileWidth": 180
@@ -1126,7 +1126,12 @@ TestCase {
     waitForRendering(home);
     const top = list.mapToItem(home, 0, 0).y;
     dragTile(home, "p5", first[0] + first[2] / 2, top - 20);
-    compare(home.moves, [], "the cached first row takes no drop");
+    compare(home.moves, [], "the block's part above the list takes no drop");
+    const scrolled = list.contentY;
+    const third = home.rectOf("p3");
+    compare(list.contentY, scrolled, "a tile in view keeps the scroll");
+    dragTile(home, "p5", third[0] + third[2] / 4, third[1] + third[3] / 2);
+    compare(home.moves, [["p5", 2]], "its part in view does");
   }
 
   function eyeOf(home, id) {
@@ -1353,6 +1358,16 @@ TestCase {
     waitForRendering(home);
     wait(50);
     const slide = slideOf(home, "p3", () => home.ids = ["p1", "p3"]);
+    compare(home._tileOf("p3"), slide.tile);
+    verify(slide.between, "p3 passes between its places");
+    compare(slide.last.x, slide.to.x);
+  }
+
+  function test_a_tile_moving_rows_keeps_its_delegate_and_slides() {
+    const home = reorderHome(["p1", "p2", "p3", "p4", "p5"], 3);
+    waitForRendering(home);
+    wait(50);
+    const slide = slideOf(home, "p3", () => home.ids = ["p4", "p1", "p2", "p3", "p5"]);
     compare(home._tileOf("p3"), slide.tile);
     verify(slide.between, "p3 passes between its places");
     compare(slide.last.x, slide.to.x);

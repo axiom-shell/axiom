@@ -40,11 +40,12 @@ import qs.components.content.base
 // its row while nothing is narrowed (`count` equals `total`), its `emptyText`
 // under its title, none while a search or chip narrows. A tile's caption joins "Built-in" (an
 // `origin` of "builtin"), the description and "Hidden" (`hidden`, which also
-// dims the tile), empty parts dropped. One ListView of rows builds only the
-// rows in view; the rows come from the ids, their sections, the column count
-// and the sections through a string, each keyed by its place (a
+// dims the tile), empty parts dropped. One ListView builds only the
+// sections in view (a section's tiles all at once, one wrapping block); the rows
+// come from the ids, their sections and the sections through a string, each
+// keyed by its place (a
 // ScriptModel, which updates a kept row in place), so a fold, a search or a drop keeps every row it leaves and
-// the rows around a change glide (MotionListView); in a row a tile keeps its delegate while its id stays there and glides to its new place (a drop, a search); it keeps a focus ring's
+// the rows around a change glide (MotionListView); a tile keeps its delegate while its id stays in its section and glides to its new place, across rows too (a drop, a search); it keeps a focus ring's
 // width free on every side so an edge tile's ring is whole. `count` is the shown count and `total` the count before search and
 // chips narrow them (-1 unknown);
 // while `count` is 0 an EmptyState shows instead of the tiles (`emptyIcon`,
@@ -176,14 +177,13 @@ Item {
   readonly property bool _soon: root.tabInfo[root.tabIndex]?.comingSoon === true
   // A search or chip narrows the entries (`count` differs from `total`; -1 total: unknown, narrowed)
   readonly property bool _narrowed: root.count !== root.total
-  // The rows' ids, their sections, the column count and the sections, through a string
-  readonly property string _rowsKey: JSON.stringify([root.ids, root.ids.map(id => root.entryAt(id)?.section ?? ""), root.columns, root.sections, root.total])
+  // The rows' ids, their sections and the sections, through a string
+  readonly property string _rowsKey: JSON.stringify([root.ids, root.ids.map(id => root.entryAt(id)?.section ?? ""), root.sections, root.total])
   // Per section in order: its row ({ kind: "section", section, count }:
-  // the section's id; none for no sections) then, while it is open, its tile
-  // rows ({ kind: "tiles", section, look, ids, start }: `start` the first tile's
-  // place among the section's ids); each row's `key` is its place (kind, section, `start`): a row whose tiles or count change keeps its delegate and updates in place
+  // the section's id; none for no sections) then, while it is open, its tiles
+  // ({ kind: "tiles", section, look, ids }, all the section's tiles in one row); each row's `key` is its place (kind, section): a row whose tiles or count change keeps its delegate and updates in place
   readonly property var _rows: {
-    const [ids, owners, columns, sections] = JSON.parse(root._rowsKey);
+    const [ids, owners, sections] = JSON.parse(root._rowsKey);
     const rows = [];
     for (const section of sections.length > 0 ? sections : [
       {
@@ -200,28 +200,42 @@ Item {
           "section": section.id,
           "count": mine.length
         });
-      for (let i = 0; section.open && i < mine.length; i += columns)
+      if (section.open && mine.length > 0)
         rows.push({
           "kind": "tiles",
           "section": section.id,
           "look": section.look ?? "preview",
-          "ids": mine.slice(i, i + columns),
-          "start": i
+          "ids": mine
         });
     }
     for (const row of rows)
-      row.key = JSON.stringify([row.kind, row.section, row.start ?? 0]);
+      row.key = JSON.stringify([row.kind, row.section]);
     return rows;
   }
 
-  // The built tile of `id`, its row scrolled into view first (null in a folded section)
+  // The built tile of `id`, scrolled into view first (the tile, not its whole block) (null in a folded section)
   function _tileOf(id) {
     const row = root._rows.findIndex(r => r.kind === "tiles" && r.ids.includes(id));
     if (row < 0)
       return null;
-    list.positionViewAtIndex(row, ListView.Contain);
-    list.forceLayout();
-    return (list.itemAtIndex(row) as RowDelegate)?.tileRow?.repeater.itemAt(root._rows[row].ids.indexOf(id)) ?? null;
+    // An unbuilt block is built first; a built one keeps the scroll (Contain
+    // puts a block taller than the view at its top)
+    if (!list.itemAtIndex(row)) {
+      list.positionViewAtIndex(row, ListView.Contain);
+      list.forceLayout();
+    }
+    const block = list.itemAtIndex(row) as RowDelegate;
+    const tile = block?.tileRow?.repeater.itemAt(root._rows[row].ids.indexOf(id)) ?? null;
+    if (tile) {
+      // As NoteEditor._scrollToVisible: the tile, not its whole block, in view
+      const top = tile.mapToItem(list.contentItem, 0, 0).y;
+      const bottom = top + tile.height;
+      if (top < list.contentY)
+        list.contentY = top;
+      else if (bottom > list.contentY + list.height)
+        list.contentY = bottom - list.height;
+    }
+    return tile;
   }
 
   // Unfolds a shut section (the page keeps the state) and scrolls its row to the top; nothing for a section without a row (a search emptied it)
@@ -301,29 +315,27 @@ Item {
         ids: row.modelData.ids
         targetKind: row.modelData.section
         look: row.modelData.look
-        start: row.modelData.start
       }
     }
   }
 
-  // A row of tiles, `ids` in order
+  // A wrapping block of tiles, `ids` in order
   component TileRow: FlowDropTarget {
     id: tiles
 
     required property var ids
     // The tiles' look: "preview" or "card" (its section's)
     required property string look
-    // The row's first tile's place among its section's shown ids
-    required property int start
 
     dragLayer: carrier
     repeater: tileRepeater
     implicitHeight: tileLayout.implicitHeight
 
-    // A tile whose place in the row changes (a drop, a search) glides there, as the rows do
-    Row {
+    // A tile whose place changes (a drop, a search) glides there, across rows too, as the rows do
+    Flow {
       id: tileLayout
 
+      width: tiles.width
       spacing: Style.cardGap
       move: Transition {
         enabled: Appearance.animations
@@ -338,7 +350,7 @@ Item {
       Repeater {
         id: tileRepeater
 
-        // Keyed by id: a tile whose id stays in the row keeps its delegate
+        // Keyed by id: a tile whose id stays in the section keeps its delegate
         model: ScriptModel {
           values: tiles.ids
         }
@@ -554,15 +566,12 @@ Item {
       Layout.fillWidth: true
       Layout.fillHeight: true
 
-      // Carries a tile within its section's rows: only a row of the carried
-      // tile's section in view takes it (the ListView keeps built rows outside the view)
+      // Carries a tile within its section's block: only the carried tile's section
+      // takes it, and only with the pointer inside the list (a block runs past the view's edges)
       InlineDragLayer {
         id: carrier
-        accepts: (target, drag) => {
-          const y = target.mapToItem(list, 0, 0).y;
-          return target.targetKind === drag.section && y + target.height > 0 && y < list.height;
-        }
-        onDropped: (drag, target, index) => root.moveRequested(drag.id, target.start + index)
+        accepts: (target, drag, point) => target.targetKind === drag.section && list.contains(carrier.mapToItem(list, point))
+        onDropped: (drag, target, index) => root.moveRequested(drag.id, index)
       }
 
       MotionListView {
