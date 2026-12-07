@@ -381,7 +381,7 @@ QtObject {
     root.selectView(-1);
   }
 
-  // The screens' structure edited from a chip's menu or an element's: one
+  // The screens' structure edited from the screen popdown or an element's: one
   // undo step each, recorded under its own key (a snapshot holds the
   // whole definition and the screen being edited)
   property int _structureSeq: 0

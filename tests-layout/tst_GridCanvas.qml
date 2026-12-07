@@ -58,7 +58,7 @@ TestCase {
   }
 
   // The canvas's header row as the Module tab builds it: a chips stand-in
-  // (a Flickable, as ScreenStrip) and two buttons in `extras`, two tools
+  // (a Flickable, as ScreenStrip) in `extras`, two tools
   Component {
     id: rowComp
 
@@ -90,8 +90,6 @@ TestCase {
           spacing: Widget.spacing / 2
           Layout.fillWidth: false
           Layout.preferredWidth: Math.min(screenRow.implicitWidth, canvas.extrasRoom)
-          // a preferred width under the parts' minimums would leave the buttons running over the tools: the row holds them
-          Layout.minimumWidth: (screenButton.visible ? screenButton.implicitWidth + screenRow.spacing : 0) + (whenButton.visible ? whenButton.implicitWidth + screenRow.spacing : 0)
 
           Flickable {
             id: chipsStandIn
@@ -105,20 +103,6 @@ TestCase {
             contentWidth: 600
             contentHeight: 30
             clip: true
-          }
-          StyledTextButton {
-            id: screenButton
-
-            text: "Screen"
-            iconText: "arrow_drop_down"
-            iconAfter: true
-          }
-          StyledTextButton {
-            id: whenButton
-
-            text: "Show when"
-            iconText: "arrow_drop_down"
-            iconAfter: true
           }
         }
 
@@ -158,20 +142,18 @@ TestCase {
     const header = harness.findAll(layer, it => it.extrasRoom !== undefined && it.leadingTools !== undefined)[0];
     const title = harness.findAll(header, it => it.text === "Module" && it.truncated !== undefined)[0];
     const chips = harness.findAll(layer, it => it.objectName === "chips")[0];
-    const buttons = harness.findAll(header, it => it.iconText !== undefined && it.tooltipText !== undefined && ["arrow_drop_down", "settings", "add"].includes(it.iconText));
+    const buttons = harness.findAll(header, it => it.iconText !== undefined && it.tooltipText !== undefined && ["settings", "add"].includes(it.iconText));
     verify(header && title && chips);
-    compare(buttons.length, 4, "the row's buttons");
-    const extrasButtons = buttons.filter(b => b.iconText === "arrow_drop_down");
+    compare(buttons.length, 2, "the row's buttons");
     const chrome = layer.width - header.width;
     const fixed = header.width - header.extrasRoom;
-    const rowButtons = extrasButtons.reduce((sum, b) => sum + b.implicitWidth, 0) + 2 * Widget.spacing / 2;
     const place = (b, key) => b.mapToItem(header, 0, 0)[key];
     const holds = hostWidth => {
       layer.width = hostWidth + chrome;
       waitForRendering(layer);
     };
     // wide: the chips take their whole content, right after the title
-    holds(fixed + rowButtons + 600 + Widget.px(40));
+    holds(fixed + 600 + Widget.px(40));
     compare(chips.width, 600, "chips as wide as their content");
     verify(place(chips, "x") >= place(title, "x") + title.width - 0.5, "chips after the title");
     const firstTool = buttons.find(b => b.iconText === "settings");
@@ -180,7 +162,7 @@ TestCase {
     verify(Math.abs(place(last, "x") + last.width - header.width) <= 1, `last tool at the right end ${place(last, "x") + last.width} of ${header.width}`);
     compare(header.extrasRoom, header.width - fixed, "extrasRoom at the wide host");
     // narrow: one 60 px chip left, every button whole and apart
-    holds(fixed + rowButtons + 60);
+    holds(fixed + 60);
     compare(header.extrasRoom, header.width - fixed, "extrasRoom at the narrow host");
     verify(chips.width < chips.contentWidth, "chips scroll");
     verify(chips.width >= 59, `chips ${chips.width}`);
@@ -197,7 +179,7 @@ TestCase {
     }
     verify(title.width >= Math.ceil(title.implicitWidth), "title whole");
     // 40 px under the row's fixed width: the chips are 0 wide, the title gives way
-    holds(fixed + rowButtons - 40);
+    holds(fixed - 40);
     compare(chips.width, 0, "chips gone");
     for (const b of buttons)
       compare(b.width, b.implicitWidth, `whole ${b.iconText}`);

@@ -253,21 +253,24 @@ TestCase {
       verify(!t.truncated, `"${t.text}" is elided`);
   }
 
-  // A right click on a tab asks for its menu, with the tab's index
-  function test_tab_right_click_requests_menu() {
+  // With iconAfter every tab draws its icon past its label
+  function test_tabs_icon_after_the_label() {
     const tabs = createTemporaryObject(tabsComp, root, {
       "width": 400,
-      "menus": true
+      "iconAt": i => "star"
     });
     waitForRendering(tabs);
-    const asked = [];
-    tabs.menuRequested.connect((i, item) => asked.push(i));
-    const second = Array.prototype.filter.call(tabs.children, c => c instanceof SegmentButton)[1];
-    mouseClick(second, second.width / 2, second.height / 2, Qt.RightButton);
-    compare(asked, [1]);
-    tabs.menus = false;
-    mouseClick(second, second.width / 2, second.height / 2, Qt.RightButton);
-    compare(asked, [1], "no menus: a right click isn't taken");
+    const first = Array.prototype.filter.call(tabs.children, c => c instanceof SegmentButton)[0];
+    const place = () => {
+      const glyph = findAll(first, it => it.text === "star")[0];
+      const label = findAll(first, it => it !== first && it.text === first.text)[0];
+      verify(glyph && label);
+      return glyph.mapToItem(first, 0, 0).x - label.mapToItem(first, 0, 0).x;
+    };
+    verify(place() < 0, "the icon is before the label");
+    tabs.iconAfter = true;
+    waitForRendering(tabs);
+    verify(place() > 0, "the icon is past the label");
   }
 
   function findAll(item, match) {

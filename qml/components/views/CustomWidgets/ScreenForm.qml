@@ -7,15 +7,13 @@ import qs.components.reusable
 import qs.components.forms
 
 // Custom widgets page, Module tab: the selected screen's form as form rows,
-// one group per popdown (`section`): Screen (its name, whether the base shows
-// under it, Remove) or Show when (the key, the test and the values), and
-// nothing at all while the base is edited. A screen with no condition says
-// only an action shows it and offers one that does.
+// the screen popdown's body: the screen itself (its name, whether the base
+// shows under it), Show when (the key, the test and the values), then a row
+// of Duplicate, Move left, Move right and Remove; nothing at all while the
+// base is edited. A screen with no condition says only an action shows it
+// and offers one that does.
 ColumnLayout {
   id: root
-
-  // "screen" or "when": the group shown ("" none)
-  property string section: ""
 
   readonly property var editor: CustomWidgetsManager.editor
   readonly property var definition: root.editor.selected
@@ -23,7 +21,7 @@ ColumnLayout {
   readonly property var view: root.views[root.editor.viewIndex] ?? null
   // Its "Go to" action exists already
   readonly property bool hasGoTo: root.view !== null && (root.definition?.actions?.items ?? []).some(a => a.kind === "axiom" && a.axiom === "screen:" + root.view.id)
-  readonly property string formKey: root.view && root.section !== "" ? root.editor.selectedId + "/" + root.editor.viewIndex + "/" + root.section : ""
+  readonly property string formKey: root.view ? root.editor.selectedId + "/" + root.editor.viewIndex : ""
   readonly property var when: root.view?.when ?? ({})
   readonly property bool noKey: (root.when.key ?? "") === ""
   readonly property bool listed: root.when.test === "is" || root.when.test === "isNot"
@@ -59,15 +57,15 @@ ColumnLayout {
   Layout.fillWidth: true
   spacing: Widget.spacing
 
-  // Rebuilt per screen and section (a form reused for another would write the old values onto it)
+  // Rebuilt per screen (a form reused for another would write the old values onto it)
   KeyedLoader {
     visible: root.view !== null
     Layout.fillWidth: true
     Layout.preferredHeight: root.view !== null ? childrenRect.height : 0
     key: root.formKey
-    sourceComponent: root.section === "when" ? whenGroup : screenGroup
+    sourceComponent: screenGroup
 
-    // The screen itself: its name, whether the base shows under it, Remove
+    // The screen itself: its name and whether the base shows under it
     Component {
       id: screenGroup
 
@@ -79,10 +77,8 @@ ColumnLayout {
         required property string modelData
 
         width: parent?.width ?? 0
-        title: I18n.tr("Screen")
 
-        // A new screen (or Rename) takes the focus in its Name: a flag, read when
-        // the form is built (a counter would reach the form that is going)
+        // A new screen takes the focus in its Name: a flag, read when the form is built (a counter would reach the form that is going)
         function focusName() {
           // (root is null while the form is torn down with the page)
           if (!root || !root.editor.focusScreenName || screen.modelData !== root.formKey)
@@ -97,13 +93,6 @@ ColumnLayout {
           function onFocusScreenNameChanged() {
             screen.focusName();
           }
-        }
-
-        headerExtras: StyledIconButton {
-          kind: "danger"
-          iconText: "delete"
-          tooltipText: I18n.tr("Remove this screen")
-          onClicked: root.editor.removeView(root.editor.viewIndex)
         }
 
         FormColumn {
@@ -130,9 +119,17 @@ ColumnLayout {
         }
       }
     }
+  }
 
-    // When it is drawn: "[key] [is one of] [values]"; with no key, what
-    // shows it instead
+  // When it is drawn: "[key] [is one of] [values]"; with no key, what shows
+  // it instead
+  KeyedLoader {
+    visible: root.view !== null
+    Layout.fillWidth: true
+    Layout.preferredHeight: root.view !== null ? childrenRect.height : 0
+    key: root.formKey
+    sourceComponent: whenGroup
+
     Component {
       id: whenGroup
 
@@ -225,6 +222,40 @@ ColumnLayout {
           }
         }
       }
+    }
+  }
+
+  // Act on the edited screen; Duplicate and Move leave it selected, Remove selects the base
+  RowLayout {
+    visible: root.view !== null
+    Layout.fillWidth: true
+    spacing: Widget.spacing
+
+    StyledIconButton {
+      iconText: "content_copy"
+      tooltipText: I18n.tr("Duplicate")
+      onClicked: root.editor.duplicateView(root.editor.viewIndex)
+    }
+    StyledIconButton {
+      iconText: "arrow_back"
+      tooltipText: I18n.tr("Move left")
+      enabled: root.editor.viewIndex > 0
+      onClicked: root.editor.moveView(root.editor.viewIndex, root.editor.viewIndex - 1)
+    }
+    StyledIconButton {
+      iconText: "arrow_forward"
+      tooltipText: I18n.tr("Move right")
+      enabled: root.editor.viewIndex < root.views.length - 1
+      onClicked: root.editor.moveView(root.editor.viewIndex, root.editor.viewIndex + 1)
+    }
+    Item {
+      Layout.fillWidth: true
+    }
+    StyledIconButton {
+      kind: "danger"
+      iconText: "delete"
+      tooltipText: I18n.tr("Remove this screen")
+      onClicked: root.editor.removeView(root.editor.viewIndex)
     }
   }
 }

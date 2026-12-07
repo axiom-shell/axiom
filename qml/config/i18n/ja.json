@@ -4604,7 +4604,6 @@
     "By state…": "",
     "Otherwise": "",
     "Becomes {value}, all of it as one word. Quoted for you: it can't run anything.": "",
-    "Right-click to rename, duplicate, move or remove": "",
     "Strong": "",
     "Blur strength": "",
     "Shade": "",
@@ -4718,6 +4717,7 @@
     "Save, then put it on a bar from the link on the Data tab.": "",
     "Save, then use the links on the Data tab: Put it on a bar and Put it on a page.": "",
     "Press it in the previews: it runs for real.": "",
-    "The last actions this widget ran, from its buttons, rows, toggles and the previews. Not saved.": ""
+    "The last actions this widget ran, from its buttons, rows, toggles and the previews. Not saved.": "",
+    "Edit this screen": ""
   }
 }

@@ -11,10 +11,10 @@ import qs.components.views.base
 // tab, editing the layer's elements as it edits a submenu's modules (drag in,
 // move, resize from any side, push, box-select, guides, undo). Its header row
 // holds the screen chips (Base, a tab per screen, "+": they scroll sideways in
-// the room left) and, once a screen is picked, the Screen and Show when
-// buttons, which open small popdowns under them (not pinned; they close on
-// Close, Escape or a click outside, and the canvas gets its keys back); Module
-// settings and Add element sit at the row's right end. The module's box fits
+// the room left); the selected screen's chip carries a caret and opens one
+// popdown under it (name, base, Show when, Duplicate, Move, Remove; not pinned;
+// it closes on Close, Escape or a click outside, and the canvas gets its keys
+// back); Module settings and Add element sit at the row's right end. The module's box fits
 // the elements of every layer; the base is drawn dimmed under a screen being
 // edited. The previews (the module as it's drawn, at a size picked from
 // chips) float over the canvas's top-right corner and draw the edited screen's
@@ -31,27 +31,24 @@ Item {
   readonly property var views: root.definition?.module?.views ?? []
   readonly property var view: root.views[root.editor.viewIndex] ?? null
   readonly property var designSize: CustomWidgetData.designSize(CustomWidgetData.allElements(root.definition?.module), root.definition?.module?.size)
-  // The screen whose button a menu is open for
-  property int menuView: 0
-  // The open popdown: "" none, "screen" or "when" (the tab's, not remembered)
-  property string popdown: ""
+  // The screen popdown is open (the tab's, not remembered)
+  property bool screenOpen: false
 
   // No screen picked (the base, or the screen went): no popdown, and the canvas takes the keys back
   onViewChanged: {
-    if (root.view === null && root.popdown !== "") {
-      root.popdown = "";
+    if (root.view === null && root.screenOpen) {
+      root.screenOpen = false;
       layout.focusCanvas();
     }
   }
 
-  // "+" and Rename (both raise this flag) open the Screen popdown; its form
-  // focuses the Name, so the sheet is not given the keys here
+  // "+" (it raises this flag) opens the screen popdown; its form focuses the Name, so the sheet is not given the keys here
   Connections {
     target: root.editor
 
     function onFocusScreenNameChanged() {
       if (root.editor.focusScreenName)
-        root.popdown = "screen";
+        root.screenOpen = true;
     }
   }
 
@@ -79,128 +76,49 @@ Item {
       }
     }
 
-    // The screen chips scroll in the room the header leaves; Screen and Show
-    // when show with a screen picked
+    // The screen chips scroll in the room the header leaves
     canvasExtras: RowLayout {
       id: screenRow
 
       spacing: Widget.spacing / 2
       Layout.fillWidth: false
       Layout.preferredWidth: Math.min(screenRow.implicitWidth, layout.canvasExtrasRoom)
-      // the buttons that show and their gaps: a preferred width under them would leave the buttons running over the tools
-      Layout.minimumWidth: (screenButton.visible ? screenButton.implicitWidth + screenRow.spacing : 0) + (whenButton.visible ? whenButton.implicitWidth + screenRow.spacing : 0)
 
       ScreenStrip {
+        id: strip
         views: root.views
-        onMenuRequested: (index, item, x, y) => {
-          root.menuView = index;
-          chipMenu.openAt(item, x, y);
-        }
-      }
-      StyledTextButton {
-        id: screenButton
-        visible: root.view !== null
-        text: I18n.tr("Screen")
-        iconText: "arrow_drop_down"
-        iconAfter: true
-        kind: root.popdown === "screen" ? "primary" : "tonal"
-        onClicked: {
-          root.popdown = "screen";
+        onOpenRequested: {
+          root.screenOpen = true;
           popdownLoader.focusItem();
-        }
-      }
-      StyledTextButton {
-        id: whenButton
-        visible: root.view !== null
-        text: I18n.tr("Show when")
-        iconText: "arrow_drop_down"
-        iconAfter: true
-        kind: root.popdown === "when" ? "primary" : "tonal"
-        onClicked: {
-          root.popdown = "when";
-          popdownLoader.focusItem();
-        }
-      }
-    }
-
-    // A screen button's menu (menuView: the screen)
-    StyledContextMenu {
-      id: chipMenu
-      parent: layout
-      items: [
-        {
-          "id": "rename",
-          "icon": "edit",
-          "text": I18n.tr("Rename")
-        },
-        {
-          "id": "duplicate",
-          "icon": "content_copy",
-          "text": I18n.tr("Duplicate")
-        },
-        {
-          "id": "left",
-          "icon": "arrow_back",
-          "text": I18n.tr("Move left"),
-          "enabled": root.menuView > 0
-        },
-        {
-          "id": "right",
-          "icon": "arrow_forward",
-          "text": I18n.tr("Move right"),
-          "enabled": root.menuView < root.views.length - 1
-        },
-        {
-          "id": "remove",
-          "icon": "delete",
-          "text": I18n.tr("Remove"),
-          "danger": true
-        }
-      ]
-      onTriggered: id => {
-        const index = root.menuView;
-        if (id === "rename") {
-          root.editor.selectView(index);
-          root.editor.focusScreenName = true;
-        } else if (id === "duplicate") {
-          root.editor.duplicateView(index);
-        } else if (id === "left") {
-          root.editor.moveView(index, index - 1);
-        } else if (id === "right") {
-          root.editor.moveView(index, index + 1);
-        } else if (id === "remove") {
-          root.editor.removeView(index);
         }
       }
     }
   }
 
-  // The Screen and Show when popdowns, under their buttons, built only while open
+  // The screen popdown, under the selected chip, built only while open
   StreamedLoader {
     id: popdownLoader
     anchors.fill: parent
     z: 2
-    wanted: root.popdown !== "" && root.view !== null
+    wanted: root.screenOpen && root.view !== null
     label: "screen popdown"
 
     sourceComponent: InspectorSheet {
       pinnable: false
       maxWidth: Style.columnTarget
-      title: root.popdown === "when" ? I18n.tr("Show when") : I18n.tr("Screen")
-      // The button's place; the width, the room and the row's width are read so a resize, the pin or the strip growing re-reads it
+      title: I18n.tr("Screen")
+      // The selected chip's place; the width, the room, the strip's scroll and the tab's x are read so a resize or the chips scrolling re-reads it
       anchorRect: {
-        const button = root.popdown === "when" ? whenButton : screenButton;
-        void (root.width + layout.canvasExtrasRoom + screenRow.width + button.x);
-        return button.mapToItem(root, 0, 0, button.width, button.height);
+        const tab = strip.currentTab;
+        void (root.width + layout.canvasExtrasRoom + strip.contentX + (tab?.x ?? 0));
+        return tab ? tab.mapToItem(root, 0, 0, tab.width, tab.height) : Qt.rect(0, 0, 0, 0);
       }
       onCloseRequested: {
-        root.popdown = "";
+        root.screenOpen = false;
         layout.focusCanvas();
       }
 
-      ScreenForm {
-        section: root.popdown
-      }
+      ScreenForm {}
     }
   }
 }
