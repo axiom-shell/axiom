@@ -4,7 +4,7 @@ import qs.components.methods.placement
 
 // EndOutcomes: the cell table of what an end meets. Every cell of the axes
 // falls in one row, and each row's cell is held against literals worked by
-// hand from the placement spec's D22.
+// hand from the rule each row names.
 TestCase {
   id: root
 

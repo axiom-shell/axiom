@@ -21,7 +21,7 @@ QtObject {
   id: root
 
   property var container: null
-  // The stretch asked of the pill it stands on at rest (S11 pill space: `{
+  // The stretch asked of the pill it stands on at rest (pill space: `{
   // barId, pillId, start, end, ... }`, px from that pill's start, with the
   // flags EdgeAttach.place gives it), and that pill (`{ id, start, end }`,
   // screen px)

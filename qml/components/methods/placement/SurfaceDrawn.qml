@@ -63,7 +63,7 @@ QtObject {
 
   // The pill the box stands on, grown `motion.progress` of the way out to
   // carry its fillets (progressStretch): `[{ barId, pillId, start, end,
-  // rule }]` in px from the pill's rest start, whole px (the S11 stretch);
+  // rule }]` in px from the pill's rest start, whole px (the pill-space stretch);
   // empty with no pill or no stretch
   function pillStretchOf(input) {
     const {

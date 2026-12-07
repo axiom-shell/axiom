@@ -164,7 +164,7 @@ TestCase {
     const span = vertical ? s.screen.height : s.screen.width;
     // :152 -> screenEdgeOpen (ScreenEdgeManager.qml:471) over innerBarsOn
     const bareEdge = !env.screenBorder && !BarStacks.innerBarsOn(s.bars, name)[edgeName];
-    // What EdgePlacement asks PlacementEngine.solve (the D19 request, no
+    // What EdgePlacement asks PlacementEngine.solve (the request, no
     // content) over the fixture's scene, `away` as the host's: the bar it
     // follows, whether it is detached, what its ends do
     const input = Fixtures.modelInput(Object.assign({}, s.fixture, {

@@ -26,7 +26,7 @@ import QtQuick
 // other programs reserve, the compositor's gaps on; the work area is the
 // screen less those lines. A floating surface within `tuning.attachSnap` of
 // an edge stays attached to it, past it detaches (EdgeAttach.attachSnap). A
-// shown bar is never covered (I-6); a hidden one is looked past.
+// shown bar is never covered; a hidden one is looked past.
 //
 // Known gaps: no host reads the scene yet (queries go through `sceneOn`);
 // EdgePlacement reads `solve` and `drawn`'s join contacts, not its box; hosts

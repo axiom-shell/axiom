@@ -36,7 +36,7 @@ QtObject {
         "side": ["perpendicular", "own"]
       },
       "then": "faceOfInnermostShown",
-      "why": "A hidden bar is skipped: look at the next band outward on that edge, else the edge's face (I-6)."
+      "why": "A hidden bar is skipped: look at the next band outward on that edge, else the edge's face."
     },
     {
       "id": "borderJoins",
@@ -64,7 +64,7 @@ QtObject {
         "outcome": "join",
         "sink": "frame"
       },
-      "why": "With a strip open, the end joins the border (I-4)."
+      "why": "With a strip open, the end joins the border."
     },
     {
       "id": "solidStrokeJoins",
@@ -103,7 +103,7 @@ QtObject {
         "side": "perpendicular"
       },
       "then": "pillJoinFilleted",
-      "why": "The end joins the pill bar's far stroke, filleted where a pill carries on (D26)."
+      "why": "The end joins the pill bar's far stroke, filleted where a pill carries on."
     },
     {
       "id": "wallFillet",
@@ -125,7 +125,7 @@ QtObject {
         "side": "perpendicular"
       },
       "then": "shownBarNeverCovered",
-      "why": "A shown bar is never covered, reserving or not (I-6); line and fillet from wallFillet."
+      "why": "A shown bar is never covered, reserving or not; line and fillet from wallFillet."
     },
     {
       "id": "islandEndsRunFlush",

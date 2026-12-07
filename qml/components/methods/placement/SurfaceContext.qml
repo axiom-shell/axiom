@@ -87,7 +87,7 @@ QtObject {
     return Math.min(input.radius, input.floorBorders * input.stroke);
   }
 
-  // A shown bar is never covered, reserving space or not (I-6): its end
+  // A shown bar is never covered, reserving space or not: its end
   // stops at the windows' line as wallFillet has it, however little the bar
   // reserves. `input` as wallFillet's. Returns { line, fillet, rule,
   // filletRule (wallFillet's) }

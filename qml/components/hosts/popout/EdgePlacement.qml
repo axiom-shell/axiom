@@ -573,7 +573,7 @@ QtObject {
     "end": root._toScreen(root.place.pill.start) + root.place.pill.length
   } : null
   // A stretch (host coordinates, with EdgeAttach.place's flags) in px from
-  // that pill's start, as the bar reads it (S11)
+  // that pill's start, as the bar reads it (pill space)
   function _toPillStretch(stretch) {
     return {
       "barId": root.barConfig.id,

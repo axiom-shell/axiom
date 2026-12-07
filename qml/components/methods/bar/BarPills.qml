@@ -317,7 +317,7 @@ QtObject {
     return shown;
   }
 
-  // A publisher's `stretch` (S11: `{ barId, pillId, start, end, ... }`, in px
+  // A publisher's `stretch` (pill space: `{ barId, pillId, start, end, ... }`, in px
   // from the start of the rest pill `pillId` names, in `pills`: restPills
   // from where the bar starts, `origin`) on the pill of `rects` (as drawn)
   // over that pill's middle, its ends on whole px from the pill's rest
