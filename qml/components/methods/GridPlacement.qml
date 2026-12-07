@@ -1025,7 +1025,7 @@ QtObject {
   // before them and `trail` after (at least 8 × 4 units), or with a screen
   // (`screenBox`, from screenBox) reaching one unit past it all round.
   // { leadCols, leadRows (units before 0, 0), cols, rows (in all), view
-  // (what canvasFit fits: { x, y, w, h } in units from 0, 0) }. The view
+  // (what canvasFit fits: { x, y, width, height } in units from 0, 0) }. The view
   // of a screen is the screen (and any grid past it) and a unit round it,
   // in fractions of a unit, so it stays put while the modules move on it.
   function canvasExtent(bounds, screenBox, lead, trail) {
@@ -1040,8 +1040,8 @@ QtObject {
         "view": {
           "x": -lead,
           "y": -lead,
-          "w": cols,
-          "h": rows
+          "width": cols,
+          "height": rows
         }
       };
     }
@@ -1058,8 +1058,27 @@ QtObject {
       "view": {
         "x": x,
         "y": y,
-        "w": Math.max(screenBox.x + screenBox.w + 1, bounds.cols + 1) - x,
-        "h": Math.max(screenBox.y + screenBox.h + 1, bounds.rows + 1) - y
+        "width": Math.max(screenBox.x + screenBox.w + 1, bounds.cols + 1) - x,
+        "height": Math.max(screenBox.y + screenBox.h + 1, bounds.rows + 1) - y
+      }
+    };
+  }
+
+  // The view a schematic of the modules reaching `bounds` fits (canvasFit):
+  // one unit round them (at least one unit of grid), so they sit centred;
+  // with a screen (`screenBox`), canvasExtent's view of it.
+  // { view: { x, y, width, height } in units from 0, 0 }
+  function schematicExtent(bounds, screenBox) {
+    if (screenBox)
+      return {
+        "view": root.canvasExtent(bounds, screenBox, 1, 3).view
+      };
+    return {
+      "view": {
+        "x": -1,
+        "y": -1,
+        "width": Math.max(bounds.cols, 1) + 2,
+        "height": Math.max(bounds.rows, 1) + 2
       }
     };
   }
@@ -1071,7 +1090,7 @@ QtObject {
   function canvasFit(extent, width, height, maxScale) {
     const view = extent.view;
     const refStep = root.stepOf(root.cardUnit);
-    const scale = Math.max(0.05, Math.min(maxScale, width / (view.w * refStep), height / (view.h * refStep)));
+    const scale = Math.max(0.05, Math.min(maxScale, width / (view.width * refStep), height / (view.height * refStep)));
     const step = refStep * scale;
     const gap = root.cardSpacing * scale;
     return {
@@ -1079,8 +1098,8 @@ QtObject {
       "step": step,
       "gap": gap,
       "unitSize": step - gap,
-      "originX": (width - view.w * step + gap) / 2 - view.x * step,
-      "originY": (height - view.h * step + gap) / 2 - view.y * step
+      "originX": (width - view.width * step + gap) / 2 - view.x * step,
+      "originY": (height - view.height * step + gap) / 2 - view.y * step
     };
   }
 

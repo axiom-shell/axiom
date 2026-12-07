@@ -55,7 +55,7 @@ TestCase {
 
   // Fit by the same three calls as the piece
   function fitFor(modules, screenBox) {
-    const extent = GridPlacement.canvasExtent(GridPlacement.bounds(modules), screenBox, 1, 3);
+    const extent = GridPlacement.schematicExtent(GridPlacement.bounds(modules), screenBox);
     return GridPlacement.canvasFit(extent, 400, 200, 0.6);
   }
 
@@ -79,6 +79,28 @@ TestCase {
       fuzzyCompare(drawn[i].y, want[i].y, 0.01);
       fuzzyCompare(drawn[i].width, want[i].width, 0.01);
       fuzzyCompare(drawn[i].height, want[i].height, 0.01);
+    }
+  }
+
+  function test_modules_centred_in_a_box_of_another_aspect() {
+    for (const size of [[13, 4], [4, 2]]) {
+      const item = createTemporaryObject(schematicComp, root, {
+        "modules": [
+          {
+            "place": {
+              "x": 0,
+              "y": 0,
+              "w": size[0],
+              "h": size[1]
+            }
+          }
+        ]
+      });
+      const drawn = harness.findAll(item, it => it.objectName === "module");
+      compare(drawn.length, 1);
+      const box = drawn[0];
+      fuzzyCompare(box.x, item.width - (box.x + box.width), 0.5, size + ": left gap = right gap");
+      fuzzyCompare(box.y, item.height - (box.y + box.height), 0.5, size + ": top gap = bottom gap");
     }
   }
 

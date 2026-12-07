@@ -4,8 +4,9 @@ import qs.config
 import qs.components.methods
 
 // A layout drawn as plain rects: the detail's canvas (GridCanvas) at a
-// tile's size, for the Layouts home. Modules are bare boxes, a menu's
-// screen is an outline with its edge as a strip (only with a screen box).
+// tile's size, for the Layouts home, centred with one cell of room round
+// the modules (a screen: a cell round the screen). Modules are bare boxes,
+// a menu's screen is an outline with its edge as a strip (only with a screen box).
 // Nothing is live and it takes no input (the tile takes the click).
 Item {
   id: root
@@ -19,7 +20,7 @@ Item {
 
   readonly property bool _hasScreen: root.screenBox !== null && root.screenBox !== undefined
   readonly property var _bounds: GridPlacement.bounds(root.modules)
-  readonly property var _extent: GridPlacement.canvasExtent(root._bounds, root._hasScreen ? root.screenBox : null, 1, 3)
+  readonly property var _extent: GridPlacement.schematicExtent(root._bounds, root._hasScreen ? root.screenBox : null)
   readonly property var _fit: GridPlacement.canvasFit(root._extent, root.width, root.height, 0.6)
   readonly property var _screenRect: root._hasScreen ? GridPlacement.canvasScreenRect(root._fit, root.screenBox) : null
 
