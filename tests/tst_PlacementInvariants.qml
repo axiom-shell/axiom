@@ -203,10 +203,13 @@ TestCase {
   }
 
   // The six misses on the scene with other programs' bar beside ours (reported
-  // 70, ours 40), and no other
+  // 70, ours 40): each of the six tags still misses (test_window_covers_the_box fails on any other)
   function test_window_covers_the_box_beside_other_programs() {
+    const misses = root.windowMisses(root.scenes.filter(s => s.name === "hyprBeside"));
+    for (const tag of root.besideMisses)
+      verify(misses.some(miss => miss.startsWith(tag + ":")), tag + " no longer misses: drop it from besideMisses");
     expectFail("", "a box at the end of a left or right edge runs past the screen by the start side's foreign");
-    root.verifyNone(root.windowMisses(root.scenes.filter(s => s.name === "hyprBeside")));
+    root.verifyNone(misses);
   }
 
   // Two contents either side of a mode change, taller and shorter, none: one

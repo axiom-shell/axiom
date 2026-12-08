@@ -37,7 +37,7 @@ import qs.components.methods
 // the work area less every shown bar's line plus the gap, its ends are free.
 // The stages run on one record, each from the keys before it: bare scene,
 // attach, ends, held, gaps, detachedPush, dockZone, params, frame, room,
-// length, ends and frame at that length (SurfaceContext.boxEndsOf), box (a
+// joins, length, ends and frame at that length (boxEndsOf), box (a
 // toast's: insets, slots), slideEdge, slideDistance, outline,
 // reach, window, footprint (the producers: SurfaceContext, SurfaceRects,
 // ToastMotion). Named from PlacementEngine only.
@@ -119,6 +119,7 @@ QtObject {
       }
       return;
     }
+    s.joins = s.request.content ? SurfaceContext.joinsOf(s.frame, SurfaceContext.alignedAt(s.request, s.request.content.length), s.request.content.length, s.params.gap) : null;
     s.length = root.anchorWithinRoom(s);
     s.ends = SurfaceContext.boxEndsOf(s);
     s.frame = SurfaceContext.surfaceFrameOf(s);
@@ -154,7 +155,7 @@ QtObject {
     else if (box && request.surface === "toast")
       boxRule = s.slots[request.id].rule;
     else if (box)
-      boxRule = request.content.length > room.along ? "anchorWithinRoom" : "ownZoneExcluded";
+      boxRule = s.length < request.content.length ? "anchorWithinRoom" : "ownZoneExcluded";
     return {
       "attach": Object.assign({}, s.attach, {
         "mode": box?.mode ?? null
@@ -443,9 +444,8 @@ QtObject {
     });
   }
 
-  // The room along the edge, from where its start end stops to where its end
-  // end does (a joined end at its join, else at its limit; clipped to the
-  // islands standing on a floating bar's), and across it, from the deepest
+  // The room along the edge where each end that may join does (_roomAlongOf),
+  // and across it, from the deepest
   // line the box may attach at to the opposite edge's reserved space: held,
   // a connector gap short of the automatic gap past the frame line;
   // following a bar, the bar's outer edge plus the deepest it may attach
@@ -456,14 +456,9 @@ QtObject {
       request,
       model,
       env,
-      attach,
       ends,
-      frame,
       params
     } = input;
-    const start = ends.start.outcome === "join" ? frame.joinStart : frame.startLimit;
-    const end = ends.end.outcome === "join" ? frame.joinEnd : frame.endLimit;
-    const island = !!params.bar?.island && attach.pills.length > 0;
     const vertical = request.edgeName === "left" || request.edgeName === "right";
     const far = model.edges[ScreenEdge.name(ScreenEdge.opposite(ScreenEdge.fromName(request.edgeName)))];
     let attachLine = SurfaceContext.attachBaseOf(params);
@@ -474,18 +469,30 @@ QtObject {
         "centre": request.anchor.at
       }));
     return {
-      "along": island ? Math.min(end, frame.islandEnd) - Math.max(start, frame.islandStart) : end - start,
+      "along": root._roomAlongOf(input, ends.start.outcome === "join", ends.end.outcome === "join"),
       "across": (vertical ? env.screen.width : env.screen.height) - far.reserved - far.menuZone - attachLine
     };
   }
 
+  // Along the edge from where its start end stops to where its end end does
+  // (a joined end at its join, else at its limit), clipped to the islands
+  // standing on a floating bar's. `input`: attach, frame, params
+  function _roomAlongOf(input, startJoined, endJoined) {
+    const frame = input.frame;
+    const start = startJoined ? frame.joinStart : frame.startLimit;
+    const end = endJoined ? frame.joinEnd : frame.endLimit;
+    const island = !!input.params.bar?.island && input.attach.pills.length > 0;
+    return island ? Math.min(end, frame.islandEnd) - Math.max(start, frame.islandStart) : end - start;
+  }
+
   // The box's length along its edge: the content's, no more than the room
-  // along (null without content). `input`: request, room
+  // at its anchor, where only the ends its content joins do (null without
+  // content). `input`: request, attach, frame, params, joins
   function anchorWithinRoom(input) {
     const {
       request,
-      room
+      joins
     } = input;
-    return request.content ? Math.min(request.content.length, room.along) : null;
+    return request.content ? Math.min(request.content.length, root._roomAlongOf(input, joins.startJoined, joins.endJoined)) : null;
   }
 }

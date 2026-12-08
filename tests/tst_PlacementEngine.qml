@@ -177,6 +177,34 @@ TestCase {
     compare(joined.ends.start.rules.fillet, "pillJoinFilleted");
   }
 
+  // The box keeps to the room at its anchor: where its content doesn't reach an end that may join, that end stays at its limit and the box is no longer than up to it, though the room (content-free) runs to the join; where its content reaches the join, the box joins there
+  function test_box_keeps_to_the_room_at_its_anchor() {
+    const input = Fixtures.userBar4Solve();
+    const solveWith = length => PlacementEngine.solve(Object.assign({}, input, {
+        "request": Object.assign({}, input.request, {
+          "edgeName": "left",
+          "anchor": {
+            "kind": "centre",
+            "at": 400,
+            "barId": ""
+          },
+          "content": {
+            "length": length,
+            "depth": 200
+          }
+        })
+      }));
+    const short = solveWith(1350);
+    compare(short.room.along, 1375);
+    compare(short.box.endJoined, false);
+    compare([short.box.start, short.box.end], [52, 1374]);
+    compare(short.rules.box, "anchorWithinRoom");
+    const long = solveWith(2000);
+    compare(long.box.endJoined, true);
+    compare([long.box.start, long.box.end], [52, 1427]);
+    compare(long.rules.box, "anchorWithinRoom");
+  }
+
   // A detached toast's window reaches the screen edge on its slide side,
   // past what other programs reserve there, and its slot slides that far;
   // attached, its window keeps to the slot area and it doesn't slide

@@ -1882,7 +1882,7 @@ var rows = [
   },
   {
     "id": "PL-87",
-    "why": "a bar popout's window lies over its bar on every compositor, as today: Ignore even where the compositor reports nothing (niri), where I-18's Normal is for surfaces inside the windows' area",
+    "why": "a bar popout's window lies over its bar on every compositor, as today: Ignore even where the compositor reports nothing (niri), where Normal exclusion is for surfaces inside the windows' area",
     "call": "solve",
     "fixture": "niriSolve",
     "with": {

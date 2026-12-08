@@ -33,7 +33,11 @@ import QtQuick
 // Known gaps: no host reads the scene yet (queries go through `sceneOn`);
 // EdgePlacement reads `solve` and `drawn`'s join contacts, not its box; hosts
 // still call SurfaceContext, EdgeAttach, FreeMenuPlace and ToastMotion
-// directly (engines-baseline.json).
+// directly (engines-baseline.json), and SurfaceRest's gaps twin
+// ScreenEdgeManager's. `prev` and the fullscreen latch stay the hosts'
+// (`solve` reads neither); a free menu's opener, cursor and spot, a toast's
+// gap and slide override, and an end-anchored side box beside another
+// program's bar (it runs off the screen) are not solved yet.
 QtObject {
   id: root
 

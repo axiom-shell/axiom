@@ -146,7 +146,7 @@ QtObject {
 
   // Where a box of `length` starts along its edge, screen px: the point of
   // it `request.anchor.at` names (`anchor.kind`: its start, centre or end)
-  function _alignedAt(request, length) {
+  function alignedAt(request, length) {
     const {
       kind,
       at
@@ -160,7 +160,7 @@ QtObject {
   // content on from where it starts
   function _boxCenterOf(request) {
     const length = request.content?.length ?? 0;
-    return root._alignedAt(request, length) + length / 2;
+    return root.alignedAt(request, length) + length / 2;
   }
 
   // What a surface follows and whether it is a box of its own, from its
@@ -811,23 +811,19 @@ QtObject {
     return model.edges[edgeName].stack.length === 0 && !env.border;
   }
 
-  // The ends as a box of `length` along its edge meets them: an end a
-  // pill bar's join filleted (pillJoinFilleted) keeps that fillet only
-  // where the box reaches the join (joinsOf); short of it, the radius, as
-  // where the join's wall isn't known. Without a length, `ends` as they
-  // are. `input`: request, env, ends, frame, params, length
+  // The ends as the box meets them: an end a pill bar's join filleted
+  // (pillJoinFilleted) keeps that fillet only where the box joins (`joins`,
+  // joinsOf); short of it, the radius, as where the join's wall isn't known.
+  // Without a length, `ends` as they are. `input`: env, ends, joins, length
   function boxEndsOf(input) {
     const {
-      request,
       env,
       ends,
-      frame,
-      params,
+      joins,
       length
     } = input;
     if (length === null)
       return ends;
-    const joins = root.joinsOf(frame, root._alignedAt(request, length), length, params.gap);
     const reached = (end, joined) => joined || end.rules.fillet !== "pillJoinFilleted" ? end : Object.assign({}, end, {
         "fillet": env.radius
       });
@@ -840,23 +836,24 @@ QtObject {
   // The box of a request with content at rest, `layout`'s answer in screen
   // px for a box of `length` along its edge (`request.anchor` the point of
   // it at `at`) in its `frame` (surfaceFrameOf), over `params`
-  // (boxParamsOf). Null without a length. `input`: request, frame, params,
-  // length
+  // (boxParamsOf), joining the ends its content does (`joins`). Null without
+  // a length. `input`: request, frame, params, joins, length
   function surfaceBoxOf(input) {
     const {
       request,
       frame,
       params,
+      joins,
       length
     } = input;
     if (length === null)
       return null;
-    const aligned = root._alignedAt(request, length);
+    const aligned = root.alignedAt(request, length);
     return root.layout(frame, Object.assign({}, params, {
       "aligned": aligned,
       "centre": aligned + length / 2,
       "length": length
-    }, root.joinsOf(frame, aligned, length, params.gap)));
+    }, joins));
   }
 
   /**

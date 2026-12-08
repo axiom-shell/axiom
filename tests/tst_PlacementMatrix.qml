@@ -3,7 +3,6 @@ import QtTest
 import qs.components.methods
 import qs.components.methods.placement
 import qs.components.methods.bar
-import qs.components.methods.chrome
 import "bar/Fixtures.js" as BarFixtures
 import "placement/Fixtures.js" as Fixtures
 import "placement/PlacementMatrix.js" as Matrix
@@ -15,18 +14,17 @@ import "placement/PlacementMatrix.js" as Matrix
 // surfaces are a bar popout (one per bar), an edge popout and an edge menu
 // (held) on each edge, at three places along it, over the named fixtures
 // (placement/Fixtures.js). Recorded (placement/PlacementMatrix.js) so the
-// code under it can change with the data held identical: only `_inputs`
-// below changes, to reach the same results through a new API. The data is
+// code under it can change with the data held identical. The data is
 // recorded by scripts/dev/fixtures.py golden PlacementMatrix and never
 // edited by hand.
 //
-// `_inputs` gathers what the hosts gather, member by member (each line cites
-// its member): EdgePlacement (the frame's and the layout's inputs, from
-// ScreenEdgeManager's answers over the bar model), and what BarPopouts and
-// EdgePopout add (the popout's anchors, the footprint's origin).
-// AttachedSurface and EdgeSurface give the footprint's call and spec. The
-// env's connectorGap and islandGaps are derived as ScreenEdgeManager.barEnv
-// derives them; the golden holds every value as the helpers return it.
+// `room`, `box`, `footprint` and `slideEdge` are what PlacementEngine.solve
+// answers for a request with content (`_addScene`), `ends` and `window` what
+// the hosts still gather, member by member (`_inputs`; each line cites its
+// member): EdgePlacement (the frame's inputs, from ScreenEdgeManager's
+// answers over the bar model), and what BarPopouts and EdgePopout add (the
+// popout's anchors). The env's connectorGap and islandGaps are derived as
+// ScreenEdgeManager.barEnv derives them; the golden holds every value as the helpers return it.
 TestCase {
   id: root
 
@@ -147,8 +145,7 @@ TestCase {
 
   // What the hosts hand the helpers for `surface` on edge `edgeName`: the
   // frame's inputs (EdgePlacement._params, :187-204), its frame (:205), the
-  // anchors' span `[hs, he]` in screen px, and what `layout` and `contentFrom`
-  // take besides (:252-280)
+  // anchors' span `[hs, he]` in screen px, and the `solveInput` a box is asked of
   function _inputs(s, surface, edgeName) {
     const env = s.env;
     const name = s.fixture.screenName;
@@ -156,8 +153,6 @@ TestCase {
     const own = barPopout ? surface.bar : null;
     // A bar popout's own bar holds itself shown while it is open (:52-56)
     const away = barPopout ? s.fixture.away.filter(id => id !== own.id) : s.fixture.away;
-    const edgeOn = e => root._edgeOn(s, away, e);
-    const zone = e => Fixtures.zoneOn(s.fixture, e);
     const vertical = edgeName === "left" || edgeName === "right";
     const span = vertical ? s.screen.height : s.screen.width;
     // :152 -> screenEdgeOpen (ScreenEdgeManager.qml:471) over innerBarsOn
@@ -168,7 +163,7 @@ TestCase {
     const input = Fixtures.modelInput(Object.assign({}, s.fixture, {
       "away": away
     }));
-    const result = PlacementEngine.solve({
+    const solveInput = {
       "request": {
         "id": surface.key,
         "surface": surface.kind === "barPopout" ? "barPopout" : "edgePopout",
@@ -189,13 +184,11 @@ TestCase {
       "prev": null,
       "env": input.env,
       "tuning": PlacementEngine.tuning
-    });
+    };
+    const result = PlacementEngine.solve(solveInput);
     const held = surface.held || result.attach.edgeAway;
     const gaps = held ? root._detachedGaps(s, away, edgeName) : null;
     const bar = result.attach.barId === "" ? null : s.bars.find(b => b.id === result.attach.barId);
-    // :89: how much further from the screen edge the followed bar's outer
-    // edge lies than the popout's own bar's
-    const attachShift = barPopout ? bar.outer - own.outer : 0;
     // :158 (BarWindow.screenPlaced's estimate, barStartOn)
     const barStart = bar ? Fixtures.barStartOn(s.fixture, bar, true) : 0;
     // :159
@@ -238,19 +231,11 @@ TestCase {
       "start": root._side(s, away, startSide, bar?.ends?.start?.held ?? false),
       "end": root._side(s, away, endSide, bar?.ends?.end?.held ?? false)
     };
-    // The followed bar's pills at rest, along the screen
-    const pills = result.attach.pills;
-    // :250: detachedPush (BarsConfig.detachedPush,
-    // BarsConfig.qml:170-174, over windowsPast, ScreenEdgeManager.qml:500)
-    const gapOut = env.gapsOut[edgeName] ?? 0;
-    const windowsPast = bar ? Math.max(edgeOn(edgeName).reserved + gapOut - bar.frame, gapOut - bar.trim) : 0;
-    const detachedPush = bar && bar.kind === "none" ? windowsPast - env.connectorGap / 2 : 0;
     // Where the anchors' span lies (their host's coordinates, in screen px):
     // a bar popout's bar window, else the window past what's reserved (:221-222)
     const hs = barPopout ? barStart : params.start.reserved;
     const he = barPopout ? barStart + barLength : span - params.end.reserved;
     return {
-      "away": away,
       "params": params,
       "frame": SurfaceContext.sides(Object.assign({}, params, {
         "ends": result.ends,
@@ -258,18 +243,7 @@ TestCase {
       })),
       "hs": hs,
       "he": he,
-      "pills": pills,
-      "detachedPush": detachedPush,
-      "attachShift": attachShift,
-      // :262-267
-      "extras": {
-        "frameLine": bar ? bar.frame + zone(bar.edgeName) : edgeOn(edgeName).frame + zone(edgeName),
-        "reserved": edgeOn(edgeName).reserved + zone(edgeName),
-        "ownBar": bar ?? edgeOn(edgeName).inner,
-        "across": gaps?.across ?? 0,
-        "menuZone": zone(edgeName),
-        "detached": result.attach.detached
-      }
+      "solveInput": solveInput
     };
   }
 
@@ -277,22 +251,6 @@ TestCase {
   // half the content's length on)
   function _alignedAt(p, anchor) {
     return anchor === "start" ? p.hs : anchor === "centre" ? (p.hs + p.he) / 2 - root.contentLength / 2 : p.he - root.contentLength;
-  }
-
-  // The box `p` (from _inputs) is placed in at `anchor`
-  function _layoutAt(p, anchor) {
-    const aligned = root._alignedAt(p, anchor);
-    // :240
-    const joins = SurfaceContext.joinsOf(p.frame, aligned, root.contentLength, p.params.gap);
-    return SurfaceContext.layout(p.frame, Object.assign({}, p.params, p.extras, {
-      "pills": p.pills,
-      "centre": aligned + root.contentLength / 2,
-      "aligned": aligned,
-      "length": root.contentLength,
-      "startJoined": joins.startJoined,
-      "endJoined": joins.endJoined,
-      "detachedPush": p.detachedPush
-    }));
   }
 
   // A record as a string, its keys sorted at every depth (a key valued
@@ -314,104 +272,6 @@ TestCase {
     return JSON.stringify(root._sorted(fields));
   }
 
-  // The footprint of the surface's box on the screen, as AttachedSurface
-  // makes it (:266-267, 285, 297-298, 328) over the values EdgeSurface binds
-  // (EdgeSurface.qml:35-48, 69-70, 87-88), at the origin EdgePopout puts it
-  // (EdgePopout.qml:81, 178, 472, 558-559). A bar popout's host offsets by
-  // its bar window's origin (BarPopouts.qml:56, 262, 271, 401, 441-466): the
-  // same value while that window lies at its bar's outer edge and the bar's
-  // frame is outer + depth (BarStacks._frameOf: every bar but a solid one
-  // with the border on, which no fixture has)
-  function _footprint(s, p, layout, edgeName) {
-    const env = s.env;
-    const frame = p.frame;
-    const cornerRadius = Math.max(0, env.radius - env.borderWidth / 2);
-    // detachedOffset: the hosts' slideDistance (EdgePopout.qml:96, BarPopouts.qml:267)
-    const detachedOffset = layout.slidesFromEdge ? SurfaceContext.slideDistanceOf(layout) : 0;
-    const base = {
-      "edge": p.params.edge,
-      "boxAlong": layout.end - layout.start,
-      "boxDepth": root.boxDepth,
-      "strokeWidth": env.borderWidth,
-      "filletRadius": env.radius,
-      "attachFilletRadius": env.radius,
-      "startAttachFilletRadius": frame.startEnd.fillet,
-      "endAttachFilletRadius": frame.endEnd.fillet,
-      "startCornerRadius": cornerRadius,
-      "endCornerRadius": cornerRadius,
-      "connectorGap": env.connectorGap,
-      "startJoined": layout.startJoined,
-      "endJoined": layout.endJoined,
-      "startFlush": layout.startFlush,
-      "endFlush": layout.endFlush,
-      "detached": layout.detached,
-      "detachedOffset": detachedOffset,
-      "backfill": layout.backfill,
-      "straight": layout.straight
-    };
-    // AttachedSurface._spec (:258-265): no submenu
-    const spec = Object.assign({}, base, {
-      "flushStartThrough": true,
-      "flushEndThrough": true,
-      "straightJoins": false,
-      "startStraightJoin": frame.startEnd.straight,
-      "endStraightJoin": frame.endEnd.straight,
-      "joinBackfill": 0
-    });
-    const natural = SurfaceOutline.metrics(base);
-    const m = SurfaceOutline.withBoxStart(spec, SurfaceOutline.metrics(spec), natural.naturalBoxStart);
-    const vertical = edgeName === "left" || edgeName === "right";
-    const w = vertical ? m.depth : natural.alongLength;
-    const h = vertical ? natural.alongLength : m.depth;
-    // From its own screen edge: the window's attach edge (EdgePopout.qml:81, 472;
-    // a bar popout's attachAt is its followed bar's outer + attachFromBar)
-    const near = layout.attachAt - layout.backfill - detachedOffset;
-    const origins = {
-      "top": {
-        "x": layout.surfaceStart,
-        "y": near
-      },
-      "left": {
-        "x": near,
-        "y": layout.surfaceStart
-      },
-      "bottom": {
-        "x": layout.surfaceStart,
-        "y": s.screen.height - near - h
-      },
-      "right": {
-        "x": s.screen.width - near - w,
-        "y": layout.surfaceStart
-      }
-    };
-    return PopoutGeometry.offset(SurfaceOutline.footprint(spec, m, w, h), origins[edgeName]);
-  }
-
-  // The room along the edge and across it that the host placing `surface`
-  // takes today, over the scene's own frame (`p`, _inputs) and the box `layout`
-  // (_layoutAt): a bar popout's is BarPopouts._screenLength and
-  // _screenDepth less `contentFromBar` (:502-508, 526-532: the screen between
-  // frame lines, across from the own bar's outer edge); an edge popout's and
-  // an edge menu's is EdgePopout.maxBoxLength (:315-321) and the screen less
-  // what the far edge reserves and where the box attaches (:502-504)
-  function _room(s, surface, p, layout, edgeName, contentFromBar) {
-    const vertical = edgeName === "left" || edgeName === "right";
-    const across = vertical ? s.screen.width : s.screen.height;
-    const far = root._side(s, p.away, ScreenEdge.name(ScreenEdge.opposite(ScreenEdge.fromName(edgeName))), false);
-    if (surface.kind === "barPopout")
-      return {
-        "along": p.params.span - p.params.start.frame - p.params.end.frame,
-        "across": across - far.frame - surface.bar.outer - contentFromBar
-      };
-    const start = layout.startJoined ? p.frame.joinStart : p.frame.startLimit;
-    const end = layout.endJoined ? p.frame.joinEnd : p.frame.endLimit;
-    const atIsland = p.params.bar?.island && p.pills.length > 0;
-    return {
-      "along": atIsland ? Math.min(end, p.frame.islandEnd) - Math.max(start, p.frame.islandStart) : end - start,
-      "across": across - far.reserved - layout.attachAt
-    };
-  }
-
   // Every group's cases of one scene (fixture) into `all`
   function _addScene(all, fixtureName, s) {
     _surfaces(s).forEach(surface => surface.edgeNames.forEach(edgeName => {
@@ -419,19 +279,32 @@ TestCase {
         const frame = p.frame;
         Fixtures.anchorKinds.forEach(anchor => {
           const key = `${fixtureName}/${surface.key}/${edgeName}/${anchor}`;
-          const layout = _layoutAt(p, anchor);
-          const contentFrom = SurfaceContext.contentFrom(Object.assign({}, p.params, {
-            "pills": p.pills,
-            "centre": root._alignedAt(p, anchor) + root.contentLength / 2,
-            "detachedPush": p.detachedPush
+          // What solve answers for the request with content, the box's centre at
+          // the anchor's point
+          const request = p.solveInput.request;
+          const result = PlacementEngine.solve(Object.assign({}, p.solveInput, {
+            "request": Object.assign({}, request, {
+              "anchor": Object.assign({}, request.anchor, {
+                "kind": "centre",
+                "at": root._alignedAt(p, anchor) + root.contentLength / 2
+              }),
+              "content": {
+                "length": root.contentLength,
+                "depth": root.boxDepth
+              }
+            })
           }));
+          const layout = result.box;
           all.ends[key] = _record({
             "start": frame.startEnd,
             "end": frame.endEnd,
             "wallStart": frame.wallStart,
             "wallEnd": frame.wallEnd
           });
-          all.room[key] = _record(_room(s, surface, p, layout, edgeName, contentFrom + p.attachShift));
+          all.room[key] = _record({
+            "along": result.room.along,
+            "across": result.room.across
+          });
           all.box[key] = _record({
             "mode": layout.mode,
             "start": layout.start,
@@ -456,13 +329,13 @@ TestCase {
           });
           all.slideEdge[key] = _record({
             "slidesFromEdge": layout.slidesFromEdge,
-            "slideDistance": SurfaceContext.slideDistanceOf(layout)
+            "slideDistance": result.slideDistance
           });
           // A joined end running into a pill bar's stub isn't recorded: its
           // straight join also reads the pill bar's drawn groups
           const pillJoined = (layout.startJoined && frame.startEnd.sink === "pillBar") || (layout.endJoined && frame.endEnd.sink === "pillBar");
           if (!pillJoined)
-            all.footprint[key] = _record(_footprint(s, p, layout, edgeName));
+            all.footprint[key] = _record(result.footprint);
         });
       }));
   }
