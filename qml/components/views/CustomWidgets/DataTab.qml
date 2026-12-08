@@ -84,7 +84,7 @@ ColumnLayout {
     visible: !root.dirty
 
     SettingsLink {
-      page: "BarEditor"
+      page: "Layouts:bar"
       text: I18n.tr("Put it on a bar")
       icon: "toolbar"
     }

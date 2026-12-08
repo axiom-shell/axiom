@@ -67,7 +67,7 @@ QtObject {
   }
 
   // Shows the bar's settings at a Bar field (`key`, a Bar definition key:
-  // a page link's "BarEditor:<key>", OverlayManager.followPageLink; ""
+  // a page link's "Layouts:bar:<key>", OverlayManager.followPageLink; ""
   // keeps the tab), on a bar: the first while none is selected
   function showBarField(key) {
     if (root.selectedBar() === null && (root.localConfig?.length ?? 0) > 0)

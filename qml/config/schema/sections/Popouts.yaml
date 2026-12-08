@@ -3,7 +3,7 @@
 x-scope: look
 type: object
 x-category: Overlay & Popouts
-x-links: [BarEditor]
+x-links: [Layouts:bar]
 title: Popouts
 description: Shared by bar popouts and screen-edge popouts.
 additionalProperties: false

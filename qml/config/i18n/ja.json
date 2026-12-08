@@ -3003,7 +3003,6 @@
     "Show markup as typed instead of drawing it.": "",
     "The config file's format: 2. A file without it is format 1, which axiom converts once.": "",
     "In grid units (4 to a card).": "",
-    "How every bar draws its widgets. A bar can override any of these in the bar editor.": "",
     "Expensive: redraws the blur every frame.": "",
     "While the pointer is on the OSD, nothing under it moves.": "",
     "Random shows every wallpaper once before repeating.": "",
@@ -3055,7 +3054,6 @@
     "The Claude Code logins the usage widgets report on.": "",
     "A GUI app started from a terminal takes its place until it closes.": "",
     "Dimming, locking, turning screens off and suspending when you step away.": "",
-    "Sizing outside the bars. Each bar has its own, in the bar editor.": "",
     "X11 apps draw at native resolution on scaled monitors.": "",
     "How axiom sets up your compositor.": "",
     "Its name as its notifications show it, or its desktop entry.": "",
@@ -4724,6 +4722,8 @@
     "Copy this bar": "",
     "Remove this bar": "",
     "New bar": "",
-    "No bars yet": ""
+    "No bars yet": "",
+    "Sizing outside the bars. Each bar has its own, in Layouts.": "",
+    "How every bar draws its widgets. A bar can override any of these in its bar's settings in Layouts.": ""
   }
 }

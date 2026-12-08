@@ -255,8 +255,9 @@ QtObject {
   // -- Links to a page (`x-link`'s and `x-links`' `page`) --
 
   // A page link is a view type ("Themes"), or the layouts editor on what it
-  // edits ("Layouts:lockscreen", "Layouts:greeter", "Layouts:desktop").
-  // I18n.tr("Lock screen") I18n.tr("Login screen") I18n.tr("Desktop")
+  // edits ("Layouts:lockscreen", "Layouts:greeter", "Layouts:desktop",
+  // "Layouts:bar").
+  // I18n.tr("Lock screen") I18n.tr("Login screen") I18n.tr("Desktop") I18n.tr("Bars")
   readonly property var _linkTargets: ({
       "lockscreen": {
         "label": "Lock screen",
@@ -269,17 +270,21 @@ QtObject {
       "desktop": {
         "label": "Desktop",
         "icon": "desktop_windows"
+      },
+      "bar": {
+        "label": "Bars",
+        "icon": "toolbar"
       }
     })
 
   // What a page link leads to inside its page: one the layouts editor
-  // edits ("Layouts:lockscreen"), a bar's own setting in the bar editor
-  // ("BarEditor:<Bar key>", its schema title: Bar settings open on the tab holding it),
+  // edits ("Layouts:lockscreen"), a bar's own setting in Layouts
+  // ("Layouts:bar:<Bar key>", its schema title: Bar settings open on the tab holding it),
   // or one custom widget ("CustomWidgets:<id>", followed in followPageLink)
   function _linkTarget(link) {
     const parts = link.split(":");
-    if (parts[0] === "BarEditor" && parts[1]) {
-      const field = ConfigManager.configSchema?.definitions?.Bar?.properties?.[parts[1]];
+    if (parts[0] === "Layouts" && parts[1] === "bar" && parts[2]) {
+      const field = ConfigManager.configSchema?.definitions?.Bar?.properties?.[parts[2]];
       return field ? {
         "label": field.title,
         "icon": "tune"
@@ -318,7 +323,14 @@ QtObject {
   function followPageLink(link) {
     const page = link.split(":")[0];
     const target = link.split(":")[1] ?? "";
-    if (page === "CustomWidgets" && target !== "") {
+    if (page === "Layouts" && target === "bar") {
+      root.loadLayouts();
+      BarManager.showBarField(link.split(":")[2] ?? "");
+      root.editBar(BarManager.selectedBarIndex);
+      root.openEditedDetail();
+      if (root.layoutsPage.detailShown)
+        root.layoutsPage.openInspector("bar");
+    } else if (page === "CustomWidgets" && target !== "") {
       CustomWidgetsManager.editor.ensureLoaded();
       CustomWidgetsManager.page.openDetail(target, null);
     } else if (page === "Layouts" && target !== "") {
