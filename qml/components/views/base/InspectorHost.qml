@@ -14,8 +14,10 @@ import qs.components.reusable
 // handed its keys back by `returnKeys`), the keys given to the sheet when a
 // user opens a settings key (`focusSheet()`, and on its own for a key other
 // than the selection's), the selection's key dropped once nothing is
-// selected, and a shown key closed once `bodies` stops holding it. The sheet takes its `title`, `icon`, `scrollKey`, `anchorRect`,
-// `maxWidth` and tabs (`tabModel`, `tabIndex`, `tabMarked`, `tabClicked`) from here, its body from `bodies` by key. z 1: above the work
+// selected, and a shown key closed once `bodies` stops holding it. The sheet
+// takes its `title`, `icon`, `scrollKey`, `anchorRect`, `maxWidth` and tabs
+// (`tabModel`, `tabIndex`, `tabMarked`) from here, and passes a tab's click up
+// (`tabClicked`); its body comes from `bodies` by key. z 1: above the work
 // surface's row, below the drag ghost (GridDragLayer, z 10), so a module
 // carried from a library shows over the sheet.
 Item {

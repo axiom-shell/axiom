@@ -63,10 +63,14 @@ QtObject {
     root.panelTab = index;
   }
 
-  // Shows the tab holding a Bar field (`key`, a Bar definition key: a
-  // page link's "BarEditor:<key>", OverlayManager.followPageLink)
+  // Shows the bar's settings at a Bar field (`key`, a Bar definition key:
+  // a page link's "BarEditor:<key>", OverlayManager.followPageLink; ""
+  // keeps the tab), on a bar: the first while none is selected
   function showBarField(key) {
-    root.selectPanelTab(BarsConfig.editorTabOf(key));
+    if (root.selectedBar() === null && (root.localConfig?.length ?? 0) > 0)
+      root.selectBar(0);
+    if (key !== "")
+      root.selectPanelTab(BarsConfig.editorTabOf(key));
   }
 
   // One bar run through the bar model alone in its config, with no gathered

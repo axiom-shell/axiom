@@ -24,7 +24,8 @@ TitledCard {
   // Tab indices with unsaved edits (a dot after their label)
   property var tabMarked: []
   // Fixed content above the tabs, scrolling inside past `pinnedShare` of the
-  // pane's height
+  // room under the pane's header (its edge taken off): at 1 it takes all of
+  // it, leaving none for tabs, a toolbar or the body
   property alias pinned: pinnedArea.content
   property real pinnedShare: 0.4
   // "" | "none" | "select" | "results"
@@ -46,12 +47,12 @@ TitledCard {
     PinnedList {
       id: pinnedArea
       Layout.fillWidth: true
-      shareOf: root
-      maxShare: root.pinnedShare
+      maxHeight: Math.round(Math.max(0, root.extrasMaxHeight - pinnedEdge.height - Widget.spacing / 2) * root.pinnedShare)
       // Never hidden (its rows would all read hidden and it would stay so)
     },
     // The pinned area's edge, drawn only while its list is cut
     StyledSeparator {
+      id: pinnedEdge
       objectName: "pinnedEdge"
       Layout.fillWidth: true
       Layout.topMargin: -Widget.spacing / 2

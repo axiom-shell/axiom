@@ -312,8 +312,7 @@ QtObject {
       root.loadLayouts();
       root.layoutsPage.openDetail(target, null);
     } else if (page === "BarEditor") {
-      if (target !== "")
-        BarManager.showBarField(target);
+      BarManager.showBarField(target);
       BarManager.page.openInspector("bar");
     }
     ShellManager.followLink(link.split(":")[0]);

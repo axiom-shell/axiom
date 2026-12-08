@@ -13,7 +13,7 @@ import qs.components.views.Settings
 // tabs, with a dot on one holding unsaved fields, are the sheet's): its own
 // groups, generated from the schema's Bar definition, and its style (the Bar
 // style block, BarStyle's groups, each shared or its own). Only the shown
-// tab's groups are built. Save and Discard are the Widgets board's (they
+// tab's groups are built. Save and Discard are the board's (they
 // cover the bar's settings and its widgets). The tab is BarManager.panelTab,
 // kept while the page is rebuilt. The form reads lookOf so x-showIf sees what
 // the bar draws (BarsConfig.lookOf), even from a group it doesn't override.
@@ -39,11 +39,11 @@ ColumnLayout {
   // I18n.tr("Accents") I18n.tr("Shadow")
 
   // A ColumnLayout's Repeater re-runs its model on every draft edit:
-  // `hasEntry` keeps the model the same while one is selected
+  // `hasBar` keeps the model the same while one is selected
   Repeater {
     model: root.hasBar ? root.fieldGroups : []
 
-    // Each group streamed in (StreamedLoader) as the page opens
+    // Each group streamed in (StreamedLoader) as the sheet opens
     delegate: StreamedLoader {
       id: groupLoader
       required property var modelData

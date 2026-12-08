@@ -42,7 +42,6 @@ ColumnLayout {
 
   spacing: Style.cardGap
 
-  // A new form per widget (KeyedLoader)
   KeyedLoader {
     id: editorLoader
     Layout.fillWidth: true
