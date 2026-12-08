@@ -147,8 +147,7 @@
   "qml/components/surfaces/menu/FreeMenu.qml": {
     "facade-only": [
       "_free:SurfaceContext",
-      "place:FreeMenuPlace",
-      "spot:FreeMenuPlace"
+      "place:FreeMenuPlace"
     ]
   },
   "qml/components/surfaces/menu/IntegratedEdgeMenu.qml": {
@@ -193,11 +192,6 @@
   "qml/services/ui/BlurManager.qml": {
     "facade-only": [
       "backsOn:BackingRule"
-    ]
-  },
-  "qml/services/ui/MenuManager.qml": {
-    "facade-only": [
-      "storePosition:FreeMenuPlace"
     ]
   },
   "qml/services/ui/ScreenEdgeManager.qml": {

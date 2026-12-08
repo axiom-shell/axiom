@@ -4,8 +4,6 @@ import QtQuick
 // Where a free menu's box goes on its screen (surfaces/menu/FreeMenu),
 // and the side its slide comes in from. Pure: the host passes the screen,
 // what's kept clear at each edge, the box, what opened it and its anchor.
-// Also which spot it takes over its anchor (a drag, a pop-out, the
-// session's).
 QtObject {
   id: root
 
@@ -24,7 +22,7 @@ QtObject {
   //   anchor          its freeAnchor: { at: centre | cursor | point, x, y
   //                   (point: the box's centre, % of the screen) }
   //   cursor          { x, y } on this screen, or null (unknown)
-  //   spot            { x, y }: the box's top-left asked for (spot()),
+  //   spot            { x, y }: the box's top-left asked for (MenuHosting.spot),
   //                   or null
   // With a spot it goes there, clamped. Opened by a widget it sits at that widget: centred on it along its
   // bar's edge, flush with what's kept clear there, and slides from that
@@ -82,47 +80,5 @@ QtObject {
       if (distances[i] < distances[best])
         best = i;
     return root._edges[best];
-  }
-
-  // The spot its box takes over its anchor (place()'s `spot`): { x, y },
-  // its top-left in px on its screen, or null (opener or anchor). `p`:
-  //   dragged      where it was dragged to since it opened, or null
-  //   popOut       the docked box's spot it popped out at
-  //                (MenuManager.poppedOut: { screen, x, y }), or null
-  //   fromWidget   opened by a bar widget (its popout, a Button)
-  //   session      its session spot (MenuManager.positions:
-  //                { screen, x, y, anchor }), or null
-  //   screen       its screen's name
-  //   anchor       its freeAnchor
-  //   draggable    its `draggable`
-  // A drag wins, then a pop-out. Opened by a widget it goes to the
-  // widget. Else its session spot, while it's draggable, on its screen
-  // (dropped once that screen is gone or the menu moved) and its anchor
-  // is still the one it was dragged from (a changed freeAnchor drops it).
-  function spot(p) {
-    if (p.dragged)
-      return {
-        "x": p.dragged.x,
-        "y": p.dragged.y
-      };
-    if (p.popOut && p.popOut.screen === p.screen)
-      return {
-        "x": p.popOut.x,
-        "y": p.popOut.y
-      };
-    if (p.fromWidget)
-      return null;
-    const session = p.session ?? null;
-    if (!session || !p.draggable || session.screen !== p.screen || session.anchor !== root.anchorKey(p.anchor))
-      return null;
-    return {
-      "x": session.x,
-      "y": session.y
-    };
-  }
-
-  // A freeAnchor as a session spot keeps it (spot()'s `anchor` check)
-  function anchorKey(anchor) {
-    return JSON.stringify(anchor ?? null);
   }
 }

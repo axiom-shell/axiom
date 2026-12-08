@@ -265,4 +265,89 @@ TestCase {
       "configured": "DP-1"
     }), "", "at a widget: the free host shows nothing");
   }
+
+  function spotParams(extra) {
+    return Object.assign({
+      "dragged": null,
+      "popOut": null,
+      "fromWidget": false,
+      "session": null,
+      "screen": "DP-1",
+      "anchor": {
+        "at": "centre",
+        "x": 50,
+        "y": 50
+      },
+      "draggable": true
+    }, extra);
+  }
+
+  function session(extra) {
+    return Object.assign({
+      "screen": "DP-1",
+      "x": 40,
+      "y": 60,
+      "anchor": MenuHosting.anchorKey({
+        "at": "centre",
+        "x": 50,
+        "y": 50
+      })
+    }, extra);
+  }
+
+  function test_spot_choice() {
+    compare(MenuHosting.spot(spotParams({})), null, "nothing: its anchor");
+    compare(MenuHosting.spot(spotParams({
+      "session": session({})
+    })), {
+      "x": 40,
+      "y": 60
+    }, "a bind or IPC open: its session spot");
+    compare(MenuHosting.spot(spotParams({
+      "session": session({}),
+      "fromWidget": true
+    })), null, "a widget's open: at the widget");
+    compare(MenuHosting.spot(spotParams({
+      "session": session({}),
+      "fromWidget": true,
+      "dragged": {
+        "x": 5,
+        "y": 6
+      }
+    })), {
+      "x": 5,
+      "y": 6
+    }, "dragged since it opened: where it was dragged");
+    compare(MenuHosting.spot(spotParams({
+      "session": session({}),
+      "popOut": {
+        "screen": "DP-1",
+        "x": 7,
+        "y": 8
+      }
+    })), {
+      "x": 7,
+      "y": 8
+    }, "popped out: the docked box's spot");
+  }
+
+  function test_session_spot_dropped() {
+    compare(MenuHosting.spot(spotParams({
+      "session": session({
+        "screen": "HDMI-A-1"
+      })
+    })), null, "its screen is gone (or the menu moved screens)");
+    compare(MenuHosting.spot(spotParams({
+      "session": session({}),
+      "anchor": {
+        "at": "point",
+        "x": 50,
+        "y": 50
+      }
+    })), null, "its freeAnchor changed");
+    compare(MenuHosting.spot(spotParams({
+      "session": session({}),
+      "draggable": false
+    })), null, "no longer draggable");
+  }
 }

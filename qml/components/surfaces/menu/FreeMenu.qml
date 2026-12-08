@@ -133,8 +133,8 @@ PopoutWrapperBase {
   }
 
   // The spot it takes over its anchor: where it was dragged, else its
-  // session spot when opened on its own (FreeMenuPlace.spot)
-  readonly property var spot: FreeMenuPlace.spot({
+  // session spot when opened on its own (MenuHosting.spot)
+  readonly property var spot: MenuHosting.spot({
     "dragged": root._dragged,
     "popOut": root.poppedOut,
     "fromWidget": root._fromWidget,
