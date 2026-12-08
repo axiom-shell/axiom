@@ -224,8 +224,8 @@ Item {
       list.positionViewAtIndex(row, ListView.Contain);
       list.forceLayout();
     }
-    const block = list.itemAtIndex(row) as RowDelegate;
-    const tile = block?.tileRow?.repeater.itemAt(root._rows[row].ids.indexOf(id)) ?? null;
+    const delegate = list.itemAtIndex(row) as RowDelegate;
+    const tile = delegate?.tileBlock?.repeater.itemAt(root._rows[row].ids.indexOf(id)) ?? null;
     if (tile) {
       // As NoteEditor._scrollToVisible: the tile, not its whole block, in view
       const top = tile.mapToItem(list.contentItem, 0, 0).y;
@@ -249,7 +249,7 @@ Item {
     list.positionViewAtIndex(at, ListView.Beginning);
   }
 
-  // A row of the list: a section's row or a row of its tiles
+  // A row of the list: a section's row or the block of its tiles
   component RowDelegate: Item {
     id: row
 
@@ -257,8 +257,8 @@ Item {
     readonly property bool isSection: row.modelData.kind === "section"
     // The section the row is of (read live: a fold changes it, not the row's key)
     readonly property var section: root.sections.find(s => s.id === row.modelData.section) ?? ({})
-    // The row of tiles, once built (null on a section row)
-    readonly property TileRow tileRow: row.isSection ? null : body.item as TileRow
+    // The block of tiles, once built (null on a section row)
+    readonly property TileBlock tileBlock: row.isSection ? null : body.item as TileBlock
 
     width: ListView.view.width
     height: ((body.item as Item)?.implicitHeight ?? 0) + 2 * Style.focusWidth
@@ -269,7 +269,7 @@ Item {
       x: Style.focusWidth
       y: Style.focusWidth
       width: root._rowWidth
-      sourceComponent: row.isSection ? sectionRowComponent : tileRowComponent
+      sourceComponent: row.isSection ? sectionRowComponent : tileBlockComponent
     }
 
     Component {
@@ -309,9 +309,9 @@ Item {
     }
 
     Component {
-      id: tileRowComponent
+      id: tileBlockComponent
 
-      TileRow {
+      TileBlock {
         ids: row.modelData.ids
         targetKind: row.modelData.section
         look: row.modelData.look
@@ -320,7 +320,7 @@ Item {
   }
 
   // A wrapping block of tiles, `ids` in order
-  component TileRow: FlowDropTarget {
+  component TileBlock: FlowDropTarget {
     id: tiles
 
     required property var ids
