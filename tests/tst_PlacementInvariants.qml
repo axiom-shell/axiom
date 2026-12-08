@@ -615,7 +615,7 @@ TestCase {
     if (!request.content && (toast || free))
       paths.push("slideEdge");
     if (free)
-      paths.push("room", "frameLine");
+      paths.push("room", "frameLine", "frame");
     return paths;
   }
 

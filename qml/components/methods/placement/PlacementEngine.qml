@@ -4,13 +4,13 @@ import QtQuick
 // Role: what lies on each edge of a screen and where a surface that grows out
 // of one goes (pure). Owners: ScreenEdgeManager; adapter: EdgePlacement.
 //
-// Inputs: `model` takes one screen's `state` (the bar model's records, the
-// menu and dock zones, what the compositor reported, the bars slid in,
-// fullscreen, the overlay) and `env` (the screen, border, margin, gaps and
-// what the compositor supports). `solve` takes one surface's `request` over
-// that scene, `drawn` its `solve` result, `motion` and where it is drawn
-// (`state`), `attachedAt` the edge a spot picker shows, the spot (0-1 from
-// the top left) and whether the surface floats.
+// Inputs: `model` takes one screen's `state` (the bar model's records, the menu
+// and dock zones, what the compositor reported, the bars slid in, fullscreen,
+// the overlay) and `env` (the screen, border, margin, gaps and what the
+// compositor supports). `solve` takes one surface's `request` over that scene
+// (a free menu's with its opener, cursor and spot), `drawn` its `solve` result,
+// `motion` and where it is drawn (`state`), `attachedAt` the edge a spot picker
+// shows, the spot (0-1 from the top left) and whether the surface floats.
 //
 // Stages: `model` answers the screen's scene: each edge's stack and bands
 // (each with the face an end meets there), what the bars and border leave on
@@ -32,12 +32,11 @@ import QtQuick
 //
 // Known gaps: no host reads the scene yet (queries go through `sceneOn`);
 // EdgePlacement reads `solve` and `drawn`'s join contacts, not its box; hosts
-// still call SurfaceContext, EdgeAttach, FreeMenuPlace and ToastMotion
-// directly (engines-baseline.json), and SurfaceRest's gaps twin
-// ScreenEdgeManager's. `prev` and the fullscreen latch stay the hosts'
-// (`solve` reads neither); a free menu's opener, cursor and spot, a toast's
-// gap and slide override, and an end-anchored side box beside another
-// program's bar (it runs off the screen) are not solved yet.
+// still call SurfaceContext, EdgeAttach, FreeMenuPlace and ToastMotion directly
+// (engines-baseline.json), and SurfaceRest's gaps twin ScreenEdgeManager's.
+// `prev` and the fullscreen latch stay the hosts' (`solve` reads neither); a
+// toast's gap and slide override and an end-anchored side box beside another
+// program's bar (off the screen) are not solved yet.
 QtObject {
   id: root
 
@@ -90,6 +89,7 @@ QtObject {
           "slideDistance": "SurfaceContext.slideDistanceOf",
           "rules": "SurfaceRest.surfaceRestOf",
           "frameLine": "SurfaceContext.boxParamsOf",
+          "frame": "SurfaceContext.surfaceFrameOf",
           "screen": "SurfaceRest.surfaceRestOf",
           "problems": "SurfaceRest.surfaceRestOf"
         }

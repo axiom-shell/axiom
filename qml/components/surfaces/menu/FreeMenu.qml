@@ -171,7 +171,7 @@ PopoutWrapperBase {
   // ...that edge, kept once shown: its box growing past its middle
   // mustn't turn its shape round
   property ClosedLatch _slideFrom: ClosedLatch {
-    source: ScreenEdge.fromName(root.place.slideFrom)
+    source: ScreenEdge.fromName(root.place.slideEdge)
     closed: !root._shown
   }
   readonly property int slideEdge: root._slideFrom.value ?? ScreenEdge.Top

@@ -12,7 +12,7 @@ QtObject {
   readonly property var _edges: ["top", "bottom", "left", "right"]
 
   // Its box's top-left on the screen, and the screen edge it slides in
-  // from: { x, y, slideFrom } (slideFrom an edge name). `p`:
+  // from: { x, y, slideEdge } (slideEdge an edge name). `p`:
   //   width, height   the screen's size
   //   insets          { top, bottom, left, right }: px kept clear from
   //                   each screen edge (what's reserved there, the gap
@@ -42,7 +42,7 @@ QtObject {
     const left = insets.left, top = insets.top;
     const right = p.width - insets.right, bottom = p.height - insets.bottom;
     let cx = (left + right) / 2, cy = (top + bottom) / 2;
-    let slideFrom = "";
+    let slideEdge = "";
     if (p.spot) {
       cx = p.spot.x + box.width / 2;
       cy = p.spot.y + box.height / 2;
@@ -55,7 +55,7 @@ QtObject {
         cx = opener.x + opener.width / 2;
         cy = opener.edge === "top" ? top + box.height / 2 : bottom - box.height / 2;
       }
-      slideFrom = opener.edge;
+      slideEdge = opener.edge;
     } else if (anchor.at === "cursor" && p.cursor) {
       cx = p.cursor.x;
       cy = p.cursor.y;
@@ -69,7 +69,7 @@ QtObject {
     return {
       "x": x,
       "y": y,
-      "slideFrom": slideFrom !== "" ? slideFrom : root.nearestEdge(x + box.width / 2, y + box.height / 2, p.width, p.height)
+      "slideEdge": slideEdge !== "" ? slideEdge : root.nearestEdge(x + box.width / 2, y + box.height / 2, p.width, p.height)
     };
   }
 

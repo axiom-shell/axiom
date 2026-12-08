@@ -5,36 +5,36 @@ import qs.components.methods
 // One surface at rest on a screen's scene (pure): PlacementEngine.solve's
 // stage file. `surfaceRestOf` answers `{ attach, ends, room, box, outline,
 // reach, window, footprint, slots, slideEdge, slideDistance, rules,
-// problems, frameLine, screen }`.
-// `request` is `{ id, surface, screenName, edgeName, anchor: { kind, at,
-// barId }, content, follow, detached, origin }` (`prev` is not read yet);
+// problems, frameLine, frame, screen }`.
+// `request` is `{ id, surface, screenName, edgeName, anchor: { kind, at, barId,
+// x, y }, content, follow, detached, origin, opener, cursor, spot }`;
 // `anchor.kind` names which point of the box lies at `anchor.at`, screen px
-// along the edge: its `start`, `centre` or `end`; `origin` `{ x, y, known }`
-// is the layer's, screen px.
-// `attach` the bar it follows, whether it is detached and `mode` (how the
-// box grows from its bar: null without a box), `ends` `{ start, end }` what
-// each end does, `room` `{ along, across, rule }` what the box may fill
-// whatever its content (`roomIgnoresContent`), `box` its box (null without
-// `content`: `layout`'s answer in screen px, held and detached ones too,
-// with `near`, `far`, `x`, `y`, `width` and `height` its rect on the screen),
-// `outline` what chrome draws round it (`{ edgeName, box, ends, radius,
-// detached }`), `slideEdge` the screen edge it slides in from `{ edgeName }`
-// and `slideDistance` how far back from its attach edge its window's edge
-// lies (null for a free menu), `reach` (`reachCoversGap`) the rect from the
-// screen edge to a detached box's near side, null attached, `window` its
-// layer window `{ anchors, margins, size, exclusion, rule }` (whole px),
-// `footprint` what it covers (rects on the screen; `problems` holds
-// `originEstimated` where the layer's origin isn't known), `slots` a toast's
-// slot `{ [id]: rect }` in popouts' area (its box), `rules` `{ box, ends,
-// slide }` the rule that decided its box (`anchorWithinRoom` where the room
-// its content reaches at its anchor capped it), what its ends met over a
-// fullscreen window (`edgesBareOverFullscreen`) and how it slides, `frameLine`
-// the line across it used, `screen` the screen's `{ name, width, height }`.
-// Over a fullscreen window an edge popout, edge menu, free menu, OSD,
-// launcher or toast is placed on a bare scene (every edge without bars,
-// zones or border, windows keeping the island gaps), held. A free menu has
-// no edge: it runs none of the edge stages, its box is FreeMenuPlace's over
-// the work area less every shown bar's line plus the gap, its ends are free.
+// along the edge: its `start`, `centre` or `end` (a free menu's `centre`,
+// `cursor` or `point` at `x`/`y` %); `origin` `{ x, y, known }` the layer's.
+// `attach` the bar it follows, whether it is detached and `mode` (how the box
+// grows from its bar: null without a box), `ends` `{ start, end }` what each
+// end does, `room` `{ along, across, rule }` what the box may fill whatever its
+// content (`roomIgnoresContent`), `box` its box (null without `content`:
+// `layout`'s answer in screen px, held and detached ones too, with `near`,
+// `far`, `x`, `y`, `width` and `height` its rect on the screen), `outline` what
+// chrome draws round it (`{ edgeName, box, ends, radius, detached }`),
+// `slideEdge` the screen edge it slides in from `{ edgeName }` and
+// `slideDistance` how far back from its attach edge its window's edge lies
+// (null for a free menu), `reach` (`reachCoversGap`) the rect from the screen
+// edge to a detached box's near side, null attached, `window` its layer window
+// `{ anchors, margins, size, exclusion, rule }` (whole px), `footprint` what it
+// covers (rects on the screen; `problems` holds `originEstimated` where the
+// layer's origin isn't known), `slots` a toast's slot `{ [id]: rect }` in
+// popouts' area (its box), `rules` `{ box, ends, slide }` the rule that decided
+// its box (`anchorWithinRoom` where the room its content reaches at its anchor
+// capped it), what its ends met over a fullscreen window
+// (`edgesBareOverFullscreen`) and how it slides, `frameLine` the line across it
+// used, `frame` its `sides()`, `screen` the screen's `{ name, width, height }`.
+// Over a fullscreen window an edge popout, edge menu, free menu, OSD, launcher
+// or toast is placed on a bare scene (every edge without bars, zones or border,
+// windows keeping the island gaps), held. A free menu has no edge: it runs none
+// of the edge stages, its box is FreeMenuPlace's over the work area less every
+// shown bar's line plus the gap, its ends are free and its `frame` null.
 // The stages run on one record, each from the keys before it: bare scene,
 // attach, ends, held, gaps, detachedPush, dockZone, params, frame, room,
 // joins, length, ends and frame at that length (boxEndsOf), box (a toast's:
@@ -83,7 +83,8 @@ QtObject {
       "rule": "detachedOnce"
     };
     s.ends = root._freeEndsOf(s);
-    s.box = SurfaceRects.freeMenuBoxOf(s);
+    s.freePlace = SurfaceRects.freeMenuPlaceOf(s);
+    s.box = s.freePlace?.box ?? null;
   }
 
   // An edge surface's stages up to its box (a toast's: its slot)
@@ -177,6 +178,7 @@ QtObject {
       },
       "problems": s.footprint?.problems ?? [],
       "frameLine": s.params?.frameLine ?? null,
+      "frame": s.frame ?? null,
       "screen": {
         "name": env.screen.name,
         "width": env.screen.width,
@@ -245,10 +247,10 @@ QtObject {
     };
   }
 
-  // The screen edge a surface slides in from, `{ edgeName }`: its own edge,
-  // a free menu's the one nearest its box (FreeMenuPlace.nearestEdge) and a
-  // toast's ToastMotion.slideEdge of its slot (null without a box for both).
-  // `input`: request, env, box
+  // The screen edge a surface slides in from, `{ edgeName }`: its own edge, a
+  // free menu's its place's (`freePlace.slideEdge`: its widget's edge, else the
+  // one nearest its box) and a toast's ToastMotion.slideEdge of its slot (null
+  // without a box for both). `input`: request, env, box, freePlace
   function slideEdgeOf(input) {
     const {
       request,
@@ -270,8 +272,8 @@ QtObject {
       return {
         "edgeName": request.edgeName
       };
-    return box ? {
-      "edgeName": FreeMenuPlace.nearestEdge(box.x + box.width / 2, box.y + box.height / 2, env.screen.width, env.screen.height)
+    return input.freePlace ? {
+      "edgeName": input.freePlace.slideEdge
     } : null;
   }
 
