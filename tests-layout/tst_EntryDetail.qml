@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Layouts
 import QtTest
 import qs.config
 import qs.components.content.base
@@ -49,6 +50,13 @@ TestCase {
           "marked": false
         }
       ]
+
+      // A Layout.fillWidth probe in the body (the gap and lane cases)
+      Item {
+        objectName: "bodyProbe"
+        Layout.fillWidth: true
+        implicitHeight: 20
+      }
     }
   }
 
@@ -59,6 +67,13 @@ TestCase {
       width: 400
       height: 300
       title: "Title"
+
+      // A Layout.fillWidth probe in the body (the gap and lane cases)
+      Item {
+        objectName: "bodyProbe"
+        Layout.fillWidth: true
+        implicitHeight: 20
+      }
     }
   }
 
@@ -103,9 +118,9 @@ TestCase {
     return null;
   }
 
-  function make() {
+  function make(props) {
     harness.configure({});
-    const detail = createTemporaryObject(detailComp, root);
+    const detail = createTemporaryObject(detailComp, root, props ?? {});
     verify(detail);
     pickSpy.clear();
     pickSpy.target = detail;
@@ -184,6 +199,47 @@ TestCase {
     verify(titleOf(plain) && titleOf(empty));
     compare(headerOf(empty).height, headerOf(plain).height, "header height");
     compare(titleOf(empty).mapToItem(empty, 0, 0).x, titleOf(plain).mapToItem(plain, 0, 0).x, "title x");
+  }
+
+  function probeIn(host) {
+    const probe = find(host, it => it.objectName === "bodyProbe");
+    verify(probe);
+    waitForRendering(host);
+    return probe;
+  }
+
+  function test_a_body_without_the_scroll_bar_reaches_the_header_end() {
+    const off = make({
+      "showScrollBar": false
+    });
+    const on = make();
+    const headerEnd = detail => {
+      const header = find(detail, it => it.extrasRoom !== undefined);
+      return header.mapToItem(detail, header.width, 0).x;
+    };
+    const probeEnd = detail => {
+      const probe = probeIn(detail);
+      return probe.mapToItem(detail, probe.width, 0).x;
+    };
+    compare(probeEnd(off), headerEnd(off), "no bar: the body reaches the header's end");
+    compare(probeEnd(on), headerEnd(on) - Widget.px(12), "the default keeps the bar's lane");
+  }
+
+  function test_a_pane_with_nothing_over_its_body_spaces_it_like_a_card() {
+    const detail = make();
+    const card = createTemporaryObject(cardComp, root);
+    compare(probeIn(detail).mapToItem(detail, 0, 0).y, probeIn(card).mapToItem(card, 0, 0).y);
+  }
+
+  function test_tabs_sit_one_gap_under_the_header() {
+    const detail = make({
+      "tabModel": ["A", "B"]
+    });
+    const card = createTemporaryObject(cardComp, root);
+    waitForRendering(detail);
+    const tabs = find(detail, it => it.tabs !== undefined && it.marked !== undefined);
+    verify(tabs, "the tab strip");
+    compare(tabs.mapToItem(detail, 0, 0).y, probeIn(card).mapToItem(card, 0, 0).y);
   }
 
   // The space between the tools' right edge and their header's

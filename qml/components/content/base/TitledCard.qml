@@ -36,12 +36,17 @@ Card {
   // leave the column its old height)
   property bool showExtras: true
   property alias contentSpacing: scroll.spacing
+  // The body's scroll bar and its lane; off for a body that never scrolls
+  property alias showScrollBar: scroll.showScrollBar
   // Children go into the scrolling body (Card's own `content` holds this
   // file's column)
   default property alias bodyContent: scroll.content
   // Remembers where the body was scrolled to under this key (ScrollMemory),
   // so it comes back there when the overlay reopens; empty keeps nothing
   property alias scrollKey: scrollMemory.key
+
+  // Extras with nothing showing take no gaps
+  readonly property bool _extrasShown: extras.visible && extras.implicitHeight > 0
 
   signal save
   signal reset
@@ -91,14 +96,14 @@ Card {
     // Not fillHeight (a layout's default): with its children all hidden it
     // has no maximum, and would take spare height from the body. Its
     // margins are every panel's gaps around the extras, the one below the
-    // body's own spacing (the body's top margin when there are none):
-    // extras add none
+    // body's own spacing (the body's top margin when none show): extras
+    // add none
     ColumnLayout {
       id: extras
       Layout.fillWidth: true
       Layout.fillHeight: false
-      Layout.topMargin: Widget.spacing
-      Layout.bottomMargin: Widget.spacing * 2
+      Layout.topMargin: root._extrasShown ? Widget.spacing : 0
+      Layout.bottomMargin: root._extrasShown ? Widget.spacing * 2 : 0
       visible: root.showExtras && children.length > 0
       spacing: Widget.spacing
     }
@@ -107,7 +112,7 @@ Card {
       id: scroll
       Layout.fillWidth: true
       Layout.fillHeight: true
-      Layout.topMargin: extras.visible ? 0 : Widget.spacing
+      Layout.topMargin: root._extrasShown ? 0 : Widget.spacing
     }
 
     // Takes its own height, never the body's

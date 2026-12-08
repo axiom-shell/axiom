@@ -9,7 +9,8 @@ import qs.config
 // placed inside sit just after the title (`leadingTools` sit before the icon,
 // `trailingTools` at the right, before the buttons). The title elides and the buttons
 // drop to icons when the row is too narrow. The buttons take room only while they show.
-// `extrasRoom` is the room the extras have before the title elides.
+// `extrasRoom` is the room the extras have before the title elides. The count
+// and the ? sit centred on the title's capitals.
 Item {
   id: root
   property string title
@@ -89,8 +90,10 @@ Item {
       maxWidth: Widget.textPx(320)
     }
 
-    StyledText {
+    StyledLabel {
       id: countText
+      Layout.alignment: Qt.AlignTop
+      Layout.topMargin: Math.round(titleText.y + titleText.figureMiddle - countText.figureMiddle)
       visible: root.count >= 0
       role: "caption"
       tone: "muted"
@@ -100,6 +103,8 @@ Item {
     // `help`: a "?" telling it on hover
     TipIcon {
       id: helpIcon
+      Layout.alignment: Qt.AlignTop
+      Layout.topMargin: Math.round(titleText.y + titleText.figureMiddle - helpIcon.height / 2)
       visible: root.help !== ""
       text: "help"
       size: "sm"

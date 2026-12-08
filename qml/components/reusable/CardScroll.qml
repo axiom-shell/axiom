@@ -15,6 +15,8 @@ Item {
   // The cards go into the column
   default property alias content: body.data
   property alias spacing: body.spacing
+  // Off for a body that never scrolls (one surface sized to availableHeight): no bar and no lane, the column the box's full width
+  property alias showScrollBar: scroll.showScrollBar
   // The column (for ensurePolished and mapToItem)
   readonly property alias body: body
   readonly property alias flickable: scroll.contentItem

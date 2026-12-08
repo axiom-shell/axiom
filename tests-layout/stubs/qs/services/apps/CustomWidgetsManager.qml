@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 
 // Stand-in for the shell's CustomWidgetsManager in the layout harness: an
-// editor holding only what ScreenStrip reads.
+// editor holding only what ScreenStrip and ActionLog read.
 QtObject {
   property var fields: ({})
   property var history: ({})
@@ -11,6 +11,7 @@ QtObject {
     property string selectedId: ""
     property int selectedIndex: -1
     property var previewFields: null
+    property var actionLog: []
     property int viewIndex: -1
     property var selected: ({})
     property bool focusScreenName: false

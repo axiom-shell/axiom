@@ -251,7 +251,7 @@ TestCase {
     const sheet = makeSheet({
       "bodyHeight": 60
     });
-    const scroll = harness.findAll(sheet, it => it.showScrollBar !== undefined)[0];
+    const scroll = harness.findAll(sheet, it => it.scrollBarShown !== undefined)[0];
     verify(!scroll.ScrollBar.vertical.contentItem.visible, "fits: no handle");
     verify(!scroll.ScrollBar.vertical.background.visible, "fits: no track");
     sheet.bodyHeight = 2000;
@@ -279,7 +279,7 @@ TestCase {
     tryVerify(() => b.scroll.contentHeight > b.scroll.availableHeight, 5000, "the body overflows");
     waitForRendering(sheet);
     const lib = harness.findAll(sheet, it => it.fitsContent === true)[0];
-    const tiles = harness.findAll(lib, it => it.showScrollBar !== undefined)[0];
+    const tiles = harness.findAll(lib, it => it.scrollBarShown !== undefined)[0];
     verify(tiles.height > 0, "the tiles show");
     verify(!tiles.contentItem.interactive, "the library's own view takes no drag");
     const p = tiles.mapToItem(root, tiles.width / 2, tiles.height / 2);

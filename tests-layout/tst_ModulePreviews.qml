@@ -36,6 +36,10 @@ TestCase {
     }
   }
 
+  function init() {
+    failOnWarning(/TypeError/);
+  }
+
   function cleanup() {
     Appearance.compositorBlurs = false;
   }

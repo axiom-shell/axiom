@@ -21,10 +21,12 @@ QtObject {
     libraryGrouped = value;
   }
 
-  function setPreviewPick(k) {
+  function setPreviewPick(value) {
+    previewPick = value;
   }
 
-  function setPreviewsFolded(f) {
+  function setPreviewsFolded(value) {
+    previewsFolded = value;
   }
 
   function scrollOf(key) {
