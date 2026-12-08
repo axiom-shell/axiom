@@ -219,6 +219,20 @@ function nonReservingTop() {
   ]);
 }
 
+// `nonReservingTop` with an inner accent line: its `trim` is 0, so windows keep `gapsOut` past it
+function nonReservingInnerAccentTop() {
+  return _fixture([
+    {
+      "id": "top",
+      "surface": "none",
+      "reserveSpace": false,
+      "style": {
+        "accentLine": "inner"
+      }
+    }
+  ]);
+}
+
 // A floating pill bar (an island per group) showing no islands
 function floatingNoIslands() {
   return _fixture([
@@ -580,6 +594,10 @@ function autoHideSolidTopSolve() {
 
 function nonReservingTopSolve() {
   return _solveOf(nonReservingTop());
+}
+
+function nonReservingInnerAccentTopSolve() {
+  return _solveOf(nonReservingInnerAccentTop());
 }
 
 function dockBottomLeftSolve() {

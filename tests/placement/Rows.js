@@ -1207,5 +1207,285 @@ var rows = [
         "height": 562
       }
     }
+  },
+  {
+    "id": "PL-30",
+    "why": "room is content-free: a room that read the content would change where the attach mode does (a box centred beside a pill crosses from between pills to on it at 301)",
+    "call": "solve",
+    "fixture": "pillTopSolve",
+    "steps": [
+      {
+        "with": {
+          "request": {
+            "surface": "barPopout",
+            "edgeName": "top",
+            "anchor": {
+              "kind": "centre",
+              "at": 614,
+              "barId": "top"
+            },
+            "follow": "opener",
+            "content": {
+              "length": 299,
+              "depth": 200
+            }
+          }
+        },
+        "expect": {
+          "attach": {
+            "mode": "between"
+          },
+          "room": {
+            "along": 2534,
+            "across": 1388,
+            "rule": "roomIgnoresContent"
+          }
+        }
+      },
+      {
+        "with": {
+          "request": {
+            "content": {
+              "length": 301
+            }
+          }
+        },
+        "expect": {
+          "attach": {
+            "mode": "pill"
+          },
+          "room": {
+            "along": 2534,
+            "across": 1388,
+            "rule": "roomIgnoresContent"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "PL-31",
+    "why": "a popout longer than the screen stays on it: its box is the room along the edge",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "request": {
+        "surface": "barPopout",
+        "edgeName": "top",
+        "anchor": {
+          "at": 100,
+          "barId": "top"
+        },
+        "follow": "opener",
+        "content": {
+          "length": 5000,
+          "depth": 200
+        }
+      }
+    },
+    "expect": {
+      "room": {
+        "along": 2520
+      },
+      "box": {
+        "start": 20,
+        "end": 2540
+      }
+    }
+  },
+  {
+    "id": "PL-35",
+    "why": "one rest rule for every detached box, the dock included: both rest half a connector gap (26) past their attach edge, 26",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "steps": [
+      {
+        "with": {
+          "request": {
+            "id": "dock:a",
+            "surface": "dock",
+            "edgeName": "top",
+            "anchor": {
+              "at": 400
+            },
+            "detached": {
+              "distance": 0
+            },
+            "content": {
+              "length": 300,
+              "depth": 60
+            }
+          }
+        },
+        "expect": {
+          "box": {
+            "attachAt": 26,
+            "near": 52,
+            "far": 112
+          }
+        }
+      },
+      {
+        "with": {
+          "request": {
+            "id": "p",
+            "surface": "barPopout",
+            "anchor": {
+              "barId": "top"
+            },
+            "follow": "opener",
+            "detached": null
+          }
+        },
+        "expect": {
+          "attach": {
+            "detached": true
+          },
+          "box": {
+            "attachAt": 26,
+            "near": 52,
+            "far": 112
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "PL-61",
+    "why": "the held gap off a bar's edge is where windows start with the bar reserving, whether or not it does: with an inner accent line windows keep gapsOut past the bar, so the box rests at frameLine + gapsOut (44) in both steps",
+    "call": "solve",
+    "fixture": "nonReservingInnerAccentTopSolve",
+    "steps": [
+      {
+        "with": {
+          "request": {
+            "id": "osd",
+            "surface": "osd",
+            "edgeName": "top",
+            "anchor": {
+              "at": 400
+            },
+            "detached": {
+              "distance": 0
+            },
+            "content": {
+              "length": 300,
+              "depth": 60
+            }
+          }
+        },
+        "expect": {
+          "box": {
+            "attachAt": 32,
+            "near": 44
+          }
+        }
+      },
+      {
+        "with": {
+          "model": {
+            "edges": {
+              "top": {
+                "reserved": 34,
+                "windowsLine": 44,
+                "bands": [
+                  {
+                    "owner": "top",
+                    "kind": "none",
+                    "face": "none",
+                    "near": 0,
+                    "far": 34,
+                    "shown": true,
+                    "reserves": true,
+                    "rule": "bandFromBar"
+                  }
+                ]
+              }
+            },
+            "barsById": {
+              "top": {
+                "reserveSpace": true,
+                "zone": 34,
+                "taken": 34,
+                "reserves": true
+              }
+            },
+            "workArea": {
+              "y": 44,
+              "height": 1386
+            }
+          }
+        },
+        "expect": {
+          "box": {
+            "attachAt": 32,
+            "near": 44
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "PL-39",
+    "why": "a detached edge menu at distance 0.5 is centred across the free screen (between the top line 52 and the bottom one 1420, so 636 to 836)",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "request": {
+        "surface": "edgeMenu",
+        "edgeName": "top",
+        "anchor": {
+          "at": 400
+        },
+        "detached": {
+          "distance": 0.5
+        },
+        "content": {
+          "length": 300,
+          "depth": 200
+        }
+      }
+    },
+    "expect": {
+      "box": {
+        "near": 636,
+        "far": 836
+      }
+    }
+  },
+  {
+    "id": "PL-41",
+    "why": "an edge menu filling its edge stays centred on it: its box is the room along, capped by anchorWithinRoom",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "request": {
+        "surface": "edgeMenu",
+        "edgeName": "top",
+        "anchor": {
+          "kind": "centre",
+          "at": 1280
+        },
+        "detached": {
+          "distance": 0
+        },
+        "content": {
+          "length": 5000,
+          "depth": 200
+        }
+      }
+    },
+    "expect": {
+      "rules": {
+        "box": "anchorWithinRoom"
+      },
+      "room": {
+        "along": 2520
+      },
+      "box": {
+        "start": 20,
+        "end": 2540
+      }
+    }
   }
 ];

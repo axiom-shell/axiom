@@ -1,14 +1,81 @@
 pragma Singleton
 import QtQuick
 import qs.components.methods
+import qs.components.methods.chrome
 
-// The rects a surface takes on the screen (pure): where a box sliding in
-// from a screen edge draws itself and where the backing window does
-// (overBarsSplitOf, its line from the rule functions overBarsAtFrameLine and
-// overBarsAtDock). PlacementEngine.overBarsOf's producer, also read by
-// SurfaceContext.overBars.
+// The rects a surface takes on the screen (pure): which exclusion rule its
+// window follows (exclusionRuleOf), where its box lies
+// (surfaceRectOf) and where a box sliding in from a screen edge draws itself
+// and where the backing window does (overBarsSplitOf, its line from the rule
+// functions overBarsAtFrameLine and overBarsAtDock). PlacementEngine.
+// overBarsOf's producer, also read by SurfaceContext.overBars.
 QtObject {
   id: root
+
+  /**
+   * The exclusion rule a surface's window follows off fullscreen, and the
+   * one list of the surfaces whose window lies over the bars: a bar popout
+   * and a free menu ignore them, a dock is normal while it reserves, any
+   * other surface ignores them where the compositor reports what is
+   * reserved and is normal without a report. `input`: request, env
+   */
+  function exclusionRuleOf(input) {
+    const surface = input.request.surface;
+    if (surface === "barPopout" || surface === "freeMenu")
+      return "exclusionIgnoredOverBars";
+    if (surface === "dock")
+      return "exclusionNormalWhileReserving";
+    return input.env.supports.reservedReport ? "exclusionIgnoredWhereReported" : "exclusionNormalWithoutReport";
+  }
+
+  /**
+   * The box's place across its edge and its rect on the screen:
+   * `{ near, far, x, y, width, height }`, `near`/`far` px from the screen
+   * edge. The box starts past its attach edge as SurfaceOutline.metrics has
+   * it: a detached one half a connector gap, an attached one that gap or
+   * less, as little as its fillets (the larger of its filleted ends' radii
+   * and the corner radius) and the stroke need beyond its depth. The rect is
+   * shifted by what other programs reserve on its edge and its start side
+   * (`foreign`) for every surface whose window doesn't lie over the bars
+   * (exclusionRuleOf). `input`: request, model, env, ends, box
+   * (`layout`'s)
+   */
+  function surfaceRectOf(input) {
+    const {
+      request,
+      model,
+      env,
+      ends,
+      box
+    } = input;
+    const half = env.strokeWidth / 2;
+    const filleted = (end, joined, flush) => !joined && !flush && !box.straight && ChromeEngine.filletMargin({
+        "strokeWidth": env.strokeWidth,
+        "radius": end.fillet
+      }).rule !== "tooTightForFillet";
+    const startFilleted = filleted(ends.start, box.startJoined, box.startFlush);
+    const endFilleted = filleted(ends.end, box.endJoined, box.endFlush);
+    const radii = [startFilleted && ends.start.fillet, endFilleted && ends.end.fillet].filter(radius => radius !== false);
+    const fillet = radii.length > 0 ? Math.max(...radii) + half : 0;
+    const corner = Math.max(0, env.radius - half);
+    const depth = request.content.depth;
+    const shifted = root.exclusionRuleOf(input) !== "exclusionIgnoredOverBars";
+    const lead = box.detached ? env.connectorGap / 2 : Math.max(0, Math.min(env.connectorGap / 2, Math.ceil(fillet + corner + half - depth)));
+    const near = box.attachAt + lead + (shifted ? model.edges[request.edgeName].foreign : 0);
+    return Object.assign({
+      "near": near,
+      "far": near + depth
+    }, ScreenEdge.rectFrom({
+      "edge": ScreenEdge.fromName(request.edgeName),
+      "width": env.screen.width,
+      "height": env.screen.height,
+      "back": 0,
+      "start": box.start + (shifted ? model.edges[ScreenEdge.endEdges(request.edgeName)[0]].foreign : 0),
+      "near": near,
+      "length": box.end - box.start,
+      "depth": depth
+    }));
+  }
 
   /**
    * Where a box sliding in from screen edge `result.slideEdge.edgeName`

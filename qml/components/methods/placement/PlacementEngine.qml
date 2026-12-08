@@ -18,7 +18,7 @@ import QtQuick
 // lines, the work area (EdgeBands) and the bars by id. `solve` answers one
 // surface at rest: the bar it follows, whether it is detached (`attach`),
 // what each end does against what it meets (`ends`, one EndOutcomes cell
-// each) and, for a request with content, its box along its edge (`box`).
+// each), its `room` and, with content, its box (`box`, held ones too).
 // `drawn` answers it per frame (`contacts`, `stretch`, `cover`;
 // SurfaceDrawn, the drawn stage's own file); `attachedAt` and `overBarsOf` are extras.
 //
@@ -71,9 +71,13 @@ QtObject {
         "out": {
           "attach": "SurfaceContext.surfaceAttachOf",
           "attach.barId": "SurfaceContext.followOneBar",
+          "attach.mode": "SurfaceRest.surfaceRestOf",
           "ends": "SurfaceContext.surfaceEndsOf",
+          "room": "SurfaceRest.surfaceRoomOf",
           "box": "SurfaceContext.surfaceBoxOf",
           "rules": "SurfaceRest.surfaceRestOf",
+          "frameLine": "SurfaceContext.boxParamsOf",
+          "screen": "SurfaceRest.surfaceRestOf",
           "problems": "SurfaceRest.surfaceRestOf"
         }
       },
