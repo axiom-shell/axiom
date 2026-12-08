@@ -28,6 +28,10 @@ TestCase {
     id: harness
   }
 
+  function cleanup() {
+    Appearance.compositorBlurs = false;
+  }
+
   // -- Host --
 
   Item {
@@ -264,23 +268,23 @@ TestCase {
     Appearance.compositorBlurs = true;
     compare(Appearance.surfaceAlpha, 0.8, "the setting is translucent");
     compare(root.box(sheet).color.a, 1, "the box stays opaque");
-    Appearance.compositorBlurs = false;
   }
 
   function test_wheel_over_a_fitted_library_scrolls_the_sheet() {
     harness.configure({});
     const sheet = createTemporaryObject(libraryComp, stage);
     verify(sheet);
-    wait(50);
     const b = root.box(sheet);
     const flick = b.scroll.flickable;
-    verify(b.scroll.contentHeight > b.scroll.availableHeight, "the body overflows");
+    tryVerify(() => b.scroll.contentHeight > b.scroll.availableHeight, 5000, "the body overflows");
+    waitForRendering(sheet);
     const lib = harness.findAll(sheet, it => it.fitsContent === true)[0];
     const tiles = harness.findAll(lib, it => it.showScrollBar !== undefined)[0];
     verify(tiles.height > 0, "the tiles show");
+    verify(!tiles.contentItem.interactive, "the library's own view takes no drag");
     const p = tiles.mapToItem(root, tiles.width / 2, tiles.height / 2);
     mouseWheel(root, p.x, p.y, 0, -120);
-    tryVerify(() => flick.contentY > 0);
+    tryVerify(() => flick.contentY > 0, 5000, "the wheel scrolls the sheet");
   }
 
   function test_one_box_with_the_header_in_its_slot() {

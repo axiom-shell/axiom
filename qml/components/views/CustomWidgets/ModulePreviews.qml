@@ -106,6 +106,7 @@ Item {
         id: box
 
         scrolls: false
+        solid: true
         takesInput: true
         shadowed: true
         radius: Style.radiusOuter
@@ -161,7 +162,6 @@ Item {
             Surface {
               anchors.fill: parent
               tone: "page"
-              solid: true
 
               CustomLayout {
                 anchors.fill: parent
