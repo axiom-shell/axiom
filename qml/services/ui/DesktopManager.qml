@@ -81,7 +81,7 @@ QtObject {
         if (!names.includes(name))
           names.push(name);
       }));
-    // The selected monitor stays listed while selected, plugged in or not (decisions D36)
+    // The selected monitor stays listed while selected, plugged in or not
     if (root.isMonitorTarget(root._selectedTarget) && !names.includes(root._selectedTarget))
       names.push(root._selectedTarget);
     const onOff = layout => layout?.enabled ? I18n.tr("On") : I18n.tr("Off");

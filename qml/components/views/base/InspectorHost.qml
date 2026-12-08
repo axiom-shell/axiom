@@ -76,7 +76,7 @@ Item {
   // A key this host showed that its bodies stop holding is closed, as the
   // selection's (`_dropStaleSelection`), from `bodies` itself: closing from
   // `onKeyChanged` would change `key`'s input while `key` is written (a
-  // binding loop); another host's key never showed here and stays (spec-2 D12)
+  // binding loop); another host's key never showed here and stays
   function _dropUnheldKey() {
     if (root._shownKey !== "" && root.page.inspector === root._shownKey && root.bodies[root._shownKey] === undefined)
       root.page.closeInspector();
