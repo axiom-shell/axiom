@@ -7,7 +7,9 @@ import qs.components.content.base
 
 // An editor's work surface: a box (`surface`, none with `embedded`, set
 // only where this is its pane's only main content) with a header, an
-// optional status line and a sunken well holding the work (children). The
+// the hint and status under it (`hintWhenIdle` while `idle`, then the
+// `status` rows; `statusLines` gives them a fixed room) and a sunken well
+// holding the work (children). The
 // header's tools sit at the right in a fixed order: `undoRedo`, `tools`, then
 // Save and Discard (`showActions`, `dirty`, `canSave`; signals `save` and `reset`).
 // An embedded work area with no `title` draws no header at all.
@@ -30,12 +32,16 @@ Surface {
   // Controls just after the title, within `extrasRoom`
   property alias extras: header.extras
   readonly property alias extrasRoom: header.extrasRoom
-  // One caption line under the header (fit, nudge, crowded widgets)
+  // Rows under the hint (fit, nudge, crowded widgets); each elides its own text
   property alias status: statusRow.data
   // Shown above the status while `idle`
   property string hintWhenIdle: ""
   property bool idle: false
-  // While above 0, the hint and the status take exactly this many caption lines, shown or not, each line elided and anything past them cut: the well never moves as they come and go (as PreviewTile.captionLines). 0: they take what they need
+  // While above 0, the hint and the status take exactly this many caption
+  // lines, shown or not: the hint elided to one line, anything past the
+  // room cut (a status row elides its own text), so the well never moves
+  // as they come and go (as PreviewTile.captionLines). 0: they take what
+  // they need
   property int statusLines: 0
   readonly property real _statusRoom: root.statusLines * statusMetrics.lineSpacing + (root.statusLines - 1) * Widget.spacing / 2
   default property alias content: well.data

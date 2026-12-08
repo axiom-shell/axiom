@@ -4,8 +4,8 @@ import QtQuick.Layouts
 import qs.config
 
 // A box's scrolling column of cards: the settings page's gutter (inside the
-// box's padding, the scroll bar's lane on the right, room for a row's tint
-// past both sides) and the card gap. The host places it like any item (fill
+// box's padding, the scroll bar's lane on the right (none with
+// `showScrollBar` off), room for a row's tint past both sides) and the card gap. The host places it like any item (fill
 // or anchors) and never adds bleed margins of its own.
 // The room past both sides is `Style.rowBleed`, the gap between cards
 // `Style.cardGap`.
@@ -15,7 +15,8 @@ Item {
   // The cards go into the column
   default property alias content: body.data
   property alias spacing: body.spacing
-  // Off for a body that never scrolls (one surface sized to availableHeight): no bar and no lane, the column the box's full width
+  // Off for a body that never scrolls (one surface sized to
+  // availableHeight): no bar and no lane, the column the box's full width
   property alias showScrollBar: scroll.showScrollBar
   // The column (for ensurePolished and mapToItem)
   readonly property alias body: body

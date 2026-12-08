@@ -31,7 +31,6 @@ ExpandFrame {
   property alias footer: pane.footer
   readonly property alias bodyHeight: pane.bodyHeight
   property alias scrollKey: pane.scrollKey
-  // The body's scroll bar and its lane; off for a body that never scrolls
   property alias showScrollBar: pane.showScrollBar
   property alias dirty: pane.dirty
   property alias canSave: pane.canSave
