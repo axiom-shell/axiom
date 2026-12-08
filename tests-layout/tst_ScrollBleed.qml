@@ -4,7 +4,7 @@ import QtTest
 import qs.config
 import qs.components.reusable
 import qs.components.forms
-import qs.components.views.BarEditor
+import qs.components.views.Layouts
 import qs.components.content.base
 import qs.components.views.base
 

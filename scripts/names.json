@@ -120,6 +120,10 @@
       "new": "EntryHome",
       "why": "the custom widgets list is a home of tiles, not a list pane"
     },
+    "BarsPanel": {
+      "new": "EntryHome",
+      "why": "the bars list is the Layouts home's Bars section of tiles, not a list pane"
+    },
     "CustomWidgetsManager.pages": {
       "new": "CustomWidgetsManager.viewChoices",
       "why": "a Go to screen choice is a choice of a view; `page` is the page's state"

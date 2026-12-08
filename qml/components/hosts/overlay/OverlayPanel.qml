@@ -12,7 +12,6 @@ import qs.components.hosts.popout
 // Imported (though views load by URL) so qs scans what they import and
 // the folders whose files see each other (scripts/check_structure.py)
 import qs.components.content.Palette // qmllint disable unused-imports
-import qs.components.views.BarEditor // qmllint disable unused-imports
 import qs.components.views.CustomWidgets // qmllint disable unused-imports
 import qs.components.views.Keybinds // qmllint disable unused-imports
 import qs.components.views.WindowRules // qmllint disable unused-imports
@@ -119,7 +118,7 @@ ReservedAreaWindow {
     }
   }
 
-  // Opens on a page by view type (e.g. "BarEditor", "Themes"); a page
+  // Opens on a page by view type (e.g. "Themes"); a page
   // that's in a window of its own is gone to there instead
   function openPage(type) {
     if (PageWindowManager.opened(type))

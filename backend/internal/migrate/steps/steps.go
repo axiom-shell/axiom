@@ -389,6 +389,8 @@ var all = []Step{
 		}
 		return []string{fmt.Sprintf("%d custom widget(s): samples removed (the editor previews what the script prints)", changed)}
 	}},
+	// v120: the Bar editor page went (bars are edited in Layouts): its item is dropped, references to it open Layouts (v120.go)
+	{Version: 120, Run: v120},
 }
 
 // object is the object at path in cfg, nil when any part isn't one.
