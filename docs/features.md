@@ -43,7 +43,7 @@ Everything below is one shell and one config, and everything is set from inside 
 
 <p align="center"><img src="screenshots/bar-styles.webp" alt="Seven bars in seven styles, each in its own theme: solid filled, floating capsules with glow, powerline pills, outlined arrows, filled slants, transparent accent text with dots, and transparent underlines" width="900"></p>
 
-Set a style once under **Settings → Look & Feel → Bar style**, and give any bar its own. In a bar's **Bar settings** **Style** tab each section (Look, Colors, Accents, Size, Shadow) is shared or the bar's own:
+Set a style once under **Settings → Look & Feel → Bar style**, and give any bar its own. In a bar's **Bar settings**, on the **Style** tab, each section (Look, Colors, Accents, Size, Shadow) is shared or the bar's own:
 
 | | Options |
 | --- | --- |
@@ -110,7 +110,7 @@ Set a style once under **Settings → Look & Feel → Bar style**, and give any 
 
 ## The Layouts editor
 
-One editor, one grid, for everything made of modules: your **overlay pages**, your **menus**, the **desktop**, the **lock screen** and the **login screen**.
+One editor, one grid, for everything made of modules: your **overlay pages**, your **menus**, the **desktop**, the **lock screen** and the **login screen**. Your **bars** are in it too, each with its sections laid out the way the bar draws them (see [Bar](#bar) above).
 
 | A page | A menu |
 | :---: | :---: |

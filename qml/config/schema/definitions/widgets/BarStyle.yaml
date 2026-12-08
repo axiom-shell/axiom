@@ -2,7 +2,7 @@
 
 type: object
 x-links: [Layouts:bar]
-description: How every bar draws its widgets. A bar can override any of these in its bar's settings in Layouts.
+description: How every bar draws its widgets. A bar can override any of these in its Bar settings, in Layouts.
 additionalProperties: false
 properties:
   textScale:

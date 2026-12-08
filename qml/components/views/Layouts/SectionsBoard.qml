@@ -12,20 +12,20 @@ import qs.components.views.base
 // widget chips that wrap (SectionLane), one row under another whatever
 // the bar's edge, in the well of a WorkArea, embedded and headerless: the
 // detail's header holds its help (`help`), undo and redo and the drop order
-// badges' switch (`showDropOrder`; Save and Discard are the detail's); a chip's click or its menu's Edit
-// asks for its settings (`settingsRequested`), and `chipRect` says where its
-// chip is; under it, as its status line, how
-// the running bar fits on each screen it's on, the widgets it has no room
-// for as buttons selecting them, with Raise priority / Set max length for
-// a selected one. While a chip is carried, a TrashTarget shows over them,
-// above the first section. A chip's right
-// click opens its menu; while the board has focus (a chip clicked) it
-// takes Delete, Ctrl+D, Alt+arrows, Escape and Ctrl+Z / Ctrl+Shift+Z /
-// Ctrl+Y. The fit line is built from the live reports: a selected widget
-// with no room somewhere (selectedCrowdedOn, the narrowest such screen)
-// gets Raise priority (Raise priority drops last: one above every other widget's),
-// and, for an elastic one, Set max length (fittingMax, from the report's
-// sections and the selected measure; not offered when no cap would do).
+// badges' switch (`showDropOrder`; Save and Discard are the detail's); a
+// chip's click or its menu's Edit asks for its settings
+// (`settingsRequested`), and `chipRect` says where its chip is; under it, as
+// its status line, how the running bar fits on each screen it's on, the
+// widgets it has no room for as buttons selecting them, with Raise priority /
+// Set max length for a selected one. While a chip is carried, a TrashTarget
+// shows over them, above the first section. A chip's right click opens its
+// menu; while the board has focus (a chip clicked) it takes Delete, Ctrl+D,
+// Alt+arrows, Escape and Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y. The fit line is
+// built from the live reports: a selected widget with no room somewhere
+// (selectedCrowdedOn, the narrowest such screen) gets Raise priority (Raise
+// priority drops last: one above every other widget's), and, for an elastic
+// one, Set max length (fittingMax, from the report's sections and the
+// selected measure; not offered when no cap would do).
 FocusScope {
   id: root
 

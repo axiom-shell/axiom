@@ -58,17 +58,17 @@ func v120(cfg *jsonx.Object) []string {
 			fn(o)
 		}
 	}
-	bind := func(o *jsonx.Object) { open(o, "argument") }
+	openArgument := func(o *jsonx.Object) { open(o, "argument") }
 	if keybinds := object(cfg, "Keybinds"); keybinds != nil {
-		eachObject(keybinds.Value("binds"), bind)
+		eachObject(keybinds.Value("binds"), openArgument)
 		eachObject(keybinds.Value("presets"), func(preset *jsonx.Object) {
 			if preset != nil {
-				eachObject(preset.Value("binds"), bind)
+				eachObject(preset.Value("binds"), openArgument)
 			}
 		})
 	}
 	if corners := object(cfg, "HotCorners"); corners != nil {
-		eachObject(corners.Value("items"), bind)
+		eachObject(corners.Value("items"), openArgument)
 	}
 	if bars := object(cfg, "Bars"); bars != nil {
 		eachObject(bars.Value("items"), func(bar *jsonx.Object) {

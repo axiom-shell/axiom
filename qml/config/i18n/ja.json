@@ -3417,7 +3417,6 @@
     "New menu…": "",
     "Closes the menu, unpinning it if it's pinned.": "",
     "Close button": "",
-    "Edit the overlay pages and menus": "",
     "Edit the menus": "",
     "a menu": "",
     "Add a Notes module to an overlay page or a menu.": "",
@@ -4722,8 +4721,9 @@
     "New bar": "",
     "No bars yet": "",
     "Sizing outside the bars. Each bar has its own, in Layouts.": "",
-    "How every bar draws its widgets. A bar can override any of these in its bar's settings in Layouts.": "",
     "In Layouts, open a bar's or a page's library and look under Custom.": "",
-    "Edit the bars": ""
+    "Edit the bars": "",
+    "Edit the overlay pages, bars and menus": "",
+    "How every bar draws its widgets. A bar can override any of these in its Bar settings, in Layouts.": ""
   }
 }
