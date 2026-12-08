@@ -744,5 +744,1235 @@ var rows = [
       "across": 0.05,
       "rule": "attachSnap"
     }
+  },
+  {
+    "id": "PL-62",
+    "why": "a box sliding in from the bottom is drawn by itself over the bars and by the backing window past them",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "slideEdge": {
+          "edgeName": "bottom"
+        },
+        "footprint": [
+          {
+            "x": 300,
+            "y": 460,
+            "width": 300,
+            "height": 80
+          }
+        ]
+      }
+    },
+    "expect": {
+      "over": {
+        "x": 0,
+        "y": 560,
+        "width": 1000,
+        "height": 40
+      },
+      "past": {
+        "x": 0,
+        "y": 0,
+        "width": 1000,
+        "height": 560
+      },
+      "rule": "overBarsAtFrameLine"
+    }
+  },
+  {
+    "id": "PL-63",
+    "why": "from the top the part over the bars lies along the top edge",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "slideEdge": {
+          "edgeName": "top"
+        },
+        "footprint": [
+          {
+            "x": 300,
+            "y": 60,
+            "width": 300,
+            "height": 80
+          }
+        ]
+      }
+    },
+    "expect": {
+      "over": {
+        "x": 0,
+        "y": 0,
+        "width": 1000,
+        "height": 40
+      },
+      "past": {
+        "x": 0,
+        "y": 40,
+        "width": 1000,
+        "height": 560
+      }
+    }
+  },
+  {
+    "id": "PL-64",
+    "why": "from the left the part over the bars lies down the left edge",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "slideEdge": {
+          "edgeName": "left"
+        },
+        "footprint": [
+          {
+            "x": 60,
+            "y": 200,
+            "width": 300,
+            "height": 80
+          }
+        ]
+      }
+    },
+    "expect": {
+      "over": {
+        "x": 0,
+        "y": 0,
+        "width": 40,
+        "height": 600
+      },
+      "past": {
+        "x": 40,
+        "y": 0,
+        "width": 960,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-65",
+    "why": "from the right the part over the bars lies down the right edge",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "footprint": [
+          {
+            "x": 600,
+            "y": 50,
+            "width": 300,
+            "height": 80
+          }
+        ]
+      }
+    },
+    "expect": {
+      "over": {
+        "x": 960,
+        "y": 0,
+        "width": 40,
+        "height": 600
+      },
+      "past": {
+        "x": 0,
+        "y": 0,
+        "width": 960,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-66",
+    "why": "no bars and no border on the edge leave nothing to split",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "frameLine": 0
+      }
+    },
+    "expect": null
+  },
+  {
+    "id": "PL-67",
+    "why": "a shown dock the slide path crosses puts the line at the dock's inner side",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "docks": [
+        [
+          {
+            "x": 920,
+            "y": 400,
+            "width": 60,
+            "height": 200
+          }
+        ]
+      ]
+    },
+    "expect": {
+      "over": {
+        "x": 920,
+        "y": 0,
+        "width": 80,
+        "height": 600
+      },
+      "past": {
+        "x": 0,
+        "y": 0,
+        "width": 920,
+        "height": 600
+      },
+      "rule": "overBarsAtDock"
+    }
+  },
+  {
+    "id": "PL-68",
+    "why": "a box in the corner clear of the dock keeps the line at the bars' inner edge",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "footprint": [
+          {
+            "x": 600,
+            "y": 50,
+            "width": 300,
+            "height": 80
+          }
+        ]
+      },
+      "docks": [
+        [
+          {
+            "x": 920,
+            "y": 400,
+            "width": 60,
+            "height": 200
+          }
+        ]
+      ]
+    },
+    "expect": {
+      "over": {
+        "x": 960,
+        "y": 0,
+        "width": 40,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-69",
+    "why": "a path sharing only an edge with the dock does not cross it",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "footprint": [
+          {
+            "x": 600,
+            "y": 320,
+            "width": 300,
+            "height": 80
+          }
+        ]
+      },
+      "docks": [
+        [
+          {
+            "x": 920,
+            "y": 400,
+            "width": 60,
+            "height": 200
+          }
+        ]
+      ]
+    },
+    "expect": {
+      "over": {
+        "x": 960,
+        "y": 0,
+        "width": 40,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-70",
+    "why": "a dock on another edge the path does not reach is not crossed",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "docks": [
+        [
+          {
+            "x": 300,
+            "y": 540,
+            "width": 400,
+            "height": 50
+          }
+        ]
+      ]
+    },
+    "expect": {
+      "over": {
+        "x": 960,
+        "y": 0,
+        "width": 40,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-71",
+    "why": "a dock on another edge whose end the path crosses puts the line at its inner side",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "footprint": [
+          {
+            "x": 400,
+            "y": 500,
+            "width": 80,
+            "height": 60
+          }
+        ]
+      },
+      "docks": [
+        [
+          {
+            "x": 500,
+            "y": 520,
+            "width": 480,
+            "height": 60
+          }
+        ]
+      ]
+    },
+    "expect": {
+      "over": {
+        "x": 500,
+        "y": 0,
+        "width": 500,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-72",
+    "why": "an attached surface grows from its bar and is not split",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "attach": {
+          "detached": false
+        }
+      },
+      "docks": [
+        [
+          {
+            "x": 920,
+            "y": 400,
+            "width": 60,
+            "height": 200
+          }
+        ]
+      ]
+    },
+    "expect": null
+  },
+  {
+    "id": "PL-73",
+    "why": "over a fullscreen window nothing lies under the box to split",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "rules": {
+          "ends": "edgesBareOverFullscreen"
+        }
+      },
+      "docks": [
+        [
+          {
+            "x": 920,
+            "y": 400,
+            "width": 60,
+            "height": 200
+          }
+        ]
+      ]
+    },
+    "expect": null
+  },
+  {
+    "id": "PL-74",
+    "why": "with no bar and no border the dock's inner side is the line",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "frameLine": 0
+      },
+      "docks": [
+        [
+          {
+            "x": 920,
+            "y": 400,
+            "width": 60,
+            "height": 200
+          }
+        ]
+      ]
+    },
+    "expect": {
+      "over": {
+        "x": 920,
+        "y": 0,
+        "width": 80,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-75",
+    "why": "the farthest of several crossed docks sets the line",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "docks": [
+        [
+          {
+            "x": 920,
+            "y": 400,
+            "width": 60,
+            "height": 200
+          }
+        ],
+        [
+          {
+            "x": 880,
+            "y": 420,
+            "width": 40,
+            "height": 40
+          }
+        ]
+      ]
+    },
+    "expect": {
+      "over": {
+        "x": 880,
+        "y": 0,
+        "width": 120,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-76",
+    "why": "a box resting nearer the edge than the frame line (on a transparent bar's inner accent line) puts the line at its near side",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "slideEdge": {
+          "edgeName": "bottom"
+        },
+        "footprint": [
+          {
+            "x": 300,
+            "y": 522,
+            "width": 300,
+            "height": 40
+          }
+        ]
+      }
+    },
+    "expect": {
+      "over": {
+        "x": 0,
+        "y": 562,
+        "width": 1000,
+        "height": 38
+      },
+      "past": {
+        "x": 0,
+        "y": 0,
+        "width": 1000,
+        "height": 562
+      }
+    }
+  },
+  {
+    "id": "PL-30",
+    "why": "room is content-free: a room that read the content would change where the attach mode does (a box centred beside a pill crosses from between pills to on it at 301)",
+    "call": "solve",
+    "fixture": "pillTopSolve",
+    "steps": [
+      {
+        "with": {
+          "request": {
+            "surface": "barPopout",
+            "edgeName": "top",
+            "anchor": {
+              "kind": "centre",
+              "at": 614,
+              "barId": "top"
+            },
+            "follow": "opener",
+            "content": {
+              "length": 299,
+              "depth": 200
+            }
+          }
+        },
+        "expect": {
+          "attach": {
+            "mode": "between"
+          },
+          "room": {
+            "along": 2534,
+            "across": 1388,
+            "rule": "roomIgnoresContent"
+          }
+        }
+      },
+      {
+        "with": {
+          "request": {
+            "content": {
+              "length": 301
+            }
+          }
+        },
+        "expect": {
+          "attach": {
+            "mode": "pill"
+          },
+          "room": {
+            "along": 2534,
+            "across": 1388,
+            "rule": "roomIgnoresContent"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "PL-31",
+    "why": "a popout longer than the screen stays on it: its box is the room along the edge",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "request": {
+        "surface": "barPopout",
+        "edgeName": "top",
+        "anchor": {
+          "at": 100,
+          "barId": "top"
+        },
+        "follow": "opener",
+        "content": {
+          "length": 5000,
+          "depth": 200
+        }
+      }
+    },
+    "expect": {
+      "room": {
+        "along": 2520
+      },
+      "box": {
+        "start": 20,
+        "end": 2540
+      }
+    }
+  },
+  {
+    "id": "PL-35",
+    "why": "one rest rule for every detached box, the dock included: both rest half a connector gap (26) past their attach edge",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "steps": [
+      {
+        "with": {
+          "request": {
+            "id": "dock:a",
+            "surface": "dock",
+            "edgeName": "top",
+            "anchor": {
+              "at": 400
+            },
+            "detached": {
+              "distance": 0
+            },
+            "content": {
+              "length": 300,
+              "depth": 60
+            }
+          }
+        },
+        "expect": {
+          "box": {
+            "attachAt": 26,
+            "near": 52,
+            "far": 112
+          }
+        }
+      },
+      {
+        "with": {
+          "request": {
+            "id": "p",
+            "surface": "barPopout",
+            "anchor": {
+              "barId": "top"
+            },
+            "follow": "opener",
+            "detached": null
+          }
+        },
+        "expect": {
+          "attach": {
+            "detached": true
+          },
+          "box": {
+            "attachAt": 26,
+            "near": 52,
+            "far": 112
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "PL-60",
+    "why": "a transparent bar's detached box rests where windows would start with the bar reserving, whether or not it does, and slides in from the screen edge to that attach line: 22, the bar's inner side 34 less half a connector gap, the least push, in both steps",
+    "call": "solve",
+    "fixture": "nonReservingTopSolve",
+    "steps": [
+      {
+        "with": {
+          "request": {
+            "id": "p",
+            "surface": "barPopout",
+            "edgeName": "top",
+            "anchor": {
+              "barId": "top",
+              "at": 1280
+            },
+            "follow": "opener",
+            "content": {
+              "length": 300,
+              "depth": 200
+            }
+          }
+        },
+        "expect": {
+          "slideDistance": 22,
+          "box": {
+            "attachAt": 22,
+            "near": 34
+          }
+        }
+      },
+      {
+        "with": {
+          "model": {
+            "edges": {
+              "top": {
+                "reserved": 24,
+                "windowsLine": 34,
+                "bands": [
+                  {
+                    "owner": "top",
+                    "kind": "none",
+                    "face": "none",
+                    "near": 0,
+                    "far": 34,
+                    "shown": true,
+                    "reserves": true,
+                    "rule": "bandFromBar"
+                  }
+                ]
+              }
+            },
+            "barsById": {
+              "top": {
+                "reserveSpace": true,
+                "zone": 24,
+                "taken": 24,
+                "reserves": true
+              }
+            },
+            "workArea": {
+              "y": 34,
+              "height": 1396
+            }
+          }
+        },
+        "expect": {
+          "slideDistance": 22,
+          "box": {
+            "attachAt": 22,
+            "near": 34
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "PL-61",
+    "why": "the held gap off a bar's edge is where windows start with the bar reserving, whether or not it does: with an inner accent line windows keep gapsOut past the bar, so the box rests at frameLine + gapsOut (44) in both steps",
+    "call": "solve",
+    "fixture": "nonReservingInnerAccentTopSolve",
+    "steps": [
+      {
+        "with": {
+          "request": {
+            "id": "osd",
+            "surface": "osd",
+            "edgeName": "top",
+            "anchor": {
+              "at": 400
+            },
+            "detached": {
+              "distance": 0
+            },
+            "content": {
+              "length": 300,
+              "depth": 60
+            }
+          }
+        },
+        "expect": {
+          "box": {
+            "attachAt": 32,
+            "near": 44
+          }
+        }
+      },
+      {
+        "with": {
+          "model": {
+            "edges": {
+              "top": {
+                "reserved": 34,
+                "windowsLine": 44,
+                "bands": [
+                  {
+                    "owner": "top",
+                    "kind": "none",
+                    "face": "none",
+                    "near": 0,
+                    "far": 34,
+                    "shown": true,
+                    "reserves": true,
+                    "rule": "bandFromBar"
+                  }
+                ]
+              }
+            },
+            "barsById": {
+              "top": {
+                "reserveSpace": true,
+                "zone": 34,
+                "taken": 34,
+                "reserves": true
+              }
+            },
+            "workArea": {
+              "y": 44,
+              "height": 1386
+            }
+          }
+        },
+        "expect": {
+          "box": {
+            "attachAt": 32,
+            "near": 44
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "PL-39",
+    "why": "a detached edge menu at distance 0.5 is centred across the free screen (between the top line 52 and the bottom one 1420, so 636 to 836)",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "request": {
+        "surface": "edgeMenu",
+        "edgeName": "top",
+        "anchor": {
+          "at": 400
+        },
+        "detached": {
+          "distance": 0.5
+        },
+        "content": {
+          "length": 300,
+          "depth": 200
+        }
+      }
+    },
+    "expect": {
+      "box": {
+        "near": 636,
+        "far": 836
+      }
+    }
+  },
+  {
+    "id": "PL-41",
+    "why": "an edge menu filling its edge stays centred on it: its box is the room along, capped by anchorWithinRoom",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "request": {
+        "surface": "edgeMenu",
+        "edgeName": "top",
+        "anchor": {
+          "kind": "centre",
+          "at": 1280
+        },
+        "detached": {
+          "distance": 0
+        },
+        "content": {
+          "length": 5000,
+          "depth": 200
+        }
+      }
+    },
+    "expect": {
+      "rules": {
+        "box": "anchorWithinRoom"
+      },
+      "room": {
+        "along": 2520
+      },
+      "box": {
+        "start": 20,
+        "end": 2540
+      }
+    }
+  },
+  {
+    "id": "PL-34",
+    "why": "a detached dock slides in from off the screen, over the bars, as every detached edge surface does on every compositor: from its own edge, its window's edge on the screen edge, so it slides its attach line (-6) back",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "request": {
+        "id": "dock:a",
+        "surface": "dock",
+        "edgeName": "bottom",
+        "anchor": {
+          "at": 400
+        },
+        "detached": {
+          "distance": 0
+        },
+        "content": {
+          "length": 300,
+          "depth": 60
+        }
+      }
+    },
+    "expect": {
+      "slideEdge": {
+        "edgeName": "bottom"
+      },
+      "slideDistance": -6,
+      "box": {
+        "attachAt": -6
+      }
+    }
+  },
+  {
+    "id": "PL-36",
+    "why": "the slide starts at the screen edge, whatever the frame line: with the frame line at 40, a detached box slides its attach line back, 60 then 34",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "steps": [
+      {
+        "with": {
+          "request": {
+            "id": "m",
+            "surface": "edgeMenu",
+            "edgeName": "right",
+            "anchor": {
+              "at": 400
+            },
+            "detached": {
+              "distance": 0
+            },
+            "content": {
+              "length": 300,
+              "depth": 60
+            }
+          },
+          "model": {
+            "edges": {
+              "right": {
+                "frame": 40,
+                "reserved": 40,
+                "frameLine": 40
+              }
+            }
+          },
+          "env": {
+            "gapsOut": {
+              "right": 46
+            }
+          }
+        },
+        "expect": {
+          "slideDistance": 60,
+          "box": {
+            "attachAt": 60
+          },
+          "frameLine": 40
+        }
+      },
+      {
+        "with": {
+          "env": {
+            "gapsOut": {
+              "right": 20
+            }
+          }
+        },
+        "expect": {
+          "slideDistance": 34,
+          "box": {
+            "attachAt": 34
+          },
+          "frameLine": 40
+        }
+      }
+    ]
+  },
+  {
+    "id": "PL-40",
+    "why": "a free menu never sits under a shown bar, even one reserving nothing: taller than the work area, its start stays at the bar's inner side (frame line 34) plus the gap (10), 44, not at the work area's 10",
+    "call": "solve",
+    "fixture": "nonReservingTopSolve",
+    "with": {
+      "request": {
+        "id": "f",
+        "surface": "freeMenu",
+        "edgeName": "",
+        "content": {
+          "length": 300,
+          "depth": 1430
+        }
+      }
+    },
+    "expect": {
+      "box": {
+        "y": {
+          "$between": [
+            44,
+            44
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-88",
+    "why": "a free menu never sits under a shown bar, a solid one with the border on reserving nothing included: its frame line (8) is the bar's outer edge, so the start stays at the bar band's inner side (42) plus the gap (10), 52, not at 18",
+    "call": "solve",
+    "fixture": "nonReservingSolidTopBorderSolve",
+    "with": {
+      "request": {
+        "id": "f",
+        "surface": "freeMenu",
+        "edgeName": "",
+        "content": {
+          "length": 300,
+          "depth": 1430
+        }
+      }
+    },
+    "expect": {
+      "box": {
+        "y": {
+          "$between": [
+            52,
+            52
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-42",
+    "why": "the mask of a hover-opened detached edge menu spans from the edge to the box (0 to 52, its near side)",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "request": {
+        "id": "m",
+        "surface": "edgeMenu",
+        "edgeName": "top",
+        "anchor": {
+          "at": 400
+        },
+        "detached": {
+          "distance": 0
+        },
+        "content": {
+          "length": 300,
+          "depth": 60
+        }
+      }
+    },
+    "expect": {
+      "reach": {
+        "x": 400,
+        "y": 0,
+        "width": 300,
+        "height": 52,
+        "rule": "reachCoversGap"
+      }
+    }
+  },
+  {
+    "id": "PL-43",
+    "why": "a free menu over a fullscreen window acts as an edge menu: its ends run off bare edges (free, bare) and the box stays its own, FreeMenuPlace's over the bare work area (centred at 620, not at 645 under the bar), never moved to an edge",
+    "call": "solve",
+    "fixture": "userBar4FullscreenSolve",
+    "with": {
+      "request": {
+        "id": "f",
+        "surface": "freeMenu",
+        "edgeName": "",
+        "content": {
+          "length": 300,
+          "depth": 200
+        }
+      }
+    },
+    "expect": {
+      "rules": {
+        "ends": "edgesBareOverFullscreen"
+      },
+      "ends": {
+        "start": {
+          "outcome": "free",
+          "face": "bare"
+        },
+        "end": {
+          "outcome": "free",
+          "face": "bare"
+        }
+      },
+      "box": {
+        "x": 1130,
+        "y": 620,
+        "width": 300,
+        "height": 200
+      }
+    }
+  },
+  {
+    "id": "PL-32",
+    "why": "the footprint is rects, as today: an attached box with both its attach fillets is the box and a fillet square at each end, three, not one bounding rect",
+    "call": "solve",
+    "fixture": "pillTopSolve",
+    "with": {
+      "request": {
+        "edgeName": "top",
+        "anchor": {
+          "at": 1000
+        }
+      }
+    },
+    "expect": {
+      "footprint": {
+        "$count": 3
+      }
+    }
+  },
+  {
+    "id": "PL-33",
+    "why": "an L-shaped footprint is two rects, never their bounding rect: a box joined at its start is the box and the square of its join fillet",
+    "call": "solve",
+    "fixture": "hyprSolve",
+    "with": {
+      "request": {
+        "anchor": {
+          "at": 0
+        }
+      }
+    },
+    "expect": {
+      "box": {
+        "startJoined": true
+      },
+      "footprint": {
+        "$count": 2
+      }
+    }
+  },
+  {
+    "id": "PL-37",
+    "why": "a surface's window ignores what is reserved where the compositor reports it (Hyprland) and keeps to Normal where it doesn't (niri), so it stays off other programs' bars; a dock is Normal while it reserves space of its own",
+    "call": "solve",
+    "fixture": "hyprSolve",
+    "steps": [
+      {
+        "expect": {
+          "window": {
+            "exclusion": "ignore",
+            "rule": "exclusionIgnoredWhereReported"
+          }
+        }
+      },
+      {
+        "with": {
+          "env": {
+            "supports": {
+              "reservedReport": false
+            }
+          }
+        },
+        "expect": {
+          "window": {
+            "exclusion": "normal",
+            "rule": "exclusionNormalWithoutReport"
+          }
+        }
+      },
+      {
+        "with": {
+          "request": {
+            "id": "dock:a",
+            "surface": "dock",
+            "edgeName": "top",
+            "anchor": {
+              "at": 400
+            },
+            "detached": {
+              "distance": 0
+            },
+            "content": {
+              "length": 300,
+              "depth": 60
+            }
+          }
+        },
+        "expect": {
+          "window": {
+            "exclusion": "normal",
+            "rule": "exclusionNormalWhileReserving"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "PL-87",
+    "why": "a bar popout's window lies over its bar on every compositor, as today: Ignore even where the compositor reports nothing (niri), where Normal exclusion is for surfaces inside the windows' area",
+    "call": "solve",
+    "fixture": "niriSolve",
+    "with": {
+      "request": {
+        "id": "p",
+        "surface": "barPopout",
+        "edgeName": "top",
+        "anchor": {
+          "at": 400,
+          "barId": "top"
+        },
+        "follow": "opener",
+        "detached": null
+      }
+    },
+    "expect": {
+      "window": {
+        "exclusion": "ignore",
+        "rule": "exclusionIgnoredOverBars"
+      }
+    }
+  },
+  {
+    "id": "PL-38",
+    "why": "a footprint placed from a window origin that isn't known is flagged, never mixed in silently with a known one",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "request": {
+        "id": "dock:a",
+        "surface": "dock",
+        "edgeName": "top",
+        "anchor": {
+          "at": 400
+        },
+        "detached": {
+          "distance": 0
+        },
+        "content": {
+          "length": 300,
+          "depth": 60
+        },
+        "origin": {
+          "x": 0,
+          "y": 0,
+          "known": false
+        }
+      }
+    },
+    "expect": {
+      "problems": [
+        {
+          "code": "originEstimated",
+          "key": "dock:a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "PL-44",
+    "why": "a toast is placed against the same work area as popouts: a right toast anchored at its end stops above the bottom dock's 60 px band (the frame line 14 and the gap 6 up from the screen's bottom, then the band: 80), not on it; a dock on another edge is kept clear of",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "with": {
+      "request": {
+        "id": "t",
+        "surface": "toast",
+        "edgeName": "right",
+        "anchor": {
+          "kind": "end"
+        },
+        "detached": null,
+        "content": {
+          "length": 200,
+          "depth": 300
+        }
+      }
+    },
+    "expect": {
+      "slots": {
+        "t": {
+          "y": {
+            "$between": [
+              0,
+              1160
+            ]
+          },
+          "rule": "ownZoneExcluded"
+        }
+      }
+    }
   }
 ];

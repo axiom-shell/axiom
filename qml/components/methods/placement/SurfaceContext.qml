@@ -13,7 +13,9 @@ import qs.components.methods.chrome
 // EdgeAttach places the box along its edge; this decides what it's given:
 // which ends may join, which are walls, the room kept at each, whether it's
 // detached, and how it casts its shadow.
-// Its rules cover joins, walls, room, detached and shadow.
+// For `solve` it also gathers the box's params and frame (boxParamsOf,
+// surfaceFrameOf), settles its ends at its length (boxEndsOf), places it
+// (surfaceBoxOf) and says how far it slides (slideDistanceOf).
 // An end at a wall stands on the windows line, its fillet shrunk to the room
 // there (wallFillet).
 QtObject {
@@ -144,10 +146,23 @@ QtObject {
         }));
   }
 
+  // Where a box of `length` starts along its edge, screen px: the point of
+  // it `request.anchor.at` names (`anchor.kind`: its start, centre or end)
+  function alignedAt(request, length) {
+    const {
+      kind,
+      at
+    } = request.anchor;
+    if (kind === "centre")
+      return at - length / 2;
+    return kind === "end" ? at - length : at;
+  }
+
   // Where the box would be centred along its edge, screen px: half its
-  // content on from where it starts, else where it starts
+  // content on from where it starts
   function _boxCenterOf(request) {
-    return request.anchor.at + (request.content?.length ?? 0) / 2;
+    const length = request.content?.length ?? 0;
+    return root.alignedAt(request, length) + length / 2;
   }
 
   // What a surface follows and whether it is a box of its own, from its
@@ -251,7 +266,8 @@ QtObject {
   // (EdgeAttach.pillJoinFilleted); a pill shorter than the fillet shrinks
   // it (pillFitRadii). The wall is not known before the box when the surface
   // follows a bar (its attach depends on the box) or has no content depth:
-  // the fillet is then the radius. `input`: request, model, env, attach
+  // the fillet is then the radius, as at an end the box stops short of
+  // (boxEndsOf). `input`: request, model, env, attach
   function _pillJoinFillet(input, bar) {
     const {
       request,
@@ -267,7 +283,7 @@ QtObject {
     const edge = model.edges[request.edgeName];
     const vertical = request.edgeName === "left" || request.edgeName === "right";
     const atStart = request.edgeName === "left" || request.edgeName === "top";
-    const reach = root._attachBaseOf({
+    const reach = root.attachBaseOf({
       "reserved": edge.reserved + edge.menuZone,
       "bareEdge": root._bareEdgeOf(model, env, request.edgeName),
       "stroke": env.strokeWidth
@@ -459,8 +475,7 @@ QtObject {
   // window.
 
   // One end of a surface as `sides` and `layout` read it, from what `solve`
-  // decided (`end`, an `ends.<side>`) and the surface. `s`: bare (over a
-  // fullscreen window: the ends run straight off bare screen edges), held,
+  // decided (`end`, an `ends.<side>`) and the surface. `s`: held,
   // ownIsland (growing out of a floating bar's islands), ownEndHeld (its
   // bar's end is held clear of the bar there, so its islands already keep
   // to the windows: no wall), stroke (borderWidth).
@@ -476,7 +491,7 @@ QtObject {
   //   "pillBar"; null for none), fillet, and at a wall line and rule
   //   (wallFillet's; else undefined) }
   function _sideEndOf(end, s) {
-    const kind = s.bare ? "bare" : ({
+    const kind = ({
         "border": "border",
         "strip": "border",
         "bare": "bare",
@@ -510,8 +525,7 @@ QtObject {
    * its box is known. `p`:
    *   span (the edge's length), border (the screen border is on), bareEdge
    *     (its own edge is bare), gap (connector gap), stroke, radius
-   *   held, gaps ({ start, end } from the frame lines, held only), bare
-   *     (over a fullscreen window)
+   *   held, gaps ({ start, end } from the frame lines, held only)
    *   ends ({ start, end }: what `solve` decided, SurfaceContext.
    *     surfaceEndsOf), detached (`solve`'s attach.detached: a box of its
    *     own)
@@ -548,7 +562,6 @@ QtObject {
     for (const side of ["start", "end"]) {
       const q = input[side];
       const e = root._sideEndOf(input.ends[side], {
-        "bare": input.bare,
         "held": input.held,
         "ownIsland": island,
         "ownEndHeld": island && !!q.barHeld,
@@ -671,8 +684,8 @@ QtObject {
 
   // Where a box goes by default across its edge, from the screen edge: on
   // the stroke of what reserves it (`p`: reserved, bareEdge, stroke)
-  function _attachBaseOf(p) {
-    return p.reserved - (p.bareEdge ? 0 : p.stroke);
+  function attachBaseOf(params) {
+    return params.reserved - (params.bareEdge ? 0 : params.stroke);
   }
 
   // What the box keeps clear of on the perpendicular scene edge `edge`: the
@@ -723,18 +736,24 @@ QtObject {
     };
   }
 
-  // The frame (sides()) of a request's box over the scene: the followed
-  // `bar`'s rest span and islands, the perpendicular edges' lines with the
-  // docks there but its own kept clear of (ownZoneExcluded), and what
-  // `solve` decided at its ends. `input`: request, model, env, attach, ends
-  function _boxFrameOf(input, bar) {
+  // What `sides` and `layout` both take for a request's box over the scene,
+  // gathered once: the followed bar's rest span and islands, the
+  // perpendicular edges' lines with the docks there but its own kept clear
+  // of (ownZoneExcluded), `layout`'s lines across and its pills. `input`:
+  // request, model, env, attach, held, gaps, detachedPush. No `centre`,
+  // `aligned`, `length` or joins: those follow the box's length
+  function boxParamsOf(input) {
     const {
       request,
       model,
       env,
       attach,
-      ends
+      held,
+      gaps,
+      detachedPush
     } = input;
+    const edge = model.edges[request.edgeName];
+    const bar = model.barsById[attach.barId] ?? null;
     const vertical = request.edgeName === "left" || request.edgeName === "right";
     const sideNames = ScreenEdge.endEdges(request.edgeName);
     const span = vertical ? env.screen.height : env.screen.width;
@@ -745,35 +764,48 @@ QtObject {
     const along = bar?.restSpan ?? whole;
     const islands = bar?.islandSpan ?? whole;
     const side = (perpName, endName) => {
-      const edge = model.edges[perpName];
-      const docks = root.ownZoneExcluded(edge, request.id);
+      const perp = model.edges[perpName];
+      const docks = root.ownZoneExcluded(perp, request.id);
       return {
-        "frame": edge.frameLine + docks,
-        "reserved": edge.reserved + edge.menuZone + docks,
+        "frame": perp.frameLine + docks,
+        "reserved": perp.reserved + perp.menuZone + docks,
         "gapsOut": env.gapsOut[perpName],
         "barHeld": bar?.ends[endName].held ?? false
       };
     };
-    return root.sides({
+    return {
       "span": span,
       "border": env.border,
       "bareEdge": root._bareEdgeOf(model, env, request.edgeName),
       "gap": env.connectorGap,
       "stroke": env.strokeWidth,
       "radius": env.radius,
-      "held": false,
-      "gaps": null,
-      "bare": false,
-      "ends": ends,
-      "detached": attach.detached,
+      "held": held,
+      "gaps": gaps,
       "bar": bar,
       "barStart": along.start,
       "barLength": along.end - along.start,
       "islandStart": islands.start,
       "islandEnd": islands.end,
       "start": side(sideNames[0], "start"),
-      "end": side(sideNames[1], "end")
-    });
+      "end": side(sideNames[1], "end"),
+      "detached": attach.detached,
+      "pills": attach.pills,
+      "frameLine": bar ? bar.frame + model.edges[bar.edgeName].menuZone : edge.frameLine,
+      "reserved": edge.reserved + edge.menuZone,
+      "menuZone": edge.menuZone,
+      "ownBar": bar ?? model.barsById[edge.innerBarId] ?? null,
+      "detachedPush": detachedPush,
+      "across": gaps?.across ?? 0
+    };
+  }
+
+  // The frame (sides()) of a request's box: `boxParamsOf`' `params` with
+  // what `solve` decided at its ends. `input`: params, ends
+  function surfaceFrameOf(input) {
+    return root.sides(Object.assign({}, input.params, {
+      "ends": input.ends
+    }));
   }
 
   // Whether the scene's edge `edgeName` is bare: no border and no bar on it
@@ -781,39 +813,49 @@ QtObject {
     return model.edges[edgeName].stack.length === 0 && !env.border;
   }
 
-  // The box of a request with content (`content`, `anchor.at` its start
-  // along the edge) at rest, EdgeAttach.place's answer in screen px: the one
-  // `layout` gives, over the scene's lines, the followed bar's rest pills
-  // and spans, and clear of the docks on the perpendicular edges but its own
-  // (ownZoneExcluded). Null for a request with no content, or a detached
-  // one: its gaps and a transparent bar's push are not answered here.
-  // `input`: request, model, env, attach, ends
+  // The ends as the box meets them: an end a pill bar's join filleted
+  // (pillJoinFilleted) keeps that fillet only where the box joins (`joins`,
+  // joinsOf); short of it, the radius, as where the join's wall isn't known.
+  // Without a length, `ends` as they are. `input`: env, ends, joins, length
+  function boxEndsOf(input) {
+    const {
+      env,
+      ends,
+      joins,
+      length
+    } = input;
+    if (length === null)
+      return ends;
+    const reached = (end, joined) => joined || end.rules.fillet !== "pillJoinFilleted" ? end : Object.assign({}, end, {
+        "fillet": env.radius
+      });
+    return {
+      "start": reached(ends.start, joins.startJoined),
+      "end": reached(ends.end, joins.endJoined)
+    };
+  }
+
+  // The box of a request with content at rest, `layout`'s answer in screen
+  // px for a box of `length` along its edge (`request.anchor` the point of
+  // it at `at`) in its `frame` (surfaceFrameOf), over `params`
+  // (boxParamsOf), joining the ends its content does (`joins`). Null without
+  // a length. `input`: request, frame, params, joins, length
   function surfaceBoxOf(input) {
     const {
       request,
-      model,
-      env,
-      attach
+      frame,
+      params,
+      joins,
+      length
     } = input;
-    if (!request.content || attach.detached)
+    if (length === null)
       return null;
-    const bar = model.barsById[attach.barId] ?? null;
-    const frame = root._boxFrameOf(input, bar);
-    const joins = root.joinsOf(frame, request.anchor.at, request.content.length, env.connectorGap);
-    return EdgeAttach.place(root._placeInputOf(frame, {
-      "bar": bar,
-      "pills": attach.pills,
-      "centre": root._boxCenterOf(request),
-      "aligned": request.anchor.at,
-      "length": request.content.length,
-      "startJoined": joins.startJoined,
-      "endJoined": joins.endJoined,
-      "bareEdge": root._bareEdgeOf(model, env, request.edgeName),
-      "border": env.border,
-      "gap": env.connectorGap,
-      "stroke": env.strokeWidth,
-      "radius": env.radius
-    }));
+    const aligned = root.alignedAt(request, length);
+    return root.layout(frame, Object.assign({}, params, {
+      "aligned": aligned,
+      "centre": aligned + length / 2,
+      "length": length
+    }, joins));
   }
 
   /**
@@ -855,7 +897,7 @@ QtObject {
     const attachFromBar = attach.attachFromBar;
     // Held, a connector gap short of where the box goes; following a bar,
     // as that meets it; else on the stroke of what reserves the edge
-    const attachBase = root._attachBaseOf(p);
+    const attachBase = root.attachBaseOf(p);
     const attachAt = p.held ? p.frameLine + (p.across ?? 0) - p.gap / 2 : bar ? barOuter + attachFromBar : attachBase;
     // The stroke it stands on along its own edge: the border's, or with
     // the border off a solid bar's own (not a pill's or island's: the bar
@@ -917,89 +959,44 @@ QtObject {
    * attaches. 0 for an attached box. Not gated on slidesFromEdge, which a
    * host latches while open.
    */
-  function slideFrom(layout) {
+  function slideDistanceOf(layout) {
     return layout.detached ? layout.attachAt : 0;
   }
 
   /**
-   * Where a box sliding in from screen edge `edge` draws itself and where
-   * the backing window does: { over: the rect from that edge to the line,
-   * past: the rest of the screen }, rects { x, y, width, height } on the
-   * screen, or null where nothing is split. `p`:
+   * The hosts' entry to SurfaceRects.overBarsSplitOf: where a box sliding
+   * in from screen edge `edge` draws itself and where the backing window
+   * does (`{ over, past, rule }`, or null). `p`:
    *   edge (ScreenEdge), frameLine (the inner side of what's on it, px from
    *   the screen edge), width, height (the screen), detached, bare (over a
    *   fullscreen window), footprint (its resting box, rects on the screen),
    *   id (its own entry's, skipped), screen (its screen's name), entries
    *   (PopoutManager.entries)
-   * In order: an attached box, or one over a fullscreen window, isn't split
-   * (it grows from its bar or border; nothing lies under it). Its slide
-   * path is each footprint rect stretched to the screen edge. The line is
-   * the frame line, or nearer the edge where the resting box starts nearer
-   * (one standing on a transparent bar's inner accent line), or, if the
-   * path touches a dock shown on this screen (not itself, not one giving
-   * way), that dock's inner side. No line, no split. So at rest no box lies
-   * in `over`: a dock between it and the edge is crossed, one it overlaps
-   * gives way.
+   * Only the docks shown on this screen count (not itself, not one giving
+   * way).
    */
   function overBars(p) {
-    if (!p.detached || p.bare)
-      return null;
-    const w = p.width;
-    const h = p.height;
-    const vertical = p.edge === ScreenEdge.Left || p.edge === ScreenEdge.Right;
-    const L = vertical ? h : w;
-    const D = vertical ? w : h;
-    const u = r => vertical ? r.y : r.x;
-    const len = r => vertical ? r.height : r.width;
-    const far = r => {
-      switch (p.edge) {
-      case ScreenEdge.Top:
-        return r.y + r.height;
-      case ScreenEdge.Bottom:
-        return h - r.y;
-      case ScreenEdge.Left:
-        return r.x + r.width;
-      default:
-        return w - r.x;
-      }
-    };
-    const path = (p.footprint ?? []).map(r => ScreenEdge.rectFrom({
-        "edge": p.edge,
-        "width": w,
-        "height": h,
-        "back": 0,
-        "start": u(r),
-        "near": 0,
-        "length": len(r),
-        "depth": far(r)
-      }));
-    const near = r => far(r) - (vertical ? r.width : r.height);
-    const docks = (p.entries ?? []).filter(e => e.kind === "dock" && e.phase === "open" && e.screen === p.screen && e.id !== p.id && PopoutGeometry.intersects(path, e.footprint));
-    const line = Math.max(Math.min(p.frameLine, ...(p.footprint ?? []).map(near)), ...[].concat(...docks.map(e => e.footprint.map(far))));
-    if (line <= 0)
-      return null;
-    return {
-      "over": ScreenEdge.rectFrom({
-        "edge": p.edge,
-        "width": w,
-        "height": h,
-        "back": 0,
-        "start": 0,
-        "near": 0,
-        "length": L,
-        "depth": line
-      }),
-      "past": ScreenEdge.rectFrom({
-        "edge": p.edge,
-        "width": w,
-        "height": h,
-        "back": 0,
-        "start": 0,
-        "near": line,
-        "length": L,
-        "depth": D - line
-      })
-    };
+    return SurfaceRects.overBarsSplitOf({
+      "result": {
+        "slideEdge": {
+          "edgeName": ScreenEdge.name(p.edge)
+        },
+        "footprint": p.footprint ?? [],
+        "attach": {
+          "detached": p.detached
+        },
+        "rules": {
+          "ends": p.bare ? "edgesBareOverFullscreen" : null
+        },
+        "frameLine": p.frameLine,
+        "screen": {
+          "name": p.screen,
+          "width": p.width,
+          "height": p.height
+        }
+      },
+      "docks": (p.entries ?? []).filter(e => e.kind === "dock" && e.phase === "open" && e.screen === p.screen && e.id !== p.id).map(e => e.footprint)
+    });
   }
 
   /**

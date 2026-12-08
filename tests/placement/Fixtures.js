@@ -8,7 +8,7 @@
 // PlacementEngine.model's input.
 //
 // A builder returns { entries, over, screenName, zones, away, pills?,
-// gapsKnown?, wallRoom?, reported?, ownAtReport?, reservedReport? }:
+// gapsKnown?, wallRoom?, reported?, ownAtReport?, reservedReport?, fullscreen? }:
 //   entries, over   as barSet takes them: `over.env` has screenBorder,
 //                   borderWidth, radius, screenMargin; `over.gapsOut` is per
 //                   edge name. A key left out takes barSet's and
@@ -32,6 +32,7 @@
 //   ownAtReport     the same: what axiom's own layers reserved then
 //   reservedReport  whether the compositor's report counts every program's
 //                   layers (absent = false)
+//   fullscreen      whether the screen has a fullscreen window (absent = false)
 //
 // <name>Model() is the fixture's input to PlacementEngine.model: the bar set
 // run through the bar model (as ScreenEdgeManager runs it), `state.zones` as
@@ -54,6 +55,12 @@
 // Not here, with their rows: toast3 (ToastMotion), submenuRight (submenuPlace).
 
 var edgeNames = ["top", "right", "bottom", "left"];
+
+// The word of `request.anchor.kind`
+var anchorKinds = ["start", "centre", "end"];
+
+// Every fixture of the golden, in the file's words
+var goldenFixtureNames = ["userBar4", "cornerSqueeze", "pillTop", "solidPillsTop", "hiddenPillInSolid", "autoHideSolidTop", "nonReservingTop", "floatingNoIslands", "stripTop", "dockBottomLeft", "noBackend"];
 
 // The one rest pill of the pill bars here, 100-400 px along the bar
 function _pill() {
@@ -219,6 +226,32 @@ function nonReservingTop() {
   ]);
 }
 
+// `nonReservingTop` with the bar solid and the screen border on: the bar covers the border, its frame at its outer edge
+function nonReservingSolidTopBorder() {
+  const f = nonReservingTop();
+  f.entries[0].surface = "bar";
+  f.over = {
+    "env": {
+      "screenBorder": true
+    }
+  };
+  return f;
+}
+
+// `nonReservingTop` with an inner accent line: its `trim` is 0, so windows keep `gapsOut` past it
+function nonReservingInnerAccentTop() {
+  return _fixture([
+    {
+      "id": "top",
+      "surface": "none",
+      "reserveSpace": false,
+      "style": {
+        "accentLine": "inner"
+      }
+    }
+  ]);
+}
+
 // A floating pill bar (an island per group) showing no islands
 function floatingNoIslands() {
   return _fixture([
@@ -253,6 +286,37 @@ function hiddenPillInSolidBorder() {
     }
   };
   return f;
+}
+
+// userBar4 with a fullscreen window on the screen
+function userBar4Fullscreen() {
+  const f = userBar4();
+  f.fullscreen = true;
+  return f;
+}
+
+// userBar4 on a 2048 x 1152 output: 2560 x 1440 at scale 1.25, in logical px,
+// where a content of 300.8 x 160.8 (376 x 201 device px) puts box edges on
+// fractions
+function userBar4Scaled() {
+  return resizedFixture(userBar4(), 2048, 1152);
+}
+
+// `fixture` on an output of `width` x `height`
+function resizedFixture(fixture, width, height) {
+  return Object.assign({}, fixture, {
+    "over": Object.assign({}, fixture.over, {
+      "env": Object.assign({}, fixture.over.env, {
+        "outputs": [
+          {
+            "name": fixture.screenName,
+            "width": width,
+            "height": height
+          }
+        ]
+      })
+    })
+  });
 }
 
 // userBar4 plus an integrated top menu's zone of 120
@@ -340,6 +404,37 @@ function niri() {
   const f = hypr();
   f.reservedReport = false;
   return f;
+}
+
+// `fixture` with the two edge names in `edgeNames` swapped (["top", "bottom"]
+// or ["left", "right"]) on every bar entry's edge, every zone and every
+// per-edge key (`reported`, `ownAtReport`, `over.gapsOut`, `over.islandGaps`):
+// the same screen seen from the other side. Pills stay as given (px along
+// their bar)
+function mirroredFixture(fixture, edgeNames) {
+  const swap = name => name === edgeNames[0] ? edgeNames[1] : name === edgeNames[1] ? edgeNames[0] : name;
+  const swapKeys = record => record === undefined ? undefined : Object.assign({}, ...Object.keys(record).map(key => ({
+        [swap(key)]: record[key]
+      })));
+  const over = Object.assign({}, fixture.over);
+  for (const key of ["gapsOut", "islandGaps"])
+    if (over[key] !== undefined)
+      over[key] = swapKeys(over[key]);
+  const mirrored = Object.assign({}, fixture, {
+    "entries": fixture.entries.map(entry => Object.assign({}, entry, {
+        "edge": swap(entry.edge ?? "top")
+      })),
+    "over": over,
+    "zones": Object.assign({}, ...Object.keys(fixture.zones).map(owner => ({
+          [owner]: Object.assign({}, fixture.zones[owner], {
+            "edgeName": swap(fixture.zones[owner].edgeName)
+          })
+        })))
+  });
+  for (const key of ["reported", "ownAtReport"])
+    if (fixture[key] !== undefined)
+      mirrored[key] = swapKeys(fixture[key]);
+  return mirrored;
 }
 
 // The bar set of `fixture` run through the bar model, as ScreenEdgeManager
@@ -448,7 +543,7 @@ function modelInput(fixture) {
             "rule": bar.autoHiding ? "revealedOnceInPlace" : "shownWithoutAutoHide"
           }
         }))),
-      "fullscreen": false,
+      "fullscreen": fixture.fullscreen ?? false,
       "overlayOpen": false
     },
     "env": {
@@ -582,6 +677,18 @@ function nonReservingTopSolve() {
   return _solveOf(nonReservingTop());
 }
 
+function nonReservingSolidTopBorderSolve() {
+  return _solveOf(nonReservingSolidTopBorder());
+}
+
+function userBar4FullscreenSolve() {
+  return _solveOf(userBar4Fullscreen());
+}
+
+function nonReservingInnerAccentTopSolve() {
+  return _solveOf(nonReservingInnerAccentTop());
+}
+
 function dockBottomLeftSolve() {
   return _solveOf(dockBottomLeft());
 }
@@ -600,6 +707,10 @@ function stripTopSolve() {
 
 function hyprSolve() {
   return _solveOf(hypr());
+}
+
+function niriSolve() {
+  return _solveOf(niri());
 }
 
 // PlacementEngine.drawn's input for `solve`'s `input`: its answer at rest,
@@ -660,4 +771,38 @@ function pillTopDrawn() {
     "follow": "opener"
   });
   return _drawnOf(input);
+}
+
+// overBarsOf's input: a box detached on the right edge of a 1000 x 600 screen
+// whose bars' inner side is 40 px in, no docks shown (`docks`: each shown
+// dock's rects); rows change it by `with`
+function overBarsRight() {
+  return {
+    "result": {
+      "slideEdge": {
+        "edgeName": "right"
+      },
+      "footprint": [
+        {
+          "x": 600,
+          "y": 450,
+          "width": 300,
+          "height": 80
+        }
+      ],
+      "attach": {
+        "detached": true
+      },
+      "rules": {
+        "ends": null
+      },
+      "frameLine": 40,
+      "screen": {
+        "name": "DP-1",
+        "width": 1000,
+        "height": 600
+      }
+    },
+    "docks": []
+  };
 }

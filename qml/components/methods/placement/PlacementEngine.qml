@@ -18,9 +18,11 @@ import QtQuick
 // lines, the work area (EdgeBands) and the bars by id. `solve` answers one
 // surface at rest: the bar it follows, whether it is detached (`attach`),
 // what each end does against what it meets (`ends`, one EndOutcomes cell
-// each) and, for a request with content, its box along its edge (`box`).
-// `drawn` answers it per frame (`contacts`, `stretch`, `cover`;
-// SurfaceDrawn, the drawn stage's own file); `attachedAt` is an extra.
+// each), its `room`, and with content its box (`box`), `outline`, `reach`,
+// `window`, `footprint`, a toast's `slots`, `slideEdge` and `slideDistance`;
+// over a fullscreen window an edge popout, edge menu, free menu, OSD,
+// launcher or toast is placed bare. `drawn` answers it per frame (`contacts`,
+// `stretch`, `cover`; SurfaceDrawn); `attachedAt` and `overBarsOf` are extras.
 //
 // Invariants: windows start past the bars, the menu and dock zones and what
 // other programs reserve, the compositor's gaps on; the work area is the
@@ -31,7 +33,11 @@ import QtQuick
 // Known gaps: no host reads the scene yet (queries go through `sceneOn`);
 // EdgePlacement reads `solve` and `drawn`'s join contacts, not its box; hosts
 // still call SurfaceContext, EdgeAttach, FreeMenuPlace and ToastMotion
-// directly (engines-baseline.json); `$flat.SurfaceContext` keeps its rows.
+// directly (engines-baseline.json), and SurfaceRest's gaps twin
+// ScreenEdgeManager's. `prev` and the fullscreen latch stay the hosts'
+// (`solve` reads neither); a free menu's opener, cursor and spot, a toast's
+// gap and slide override, and an end-anchored side box beside another
+// program's bar (it runs off the screen) are not solved yet.
 QtObject {
   id: root
 
@@ -71,10 +77,21 @@ QtObject {
         "out": {
           "attach": "SurfaceContext.surfaceAttachOf",
           "attach.barId": "SurfaceContext.followOneBar",
+          "attach.mode": "SurfaceRest.surfaceRestOf",
           "ends": "SurfaceContext.surfaceEndsOf",
+          "room": "SurfaceRest.surfaceRoomOf",
           "box": "SurfaceContext.surfaceBoxOf",
-          "rules": "PlacementEngine.solve",
-          "problems": "PlacementEngine.solve"
+          "outline": "SurfaceRest.outlineOf",
+          "reach": "SurfaceRest.surfaceReachOf",
+          "window": "SurfaceRects.surfaceWindowOf",
+          "footprint": "SurfaceRects.footprintOf",
+          "slots": "ToastMotion.toastSlotsOf",
+          "slideEdge": "SurfaceRest.slideEdgeOf",
+          "slideDistance": "SurfaceContext.slideDistanceOf",
+          "rules": "SurfaceRest.surfaceRestOf",
+          "frameLine": "SurfaceContext.boxParamsOf",
+          "screen": "SurfaceRest.surfaceRestOf",
+          "problems": "SurfaceRest.surfaceRestOf"
         }
       },
       "drawn": {
@@ -89,6 +106,13 @@ QtObject {
         "in": ["edgeName", "spot", "floats"],
         "out": {
           "": "EdgeAttach.attachSnap"
+        },
+        "extra": true
+      },
+      "overBarsOf": {
+        "in": ["result", "docks"],
+        "out": {
+          "": "SurfaceRects.overBarsSplitOf"
         },
         "extra": true
       }
@@ -126,14 +150,7 @@ QtObject {
     };
   }
 
-  // One surface at rest on `model`'s scene: `{ attach, ends, box, rules,
-  // problems }`. `request` is `{ id, surface, screenName, edgeName, anchor:
-  // { kind, at, barId }, content, follow, detached }` (`prev` is not read
-  // yet): `attach` the bar it follows and whether it is detached, `ends`
-  // `{ start, end }` what each end does, `box` its box along its edge in
-  // screen px (null without `content`, or while detached), `rules` `{ box }`
-  // the rule that decided it (SurfaceContext.surfaceAttachOf, surfaceEndsOf,
-  // surfaceBoxOf)
+  // One surface at rest on `model`'s scene (SurfaceRest.surfaceRestOf)
   function solve(input) {
     const {
       request,
@@ -142,34 +159,7 @@ QtObject {
       env,
       tuning = root.tuning
     } = input;
-    const attach = SurfaceContext.surfaceAttachOf({
-      "request": request,
-      "model": model,
-      "env": env
-    });
-    const ends = SurfaceContext.surfaceEndsOf({
-      "request": request,
-      "model": model,
-      "env": env,
-      "tuning": tuning,
-      "attach": attach
-    });
-    const box = SurfaceContext.surfaceBoxOf({
-      "request": request,
-      "model": model,
-      "env": env,
-      "attach": attach,
-      "ends": ends
-    });
-    return {
-      "attach": attach,
-      "ends": ends,
-      "box": box,
-      "rules": {
-        "box": box ? "ownZoneExcluded" : null
-      },
-      "problems": []
-    };
+    return SurfaceRest.surfaceRestOf(input, tuning);
   }
 
   // One surface as drawn this frame, `{ contacts, stretch, cover }`, from
@@ -186,6 +176,16 @@ QtObject {
       "stretch": SurfaceDrawn.pillStretchOf(input),
       "cover": SurfaceDrawn.coverOf(input)
     };
+  }
+
+  // Where a detached box sliding in draws itself and where the backing
+  // window does: `{ over, past, rule }`, or null (SurfaceRects.overBarsSplitOf)
+  function overBarsOf(input) {
+    const {
+      result,
+      docks
+    } = input;
+    return SurfaceRects.overBarsSplitOf(input);
   }
 
   // The edge a spot attaches to, and whether it detaches: `{ edgeName, along, across, detached, rule }`

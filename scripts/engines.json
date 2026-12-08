@@ -232,7 +232,7 @@
       "golden": {
         "PlacementMatrix": "tests/placement/PlacementMatrix.js"
       },
-      "sweep": [],
+      "sweep": ["PlacementInvariants"],
       "pixel": []
     },
     "doc": "docs/dev/popouts.md",
@@ -241,6 +241,8 @@
       "rule": [
         "EdgeBands",
         "SurfaceContext",
+        "SurfaceRest",
+        "SurfaceRects",
         "EdgeAttach",
         "SurfaceDrawn",
         "EndOutcomes"
@@ -252,10 +254,6 @@
     }
   },
   "$flat": {
-    "SurfaceContext": {
-      "prefix": "SCTX",
-      "tables": {}
-    },
     "ScreenTargeting": {
       "prefix": "TG",
       "tables": {}

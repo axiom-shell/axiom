@@ -4,7 +4,6 @@ import qs.components.methods
 import qs.components.methods.placement
 import qs.components.methods.bar
 import qs.components.methods.chrome
-import "flat/SurfaceContext.js" as Rows
 import "bar/Fixtures.js" as BarFixtures
 import "placement/Fixtures.js" as Fixtures
 
@@ -12,20 +11,86 @@ TestCase {
   id: test
   name: "SurfaceContext"
 
-  // overBars' contract rows (tests/flat/SurfaceContext.js)
-  EngineRows {
-    id: rows
-    testCase: test
-    facade: SurfaceContext
-    rows: Rows.rows
+  // Which entries overBars hands the split as docks: a dock shown on the
+  // box's screen that isn't its own entry; a box in the corner of the dock's
+  // reach, so the line moves to the dock's inner side (80 px) only when the
+  // dock counts, else stays the frame line's (40 px)
+  function test_over_bars_entries_data() {
+    const dock = {
+      "id": "dock:main",
+      "kind": "dock",
+      "screen": "DP-1",
+      "phase": "open",
+      "footprint": [
+        {
+          "x": 920,
+          "y": 400,
+          "width": 60,
+          "height": 200
+        }
+      ]
+    };
+    return [
+      {
+        "tag": "a dock giving way",
+        "entry": Object.assign({}, dock, {
+          "phase": "yielded"
+        }),
+        "id": "toast:1",
+        "counts": false
+      },
+      {
+        "tag": "a dock on another screen",
+        "entry": Object.assign({}, dock, {
+          "screen": "DP-2"
+        }),
+        "id": "toast:1",
+        "counts": false
+      },
+      {
+        "tag": "a dock's own entry",
+        "entry": dock,
+        "id": "dock:main",
+        "counts": false
+      },
+      {
+        "tag": "another kind of popout",
+        "entry": Object.assign({}, dock, {
+          "kind": "osd"
+        }),
+        "id": "toast:1",
+        "counts": false
+      },
+      {
+        "tag": "a shown dock",
+        "entry": dock,
+        "id": "toast:1",
+        "counts": true
+      }
+    ];
   }
 
-  function test_rows_data() {
-    return rows.data();
-  }
-
-  function test_rows(data) {
-    rows.run(data);
+  function test_over_bars_entries(data) {
+    const split = SurfaceContext.overBars({
+      "edge": ScreenEdge.Right,
+      "frameLine": 40,
+      "width": 1000,
+      "height": 600,
+      "detached": true,
+      "bare": false,
+      "footprint": [
+        {
+          "x": 600,
+          "y": 450,
+          "width": 300,
+          "height": 80
+        }
+      ],
+      "id": data.id,
+      "screen": "DP-1",
+      "entries": [data.entry]
+    });
+    compare(split.over.x, data.counts ? 920 : 960);
   }
 
   // An enriched bar, as far as SurfaceContext reads it
@@ -218,7 +283,6 @@ TestCase {
       "radius": 12,
       "held": false,
       "gaps": null,
-      "bare": false,
       "ends": ends("border", "join"),
       "detached": false,
       "bar": null,
@@ -844,23 +908,23 @@ TestCase {
     verify(at({}).slidesFromEdge);
     // From the screen edge to its attach edge
     const plain = at({});
-    compare(SurfaceContext.slideFrom(plain), plain.attachAt);
+    compare(SurfaceContext.slideDistanceOf(plain), plain.attachAt);
     const inside = at({
       "bar": Object.assign(bar("none"), {
         "depth": 40,
         "insideBorder": true
       })
     });
-    compare(SurfaceContext.slideFrom(inside), inside.attachAt);
+    compare(SurfaceContext.slideDistanceOf(inside), inside.attachAt);
     // A transparent bar's box moved in to line up with the windows: its
     // attach edge lies on the screen-edge side of the frame line, and the
     // box still slides in from off the screen
     const pushed = at({
       "detachedPush": -base.gap / 2
     });
-    compare(SurfaceContext.slideFrom(pushed), pushed.attachAt);
+    compare(SurfaceContext.slideDistanceOf(pushed), pushed.attachAt);
     // A box not detached doesn't slide back at all
-    compare(SurfaceContext.slideFrom({
+    compare(SurfaceContext.slideDistanceOf({
       "detached": false,
       "attachAt": 40,
       "frameLine": 40
@@ -873,16 +937,16 @@ TestCase {
       "across": 10
     });
     verify(held.slidesFromEdge);
-    compare(SurfaceContext.slideFrom(held), held.attachAt);
-    compare(SurfaceContext.slideFrom(held), 40 + 10 - base.gap / 2);
+    compare(SurfaceContext.slideDistanceOf(held), held.attachAt);
+    compare(SurfaceContext.slideDistanceOf(held), 40 + 10 - base.gap / 2);
     const close = at({
       "held": true,
       "bar": null,
       "across": 20
     });
     verify(close.slidesFromEdge);
-    compare(SurfaceContext.slideFrom(close), close.attachAt);
-    compare(SurfaceContext.slideFrom(close), 40 + 20 - base.gap / 2);
+    compare(SurfaceContext.slideDistanceOf(close), close.attachAt);
+    compare(SurfaceContext.slideDistanceOf(close), 40 + 20 - base.gap / 2);
     // Past a floating bar showing no islands
     const plainIsland = Object.assign(bar("island"), {
       "depth": 40,
@@ -901,7 +965,7 @@ TestCase {
       "bar": solid,
       "detached": false
     }).slidesFromEdge);
-    compare(SurfaceContext.slideFrom(at({
+    compare(SurfaceContext.slideDistanceOf(at({
       "bar": solid,
       "detached": false
     })), 0);
@@ -915,7 +979,7 @@ TestCase {
       "across": 30
     });
     verify(bare.slidesFromEdge);
-    compare(SurfaceContext.slideFrom(bare), 30 - base.gap / 2);
+    compare(SurfaceContext.slideDistanceOf(bare), 30 - base.gap / 2);
     // A held box on a bare edge: nothing in the way
     const open = at({
       "held": true,

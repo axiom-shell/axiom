@@ -16,12 +16,11 @@ TestCase {
 
   name: "BarInvariants"
 
-  // ms per run (`model` per screen)
-  readonly property var budgets: ({
-      "model": 2,
-      "solve": 1,
-      "drawn": 0.1
-    })
+  SweepBudget {
+    id: budget
+
+    testCase: root
+  }
 
   // The chain widgets, the chain edge widgets, and the two joined section by section
   readonly property var widgetSets: {
@@ -48,18 +47,6 @@ TestCase {
     return scaled;
   }
 
-  // One untimed call, then the mean of the stage over `inputs`, printed
-  function checkBudget(stage, inputs, tag) {
-    BarEngine[stage](inputs[0]);
-    const started = Date.now();
-    for (const input of inputs)
-      BarEngine[stage](input);
-    const total = Date.now() - started;
-    const mean = total / inputs.length;
-    console.info(`sweep: ${inputs.length} ${stage} runs${tag} in ${total} ms (mean ${mean} ms, budget ${root.budgets[stage]} ms)`);
-    verify(mean <= 5 * root.budgets[stage], `${stage}${tag}: mean ${mean} ms over five times ${root.budgets[stage]} ms`);
-  }
-
   function test_solve_time() {
     for (const widgets of root.widgetSets) {
       const inputs = [];
@@ -67,7 +54,7 @@ TestCase {
         for (const scaled of root.scaledWidgets(widgets))
           inputs.push(Fixtures.solveInput(Fixtures[key.split("/")[0]](), key, scaled));
       const count = Object.keys(widgets).reduce((sum, section) => sum + widgets[section].length, 0);
-      root.checkBudget("solve", inputs, ` over ${count} widgets`);
+      budget.check("solve", BarEngine.solve, inputs, ` over ${count} widgets`);
     }
   }
 
@@ -86,7 +73,7 @@ TestCase {
               };
             inputs.push(input);
           }
-    root.checkBudget("drawn", inputs, "");
+    budget.check("drawn", BarEngine.drawn, inputs, "");
   }
 
   function test_model_time() {
@@ -98,6 +85,6 @@ TestCase {
     for (let cycle = 0; cycle < Math.ceil(200 / names.length); cycle++)
       for (const name of names)
         inputs.push(Fixtures.modelInputs[name]());
-    root.checkBudget("model", inputs, "");
+    budget.check("model", BarEngine.model, inputs, "");
   }
 }
