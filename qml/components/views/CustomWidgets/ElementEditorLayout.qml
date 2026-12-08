@@ -11,7 +11,7 @@ import qs.components.content.parts.custom
 import qs.components.views.Layouts
 import qs.components.views.base
 
-// Custom widgets page, Module tab: the layouts editor's canvas filling the tab,
+// Custom widgets page, Module tab: the layouts editor's canvas filling the tab, unboxed,
 // in one GridDragLayer (as LayoutsEditorLayout holds the layouts editor's), so
 // elements are carried from the library onto the module. The canvas's own
 // header row holds what the host puts after "Module" (`canvasExtras`, within
@@ -254,6 +254,7 @@ GridDragLayer {
 
     GridCanvas {
       id: canvas
+      embedded: true
       dragLayer: root
       modules: root.editable ? root.elements : null
       underlay: root.underlay
