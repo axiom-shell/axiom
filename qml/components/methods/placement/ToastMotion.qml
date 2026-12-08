@@ -190,10 +190,8 @@ QtObject {
     const name = request.edgeName;
     const vertical = name === "left" || name === "right";
     const room = vertical ? height - insets.top - insets.bottom - length : width - insets.left - insets.right - length;
-    const along = (vertical ? insets.top : insets.left) + Math.max(0, room) * ({
-        "centre": 0.5,
-        "end": 1
-      }[request.anchor.kind] ?? 0);
+    const share = request.anchor.kind === "centre" ? 0.5 : Number(request.anchor.kind === "end");
+    const along = (vertical ? insets.top : insets.left) + Math.max(0, room) * share;
     const across = {
       "top": insets.top,
       "bottom": height - insets.bottom - depth,

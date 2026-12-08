@@ -28,9 +28,8 @@ import qs.components.methods
 // slot `{ [id]: rect }` in popouts' area (its box), `rules` `{ box, ends,
 // slide }` the rule that decided its box (`anchorWithinRoom` where the room
 // its content reaches at its anchor capped it), what its ends met over a
-// fullscreen window (`edgesBareOverFullscreen`) and how it slides,
-// `frameLine` the line across
-// it used, `screen` the screen's `{ name, width, height }`.
+// fullscreen window (`edgesBareOverFullscreen`) and how it slides, `frameLine`
+// the line across it used, `screen` the screen's `{ name, width, height }`.
 // Over a fullscreen window an edge popout, edge menu, free menu, OSD,
 // launcher or toast is placed on a bare scene (every edge without bars,
 // zones or border, windows keeping the island gaps), held. A free menu has
