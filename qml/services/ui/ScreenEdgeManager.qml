@@ -122,7 +122,7 @@ QtObject {
   }
   // Built with _barEnvFor inline, as _freshBars is, so a result is never laid
   // out in an env apart from the bars it reads
-  readonly property var _freshResults: root._freshResultsFor(root._barEnvFor(CompositorManager.backend, CompositorManager.gapsOut), root.bars, root.barWindows, root._measures.values)
+  readonly property var _freshResults: root._freshResultsFor(root._barEnvFor(CompositorManager.backend, CompositorManager.gapsOut), root.bars, root._barWindows.values, root._measures.values)
   // One solve per bar with a window, its result with the bar's `id`, and
   // what it read and answered kept in the EngineTrace, its problems logged
   // as the model's are (_logProblems).
@@ -243,7 +243,7 @@ QtObject {
   // registers, an auto-hiding one once its window is in place
   readonly property var revealedById: root.bars.reduce((byId, bar) => Object.assign(byId, {
       [bar.id]: {
-        "value": !bar.autoHiding || (root._barWindowOf(root.barWindows, bar.screenName, bar.edgeName, bar.id)?.inPlace ?? false),
+        "value": !bar.autoHiding || (root._barWindowOf(root._barWindows.values, bar.screenName, bar.edgeName, bar.id)?.inPlace ?? false),
         "rule": bar.autoHiding ? "revealedOnceInPlace" : "shownWithoutAutoHide"
       }
     }), {})
@@ -306,7 +306,7 @@ QtObject {
   // Built with _placementEnvFor inline, as _freshBars is, and reading the
   // records and their results in one expression (as _freshResults does), so a
   // scene never pairs a bar with another turn's pills
-  readonly property var _freshScenes: root._freshScenesFor(root._placementEnvFor(CompositorManager.backend, CompositorManager.gapsOut), root.bars, root.barResults, root.barWindows, root._zones.values, root._reportedReserved, root.revealedById, General.outputs)
+  readonly property var _freshScenes: root._freshScenesFor(root._placementEnvFor(CompositorManager.backend, CompositorManager.gapsOut), root.bars, root.barResults, root._barWindows.values, root._zones.values, root._reportedReserved, root.revealedById, General.outputs)
   // One PlacementEngine.model per screen, its output with the screen's name,
   // what it read and answered kept in the EngineTrace, its problems logged
   // as the bar stages' are (_logProblems).
@@ -638,15 +638,18 @@ QtObject {
   }
 
   // The bar windows (BarWindow), for surfaces that attach to a bar without
-  // being its popouts (floating edge menus)
-  property var barWindows: []
+  // being its popouts (floating edge menus), one entry per window (setBarWindow)
+  property OwnerRegistry _barWindows: OwnerRegistry {}
 
-  function registerBar(barWindow) {
-    barWindows = barWindows.filter(w => w !== barWindow).concat([barWindow]);
+  // `owner`'s bar window, the BarWindow itself; a rebuilt bar's new window
+  // and the old one's drop in either order (_barWindowOf finds by id and `enabled`)
+  function setBarWindow(owner, window) {
+    root._barWindows.set(owner, window);
   }
 
-  function unregisterBar(barWindow) {
-    barWindows = barWindows.filter(w => w !== barWindow);
+  // A bar window that's gone
+  function dropBarWindow(owner) {
+    root._barWindows.drop(owner);
   }
 
   // The window of the innermost bar in place on a screen edge (a
@@ -655,7 +658,7 @@ QtObject {
     const id = barId || (root.edgeOn(screen, edge).inner?.id ?? "");
     if (id === "")
       return null;
-    return root._barWindowOf(root.barWindows, screen?.name, ScreenEdge.name(edge), id) ?? null;
+    return root._barWindowOf(root._barWindows.values, screen?.name, ScreenEdge.name(edge), id) ?? null;
   }
 
   // The registered window of bar `barId` on `edgeName` of screen `screenName` among `barWindows`, else undefined
