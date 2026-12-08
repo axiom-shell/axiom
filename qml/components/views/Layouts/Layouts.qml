@@ -448,6 +448,9 @@ BaseView {
             "icon": root._entryIcon(entry.id)
           }))
       switcherTooltip: I18n.tr("Switch layout")
+      // The body is the editor, sized to the pane (bodyHeight): it never
+      // scrolls, so no scroll lane beside it
+      showScrollBar: false
       dirty: OverlayManager.layoutsDirty
       canSave: OverlayManager.layoutsProblems.length === 0
       onSave: OverlayManager.saveLayouts()
