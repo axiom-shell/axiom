@@ -39,8 +39,6 @@ TestCase {
   }
 
   // Every fixture of the golden, in the file's words
-  readonly property var fixtureNames: ["userBar4", "cornerSqueeze", "pillTop", "solidPillsTop", "hiddenPillInSolid", "autoHideSolidTop", "nonReservingTop", "floatingNoIslands", "stripTop", "dockBottomLeft", "noBackend"]
-  readonly property var anchorNames: ["start", "centre", "end"]
   // The content's length along the edge, and the box's depth, at every anchor
   readonly property real contentLength: 300
   readonly property real boxDepth: 200
@@ -252,6 +250,7 @@ TestCase {
     const hs = barPopout ? barStart : params.start.reserved;
     const he = barPopout ? barStart + barLength : span - params.end.reserved;
     return {
+      "away": away,
       "params": params,
       "frame": SurfaceContext.sides(Object.assign({}, params, {
         "ends": result.ends,
@@ -388,12 +387,37 @@ TestCase {
     return PopoutGeometry.offset(SurfaceOutline.footprint(spec, m, w, h), origins[edgeName]);
   }
 
+  // The room along the edge and across it that the host placing `surface`
+  // takes today, over the scene's own frame (`p`, _inputs) and the box `layout`
+  // (_layoutAt): a bar popout's is BarPopouts._screenLength and
+  // _screenDepth less `contentFromBar` (:502-508, 526-532: the screen between
+  // frame lines, across from the own bar's outer edge); an edge popout's and
+  // an edge menu's is EdgePopout.maxBoxLength (:315-321) and the screen less
+  // what the far edge reserves and where the box attaches (:502-504)
+  function _room(s, surface, p, layout, edgeName, contentFromBar) {
+    const vertical = edgeName === "left" || edgeName === "right";
+    const across = vertical ? s.screen.width : s.screen.height;
+    const far = root._side(s, p.away, ScreenEdge.name(ScreenEdge.opposite(ScreenEdge.fromName(edgeName))), false);
+    if (surface.kind === "barPopout")
+      return {
+        "along": p.params.span - p.params.start.frame - p.params.end.frame,
+        "across": across - far.frame - surface.bar.outer - contentFromBar
+      };
+    const start = layout.startJoined ? p.frame.joinStart : p.frame.startLimit;
+    const end = layout.endJoined ? p.frame.joinEnd : p.frame.endLimit;
+    const atIsland = p.params.bar?.island && p.pills.length > 0;
+    return {
+      "along": atIsland ? Math.min(end, p.frame.islandEnd) - Math.max(start, p.frame.islandStart) : end - start,
+      "across": across - far.reserved - layout.attachAt
+    };
+  }
+
   // Every group's cases of one scene (fixture) into `all`
   function _addScene(all, fixtureName, s) {
     _surfaces(s).forEach(surface => surface.edgeNames.forEach(edgeName => {
         const p = _inputs(s, surface, edgeName);
         const frame = p.frame;
-        root.anchorNames.forEach(anchor => {
+        Fixtures.anchorKinds.forEach(anchor => {
           const key = `${fixtureName}/${surface.key}/${edgeName}/${anchor}`;
           const layout = _layoutAt(p, anchor);
           const contentFrom = SurfaceContext.contentFrom(Object.assign({}, p.params, {
@@ -407,15 +431,7 @@ TestCase {
             "wallStart": frame.wallStart,
             "wallEnd": frame.wallEnd
           });
-          all.room[key] = _record({
-            "startLimit": frame.startLimit,
-            "endLimit": frame.endLimit,
-            "joinStart": frame.joinStart,
-            "joinEnd": frame.joinEnd,
-            "contentFromBar": contentFrom + p.attachShift,
-            "startInset": frame.startLimit - p.params.start.reserved,
-            "endInset": p.params.span - p.params.end.reserved - frame.endLimit
-          });
+          all.room[key] = _record(_room(s, surface, p, layout, edgeName, contentFrom + p.attachShift));
           all.box[key] = _record({
             "mode": layout.mode,
             "start": layout.start,
@@ -460,7 +476,7 @@ TestCase {
       "footprint": {},
       "slideEdge": {}
     };
-    root.fixtureNames.forEach(fixtureName => _addScene(all, fixtureName, Fixtures.barModelOf(Fixtures[fixtureName]())));
+    Fixtures.goldenFixtureNames.forEach(fixtureName => _addScene(all, fixtureName, Fixtures.barModelOf(Fixtures[fixtureName]())));
     return all;
   }
 

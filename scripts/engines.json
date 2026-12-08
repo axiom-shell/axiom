@@ -232,7 +232,7 @@
       "golden": {
         "PlacementMatrix": "tests/placement/PlacementMatrix.js"
       },
-      "sweep": [],
+      "sweep": ["PlacementInvariants"],
       "pixel": []
     },
     "doc": "docs/dev/popouts.md",

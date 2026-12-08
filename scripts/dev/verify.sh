@@ -114,6 +114,7 @@ for f in "${changed[@]}"; do
   tests/enginerows/*) tests+=(EngineRows) ;;
   # The golden check: its own test and the goldens that use it
   tests/GoldenMatrix.qml) tests+=(GoldenMatrix BarStyleMatrix BarMatrix PlacementMatrix ChromeMatrix) ;;
+  tests/SweepBudget.qml) tests+=(BarInvariants PlacementInvariants) ;;
   # The bar fixtures the placement golden builds its bar sets from
   tests/bar/Fixtures.js) tests+=(PlacementMatrix) ;;
   tests/*/*.js)

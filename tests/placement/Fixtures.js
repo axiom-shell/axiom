@@ -56,6 +56,12 @@
 
 var edgeNames = ["top", "right", "bottom", "left"];
 
+// The word of `request.anchor.kind`
+var anchorKinds = ["start", "centre", "end"];
+
+// Every fixture of the golden, in the file's words
+var goldenFixtureNames = ["userBar4", "cornerSqueeze", "pillTop", "solidPillsTop", "hiddenPillInSolid", "autoHideSolidTop", "nonReservingTop", "floatingNoIslands", "stripTop", "dockBottomLeft", "noBackend"];
+
 // The one rest pill of the pill bars here, 100-400 px along the bar
 function _pill() {
   return {
@@ -289,6 +295,30 @@ function userBar4Fullscreen() {
   return f;
 }
 
+// userBar4 on a 2048 x 1152 output: 2560 x 1440 at scale 1.25, in logical px,
+// where a content of 300.8 x 160.8 (376 x 201 device px) puts box edges on
+// fractions
+function userBar4Scaled() {
+  return resizedFixture(userBar4(), 2048, 1152);
+}
+
+// `fixture` on an output of `width` x `height`
+function resizedFixture(fixture, width, height) {
+  return Object.assign({}, fixture, {
+    "over": Object.assign({}, fixture.over, {
+      "env": Object.assign({}, fixture.over.env, {
+        "outputs": [
+          {
+            "name": fixture.screenName,
+            "width": width,
+            "height": height
+          }
+        ]
+      })
+    })
+  });
+}
+
 // userBar4 plus an integrated top menu's zone of 120
 function stripTop() {
   const f = userBar4();
@@ -374,6 +404,37 @@ function niri() {
   const f = hypr();
   f.reservedReport = false;
   return f;
+}
+
+// `fixture` with the two edge names in `edgeNames` swapped (["top", "bottom"]
+// or ["left", "right"]) on every bar entry's edge, every zone and every
+// per-edge key (`reported`, `ownAtReport`, `over.gapsOut`, `over.islandGaps`):
+// the same screen seen from the other side. Pills stay as given (px along
+// their bar)
+function mirroredFixture(fixture, edgeNames) {
+  const swap = name => name === edgeNames[0] ? edgeNames[1] : name === edgeNames[1] ? edgeNames[0] : name;
+  const swapKeys = record => record === undefined ? undefined : Object.assign({}, ...Object.keys(record).map(key => ({
+        [swap(key)]: record[key]
+      })));
+  const over = Object.assign({}, fixture.over);
+  for (const key of ["gapsOut", "islandGaps"])
+    if (over[key] !== undefined)
+      over[key] = swapKeys(over[key]);
+  const mirrored = Object.assign({}, fixture, {
+    "entries": fixture.entries.map(entry => Object.assign({}, entry, {
+        "edge": swap(entry.edge ?? "top")
+      })),
+    "over": over,
+    "zones": Object.assign({}, ...Object.keys(fixture.zones).map(owner => ({
+          [owner]: Object.assign({}, fixture.zones[owner], {
+            "edgeName": swap(fixture.zones[owner].edgeName)
+          })
+        })))
+  });
+  for (const key of ["reported", "ownAtReport"])
+    if (fixture[key] !== undefined)
+      mirrored[key] = swapKeys(fixture[key]);
+  return mirrored;
 }
 
 // The bar set of `fixture` run through the bar model, as ScreenEdgeManager
