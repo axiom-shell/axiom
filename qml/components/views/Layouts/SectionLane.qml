@@ -173,6 +173,8 @@ Surface {
 
         dragLayer: root.dragLayer
         compact: true
+        // A chip wider than the lane takes its own row, cut at the lane's edge
+        width: Math.min(chip.implicitWidth, flow.width)
         height: root.chipHeight
         type: root.dragLayer.libraryKey(chip.entry)
         // With its Auto colours picked, as the bar draws it
