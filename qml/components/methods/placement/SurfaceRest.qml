@@ -26,9 +26,10 @@ import qs.components.methods
 // `footprint` what it covers (rects on the screen; `problems` holds
 // `originEstimated` where the layer's origin isn't known), `slots` a toast's
 // slot `{ [id]: rect }` in popouts' area (its box), `rules` `{ box, ends,
-// slide }` the rule that decided its box (`anchorWithinRoom` where
-// `room.along` capped it), what its ends met over a fullscreen window
-// (`edgesBareOverFullscreen`) and how it slides, `frameLine` the line across
+// slide }` the rule that decided its box (`anchorWithinRoom` where the room
+// its content reaches at its anchor capped it), what its ends met over a
+// fullscreen window (`edgesBareOverFullscreen`) and how it slides,
+// `frameLine` the line across
 // it used, `screen` the screen's `{ name, width, height }`.
 // Over a fullscreen window an edge popout, edge menu, free menu, OSD,
 // launcher or toast is placed on a bare scene (every edge without bars,
@@ -37,10 +38,10 @@ import qs.components.methods
 // the work area less every shown bar's line plus the gap, its ends are free.
 // The stages run on one record, each from the keys before it: bare scene,
 // attach, ends, held, gaps, detachedPush, dockZone, params, frame, room,
-// joins, length, ends and frame at that length (boxEndsOf), box (a
-// toast's: insets, slots), slideEdge, slideDistance, outline,
-// reach, window, footprint (the producers: SurfaceContext, SurfaceRects,
-// ToastMotion). Named from PlacementEngine only.
+// joins, length, ends and frame at that length (boxEndsOf), box (a toast's:
+// insets, slots), slideEdge, slideDistance, outline, reach, window,
+// footprint (the producers: SurfaceContext, SurfaceRects, ToastMotion).
+// Named from PlacementEngine only.
 QtObject {
   id: root
 
@@ -400,7 +401,7 @@ QtObject {
     if (!(distance > 0))
       return gaps;
     const name = request.edgeName;
-    const far = ScreenEdge.name(ScreenEdge.opposite(ScreenEdge.fromName(name)));
+    const far = ScreenEdge.oppositeName(name);
     const vertical = name === "left" || name === "right";
     const room = (vertical ? env.screen.width : env.screen.height) - model.edges[name].frameLine - gaps.across - model.edges[far].frameLine - root.autoGaps({
       "request": {
@@ -460,7 +461,7 @@ QtObject {
       params
     } = input;
     const vertical = request.edgeName === "left" || request.edgeName === "right";
-    const far = model.edges[ScreenEdge.name(ScreenEdge.opposite(ScreenEdge.fromName(request.edgeName)))];
+    const far = model.edges[ScreenEdge.oppositeName(request.edgeName)];
     let attachLine = SurfaceContext.attachBaseOf(params);
     if (input.held)
       attachLine = params.frameLine + root.autoGaps(input).across - params.gap / 2;

@@ -13,7 +13,9 @@ import qs.components.methods.chrome
 // EdgeAttach places the box along its edge; this decides what it's given:
 // which ends may join, which are walls, the room kept at each, whether it's
 // detached, and how it casts its shadow.
-// Its rules cover joins, walls, room, detached and shadow.
+// For `solve` it also gathers the box's params and frame (boxParamsOf,
+// surfaceFrameOf), settles its ends at its length (boxEndsOf), places it
+// (surfaceBoxOf) and says how far it slides (slideDistanceOf).
 // An end at a wall stands on the windows line, its fillet shrunk to the room
 // there (wallFillet).
 QtObject {

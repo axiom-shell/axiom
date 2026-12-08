@@ -1295,7 +1295,7 @@ var rows = [
   },
   {
     "id": "PL-35",
-    "why": "one rest rule for every detached box, the dock included: both rest half a connector gap (26) past their attach edge, 26",
+    "why": "one rest rule for every detached box, the dock included: both rest half a connector gap (26) past their attach edge",
     "call": "solve",
     "fixture": "userBar4Solve",
     "steps": [

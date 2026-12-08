@@ -347,7 +347,7 @@ TestCase {
       "env": scene.input.env
     });
     const [startName] = ScreenEdge.endEdges(request.edgeName);
-    const opposite = ScreenEdge.name(ScreenEdge.opposite(ScreenEdge.fromName(request.edgeName)));
+    const opposite = ScreenEdge.oppositeName(request.edgeName);
     const area = {};
     for (const side of Fixtures.edgeNames) {
       const edge = scene.model.edges[side];

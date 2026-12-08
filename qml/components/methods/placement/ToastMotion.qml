@@ -137,7 +137,7 @@ QtObject {
     const gapOf = side => {
       if (side === name)
         return request.detached ? gaps.across : 0;
-      if (side === ScreenEdge.name(ScreenEdge.opposite(ScreenEdge.fromName(name))))
+      if (side === ScreenEdge.oppositeName(name))
         return gaps.across;
       return side === startName ? gaps.start : gaps.end;
     };
@@ -173,7 +173,8 @@ QtObject {
   // A toast's slot, `{ [request.id]: { x, y, width, height, rule } }`: its
   // content (`length` along its edge, `depth` across) in the area
   // (toastInsetsOf) at its edge, at the start, centre or end of the room
-  // along it by `anchor.kind`. `input`: request, env, insets
+  // along it by `anchor.kind`, its start for any other kind, as
+  // `SurfaceContext.alignedAt`. `input`: request, env, insets
   function toastSlotsOf(input) {
     const {
       request,
@@ -189,11 +190,10 @@ QtObject {
     const name = request.edgeName;
     const vertical = name === "left" || name === "right";
     const room = vertical ? height - insets.top - insets.bottom - length : width - insets.left - insets.right - length;
-    const along = (vertical ? insets.top : insets.left) + Math.max(0, room) * {
-      "start": 0,
-      "centre": 0.5,
-      "end": 1
-    }[request.anchor.kind];
+    const along = (vertical ? insets.top : insets.left) + Math.max(0, room) * ({
+        "centre": 0.5,
+        "end": 1
+      }[request.anchor.kind] ?? 0);
     const across = {
       "top": insets.top,
       "bottom": height - insets.bottom - depth,

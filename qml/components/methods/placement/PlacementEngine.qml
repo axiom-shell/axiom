@@ -20,9 +20,9 @@ import QtQuick
 // what each end does against what it meets (`ends`, one EndOutcomes cell
 // each), its `room`, and with content its box (`box`), `outline`, `reach`,
 // `window`, `footprint`, a toast's `slots`, `slideEdge` and `slideDistance`;
-// bare over a fullscreen window. `drawn`
-// answers it per frame (`contacts`, `stretch`, `cover`; SurfaceDrawn);
-// `attachedAt` and `overBarsOf` are extras.
+// over a fullscreen window an edge popout, edge menu, free menu, OSD,
+// launcher or toast is placed bare. `drawn` answers it per frame (`contacts`,
+// `stretch`, `cover`; SurfaceDrawn); `attachedAt` and `overBarsOf` are extras.
 //
 // Invariants: windows start past the bars, the menu and dock zones and what
 // other programs reserve, the compositor's gaps on; the work area is the

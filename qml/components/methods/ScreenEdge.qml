@@ -48,6 +48,11 @@ QtObject {
     return edgeName === "left" || edgeName === "right" ? ["top", "bottom"] : ["left", "right"];
   }
 
+  // The name of the edge across the screen from `edgeName`
+  function oppositeName(edgeName) {
+    return root.name(root.opposite(root.fromName(edgeName)));
+  }
+
   // Where something on a screen edge (its name: "top", …) sits, 0-1 from
   // the screen's top left: `along` the edge from its start (left/top) and
   // `across` the screen from it
