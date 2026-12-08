@@ -1,13 +1,16 @@
 pragma Singleton
 import QtQuick
 
-// Stand-in for the shell's OverlayManager in the layout harness: the menu
-// editor's answers MenuOpening reads, all fixed (nothing previewing, nothing
-// referencing the menu, saved, no page selected), but `showingOthers`, which its toggle flips.
+// Stand-in for the shell's OverlayManager in the layout harness: the answers
+// MenuOpening (the menu editor) and TargetSettings (`editTarget`,
+// `selectedViewIndex`, `selectedView()`) read, all fixed (nothing previewing,
+// nothing referencing the menu, saved, no page selected, a lock screen
+// edited), but `showingOthers`, which its toggle flips.
 QtObject {
   id: root
 
   property int selectedViewIndex: -1
+  readonly property string editTarget: "lockscreen"
 
   function selectedView() {
     return null;

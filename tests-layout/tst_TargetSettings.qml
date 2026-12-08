@@ -73,7 +73,8 @@ TestCase {
       "screenTarget": screen
     });
     waitForRendering(settings);
-    const groups = harness.findAll(settings, it => it.title !== undefined && it.description !== undefined && it.title === "Lock screen");
+    const groups = harness.findAll(settings, it => it.title === "Lock screen" && it.description === "d");
     verify(groups.length > 0, "a group titled Lock screen");
+    verify(groups[0].visible, "the screen group shows");
   }
 }

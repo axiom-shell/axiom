@@ -176,8 +176,8 @@ ColumnLayout {
 
   // A screen layout (`screenTarget`) other than the desktop (its description
   // is in the monitor popdown, DesktopMonitorForm): what it is (its editor's
-  // name and description), then its fields. As for the menu, the condition keeps the model the same while it's
-  // selected
+  // name and description), then its fields. As for the menu, the condition
+  // keeps the model the same while it's selected
   FieldGroup {
     visible: root.screenLayout !== null && !root.isDesktop
     title: root.screenTarget?.screenEditor.name ?? ""
