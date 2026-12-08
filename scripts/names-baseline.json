@@ -1424,11 +1424,6 @@
   "qml/components/views/Layouts/SectionsBoard.qml": {
     "bool-is-prefix": [
       "SectionsBoard:isSelected"
-    ],
-    "retired": [
-      "SectionsBoard:isDirty",
-      "SectionsBoard:isDirty#2",
-      "SectionsBoard:isDirty#3"
     ]
   },
   "qml/components/views/Monitors/MonitorInspector.qml": {

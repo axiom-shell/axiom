@@ -11,10 +11,10 @@ import qs.components.views.base
 // Bar editor: the selected bar's three sections, each a lane of draggable
 // widget chips that wrap (SectionLane), one row under another whatever
 // the bar's edge, in the well of a WorkArea. Its header has undo and redo,
-// the drop order badges' switch, then a host's tools (`tools`), Save and
-// Discard (they cover the bar's settings too) and the help in a "?"; a
-// chip's click or its menu's Edit asks for its settings
-// (`settingsRequested`), and `chipRect` says where its chip is; under it, as its status line, how
+// the drop order badges' switch, then a host's tools (`tools`) and the help in
+// a "?" (Save and Discard are the detail's); a chip's click or its menu's Edit
+// asks for its settings (`settingsRequested`), and `chipRect` says where its
+// chip is; under it, as its status line, how
 // the running bar fits on each screen it's on, the widgets it has no room
 // for as buttons selecting them, with Raise priority / Set max length for
 // a selected one. While a chip is carried, a TrashTarget shows over them,
@@ -260,14 +260,11 @@ FocusScope {
     anchors.fill: parent
     icon: "widgets"
     title: I18n.tr("Widgets")
+    showActions: false
     // Its first sentence is the status line's hint while nothing is selected
     help: I18n.tr("Drag widgets to arrange them, across sections too. Click one to edit it, right-click it for more: the bar outlines it. Keys: Delete, Ctrl+D, Alt+arrows to move it, Escape, Ctrl+Z to undo. Changes show on the bar as you make them; Save keeps them.")
     hintWhenIdle: I18n.tr("Drag widgets to arrange them, across sections too.")
     idle: BarManager.selectedWidgetConfig() === null
-    // The bar's settings (BarSettings) and its widgets
-    dirty: BarManager.isDirty
-    onSave: BarManager.saveChanges()
-    onReset: BarManager.resetChanges()
 
     undoRedo: UndoRedoButtons {
       canUndo: BarManager.history.canUndo
@@ -294,18 +291,9 @@ FocusScope {
     // it has no room for, each a button selecting it; for a selected
     // one, what would make it fit
     status: ColumnLayout {
-      visible: BarManager.isDirty || root.turnedOff || root.reports.length > 0
+      visible: root.turnedOff || root.reports.length > 0
       Layout.fillWidth: true
       spacing: Widget.spacing / 2
-
-      StyledText {
-        visible: BarManager.isDirty
-        Layout.fillWidth: true
-        role: "caption"
-        tone: "muted"
-        overflow: "wrap"
-        text: I18n.tr("Saves this bar: its settings and its widgets")
-      }
 
       StyledText {
         visible: root.turnedOff || (root.reports.length > 0 && root.crowded.length === 0)

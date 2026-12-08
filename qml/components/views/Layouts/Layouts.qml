@@ -439,8 +439,8 @@ BaseView {
       canSave: OverlayManager.layoutsProblems.length === 0
       onSave: OverlayManager.saveLayouts()
       onReset: OverlayManager.resetLayouts()
-      count: editorLayout.canvasCount
-      help: editorLayout.canvasHelp
+      count: body.editorLayout?.canvasCount ?? -1
+      help: body.editorLayout?.canvasHelp ?? ""
 
       // The desktop's monitor, in the room the header leaves
       titleExtras: StyledTextButton {
@@ -458,10 +458,11 @@ BaseView {
         }
       }
 
-      // Undo and redo, then the entry's settings, Show on screen and Add module
+      // Undo and redo, then the entry's settings, Show on screen and Add module;
+      // a bar's board holds its own tools until its header takes them
       headerTools: [
         UndoRedoButtons {
-          visible: root.target.editable
+          visible: OverlayManager.editTarget !== "bar" && root.target.editable
           canUndo: root.target.editor.canUndo
           canRedo: root.target.editor.canRedo
           onUndo: root.target.editor.undo()
@@ -469,6 +470,7 @@ BaseView {
         },
         FlatIconButton {
           id: settingsButton
+          visible: OverlayManager.editTarget !== "bar"
           iconText: "settings"
           size: Widget.height
           enabled: root.target.settingsHint === ""
@@ -477,7 +479,7 @@ BaseView {
           onClicked: OverlayManager.layoutsPage.openInspector("target")
         },
         StyledIconButton {
-          visible: root.target.canPreview
+          visible: OverlayManager.editTarget !== "bar" && root.target.canPreview
           enabled: root.target.previewHint === ""
           kind: root.target.previewing ? "primary" : "text"
           iconText: root.target.previewing ? "visibility_off" : "visibility"
@@ -486,7 +488,7 @@ BaseView {
           onClicked: root.target.togglePreviewing()
         },
         StyledTextButton {
-          visible: root.target.editable
+          visible: OverlayManager.editTarget !== "bar" && root.target.editable
           iconText: "add"
           text: I18n.tr("Add module")
           implicitHeight: Widget.height
@@ -500,11 +502,29 @@ BaseView {
         Layout.fillWidth: true
         Layout.preferredHeight: detail.bodyHeight
 
-        LayoutsEditorLayout {
-          id: editorLayout
+        readonly property LayoutsEditorLayout editorLayout: bodyLoader.item as LayoutsEditorLayout
+        readonly property BarBoardLayout barBoard: bodyLoader.item as BarBoardLayout
+
+        // The layouts editor, or for a bar its board
+        Loader {
+          id: bodyLoader
           anchors.fill: parent
-          grid: root.grid
-          target: root.target
+          sourceComponent: OverlayManager.editTarget === "bar" ? boardComponent : editorComponent
+        }
+
+        Component {
+          id: editorComponent
+
+          LayoutsEditorLayout {
+            grid: root.grid
+            target: root.target
+          }
+        }
+
+        Component {
+          id: boardComponent
+
+          BarBoardLayout {}
         }
 
         // The Monitor popdown, under its button
@@ -518,7 +538,7 @@ BaseView {
             void (body.width + detail.titleExtrasRoom);
             return monitorButton.mapToItem(body, 0, 0, monitorButton.width, monitorButton.height);
           }
-          returnKeys: () => editorLayout.focusCanvas()
+          returnKeys: () => body.editorLayout?.focusCanvas()
 
           DesktopMonitorForm {
             screenTarget: desktopTarget

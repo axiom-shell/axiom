@@ -6,21 +6,19 @@ import qs.services.ui
 import qs.components.reusable
 import qs.components.views.base
 
-// The bar editor's board with its sheet: the selected bar's sections
-// (SectionsBoard) filling this item, a gear (the bar's settings) and
-// "+ Add widget" on the board's row, and an InspectorSheet over it (one at a
-// time, `page.inspector`; InspectorHost holds the plumbing): the selected
-// widget's settings (a chip's click or its menu's Edit asks for them), the
-// bar's own settings (BarSettings, under its tabs) and the widget library,
-// all in one BarDragLayer so a widget is carried from the library onto a lane.
-// The "widget" sheet sits beside its chip, the others flush right under "+ Add
-// widget". They need a selected bar. The running bars outline the selected
-// widget and report how they fit while this is shown (BarManager.watch).
+// The bar editor's board with its sheet (a bar's detail in Layouts): the
+// selected bar's sections (SectionsBoard) filling this item, a gear (the bar's
+// settings) and "+ Add widget" on the board's row, and an InspectorSheet over
+// it (one at a time, `OverlayManager.layoutsPage.inspector`; InspectorHost
+// holds the plumbing): the selected widget's settings (a chip's click or its
+// menu's Edit asks for them), the bar's own settings (BarSettings, under its
+// tabs) and the widget library, all in one BarDragLayer so a widget is carried
+// from the library onto a lane. The "widget" sheet sits beside its chip, the
+// others flush right under "+ Add widget". They need a selected bar. The
+// running bars outline the selected widget and report how they fit while this
+// is shown (BarManager.watch).
 BarDragLayer {
   id: root
-
-  // The sheet state (its open key) of the page this sits on
-  required property EntryPageState page
 
   // Only the current page is visible; its neighbours are loaded too
   onVisibleChanged: root._watch()
@@ -38,7 +36,7 @@ BarDragLayer {
     id: board
     anchors.fill: parent
     dragLayer: root
-    onSettingsRequested: (zone, index) => root.page.openInspector("widget")
+    onSettingsRequested: (zone, index) => OverlayManager.layoutsPage.openInspector("widget")
 
     // The bar's settings, then Add widget, at the row's right end
     tools: [
@@ -49,7 +47,7 @@ BarDragLayer {
         enabled: BarManager.selectedBar() !== null
         tooltipText: I18n.tr("Bar settings")
         Layout.minimumWidth: barSettingsButton.implicitWidth
-        onClicked: root.page.openInspector("bar")
+        onClicked: OverlayManager.layoutsPage.openInspector("bar")
       },
       StyledTextButton {
         id: addWidgetButton
@@ -57,7 +55,7 @@ BarDragLayer {
         text: I18n.tr("Add widget")
         implicitHeight: Widget.height
         enabled: BarManager.selectedBar() !== null
-        onClicked: root.page.openInspector("library")
+        onClicked: OverlayManager.layoutsPage.openInspector("library")
       }
     ]
   }
@@ -114,7 +112,7 @@ BarDragLayer {
   // Escape); the bodies above are its
   InspectorHost {
     id: inspectorHost
-    page: root.page
+    page: OverlayManager.layoutsPage
     selectionTarget: "widget"
     hasSelection: BarManager.selectedWidgetConfig() !== null
     returnKeys: () => board.forceActiveFocus()
