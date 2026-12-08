@@ -922,84 +922,39 @@ QtObject {
   }
 
   /**
-   * Where a box sliding in from screen edge `edge` draws itself and where
-   * the backing window does: { over: the rect from that edge to the line,
-   * past: the rest of the screen }, rects { x, y, width, height } on the
-   * screen, or null where nothing is split. `p`:
+   * The hosts' entry to SurfaceRects.overBarsSplitOf: where a box sliding
+   * in from screen edge `edge` draws itself and where the backing window
+   * does (`{ over, past, rule }`, or null). `p`:
    *   edge (ScreenEdge), frameLine (the inner side of what's on it, px from
    *   the screen edge), width, height (the screen), detached, bare (over a
    *   fullscreen window), footprint (its resting box, rects on the screen),
    *   id (its own entry's, skipped), screen (its screen's name), entries
    *   (PopoutManager.entries)
-   * In order: an attached box, or one over a fullscreen window, isn't split
-   * (it grows from its bar or border; nothing lies under it). Its slide
-   * path is each footprint rect stretched to the screen edge. The line is
-   * the frame line, or nearer the edge where the resting box starts nearer
-   * (one standing on a transparent bar's inner accent line), or, if the
-   * path touches a dock shown on this screen (not itself, not one giving
-   * way), that dock's inner side. No line, no split. So at rest no box lies
-   * in `over`: a dock between it and the edge is crossed, one it overlaps
-   * gives way.
+   * Only the docks shown on this screen count (not itself, not one giving
+   * way).
    */
   function overBars(p) {
-    if (!p.detached || p.bare)
-      return null;
-    const w = p.width;
-    const h = p.height;
-    const vertical = p.edge === ScreenEdge.Left || p.edge === ScreenEdge.Right;
-    const L = vertical ? h : w;
-    const D = vertical ? w : h;
-    const u = r => vertical ? r.y : r.x;
-    const len = r => vertical ? r.height : r.width;
-    const far = r => {
-      switch (p.edge) {
-      case ScreenEdge.Top:
-        return r.y + r.height;
-      case ScreenEdge.Bottom:
-        return h - r.y;
-      case ScreenEdge.Left:
-        return r.x + r.width;
-      default:
-        return w - r.x;
-      }
-    };
-    const path = (p.footprint ?? []).map(r => ScreenEdge.rectFrom({
-        "edge": p.edge,
-        "width": w,
-        "height": h,
-        "back": 0,
-        "start": u(r),
-        "near": 0,
-        "length": len(r),
-        "depth": far(r)
-      }));
-    const near = r => far(r) - (vertical ? r.width : r.height);
-    const docks = (p.entries ?? []).filter(e => e.kind === "dock" && e.phase === "open" && e.screen === p.screen && e.id !== p.id && PopoutGeometry.intersects(path, e.footprint));
-    const line = Math.max(Math.min(p.frameLine, ...(p.footprint ?? []).map(near)), ...[].concat(...docks.map(e => e.footprint.map(far))));
-    if (line <= 0)
-      return null;
-    return {
-      "over": ScreenEdge.rectFrom({
-        "edge": p.edge,
-        "width": w,
-        "height": h,
-        "back": 0,
-        "start": 0,
-        "near": 0,
-        "length": L,
-        "depth": line
-      }),
-      "past": ScreenEdge.rectFrom({
-        "edge": p.edge,
-        "width": w,
-        "height": h,
-        "back": 0,
-        "start": 0,
-        "near": line,
-        "length": L,
-        "depth": D - line
-      })
-    };
+    return SurfaceRects.overBarsSplitOf({
+      "result": {
+        "slideEdge": {
+          "edgeName": ScreenEdge.name(p.edge)
+        },
+        "footprint": p.footprint ?? [],
+        "attach": {
+          "detached": p.detached
+        },
+        "rules": {
+          "ends": p.bare ? "edgesBareOverFullscreen" : null
+        },
+        "frameLine": p.frameLine,
+        "screen": {
+          "name": p.screen,
+          "width": p.width,
+          "height": p.height
+        }
+      },
+      "docks": (p.entries ?? []).filter(e => e.kind === "dock" && e.phase === "open" && e.screen === p.screen && e.id !== p.id).map(e => e.footprint)
+    });
   }
 
   /**

@@ -744,5 +744,468 @@ var rows = [
       "across": 0.05,
       "rule": "attachSnap"
     }
+  },
+  {
+    "id": "PL-62",
+    "why": "a box sliding in from the bottom is drawn by itself over the bars and by the backing window past them",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "slideEdge": {
+          "edgeName": "bottom"
+        },
+        "footprint": [
+          {
+            "x": 300,
+            "y": 460,
+            "width": 300,
+            "height": 80
+          }
+        ]
+      }
+    },
+    "expect": {
+      "over": {
+        "x": 0,
+        "y": 560,
+        "width": 1000,
+        "height": 40
+      },
+      "past": {
+        "x": 0,
+        "y": 0,
+        "width": 1000,
+        "height": 560
+      },
+      "rule": "overBarsAtFrameLine"
+    }
+  },
+  {
+    "id": "PL-63",
+    "why": "from the top the part over the bars lies along the top edge",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "slideEdge": {
+          "edgeName": "top"
+        },
+        "footprint": [
+          {
+            "x": 300,
+            "y": 60,
+            "width": 300,
+            "height": 80
+          }
+        ]
+      }
+    },
+    "expect": {
+      "over": {
+        "x": 0,
+        "y": 0,
+        "width": 1000,
+        "height": 40
+      },
+      "past": {
+        "x": 0,
+        "y": 40,
+        "width": 1000,
+        "height": 560
+      }
+    }
+  },
+  {
+    "id": "PL-64",
+    "why": "from the left the part over the bars lies down the left edge",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "slideEdge": {
+          "edgeName": "left"
+        },
+        "footprint": [
+          {
+            "x": 60,
+            "y": 200,
+            "width": 300,
+            "height": 80
+          }
+        ]
+      }
+    },
+    "expect": {
+      "over": {
+        "x": 0,
+        "y": 0,
+        "width": 40,
+        "height": 600
+      },
+      "past": {
+        "x": 40,
+        "y": 0,
+        "width": 960,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-65",
+    "why": "from the right the part over the bars lies down the right edge",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "footprint": [
+          {
+            "x": 600,
+            "y": 50,
+            "width": 300,
+            "height": 80
+          }
+        ]
+      }
+    },
+    "expect": {
+      "over": {
+        "x": 960,
+        "y": 0,
+        "width": 40,
+        "height": 600
+      },
+      "past": {
+        "x": 0,
+        "y": 0,
+        "width": 960,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-66",
+    "why": "no bars and no border on the edge leave nothing to split",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "frameLine": 0
+      }
+    },
+    "expect": null
+  },
+  {
+    "id": "PL-67",
+    "why": "a shown dock the slide path crosses puts the line at the dock's inner side",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "docks": [
+        [
+          {
+            "x": 920,
+            "y": 400,
+            "width": 60,
+            "height": 200
+          }
+        ]
+      ]
+    },
+    "expect": {
+      "over": {
+        "x": 920,
+        "y": 0,
+        "width": 80,
+        "height": 600
+      },
+      "past": {
+        "x": 0,
+        "y": 0,
+        "width": 920,
+        "height": 600
+      },
+      "rule": "overBarsAtDock"
+    }
+  },
+  {
+    "id": "PL-68",
+    "why": "a box in the corner clear of the dock keeps the line at the bars' inner edge",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "footprint": [
+          {
+            "x": 600,
+            "y": 50,
+            "width": 300,
+            "height": 80
+          }
+        ]
+      },
+      "docks": [
+        [
+          {
+            "x": 920,
+            "y": 400,
+            "width": 60,
+            "height": 200
+          }
+        ]
+      ]
+    },
+    "expect": {
+      "over": {
+        "x": 960,
+        "y": 0,
+        "width": 40,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-69",
+    "why": "a path sharing only an edge with the dock does not cross it",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "footprint": [
+          {
+            "x": 600,
+            "y": 320,
+            "width": 300,
+            "height": 80
+          }
+        ]
+      },
+      "docks": [
+        [
+          {
+            "x": 920,
+            "y": 400,
+            "width": 60,
+            "height": 200
+          }
+        ]
+      ]
+    },
+    "expect": {
+      "over": {
+        "x": 960,
+        "y": 0,
+        "width": 40,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-70",
+    "why": "a dock on another edge the path does not reach is not crossed",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "docks": [
+        [
+          {
+            "x": 300,
+            "y": 540,
+            "width": 400,
+            "height": 50
+          }
+        ]
+      ]
+    },
+    "expect": {
+      "over": {
+        "x": 960,
+        "y": 0,
+        "width": 40,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-71",
+    "why": "a dock on another edge whose end the path crosses puts the line at its inner side",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "footprint": [
+          {
+            "x": 400,
+            "y": 500,
+            "width": 80,
+            "height": 60
+          }
+        ]
+      },
+      "docks": [
+        [
+          {
+            "x": 500,
+            "y": 520,
+            "width": 480,
+            "height": 60
+          }
+        ]
+      ]
+    },
+    "expect": {
+      "over": {
+        "x": 500,
+        "y": 0,
+        "width": 500,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-72",
+    "why": "an attached surface grows from its bar and is not split",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "attach": {
+          "detached": false
+        }
+      },
+      "docks": [
+        [
+          {
+            "x": 920,
+            "y": 400,
+            "width": 60,
+            "height": 200
+          }
+        ]
+      ]
+    },
+    "expect": null
+  },
+  {
+    "id": "PL-73",
+    "why": "over a fullscreen window nothing lies under the box to split",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "rules": {
+          "ends": "edgesBareOverFullscreen"
+        }
+      },
+      "docks": [
+        [
+          {
+            "x": 920,
+            "y": 400,
+            "width": 60,
+            "height": 200
+          }
+        ]
+      ]
+    },
+    "expect": null
+  },
+  {
+    "id": "PL-74",
+    "why": "with no bar and no border the dock's inner side is the line",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "frameLine": 0
+      },
+      "docks": [
+        [
+          {
+            "x": 920,
+            "y": 400,
+            "width": 60,
+            "height": 200
+          }
+        ]
+      ]
+    },
+    "expect": {
+      "over": {
+        "x": 920,
+        "y": 0,
+        "width": 80,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-75",
+    "why": "the farthest of several crossed docks sets the line",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "docks": [
+        [
+          {
+            "x": 920,
+            "y": 400,
+            "width": 60,
+            "height": 200
+          }
+        ],
+        [
+          {
+            "x": 880,
+            "y": 420,
+            "width": 40,
+            "height": 40
+          }
+        ]
+      ]
+    },
+    "expect": {
+      "over": {
+        "x": 880,
+        "y": 0,
+        "width": 120,
+        "height": 600
+      }
+    }
+  },
+  {
+    "id": "PL-76",
+    "why": "a box resting nearer the edge than the frame line (on a transparent bar's inner accent line) puts the line at its near side",
+    "call": "overBarsOf",
+    "fixture": "overBarsRight",
+    "with": {
+      "result": {
+        "slideEdge": {
+          "edgeName": "bottom"
+        },
+        "footprint": [
+          {
+            "x": 300,
+            "y": 522,
+            "width": 300,
+            "height": 40
+          }
+        ]
+      }
+    },
+    "expect": {
+      "over": {
+        "x": 0,
+        "y": 562,
+        "width": 1000,
+        "height": 38
+      },
+      "past": {
+        "x": 0,
+        "y": 0,
+        "width": 1000,
+        "height": 562
+      }
+    }
   }
 ];

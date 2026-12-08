@@ -4,7 +4,6 @@ import qs.components.methods
 import qs.components.methods.placement
 import qs.components.methods.bar
 import qs.components.methods.chrome
-import "flat/SurfaceContext.js" as Rows
 import "bar/Fixtures.js" as BarFixtures
 import "placement/Fixtures.js" as Fixtures
 
@@ -12,20 +11,86 @@ TestCase {
   id: test
   name: "SurfaceContext"
 
-  // overBars' contract rows (tests/flat/SurfaceContext.js)
-  EngineRows {
-    id: rows
-    testCase: test
-    facade: SurfaceContext
-    rows: Rows.rows
+  // Which entries overBars hands the split as docks: a dock shown on the
+  // box's screen that isn't its own entry; a box in the corner of the dock's
+  // reach, so the line moves to the dock's inner side (80 px) only when the
+  // dock counts, else stays the frame line's (40 px)
+  function test_over_bars_entries_data() {
+    const dock = {
+      "id": "dock:main",
+      "kind": "dock",
+      "screen": "DP-1",
+      "phase": "open",
+      "footprint": [
+        {
+          "x": 920,
+          "y": 400,
+          "width": 60,
+          "height": 200
+        }
+      ]
+    };
+    return [
+      {
+        "tag": "a dock giving way",
+        "entry": Object.assign({}, dock, {
+          "phase": "yielded"
+        }),
+        "id": "toast:1",
+        "counts": false
+      },
+      {
+        "tag": "a dock on another screen",
+        "entry": Object.assign({}, dock, {
+          "screen": "DP-2"
+        }),
+        "id": "toast:1",
+        "counts": false
+      },
+      {
+        "tag": "a dock's own entry",
+        "entry": dock,
+        "id": "dock:main",
+        "counts": false
+      },
+      {
+        "tag": "another kind of popout",
+        "entry": Object.assign({}, dock, {
+          "kind": "osd"
+        }),
+        "id": "toast:1",
+        "counts": false
+      },
+      {
+        "tag": "a shown dock",
+        "entry": dock,
+        "id": "toast:1",
+        "counts": true
+      }
+    ];
   }
 
-  function test_rows_data() {
-    return rows.data();
-  }
-
-  function test_rows(data) {
-    rows.run(data);
+  function test_over_bars_entries(data) {
+    const split = SurfaceContext.overBars({
+      "edge": ScreenEdge.Right,
+      "frameLine": 40,
+      "width": 1000,
+      "height": 600,
+      "detached": true,
+      "bare": false,
+      "footprint": [
+        {
+          "x": 600,
+          "y": 450,
+          "width": 300,
+          "height": 80
+        }
+      ],
+      "id": data.id,
+      "screen": "DP-1",
+      "entries": [data.entry]
+    });
+    compare(split.over.x, data.counts ? 920 : 960);
   }
 
   // An enriched bar, as far as SurfaceContext reads it

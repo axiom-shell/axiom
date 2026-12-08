@@ -661,3 +661,37 @@ function pillTopDrawn() {
   });
   return _drawnOf(input);
 }
+
+// overBarsOf's input: a box detached on the right edge of a 1000 x 600 screen
+// whose bars' inner side is 40 px in, no docks shown (`docks`: each shown
+// dock's rects); rows change it by `with`
+function overBarsRight() {
+  return {
+    "result": {
+      "slideEdge": {
+        "edgeName": "right"
+      },
+      "footprint": [
+        {
+          "x": 600,
+          "y": 450,
+          "width": 300,
+          "height": 80
+        }
+      ],
+      "attach": {
+        "detached": true
+      },
+      "rules": {
+        "ends": null
+      },
+      "frameLine": 40,
+      "screen": {
+        "name": "DP-1",
+        "width": 1000,
+        "height": 600
+      }
+    },
+    "docks": []
+  };
+}
