@@ -288,9 +288,12 @@ QtObject {
       return;
     items.splice(0, items.length, ...Utils.clone(snap.items));
     root.selectedBarIndex = Math.max(0, Math.min(snap.bar, items.length - 1));
+    const before = root.selectedWidget;
     root.selectedWidget = snap.widget;
     if (!selectedWidgetConfig())
       clearSelection();
+    else if (snap.widget.zone !== before.zone || snap.widget.index !== before.index)
+      root.lastZone = snap.widget.zone;
     applyChanges();
   }
 
@@ -695,7 +698,11 @@ QtObject {
       if (sel.index === index)
         clearSelection();
       else if (sel.index > index)
-        selectWidget(zone, sel.index - 1);
+        // an index shift, not a selection: the switch stays
+        root.selectedWidget = {
+          "zone": sel.zone,
+          "index": sel.index - 1
+        };
     }
     applyChanges();
   }
@@ -741,7 +748,11 @@ QtObject {
       if (sel.zone === toZone && index >= at)
         index++;
       if (index !== sel.index)
-        selectWidget(sel.zone, index);
+        // an index shift, not a selection: the switch stays
+        root.selectedWidget = {
+          "zone": sel.zone,
+          "index": index
+        };
     }
     applyChanges();
   }

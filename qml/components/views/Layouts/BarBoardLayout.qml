@@ -10,10 +10,10 @@ import qs.components.views.base
 // the selected bar's sections (SectionsBoard) at the top at their natural
 // height (the detail's header holds its gear, for the bar's settings), and
 // under it two fixed docked columns (an InspectorSheet each, `docked`, in a
-// StreamedLoader, always shown): the selected widget's settings on the left
-// (WidgetInspector; "Select a widget" and the fit problems while none is
-// selected) and the widget library on the right, all in one BarDragLayer so a
-// widget is carried from the library onto a lane. Docked columns suit this
+// StreamedLoader, always shown): the widget column on the left, the selected
+// widget's settings (WidgetInspector; "Select a widget" and the fit problems
+// while none is selected), and the library column on the right, all in one
+// BarDragLayer so a widget is carried from the library onto a lane. Docked columns suit this
 // board: it is short and wide, and a popup over it hid only empty page; pages
 // and menus fill their canvas, so they keep popups (LayoutsEditorLayout,
 // ElementEditorLayout). The bar's own settings (BarSettings, under its tabs)
@@ -48,9 +48,8 @@ BarDragLayer {
     SectionsBoard {
       id: board
       Layout.fillWidth: true
-      Layout.preferredHeight: board.implicitHeight
       dragLayer: root
-      // A chip's menu Edit gives the left column the keys
+      // A chip's menu Edit gives the widget column the keys
       onSettingsRequested: widgetColumn.focusItem()
     }
 

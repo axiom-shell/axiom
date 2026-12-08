@@ -8,7 +8,7 @@ import qs.components.reusable
 import qs.components.content.parts
 import qs.components.forms
 
-// Bar editor, the left docked column under the board (BarBoardLayout): the
+// Bar editor, the widget column (docked, left) under the board (BarBoardLayout): the
 // selected widget's options and sizing, as the running bars report it, as three
 // cards widgetCards splits (SchemaLayout: options, popout, Sizing) under a
 // header (what it is, where it sits, its links, Duplicate, Remove); while none

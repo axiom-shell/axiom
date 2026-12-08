@@ -20,7 +20,8 @@ import qs.components.methods
 // A `popdown`: the box under the anchor (Utils.spotUnder, as PageSheet) and a
 // left click outside it closes it (`closeRequested`), and is taken.
 // A `docked` sheet is laid in its place, not over the page: the box fills the
-// sheet (not solid, no shadow, takes no input, no Close) and Escape passes on.
+// sheet (not solid, no shadow, no Close, no `takesInput`: nothing lies under it
+// to shield) and Escape passes on.
 // It is always shown, so nothing opens, closes or focuses it and it needs no
 // host. Docking suits a short, wide canvas (the bar board) whose popup hid only
 // empty page; pages and menus fill their canvas, so they keep popups.
