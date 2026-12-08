@@ -15,6 +15,7 @@ import qs.services.core
 // isn't wanted leaves none built.
 // A `popdown`: under its anchor, a click outside closes it.
 // A body that fits shows no scroll bar; one that overflows shows it.
+// Tabs (`tabModel`) sit under the header row while there are some.
 TestCase {
   id: root
 
@@ -156,6 +157,11 @@ TestCase {
   }
 
   SignalSpy {
+    id: tabSpy
+    signalName: "tabClicked"
+  }
+
+  SignalSpy {
     id: closeSpy
     signalName: "closeRequested"
   }
@@ -182,7 +188,42 @@ TestCase {
     return root.buttons(sheet).filter(b => b.iconText === icon)[0];
   }
 
+  function tabBar(sheet) {
+    return harness.findAll(sheet, it => it.objectName === "sheetTabs")[0];
+  }
+
   // -- Cases --
+
+  function test_tabs_sit_under_the_header() {
+    const plain = root.box(makeSheet({}));
+    const plainHeight = plain.height;
+    const sheet = makeSheet({
+      "tabModel": ["A", "B"],
+      "tabIndex": 1,
+      "tabMarked": [0]
+    });
+    const bar = root.tabBar(sheet);
+    verify(bar.visible, "tab bar shows");
+    const close = root.buttonNamed(sheet, "close");
+    verify(bar.mapToItem(sheet, 0, 0).y >= close.mapToItem(sheet, 0, close.height).y, "bar below the header row");
+    compare(bar.currentIndex, 1);
+    compare(bar.marked, [0]);
+    verify(root.box(sheet).height > plainHeight, "taller than with no tabs");
+    tabSpy.clear();
+    tabSpy.target = sheet;
+    const tabA = harness.findAll(bar, it => it.text === "A")[0];
+    verify(tabA, "tab A found");
+    mouseClick(tabA);
+    compare(tabSpy.count, 1);
+    compare(tabSpy.signalArguments[0][0], 0);
+  }
+
+  function test_no_tabs_no_tab_bar() {
+    const sheet = makeSheet({
+      "tabModel": []
+    });
+    verify(!root.tabBar(sheet).visible);
+  }
 
   function test_sits_right_of_the_anchor() {
     const sheet = makeSheet({
