@@ -15,6 +15,8 @@ import qs.services.core
 // outside it passes them on; Escape and close ask to close; a loader that
 // isn't wanted leaves none built.
 // A `popdown`: under its anchor, a click outside closes it.
+// A `docked` sheet fills its place, with no Close, and passes Escape on;
+// `headerTools` sit in the header before Close.
 // A body that fits shows no scroll bar; one that overflows shows it.
 // Tabs (`tabModel`) sit under the header row while there are some.
 // Its height follows its body: a part switched off or a group whose rows all
@@ -98,6 +100,21 @@ TestCase {
           title: "Two"
         }
       }
+    }
+  }
+
+  Component {
+    id: toolSheetComp
+
+    InspectorSheet {
+      title: "Title"
+      headerTools: [
+        Rectangle {
+          objectName: "tool"
+          width: 20
+          height: 20
+        }
+      ]
     }
   }
 
@@ -538,6 +555,42 @@ TestCase {
     sheet.forceActiveFocus();
     keyClick(Qt.Key_Escape);
     compare(closeSpy.count, 1);
+  }
+
+  function test_docked_fills_its_place() {
+    const sheet = makeSheet({
+      "docked": true,
+      "anchorRect": Qt.rect(100, 100, 40, 40)
+    });
+    const b = root.box(sheet);
+    compare(b.x, 0, "x");
+    compare(b.y, 0, "y");
+    compare(b.width, stage.width, "width");
+    compare(b.height, stage.height, "height");
+    verify(!b.solid, "not solid");
+    verify(!b.shadowed, "no shadow");
+    verify(!b.takesInput, "takes no input");
+    compare(b.radius, Style.radius);
+  }
+
+  function test_docked_has_no_close_and_passes_escape_on() {
+    const sheet = makeSheet({
+      "docked": true
+    });
+    verify(!root.buttonNamed(sheet, "close").visible, "no Close");
+    sheet.forceActiveFocus();
+    keyClick(Qt.Key_Escape);
+    compare(closeSpy.count, 0, "Escape asks nothing");
+  }
+
+  function test_header_tools_sit_before_close() {
+    harness.configure({});
+    const sheet = createTemporaryObject(toolSheetComp, stage);
+    verify(sheet);
+    wait(50);
+    const tool = harness.findAll(sheet, it => it.objectName === "tool")[0];
+    const close = root.buttonNamed(sheet, "close");
+    verify(tool.mapToItem(root, 0, 0).x < close.mapToItem(root, 0, 0).x, "before Close");
   }
 
   function test_built_and_shown_takes_no_focus() {
