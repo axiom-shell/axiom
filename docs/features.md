@@ -18,13 +18,13 @@ Everything below is one shell and one config, and everything is set from inside 
   - ScreenRecord (shown while recording; click to stop), DevMode (shown while dev mode is on: the dev tree's branch, a build running or failed, a popout to rebuild or turn it off), Claude usage (your Claude Code plan limits, for one or more logins), Todo (open count), Pomodoro (the time left), Timer & stopwatch
   - Button (runs any command, opens a page or toggles a menu) and Separator
 - **Popouts** grow out of the bar, or out of the screen border, with filleted corners. Widgets open theirs on hover, and Buttons can run their action on hover too.
-- **The bar editor** draws each bar's sections the way the bar lays them out, on the side of the page matching the bar's edge:
+- **Layouts' Bars** draw each bar's sections the way the bar lays them out, on the side of the page matching the bar's edge:
   - Drag widgets in from the library, click one to edit it, and drop one on the trash can to remove it.
   - A full section scrolls.
   - It tells you, per screen, which widgets don't fit.
   - **Copy style** puts one bar's look onto others.
 
-<p align="center"><img src="screenshots/bar-editor.webp" alt="The bar editor on a bottom powerline bar: its sections as a strip along the bottom, its settings, and the widget library" width="900"></p>
+<p align="center"><img src="screenshots/bar-editor.webp" alt="Layouts' bar detail on a bottom powerline bar: its sections as a strip along the bottom, its settings, and the widget library" width="900"></p>
 
 <details>
 <summary><b>Popouts</b></summary>
@@ -43,7 +43,7 @@ Everything below is one shell and one config, and everything is set from inside 
 
 <p align="center"><img src="screenshots/bar-styles.webp" alt="Seven bars in seven styles, each in its own theme: solid filled, floating capsules with glow, powerline pills, outlined arrows, filled slants, transparent accent text with dots, and transparent underlines" width="900"></p>
 
-Set a style once under **Settings → Look & Feel → Bar style**, and give any bar its own. In the bar editor's **Style** tab each section (Look, Colors, Accents, Size, Shadow) is shared or the bar's own:
+Set a style once under **Settings → Look & Feel → Bar style**, and give any bar its own. In a bar's **Bar settings** **Style** tab each section (Look, Colors, Accents, Size, Shadow) is shared or the bar's own:
 
 | | Options |
 | --- | --- |
@@ -88,11 +88,11 @@ Set a style once under **Settings → Look & Feel → Bar style**, and give any 
 
 - **Built-in pages:**
   - **Settings**, generated from the config schema
-  - **Bar editor** and **Layouts** (see [the Layouts editor](#the-layouts-editor))
+  - **Layouts**, with your bars in its Bars section (see [the Layouts editor](#the-layouts-editor))
   - **Themes**, **Keybinds**, **Window rules**, **Monitors** and **Calendar**
 
   Tool pages sit after your own in the navigator, as icons, and any of them can be hidden.
-- **Page windows:** Settings, Themes, the Bar editor, Keybinds, Window rules, Custom widgets and Calendar open in a window of their own from the navigator's pop-out button (or their app launcher entries, e.g. *Axiom Settings*), to keep them beside what they change. The window's own button puts the page back in the overlay, as does closing it. While a page is in a window, the overlay shows a box in its place (**Bring here**, **Go to window**), and anything that opens the page by name (its `/` command, a keybind, a link) goes to the window. A link in a window to another page opens the overlay, whose back chip returns to the window. Unsaved edits carry over both ways.
+- **Page windows:** Settings, Themes, Keybinds, Window rules, Custom widgets and Calendar open in a window of their own from the navigator's pop-out button (or their app launcher entries, e.g. *Axiom Settings*), to keep them beside what they change. The window's own button puts the page back in the overlay, as does closing it. While a page is in a window, the overlay shows a box in its place (**Bring here**, **Go to window**), and anything that opens the page by name (its `/` command, a keybind, a link) goes to the window. A link in a window to another page opens the overlay, whose back chip returns to the window. Unsaved edits carry over both ways.
 - Every page has an opener: a bar button or a keybind that opens the overlay on it, added from the editor in one click.
 - **Page switcher** on the bottom or top edge, naming every page while they fit, only the current one, or none (icons only). Scroll over it to step through the pages.
 - The overlay slides in from the top or bottom, or fades in, over a dimmed screen whose darkness you set (or no dimming at all). On a monitor with a fullscreen window it fades in instead, switches pages without sliding and draws no blur or shadow, to stay light for the game (**Settings → Overlay & Popouts → Reduce effects over fullscreen**).
