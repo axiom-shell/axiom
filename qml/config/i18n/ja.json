@@ -2756,7 +2756,6 @@
     "Hide the drop order": "",
     "Show the order widgets drop in when the bar is crowded": "",
     "The bar is {0} px deep": "",
-    "Drag a widget onto a section, or click one to add it to the {0} section.": "",
     "No room on {0} for": "",
     "Select it": "",
     "Raise priority": "",
@@ -4724,6 +4723,8 @@
     "Edit the bars": "",
     "Edit the overlay pages, bars and menus": "",
     "How every bar draws its widgets. A bar can override any of these in its Bar settings, in Layouts.": "",
-    "Select a widget": ""
+    "Select a widget": "",
+    "Drag a widget onto a section, or click one to add it after the selected widget.": "",
+    "Drag a widget onto a section, or click one to add it at the end of the {0} section.": ""
   }
 }

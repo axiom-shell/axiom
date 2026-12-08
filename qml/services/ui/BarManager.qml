@@ -50,8 +50,12 @@ QtObject {
       "zone": "",
       "index": -1
     })
-  // The section last selected or added to, where the library adds
+  // The section last selected or added to, where the library adds; also set
+  // by the library's switch and a lane's +
   property string lastZone: "center"
+  // A library click lands right after the selected widget: one is selected
+  // and sits in `lastZone`
+  readonly property bool addsAfterSelection: root.selectedWidget.zone !== "" && root.selectedWidget.zone === root.lastZone
 
   // Bar settings' tab (Layout, Surface, Style, Behaviour), kept as
   // the page is rebuilt
@@ -616,6 +620,20 @@ QtObject {
     };
     if (zone !== "")
       root.lastZone = zone;
+  }
+
+  function setLastZone(zone) {
+    root.lastZone = zone;
+  }
+
+  // Adds a library pick where a click lands: right after the selected widget
+  // while the switch shows its section, else at the end of `lastZone`
+  function addLibraryWidget(widgetType) {
+    const sel = root.selectedWidget;
+    if (root.addsAfterSelection)
+      root.addWidget(sel.zone, widgetType, sel.index + 1);
+    else
+      root.addWidget(root.lastZone, widgetType);
   }
 
   function clearSelection() {
