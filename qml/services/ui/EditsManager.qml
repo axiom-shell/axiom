@@ -32,10 +32,6 @@ QtObject {
       "dirty": SettingsManager.isDirty
     },
     {
-      "type": "BarEditor",
-      "dirty": BarManager.isDirty
-    },
-    {
       "type": "Keybinds",
       "dirty": KeybindManager.editor.isDirty
     },
@@ -226,8 +222,6 @@ QtObject {
     root.commitTyping();
     if (SettingsManager.isDirty)
       SettingsManager.saveChanges();
-    if (BarManager.isDirty)
-      BarManager.saveChanges();
     if (KeybindManager.editor.isDirty)
       KeybindManager.editor.save();
     if (CustomWidgetsManager.editor.isDirty)
@@ -241,8 +235,6 @@ QtObject {
     root.discardTyping();
     if (SettingsManager.isDirty)
       SettingsManager.resetChanges();
-    if (BarManager.isDirty)
-      BarManager.resetChanges();
     if (KeybindManager.editor.isDirty)
       KeybindManager.editor.reset();
     if (CustomWidgetsManager.editor.isDirty)

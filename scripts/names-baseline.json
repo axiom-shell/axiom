@@ -2244,19 +2244,16 @@
       "discardAll:isDirty#2",
       "discardAll:isDirty#3",
       "discardAll:isDirty#4",
-      "discardAll:isDirty#5",
       "layoutSectionOpen:SectionFolds.isOpen",
       "saveAll:isDirty",
       "saveAll:isDirty#2",
       "saveAll:isDirty#3",
       "saveAll:isDirty#4",
-      "saveAll:isDirty#5",
       "unsaved:isDirty",
       "unsaved:isDirty#2",
       "unsaved:isDirty#3",
       "unsaved:isDirty#4",
-      "unsaved:isDirty#5",
-      "unsaved:isDirty#6"
+      "unsaved:isDirty#5"
     ]
   },
   "qml/services/ui/GridEditor.qml": {

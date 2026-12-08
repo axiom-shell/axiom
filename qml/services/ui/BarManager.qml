@@ -42,6 +42,9 @@ QtObject {
   // The style every bar inherits (Bars.style) in the draft
   readonly property var localStyle: draft.local?.style ?? null
   readonly property alias isDirty: draft.isDirty
+  // The layouts editor's drafts' interface (OverlayManager.drafts): a bar has
+  // no save blockers
+  readonly property var problems: []
   property int selectedBarIndex: 0
   // The widget open in the inspector: { zone, index }, zone "" for none
   property var selectedWidget: ({

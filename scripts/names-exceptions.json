@@ -31,5 +31,9 @@
   "EntryHome.rectOf": {
     "rules": ["getter-pairs"],
     "reason": "a tile's rect read by its id: `Of` reads an attribute, as the rule says; the noun's `For` half (`GridCanvas.rectFor`, `MonitorManager.rectFor`) is the misnamed one"
+  },
+  "OverlayManager._moduleDraftsDirty": {
+    "rules": ["retired"],
+    "reason": "reads the layouts editor's drafts' `isDirty`, the name `ConfigDraft` and every draft owner still give it; the rename to `dirty` (ED.3) fixes the read, and this entry then waives nothing and fails"
   }
 }

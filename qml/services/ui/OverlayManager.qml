@@ -14,9 +14,9 @@ import qs.services.apps
 // untouched until saveChanges(). Mirrors BarManager.
 //
 // Also keeps the page's own state, since the page is unloaded `keptFor`
-// after the overlay closes: whether it's editing a page, an edge menu or the lock
-// screen (`editTarget`; the menus are `menus`' (MenuEditor) and the lock
-// screen LockManager's), the selected
+// after the overlay closes: whether it's editing a page, an edge menu, a bar or the lock
+// screen (`editTarget`; the menus are `menus`' (MenuEditor), the bars
+// BarManager's and the lock screen LockManager's), the selected
 // page, and each overlay's room (for the canvas's "fits" line). The
 // selected page's modules are edited through `layout` (GridEditor, which
 // also holds the selected module). The Layouts page's view state is
@@ -33,7 +33,7 @@ QtObject {
   readonly property alias isDirty: draft.isDirty
   property int selectedViewIndex: 0
   // What the layouts editor shows: "page" (selectedViewIndex), "menu"
-  // (menus.selectedMenuIndex), "desktop" (DesktopManager's
+  // (menus.selectedMenuIndex), "bar" (BarManager.selectedBarIndex), "desktop" (DesktopManager's
   // draft), "lockscreen" (LockManager's) or "greeter" (GreeterManager's).
   // The lock screen only while the built-in locker is in use, the login
   // screen only while it's set up (their rows hide otherwise): back on the
@@ -66,13 +66,16 @@ QtObject {
     return out;
   }
 
-  // The layouts editor's drafts: the pages, the menus and the
+  // The layouts editor's drafts: the pages, the menus, the bars and the
   // desktop's, lock screen's and login screen's layouts. Each has
   // isDirty, problems, ensureLoaded(), saveChanges() and resetChanges();
   // the page's Save and Reset and EditsManager's Save all and Discard all
   // go over them
-  readonly property var drafts: [root, root.menus, DesktopManager.editor, LockManager.editor, GreeterManager.editor]
+  readonly property var drafts: [root, root.menus, BarManager, DesktopManager.editor, LockManager.editor, GreeterManager.editor]
   readonly property bool layoutsDirty: root.drafts.some(d => d.isDirty)
+  // A draft holding modules is dirty: the bars hold none, so an unsaved bar
+  // never blocks a module's own-option save
+  readonly property bool _moduleDraftsDirty: root.drafts.some(d => d !== BarManager && d.isDirty)
   // Only the dirty drafts', since only they are saved: a saved layout
   // nobody touched never blocks saving the others
   readonly property var layoutsProblems: [].concat(...root.drafts.filter(d => d.isDirty).map(d => d.problems))
@@ -131,11 +134,11 @@ QtObject {
   // SettingsManager.commitValues, finding the module in its host's layout
   // (an overlay page or menu by `host.id`, the desktop layout the screen
   // matches). Nothing is written in a preview, with no module id, while
-  // the layouts have unsaved edits (their save would overwrite it), for a
+  // the layouts' modules have unsaved edits (their save would overwrite it), for a
   // host with no layout to write to, or when the module isn't there or
   // saves can't be made: false then.
   function saveModuleProperty(host, moduleId, key, value) {
-    if (host?.preview || !moduleId || root.layoutsDirty)
+    if (host?.preview || !moduleId || root._moduleDraftsDirty)
       return false;
     const config = ConfigManager.config;
     let prefix = "";
@@ -169,6 +172,11 @@ QtObject {
     root.menus.selectMenu(index);
   }
 
+  function editBar(index) {
+    root._editTarget = "bar";
+    BarManager.selectBar(index);
+  }
+
   function editDesktop() {
     root._editTarget = "desktop";
     DesktopManager.editor.ensureLoaded();
@@ -185,7 +193,7 @@ QtObject {
   }
 
   // The entry the editor shows, by id: "page:<view id>", "menu:<menu id>",
-  // or "desktop", "lockscreen", "greeter"; "" when the selection names
+  // "bar:<bar id>", or "desktop", "lockscreen", "greeter"; "" when the selection names
   // nothing (drafts not loaded, no menus, a lock or login screen no longer
   // editable)
   readonly property string editEntryId: {
@@ -196,6 +204,8 @@ QtObject {
       return root.localViews?.[root.selectedViewIndex] ? "page:" + root.localViews[root.selectedViewIndex].id : "";
     if (target === "menu")
       return root.menus.localMenus?.[root.menus.selectedMenuIndex] ? "menu:" + root.menus.localMenus[root.menus.selectedMenuIndex].id : "";
+    if (target === "bar")
+      return BarManager.localConfig?.[BarManager.selectedBarIndex] ? "bar:" + BarManager.localConfig[BarManager.selectedBarIndex].id : "";
     return target;
   }
 
@@ -205,10 +215,13 @@ QtObject {
     const [kind, key] = id.split(/:(.*)/);
     const page = kind === "page" ? (root.localViews?.findIndex(view => view.id === key) ?? -1) : -1;
     const menu = kind === "menu" ? (root.menus.localMenus?.findIndex(item => item.id === key) ?? -1) : -1;
+    const bar = kind === "bar" ? (BarManager.localConfig?.findIndex(item => item.id === key) ?? -1) : -1;
     if (page >= 0)
       root.editPage(page);
     else if (menu >= 0)
       root.editMenu(menu);
+    else if (bar >= 0)
+      root.editBar(bar);
     else if (kind === "desktop")
       root.editDesktop();
     else if (kind === "lockscreen")
