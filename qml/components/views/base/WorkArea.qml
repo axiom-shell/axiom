@@ -8,8 +8,8 @@ import qs.components.content.base
 // An editor's work surface: a box (`surface`, none with `embedded`, set
 // only where this is its pane's only main content) with a header, an
 // the hint and status under it (`hintWhenIdle` while `idle`, then the
-// `status` rows; `statusLines` gives them a fixed room) and a sunken well
-// holding the work (children). The
+// `status` rows; `statusLines` gives them a fixed room in which the hint
+// keeps its line) and a sunken well holding the work (children). The
 // header's tools sit at the right in a fixed order: `undoRedo`, `tools`, then
 // Save and Discard (`showActions`, `dirty`, `canSave`; signals `save` and `reset`).
 // An embedded work area with no `title` draws no header at all.
@@ -124,7 +124,9 @@ Surface {
 
         StyledText {
           id: hint
-          visible: root.idle && root.hintWhenIdle !== ""
+          visible: root.hintWhenIdle !== "" && (root.idle || root.statusLines > 0)
+          // With a fixed room it keeps its line while not idle, blank: the rows under it stay put
+          opacity: root.idle ? 1 : 0
           Layout.fillWidth: true
           role: "caption"
           tone: "muted"

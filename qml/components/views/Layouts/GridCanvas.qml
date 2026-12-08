@@ -18,14 +18,13 @@ import qs.components.views.base
 // Drag a box on the background (Shift: adding) or Shift/Ctrl+click
 // modules to select several, then drag one to move them all.
 // A WorkArea: the icon, title and count in its header, then at its
-// right undo / redo before Save and Discard; the nudge, the grid
-// offset and how it fits in its status line, which says how to use the
-// canvas while nothing is selected, and what blocks saving (`issues`). Keys
-// while it has focus (a host gives it with takeFocus()): Ctrl+Z,
-// Ctrl+Shift+Z (Ctrl+Y); with a selection, arrows move it, Shift+arrows
-// resize a single module, Delete removes it, Escape deselects it.
-// Geometry is scaled by hand (not Item.scale) so text and controls stay
-// crisp.
+// right undo / redo before Save and Discard; under it, how to use the
+// canvas while nothing is selected or the first thing blocking saving
+// (`issues`), then how it fits. Keys while it has focus (a host gives it
+// with takeFocus()): Ctrl+Z, Ctrl+Shift+Z (Ctrl+Y); with a selection,
+// arrows move it, Shift+arrows resize a single module, Delete removes it,
+// Escape deselects it. Geometry is scaled by hand (not Item.scale) so text
+// and controls stay crisp.
 WorkArea {
   id: root
 
@@ -56,23 +55,10 @@ WorkArea {
   property bool fitWarning: false
   // A link beside it (EditTarget.fitLink), or null
   property var fitLink: null
-  // What blocks saving, listed last in the status line (IssueList's shape):
-  // shown whether or not there are modules to edit
+  // What blocks saving (IssueList's shape): the first shows in the hint's
+  // line, one line, whether or not there are modules to edit (the host lists
+  // them all elsewhere: the Layouts settings sheet)
   property var issues: []
-  // Arrows under the title moving it along its edge (EditTarget's nudge
-  // fields): hidden while `nudgeText` is ""
-  property string nudgeText: ""
-  property bool nudgeVertical: false
-  property bool canNudgeBack: false
-  property bool canNudgeForward: false
-  property bool canCentre: false
-  property var nudge: step => {}
-  property var centre: () => {}
-  // Beside them, the px its lattice is moved (up to `gridOffsetLimit`
-  // either way), set through `setGridOffset`
-  property int gridOffset: 0
-  property int gridOffsetLimit: 0
-  property var setGridOffset: px => {}
   // A menu's lattice along its edge ({ from, to } in units from the
   // grid's origin), else null: the units past it are tinted as past the
   // screen are
@@ -195,7 +181,7 @@ WorkArea {
   anchors.fill: parent
   count: root.editable ? root.list.length : -1
   help: I18n.tr("Drag a module to move it, an edge or corner to resize it, a box on the background to select several (Shift adds). Arrows move the selection, Shift+arrows resize a single module, Delete removes it, Escape deselects, Ctrl+Z undoes.")
-  hintWhenIdle: root.editable ? I18n.tr("Drag to move · drag an edge to resize · click to edit") : ""
+  hintWhenIdle: root.editable && root.issues.length === 0 ? I18n.tr("Drag to move · drag an edge to resize · click to edit") : ""
   idle: root.editable && root.dragLayer.editor.selected < 0 && root.dragLayer.editor.group.length === 0
 
   undoRedo: UndoRedoButtons {
@@ -206,53 +192,17 @@ WorkArea {
     onRedo: root.dragLayer.editor.redo()
   }
 
-  // How the result moves along its edge and fits
+  // The first issue, then how it fits
   status: ColumnLayout {
-    visible: root.editable && (root.nudgeText !== "" || root.fitText !== "") || root.issues.length > 0
+    visible: root.editable && root.fitText !== "" || root.issues.length > 0
     Layout.fillWidth: true
     spacing: Widget.spacing / 2
 
-    RowLayout {
-      visible: root.editable && root.nudgeText !== ""
-      spacing: 0
-
-      FlatIconButton {
-        iconText: root.nudgeVertical ? "keyboard_arrow_up" : "chevron_left"
-        tooltipText: root.nudgeVertical ? I18n.tr("Move up") : I18n.tr("Move left")
-        enabled: root.canNudgeBack
-        onClicked: root.nudge(-1)
-      }
-      FlatIconButton {
-        iconText: root.nudgeVertical ? "keyboard_arrow_down" : "chevron_right"
-        tooltipText: root.nudgeVertical ? I18n.tr("Move down") : I18n.tr("Move right")
-        enabled: root.canNudgeForward
-        onClicked: root.nudge(1)
-      }
-      StyledLabel {
-        Layout.leftMargin: Widget.spacing / 2
-        text: root.nudgeText
-        role: "caption"
-        tone: "muted"
-      }
-      FlatIconButton {
-        visible: root.canCentre
-        iconText: root.nudgeVertical ? "align_vertical_center" : "align_horizontal_center"
-        tooltipText: I18n.tr("Centre")
-        onClicked: root.centre()
-      }
-      SchemaNumberField {
-        Layout.fillWidth: false
-        Layout.leftMargin: Widget.spacing
-        label: I18n.tr("Grid")
-        mode: "stepper"
-        unit: "px"
-        minimum: -root.gridOffsetLimit
-        maximum: root.gridOffsetLimit
-        currentConfigValue: root.gridOffset
-        // It outlives the menu it edits when another is selected
-        debounced: false
-        onCommitted: value => root.setGridOffset(value)
-      }
+    // The first issue, one line (the settings sheet's "Can't save yet" lists them all)
+    IssueList {
+      issues: root.issues.slice(0, 1)
+      textSize: Style.typeCaption
+      overflow: "line"
     }
 
     RowLayout {
@@ -275,11 +225,6 @@ WorkArea {
         Layout.fillWidth: true
         links: root.fitLink ?? undefined
       }
-    }
-
-    IssueList {
-      issues: root.issues
-      textSize: Style.typeCaption
     }
   }
 

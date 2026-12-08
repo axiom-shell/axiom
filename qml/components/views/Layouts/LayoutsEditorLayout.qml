@@ -7,12 +7,14 @@ import qs.components.views.base
 
 // The layouts editor's canvas layout: the modules being edited drawn on a
 // GridCanvas filling this item (the layouts detail), unboxed (embedded): its
-// count, ⓘ and the entry's tools are the detail header's (Layouts.qml); what
-// blocks saving is a line under it. The selected module's settings, the
-// entry's own settings and the module library open in an InspectorSheet over
-// it (one at a time, OverlayManager.layoutsPage.inspector; InspectorHost holds
-// the plumbing), the canvas live under it, in one GridDragLayer so modules are
-// carried from the library onto it.
+// count, ⓘ and the entry's tools are the detail header's (Layouts.qml); two
+// fixed lines under it: the hint or the first thing blocking saving, then how
+// it fits (an edge menu's nudge and Grid offset are in its settings). The
+// selected module's settings, the entry's own settings and the module library
+// open in an InspectorSheet over it (one at a time,
+// OverlayManager.layoutsPage.inspector; InspectorHost holds the plumbing), the
+// canvas live under it, in one GridDragLayer so modules are carried from the
+// library onto it.
 GridDragLayer {
   id: root
 
@@ -50,6 +52,9 @@ GridDragLayer {
       embedded: true
       // Save and Discard, undo and redo are the detail's
       showActions: false
+      // Two caption lines under the header, shown or not: the hint or the
+      // first issue, then the fit line; the canvas never moves
+      statusLines: 2
       showUndo: false
       showSettings: true
       onSettingsRequested: index => {
@@ -68,16 +73,6 @@ GridDragLayer {
       fitText: root.target.fitText
       fitWarning: root.target.fitWarning
       fitLink: root.target.fitLink
-      nudgeText: root.target.nudgeText
-      nudgeVertical: root.target.nudgeVertical
-      canNudgeBack: root.target.canNudgeBack
-      canNudgeForward: root.target.canNudgeForward
-      canCentre: root.target.canCentre
-      nudge: root.target.nudge
-      centre: root.target.centre
-      gridOffset: root.target.gridOffset
-      gridOffsetLimit: root.target.gridOffsetLimit
-      setGridOffset: root.target.setGridOffset
       latticeSpan: root.target.latticeSpan
       issues: root._issues
     }

@@ -9,7 +9,8 @@ import qs.components.forms
 // The edited entry's own settings, the "target" body of the layouts detail's
 // sheet (the sheet scrolls it): a page's name and icon and what opens it, a
 // tool page's, a menu's settings in groups (from the schema's Menu
-// definition, led by Show other menus and what opens it), the desktop's (led
+// definition, led by Show other menus and what opens it; an edge menu's place
+// along its edge and its Grid offset under Placement), the desktop's (led
 // by which monitor's layout is edited) or the screen layouts' (led by what
 // the screen is); anything that blocks saving is the footer.
 ColumnLayout {
@@ -170,6 +171,57 @@ ColumnLayout {
         values: root.menu ?? ({})
         fieldNote: root.target.sizingNote
         onEdited: (path, value) => OverlayManager.menus.updateMenuField(path[0], value)
+      }
+
+      // Under Placement: the arrows moving it along its edge, then the px
+      // its lattice is moved (an edge menu on its lattice: EditTarget's
+      // nudge fields; "" nudgeText for anything else)
+      ColumnLayout {
+        visible: group.modelData.title === "Placement" && root.target.nudgeText !== ""
+        Layout.fillWidth: true
+        Layout.topMargin: Style.space2
+        spacing: Widget.spacing
+
+        RowLayout {
+          spacing: 0
+
+          FlatIconButton {
+            iconText: root.target.nudgeVertical ? "keyboard_arrow_up" : "chevron_left"
+            tooltipText: root.target.nudgeVertical ? I18n.tr("Move up") : I18n.tr("Move left")
+            enabled: root.target.canNudgeBack
+            onClicked: root.target.nudge(-1)
+          }
+          FlatIconButton {
+            iconText: root.target.nudgeVertical ? "keyboard_arrow_down" : "chevron_right"
+            tooltipText: root.target.nudgeVertical ? I18n.tr("Move down") : I18n.tr("Move right")
+            enabled: root.target.canNudgeForward
+            onClicked: root.target.nudge(1)
+          }
+          StyledLabel {
+            Layout.leftMargin: Widget.spacing / 2
+            text: root.target.nudgeText
+            role: "caption"
+            tone: "muted"
+          }
+          FlatIconButton {
+            visible: root.target.canCentre
+            iconText: root.target.nudgeVertical ? "align_vertical_center" : "align_horizontal_center"
+            tooltipText: I18n.tr("Centre")
+            onClicked: root.target.centre()
+          }
+        }
+
+        SchemaNumberField {
+          label: I18n.tr("Grid")
+          mode: "stepper"
+          unit: "px"
+          minimum: -root.target.gridOffsetLimit
+          maximum: root.target.gridOffsetLimit
+          currentConfigValue: root.target.gridOffset
+          // It outlives the menu it edits when another is selected
+          debounced: false
+          onCommitted: value => root.target.setGridOffset(value)
+        }
       }
     }
   }

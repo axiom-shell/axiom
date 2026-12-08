@@ -6,7 +6,7 @@ import qs.components.forms
 // What the layouts editor edits (OverlayManager.editTarget), as its canvas
 // and its sheets show it: PageTarget, MenuTarget and the screen layouts'
 // ScreenLayoutTarget (DesktopTarget, LockscreenTarget, GreeterTarget). See
-// GridCanvas for what each field draws.
+// GridCanvas and TargetSettings for what each field draws.
 QtObject {
   id: root
 
@@ -37,9 +37,10 @@ QtObject {
   // fit line (GridCanvas), an outdated login screen's to its settings card,
   // the lock screen's under another locker to `Lockscreen.mode`
   property var fitLink: null
-  // Arrows under the canvas title moving it along its edge (an edge
-  // menu's): what they say ("" for no arrows), whether they run up and
-  // down, which way they can go, and what they and recentring do
+  // Arrows in the menu's settings under Placement (TargetSettings) moving it
+  // along its edge (an edge menu's): what they say ("" for no arrows),
+  // whether they run up and down, which way they can go, and what they and
+  // recentring do
   property string nudgeText: ""
   property bool nudgeVertical: false
   property bool canNudgeBack: false
