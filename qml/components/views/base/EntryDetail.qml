@@ -10,7 +10,9 @@ import qs.components.reusable
 // The pane's members pass through unchanged, except that its title is the
 // entry's name (the one exception to a pane naming its kind), with Back
 // and a ▾ switcher to the entry's `siblings` ({ id, title, icon })
-// before it. Back and Escape ask the page to
+// before it. It has no line under its header; a canvas filling the body hands
+// its row's count, ⓘ, extras and tools to this header (`count`, `help`,
+// `extras` within `extrasRoom`, `headerTools`). Back and Escape ask the page to
 // leave (`backRequested`: it calls collapse()), a switcher pick asks it to
 // open that entry (`openRequested`).
 ExpandFrame {
@@ -36,6 +38,10 @@ ExpandFrame {
   property alias canSave: pane.canSave
   property alias canReset: pane.canReset
   property alias headerTools: pane.headerTools
+  property alias count: pane.count
+  property alias help: pane.help
+  property alias extras: pane.titleExtras
+  readonly property alias extrasRoom: pane.titleExtrasRoom
   // Children go into the pane's scrolling body
   default property alias bodyContent: pane.paneContent
 
@@ -52,6 +58,7 @@ ExpandFrame {
   content: ToolPane {
     id: pane
     anchors.fill: parent
+    rule: false
     headerLeadingTools: [
       RowLayout {
         spacing: Style.space1
