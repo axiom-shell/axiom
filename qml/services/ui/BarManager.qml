@@ -13,7 +13,8 @@ import qs.services.core
 // drops them. The preview is never part of ConfigManager.config, so other
 // saves (a theme, the settings page) don't persist unsaved bar edits.
 //
-// Also keeps the page's own state (selected bar and widget), since the
+// Also keeps the page's own state (selected bar and widget, and its open
+// sheet, `page`, which a link into the bar's settings opens on), since the
 // page is unloaded `keptFor` after the overlay closes, and, while the page is
 // on screen, what the running bars report back about the selected bar.
 // The running bars themselves are ScreenEdgeManager's.
@@ -53,6 +54,10 @@ QtObject {
   // The left panel's tab (Layout, Surface, Widgets, Behaviour), kept as
   // the page is rebuilt
   property int panelTab: 0
+
+  // The Bar editor page's sheet state (its open sheet by key), kept past the
+  // page as the selection is
+  readonly property EntryPageState page: EntryPageState {}
 
   function selectPanelTab(index) {
     root.panelTab = index;

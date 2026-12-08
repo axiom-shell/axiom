@@ -92,6 +92,13 @@ Surface {
     return repeater.count;
   }
 
+  // Chip `index`'s rect in the lane (none: an empty rect), from tracked reads
+  // as `landing`'s, so what sits beside it follows as it lands or wraps
+  function chipRect(index) {
+    const chip = index >= 0 && index < repeater.count ? repeater.itemAt(index) : null;
+    return chip ? Qt.rect(flow.x + chip.x, flow.y + chip.y, chip.width, chip.height) : Qt.rect(0, 0, 0, 0);
+  }
+
   RowLayout {
     id: header
     x: Widget.padding

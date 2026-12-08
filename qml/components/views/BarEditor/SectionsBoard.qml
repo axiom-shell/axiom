@@ -11,8 +11,10 @@ import qs.components.views.base
 // Bar editor: the selected bar's three sections, each a lane of draggable
 // widget chips that wrap (SectionLane), one row under another whatever
 // the bar's edge, in the well of a WorkArea. Its header has undo and redo,
-// the drop order badges' switch, Save and Discard (they cover the bar's
-// settings too) and the help in a "?"; under it, as its status line, how
+// the drop order badges' switch, then a host's tools (`tools`), Save and
+// Discard (they cover the bar's settings too) and the help in a "?"; a
+// chip's click or its menu's Edit asks for its settings
+// (`settingsRequested`), and `chipRect` says where its chip is; under it, as its status line, how
 // the running bar fits on each screen it's on, the widgets it has no room
 // for as buttons selecting them, with Raise priority / Set max length for
 // a selected one. While a chip is carried, a TrashTarget shows over them,
@@ -28,6 +30,8 @@ FocusScope {
   id: root
 
   required property var dragLayer
+  // A host's tools on the header row, after the drop order button
+  property alias tools: toolsRow.data
 
   property string _pendingZone: ""
   // Each chip shows its place in the order a crowded bar drops widgets in
@@ -64,6 +68,26 @@ FocusScope {
     return Math.max(0, measure.preferred - (fit.used - fit.room));
   }
   readonly property bool selectedElastic: root.dragLayer.typeInfo(BarManager.selectedWidgetConfig()?.type ?? "")?.elastic ?? false
+
+  // A chip's settings asked for (its click, its menu's Edit)
+  signal settingsRequested(string zone, int index)
+
+  // Chip `index` of section `zone`, as a rect in the board. Every coordinate
+  // is a tracked property (not mapToItem), so what sits beside it follows the
+  // chip as it lands, wraps or the rows above the lanes grow
+  function chipRect(zone, index) {
+    const lane = laneRepeater.count > 0 ? laneRepeater.itemAt(root.dragLayer.zones.findIndex(z => z.key === zone)) as SectionLane : null;
+    if (!lane)
+      return Qt.rect(0, 0, 0, 0);
+    const r = lane.chipRect(index);
+    let x = 0;
+    let y = 0;
+    for (let item = lane as Item; item && item !== root; item = item.parent) {
+      x += item.x;
+      y += item.y;
+    }
+    return Qt.rect(x + r.x, y + r.y, r.width, r.height);
+  }
 
   function _narrowestOf(reports) {
     const room = report => Object.values(report.sections ?? {}).reduce((sum, section) => sum + section.room, 0);
@@ -227,7 +251,8 @@ FocusScope {
       BarManager.addWidget(sel.zone, "Spacer", sel.index + (id === "spacerAfter" ? 1 : 0));
     else if (id.startsWith("copy:"))
       BarManager.copyWidgetToBar(Number(id.slice(5)));
-    // "edit": the right click selected it, so the inspector shows it
+    else if (id === "edit")
+      root.settingsRequested(sel.zone, sel.index);
   }
 
   WorkArea {
@@ -239,7 +264,7 @@ FocusScope {
     help: I18n.tr("Drag widgets to arrange them, across sections too. Click one to edit it, right-click it for more: the bar outlines it. Keys: Delete, Ctrl+D, Alt+arrows to move it, Escape, Ctrl+Z to undo. Changes show on the bar as you make them; Save keeps them.")
     hintWhenIdle: I18n.tr("Drag widgets to arrange them, across sections too.")
     idle: BarManager.selectedWidgetConfig() === null
-    // The bar's settings (BarsPanel) and its widgets
+    // The bar's settings (BarSettings) and its widgets
     dirty: BarManager.isDirty
     onSave: BarManager.saveChanges()
     onReset: BarManager.resetChanges()
@@ -251,12 +276,19 @@ FocusScope {
       onRedo: BarManager.history.redo()
     }
 
-    tools: StyledIconButton {
-      kind: root.showDropOrder ? "primary" : "text"
-      iconText: "format_list_numbered"
-      tooltipText: root.showDropOrder ? I18n.tr("Hide the drop order") : I18n.tr("Show the order widgets drop in when the bar is crowded")
-      onClicked: root.showDropOrder = !root.showDropOrder
-    }
+    tools: [
+      StyledIconButton {
+        kind: root.showDropOrder ? "primary" : "text"
+        iconText: "format_list_numbered"
+        tooltipText: root.showDropOrder ? I18n.tr("Hide the drop order") : I18n.tr("Show the order widgets drop in when the bar is crowded")
+        onClicked: root.showDropOrder = !root.showDropOrder
+      },
+      RowLayout {
+        id: toolsRow
+        visible: children.length > 0
+        spacing: Widget.spacing / 2
+      }
+    ]
 
     // How the bar fits: the screens it fits, or per screen the widgets
     // it has no room for, each a button selecting it; for a selected
@@ -358,6 +390,7 @@ FocusScope {
       spacing: Widget.spacing
 
       Repeater {
+        id: laneRepeater
         model: root.dragLayer.zones
 
         delegate: SectionLane {
@@ -376,7 +409,10 @@ FocusScope {
             root._pendingZone = lane.modelData.key;
             addPopup.openAt(anchor);
           }
-          onChipClicked: root.forceActiveFocus()
+          onChipClicked: index => {
+            root.forceActiveFocus();
+            root.settingsRequested(lane.modelData.key, index);
+          }
           onMenuRequested: (index, chip, x, y) => root._openMenu(lane.modelData.key, index, chip, x, y)
         }
       }
