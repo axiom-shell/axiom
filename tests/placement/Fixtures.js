@@ -648,6 +648,10 @@ function hyprSolve() {
   return _solveOf(hypr());
 }
 
+function niriSolve() {
+  return _solveOf(niri());
+}
+
 // PlacementEngine.drawn's input for `solve`'s `input`: its answer at rest,
 // the surface drawn as the header says
 function _drawnOf(input) {

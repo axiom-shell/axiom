@@ -19,7 +19,8 @@ import QtQuick
 // surface at rest: the bar it follows, whether it is detached (`attach`),
 // what each end does against what it meets (`ends`, one EndOutcomes cell
 // each), its `room`, and with content its box (`box`), `outline`, `reach`,
-// `slideEdge` and `slideDistance`; bare over a fullscreen window. `drawn`
+// `window`, `footprint`, a toast's `slots`, `slideEdge` and `slideDistance`;
+// bare over a fullscreen window. `drawn`
 // answers it per frame (`contacts`, `stretch`, `cover`; SurfaceDrawn);
 // `attachedAt` and `overBarsOf` are extras.
 //
@@ -78,6 +79,9 @@ QtObject {
           "box": "SurfaceContext.surfaceBoxOf",
           "outline": "SurfaceRest.outlineOf",
           "reach": "SurfaceRest.surfaceReachOf",
+          "window": "SurfaceRects.surfaceWindowOf",
+          "footprint": "SurfaceRects.footprintOf",
+          "slots": "ToastMotion.toastSlotsOf",
           "slideEdge": "SurfaceRest.slideEdgeOf",
           "slideDistance": "SurfaceContext.slideDistanceOf",
           "rules": "SurfaceRest.surfaceRestOf",

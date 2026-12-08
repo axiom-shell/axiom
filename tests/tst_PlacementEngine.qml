@@ -28,7 +28,7 @@ TestCase {
     rows.run(data);
   }
 
-  // A request without content has no box: each path of the box is null, each of the scene's is answered; a free menu answers no edge path
+  // A request without content has no box: each path of the box is null, each of the scene's is answered, a toast's slot and slide edge too; a free menu answers no edge path
   function test_solve_without_content() {
     const input = Fixtures.userBar4Solve();
     input.request = Object.assign({}, input.request, {
@@ -50,18 +50,165 @@ TestCase {
     compare(result.slideDistance, null);
     compare(result.outline, null);
     compare(result.reach, null);
+    compare(result.window, null);
+    compare(result.footprint, null);
+    compare(result.slots, null);
+    const toast = PlacementEngine.solve(Object.assign({}, input, {
+      "request": Object.assign({}, input.request, {
+        "surface": "toast"
+      })
+    }));
+    for (const path of ["slideEdge", "slots", "box", "slideDistance", "footprint", "window"])
+      compare(toast[path], null, "toast " + path);
     const free = PlacementEngine.solve(Object.assign({}, input, {
       "request": Object.assign({}, input.request, {
         "surface": "freeMenu",
         "edgeName": ""
       })
     }));
-    for (const path of ["box", "room", "frameLine", "slideEdge", "slideDistance", "outline", "reach"])
+    for (const path of ["box", "room", "frameLine", "slideEdge", "slideDistance", "outline", "reach", "window", "footprint", "slots"])
       compare(free[path], null, path);
     compare(free.ends.start.outcome, "free");
     compare(free.ends.start.face, null);
     compare(free.attach.detached, true);
     compare(free.rules.slide, "detachedOnce");
+  }
+
+  // A footprint is placed from the layer's own origin where it is known (its window's origin plus where the surface lies in it), else where the model puts the window, flagged
+  function test_known_origin_places_the_footprint() {
+    const input = Fixtures.userBar4Solve();
+    const solveAt = origin => PlacementEngine.solve(Object.assign({}, input, {
+        "request": {
+          "id": "dock:a",
+          "surface": "dock",
+          "edgeName": "top",
+          "anchor": {
+            "kind": "start",
+            "at": 400,
+            "barId": ""
+          },
+          "detached": {
+            "distance": 0
+          },
+          "content": {
+            "length": 300,
+            "depth": 60
+          },
+          "origin": Object.assign({
+            "x": 1000,
+            "y": 500
+          }, origin)
+        }
+      }));
+    const known = solveAt({
+      "known": true
+    });
+    compare(known.problems, []);
+    compare(known.footprint, [
+      {
+        "x": 1386,
+        "y": 552,
+        "width": 300,
+        "height": 60
+      }
+    ]);
+    const guessed = solveAt({
+      "known": false
+    });
+    compare(guessed.footprint, [
+      {
+        "x": 400,
+        "y": 52,
+        "width": 300,
+        "height": 60
+      }
+    ]);
+    compare(guessed.problems[0].code, "originEstimated");
+  }
+
+  // A pill bar's join fillet holds only at an end the box reaches: short of
+  // the join, the end keeps the radius in the box, its footprint and its
+  // outline; reaching it, the join's fillet
+  function test_pill_join_fillet_only_where_the_box_joins() {
+    const input = Fixtures.pillTopSolve();
+    const solveAt = at => PlacementEngine.solve(Object.assign({}, input, {
+        "request": Object.assign({}, input.request, {
+          "edgeName": "right",
+          "anchor": {
+            "kind": "start",
+            "at": at,
+            "barId": ""
+          },
+          "content": {
+            "length": 300,
+            "depth": 200
+          }
+        })
+      }));
+    const short = solveAt(583);
+    compare(short.box.startJoined, false);
+    compare(short.box.startMargin, 26);
+    compare(short.ends.start.fillet, 26);
+    compare(short.ends.start.rules.fillet, "pillJoinFilleted");
+    compare(short.outline.ends.start.fillet, 26);
+    compare(short.footprint, [
+      {
+        "x": 2347,
+        "y": 583,
+        "width": 200,
+        "height": 300
+      },
+      {
+        "x": 2520.5,
+        "y": 557,
+        "width": 26.5,
+        "height": 26
+      },
+      {
+        "x": 2520.5,
+        "y": 883,
+        "width": 26.5,
+        "height": 26
+      }
+    ]);
+    const joined = solveAt(0);
+    compare(joined.box.startJoined, true);
+    compare(joined.ends.start.fillet, 0);
+    compare(joined.ends.start.rules.fillet, "pillJoinFilleted");
+  }
+
+  // A detached toast's window reaches the screen edge on its slide side,
+  // past what other programs reserve there, and its slot slides that far;
+  // attached, its window keeps to the slot area and it doesn't slide
+  function test_detached_toast_window_on_the_screen_edge() {
+    const input = Fixtures.dockBottomLeftSolve();
+    const solveAt = detached => PlacementEngine.solve(Object.assign({}, input, {
+        "request": Object.assign({}, input.request, {
+          "id": "t",
+          "surface": "toast",
+          "edgeName": "right",
+          "anchor": {
+            "kind": "end"
+          },
+          "detached": detached,
+          "content": {
+            "length": 200,
+            "depth": 300
+          }
+        })
+      }));
+    const detached = solveAt({
+      "distance": 0
+    });
+    compare(detached.slideEdge, {
+      "edgeName": "right"
+    });
+    compare(detached.window.margins.right, -14);
+    compare(detached.slideDistance, 20);
+    compare(detached.slots.t.x, 2240);
+    const attached = solveAt(null);
+    compare(attached.window.margins.right, 0);
+    compare(attached.slideDistance, 0);
   }
 
   // Over a fullscreen window the scene is the bare one: the model over an empty screen with the island gaps (not the windows' gaps), off fullscreen, answers the same but the bare rule; an edge surface there is held at distance 0 unless it asks for a hold of its own
@@ -119,10 +266,12 @@ TestCase {
       }));
       compare(Object.assign({}, bars, {
         "rules": null,
-        "ends": null
+        "ends": null,
+        "window": null
       }), Object.assign({}, empty, {
         "rules": null,
-        "ends": null
+        "ends": null,
+        "window": null
       }), surface);
       if (surface === "edgeMenu") {
         compare(bars.ends, empty.ends, surface);

@@ -264,7 +264,8 @@ QtObject {
   // (EdgeAttach.pillJoinFilleted); a pill shorter than the fillet shrinks
   // it (pillFitRadii). The wall is not known before the box when the surface
   // follows a bar (its attach depends on the box) or has no content depth:
-  // the fillet is then the radius. `input`: request, model, env, attach
+  // the fillet is then the radius, as at an end the box stops short of
+  // (boxEndsOf). `input`: request, model, env, attach
   function _pillJoinFillet(input, bar) {
     const {
       request,
@@ -808,6 +809,32 @@ QtObject {
   // Whether the scene's edge `edgeName` is bare: no border and no bar on it
   function _bareEdgeOf(model, env, edgeName) {
     return model.edges[edgeName].stack.length === 0 && !env.border;
+  }
+
+  // The ends as a box of `length` along its edge meets them: an end a
+  // pill bar's join filleted (pillJoinFilleted) keeps that fillet only
+  // where the box reaches the join (joinsOf); short of it, the radius, as
+  // where the join's wall isn't known. Without a length, `ends` as they
+  // are. `input`: request, env, ends, frame, params, length
+  function boxEndsOf(input) {
+    const {
+      request,
+      env,
+      ends,
+      frame,
+      params,
+      length
+    } = input;
+    if (length === null)
+      return ends;
+    const joins = root.joinsOf(frame, root._alignedAt(request, length), length, params.gap);
+    const reached = (end, joined) => joined || end.rules.fillet !== "pillJoinFilleted" ? end : Object.assign({}, end, {
+        "fillet": env.radius
+      });
+    return {
+      "start": reached(ends.start, joins.startJoined),
+      "end": reached(ends.end, joins.endJoined)
+    };
   }
 
   // The box of a request with content at rest, `layout`'s answer in screen

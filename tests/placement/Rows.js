@@ -1783,5 +1783,196 @@ var rows = [
         "height": 200
       }
     }
+  },
+  {
+    "id": "PL-32",
+    "why": "the footprint is rects, as today: an attached box with both its attach fillets is the box and a fillet square at each end, three, not one bounding rect",
+    "call": "solve",
+    "fixture": "pillTopSolve",
+    "with": {
+      "request": {
+        "edgeName": "top",
+        "anchor": {
+          "at": 1000
+        }
+      }
+    },
+    "expect": {
+      "footprint": {
+        "$count": 3
+      }
+    }
+  },
+  {
+    "id": "PL-33",
+    "why": "an L-shaped footprint is two rects, never their bounding rect: a box joined at its start is the box and the square of its join fillet",
+    "call": "solve",
+    "fixture": "hyprSolve",
+    "with": {
+      "request": {
+        "anchor": {
+          "at": 0
+        }
+      }
+    },
+    "expect": {
+      "box": {
+        "startJoined": true
+      },
+      "footprint": {
+        "$count": 2
+      }
+    }
+  },
+  {
+    "id": "PL-37",
+    "why": "a surface's window ignores what is reserved where the compositor reports it (Hyprland) and keeps to Normal where it doesn't (niri), so it stays off other programs' bars; a dock is Normal while it reserves space of its own",
+    "call": "solve",
+    "fixture": "hyprSolve",
+    "steps": [
+      {
+        "expect": {
+          "window": {
+            "exclusion": "ignore",
+            "rule": "exclusionIgnoredWhereReported"
+          }
+        }
+      },
+      {
+        "with": {
+          "env": {
+            "supports": {
+              "reservedReport": false
+            }
+          }
+        },
+        "expect": {
+          "window": {
+            "exclusion": "normal",
+            "rule": "exclusionNormalWithoutReport"
+          }
+        }
+      },
+      {
+        "with": {
+          "request": {
+            "id": "dock:a",
+            "surface": "dock",
+            "edgeName": "top",
+            "anchor": {
+              "at": 400
+            },
+            "detached": {
+              "distance": 0
+            },
+            "content": {
+              "length": 300,
+              "depth": 60
+            }
+          }
+        },
+        "expect": {
+          "window": {
+            "exclusion": "normal",
+            "rule": "exclusionNormalWhileReserving"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "PL-87",
+    "why": "a bar popout's window lies over its bar on every compositor, as today: Ignore even where the compositor reports nothing (niri), where I-18's Normal is for surfaces inside the windows' area",
+    "call": "solve",
+    "fixture": "niriSolve",
+    "with": {
+      "request": {
+        "id": "p",
+        "surface": "barPopout",
+        "edgeName": "top",
+        "anchor": {
+          "at": 400,
+          "barId": "top"
+        },
+        "follow": "opener",
+        "detached": null
+      }
+    },
+    "expect": {
+      "window": {
+        "exclusion": "ignore",
+        "rule": "exclusionIgnoredOverBars"
+      }
+    }
+  },
+  {
+    "id": "PL-38",
+    "why": "a footprint placed from a window origin that isn't known is flagged, never mixed in silently with a known one",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "request": {
+        "id": "dock:a",
+        "surface": "dock",
+        "edgeName": "top",
+        "anchor": {
+          "at": 400
+        },
+        "detached": {
+          "distance": 0
+        },
+        "content": {
+          "length": 300,
+          "depth": 60
+        },
+        "origin": {
+          "x": 0,
+          "y": 0,
+          "known": false
+        }
+      }
+    },
+    "expect": {
+      "problems": [
+        {
+          "code": "originEstimated",
+          "key": "dock:a"
+        }
+      ]
+    }
+  },
+  {
+    "id": "PL-44",
+    "why": "a toast is placed against the same work area as popouts: a right toast anchored at its end stops above the bottom dock's 60 px band (the frame line 14 and the gap 6 up from the screen's bottom, then the band: 80), not on it; a dock on another edge is kept clear of",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "with": {
+      "request": {
+        "id": "t",
+        "surface": "toast",
+        "edgeName": "right",
+        "anchor": {
+          "kind": "end"
+        },
+        "detached": null,
+        "content": {
+          "length": 200,
+          "depth": 300
+        }
+      }
+    },
+    "expect": {
+      "slots": {
+        "t": {
+          "y": {
+            "$between": [
+              0,
+              1160
+            ]
+          },
+          "rule": "ownZoneExcluded"
+        }
+      }
+    }
   }
 ];
