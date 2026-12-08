@@ -222,6 +222,15 @@ FocusScope {
     help: I18n.tr("Drag widgets to arrange them, across sections too. Click one to edit it, right-click it for more: the bar outlines it. Keys: Delete, Ctrl+D, Alt+arrows to move it, Escape, Ctrl+Z to undo. Changes show on the bar as you make them; Save keeps them.")
     hintWhenIdle: I18n.tr("Drag widgets to arrange them, across sections too.")
     idle: BarManager.selectedWidgetConfig() === null
+    // A fixed room, so the lanes never move: the hint line as laid out (whole pixels), then one row of fit buttons; a further row is cut here and shown whole in the widget column
+    statusLines: 2
+    statusRoom: Math.ceil(captionMetrics.lineSpacing) + Widget.spacing / 2 + Widget.height
+
+    FontMetrics {
+      id: captionMetrics
+      font.family: Appearance.fontFamily
+      font.pixelSize: Style.typeCaption
+    }
 
     // How the bar fits, the board's status line
     status: BarFitStatus {

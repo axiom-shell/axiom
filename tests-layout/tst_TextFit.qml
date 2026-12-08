@@ -311,6 +311,30 @@ TestCase {
   }
 
   Component {
+    id: workAreaRoomComp
+
+    WorkArea {
+      title: "Canvas"
+      showActions: false
+      statusLines: 2
+      hintWhenIdle: "Drag to move"
+      status: [
+        Item {
+          objectName: "buttonRow"
+          implicitWidth: 40
+          implicitHeight: Widget.height
+          visible: false
+        }
+      ]
+
+      Item {
+        objectName: "work"
+        anchors.fill: parent
+      }
+    }
+  }
+
+  Component {
     id: richRowComp
 
     ListEntryRow {
@@ -1455,6 +1479,41 @@ TestCase {
     compare(place(), hidden, "the well stays put as the hint shows");
     compare(box.height, room, "two lines of room");
     compare(hint.lineCount, 1, "the hint is one line");
+  }
+
+  // `statusRoom` set above the lines' default (a hint line and one row of
+  // buttons): the room is that tall, the well holds still, a shown row fits
+  function test_work_area_status_room_holds_a_button_row_still() {
+    harness.configure({});
+    const area = createTemporaryObject(workAreaRoomComp, root, {
+      "width": 300,
+      "height": 400
+    });
+    waitForRendering(area);
+    const work = find(area, it => it.objectName === "work", [])[0];
+    const row = find(area, it => it.objectName === "buttonRow", [])[0];
+    const hint = find(area, it => it.text === "Drag to move", [])[0];
+    verify(work && row && hint);
+    const box = hint.parent.parent;
+    const metrics = createTemporaryObject(captionMetricsComp, root);
+    compare(hint.height, Math.ceil(metrics.lineSpacing), "a caption line takes whole pixels");
+    area.statusRoom = Math.ceil(metrics.lineSpacing) + Widget.spacing / 2 + Widget.height;
+    const place = () => [work.mapToItem(area, 0, 0).y, work.height];
+    area.idle = false;
+    waitForRendering(area);
+    const first = place();
+    area.idle = true;
+    waitForRendering(area);
+    compare(place(), first, "the well stays put as the hint shows");
+    row.visible = true;
+    waitForRendering(area);
+    compare(place(), first, "and as the row shows");
+    compare(box.height, area.statusRoom, "the room is the set statusRoom");
+    verify(row.mapToItem(box, 0, 0).y + row.height <= box.height, "the row sits whole in the room");
+    row.visible = false;
+    area.idle = false;
+    waitForRendering(area);
+    compare(place(), first, "and as both go");
   }
 
   // Groups flow into columns: a hidden one takes no column, none overlaps

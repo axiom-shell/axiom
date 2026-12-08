@@ -8,8 +8,8 @@ import qs.components.content.base
 // An editor's work surface: a box (`surface`, none with `embedded`, set
 // only where this is its pane's only main content) with a header, an
 // the hint and status under it (`hintWhenIdle` while `idle`, then the
-// `status` rows; `statusLines` gives them a fixed room in which the hint
-// keeps its line) and a sunken well holding the work (children). The
+// `status` rows; `statusLines` gives them a fixed room, `statusRoom` tall, in
+// which the hint keeps its line) and a sunken well holding the work (children). The
 // header's tools sit at the right in a fixed order: `undoRedo`, `tools`, then
 // Save and Discard (`showActions`, `dirty`, `canSave`; signals `save` and `reset`).
 // An embedded work area with no `title` draws no header at all.
@@ -43,7 +43,9 @@ Surface {
   // as they come and go (as PreviewTile.captionLines). 0: they take what
   // they need
   property int statusLines: 0
-  readonly property real _statusRoom: root.statusLines * statusMetrics.lineSpacing + (root.statusLines - 1) * Widget.spacing / 2
+  // That room's height, px: `statusLines` caption lines; a host whose rows
+  // aren't text lines sets it
+  property real statusRoom: root.statusLines * statusMetrics.lineSpacing + (root.statusLines - 1) * Widget.spacing / 2
   default property alias content: well.data
 
   signal save
@@ -111,7 +113,7 @@ Surface {
     Item {
       id: statusBox
       Layout.fillWidth: true
-      Layout.preferredHeight: root.statusLines > 0 ? root._statusRoom : statusColumn.implicitHeight
+      Layout.preferredHeight: root.statusLines > 0 ? root.statusRoom : statusColumn.implicitHeight
       Layout.bottomMargin: root.statusLines > 0 || root.idle && root.hintWhenIdle !== "" || statusRow.visibleChildren.length > 0 ? 0 : -Widget.spacing
       clip: root.statusLines > 0
 
