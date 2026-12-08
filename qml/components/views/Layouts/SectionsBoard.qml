@@ -13,8 +13,7 @@ import qs.components.views.base
 // the bar's edge, in the well of a WorkArea, embedded and headerless: the
 // detail's header holds its help (`help`), undo and redo and the drop order
 // badges' switch (`showDropOrder`; Save and Discard are the detail's); a
-// chip's click or its menu's Edit asks for its settings
-// (`settingsRequested`), and `chipRect` says where its chip is; under it, as
+// chip's menu Edit asks for its settings (`settingsRequested`); under it, as
 // its status line, how the running bar fits on each screen it's on, the
 // widgets it has no room for as buttons selecting them, with Raise priority /
 // Set max length for a selected one (all BarFitStatus's). While a chip is
@@ -32,25 +31,8 @@ FocusScope {
   // Each chip shows its place in the order a crowded bar drops widgets in
   property bool showDropOrder: false
 
-  // A chip's settings asked for (its click, its menu's Edit)
+  // A chip's settings asked for (its menu's Edit)
   signal settingsRequested(string zone, int index)
-
-  // Chip `index` of section `zone`, as a rect in the board. Every coordinate
-  // is a tracked property (not mapToItem), so what sits beside it follows the
-  // chip as it lands, wraps or the rows above the lanes grow
-  function chipRect(zone, index) {
-    const lane = laneRepeater.count > 0 ? laneRepeater.itemAt(root.dragLayer.zones.findIndex(z => z.key === zone)) as SectionLane : null;
-    if (!lane)
-      return Qt.rect(0, 0, 0, 0);
-    const r = lane.chipRect(index);
-    let x = 0;
-    let y = 0;
-    for (let item = lane as Item; item && item !== root; item = item.parent) {
-      x += item.x;
-      y += item.y;
-    }
-    return Qt.rect(x + r.x, y + r.y, r.width, r.height);
-  }
 
   // Per section (BarsConfig.sectionNames), each widget's drop order
   // (BarEngine.dropOrder): a widget hidden in config or a spacer never
@@ -267,10 +249,7 @@ FocusScope {
             root._pendingZone = lane.modelData.key;
             addPopup.openAt(anchor);
           }
-          onChipClicked: index => {
-            root.forceActiveFocus();
-            root.settingsRequested(lane.modelData.key, index);
-          }
+          onChipClicked: root.forceActiveFocus()
           onMenuRequested: (index, chip, x, y) => root._openMenu(lane.modelData.key, index, chip, x, y)
         }
       }

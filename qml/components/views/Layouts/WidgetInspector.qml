@@ -5,19 +5,23 @@ import qs.config
 import qs.services.ui
 import qs.components.methods
 import qs.components.reusable
+import qs.components.content.parts
 import qs.components.forms
 
-// Bar editor, the "widget" sheet over the board (while a widget is selected,
-// opened by a chip's click or its menu's Edit): the selected widget's options
-// and sizing, as the running bars report it, as three cards widgetCards splits
-// (SchemaLayout: options, popout, Sizing) under a header (what it is, where it
-// sits, its links, Duplicate, Remove). The sheet scrolls it. Their x-showIf
+// Bar editor, the left docked column under the board (BarBoardLayout): the
+// selected widget's options and sizing, as the running bars report it, as three
+// cards widgetCards splits (SchemaLayout: options, popout, Sizing) under a
+// header (what it is, where it sits, its links, Duplicate, Remove); while none
+// is selected, "Select a widget" and the bar's fit problems (BarFitStatus, as
+// the board's status line). The sheet scrolls it. Their x-showIf
 // reads the selected bar's look as `$bar.<key>` and the widget's own
 // `$widget.opensOwnPopout` as context.
 ColumnLayout {
   id: root
 
   required property var dragLayer
+  // Hands the board its keys back after a fit row's widget button selects
+  property var returnKeys: () => {}
 
   readonly property var selection: BarManager.selectedWidget
   readonly property var widget: BarManager.selectedWidgetConfig()
@@ -41,6 +45,26 @@ ColumnLayout {
   }
 
   spacing: Style.cardGap
+
+  // The nothing-selected state
+  ColumnLayout {
+    visible: root.widget === null
+    Layout.fillWidth: true
+    spacing: Style.cardGap
+
+    EmptyState {
+      Layout.fillWidth: true
+      Layout.topMargin: Widget.padding * 2
+      icon: "touch_app"
+      text: I18n.tr("Select a widget")
+    }
+
+    BarFitStatus {
+      Layout.fillWidth: true
+      dragLayer: root.dragLayer
+      returnKeys: root.returnKeys
+    }
+  }
 
   KeyedLoader {
     id: editorLoader

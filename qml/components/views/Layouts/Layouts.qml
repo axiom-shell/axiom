@@ -22,7 +22,8 @@ import qs.components.views.base
 // Show on screen, Add module and the Desktop's Monitor button, whose choice
 // drops from it: DesktopMonitorForm), with its sheets over it (the module's
 // settings, the entry's own, TargetSettings, and the module library:
-// LayoutsEditorLayout; a bar's detail is its board, BarBoardLayout), and it closes when
+// LayoutsEditorLayout; a bar's detail is its board over docked columns,
+// BarBoardLayout, with its settings in a sheet), and it closes when
 // the selection names nothing (a discarded new page, the last menu gone, a
 // lock or login screen no longer editable). Where the page was is
 // OverlayManager.layoutsPage.
@@ -532,7 +533,7 @@ BaseView {
       }
 
       // Undo and redo, then (a bar's) the drop order, the entry's settings,
-      // Show on screen and Add module (a bar's: Add widget)
+      // Show on screen and Add module (not a bar's: its library is docked)
       headerTools: [
         UndoRedoButtons {
           visible: OverlayManager.editTarget === "bar" || root.target.editable
@@ -568,11 +569,10 @@ BaseView {
           onClicked: root.target.togglePreviewing()
         },
         StyledTextButton {
-          visible: OverlayManager.editTarget === "bar" || root.target.editable
+          visible: OverlayManager.editTarget !== "bar" && root.target.editable
           iconText: "add"
-          text: OverlayManager.editTarget === "bar" ? I18n.tr("Add widget") : I18n.tr("Add module")
+          text: I18n.tr("Add module")
           implicitHeight: Widget.height
-          enabled: OverlayManager.editTarget === "bar" ? BarManager.selectedBar() !== null : true
           onClicked: OverlayManager.layoutsPage.openInspector("library")
         }
       ]

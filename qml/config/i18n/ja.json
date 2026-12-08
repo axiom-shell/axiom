@@ -4713,7 +4713,6 @@
     "On screen": "",
     "No pages yet: add one with the + beside Overlay pages.": "",
     "Bar settings": "",
-    "Add widget": "",
     "Widget settings": "",
     "On every monitor": "",
     "Copy this bar": "",
@@ -4724,6 +4723,7 @@
     "In Layouts, open a bar's or a page's library and look under Custom.": "",
     "Edit the bars": "",
     "Edit the overlay pages, bars and menus": "",
-    "How every bar draws its widgets. A bar can override any of these in its Bar settings, in Layouts.": ""
+    "How every bar draws its widgets. A bar can override any of these in its Bar settings, in Layouts.": "",
+    "Select a widget": ""
   }
 }
