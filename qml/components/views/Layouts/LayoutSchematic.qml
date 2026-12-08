@@ -6,14 +6,14 @@ import qs.components.methods
 // A layout drawn as plain rects: the detail's canvas (GridCanvas) at a
 // tile's size, for the Layouts home, centred with one cell of room round
 // the modules (a screen: a cell round the screen). Modules are bare boxes,
-// a menu's screen is an outline with its edge as a strip (only with a screen box).
+// a menu's or a bar's screen is an outline with its edge as a strip (only with a screen box).
 // Nothing is live and it takes no input (the tile takes the click).
 Item {
   id: root
 
   // A layout's modules: { place: { x, y, w, h } } in grid units
   property var modules: []
-  // The menu's screen edge: "", "left", "right", "top" or "bottom"
+  // The menu's or bar's screen edge: "", "left", "right", "top" or "bottom"
   property string edge: ""
   // The screen in grid units ({ x, y, w, h }), or null for none
   property var screenBox: null
