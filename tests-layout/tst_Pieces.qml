@@ -1329,6 +1329,57 @@ TestCase {
   }
 
   Component {
+    id: streamedRoomComp
+
+    ColumnLayout {
+      id: col
+      property alias loader: loader
+      property bool wanted: true
+      property bool allHidden: false
+      width: 100
+      spacing: 0
+
+      StreamedLoader {
+        id: loader
+        Layout.fillWidth: true
+        stream: false
+        wanted: col.wanted
+        sourceComponent: Item {
+          property bool allHidden: col.allHidden
+          implicitHeight: 50
+        }
+      }
+
+      Item {
+        implicitHeight: 10
+      }
+    }
+  }
+
+  // A loader whose item is gone gives its layout the room back
+  function test_streamed_loader_takes_no_room_while_unwanted() {
+    harness.configure({});
+    const col = createTemporaryObject(streamedRoomComp, root);
+    tryCompare(col, "implicitHeight", 60);
+    col.wanted = false;
+    compare(col.loader.item, null);
+    tryCompare(col, "implicitHeight", 10);
+    col.wanted = true;
+    tryCompare(col, "implicitHeight", 60);
+  }
+
+  // A loader whose item says `allHidden` gives its layout the room back
+  function test_streamed_loader_takes_no_room_while_its_item_is_all_hidden() {
+    harness.configure({});
+    const col = createTemporaryObject(streamedRoomComp, root);
+    tryCompare(col, "implicitHeight", 60);
+    col.allHidden = true;
+    tryCompare(col, "implicitHeight", 10);
+    col.allHidden = false;
+    tryCompare(col, "implicitHeight", 60);
+  }
+
+  Component {
     id: switchComp
 
     StyledSwitch {}

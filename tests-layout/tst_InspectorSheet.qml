@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import QtTest
 import qs.config
 import qs.components.methods
+import qs.components.forms
 import qs.components.reusable
 import qs.components.views.base
 import qs.services.core
@@ -16,6 +17,8 @@ import qs.services.core
 // A `popdown`: under its anchor, a click outside closes it.
 // A body that fits shows no scroll bar; one that overflows shows it.
 // Tabs (`tabModel`) sit under the header row while there are some.
+// Its height follows its body: a part switched off or a group whose rows all
+// hide gives its room back, a tab switch that grows the body stops at `maxHeight`.
 TestCase {
   id: root
 
@@ -46,6 +49,13 @@ TestCase {
     id: wideStage
     width: 1000
     height: 400
+  }
+
+  // Tall enough that no sheet in it reaches its `maxHeight`
+  Item {
+    id: tallStage
+    width: 600
+    height: 1200
   }
 
   Component {
@@ -152,6 +162,52 @@ TestCase {
       Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: 2000
+      }
+    }
+  }
+
+  // A body of a fixed block, a part a StreamedLoader builds only while `partOn`, and a
+  // group in a StreamedLoader whose one row shows only while `rowOn`
+  Component {
+    id: partsComp
+
+    InspectorSheet {
+      id: sheet
+      title: "Title"
+      property bool partOn: true
+      property bool rowOn: true
+      property real bodyHeight: 60
+
+      Rectangle {
+        Layout.fillWidth: true
+        Layout.preferredHeight: sheet.bodyHeight
+      }
+
+      StreamedLoader {
+        Layout.fillWidth: true
+        stream: false
+        wanted: sheet.partOn
+        sourceComponent: Rectangle {
+          implicitHeight: 150
+        }
+      }
+
+      StreamedLoader {
+        Layout.fillWidth: true
+        stream: false
+        sourceComponent: FieldGroup {
+          FormRow {
+            first: true
+            shown: sheet.rowOn
+            bodyHeight: Widget.height
+          }
+
+          // not a row: the group's whole height goes once its row hides
+          Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 80
+          }
+        }
       }
     }
   }
@@ -286,6 +342,45 @@ TestCase {
     sheet.bodyHeight = 2000;
     tryCompare(b, "height", sheet.maxHeight);
     verify(b.scroll.contentHeight > b.scroll.availableHeight, "scrolls");
+  }
+
+  function test_height_follows_a_tab_switch_up_to_max() {
+    const sheet = makeSheet({
+      "tabModel": ["A", "B"],
+      "bodyHeight": 60
+    });
+    const b = root.box(sheet);
+    const small = b.height;
+    sheet.bodyHeight = 200;
+    tryVerify(() => b.height > small, 1000, "grows with the body");
+    sheet.bodyHeight = 2000;
+    tryCompare(b, "height", sheet.maxHeight);
+  }
+
+  function test_height_drops_a_part_switched_off() {
+    harness.configure({});
+    const sheet = createTemporaryObject(partsComp, tallStage);
+    verify(sheet);
+    const b = root.box(sheet);
+    wait(100);
+    const withPart = b.height;
+    verify(withPart > 200, "the part is built: " + withPart);
+    sheet.partOn = false;
+    tryVerify(() => b.height <= withPart - 150, 1000, "the part's 150 px gone: " + b.height + " from " + withPart);
+  }
+
+  function test_height_drops_a_group_whose_rows_all_hide() {
+    harness.configure({});
+    const sheet = createTemporaryObject(partsComp, tallStage, {
+      "partOn": false
+    });
+    verify(sheet);
+    const b = root.box(sheet);
+    wait(100);
+    const withGroup = b.height;
+    verify(withGroup > 150, "the group is built: " + withGroup);
+    sheet.rowOn = false;
+    tryVerify(() => b.height <= withGroup - 80 - Widget.height, 1000, "the group's room gone: " + b.height + " from " + withGroup);
   }
 
   function test_a_body_that_fits_shows_no_scroll_bar() {
