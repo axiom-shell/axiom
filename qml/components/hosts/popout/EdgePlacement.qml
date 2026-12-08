@@ -87,7 +87,9 @@ QtObject {
         "distance": 0
       } : null
     })
-  readonly property var model: ScreenEdgeManager.sceneOn(root.screen?.name ?? "")
+  readonly property var model: Object.assign({}, ScreenEdgeManager.sceneOn(root.screen?.name ?? ""), {
+    "fullscreen": root.bare
+  })
   readonly property var result: PlacementEngine.solve({
     "request": root.request,
     "model": root.model,
@@ -335,9 +337,9 @@ QtObject {
   // (SurfaceContext)
   readonly property bool slidesFromEdge: root._layout.slidesFromEdge
   // How far back from its attach edge its window edge lies (the screen
-  // edge, SurfaceContext.slideFrom), whether or not it slides from there
+  // edge, SurfaceContext.slideDistanceOf), whether or not it slides from there
   // now (the host gates it on its latched slidesFromEdge)
-  readonly property real slideFrom: SurfaceContext.slideFrom(root._layout)
+  readonly property real slideFrom: SurfaceContext.slideDistanceOf(root._layout)
   // A detached box's split as it slides in (SurfaceContext.overBars), on the
   // screen: the part over the bars and border it fills itself, the part
   // past them the backing window fills; null attached, over a fullscreen

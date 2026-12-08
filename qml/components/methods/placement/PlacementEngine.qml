@@ -18,9 +18,10 @@ import QtQuick
 // lines, the work area (EdgeBands) and the bars by id. `solve` answers one
 // surface at rest: the bar it follows, whether it is detached (`attach`),
 // what each end does against what it meets (`ends`, one EndOutcomes cell
-// each), its `room` and, with content, its box (`box`, held ones too).
-// `drawn` answers it per frame (`contacts`, `stretch`, `cover`;
-// SurfaceDrawn, the drawn stage's own file); `attachedAt` and `overBarsOf` are extras.
+// each), its `room`, and with content its box (`box`), `outline`, `reach`,
+// `slideEdge` and `slideDistance`; bare over a fullscreen window. `drawn`
+// answers it per frame (`contacts`, `stretch`, `cover`; SurfaceDrawn);
+// `attachedAt` and `overBarsOf` are extras.
 //
 // Invariants: windows start past the bars, the menu and dock zones and what
 // other programs reserve, the compositor's gaps on; the work area is the
@@ -75,6 +76,10 @@ QtObject {
           "ends": "SurfaceContext.surfaceEndsOf",
           "room": "SurfaceRest.surfaceRoomOf",
           "box": "SurfaceContext.surfaceBoxOf",
+          "outline": "SurfaceRest.outlineOf",
+          "reach": "SurfaceRest.surfaceReachOf",
+          "slideEdge": "SurfaceRest.slideEdgeOf",
+          "slideDistance": "SurfaceContext.slideDistanceOf",
           "rules": "SurfaceRest.surfaceRestOf",
           "frameLine": "SurfaceContext.boxParamsOf",
           "screen": "SurfaceRest.surfaceRestOf",

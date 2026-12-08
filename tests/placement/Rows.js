@@ -1351,6 +1351,82 @@ var rows = [
     ]
   },
   {
+    "id": "PL-60",
+    "why": "a transparent bar's detached box rests where windows would start with the bar reserving, whether or not it does, and slides in from the screen edge to that attach line: 22, the bar's inner side 34 less half a connector gap, the least push, in both steps",
+    "call": "solve",
+    "fixture": "nonReservingTopSolve",
+    "steps": [
+      {
+        "with": {
+          "request": {
+            "id": "p",
+            "surface": "barPopout",
+            "edgeName": "top",
+            "anchor": {
+              "barId": "top",
+              "at": 1280
+            },
+            "follow": "opener",
+            "content": {
+              "length": 300,
+              "depth": 200
+            }
+          }
+        },
+        "expect": {
+          "slideDistance": 22,
+          "box": {
+            "attachAt": 22,
+            "near": 34
+          }
+        }
+      },
+      {
+        "with": {
+          "model": {
+            "edges": {
+              "top": {
+                "reserved": 24,
+                "windowsLine": 34,
+                "bands": [
+                  {
+                    "owner": "top",
+                    "kind": "none",
+                    "face": "none",
+                    "near": 0,
+                    "far": 34,
+                    "shown": true,
+                    "reserves": true,
+                    "rule": "bandFromBar"
+                  }
+                ]
+              }
+            },
+            "barsById": {
+              "top": {
+                "reserveSpace": true,
+                "zone": 24,
+                "taken": 24,
+                "reserves": true
+              }
+            },
+            "workArea": {
+              "y": 34,
+              "height": 1396
+            }
+          }
+        },
+        "expect": {
+          "slideDistance": 22,
+          "box": {
+            "attachAt": 22,
+            "near": 34
+          }
+        }
+      }
+    ]
+  },
+  {
     "id": "PL-61",
     "why": "the held gap off a bar's edge is where windows start with the bar reserving, whether or not it does: with an inner accent line windows keep gapsOut past the bar, so the box rests at frameLine + gapsOut (44) in both steps",
     "call": "solve",
@@ -1485,6 +1561,226 @@ var rows = [
       "box": {
         "start": 20,
         "end": 2540
+      }
+    }
+  },
+  {
+    "id": "PL-34",
+    "why": "a detached dock slides in from off the screen, over the bars, as every detached edge surface does on every compositor: from its own edge, its window's edge on the screen edge, so it slides its attach line (-6) back",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "request": {
+        "id": "dock:a",
+        "surface": "dock",
+        "edgeName": "bottom",
+        "anchor": {
+          "at": 400
+        },
+        "detached": {
+          "distance": 0
+        },
+        "content": {
+          "length": 300,
+          "depth": 60
+        }
+      }
+    },
+    "expect": {
+      "slideEdge": {
+        "edgeName": "bottom"
+      },
+      "slideDistance": -6,
+      "box": {
+        "attachAt": -6
+      }
+    }
+  },
+  {
+    "id": "PL-36",
+    "why": "the slide starts at the screen edge, whatever the frame line: with the frame line at 40, a detached box slides its attach line back, 60 then 34",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "steps": [
+      {
+        "with": {
+          "request": {
+            "id": "m",
+            "surface": "edgeMenu",
+            "edgeName": "right",
+            "anchor": {
+              "at": 400
+            },
+            "detached": {
+              "distance": 0
+            },
+            "content": {
+              "length": 300,
+              "depth": 60
+            }
+          },
+          "model": {
+            "edges": {
+              "right": {
+                "frame": 40,
+                "reserved": 40,
+                "frameLine": 40
+              }
+            }
+          },
+          "env": {
+            "gapsOut": {
+              "right": 46
+            }
+          }
+        },
+        "expect": {
+          "slideDistance": 60,
+          "box": {
+            "attachAt": 60
+          },
+          "frameLine": 40
+        }
+      },
+      {
+        "with": {
+          "env": {
+            "gapsOut": {
+              "right": 20
+            }
+          }
+        },
+        "expect": {
+          "slideDistance": 34,
+          "box": {
+            "attachAt": 34
+          },
+          "frameLine": 40
+        }
+      }
+    ]
+  },
+  {
+    "id": "PL-40",
+    "why": "a free menu never sits under a shown bar, even one reserving nothing: taller than the work area, its start stays at the bar's inner side (frame line 34) plus the gap (10), 44, not at the work area's 10",
+    "call": "solve",
+    "fixture": "nonReservingTopSolve",
+    "with": {
+      "request": {
+        "id": "f",
+        "surface": "freeMenu",
+        "edgeName": "",
+        "content": {
+          "length": 300,
+          "depth": 1430
+        }
+      }
+    },
+    "expect": {
+      "box": {
+        "y": {
+          "$between": [
+            44,
+            44
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-88",
+    "why": "a free menu never sits under a shown bar, a solid one with the border on reserving nothing included: its frame line (8) is the bar's outer edge, so the start stays at the bar band's inner side (42) plus the gap (10), 52, not at 18",
+    "call": "solve",
+    "fixture": "nonReservingSolidTopBorderSolve",
+    "with": {
+      "request": {
+        "id": "f",
+        "surface": "freeMenu",
+        "edgeName": "",
+        "content": {
+          "length": 300,
+          "depth": 1430
+        }
+      }
+    },
+    "expect": {
+      "box": {
+        "y": {
+          "$between": [
+            52,
+            52
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-42",
+    "why": "the mask of a hover-opened detached edge menu spans from the edge to the box (0 to 52, its near side)",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "request": {
+        "id": "m",
+        "surface": "edgeMenu",
+        "edgeName": "top",
+        "anchor": {
+          "at": 400
+        },
+        "detached": {
+          "distance": 0
+        },
+        "content": {
+          "length": 300,
+          "depth": 60
+        }
+      }
+    },
+    "expect": {
+      "reach": {
+        "x": 400,
+        "y": 0,
+        "width": 300,
+        "height": 52,
+        "rule": "reachCoversGap"
+      }
+    }
+  },
+  {
+    "id": "PL-43",
+    "why": "a free menu over a fullscreen window acts as an edge menu: its ends run off bare edges (free, bare) and the box stays its own, FreeMenuPlace's over the bare work area (centred at 620, not at 645 under the bar), never moved to an edge",
+    "call": "solve",
+    "fixture": "userBar4FullscreenSolve",
+    "with": {
+      "request": {
+        "id": "f",
+        "surface": "freeMenu",
+        "edgeName": "",
+        "content": {
+          "length": 300,
+          "depth": 200
+        }
+      }
+    },
+    "expect": {
+      "rules": {
+        "ends": "edgesBareOverFullscreen"
+      },
+      "ends": {
+        "start": {
+          "outcome": "free",
+          "face": "bare"
+        },
+        "end": {
+          "outcome": "free",
+          "face": "bare"
+        }
+      },
+      "box": {
+        "x": 1130,
+        "y": 620,
+        "width": 300,
+        "height": 200
       }
     }
   }

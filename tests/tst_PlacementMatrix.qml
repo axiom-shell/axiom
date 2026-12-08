@@ -328,7 +328,7 @@ TestCase {
     const frame = p.frame;
     const cornerRadius = Math.max(0, env.radius - env.borderWidth / 2);
     // detachedOffset: the hosts' slideDistance (EdgePopout.qml:96, BarPopouts.qml:267)
-    const detachedOffset = layout.slidesFromEdge ? SurfaceContext.slideFrom(layout) : 0;
+    const detachedOffset = layout.slidesFromEdge ? SurfaceContext.slideDistanceOf(layout) : 0;
     const base = {
       "edge": p.params.edge,
       "boxAlong": layout.end - layout.start,
@@ -440,7 +440,7 @@ TestCase {
           });
           all.slideEdge[key] = _record({
             "slidesFromEdge": layout.slidesFromEdge,
-            "slideDistance": SurfaceContext.slideFrom(layout)
+            "slideDistance": SurfaceContext.slideDistanceOf(layout)
           });
           // A joined end running into a pill bar's stub isn't recorded: its
           // straight join also reads the pill bar's drawn groups

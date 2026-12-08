@@ -8,7 +8,7 @@
 // PlacementEngine.model's input.
 //
 // A builder returns { entries, over, screenName, zones, away, pills?,
-// gapsKnown?, wallRoom?, reported?, ownAtReport?, reservedReport? }:
+// gapsKnown?, wallRoom?, reported?, ownAtReport?, reservedReport?, fullscreen? }:
 //   entries, over   as barSet takes them: `over.env` has screenBorder,
 //                   borderWidth, radius, screenMargin; `over.gapsOut` is per
 //                   edge name. A key left out takes barSet's and
@@ -32,6 +32,7 @@
 //   ownAtReport     the same: what axiom's own layers reserved then
 //   reservedReport  whether the compositor's report counts every program's
 //                   layers (absent = false)
+//   fullscreen      whether the screen has a fullscreen window (absent = false)
 //
 // <name>Model() is the fixture's input to PlacementEngine.model: the bar set
 // run through the bar model (as ScreenEdgeManager runs it), `state.zones` as
@@ -219,6 +220,18 @@ function nonReservingTop() {
   ]);
 }
 
+// `nonReservingTop` with the bar solid and the screen border on: the bar covers the border, its frame at its outer edge
+function nonReservingSolidTopBorder() {
+  const f = nonReservingTop();
+  f.entries[0].surface = "bar";
+  f.over = {
+    "env": {
+      "screenBorder": true
+    }
+  };
+  return f;
+}
+
 // `nonReservingTop` with an inner accent line: its `trim` is 0, so windows keep `gapsOut` past it
 function nonReservingInnerAccentTop() {
   return _fixture([
@@ -266,6 +279,13 @@ function hiddenPillInSolidBorder() {
       "screenBorder": true
     }
   };
+  return f;
+}
+
+// userBar4 with a fullscreen window on the screen
+function userBar4Fullscreen() {
+  const f = userBar4();
+  f.fullscreen = true;
   return f;
 }
 
@@ -462,7 +482,7 @@ function modelInput(fixture) {
             "rule": bar.autoHiding ? "revealedOnceInPlace" : "shownWithoutAutoHide"
           }
         }))),
-      "fullscreen": false,
+      "fullscreen": fixture.fullscreen ?? false,
       "overlayOpen": false
     },
     "env": {
@@ -594,6 +614,14 @@ function autoHideSolidTopSolve() {
 
 function nonReservingTopSolve() {
   return _solveOf(nonReservingTop());
+}
+
+function nonReservingSolidTopBorderSolve() {
+  return _solveOf(nonReservingSolidTopBorder());
+}
+
+function userBar4FullscreenSolve() {
+  return _solveOf(userBar4Fullscreen());
 }
 
 function nonReservingInnerAccentTopSolve() {

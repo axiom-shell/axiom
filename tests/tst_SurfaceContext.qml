@@ -283,7 +283,6 @@ TestCase {
       "radius": 12,
       "held": false,
       "gaps": null,
-      "bare": false,
       "ends": ends("border", "join"),
       "detached": false,
       "bar": null,
@@ -909,23 +908,23 @@ TestCase {
     verify(at({}).slidesFromEdge);
     // From the screen edge to its attach edge
     const plain = at({});
-    compare(SurfaceContext.slideFrom(plain), plain.attachAt);
+    compare(SurfaceContext.slideDistanceOf(plain), plain.attachAt);
     const inside = at({
       "bar": Object.assign(bar("none"), {
         "depth": 40,
         "insideBorder": true
       })
     });
-    compare(SurfaceContext.slideFrom(inside), inside.attachAt);
+    compare(SurfaceContext.slideDistanceOf(inside), inside.attachAt);
     // A transparent bar's box moved in to line up with the windows: its
     // attach edge lies on the screen-edge side of the frame line, and the
     // box still slides in from off the screen
     const pushed = at({
       "detachedPush": -base.gap / 2
     });
-    compare(SurfaceContext.slideFrom(pushed), pushed.attachAt);
+    compare(SurfaceContext.slideDistanceOf(pushed), pushed.attachAt);
     // A box not detached doesn't slide back at all
-    compare(SurfaceContext.slideFrom({
+    compare(SurfaceContext.slideDistanceOf({
       "detached": false,
       "attachAt": 40,
       "frameLine": 40
@@ -938,16 +937,16 @@ TestCase {
       "across": 10
     });
     verify(held.slidesFromEdge);
-    compare(SurfaceContext.slideFrom(held), held.attachAt);
-    compare(SurfaceContext.slideFrom(held), 40 + 10 - base.gap / 2);
+    compare(SurfaceContext.slideDistanceOf(held), held.attachAt);
+    compare(SurfaceContext.slideDistanceOf(held), 40 + 10 - base.gap / 2);
     const close = at({
       "held": true,
       "bar": null,
       "across": 20
     });
     verify(close.slidesFromEdge);
-    compare(SurfaceContext.slideFrom(close), close.attachAt);
-    compare(SurfaceContext.slideFrom(close), 40 + 20 - base.gap / 2);
+    compare(SurfaceContext.slideDistanceOf(close), close.attachAt);
+    compare(SurfaceContext.slideDistanceOf(close), 40 + 20 - base.gap / 2);
     // Past a floating bar showing no islands
     const plainIsland = Object.assign(bar("island"), {
       "depth": 40,
@@ -966,7 +965,7 @@ TestCase {
       "bar": solid,
       "detached": false
     }).slidesFromEdge);
-    compare(SurfaceContext.slideFrom(at({
+    compare(SurfaceContext.slideDistanceOf(at({
       "bar": solid,
       "detached": false
     })), 0);
@@ -980,7 +979,7 @@ TestCase {
       "across": 30
     });
     verify(bare.slidesFromEdge);
-    compare(SurfaceContext.slideFrom(bare), 30 - base.gap / 2);
+    compare(SurfaceContext.slideDistanceOf(bare), 30 - base.gap / 2);
     // A held box on a bare edge: nothing in the way
     const open = at({
       "held": true,

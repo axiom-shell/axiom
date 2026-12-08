@@ -472,8 +472,7 @@ QtObject {
   // window.
 
   // One end of a surface as `sides` and `layout` read it, from what `solve`
-  // decided (`end`, an `ends.<side>`) and the surface. `s`: bare (over a
-  // fullscreen window: the ends run straight off bare screen edges), held,
+  // decided (`end`, an `ends.<side>`) and the surface. `s`: held,
   // ownIsland (growing out of a floating bar's islands), ownEndHeld (its
   // bar's end is held clear of the bar there, so its islands already keep
   // to the windows: no wall), stroke (borderWidth).
@@ -489,7 +488,7 @@ QtObject {
   //   "pillBar"; null for none), fillet, and at a wall line and rule
   //   (wallFillet's; else undefined) }
   function _sideEndOf(end, s) {
-    const kind = s.bare ? "bare" : ({
+    const kind = ({
         "border": "border",
         "strip": "border",
         "bare": "bare",
@@ -523,8 +522,7 @@ QtObject {
    * its box is known. `p`:
    *   span (the edge's length), border (the screen border is on), bareEdge
    *     (its own edge is bare), gap (connector gap), stroke, radius
-   *   held, gaps ({ start, end } from the frame lines, held only), bare
-   *     (over a fullscreen window)
+   *   held, gaps ({ start, end } from the frame lines, held only)
    *   ends ({ start, end }: what `solve` decided, SurfaceContext.
    *     surfaceEndsOf), detached (`solve`'s attach.detached: a box of its
    *     own)
@@ -561,7 +559,6 @@ QtObject {
     for (const side of ["start", "end"]) {
       const q = input[side];
       const e = root._sideEndOf(input.ends[side], {
-        "bare": input.bare,
         "held": input.held,
         "ownIsland": island,
         "ownEndHeld": island && !!q.barHeld,
@@ -936,7 +933,7 @@ QtObject {
    * attaches. 0 for an attached box. Not gated on slidesFromEdge, which a
    * host latches while open.
    */
-  function slideFrom(layout) {
+  function slideDistanceOf(layout) {
     return layout.detached ? layout.attachAt : 0;
   }
 
