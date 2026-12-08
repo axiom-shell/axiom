@@ -14,7 +14,6 @@ QtObject {
   // Its modules, or null when there's nothing to edit (a tool page)
   property var modules: null
   property string icon: "dashboard"
-  property string title: ""
   property string emptyText: ""
   // Drawn around the grid: an edge, a screen box in units and its size in
   // px, a band along the edge, other menus
@@ -66,6 +65,8 @@ QtObject {
   property bool previewing: false
   // Why its settings (the ⚙) can't open now, "" when they can
   property string settingsHint: ""
+  // The ⚙'s tooltip and its sheet's title
+  property string settingsTitle: I18n.tr("Page settings")
 
   // Shows it on screen or hides it (a target that can: canPreview)
   function togglePreviewing() {

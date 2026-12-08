@@ -24,6 +24,7 @@ EditTarget {
   // When its modules don't fit the screen at their Card size
   readonly property string shrinkText: root.shrinkClause(root.screenEditor.shrunkTo, root.screenEditor.screen?.name ?? "") + " · " + I18n.tr("Move modules closer together or lower Card size")
 
+  settingsTitle: I18n.tr("Screen settings")
   editor: root.screenEditor.layout
   sizing: root.layout?.sizing ?? null
   // To its screen (the editor's fitScale)

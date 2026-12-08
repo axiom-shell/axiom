@@ -28,7 +28,6 @@ EditTarget {
   sizingFit: Sizing.tightest(root._fits)
   modules: root.isCustom ? root.view.layout.modules : null
   icon: root.view ? OverlayConfig.pageIcon(root.view) : "dashboard"
-  title: root.view ? OverlayConfig.viewLabel(root.view, OverlayManager.selectedViewIndex) : I18n.tr("No pages")
   emptyText: I18n.tr(root.view ? "A tool page: it has no layout to edit." : "No pages yet: add one with the + beside Overlay pages.")
   fitText: {
     if (root.fits.length === 0)

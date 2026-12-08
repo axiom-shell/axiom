@@ -43,7 +43,6 @@ EditTarget {
     }) : null
   modules: root.menu ? root.menu.layout.modules : null
   icon: root.free ? "menu_open" : root.menu ? Utils.edgeArrow(root.menu.edge) : "side_navigation"
-  title: root.menu ? OverlayManager.menus.menuLabel(root.menu, OverlayManager.menus.selectedMenuIndex) : I18n.tr("No menus")
   emptyText: I18n.tr("No menus yet: add one with the + beside Menus.")
   edge: root.menu && !root.free ? root.menu.edge : ""
   screenBox: root.editor.screenBox
@@ -99,6 +98,7 @@ EditTarget {
   editable: root.menu !== null
   canPreview: root.menu !== null
   previewHint: OverlayManager.menus.canPreview(root.menu) ? "" : I18n.tr("Enable the menu to show it.")
+  settingsTitle: I18n.tr("Menu settings")
   previewTooltip: root.besideParent ? I18n.tr("Show on screen: holds it open beside the menu it opens from while you edit it, showing unsaved changes.") : root.free ? I18n.tr("Show on screen: holds it open where a keybind opens it while you edit it, showing unsaved changes.") : I18n.tr("Show on screen: holds the menu open on its screen while you edit it, showing unsaved changes.")
   previewing: !!root.menu && OverlayManager.menus.previewing !== "" && OverlayManager.menus.previewing === root.menu.id
 

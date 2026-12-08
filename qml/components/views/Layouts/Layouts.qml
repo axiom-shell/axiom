@@ -17,10 +17,12 @@ import qs.components.views.base
 // tile's menu to duplicate, remove or hide it and a + on Overlay pages and
 // Menus to add one. An entry's id is "page:<view id>", "menu:<menu id>", "desktop",
 // "lockscreen" or "greeter" (OverlayManager.editEntryId). The open entry is
-// the editor's selection; its detail is its canvas with its sheets over it
-// (the module's settings, the entry's own, TargetSettings, and the module
-// library: LayoutsEditorLayout; the desktop's monitor choice drops from a
-// Monitor button on the canvas row: DesktopMonitorForm), and it closes when
+// the editor's selection; its detail is its canvas, unboxed under the
+// detail's header (which holds the count, ⓘ, undo/redo, the entry's settings,
+// Show on screen, Add module and the Desktop's Monitor button, whose choice
+// drops from it: DesktopMonitorForm), with its sheets over it (the module's
+// settings, the entry's own, TargetSettings, and the module library:
+// LayoutsEditorLayout), and it closes when
 // the selection names nothing (a discarded new page, the last menu gone, a
 // lock or login screen no longer editable). Where the page was is
 // OverlayManager.layoutsPage.
@@ -437,6 +439,59 @@ BaseView {
       canSave: OverlayManager.layoutsProblems.length === 0
       onSave: OverlayManager.saveLayouts()
       onReset: OverlayManager.resetLayouts()
+      count: editorLayout.canvasCount
+      help: editorLayout.canvasHelp
+
+      // The desktop's monitor, in the room the header leaves
+      extras: StyledTextButton {
+        id: monitorButton
+        visible: OverlayManager.editTarget === "desktop"
+        Layout.maximumWidth: detail.extrasRoom
+        implicitHeight: Widget.height
+        text: desktopTarget.target?.label ?? ""
+        iconText: "arrow_drop_down"
+        iconAfter: true
+        tooltipText: I18n.tr("Monitor")
+        onClicked: {
+          monitorPopdown.open = true;
+          monitorPopdown.focusSheet();
+        }
+      }
+
+      // Undo and redo, then the entry's settings, Show on screen and Add module
+      headerTools: [
+        UndoRedoButtons {
+          canUndo: root.target.editor.canUndo
+          canRedo: root.target.editor.canRedo
+          onUndo: root.target.editor.undo()
+          onRedo: root.target.editor.redo()
+        },
+        FlatIconButton {
+          id: settingsButton
+          iconText: "settings"
+          size: Widget.height
+          enabled: root.target.settingsHint === ""
+          tooltipText: root.target.settingsHint !== "" ? root.target.settingsHint : root.target.settingsTitle
+          Layout.minimumWidth: settingsButton.implicitWidth
+          onClicked: OverlayManager.layoutsPage.openInspector("target")
+        },
+        StyledIconButton {
+          visible: root.target.canPreview
+          enabled: root.target.previewHint === ""
+          kind: root.target.previewing ? "primary" : "text"
+          iconText: root.target.previewing ? "visibility_off" : "visibility"
+          size: Widget.height
+          tooltipText: root.target.previewHint !== "" ? root.target.previewHint : root.target.previewing ? I18n.tr("Hide from screen") : root.target.previewTooltip
+          onClicked: root.target.togglePreviewing()
+        },
+        StyledTextButton {
+          visible: root.target.editable
+          iconText: "add"
+          text: I18n.tr("Add module")
+          implicitHeight: Widget.height
+          onClicked: OverlayManager.layoutsPage.openInspector("library")
+        }
+      ]
 
       Item {
         id: body
@@ -449,22 +504,6 @@ BaseView {
           anchors.fill: parent
           grid: root.grid
           target: root.target
-
-          // The desktop's monitor, in the room the header leaves
-          canvasExtras: StyledTextButton {
-            id: monitorButton
-            visible: OverlayManager.editTarget === "desktop"
-            Layout.maximumWidth: editorLayout.canvasExtrasRoom
-            implicitHeight: Widget.height
-            text: desktopTarget.target?.label ?? ""
-            iconText: "arrow_drop_down"
-            iconAfter: true
-            tooltipText: I18n.tr("Monitor")
-            onClicked: {
-              monitorPopdown.open = true;
-              monitorPopdown.focusSheet();
-            }
-          }
         }
 
         // The Monitor popdown, under its button
@@ -475,7 +514,7 @@ BaseView {
           label: "monitor popdown"
           // The button's place; the width and the room are read so a resize re-reads it
           anchorRect: {
-            void (body.width + editorLayout.canvasExtrasRoom);
+            void (body.width + detail.extrasRoom);
             return monitorButton.mapToItem(body, 0, 0, monitorButton.width, monitorButton.height);
           }
           returnKeys: () => editorLayout.focusCanvas()

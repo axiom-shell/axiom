@@ -1,21 +1,18 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Layouts
 import qs.config
 import qs.services.ui
-import qs.components.reusable
 import qs.components.hosts.overlay
 import qs.components.views.base
 
 // The layouts editor's canvas layout: the modules being edited drawn on a
-// GridCanvas filling this item (the layouts detail), in one GridDragLayer so
-// modules are carried from the library onto it. The canvas's own header row
-// holds what the host puts after the title (`canvasExtras`, within
-// `canvasExtrasRoom`) and, at the right end, the entry's settings (greyed, saying why, while it has none), Show on
-// screen and Add module; what blocks saving is a line under it. The selected
-// module's settings, the entry's own settings and the module library open in
-// an InspectorSheet over it (one at a time, OverlayManager.layoutsPage.inspector;
-// InspectorHost holds the plumbing), the canvas live under it.
+// GridCanvas filling this item (the layouts detail), unboxed (embedded): its
+// count, ⓘ and the entry's tools are the detail header's (Layouts.qml); what
+// blocks saving is a line under it. The selected module's settings, the
+// entry's own settings and the module library open in an InspectorSheet over
+// it (one at a time, OverlayManager.layoutsPage.inspector; InspectorHost holds
+// the plumbing), the canvas live under it, in one GridDragLayer so modules are
+// carried from the library onto it.
 GridDragLayer {
   id: root
 
@@ -24,10 +21,9 @@ GridDragLayer {
   // What's edited, how it's headed and what its sheets hold (EditTarget)
   required property EditTarget target
 
-  // What the host puts in the canvas's header row after its title, and the
-  // width it may take
-  property alias canvasExtras: canvas.extras
-  readonly property alias canvasExtrasRoom: canvas.extrasRoom
+  // The canvas's count and ⓘ, for the detail's header
+  readonly property alias canvasCount: canvas.count
+  readonly property alias canvasHelp: canvas.help
 
   // What blocks saving, as IssueList's items: the canvas's status line and
   // the settings sheet's "Can't save yet"
@@ -35,10 +31,6 @@ GridDragLayer {
         "level": "error",
         "text": text
       }))
-  // The settings ⚙'s tooltip and its sheet's title, by what is edited
-  // I18n.tr("Menu settings") I18n.tr("Screen settings") I18n.tr("Page settings")
-  readonly property string _settingsTitle: (root.target as MenuTarget) !== null ? I18n.tr("Menu settings") : (root.target as ScreenLayoutTarget) !== null ? I18n.tr("Screen settings") : I18n.tr("Page settings")
-
   // The canvas takes the keys: for a host handing them back
   function focusCanvas() {
     canvas.takeFocus();
@@ -55,8 +47,10 @@ GridDragLayer {
     GridCanvas {
       id: canvas
       dragLayer: root
-      // Save and Discard are the detail's
+      embedded: true
+      // Save and Discard, undo and redo are the detail's
       showActions: false
+      showUndo: false
       showSettings: true
       onSettingsRequested: index => {
         OverlayManager.layoutsPage.openInspector("module");
@@ -64,7 +58,6 @@ GridDragLayer {
       }
       modules: root.target.modules
       icon: root.target.icon
-      title: root.target.title
       emptyText: root.target.emptyText
       edge: root.target.edge
       screenBox: root.target.screenBox
@@ -87,35 +80,6 @@ GridDragLayer {
       setGridOffset: root.target.setGridOffset
       latticeSpan: root.target.latticeSpan
       issues: root._issues
-
-      // The entry's settings, Show on screen, then Add module, at the row's right end
-      tools: [
-        FlatIconButton {
-          id: settingsButton
-          iconText: "settings"
-          size: Widget.height
-          enabled: root.target.settingsHint === ""
-          tooltipText: root.target.settingsHint !== "" ? root.target.settingsHint : root._settingsTitle
-          Layout.minimumWidth: settingsButton.implicitWidth
-          onClicked: OverlayManager.layoutsPage.openInspector("target")
-        },
-        StyledIconButton {
-          visible: root.target.canPreview
-          enabled: root.target.previewHint === ""
-          kind: root.target.previewing ? "primary" : "text"
-          iconText: root.target.previewing ? "visibility_off" : "visibility"
-          size: Widget.height
-          tooltipText: root.target.previewHint !== "" ? root.target.previewHint : root.target.previewing ? I18n.tr("Hide from screen") : root.target.previewTooltip
-          onClicked: root.target.togglePreviewing()
-        },
-        StyledTextButton {
-          visible: root.target.editable
-          iconText: "add"
-          text: I18n.tr("Add module")
-          implicitHeight: Widget.height
-          onClicked: OverlayManager.layoutsPage.openInspector("library")
-        }
-      ]
     }
   }
 
@@ -171,11 +135,11 @@ GridDragLayer {
     } : {}, root.target.editable ? {
       "library": libraryBody
     } : {})
-    title: inspectorHost.key === "module" ? I18n.tr("Module settings") : inspectorHost.key === "target" ? root._settingsTitle : I18n.tr("Add module")
+    title: inspectorHost.key === "module" ? I18n.tr("Module settings") : inspectorHost.key === "target" ? root.target.settingsTitle : I18n.tr("Add module")
     icon: inspectorHost.key === "library" ? "add" : "settings"
     scrollKey: "Layouts/inspector/" + inspectorHost.key
     // A module's: beside its tile (a group's: its primary one); the entry's settings and
-    // Add module: flush right, just under the row's tools
-    anchorRect: inspectorHost.key === "module" && root.editor.selected >= 0 ? canvas.mapToItem(root, canvas.tileRect(root.editor.selected)) : Qt.rect(root.width, settingsButton.mapToItem(root, 0, settingsButton.height).y + Widget.spacing, 0, 0)
+    // Add module: flush right at the top of the body, just under the detail's header
+    anchorRect: inspectorHost.key === "module" && root.editor.selected >= 0 ? canvas.mapToItem(root, canvas.tileRect(root.editor.selected)) : Qt.rect(root.width, 0, 0, 0)
   }
 }
