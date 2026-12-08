@@ -336,9 +336,6 @@ QtObject {
     } else if (page === "Layouts" && target !== "") {
       root.loadLayouts();
       root.layoutsPage.openDetail(target, null);
-    } else if (page === "BarEditor") {
-      BarManager.showBarField(target);
-      BarManager.page.openInspector("bar");
     }
     ShellManager.followLink(link.split(":")[0]);
   }
@@ -556,7 +553,9 @@ QtObject {
         "tooltip": OverlayConfig.viewLabel(view, root.selectedViewIndex)
       }
     });
-    ShellManager.openOverlayPage("BarEditor");
+    root.editBar(barIndex);
+    root.openEditedDetail();
+    ShellManager.openOverlayPage("Layouts");
   }
 
   // Adds a keybind that opens the selected page, then opens the keybinds

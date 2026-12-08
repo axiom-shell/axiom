@@ -233,7 +233,7 @@ QtObject {
   // inheriting, or the Bars section's)
   readonly property var styleGroups: SchemaLayout.objectGroups(ConfigManager.configSchema.definitions.BarStyle, [])
 
-  // The bar editor's tabs (its left panel's), by the groups (`x-group`
+  // The bar editor's tabs (the Bar settings sheet's), by the groups (`x-group`
   // titles) of fieldGroups and styleGroups each shows: a Bar group no tab
   // names goes on the first
   readonly property var editorTabs: [

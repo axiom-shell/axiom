@@ -428,7 +428,6 @@
     "Turn the computer off": "シャットダウン",
     "Open the settings": "設定を開く",
     "Open the themes page": "テーマページを開く",
-    "Open the bar editor": "バーエディターを開く",
     "Show the keybinds": "キーバインドを表示",
     "Choose the audio output": "音声出力を選ぶ",
     "Choose the audio input": "音声入力を選ぶ",
@@ -4549,7 +4548,6 @@
     "On the screen, add a Button whose action is Go to screen: Base, to come back.": "",
     "Put it on a bar or a page": "",
     "Where the widget shows.": "",
-    "In the Bars editor or the Layouts editor, open the library and look under Custom.": "",
     "Drag your widget in, then save.": "",
     "Share a widget": "",
     "One copy, one paste.": "",
@@ -4724,6 +4722,8 @@
     "New bar": "",
     "No bars yet": "",
     "Sizing outside the bars. Each bar has its own, in Layouts.": "",
-    "How every bar draws its widgets. A bar can override any of these in its bar's settings in Layouts.": ""
+    "How every bar draws its widgets. A bar can override any of these in its bar's settings in Layouts.": "",
+    "In Layouts, open a bar's or a page's library and look under Custom.": "",
+    "Edit the bars": ""
   }
 }
