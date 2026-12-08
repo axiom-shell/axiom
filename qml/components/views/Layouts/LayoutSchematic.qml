@@ -6,7 +6,7 @@ import qs.components.methods
 // A layout drawn as plain rects: the detail's canvas (GridCanvas) at a
 // tile's size, for the Layouts home, centred with one cell of room round
 // the modules (a screen: a cell round the screen). Modules are bare boxes,
-// a menu's or a bar's screen is an outline with its edge as a strip (only with a screen box).
+// a menu's or a bar's screen is an outline with its edge as a strip in the accent (only with a screen box).
 // Nothing is live and it takes no input (the tile takes the click).
 Item {
   id: root
@@ -55,7 +55,7 @@ Item {
     width: root._screenRect?.width ?? 0
     height: root._screenRect?.height ?? 0
     color: "transparent"
-    border.color: Style.borderStrong
+    border.color: Style.borderSubtle
     border.width: Style.hairline
   }
 
@@ -72,6 +72,8 @@ Item {
     width: strip.bar?.width ?? 0
     height: strip.bar?.height ?? 0
     radius: strip.thick / 2
-    color: Style.rail
+    color: Style.accentContainer
+    border.color: Style.accent
+    border.width: Style.hairline
   }
 }
