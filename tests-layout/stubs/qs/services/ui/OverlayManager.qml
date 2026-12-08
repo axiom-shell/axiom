@@ -3,9 +3,15 @@ import QtQuick
 
 // Stand-in for the shell's OverlayManager in the layout harness: the menu
 // editor's answers MenuOpening reads, all fixed (nothing previewing, nothing
-// referencing the menu, saved), but `showingOthers`, which its toggle flips.
+// referencing the menu, saved, no page selected), but `showingOthers`, which its toggle flips.
 QtObject {
   id: root
+
+  property int selectedViewIndex: -1
+
+  function selectedView() {
+    return null;
+  }
 
   function pageLinkAvailable(page) {
     return false;

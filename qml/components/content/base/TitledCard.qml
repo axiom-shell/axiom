@@ -5,9 +5,9 @@ import qs.config
 import qs.components.reusable
 
 // A titled, scrolling panel card (settings, theme, bar editor panels):
-// header with optional Save/Discard, divider (unless `rule` is off), optional fixed extras (e.g. a
-// tab strip), then the scrolling body that children go into, then an
-// optional `footer`: a fixed row under the body.
+// header with optional Save/Discard, divider (unless `rule` is off), optional
+// fixed extras (e.g. a tab strip), then the scrolling body that children go
+// into, then an optional `footer`: a fixed row under the body.
 Card {
   id: root
 

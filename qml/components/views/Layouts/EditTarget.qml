@@ -4,7 +4,8 @@ import qs.config
 import qs.components.forms
 
 // What the layouts editor edits (OverlayManager.editTarget), as its canvas
-// and its sheets show it: PageTarget, MenuTarget, LockscreenTarget, GreeterTarget. See
+// and its sheets show it: PageTarget, MenuTarget and the screen layouts'
+// ScreenLayoutTarget (DesktopTarget, LockscreenTarget, GreeterTarget). See
 // GridCanvas for what each field draws.
 QtObject {
   id: root

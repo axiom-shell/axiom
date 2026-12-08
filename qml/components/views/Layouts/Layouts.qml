@@ -443,10 +443,10 @@ BaseView {
       help: editorLayout.canvasHelp
 
       // The desktop's monitor, in the room the header leaves
-      extras: StyledTextButton {
+      titleExtras: StyledTextButton {
         id: monitorButton
         visible: OverlayManager.editTarget === "desktop"
-        Layout.maximumWidth: detail.extrasRoom
+        Layout.maximumWidth: detail.titleExtrasRoom
         implicitHeight: Widget.height
         text: desktopTarget.target?.label ?? ""
         iconText: "arrow_drop_down"
@@ -461,6 +461,7 @@ BaseView {
       // Undo and redo, then the entry's settings, Show on screen and Add module
       headerTools: [
         UndoRedoButtons {
+          visible: root.target.editable
           canUndo: root.target.editor.canUndo
           canRedo: root.target.editor.canRedo
           onUndo: root.target.editor.undo()
@@ -514,7 +515,7 @@ BaseView {
           label: "monitor popdown"
           // The button's place; the width and the room are read so a resize re-reads it
           anchorRect: {
-            void (body.width + detail.extrasRoom);
+            void (body.width + detail.titleExtrasRoom);
             return monitorButton.mapToItem(body, 0, 0, monitorButton.width, monitorButton.height);
           }
           returnKeys: () => editorLayout.focusCanvas()

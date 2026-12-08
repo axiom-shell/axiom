@@ -27,7 +27,8 @@ QtObject {
   required property var path
   // The x-hosts name its modules must list ("lockscreen", "greeter")
   required property string host
-  // What it's called in problems ("Lock screen")
+  // What it's called: in problems and over its settings (TargetSettings)
+  // ("Lock screen")
   required property string name
   // The layout edited in the draft (`path`'s value), or null for none: the
   // draft itself unless it holds several

@@ -179,7 +179,7 @@ TestCase {
     const detail = createTemporaryObject(detailComp, root, {
       "count": 2,
       "help": "h",
-      "extras": [extraComp.createObject(null)]
+      "titleExtras": [extraComp.createObject(null)]
     });
     verify(detail !== null);
     const header = harness.findAll(detail, it => it.extrasRoom !== undefined && it.leadingTools !== undefined)[0];

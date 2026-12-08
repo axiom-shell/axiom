@@ -12,8 +12,8 @@ import qs.components.reusable
 // and a ▾ switcher to the entry's `siblings` ({ id, title, icon })
 // before it. It has no line under its header; a canvas filling the body hands
 // its row's count, ⓘ, extras and tools to this header (`count`, `help`,
-// `extras` within `extrasRoom`, `headerTools`). Back and Escape ask the page to
-// leave (`backRequested`: it calls collapse()), a switcher pick asks it to
+// `titleExtras` within `titleExtrasRoom`, `headerTools`). Back and Escape ask
+// the page to leave (`backRequested`: it calls collapse()), a switcher pick asks it to
 // open that entry (`openRequested`).
 ExpandFrame {
   id: root
@@ -40,8 +40,8 @@ ExpandFrame {
   property alias headerTools: pane.headerTools
   property alias count: pane.count
   property alias help: pane.help
-  property alias extras: pane.titleExtras
-  readonly property alias extrasRoom: pane.titleExtrasRoom
+  property alias titleExtras: pane.titleExtras
+  readonly property alias titleExtrasRoom: pane.titleExtrasRoom
   // Children go into the pane's scrolling body
   default property alias bodyContent: pane.paneContent
 
