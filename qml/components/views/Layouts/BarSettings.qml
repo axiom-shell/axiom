@@ -8,7 +8,7 @@ import qs.components.reusable
 import qs.components.forms
 import qs.components.views.Settings
 
-// Bar editor, the "bar" sheet (opened from the board's gear): the selected
+// Bar editor, the "bar" sheet (opened from the detail header's gear): the selected
 // bar's settings under four tabs (Layout, Surface, Style, Behaviour; the
 // tabs, with a dot on one holding unsaved fields, are the sheet's): its own
 // groups, generated from the schema's Bar definition, and its style (the Bar

@@ -1,21 +1,19 @@
 pragma ComponentBehavior: Bound
 import QtQuick
-import QtQuick.Layouts
 import qs.config
 import qs.services.ui
-import qs.components.reusable
 import qs.components.views.base
 
 // The bar editor's board with its sheet (a bar's detail in Layouts): the
-// selected bar's sections (SectionsBoard) filling this item, a gear (the bar's
-// settings) and "+ Add widget" on the board's row, and an InspectorSheet over
-// it (one at a time, `OverlayManager.layoutsPage.inspector`; InspectorHost
-// holds the plumbing): the selected widget's settings (a chip's click or its
+// selected bar's sections (SectionsBoard) filling this item (the detail
+// header holds the gear, the bar's settings, and "+ Add widget"), and an
+// InspectorSheet over it (one at a time,
+// `OverlayManager.layoutsPage.inspector`; InspectorHost holds the plumbing): the selected widget's settings (a chip's click or its
 // menu's Edit asks for them), the bar's own settings (BarSettings, under its
 // tabs) and the widget library, all in one BarDragLayer so a widget is carried
 // from the library onto a lane. The "widget" sheet sits beside its chip, the
-// others flush right under "+ Add widget". They need a selected bar. The
-// running bars outline the selected widget and report how they fit while this
+// others flush right at the top of this item, under the detail's header. They
+// need a selected bar. The running bars outline the selected widget and report how they fit while this
 // is shown (BarManager.watch).
 BarDragLayer {
   id: root
@@ -24,6 +22,10 @@ BarDragLayer {
   onVisibleChanged: root._watch()
   Component.onCompleted: root._watch()
   Component.onDestruction: BarManager.unwatch(root)
+
+  // The board's help and drop order switch, for the detail's header
+  readonly property alias boardHelp: board.help
+  property alias showDropOrder: board.showDropOrder
 
   function _watch() {
     if (root.visible)
@@ -37,27 +39,6 @@ BarDragLayer {
     anchors.fill: parent
     dragLayer: root
     onSettingsRequested: (zone, index) => OverlayManager.layoutsPage.openInspector("widget")
-
-    // The bar's settings, then Add widget, at the row's right end
-    tools: [
-      FlatIconButton {
-        id: barSettingsButton
-        iconText: "settings"
-        size: Widget.height
-        enabled: BarManager.selectedBar() !== null
-        tooltipText: I18n.tr("Bar settings")
-        Layout.minimumWidth: barSettingsButton.implicitWidth
-        onClicked: OverlayManager.layoutsPage.openInspector("bar")
-      },
-      StyledTextButton {
-        id: addWidgetButton
-        iconText: "add"
-        text: I18n.tr("Add widget")
-        implicitHeight: Widget.height
-        enabled: BarManager.selectedBar() !== null
-        onClicked: OverlayManager.layoutsPage.openInspector("library")
-      }
-    ]
   }
 
   // The selected widget's cards
@@ -131,9 +112,9 @@ BarDragLayer {
     tabMarked: BarManager.changedTabs
     onTabClicked: index => BarManager.selectPanelTab(index)
     // A widget's: beside its chip (the board fills this, so its rect is in
-    // this frame); the bar's settings and Add widget: flush right, just under
-    // the row's tools
-    anchorRect: inspectorHost.key === "widget" ? board.chipRect(BarManager.selectedWidget.zone, BarManager.selectedWidget.index) : Qt.rect(root.width, addWidgetButton.mapToItem(root, 0, addWidgetButton.height).y + Widget.spacing, 0, 0)
+    // this frame); the bar's settings and Add widget: flush right at the top
+    // of the body, just under the detail's header
+    anchorRect: inspectorHost.key === "widget" ? board.chipRect(BarManager.selectedWidget.zone, BarManager.selectedWidget.index) : Qt.rect(root.width, 0, 0, 0)
   }
 
   Keys.onEscapePressed: event => inspectorHost.takeEscape(event)

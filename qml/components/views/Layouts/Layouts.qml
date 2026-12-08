@@ -513,7 +513,7 @@ BaseView {
       onSave: OverlayManager.saveLayouts()
       onReset: OverlayManager.resetLayouts()
       count: body.editorLayout?.canvasCount ?? -1
-      help: body.editorLayout?.canvasHelp ?? ""
+      help: body.barBoard?.boardHelp ?? body.editorLayout?.canvasHelp ?? ""
 
       // The desktop's monitor, in the room the header leaves
       titleExtras: StyledTextButton {
@@ -531,25 +531,32 @@ BaseView {
         }
       }
 
-      // Undo and redo, then the entry's settings, Show on screen and Add module;
-      // a bar's board holds its own tools until its header takes them
+      // Undo and redo, then (a bar's) the drop order, the entry's settings,
+      // Show on screen and Add module (a bar's: Add widget)
       headerTools: [
         UndoRedoButtons {
-          visible: OverlayManager.editTarget !== "bar" && root.target.editable
-          canUndo: root.target.editor.canUndo
-          canRedo: root.target.editor.canRedo
-          onUndo: root.target.editor.undo()
-          onRedo: root.target.editor.redo()
+          visible: OverlayManager.editTarget === "bar" || root.target.editable
+          canUndo: OverlayManager.editTarget === "bar" ? BarManager.history.canUndo : root.target.editor.canUndo
+          canRedo: OverlayManager.editTarget === "bar" ? BarManager.history.canRedo : root.target.editor.canRedo
+          onUndo: OverlayManager.editTarget === "bar" ? BarManager.history.undo() : root.target.editor.undo()
+          onRedo: OverlayManager.editTarget === "bar" ? BarManager.history.redo() : root.target.editor.redo()
+        },
+        StyledIconButton {
+          visible: OverlayManager.editTarget === "bar"
+          kind: body.barBoard?.showDropOrder ? "primary" : "text"
+          iconText: "format_list_numbered"
+          size: Widget.height
+          tooltipText: body.barBoard?.showDropOrder ? I18n.tr("Hide the drop order") : I18n.tr("Show the order widgets drop in when the bar is crowded")
+          onClicked: body.barBoard.showDropOrder = !body.barBoard.showDropOrder
         },
         FlatIconButton {
           id: settingsButton
-          visible: OverlayManager.editTarget !== "bar"
           iconText: "settings"
           size: Widget.height
-          enabled: root.target.settingsHint === ""
-          tooltipText: root.target.settingsHint !== "" ? root.target.settingsHint : root.target.settingsTitle
+          enabled: OverlayManager.editTarget === "bar" ? BarManager.selectedBar() !== null : root.target.settingsHint === ""
+          tooltipText: OverlayManager.editTarget === "bar" ? I18n.tr("Bar settings") : root.target.settingsHint !== "" ? root.target.settingsHint : root.target.settingsTitle
           Layout.minimumWidth: settingsButton.implicitWidth
-          onClicked: OverlayManager.layoutsPage.openInspector("target")
+          onClicked: OverlayManager.layoutsPage.openInspector(OverlayManager.editTarget === "bar" ? "bar" : "target")
         },
         StyledIconButton {
           visible: OverlayManager.editTarget !== "bar" && root.target.canPreview
@@ -561,10 +568,11 @@ BaseView {
           onClicked: root.target.togglePreviewing()
         },
         StyledTextButton {
-          visible: OverlayManager.editTarget !== "bar" && root.target.editable
+          visible: OverlayManager.editTarget === "bar" || root.target.editable
           iconText: "add"
-          text: I18n.tr("Add module")
+          text: OverlayManager.editTarget === "bar" ? I18n.tr("Add widget") : I18n.tr("Add module")
           implicitHeight: Widget.height
+          enabled: OverlayManager.editTarget === "bar" ? BarManager.selectedBar() !== null : true
           onClicked: OverlayManager.layoutsPage.openInspector("library")
         }
       ]

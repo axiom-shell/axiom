@@ -10,15 +10,15 @@ import qs.components.views.base
 
 // Bar editor: the selected bar's three sections, each a lane of draggable
 // widget chips that wrap (SectionLane), one row under another whatever
-// the bar's edge, in the well of a WorkArea. Its header has undo and redo,
-// the drop order badges' switch, then a host's tools (`tools`) and the help in
-// a "?" (Save and Discard are the detail's); a chip's click or its menu's Edit
+// the bar's edge, in the well of a WorkArea, embedded and headerless: the
+// detail's header holds its help (`help`), undo and redo and the drop order
+// badges' switch (`showDropOrder`; Save and Discard are the detail's); a chip's click or its menu's Edit
 // asks for its settings (`settingsRequested`), and `chipRect` says where its
 // chip is; under it, as its status line, how
 // the running bar fits on each screen it's on, the widgets it has no room
 // for as buttons selecting them, with Raise priority / Set max length for
 // a selected one. While a chip is carried, a TrashTarget shows over them,
-// between the title and the first section. A chip's right
+// above the first section. A chip's right
 // click opens its menu; while the board has focus (a chip clicked) it
 // takes Delete, Ctrl+D, Alt+arrows, Escape and Ctrl+Z / Ctrl+Shift+Z /
 // Ctrl+Y. The fit line is built from the live reports: a selected widget
@@ -30,8 +30,8 @@ FocusScope {
   id: root
 
   required property var dragLayer
-  // A host's tools on the header row, after the drop order button
-  property alias tools: toolsRow.data
+  // The help, for the detail's header
+  readonly property alias help: area.help
 
   property string _pendingZone: ""
   // Each chip shows its place in the order a crowded bar drops widgets in
@@ -258,34 +258,12 @@ FocusScope {
   WorkArea {
     id: area
     anchors.fill: parent
-    icon: "widgets"
-    title: I18n.tr("Widgets")
+    embedded: true
     showActions: false
     // Its first sentence is the status line's hint while nothing is selected
     help: I18n.tr("Drag widgets to arrange them, across sections too. Click one to edit it, right-click it for more: the bar outlines it. Keys: Delete, Ctrl+D, Alt+arrows to move it, Escape, Ctrl+Z to undo. Changes show on the bar as you make them; Save keeps them.")
     hintWhenIdle: I18n.tr("Drag widgets to arrange them, across sections too.")
     idle: BarManager.selectedWidgetConfig() === null
-
-    undoRedo: UndoRedoButtons {
-      canUndo: BarManager.history.canUndo
-      canRedo: BarManager.history.canRedo
-      onUndo: BarManager.history.undo()
-      onRedo: BarManager.history.redo()
-    }
-
-    tools: [
-      StyledIconButton {
-        kind: root.showDropOrder ? "primary" : "text"
-        iconText: "format_list_numbered"
-        tooltipText: root.showDropOrder ? I18n.tr("Hide the drop order") : I18n.tr("Show the order widgets drop in when the bar is crowded")
-        onClicked: root.showDropOrder = !root.showDropOrder
-      },
-      RowLayout {
-        id: toolsRow
-        visible: children.length > 0
-        spacing: Widget.spacing / 2
-      }
-    ]
 
     // How the bar fits: the screens it fits, or per screen the widgets
     // it has no room for, each a button selecting it; for a selected
