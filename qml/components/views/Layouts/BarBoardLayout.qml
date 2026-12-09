@@ -15,7 +15,8 @@ import qs.components.views.base
 // and the fit problems while none is selected), and the library column on the
 // right, all in one BarDragLayer so a widget is carried from the library onto
 // a lane. Docked columns suit this board: it is short and wide, and a popup
-// over it hid only empty page; pages and menus fill their canvas, so they keep popups (LayoutsEditorLayout,
+// over it hid only empty page; pages and menus fill their canvas, so they keep
+// popups (LayoutsEditorLayout,
 // ElementEditorLayout). The bar's own settings (BarSettings, under its tabs)
 // stay a popup sheet (`OverlayManager.layoutsPage.inspector`; InspectorHost
 // holds the plumbing), flush right at the top of this item, under the

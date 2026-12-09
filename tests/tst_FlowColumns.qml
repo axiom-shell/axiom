@@ -127,7 +127,9 @@ TestCase {
     }
   }
 
-  // Restates Style.twoColumnSheetTarget (the bar's widget column) at the default density: two columns, each card as wide as a columnTarget sheet's (528)
+  // Restates Style.twoColumnSheetTarget (the bar's widget column) at the
+  // default density: two columns, each card as wide as a columnTarget sheet's
+  // (528)
   function test_bar_widget_column_target() {
     const sheet = 2 * 560 + 8 - 32;
     compare(sheet, 1096);

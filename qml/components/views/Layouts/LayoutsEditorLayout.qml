@@ -8,7 +8,8 @@ import qs.components.views.base
 // The layouts editor's canvas layout: the modules being edited drawn on a
 // GridCanvas filling this item (the layouts detail), unboxed (embedded): its
 // count, ⓘ and the entry's tools are the detail header's (Layouts.qml); one
-// fixed line under it: the first thing blocking saving, else how it fits (an edge menu's nudge and Grid offset are in its settings). The
+// fixed line under it: the first thing blocking saving, else how it fits (an
+// edge menu's nudge and Grid offset are in its settings). The
 // selected module's settings, the entry's own settings and the module library
 // open in an InspectorSheet over it (one at a time,
 // OverlayManager.layoutsPage.inspector; InspectorHost holds the plumbing), the

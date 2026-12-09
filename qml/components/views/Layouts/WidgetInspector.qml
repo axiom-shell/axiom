@@ -24,7 +24,8 @@ ColumnLayout {
   required property var dragLayer
   // Hands the board its keys back after a fit row's widget button selects
   property var returnKeys: () => {}
-  // The column's visible height (its sheet's body), which the nothing-selected state fills
+  // The column's visible height (its sheet's body), which the nothing-selected
+  // state fills
   property real availableHeight: 0
 
   readonly property var selection: BarManager.selectedWidget

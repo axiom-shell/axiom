@@ -43,7 +43,8 @@ GridDragLayer {
 
   // The sheet's width by what it holds: two columns of the cards
   // (Style.twoColumnSheetMin), up to 0.6 of the page (tests/tst_FlowColumns.qml
-  // restates this at the overlay's widths), for an element with more than one card
+  // restates this at the overlay's widths), for an element with more than one
+  // card
   // (CustomWidgetData.cardsOf, which ElementInspector's cards read too); else
   // one column
   readonly property real _sheetWidth: inspectorHost.key === "element" && CustomWidgetData.cardsOf(CustomWidgetsConfig.elementKind(CustomWidgetsManager.editor.element?.type ?? "")).length > 1 ? Math.min(Style.twoColumnSheetMin, Math.round(root.width * 0.6)) : Style.columnTarget

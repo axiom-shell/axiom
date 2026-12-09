@@ -641,11 +641,15 @@ QtObject {
   readonly property int columnMin: Widget.textPx(400)
   readonly property int columnLeast: 2
   readonly property int columnMax: 4
-  // the room an inspector sheet's body takes beside its cards: its padding either side and its scroll lane (the Widget.px(12) of StyledScrollView.qml:32: change both together)
+  // the room an inspector sheet's body takes beside its cards: its padding
+  // either side and its scroll lane (the Widget.px(12) of
+  // StyledScrollView.qml:32: change both together)
   readonly property int _sheetRoom: Widget.padding * 2 + Widget.px(12)
-  // the least width of an inspector sheet whose cards take two flow columns (GroupColumns); a host caps it
+  // the least width of an inspector sheet whose cards take two flow columns
+  // (GroupColumns); a host caps it
   readonly property int twoColumnSheetMin: FlowColumns.widthFor(2, root.columnTarget, root.columnMin, root.cardGap) + root._sheetRoom
-  // a sheet of two flow columns whose cards are each as wide as a one-column sheet's (columnTarget wide): the bar editor's widget column
+  // a sheet of two flow columns whose cards are each as wide as a one-column
+  // sheet's (columnTarget wide): the bar editor's widget column
   readonly property int twoColumnSheetTarget: 2 * root.columnTarget + root.cardGap - root._sheetRoom
 
   // -- motion --

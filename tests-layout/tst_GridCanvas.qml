@@ -246,7 +246,8 @@ TestCase {
     verify(!list.visible, "none without issues");
   }
 
-  // One fixed status line: the first issue while there is one, else the fit line; the well never moves
+  // One fixed status line: the first issue while there is one, else the fit
+  // line; the well never moves
   function test_one_status_line_holds_the_well_still() {
     const layer = createTemporaryObject(canvasComp, root);
     verify(layer);

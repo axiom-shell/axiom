@@ -20,7 +20,8 @@ import qs.components.views.base
 // A WorkArea: the icon, title and count in its header, then at its
 // right undo / redo before Save and Discard; under it the first thing
 // blocking saving (`issues`), else how it fits. Keys while it has focus
-// (a host gives it with takeFocus()): Ctrl+Z, Ctrl+Shift+Z (Ctrl+Y); with a selection,
+// (a host gives it with takeFocus()): Ctrl+Z, Ctrl+Shift+Z (Ctrl+Y); with a
+// selection,
 // arrows move it, Shift+arrows resize a single module, Delete removes it,
 // Escape deselects it. Geometry is scaled by hand (not Item.scale) so text
 // and controls stay crisp.
@@ -55,7 +56,8 @@ WorkArea {
   // A link beside it (EditTarget.fitLink), or null
   property var fitLink: null
   // What blocks saving (IssueList's shape): the first shows on the status
-  // line, in place of the fit line, one line, whether or not there are modules to edit (the host lists
+  // line, in place of the fit line, one line, whether or not there are modules
+  // to edit (the host lists
   // them all elsewhere: the Layouts settings sheet)
   property var issues: []
   // A menu's lattice along its edge ({ from, to } in units from the

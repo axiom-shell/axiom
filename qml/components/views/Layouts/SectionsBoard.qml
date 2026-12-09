@@ -201,7 +201,9 @@ FocusScope {
     embedded: true
     showActions: false
     help: I18n.tr("Drag widgets to arrange them, across sections too. Click one to edit it, right-click it for more: the bar outlines it. Keys: Delete, Ctrl+D, Alt+arrows to move it, Escape, Ctrl+Z to undo. Changes show on the bar as you make them; Save keeps them.")
-    // A fixed room of one row of fit buttons, so the lanes never move; a further row is cut here and shown whole in the widget column while nothing is selected
+    // A fixed room of one row of fit buttons, so the lanes never move; a
+    // further row is cut here and shown whole in the widget column while
+    // nothing is selected
     statusLines: 1
     statusRoom: Widget.height
 
