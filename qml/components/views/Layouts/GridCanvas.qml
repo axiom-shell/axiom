@@ -85,9 +85,9 @@ WorkArea {
   // dashed outline, with the units outside it tinted (they'd scroll)
   property var screenBox: null
   // That screen's size in px ({ width, height }), for what's drawn on it in
-  // px: the band along its edge taken by the bars and border, or reserved
-  // by an integrated menu (`reservedDepth` px deep, labelled
-  // `reservedLabel`), and the other menus (`ghosts`: [{ name, rect, modules:
+  // px: the band along the menu's edge reserved by an integrated menu
+  // (`reservedDepth` px deep, labelled `reservedLabel`; drawn on
+  // `backdropBox`'s screen), and the other menus (`ghosts`: [{ name, rect, modules:
   // [{ type, rect }] }], rects { x, y, width, height } in screen px)
   property var screenSize: null
   // What the bars and border keep clear on each side of it ({ top, bottom,
@@ -196,7 +196,9 @@ WorkArea {
   function screenPx(r) {
     return Qt.rect(backdropView.r.x + r.x * root.pxScale, backdropView.r.y + r.y * root.pxScale, r.width * root.pxScale, r.height * root.pxScale);
   }
-  // The band along the menu's edge (bars and border, or an integrated menu's reserve), on the screen as drawn (backdropBox) like the bars' bands; only its depth is the menu's
+  // The band along the menu's edge (bars and border, or an integrated menu's
+  // reserve), on the screen as drawn (backdropBox) like the bars' bands; only
+  // its depth is the menu's
   readonly property var reservedRect: GridPlacement.edgeBand(backdropView.r, root.edge, root.reservedDepth * root.pxScale)
 
   // Alignment guides. Every module's place (null without one)
