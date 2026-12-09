@@ -1826,13 +1826,11 @@ QtObject {
     return out;
   }
 
-  // The zoom (at most 1, at least 0.05) a module of `size` ([w, h] in grid
-  // units, `card` px a unit) is drawn at to fit `width` by `height`: the
-  // Module tab's one preview
-  function fitZoom(size, card, width, height) {
-    const w = Math.max(1, GridPlacement.span(size[0], card));
-    const h = Math.max(1, GridPlacement.span(size[1], card));
-    return Math.max(0.05, Math.min(1, width / w, height / h));
+  // The zoom (at most 1, at least 0.05) a module of `size` ({ width, height }
+  // px, its real size) is drawn at to fit `width` by `height`: the Module
+  // tab's preview and the Layouts editor's
+  function fitZoom(size, width, height) {
+    return Math.max(0.05, Math.min(1, width / Math.max(1, size.width), height / Math.max(1, size.height)));
   }
 
   // -- Screens (module.views) --

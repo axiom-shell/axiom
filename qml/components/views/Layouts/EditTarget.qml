@@ -52,6 +52,11 @@ QtObject {
   // the lines under its Size rows (sizingNote, moduleSizingNote)
   property var sizing: null
   property var sizingFit: null
+  // The host its surface hands its modules (OverlaySlot.host), for the
+  // Previews card: the module drawn there as on that surface
+  property var moduleHost: ({
+      "kind": "overlay"
+    })
   // How it fits, under the canvas title
   property string fitText: ""
   property bool fitWarning: false

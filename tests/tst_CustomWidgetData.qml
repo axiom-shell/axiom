@@ -2434,11 +2434,37 @@ TestCase {
   }
 
   function test_fit_zoom() {
-    compare(CustomWidgetData.fitZoom([4, 4], 100, 10000, 10000), 1, "never past full size");
-    verify(CustomWidgetData.fitZoom([4, 4], 100, 50, 10000) < 1, "narrow: smaller");
-    verify(CustomWidgetData.fitZoom([4, 4], 100, 10000, 50) < 1, "short: smaller");
-    compare(CustomWidgetData.fitZoom([4, 4], 100, 0, 0), 0.05, "at least 0.05");
-    verify(CustomWidgetData.fitZoom([8, 2], 100, 150, 400) < CustomWidgetData.fitZoom([2, 2], 100, 150, 400), "a wider module is drawn smaller");
+    compare(CustomWidgetData.fitZoom({
+      "width": 400,
+      "height": 400
+    }, 10000, 10000), 1, "never past full size");
+    verify(CustomWidgetData.fitZoom({
+      "width": 400,
+      "height": 400
+    }, 50, 10000) < 1, "narrow: smaller");
+    verify(CustomWidgetData.fitZoom({
+      "width": 400,
+      "height": 400
+    }, 10000, 50) < 1, "short: smaller");
+    compare(CustomWidgetData.fitZoom({
+      "width": 400,
+      "height": 400
+    }, 0, 0), 0.05, "at least 0.05");
+    compare(CustomWidgetData.fitZoom({
+      "width": 800,
+      "height": 200
+    }, 200, 400), 0.25, "the tighter axis");
+    compare(CustomWidgetData.fitZoom({
+      "width": 0,
+      "height": 0
+    }, 50, 50), 1, "an empty size counts as 1 px");
+    verify(CustomWidgetData.fitZoom({
+      "width": 800,
+      "height": 200
+    }, 150, 400) < CustomWidgetData.fitZoom({
+      "width": 200,
+      "height": 200
+    }, 150, 400), "a wider module is drawn smaller");
   }
 
   function test_cards_of() {

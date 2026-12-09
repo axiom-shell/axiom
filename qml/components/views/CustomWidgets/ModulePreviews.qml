@@ -11,7 +11,7 @@ import qs.components.content.parts.custom
 
 // Custom widgets page, Module tab: the previews, floating over the canvas's
 // top-right corner (the canvas's well, through ElementEditorLayout's
-// `cornerContent`): one card holding a header line (the title, the fold
+// `cornerContent`): one card (PreviewCorner) holding a header line (the title, the fold
 // button) and the module as it's drawn at the size picked from the chips
 // (Placed, the size the widget sits at on a page, first while it is on one;
 // then Popout, the design size, and the sizes a page may give it), zoomed into
@@ -60,119 +60,71 @@ Item {
   // The shown size: the picked chip, else the start one (the first)
   readonly property var picked: root.previews.find(p => p.key === EditsManager.previewPick) ?? root.previews[0]
   // The shown size fits 40 % of the canvas each way, never past its real size
-  readonly property real zoom: CustomWidgetData.fitZoom(root.picked.size, root.card, root.width * 0.4, root.height * 0.4)
+  readonly property real zoom: CustomWidgetData.fitZoom({
+    "width": GridPlacement.span(root.picked.size[0], root.card),
+    "height": GridPlacement.span(root.picked.size[1], root.card)
+  }, root.width * 0.4, root.height * 0.4)
 
   anchors.fill: parent
 
-  SquareIconButton {
-    visible: EditsManager.previewsFolded
-    anchors.top: parent.top
-    anchors.right: parent.right
-    anchors.margins: Widget.spacing
-    iconText: "preview"
-    tooltipText: I18n.tr("Show the previews")
-    onClicked: EditsManager.setPreviewsFolded(false)
-  }
+  PreviewCorner {
+    title: I18n.tr("Previews")
+    folded: EditsManager.previewsFolded
+    setFolded: EditsManager.setPreviewsFolded
 
-  // The open panel, built only while open (folded, only the button above is)
-  StreamedLoader {
-    id: boxLoader
-    anchors.fill: parent
-    wanted: !EditsManager.previewsFolded
-    label: "module previews"
+    ColumnLayout {
+      spacing: Widget.spacing
 
-    sourceComponent: Item {
-      InspectorCard {
-        id: box
+      SegmentTabs {
+        Layout.fillWidth: true
+        count: root.previews.length
+        current: root.previews.indexOf(root.picked)
+        labelAt: i => I18n.tr(root.previews[i].label)
+        onPicked: i => EditsManager.setPreviewPick(root.previews[i].key)
+      }
 
-        scrolls: false
-        solid: true
-        takesInput: true
-        shadowed: true
-        radius: Style.radiusOuter
-        anchors.top: parent.top
-        anchors.right: parent.right
-        anchors.margins: Widget.spacing
-        width: Math.min(root.width - 2 * Widget.spacing, Widget.padding * 2 + Math.max(headerRow.implicitWidth, body.implicitWidth))
-        height: box.fullHeight
+      // A module card sits on the overlay's page colour, as on a real page.
+      // The preview is live: its actions and Entries on (they run the real
+      // commands), the live output, the screen a Go to action chose
+      ZoomFrame {
+        Layout.preferredWidth: GridPlacement.span(root.picked.size[0], root.card) * root.zoom
+        Layout.preferredHeight: GridPlacement.span(root.picked.size[1], root.card) * root.zoom
+        naturalWidth: GridPlacement.span(root.picked.size[0], root.card)
+        naturalHeight: GridPlacement.span(root.picked.size[1], root.card)
+        minZoom: 0.05
 
-        header: RowLayout {
-          id: headerRow
-          Layout.fillWidth: true
-          spacing: Widget.spacing
+        Surface {
+          anchors.fill: parent
+          tone: "page"
 
-          StyledText {
-            Layout.alignment: Qt.AlignVCenter
-            text: I18n.tr("Previews")
-            role: "label"
-          }
-          Item {
-            Layout.fillWidth: true
-          }
-          SquareIconButton {
-            iconText: "expand_less"
-            tooltipText: I18n.tr("Hide the previews")
-            onClicked: EditsManager.setPreviewsFolded(true)
+          CustomLayout {
+            anchors.fill: parent
+            anchors.margins: Widget.cardPadding
+            definition: root.definition
+            fields: root.liveFields ?? root.editor.previewFields ?? root.noSample
+            history: CustomWidgetsManager.history[root.editor.selectedId] ?? ({})
+            keysHost: true
+            viewIndex: root.liveFields ? CustomWidgetData.pickView(root.definition?.module, root.liveFields, CustomWidgetsManager.viewChoices[root.editor.selectedId] ?? null).index : root.editor.viewIndex
           }
         }
+      }
 
-        ColumnLayout {
-          id: body
-          Layout.fillWidth: true
-          spacing: Widget.spacing
+      // What the preview ran, under it, in a box that scrolls
+      StreamedLoader {
+        id: logLoader
+        label: "previews log"
+        Layout.fillWidth: true
+        // Its width is the box's: its implicit width would feed the card's back
+        Layout.preferredWidth: 0
+        Layout.preferredHeight: Math.min((logLoader.item as StyledScrollView)?.contentHeight ?? 0, root.height * 0.25)
 
-          SegmentTabs {
-            Layout.fillWidth: true
-            count: root.previews.length
-            current: root.previews.indexOf(root.picked)
-            labelAt: i => I18n.tr(root.previews[i].label)
-            onPicked: i => EditsManager.setPreviewPick(root.previews[i].key)
-          }
+        sourceComponent: StyledScrollView {
+          id: logScroll
+          contentPadding: 0
+          clip: true
 
-          // A module card sits on the overlay's page colour, as on a real page.
-          // The preview is live: its actions and Entries on (they run the real
-          // commands), the live output, the screen a Go to action chose
-          ZoomFrame {
-            Layout.preferredWidth: GridPlacement.span(root.picked.size[0], root.card) * root.zoom
-            Layout.preferredHeight: GridPlacement.span(root.picked.size[1], root.card) * root.zoom
-            naturalWidth: GridPlacement.span(root.picked.size[0], root.card)
-            naturalHeight: GridPlacement.span(root.picked.size[1], root.card)
-            minZoom: 0.05
-
-            Surface {
-              anchors.fill: parent
-              tone: "page"
-
-              CustomLayout {
-                anchors.fill: parent
-                anchors.margins: Widget.cardPadding
-                definition: root.definition
-                fields: root.liveFields ?? root.editor.previewFields ?? root.noSample
-                history: CustomWidgetsManager.history[root.editor.selectedId] ?? ({})
-                keysHost: true
-                viewIndex: root.liveFields ? CustomWidgetData.pickView(root.definition?.module, root.liveFields, CustomWidgetsManager.viewChoices[root.editor.selectedId] ?? null).index : root.editor.viewIndex
-              }
-            }
-          }
-
-          // What the preview ran, under it, in a box that scrolls
-          StreamedLoader {
-            id: logLoader
-            label: "previews log"
-            Layout.fillWidth: true
-            // Its width is the box's: its implicit width would feed body's back
-            Layout.preferredWidth: 0
-            Layout.preferredHeight: Math.min((logLoader.item as StyledScrollView)?.contentHeight ?? 0, root.height * 0.25)
-
-            sourceComponent: StyledScrollView {
-              id: logScroll
-              contentPadding: 0
-              clip: true
-
-              ActionLog {
-                width: logScroll.availableWidth
-              }
-            }
+          ActionLog {
+            width: logScroll.availableWidth
           }
         }
       }

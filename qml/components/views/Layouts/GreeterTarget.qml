@@ -14,6 +14,15 @@ ScreenLayoutTarget {
   screenEditor: GreeterManager.editor
   fieldGroups: GreeterConfig.fieldGroups
   icon: "login"
+  // As its surface hosts its modules, but a preview: no input
+  moduleHost: ({
+      "kind": "greeter",
+      "target": false,
+      "preview": true,
+      "bare": !(root.layout?.moduleBorders ?? false),
+      "passwordBorder": root.layout?.borders?.password ?? false,
+      "greetingBorder": root.layout?.borders?.greeting ?? false
+    })
   description: I18n.tr("What greetd shows before anyone logs in. Modules here can't open apps or run anything; Power can suspend, restart and shut down.")
   fitText: root.outdated ? I18n.tr("The login screen needs an update to show new modules") : root.stretchText
   fitWarning: root.outdated || root.screenEditor.shrunk

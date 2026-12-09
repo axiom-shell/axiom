@@ -52,6 +52,14 @@ EditTarget {
     }
   }
   backdropDimmed: false
+  // As Custom hosts its modules
+  moduleHost: ({
+      "kind": "overlay",
+      "id": root.view?.id ?? "",
+      "page": root.view?.name ?? "",
+      "bare": !OverlayConfig.moduleBorders,
+      "padded": true
+    })
   sizing: root.view?.sizing ?? null
   // The monitor that shrinks it most
   sizingFit: Sizing.tightest(root._fits)

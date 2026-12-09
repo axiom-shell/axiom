@@ -84,6 +84,18 @@ GridDragLayer {
       fitLink: root.target.fitLink
       latticeSpan: root.target.latticeSpan
       issues: root._issues
+
+      // The selected module live, floating over the well
+      Loader {
+        anchors.fill: parent
+        z: 2
+        active: root.target.modules !== null && root.target.realGrid !== null
+        sourceComponent: SelectedModulePreview {
+          target: root.target
+          dragLayer: root
+          realSizeOf: canvas.realSizeOf
+        }
+      }
     }
   }
 

@@ -36,6 +36,13 @@ EditTarget {
 
   editor: OverlayManager.menus.layout
   sizing: root.menu?.layout.sizing ?? null
+  // As MenuBody hosts its modules
+  moduleHost: ({
+      "kind": "menu",
+      "id": root.menu?.id ?? "",
+      "bare": !(root.menu?.layout.moduleBorders ?? false),
+      "submenu": false
+    })
   // Across its edge (MenusConfig.layoutOf)
   sizingFit: root.menu && root.screen ? ({
       "screen": root.screen.name,
