@@ -119,9 +119,10 @@ EditTarget {
       }
     ];
   }
-  // A free menu's screen holds where the history began (fitBox); an edge
-  // menu's is its live screenBox, which still follows the real menu along its edge
-  backdropBox: !root.menu ? null : root.free ? (root.screen ? root.fitBox : null) : root.editor.screenBox
+  // The wallpaper, bars and other menus hold where the history began (fitBox),
+  // free or edge; the dashed screen edge, the tint past it and the reserved
+  // band (screenBox) follow the real menu, its "opens here"
+  backdropBox: !root.menu ? null : root.free ? (root.screen ? root.fitBox : null) : root.editor.screenBox ? root.fitBox : null
   backdrop: Component {
     ScreenBackground {
       anchors.fill: parent
