@@ -55,28 +55,8 @@ Item {
       "key": "popout",
       "label": "Popout",
       "size": root.designSize
-    },
-    {
-      "key": "square",
-      "label": "Square",
-      "size": [4, 4]
-    },
-    {
-      "key": "wide",
-      "label": "Wide",
-      "size": [8, 2]
-    },
-    {
-      "key": "large",
-      "label": "Large",
-      "size": [8, 4]
-    },
-    {
-      "key": "strip",
-      "label": "Strip",
-      "size": [4, 1]
     }
-  ])
+  ]).concat(CustomWidgetData.pageSizes)
   // The shown size: the picked chip, else the start one (the first)
   readonly property var picked: root.previews.find(p => p.key === EditsManager.previewPick) ?? root.previews[0]
   // The shown size fits 40 % of the canvas each way, never past its real size

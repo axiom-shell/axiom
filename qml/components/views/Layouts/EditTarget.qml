@@ -28,6 +28,10 @@ QtObject {
       "w": 8,
       "h": 4
     })
+  // The surface of the menu box the grid is edited for (GridCanvas.box), or null
+  property var box: null
+  // The fill `box` is drawn in
+  property color boxColor: "transparent"
   property var screenSize: null
   property real reservedDepth: 0
   property string reservedLabel: ""

@@ -12,6 +12,32 @@ QtObject {
   // so 16 sub-cells a card)
   readonly property int subCells: 4
 
+  // The sizes a page may give a widget, in grid units [w, h]: what the
+  // previews offer and the canvas outlines (labels are runtime keys: the
+  // previews' comment lists them)
+  readonly property var pageSizes: [
+    {
+      "key": "square",
+      "label": "Square",
+      "size": [4, 4]
+    },
+    {
+      "key": "wide",
+      "label": "Wide",
+      "size": [8, 2]
+    },
+    {
+      "key": "large",
+      "label": "Large",
+      "size": [8, 4]
+    },
+    {
+      "key": "strip",
+      "label": "Strip",
+      "size": [4, 1]
+    }
+  ]
+
   // The fields a definition can bind: Waybar's five, then axiom's
   readonly property var fieldNames: ["text", "alt", "tooltip", "class", "percentage", "icon", "value", "min", "max", "unit", "subtext", "state", "badge", "urgent", "image", "items", "hidden", "rev", "actions", "error"]
 

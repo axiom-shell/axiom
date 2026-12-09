@@ -2428,6 +2428,11 @@ TestCase {
     compare(CustomWidgetData.freeName("cpu", ["cpu 2"]), "cpu", "a gap elsewhere is no clash");
   }
 
+  function test_page_sizes() {
+    compare(CustomWidgetData.pageSizes.map(p => p.key), ["square", "wide", "large", "strip"], "the order the previews show");
+    compare(CustomWidgetData.pageSizes.map(p => p.size), [[4, 4], [8, 2], [8, 4], [4, 1]], "a page's sizes, in grid units");
+  }
+
   function test_fit_zoom() {
     compare(CustomWidgetData.fitZoom([4, 4], 100, 10000, 10000), 1, "never past full size");
     verify(CustomWidgetData.fitZoom([4, 4], 100, 50, 10000) < 1, "narrow: smaller");

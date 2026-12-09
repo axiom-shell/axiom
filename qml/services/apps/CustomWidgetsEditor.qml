@@ -38,15 +38,19 @@ QtObject {
   // the selection and undo (GridEditor; kept from the top left while the
   // definition has no screens, so the module's box fits its elements; with
   // screens every layer is placed absolutely, as they share one lattice;
-  // and inside a module's largest, module.size's maximum of 8 units, so the
-  // definition can be saved)
+  // and inside a module's largest, module.size's maximum of
+  // GridPlacement.maxSpan units, so the definition can be saved; its
+  // `boundsOf` is `lattice`, the one frame Base and every screen share)
+  // The selected definition's module lattice ({ cols, rows } grid units), every screen's elements on it (CustomWidgetData.lattice): the box Base and every screen are designed in
+  readonly property var lattice: CustomWidgetData.lattice(CustomWidgetData.allElements(root.selected?.module), root.selected?.module?.size)
   readonly property GridEditor elements: GridEditor {
     modulesOf: () => root._elements()
     host: "overlay"
     area: ({
-        "cols": 8 * CustomWidgetData.subCells,
-        "rows": 8 * CustomWidgetData.subCells
+        "cols": GridPlacement.maxSpan * CustomWidgetData.subCells,
+        "rows": GridPlacement.maxSpan * CustomWidgetData.subCells
       })
+    boundsOf: () => root.lattice
     shiftsBack: (root.selected?.module?.views?.length ?? 0) === 0
     scopeKey: root.selectedId + "/" + root.viewIndex
     // One undo history for the whole definition, its screens included

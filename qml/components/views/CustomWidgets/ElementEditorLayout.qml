@@ -257,6 +257,37 @@ GridDragLayer {
       embedded: true
       dragLayer: root
       modules: root.editable ? root.elements : null
+      // The frame every tab fits: the primary monitor, in places, centred on
+      // the lattice the history began with (so Base and each screen share
+      // it; the lattice itself with no monitor), as the grid has moved since (GridEditor.viewShift)
+      fitBox: {
+        const screen = General.screensNamed(General.primaryMonitor)[0] ?? null;
+        const size = screen && canvas.realStep > 0 ? {
+          "w": screen.width / canvas.realStep,
+          "h": screen.height / canvas.realStep
+        } : {
+          "w": root.editor.startBounds.cols,
+          "h": root.editor.startBounds.rows
+        };
+        return GridPlacement.shiftedBox(GridPlacement.centeredBox(root.editor.startBounds, size.w, size.h), root.editor.viewShift);
+      }
+      subCells: CustomWidgetData.subCells
+      // The module's card as it is now, on every layer's elements (the lattice its box fits)
+      box: {
+        const lattice = CustomWidgetsManager.editor.lattice;
+        return {
+          "x": 0,
+          "y": 0,
+          "w": lattice.cols,
+          "h": lattice.rows
+        };
+      }
+      boxColor: Style.surface
+      realGrid: ({
+          "unit": root.card,
+          "gap": GridPlacement.cardSpacing,
+          "zoom": 1
+        })
       underlay: root.underlay
       tileContent: elementTile
       showActions: false

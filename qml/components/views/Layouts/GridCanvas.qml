@@ -51,6 +51,16 @@ WorkArea {
     })
   // Places in a grid unit (a custom widget's modules are in sub-cells)
   property int subCells: 1
+  // The card, gap and content zoom, in px, where the grid really shows
+  // ({ unit, gap, zoom }), or null; a place unit's real px follows
+  property var realGrid: null
+  readonly property real realStep: root.realGrid ? GridPlacement.stepOf(root.realGrid.unit, root.realGrid.gap) / root.subCells : 0
+  // The surface of the menu box or widget card the grid is edited for ({ x,
+  // y, w, h }: grid units from the grid's origin, fractional), or
+  // null: drawn under the lattice, its sides midway in the gaps
+  property var box: null
+  // The fill `box` is drawn in
+  property color boxColor: "transparent"
   // An edge menu's screen around it ({ x, y, w, h } in grid units from
   // the grid's origin, GridPlacement.screenBox), else null: drawn as a
   // dashed outline, with the units outside it tinted (they'd scroll)
@@ -389,6 +399,18 @@ WorkArea {
 
       Component.onCompleted: root.dragLayer.registerTarget(gridTarget)
       Component.onDestruction: root.dragLayer.unregisterTarget(gridTarget)
+    }
+
+    // The menu box or widget card
+    Rectangle {
+      readonly property var r: root.box ? GridPlacement.canvasScreenRect(root.fit, root.box) : root.noRect
+      visible: root.editable && root.box !== null
+      x: r.x
+      y: r.y
+      width: r.width
+      height: r.height
+      radius: root.cellRadius
+      color: root.boxColor
     }
 
     // The unit lattice, one square per grid unit (per `latticeStride` units when
