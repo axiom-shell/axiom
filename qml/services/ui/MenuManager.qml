@@ -7,6 +7,7 @@ import qs.components.methods
 import qs.components.methods.placement
 import qs.components.methods.menu
 import qs.services.core
+import qs.services.compositor
 
 // Which menus (MenusConfig) are open and which are pinned. The
 // menus themselves (shell/Menus) follow this and report back when they
@@ -80,6 +81,21 @@ Singleton {
       "before": 0,
       "after": pad + (integrated ? MenusConfig.innerStroke : 0),
       "reserves": integrated
+    };
+  }
+
+  // What a free menu keeps clear at each screen edge, in px: what's
+  // reserved there, and the gap windows keep from it ({ top, bottom, left,
+  // right }). `withMenus`: integrated menus' zones count (reservedWithMenusOn,
+  // as FreeMenu); false: bars and the border only (barReservedOn), so an
+  // integrated menu opening doesn't move it
+  function freeInsetsOf(screen, withMenus) {
+    const inset = side => (withMenus ? ScreenEdgeManager.reservedWithMenusOn(screen, side) : ScreenEdgeManager.barReservedOn(screen, side)) + (CompositorManager.gapsOut[ScreenEdge.name(side)] ?? 0);
+    return {
+      "top": inset(ScreenEdge.Top),
+      "bottom": inset(ScreenEdge.Bottom),
+      "left": inset(ScreenEdge.Left),
+      "right": inset(ScreenEdge.Right)
     };
   }
 

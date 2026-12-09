@@ -4,6 +4,7 @@ import QtQuick
 import qs.config
 import qs.components.methods
 import qs.components.methods.menu
+import qs.components.methods.placement
 import qs.services.core
 import qs.services.compositor
 
@@ -60,6 +61,34 @@ QtObject {
       return null;
     const layout = MenusConfig.layoutOf(at);
     return GridPlacement.screenBox(place.screenWidth, place.screenHeight, layout.unit, bounds ?? GridPlacement.bounds(menu.layout.modules), menu.edge, place.along, place.across, layout.gap);
+  }
+
+  // A free menu's screen around its grid, in grid units from its origin
+  // (GridPlacement.screenBox, "top" as the frame of reference), as its box
+  // opens on it at its freeAnchor (PlacementEngine.freePlace); null without
+  // a screen. `bounds`: the modules' reach; `withMenus`: the insets count
+  // integrated menus' zones (MenuManager.freeInsetsOf)
+  function freeScreenBoxOf(menu, bounds, withMenus) {
+    const screen = MenusConfig.screenFor(menu);
+    if (!menu || !screen || !MenusConfig.isFree(menu))
+      return null;
+    const layout = MenusConfig.layoutOf(menu);
+    const tracks = GridPlacement.trackSizes(bounds, layout.unit, null, layout.gap);
+    const after = MenuManager.frameOf(menu).after;
+    const place = PlacementEngine.freePlace({
+      "width": screen.width,
+      "height": screen.height,
+      "insets": MenuManager.freeInsetsOf(screen, withMenus),
+      "box": {
+        "width": tracks.width + after * 2,
+        "height": tracks.height + after * 2
+      },
+      "opener": null,
+      "anchor": menu.freeAnchor,
+      "cursor": null,
+      "spot": null
+    });
+    return GridPlacement.screenBox(screen.width, screen.height, layout.unit, bounds, "top", place.x + after, place.y + after, layout.gap);
   }
 
   // The draft's other enabled menus on the screen of the one at `index`,

@@ -45,13 +45,13 @@ EditTarget {
   icon: root.free ? "menu_open" : root.menu ? Utils.edgeArrow(root.menu.edge) : "side_navigation"
   emptyText: I18n.tr("No menus yet: add one with the + beside Menus.")
   edge: root.menu && !root.free ? root.menu.edge : ""
-  // An edge menu's: its screen as it was when the history began (its
-  // offset then included), moved as edits shift the grid, so the modules
-  // hold still as the menu grows and its live screen (screenBox) moves; a
-  // free menu's: as a page's (at least 8 × 4 units)
+  // A menu's screen as it was when the history began (an edge menu's
+  // offset then included; a free menu's where it opens, without integrated
+  // menus' zones), moved as edits shift the grid, so the modules hold still
+  // as the menu grows and its live screen (screenBox) moves
   fitBox: {
     const start = root.editor.startBounds;
-    const screen = root.menu && !root.free ? OverlayManager.menus.screenBoxOf(root.menu, start, root.editor.startExtra) : null;
+    const screen = !root.menu ? null : root.free ? OverlayManager.menus.freeScreenBoxOf(root.menu, start, false) : OverlayManager.menus.screenBoxOf(root.menu, start, root.editor.startExtra);
     return GridPlacement.shiftedBox(screen ?? {
       "x": 0,
       "y": 0,
