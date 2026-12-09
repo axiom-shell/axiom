@@ -6,7 +6,7 @@ How the UI reads colour, size, text and icons (`Style`, `Widget`, `I18n`, `Style
 ## Model
 ### Style layer
 `Tone` (pure colour math) → `StyleTokens` (pure: `theme` resolves the semantic map as `Theme` does, `derive(theme)` is every colour role as one object, `preview(theme)` is `derive` cut to a theme tile's nine roles) → `Style` (`qml/config/Style.qml`: `_roles` is `StyleTokens.derive` of `ThemeManager.currentTheme`, then typed properties). `StyleInk` and `StyleTextRole` are value holders `Style` instantiates once each.
-- `Style` reads `ThemeManager`, `Appearance`, `Widget`, `StyleTokens`, `Tone`, `StyleInk` and `StyleTextRole` and nothing else (`tests/scripts/test_scripts.py` › `StyleLayer` holds it): it is built on the lock screen and in the greeter. The bar's own colours (`BarColors`) sit beside it and are never read by it.
+- `Style` reads `ThemeManager`, `Appearance`, `Widget`, `StyleTokens`, `Tone`, `FlowColumns`, `StyleInk` and `StyleTextRole` and nothing else (`tests/scripts/test_scripts.py` › `StyleLayer` holds it): it is built on the lock screen and in the greeter. The bar's own colours (`BarColors`) sit beside it and are never read by it.
 - The roles are formulas of the theme's resolved semantic map, never base slots, so a theme's own mapping is honoured. A light theme needs no branch in a piece: the map already inverts the ramp, and `StyleTokens.derive` steps surfaces toward the pole that exists.
 - Colour roles are surfaces (tonal layering), text, accent and status, lines, state layers and washes, and inks. Shape, spacing, row heights, text roles and icon sizes are `Style` roles too; the member list is `qml/config/Style.qml`.
 
@@ -65,6 +65,7 @@ A size written as a number doesn't follow the Content size, and `scripts/check_s
 | A text or icon size | a `role` / `size` (`Style.textRole`, `Style.iconSize`) |
 | A fitted text or icon size only | `Appearance.fontSizeBy(n)` for n px more or less (never `fontSize ± n`: the offset wouldn't scale), on a line marked `// fitted:` |
 | A width, an avatar, a dot, a thin bar | `Widget.px(n)` (the Content size only) |
+| An inspector sheet whose cards take two columns | `Style.twoColumnSheetMin` (the least; a host caps it), `Style.twoColumnSheetTarget` (each card a one-column sheet's width) |
 | A hairline (0–2 px, `border.width`) | the number |
 | Measured against the screen, a measuring font, a placeholder or stand-in, a layout weight | the number, marked `// fixed px: <reason>` |
 

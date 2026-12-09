@@ -87,10 +87,11 @@ TestCase {
     compare(FlowColumns.widthFor(3, 560, 400, 8), 1400);
   }
 
-  // Restates ElementEditorLayout._sheetWidth's two-column case (padding 10 either side, the
-  // CardScroll lane Widget.px(12), 0.6 of the host) at the default density. It pins only
-  // FlowColumns' arithmetic at those widths, not the real sheet width, so a change to the
-  // case is mirrored here. The element sheet on the overlay's
+  // Restates Style.twoColumnSheetMin's case in ElementEditorLayout (padding 10
+  // either side, the CardScroll lane Widget.px(12), 0.6 of the host) at the
+  // default density. It pins only FlowColumns' arithmetic at those widths, not
+  // the real sheet width, so a change to the case is mirrored here. The element
+  // sheet on the overlay's
   // screens, 1920x1080, 2560x1440 and 3440x1440: the page's width (BaseView:
   // 1640, 2288, 2288) less the detail's chrome 40 is the host; the sheet is two
   // columns' width plus its padding either side (10) and its scroll lane (12),
@@ -124,6 +125,14 @@ TestCase {
       compare(sheet, row.sheet, `${row.page}: sheet`);
       compare(FlowColumns.count(sheet - 32, 560, 400, 4, 8), row.n, `${row.page}: columns`);
     }
+  }
+
+  // Restates Style.twoColumnSheetTarget (the bar's widget column) at the default density: two columns, each card as wide as a columnTarget sheet's (528)
+  function test_bar_widget_column_target() {
+    const sheet = 2 * 560 + 8 - 32;
+    compare(sheet, 1096);
+    compare(FlowColumns.count(sheet - 32, 560, 400, 4, 8), 2);
+    compare((sheet - 32 - 8) / 2, 560 - 32, "each card as wide as a one-column sheet's");
   }
 
   function test_count_raised_scale() {

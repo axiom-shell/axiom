@@ -47,6 +47,8 @@ Item {
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
   property real maxWidth: Widget.textPx(340)
   property real maxHeight: root.height - Widget.spacing * 2
+  // The body's visible height, for an empty state placed in it (TitledCard's)
+  readonly property real bodyHeight: box.scroll?.availableHeight ?? 0
   default property alias content: box.content
 
   signal closeRequested

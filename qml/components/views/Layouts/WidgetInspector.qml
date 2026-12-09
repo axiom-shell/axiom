@@ -5,15 +5,17 @@ import qs.config
 import qs.services.ui
 import qs.components.methods
 import qs.components.reusable
-import qs.components.content.parts
 import qs.components.forms
+import qs.components.views.base
 
 // Bar editor, the widget column (docked, left) under the board (BarBoardLayout): the
 // selected widget's options and sizing, as the running bars report it, as three
-// cards widgetCards splits (SchemaLayout: options, popout, Sizing) under a
+// cards widgetCards splits (SchemaLayout: options, popout, Sizing) in two
+// newspaper columns (GroupColumns, as ElementInspector's) under a
 // header (what it is, where it sits, its links, Duplicate, Remove); while none
-// is selected, "Select a widget" and the bar's fit problems (BarFitStatus, as
-// the board's status line). The sheet scrolls it. Their x-showIf
+// is selected, the bar's fit problems (BarFitStatus, as the board's status
+// line) and under them "Select a widget", placed as every pane's empty state
+// (PaneEmptyState). The sheet scrolls it. Their x-showIf
 // reads the selected bar's look as `$bar.<key>` and the widget's own
 // `$widget.opensOwnPopout` as context.
 ColumnLayout {
@@ -22,6 +24,8 @@ ColumnLayout {
   required property var dragLayer
   // Hands the board its keys back after a fit row's widget button selects
   property var returnKeys: () => {}
+  // The column's visible height (its sheet's body), which the nothing-selected state fills
+  property real availableHeight: 0
 
   readonly property var selection: BarManager.selectedWidget
   readonly property var widget: BarManager.selectedWidgetConfig()
@@ -50,24 +54,31 @@ ColumnLayout {
   ColumnLayout {
     visible: root.widget === null
     Layout.fillWidth: true
+    Layout.preferredHeight: Math.max(root.availableHeight, implicitHeight)
     spacing: Style.cardGap
-
-    EmptyState {
-      Layout.fillWidth: true
-      Layout.topMargin: Widget.padding * 2
-      icon: "touch_app"
-      text: I18n.tr("Select a widget")
-    }
 
     BarFitStatus {
       Layout.fillWidth: true
       dragLayer: root.dragLayer
       returnKeys: root.returnKeys
     }
+
+    Item {
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      Layout.minimumHeight: emptyState.implicitHeight + Style.space4
+
+      PaneEmptyState {
+        id: emptyState
+        icon: "touch_app"
+        text: I18n.tr("Select a widget")
+      }
+    }
   }
 
   KeyedLoader {
     id: editorLoader
+    visible: root.widget !== null
     Layout.fillWidth: true
     Layout.preferredHeight: editorLoader.childrenRect.height
     key: root.selectionKey
@@ -147,76 +158,88 @@ ColumnLayout {
         }
       }
 
-      // Its options, its popout's, then sizing, each the inspector's full width
-      Repeater {
-        // A fixed model: one built from the widget would be rebuilt by every
-        // edit, dropping a field mid-step
-        model: ["options", "popout"]
-
-        delegate: OptionsGroup {
-          required property string modelData
-
-          Layout.fillWidth: true
-          propertiesSchema: modelData === "popout" ? editorRoot.popoutSchema : editorRoot.optionsSchema
-          // The Popout card is titled (and folds) by the popout part's own title
-          title: modelData === "popout" ? I18n.tr(editorRoot.popoutSchema.popout?.title ?? "") : ""
-          order: editorRoot.propertiesOrder
-          numberMode: "stepper"
-          pairs: true
-          values: editorRoot.widget.properties ?? ({})
-          // `$widget.opensOwnPopout`: whether its own popout opens (not a menu
-          // in its place), for the popout's x-enabledIf
-          context: Object.assign({}, BarsConfig.lookContext(BarManager.selectedBar()), {
-            "$widget.opensOwnPopout": MenusConfig.opensOwnPopout(editorRoot.widget.properties)
-          })
-          emptyText: modelData === "popout" ? "" : I18n.tr("This widget has no options")
-          changedAt: path => BarManager.widgetPropertyChanged(editorRoot.zone, editorRoot.index, path)
-          // An edge menu picker (its popout's menu, a Button's click
-          // menu) can open a new menu, made and saved at once
-          fieldAction: (path, schema) => schema?.["x-options"] === "menus" ? {
-              "text": I18n.tr("New menu…"),
-              "icon": "add",
-              "run": () => OverlayManager.newMenuFor(editorRoot.zone, editorRoot.index, path)
-            } : null
-          fieldNote: path => path[0] === "popout" ? editorRoot.popoutNote.noteFor(path) : ""
-          onEdited: (path, value) => BarManager.updateWidgetProperty(editorRoot.zone, editorRoot.index, path[0], value)
-          onDiscardAt: path => BarManager.discardWidgetProperty(editorRoot.zone, editorRoot.index, path)
-        }
-      }
-
-      FieldGroup {
+      // Its options, its popout's, then sizing, in two newspaper columns
+      GroupColumns {
         Layout.fillWidth: true
-        title: I18n.tr(BarsConfig.widgetLayoutSchema.title)
-        description: root.sizingText(root.measure)
 
-        // The rows get `first` from the card's FormColumn: the minimum and
-        // maximum only for an elastic widget, the priority always
-        Repeater {
-          // A fixed model: one built from the widget would be rebuilt
-          // by every edit, dropping a field mid-step. The minimum and
-          // maximum only for an elastic widget.
-          model: ["maxSize", "minSize", "priority"]
+        OptionsCard {
+          part: "options"
+          host: editorRoot
+        }
 
-          delegate: LayoutOverrideField {
-            required property string modelData
-            required property int index
-            key: modelData
-            shown: editorRoot.elastic || modelData === "priority"
-            // An override starts at what the bar uses now, a size
-            // without its insets (which maxSize and minSize don't count)
-            initial: {
-              if (modelData === "priority")
-                return root.measure?.priority ?? BarManager.priorityOf(editorRoot.widget);
-              if (!root.measure)
-                return modelData === "maxSize" ? 100 : 0;
-              return Math.max(0, root.measure[modelData === "maxSize" ? "preferred" : "minimum"]);
+        OptionsCard {
+          part: "popout"
+          host: editorRoot
+        }
+
+        FieldGroup {
+          Layout.fillWidth: true
+          title: I18n.tr(BarsConfig.widgetLayoutSchema.title)
+          description: root.sizingText(root.measure)
+
+          // The rows get `first` from the card's FormColumn: the minimum and
+          // maximum only for an elastic widget, the priority always
+          Repeater {
+            // A fixed model: one built from the widget would be rebuilt
+            // by every edit, dropping a field mid-step. The minimum and
+            // maximum only for an elastic widget.
+            model: ["maxSize", "minSize", "priority"]
+
+            delegate: LayoutOverrideField {
+              required property string modelData
+              required property int index
+              key: modelData
+              shown: editorRoot.elastic || modelData === "priority"
+              // An override starts at what the bar uses now, a size
+              // without its insets (which maxSize and minSize don't count)
+              initial: {
+                if (modelData === "priority")
+                  return root.measure?.priority ?? BarManager.priorityOf(editorRoot.widget);
+                if (!root.measure)
+                  return modelData === "maxSize" ? 100 : 0;
+                return Math.max(0, root.measure[modelData === "maxSize" ? "preferred" : "minimum"]);
+              }
+              fieldSchema: BarsConfig.widgetLayoutSchema.properties?.[modelData] ?? ({})
+              value: editorRoot.widget.layout?.[modelData]
+              onEdited: value => BarManager.updateWidgetLayout(editorRoot.zone, editorRoot.index, modelData, value)
             }
-            fieldSchema: BarsConfig.widgetLayoutSchema.properties?.[modelData] ?? ({})
-            value: editorRoot.widget.layout?.[modelData]
-            onEdited: value => BarManager.updateWidgetLayout(editorRoot.zone, editorRoot.index, modelData, value)
           }
         }
       }
     }
+  }
+
+  // One of the widget's options cards (part: "options" or "popout") of the
+  // editor `host`, whose fields it reads (an inline component's scope is the
+  // document's, so it can't name editorRoot)
+  component OptionsCard: OptionsGroup {
+    required property string part
+    required property var host
+
+    Layout.fillWidth: true
+    propertiesSchema: part === "popout" ? host.popoutSchema : host.optionsSchema
+    // The Popout card is titled (and folds) by the popout part's own title
+    title: part === "popout" ? I18n.tr(host.popoutSchema.popout?.title ?? "") : ""
+    order: host.propertiesOrder
+    numberMode: "stepper"
+    pairs: true
+    values: host.widget.properties ?? ({})
+    // `$widget.opensOwnPopout`: whether its own popout opens (not a menu
+    // in its place), for the popout's x-enabledIf
+    context: Object.assign({}, BarsConfig.lookContext(BarManager.selectedBar()), {
+      "$widget.opensOwnPopout": MenusConfig.opensOwnPopout(host.widget.properties)
+    })
+    emptyText: part === "popout" ? "" : I18n.tr("This widget has no options")
+    changedAt: path => BarManager.widgetPropertyChanged(host.zone, host.index, path)
+    // An edge menu picker (its popout's menu, a Button's click
+    // menu) can open a new menu, made and saved at once
+    fieldAction: (path, schema) => schema?.["x-options"] === "menus" ? {
+        "text": I18n.tr("New menu…"),
+        "icon": "add",
+        "run": () => OverlayManager.newMenuFor(host.zone, host.index, path)
+      } : null
+    fieldNote: path => path[0] === "popout" ? host.popoutNote.noteFor(path) : ""
+    onEdited: (path, value) => BarManager.updateWidgetProperty(host.zone, host.index, path[0], value)
+    onDiscardAt: path => BarManager.discardWidgetProperty(host.zone, host.index, path)
   }
 }

@@ -11,11 +11,11 @@ import qs.components.views.base
 // height (the detail's header holds its gear, for the bar's settings), and
 // under it two fixed docked columns (an InspectorSheet each, `docked`, in a
 // StreamedLoader, always shown): the widget column on the left, the selected
-// widget's settings (WidgetInspector; "Select a widget" and the fit problems
-// while none is selected), and the library column on the right, all in one
-// BarDragLayer so a widget is carried from the library onto a lane. Docked columns suit this
-// board: it is short and wide, and a popup over it hid only empty page; pages
-// and menus fill their canvas, so they keep popups (LayoutsEditorLayout,
+// widget's settings in two columns of cards (WidgetInspector; "Select a widget"
+// and the fit problems while none is selected), and the library column on the
+// right, all in one BarDragLayer so a widget is carried from the library onto
+// a lane. Docked columns suit this board: it is short and wide, and a popup
+// over it hid only empty page; pages and menus fill their canvas, so they keep popups (LayoutsEditorLayout,
 // ElementEditorLayout). The bar's own settings (BarSettings, under its tabs)
 // stay a popup sheet (`OverlayManager.layoutsPage.inspector`; InspectorHost
 // holds the plumbing), flush right at the top of this item, under the
@@ -58,14 +58,16 @@ BarDragLayer {
       Layout.fillHeight: true
       spacing: Widget.spacing
 
-      // The selected widget's cards
+      // The selected widget's cards: two across, each as wide as a one-column
+      // sheet's; the library keeps at least a column's least width
       StreamedLoader {
         id: widgetColumn
         label: "bar widget column"
         Layout.fillHeight: true
-        Layout.preferredWidth: Style.columnTarget
+        Layout.preferredWidth: Math.min(Style.twoColumnSheetTarget, root.width - Style.columnMin - Widget.spacing)
 
         sourceComponent: InspectorSheet {
+          id: widgetSheet
           docked: true
           title: I18n.tr("Widget settings")
           icon: root.icon(BarManager.selectedWidgetConfig()?.type ?? "")
@@ -73,6 +75,7 @@ BarDragLayer {
 
           WidgetInspector {
             Layout.fillWidth: true
+            availableHeight: widgetSheet.bodyHeight
             dragLayer: root
             returnKeys: () => board.forceActiveFocus()
           }
