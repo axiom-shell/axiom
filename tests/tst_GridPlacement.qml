@@ -1199,6 +1199,20 @@ TestCase {
       "x": 0,
       "y": 0
     }), box);
+    compare(GridPlacement.shiftedBox({
+      "x": 1,
+      "y": 1,
+      "w": 3,
+      "h": 2
+    }, {
+      "x": -4 - -5,
+      "y": -2 - -2
+    }), {
+      "x": 0,
+      "y": 1,
+      "w": 3,
+      "h": 2
+    }, "a box moved from one screen to the same spot on another");
     compare(GridPlacement.centeredBox({
       "cols": 6,
       "rows": 2

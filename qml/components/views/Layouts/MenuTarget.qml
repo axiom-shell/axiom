@@ -57,7 +57,8 @@ EditTarget {
   // A menu's screen as it was when the history began (an edge menu's
   // offset then included; a free menu's where it opens, without integrated
   // menus' zones), moved as edits shift the grid, so the modules hold still
-  // as the menu grows and its live screen (screenBox) moves
+  // as the menu grows. A free menu's backdrop is this; an edge menu's
+  // still follows its live screenBox
   fitBox: {
     const start = root.editor.startBounds;
     const screen = !root.menu ? null : root.free ? OverlayManager.menus.freeScreenBoxOf(root.menu, start, false) : OverlayManager.menus.screenBoxOf(root.menu, start, root.editor.startExtra);
@@ -90,10 +91,37 @@ EditTarget {
   }
   boxColor: Style.surfacePage
   screenBox: root.editor.screenBox
-  // Its screen as the real one is now: an edge menu's live screenBox, a free
-  // menu's where it opens round its modules as they are (integrated menus'
-  // zones counted, as the real one)
-  backdropBox: !root.menu ? null : root.free ? OverlayManager.menus.freeScreenBoxOf(root.menu, GridPlacement.bounds(root.menu.layout.modules), true) : root.editor.screenBox
+  // A free menu's "Opens here": its box where the real one opens round its
+  // modules as they are (integrated menus' zones counted), the one thing on
+  // the canvas that follows the real menu. None for an edge menu, whose
+  // screen follows it along its edge
+  outlines: {
+    if (!root.free)
+      return [];
+    const bounds = GridPlacement.bounds(root.menu?.layout.modules);
+    const live = root.menu ? OverlayManager.menus.freeScreenBoxOf(root.menu, bounds, true) : null;
+    const inner = root.box ?? {
+      "x": 0,
+      "y": 0,
+      "w": bounds.cols,
+      "h": bounds.rows
+    };
+    const hidden = !live || !root.screen || root.besideParent || root.menu.freeAnchor?.at === "cursor";
+    return [
+      {
+        "key": "opens",
+        "label": I18n.tr("Opens here"),
+        // The menu's box as it sits on its live screen, put at the same spot on the held one
+        "box": hidden ? null : GridPlacement.shiftedBox(inner, {
+          "x": live.x - root.fitBox.x,
+          "y": live.y - root.fitBox.y
+        })
+      }
+    ];
+  }
+  // A free menu's screen holds where the history began (fitBox); an edge
+  // menu's is its live screenBox, which still follows the real menu along its edge
+  backdropBox: !root.menu ? null : root.free ? (root.screen ? root.fitBox : null) : root.editor.screenBox
   backdrop: Component {
     ScreenBackground {
       anchors.fill: parent
