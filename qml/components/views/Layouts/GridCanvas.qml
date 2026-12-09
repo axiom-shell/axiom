@@ -18,7 +18,8 @@ import qs.components.views.base
 // module to move it, an edge or corner to resize it; a library module
 // dropped into a gap shrinks to fit it, one dropped onto modules pushes
 // them aside, and a module moved onto a module of the same size to swap
-// with it (GridEditor's plans, shown live while dragging).
+// with it (GridEditor's plans, shown live while dragging). Only a place
+// change glides; a pan, a zoom or a switch of target doesn't.
 // Drag a box on the background (Shift: adding) or Shift/Ctrl+click
 // modules to select several, then drag one to move them all.
 // A WorkArea: the icon, title and count in its header, then at its
@@ -220,10 +221,19 @@ WorkArea {
   // while nothing's carried or resized (GridPlacement.canvasMargins)
   readonly property var margins: {
     const editor = root.dragLayer.editor;
-    const place = root.places[editor.selected] ?? null;
+    const place = root.guidePlaces[editor.selected] ?? null;
     if (!root.showMargins || !place || root.dragLayer.landingPlace)
       return [];
-    return GridPlacement.canvasMargins(root.fit, place, editor.guideFrame(root.places, [editor.selected]));
+    return GridPlacement.canvasMargins(root.fit, place, editor.guideFrame(root.guidePlaces, [editor.selected]));
+  }
+
+  // While a switch to another target or tab lands: the tiles kept by count
+  // jump to the new places instead of gliding there
+  property bool _switching: false
+  property int _switchRevision: 0
+
+  function _settle() {
+    root._switching = false;
   }
 
   function rectFor(place) {
@@ -379,6 +389,11 @@ WorkArea {
       function onGroupChanged() {
         if (root.dragLayer.editor.group.length > 0)
           area.forceActiveFocus();
+      }
+      function onScopeKeyChanged() {
+        root._switching = true;
+        root._switchRevision++;
+        Qt.callLater(root._settle);
       }
     }
 
@@ -811,32 +826,48 @@ WorkArea {
         readonly property var module: root.list[tile.index] ?? null
         // Where a drop or resize being dragged would put it, else its
         // place
-        readonly property rect r: root.rectFor(root.dragLayer.previewPlaces?.[tile.index] ?? tile.module?.place ?? {
+        readonly property var place: root.dragLayer.previewPlaces?.[tile.index] ?? tile.module?.place ?? {
           "x": 0,
           "y": 0,
           "w": 1,
           "h": 1
+        }
+        readonly property var shift: root.dragLayer.editor.viewShift
+        // The place in the frame's units (grid units + viewShift), which
+        // is what glides: pan, zoom and normalize never animate, because
+        // places and viewShift reach the tile in the same turn. The
+        // _switchRevision term re-writes every frame value on a switch,
+        // through the disabled Glide, which stops a glide already running
+        property real frameX: tile.place.x + tile.shift.x + 0 * root._switchRevision
+        property real frameY: tile.place.y + tile.shift.y + 0 * root._switchRevision
+        property real frameW: tile.place.w + 0 * root._switchRevision
+        property real frameH: tile.place.h + 0 * root._switchRevision
+        readonly property rect r: root.rectFor({
+          "x": tile.frameX - tile.shift.x,
+          "y": tile.frameY - tile.shift.y,
+          "w": tile.frameW,
+          "h": tile.frameH
         })
         // Carried (faded, its landing drawn over it): it jumps with the
         // landing instead of gliding after it
-        readonly property bool carried: root.dragLayer.draggingKind === "module-move" && (root.dragLayer.dragging.index === tile.index || (root.dragLayer.dragging.group ?? []).includes(tile.index))
+        readonly property bool carried: root.dragLayer.draggingKind === "module-move" && (root.dragLayer.dragging?.index === tile.index || (root.dragLayer.dragging?.group ?? []).includes(tile.index))
         x: tile.r.x
         y: tile.r.y
         width: tile.r.width
         height: tile.r.height
         label: "layouts canvas tile"
 
-        Glide on x {
-          enabled: !tile.carried
+        Glide on frameX {
+          enabled: !tile.carried && !root._switching
         }
-        Glide on y {
-          enabled: !tile.carried
+        Glide on frameY {
+          enabled: !tile.carried && !root._switching
         }
-        Glide on width {
-          enabled: !tile.carried
+        Glide on frameW {
+          enabled: !tile.carried && !root._switching
         }
-        Glide on height {
-          enabled: !tile.carried
+        Glide on frameH {
+          enabled: !tile.carried && !root._switching
         }
 
         sourceComponent: CanvasModule {

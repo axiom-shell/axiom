@@ -38,6 +38,8 @@ TestCase {
       property alias tile: tile
       property alias editor: editor
       property var resizePlan: null
+      function keepShown(plan) {
+      }
       readonly property var landingPlace: layer.resizePlan?.place ?? null
       readonly property string draggingKind: layer.dragging?.kind ?? ""
       property var sizeLabel: (w, h) => w + "x" + h

@@ -277,6 +277,8 @@ Rectangle {
       }
       onReleased: {
         const plan = root.dragLayer.resizePlan;
+        // Kept shown until the resize lands
+        root.dragLayer.keepShown(plan);
         zone.finish();
         root.editor.applyPlan(plan);
       }

@@ -33,7 +33,9 @@ import qs.services.ui
 // fixed to what the history began with (`startBounds`, `startExtra`), and
 // the view follows the grid. `viewShift` sums what edits shifted the grid
 // by (it goes with each undo step), so the frame moves with the modules
-// and nothing the user didn't touch moves on the canvas; `viewPan` and
+// and nothing the user didn't touch moves on the canvas. The canvas gets
+// it a turn after the edit, with the owner's draft handing back the
+// modules (at once on a reload or a tab switch); `viewPan` and
 // `viewZoom` are the user's own pan and zoom of it, outside the history
 // (placeView). clearHistory() starts all three over.
 QtObject {
@@ -114,8 +116,15 @@ QtObject {
   readonly property var startExtra: root._startExtra
   property var _startExtra: null
   // What edits shifted the grid by since then ({ x, y } grid units, summed
-  // from normalize's): kept in each snapshot
-  readonly property var viewShift: root._viewShift
+  // from normalize's): kept in each snapshot. `viewShift` is what the
+  // canvas is given: `_viewShift` a turn after the edit, when the owner's
+  // draft re-assigns its modules (at once from clearHistory and from an
+  // undo that switched the tab)
+  readonly property var viewShift: root._shownShift
+  property var _shownShift: ({
+      "x": 0,
+      "y": 0
+    })
   property var _viewShift: ({
       "x": 0,
       "y": 0
@@ -466,10 +475,15 @@ QtObject {
 
   onHistoryKeyChanged: root.clearHistory()
 
+  function _showShift() {
+    root._shownShift = root._viewShift;
+  }
+
   function _restore(snap) {
     const modules = root._modules();
     if (!modules)
       return;
+    const key = root.scopeKey;
     modules.splice(0, modules.length, ...Utils.clone(snap.modules));
     root.restoreExtra(snap.extra);
     root._viewShift = snap.viewShift;
@@ -478,6 +492,12 @@ QtObject {
     if (root._selected >= (root._modules()?.length ?? 0))
       root._selected = -1;
     root.edited();
+    // A tab switched by the undo hands the canvas the other layer at once,
+    // so its shift goes at once too
+    if (root.scopeKey !== key)
+      root._showShift();
+    else
+      Qt.callLater(root._showShift);
   }
 
   function undo() {
@@ -500,6 +520,7 @@ QtObject {
       "x": 0,
       "y": 0
     };
+    root._showShift();
     root.placeView({
       "x": 0,
       "y": 0
@@ -540,6 +561,7 @@ QtObject {
       root._select(target ? modules.indexOf(target) : -1);
     }
     root.edited();
+    Qt.callLater(root._showShift);
   }
 
   // A new module of `type` at `place`, its id new in the modules
