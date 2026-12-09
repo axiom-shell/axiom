@@ -33,6 +33,11 @@ QtObject {
   // The selected element, or null
   readonly property var element: root.elements.selected >= 0 ? (root.layerElements[root.elements.selected] ?? null) : null
 
+  // The selected definition's module lattice ({ cols, rows } grid units),
+  // every screen's elements on it (CustomWidgetData.lattice): the box Base
+  // and every screen are designed in
+  readonly property var lattice: CustomWidgetData.lattice(CustomWidgetData.allElements(root.selected?.module), root.selected?.module?.size)
+
   // The selected definition's module elements on their lattice, edited as
   // the layouts editor edits a submenu's modules: moves, resizes, pushes,
   // the selection and undo (GridEditor; kept from the top left while the
@@ -41,8 +46,6 @@ QtObject {
   // and inside a module's largest, module.size's maximum of
   // GridPlacement.maxSpan units, so the definition can be saved; its
   // `boundsOf` is `lattice`, the one frame Base and every screen share)
-  // The selected definition's module lattice ({ cols, rows } grid units), every screen's elements on it (CustomWidgetData.lattice): the box Base and every screen are designed in
-  readonly property var lattice: CustomWidgetData.lattice(CustomWidgetData.allElements(root.selected?.module), root.selected?.module?.size)
   readonly property GridEditor elements: GridEditor {
     modulesOf: () => root._elements()
     host: "overlay"

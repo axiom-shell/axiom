@@ -1204,6 +1204,17 @@ QtObject {
     };
   }
 
+  // A box at 0, 0 round the modules' `bounds` ({ cols, rows }), at least
+  // 8 × 4 units: the frame of a canvas with no screen to fit
+  function flooredBox(bounds) {
+    return {
+      "x": 0,
+      "y": 0,
+      "w": Math.max(bounds.cols, 8),
+      "h": Math.max(bounds.rows, 4)
+    };
+  }
+
   // A screen layout's whole screen (`screenWidth` × `screenHeight` px) in
   // grid units from the grid's origin, its sides midway in the gaps (as
   // screenBox's): the grid is `arrangement`'s (from screenArrangement:

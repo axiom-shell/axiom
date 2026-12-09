@@ -1208,6 +1208,24 @@ TestCase {
       "w": 8,
       "h": 4
     }, "centered on the modules");
+    compare(GridPlacement.flooredBox({
+      "cols": 3,
+      "rows": 2
+    }), {
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "h": 4
+    }, "at least 8 × 4");
+    compare(GridPlacement.flooredBox({
+      "cols": 10,
+      "rows": 6
+    }), {
+      "x": 0,
+      "y": 0,
+      "w": 10,
+      "h": 6
+    }, "the modules' bounds past it");
   }
 
   function test_layout_screen_box() {

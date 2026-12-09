@@ -23,14 +23,9 @@ EditTarget {
     }, Sizing.shrinkOf(fit.scale))).filter(fit => fit.shrunk)
 
   editor: OverlayManager.layout
-  // The page's size when its history began (at least 8 × 4 units), moved as
-  // edits shift the grid
-  fitBox: GridPlacement.shiftedBox({
-    "x": 0,
-    "y": 0,
-    "w": Math.max(root.editor.startBounds.cols, 8),
-    "h": Math.max(root.editor.startBounds.rows, 4)
-  }, root.editor.viewShift)
+  // The page's size when its history began (GridPlacement.flooredBox), moved
+  // as edits shift the grid
+  fitBox: GridPlacement.shiftedBox(GridPlacement.flooredBox(root.editor.startBounds), root.editor.viewShift)
   // Where it really shows: the primary monitor's overlay
   realGrid: root.view ? OverlayManager.pageGridOf(root.view) : null
   // One per monitor: the room its overlay has, centred on the modules as the

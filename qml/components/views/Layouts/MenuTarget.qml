@@ -61,12 +61,7 @@ EditTarget {
   fitBox: {
     const start = root.editor.startBounds;
     const screen = !root.menu ? null : root.free ? OverlayManager.menus.freeScreenBoxOf(root.menu, start, false) : OverlayManager.menus.screenBoxOf(root.menu, start, root.editor.startExtra);
-    return GridPlacement.shiftedBox(screen ?? {
-      "x": 0,
-      "y": 0,
-      "w": Math.max(start.cols, 8),
-      "h": Math.max(start.rows, 4)
-    }, root.editor.viewShift);
+    return GridPlacement.shiftedBox(screen ?? GridPlacement.flooredBox(start), root.editor.viewShift);
   }
   // Where the grid really shows: its card, gap and content zoom on its screen
   realGrid: {

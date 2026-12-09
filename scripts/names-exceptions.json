@@ -2,7 +2,7 @@
   "_comment": "Names and files allowed to break a naming rule, each with its reason. scripts/check_names.py fails on an entry that waives nothing.",
   "FreeMenuPlace.pointCentersIt": {
     "rules": ["unit-suffix"],
-    "reason": "freeAnchor.x/y are % of the screen in the schema (Menu.yaml) and no reader converts them yet; this is place's former baselined `/ 100` pair, moved here when place split into rule functions (the baseline can't re-key within a file); drop this entry when MenusConfig converts freeAnchor"
+    "reason": "freeAnchor.x/y are % of the screen in the schema (Menu.yaml) and no reader converts them yet; drop this entry when MenusConfig converts freeAnchor"
   },
   "OSD": {
     "rules": ["acronym-case"],
@@ -47,6 +47,10 @@
   "GridPlacement.centeredBox": {
     "rules": ["object-keys"],
     "reason": "returns a box in grid units, the { x, y, w, h } shape of a place (GridPlace w, h) and of screenBox, which canvasScreenRect and canvasView read; a { width, height } box would be a second shape for one concept"
+  },
+  "GridPlacement.flooredBox": {
+    "rules": ["object-keys"],
+    "reason": "returns a box in grid units, the { x, y, w, h } shape of a place and of screenBox, which shiftedBox and canvasView read; a { width, height } box would be a second shape for one concept"
   },
   "GridPlacement.layoutScreenBox": {
     "rules": ["object-keys"],

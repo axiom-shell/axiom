@@ -42,6 +42,9 @@ GridDragLayer {
   // What floats over the canvas's well (the previews): a Component whose root
   // fills it and takes no input outside what it draws; null for none
   property Component cornerContent: null
+  // The primary monitor (a ShellScreen, or null): the screen the canvas
+  // frames, its size, bars and wallpaper
+  readonly property var screen: General.screensNamed(General.primaryMonitor)[0] ?? null
 
   // The sheet's width by what it holds: two columns of the cards
   // (Style.twoColumnSheetMin), up to 0.6 of the page (tests/tst_FlowColumns.qml
@@ -273,19 +276,16 @@ GridDragLayer {
         return GridPlacement.shiftedBox(GridPlacement.centeredBox(root.editor.startBounds, size.w, size.h), root.editor.viewShift);
       }
       // The primary monitor's size, and its wallpaper (dimmed) behind the frame
-      screenSize: {
-        const screen = General.screensNamed(General.primaryMonitor)[0] ?? null;
-        return screen ? {
-          "width": screen.width,
-          "height": screen.height
-        } : null;
-      }
+      screenSize: root.screen ? ({
+          "width": root.screen.width,
+          "height": root.screen.height
+        }) : null
       backdropBox: canvas.fitBox
-      barInsets: ScreenEdgeManager.barInsetsOn(General.screensNamed(General.primaryMonitor)[0] ?? null)
+      barInsets: ScreenEdgeManager.barInsetsOn(root.screen)
       backdrop: Component {
         ScreenBackground {
           anchors.fill: parent
-          wallpaper: ThemeManager.wallpaperFor(General.primaryMonitor)
+          wallpaper: root.screen ? ThemeManager.wallpaperFor(root.screen.name) : ""
         }
       }
       subCells: CustomWidgetData.subCells

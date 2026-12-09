@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.config
 import qs.components.forms
+import qs.components.methods
 
 // What the layouts editor edits (OverlayManager.editTarget), as its canvas
 // and its sheets show it: PageTarget, MenuTarget and the screen layouts'
@@ -22,12 +23,10 @@ QtObject {
   property var screenBox: null
   // The frame the canvas fits (GridCanvas.fitBox: a box in grid units), set
   // by each target from what its history began with
-  property var fitBox: ({
-      "x": 0,
-      "y": 0,
-      "w": 8,
-      "h": 4
-    })
+  property var fitBox: GridPlacement.flooredBox({
+    "cols": 0,
+    "rows": 0
+  })
   // The surface of the menu box the grid is edited for (GridCanvas.box), or null
   property var box: null
   // The card, gap and content zoom in px where the grid really shows
