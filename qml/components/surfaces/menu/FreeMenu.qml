@@ -155,7 +155,7 @@ PopoutWrapperBase {
   }
 
   // Where its box goes on the screen, and the edge it slides in from
-  readonly property var place: FreeMenuPlace.place({
+  readonly property var place: PlacementEngine.freePlace({
     "width": root.screen?.width ?? 0,
     "height": root.screen?.height ?? 0,
     "insets": root.insets,

@@ -1066,12 +1066,7 @@
   },
   "qml/components/methods/placement/FreeMenuPlace.qml": {
     "short-params": [
-      "place:p",
       "spot:p"
-    ],
-    "unit-suffix": [
-      "place:/ 100",
-      "place:/ 100#2"
     ]
   },
   "qml/components/methods/placement/SurfaceContext.qml": {

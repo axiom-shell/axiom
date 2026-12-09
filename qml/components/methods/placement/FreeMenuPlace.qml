@@ -12,7 +12,8 @@ QtObject {
   readonly property var _edges: ["top", "bottom", "left", "right"]
 
   // Its box's top-left on the screen, and the screen edge it slides in
-  // from: { x, y, slideFrom } (slideFrom an edge name). `p`:
+  // from: { x, y, slideFrom, rule } (slideFrom an edge name, rule the one
+  // below that placed it). `input`:
   //   width, height   the screen's size
   //   insets          { top, bottom, left, right }: px kept clear from
   //                   each screen edge (what's reserved there, the gap
@@ -26,50 +27,75 @@ QtObject {
   //   cursor          { x, y } on this screen, or null (unknown)
   //   spot            { x, y }: the box's top-left asked for (spot()),
   //                   or null
-  // With a spot it goes there, clamped. Opened by a widget it sits at that widget: centred on it along its
+  // The first rule that applies places it: spotPlacesIt, openerPlacesIt,
+  // cursorCentersIt, pointCentersIt, freeAreaCentersIt.
+  function place(input) {
+    return root.spotPlacesIt(input) ?? root.openerPlacesIt(input) ?? root.cursorCentersIt(input) ?? root.pointCentersIt(input) ?? root.freeAreaCentersIt(input);
+  }
+
+  // With a spot it goes there, clamped
+  function spotPlacesIt(input) {
+    if (!input.spot)
+      return null;
+    return root._placedAt(input, input.spot.x + input.box.width / 2, input.spot.y + input.box.height / 2, "", "spotPlacesIt");
+  }
+
+  // Opened by a widget it sits at that widget: centred on it along its
   // bar's edge, flush with what's kept clear there, and slides from that
-  // edge. Else it's centred on its anchor: the cursor (the free area's
-  // centre while unknown), a point, or the free area's centre; and slides
-  // from the screen edge nearest its centre. Either way it's clamped into
-  // the free area, its start kept where it doesn't fit.
-  function place(p) {
-    const insets = p.insets;
-    const box = p.box;
-    const opener = p.opener ?? null;
-    const anchor = p.anchor ?? {
-      "at": "centre"
-    };
-    const left = insets.left, top = insets.top;
-    const right = p.width - insets.right, bottom = p.height - insets.bottom;
-    let cx = (left + right) / 2, cy = (top + bottom) / 2;
-    let slideFrom = "";
-    if (p.spot) {
-      cx = p.spot.x + box.width / 2;
-      cy = p.spot.y + box.height / 2;
-    } else if (opener && root._edges.includes(opener.edge)) {
-      const vertical = opener.edge === "left" || opener.edge === "right";
-      if (vertical) {
-        cy = opener.y + opener.height / 2;
-        cx = opener.edge === "left" ? left + box.width / 2 : right - box.width / 2;
-      } else {
-        cx = opener.x + opener.width / 2;
-        cy = opener.edge === "top" ? top + box.height / 2 : bottom - box.height / 2;
-      }
-      slideFrom = opener.edge;
-    } else if (anchor.at === "cursor" && p.cursor) {
-      cx = p.cursor.x;
-      cy = p.cursor.y;
-    } else if (anchor.at === "point") {
-      cx = p.width * (anchor.x ?? 50) / 100;
-      cy = p.height * (anchor.y ?? 50) / 100;
+  // edge
+  function openerPlacesIt(input) {
+    const opener = input.opener ?? null;
+    if (!opener || !root._edges.includes(opener.edge))
+      return null;
+    const box = input.box;
+    const left = input.insets.left, top = input.insets.top;
+    const right = input.width - input.insets.right, bottom = input.height - input.insets.bottom;
+    let cx, cy;
+    if (opener.edge === "left" || opener.edge === "right") {
+      cy = opener.y + opener.height / 2;
+      cx = opener.edge === "left" ? left + box.width / 2 : right - box.width / 2;
+    } else {
+      cx = opener.x + opener.width / 2;
+      cy = opener.edge === "top" ? top + box.height / 2 : bottom - box.height / 2;
     }
+    return root._placedAt(input, cx, cy, opener.edge, "openerPlacesIt");
+  }
+
+  // A cursor anchor with the cursor known is centred on the cursor
+  function cursorCentersIt(input) {
+    if (input.anchor?.at !== "cursor" || !input.cursor)
+      return null;
+    return root._placedAt(input, input.cursor.x, input.cursor.y, "", "cursorCentersIt");
+  }
+
+  // A point anchor is centred on that point (% of the screen)
+  function pointCentersIt(input) {
+    if (input.anchor?.at !== "point")
+      return null;
+    return root._placedAt(input, input.width * (input.anchor.x ?? 50) / 100, input.height * (input.anchor.y ?? 50) / 100, "", "pointCentersIt");
+  }
+
+  // Else it's centred on the free area (a cursor anchor before the cursor
+  // is known lands here)
+  function freeAreaCentersIt(input) {
+    const insets = input.insets;
+    return root._placedAt(input, (insets.left + input.width - insets.right) / 2, (insets.top + input.height - insets.bottom) / 2, "", "freeAreaCentersIt");
+  }
+
+  // Its box centred on (cx, cy), clamped into the free area (its start
+  // kept where it doesn't fit), sliding from `slideFrom`, else from the
+  // screen edge nearest its centre; `rule` is the rule that asked
+  function _placedAt(input, cx, cy, slideFrom, rule) {
+    const insets = input.insets;
+    const box = input.box;
     const clamp = (v, lo, hi) => hi < lo ? lo : Math.max(lo, Math.min(hi, v));
-    const x = Math.round(clamp(cx - box.width / 2, left, right - box.width));
-    const y = Math.round(clamp(cy - box.height / 2, top, bottom - box.height));
+    const x = Math.round(clamp(cx - box.width / 2, insets.left, input.width - insets.right - box.width));
+    const y = Math.round(clamp(cy - box.height / 2, insets.top, input.height - insets.bottom - box.height));
     return {
       "x": x,
       "y": y,
-      "slideFrom": slideFrom !== "" ? slideFrom : root.nearestEdge(x + box.width / 2, y + box.height / 2, p.width, p.height)
+      "slideFrom": slideFrom !== "" ? slideFrom : root.nearestEdge(x + box.width / 2, y + box.height / 2, input.width, input.height),
+      "rule": rule
     };
   }
 
