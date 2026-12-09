@@ -1,8 +1,10 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.config
+import qs.services.core
 import qs.services.ui
 import qs.components.methods
+import qs.components.surfaces.wallpaper.design
 
 // The layouts editor on a menu (OverlayManager.menus' selected menu):
 // its modules against its screen, where the menu really sits on it, with
@@ -76,7 +78,17 @@ EditTarget {
   }
   boxColor: Style.surfacePage
   screenBox: root.editor.screenBox
-  screenSize: root.screen && !root.free ? ({
+  // Its screen as the real one is now: an edge menu's live screenBox, a free
+  // menu's where it opens round its modules as they are (integrated menus'
+  // zones counted, as the real one)
+  backdropBox: !root.menu ? null : root.free ? OverlayManager.menus.freeScreenBoxOf(root.menu, GridPlacement.bounds(root.menu.layout.modules), true) : root.editor.screenBox
+  backdrop: Component {
+    ScreenBackground {
+      anchors.fill: parent
+      wallpaper: root.screen ? ThemeManager.wallpaperFor(root.screen.name) : ""
+    }
+  }
+  screenSize: root.screen ? ({
       "width": root.screen.width,
       "height": root.screen.height
     }) : null

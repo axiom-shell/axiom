@@ -31,6 +31,15 @@ EditTarget {
     "w": Math.max(root.editor.startBounds.cols, 8),
     "h": Math.max(root.editor.startBounds.rows, 4)
   }, root.editor.viewShift)
+  // The page colour, as drawn, behind it (not dimmed)
+  backdropBox: root.fitBox
+  backdrop: Component {
+    Rectangle {
+      anchors.fill: parent
+      color: Style.surfacePage
+    }
+  }
+  backdropDimmed: false
   sizing: root.view?.sizing ?? null
   // The monitor that shrinks it most
   sizingFit: Sizing.tightest(root._fits)

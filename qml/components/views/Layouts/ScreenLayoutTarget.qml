@@ -1,7 +1,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.config
+import qs.services.core
 import qs.components.methods
+import qs.components.surfaces.wallpaper.design
 
 // The layouts editor on a screen layout (a ScreenLayoutEditor's draft:
 // the desktop's, the lock screen's, the greeter's): its modules on the
@@ -44,6 +46,30 @@ EditTarget {
       "w": root.grid.cols,
       "h": root.grid.rows
     })
+  // The screen as it really shows: at the shrunk step while the modules
+  // don't fit it at their Card size (the units they are drawn in), else the
+  // frame itself. The frame and the modules never follow it
+  backdropBox: root.screenEditor.shrunk && root.screenEditor.screen ? GridPlacement.layoutScreenBox(root.screenEditor.arrangement, root.screenEditor.insets, root.screenEditor.screen.width, root.screenEditor.screen.height) : root.fitBox
+  // The layout's background (OverlayConfig.screenBackground: its source,
+  // colour, blur and Dim, in fractions)
+  readonly property var layoutBackground: OverlayConfig.screenBackground(root.layout)
+  // It, on the wallpaper the screen shows (the login screen shows the one
+  // exported from it: GreeterManager)
+  backdrop: Component {
+    ScreenBackground {
+      anchors.fill: parent
+      source: root.layoutBackground.source
+      color: root.layoutBackground.color
+      wallpaper: root.screenEditor.screen ? ThemeManager.wallpaperFor(root.screenEditor.screen.name) : ""
+      blur: root.layoutBackground.blur
+      blurAmount: root.layoutBackground.blurAmount
+      dim: root.layoutBackground.dim
+    }
+  }
+  screenSize: root.screenEditor.screen ? ({
+      "width": root.screenEditor.screen.width,
+      "height": root.screenEditor.screen.height
+    }) : null
   screenBox: root.layout ? ({
       "x": 0,
       "y": 0,

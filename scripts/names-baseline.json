@@ -1324,13 +1324,6 @@
       "actionOf:actionOf"
     ]
   },
-  "qml/components/surfaces/screenlayout/ScreenLayoutView.qml": {
-    "unit-suffix": [
-      "ScreenLayoutView:/ 100",
-      "blurAmount:/ 100",
-      "shadeDim:/ 100"
-    ]
-  },
   "qml/components/surfaces/wallpaper/WallpaperWindow.qml": {
     "unit-suffix": [
       "WallpaperWindow:/ 100"

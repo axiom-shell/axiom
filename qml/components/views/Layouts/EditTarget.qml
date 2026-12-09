@@ -32,6 +32,11 @@ QtObject {
   property var box: null
   // The fill `box` is drawn in
   property color boxColor: "transparent"
+  // Where the screen is drawn (GridCanvas.backdropBox: a box in grid units),
+  // what fills it (a Component) and whether a veil dims it
+  property var backdropBox: null
+  property Component backdrop: null
+  property bool backdropDimmed: true
   property var screenSize: null
   property real reservedDepth: 0
   property string reservedLabel: ""

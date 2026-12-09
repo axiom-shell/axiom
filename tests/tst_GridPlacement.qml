@@ -1237,6 +1237,33 @@ TestCase {
     }, 1300, 780);
     compare(barred.x, (10 - 60 - 20) / 130, "the left bar moves the screen's left");
     compare([barred.y, barred.w, barred.h], [(10 - 40 - 20) / 130, 10, 6], "the top; the screen's own size");
+    // The screen layouts' screen (backdropBox), on test_screen_arrangement's
+    // inputs, `margin` as OverlayConfig adds it
+    const from = {
+      "cols": 16,
+      "rows": 9
+    };
+    const places = [at(0, 0, 5, 2).place, at(11, 0, 5, 2).place];
+    const none = {
+      "left": 0,
+      "top": 0,
+      "right": 0,
+      "bottom": 0
+    };
+    const arranged = (modules, card, width, height) => Object.assign(GridPlacement.screenArrangement(modules, from, card, width, height, 20, false, 1), {
+        "margin": 20
+      });
+    // Unshrunk it is the lattice's: the arrangement and the lattice agree exactly
+    compare(GridPlacement.layoutScreenBox(arranged(places, 425, 2560, 1080), none, 2560, 1080), GridPlacement.layoutScreenBox(arranged([], 425, 2560, 1080), none, 2560, 1080), "unshrunk: the same box as the lattice's");
+    // Shrunk it is the screen at the shrunk step, which holds the shrunk grid;
+    // the Card-size screen is narrower than that grid
+    const shown = arranged(places, 850, 1920, 1080);
+    verify(shown.shrunk);
+    const box = GridPlacement.layoutScreenBox(shown, none, 1920, 1080);
+    fuzzyCompare(box.w * GridPlacement.stepOf(shown.unit, shown.gap), 1920, 1e-9, "the screen's px at the shrunk step");
+    verify(box.x <= 0 && box.x + box.w >= shown.cols, "the shrunk grid inside it across");
+    verify(box.y <= 0 && box.y + box.h >= shown.rows, "and down");
+    verify(GridPlacement.layoutScreenBox(arranged([], 850, 1920, 1080), none, 1920, 1080).w < shown.cols, "the Card-size screen is narrower than the shrunk grid");
   }
 
   function test_schematic_extent() {

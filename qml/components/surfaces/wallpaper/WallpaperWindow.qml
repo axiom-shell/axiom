@@ -8,6 +8,7 @@ import qs.components.methods
 import qs.services.core
 import qs.services.compositor
 import qs.components.hosts.window
+import qs.components.surfaces.wallpaper.design
 
 // A screen's wallpaper (WallpaperView: its transitions), sliding with the
 // workspaces and along a scrolling strip when the parallax is on

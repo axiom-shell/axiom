@@ -10,6 +10,7 @@ import qs.components.forms
 import qs.components.content.parts.custom
 import qs.components.views.Layouts
 import qs.components.views.base
+import qs.components.surfaces.wallpaper.design
 
 // Custom widgets page, Module tab: the layouts editor's canvas filling the tab, unboxed,
 // in one GridDragLayer (as LayoutsEditorLayout holds the layouts editor's), so
@@ -261,15 +262,29 @@ GridDragLayer {
       // the lattice the history began with (so Base and each screen share
       // it; the lattice itself with no monitor), as the grid has moved since (GridEditor.viewShift)
       fitBox: {
-        const screen = General.screensNamed(General.primaryMonitor)[0] ?? null;
-        const size = screen && canvas.realStep > 0 ? {
-          "w": screen.width / canvas.realStep,
-          "h": screen.height / canvas.realStep
+        const size = canvas.screenSize && canvas.realStep > 0 ? {
+          "w": canvas.screenSize.width / canvas.realStep,
+          "h": canvas.screenSize.height / canvas.realStep
         } : {
           "w": root.editor.startBounds.cols,
           "h": root.editor.startBounds.rows
         };
         return GridPlacement.shiftedBox(GridPlacement.centeredBox(root.editor.startBounds, size.w, size.h), root.editor.viewShift);
+      }
+      // The primary monitor's size, and its wallpaper (dimmed) behind the frame
+      screenSize: {
+        const screen = General.screensNamed(General.primaryMonitor)[0] ?? null;
+        return screen ? {
+          "width": screen.width,
+          "height": screen.height
+        } : null;
+      }
+      backdropBox: canvas.fitBox
+      backdrop: Component {
+        ScreenBackground {
+          anchors.fill: parent
+          wallpaper: ThemeManager.wallpaperFor(General.primaryMonitor)
+        }
       }
       subCells: CustomWidgetData.subCells
       // The module's card as it is now, on every layer's elements (the lattice its box fits)

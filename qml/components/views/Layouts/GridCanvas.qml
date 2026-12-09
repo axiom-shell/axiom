@@ -13,7 +13,8 @@ import qs.components.views.base
 // (`fitBox`, never the modules) with room around it to drop into, so an
 // edit never rescales or moves the view (the editor's `viewShift` follows
 // the grid when an edit shifts it; its `viewPan` and `viewZoom` are the
-// user's own). Drag a
+// user's own), over the screen it is drawn on (`backdrop` in `backdropBox`,
+// dimmed). Drag a
 // module to move it, an edge or corner to resize it; a library module
 // dropped into a gap shrinks to fit it, one dropped onto modules pushes
 // them aside, and a module moved onto a module of the same size to swap
@@ -61,6 +62,15 @@ WorkArea {
   property var box: null
   // The fill `box` is drawn in
   property color boxColor: "transparent"
+  // Where the screen is drawn ({ x, y, w, h } in grid units from the grid's
+  // origin), or null: `backdrop` fills it under the lattice, drawn at the
+  // screen's own px (`screenSize`) and scaled into it, else sized to it
+  property var backdropBox: null
+  // What fills `backdropBox` (a Component: the screen's wallpaper, the page
+  // colour), or null: loaded only while there is a box to fill
+  property Component backdrop: null
+  // Whether a veil dims it, so the lattice reads over a bright wallpaper
+  property bool backdropDimmed: true
   // An edge menu's screen around it ({ x, y, w, h } in grid units from
   // the grid's origin, GridPlacement.screenBox), else null: drawn as a
   // dashed outline, with the units outside it tinted (they'd scroll)
@@ -399,6 +409,33 @@ WorkArea {
 
       Component.onCompleted: root.dragLayer.registerTarget(gridTarget)
       Component.onDestruction: root.dragLayer.unregisterTarget(gridTarget)
+    }
+
+    // The screen behind the grid: `backdrop` laid out at the screen's px
+    // and zoomed into its box (the box has the screen's aspect: both sides
+    // are the screen's px over one step), else laid out at the box's size
+    Item {
+      id: backdropView
+      readonly property var r: root.backdropBox ? GridPlacement.canvasScreenRect(root.fit, root.backdropBox) : root.noRect
+      visible: root.editable && root.backdrop !== null && root.backdropBox !== null
+      x: backdropView.r.x
+      y: backdropView.r.y
+      width: backdropView.r.width
+      height: backdropView.r.height
+
+      ZoomLoader {
+        active: backdropView.visible
+        sourceComponent: root.backdrop
+        width: root.screenSize ? root.screenSize.width : backdropView.width
+        height: root.screenSize ? root.screenSize.height : backdropView.height
+        zoom: root.screenSize && root.screenSize.width > 0 ? backdropView.width / root.screenSize.width : 1
+      }
+
+      Rectangle {
+        anchors.fill: parent
+        visible: root.backdropDimmed
+        color: Style.veil
+      }
     }
 
     // The menu box or widget card

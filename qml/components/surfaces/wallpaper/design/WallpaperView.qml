@@ -6,10 +6,12 @@ import qs.components.methods
 import qs.services.core
 
 // A wallpaper that changes with a transition (the wallpaper window, the
-// lock screen and greeter backdrops): two images, the one shown and the
+// lock screen and greeter backdrops, the layouts editor's canvas:
+// ScreenBackground): two images, the one shown and the
 // one loading the next, drawn through a shader. Once the next has loaded,
 // the transition ThemeManager.transition picks plays from the old to it;
-// at rest the plain "show" shader draws it.
+// at rest the plain "show" shader draws it. Its shaders are the wallpaper
+// surface's (../shaders/, check_shaders.py).
 Item {
   id: root
 
@@ -145,7 +147,7 @@ Item {
 
     anchors.fill: parent
     visible: root.current !== null
-    fragmentShader: Qt.resolvedUrl("shaders/" + root._transition.name + ".frag.qsb")
+    fragmentShader: Qt.resolvedUrl("../shaders/" + root._transition.name + ".frag.qsb")
 
     property real progress: 1
     property real angle: root._transition.angle
