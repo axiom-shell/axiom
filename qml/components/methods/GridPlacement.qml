@@ -1101,6 +1101,48 @@ QtObject {
     }, input.width, input.height, scale);
   }
 
+  // `input` (canvasView's) zoomed to `newZoom` keeping the unit under the
+  // area point (`x`, `y`) px where it is: { pan, zoom }. The zoom is held
+  // so the resulting scale (1 = cardUnit) stays in [0.05, 2], never the
+  // zoom factor itself.
+  function canvasZoomAt(input, x, y, newZoom) {
+    const fit = root.canvasView(input);
+    const whole = root.canvasView(Object.assign({}, input, {
+      "zoom": 1
+    }));
+    const zoom = root.canvasRealZoom(whole, newZoom * whole.step);
+    const centred = root.canvasView(Object.assign({}, input, {
+      "pan": {
+        "x": 0,
+        "y": 0
+      },
+      "zoom": zoom
+    }));
+    return {
+      "pan": {
+        "x": (centred.originX - x) / centred.step + (x - fit.originX) / fit.step,
+        "y": (centred.originY - y) / centred.step + (y - fit.originY) / fit.step
+      },
+      "zoom": zoom
+    };
+  }
+
+  // `pan` ({ x, y } units) after dragging the canvas `dragX`, `dragY` px at `fit`:
+  // the content follows the pointer, so the view centre moves the other way
+  function canvasPanned(pan, fit, dragX, dragY) {
+    return {
+      "x": pan.x - dragX / fit.step,
+      "y": pan.y - dragY / fit.step
+    };
+  }
+
+  // The zoom at which a place unit is `realStep` px (its unit and the gap
+  // after it), given `fit` at zoom 1: the scale it gives is held to
+  // [0.05, 2], so it may fall short of realStep
+  function canvasRealZoom(fit, realStep) {
+    return Math.max(0.05 / fit.scale, Math.min(2 / fit.scale, realStep / fit.step));
+  }
+
   // The units an area `width` × `height` px shows on a canvas (`fit`): the
   // lattice to draw. { leadCols, leadRows (units before 0, 0; negative when
   // 0, 0 is off the area), cols, rows (in all) }

@@ -1034,6 +1034,103 @@ TestCase {
     compare([panned.originX, panned.originY], [view.originX - 1.5 * view.step, view.originY + 2 * view.step], "the view centre moves by the pan");
   }
 
+  function test_canvas_zoom() {
+    const input = (zoom, pan, box, width, height) => ({
+          "fitBox": box,
+          "pan": pan,
+          "zoom": zoom,
+          "margin": 1,
+          "width": width,
+          "height": height,
+          "maxScale": 0.6
+        });
+    const box = {
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "h": 4
+    };
+    const zero = {
+      "x": 0,
+      "y": 0
+    };
+    const near = (a, b, msg) => verify(Math.abs(a - b) < 1e-9, msg + ": " + a + " vs " + b);
+    const unitAt = (fit, x, y) => [(x - fit.originX) / fit.step, (y - fit.originY) / fit.step];
+    // The unit under the point stays under it
+    for (const [zoom, pan, nz, x, y] of [[1, zero, 1.7, 100, 80], [1.3,
+        {
+          "x": 1.5,
+          "y": -2
+        },
+        0.6, 600, 300], [2,
+        {
+          "x": -3,
+          "y": 0.5
+        },
+        3.1, 0, 390]]) {
+      const inp = input(zoom, pan, box, 650, 390);
+      const before = unitAt(GridPlacement.canvasView(inp), x, y);
+      const z = GridPlacement.canvasZoomAt(inp, x, y, nz);
+      const after = unitAt(GridPlacement.canvasView(input(z.zoom, z.pan, box, 650, 390)), x, y);
+      near(after[0], before[0], "x stays under the point");
+      near(after[1], before[1], "y stays under the point");
+    }
+    // A zoom past either end gives the zoom whose scale is exactly 0.05 / 2
+    const top = GridPlacement.canvasZoomAt(input(1, zero, box, 650, 390), 300, 200, 1000);
+    near(GridPlacement.canvasView(input(top.zoom, top.pan, box, 650, 390)).scale, 2, "held at 2");
+    verify(top.zoom !== 2, "the zoom is not 2");
+    const low = GridPlacement.canvasZoomAt(input(1, zero, box, 650, 390), 300, 200, 0.0001);
+    near(GridPlacement.canvasView(input(low.zoom, low.pan, box, 650, 390)).scale, 0.05, "held at 0.05");
+    // A pan moves every rect by exactly the drag
+    const fit = GridPlacement.canvasView(input(1.5, zero, box, 650, 390));
+    const moved = GridPlacement.canvasView(input(1.5, GridPlacement.canvasPanned(zero, fit, 30, -12), box, 650, 390));
+    for (const place of [
+      {
+        "x": 0,
+        "y": 0,
+        "w": 2,
+        "h": 1
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "w": 1,
+        "h": 3
+      }
+    ]) {
+      const a = GridPlacement.canvasRect(fit, place);
+      const b = GridPlacement.canvasRect(moved, place);
+      near(b.x - a.x, 30, "moved dx");
+      near(b.y - a.y, -12, "moved dy");
+      near(b.width, a.width, "same width");
+      near(b.height, a.height, "same height");
+    }
+    // Real size: a place unit is its real px
+    const view1 = GridPlacement.canvasView(input(1, zero, box, 650, 390));
+    const real = GridPlacement.canvasRealZoom(view1, view1.step * 1.5);
+    near(GridPlacement.canvasView(input(real, zero, box, 650, 390)).step, view1.step * 1.5, "fit.step = realStep");
+    // Above zoom 2 (a wide frame in a big area)
+    const wide = {
+      "x": 0,
+      "y": 0,
+      "w": 22,
+      "h": 4
+    };
+    const wideFit = GridPlacement.canvasView(input(1, zero, wide, 1000, 800));
+    const wideZoom = GridPlacement.canvasRealZoom(wideFit, 128);
+    verify(wideZoom > 2, "the zoom is past 2: " + wideZoom);
+    near(GridPlacement.canvasView(input(wideZoom, zero, wide, 1000, 800)).step, 128, "Ctrl+1 above zoom 2");
+    // Zoom 1, pan 0 is the fit
+    compare(GridPlacement.canvasView(input(1, zero, box, 650, 390)), GridPlacement.canvasFit({
+      "view": {
+        "x": -1,
+        "y": -1,
+        "width": 10,
+        "height": 6
+      }
+    }, 650, 390, 0.6), "Ctrl+0: the fit");
+  }
+
   function test_canvas_extent() {
     const fit = GridPlacement.canvasFit({
       "view": {
