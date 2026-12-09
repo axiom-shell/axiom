@@ -196,8 +196,8 @@ WorkArea {
   function screenPx(r) {
     return Qt.rect(backdropView.r.x + r.x * root.pxScale, backdropView.r.y + r.y * root.pxScale, r.width * root.pxScale, r.height * root.pxScale);
   }
-  // The band along the menu's edge, in the area
-  readonly property var reservedRect: GridPlacement.edgeBand(root.screenRect, root.edge, root.reservedDepth * root.pxScale)
+  // The band along the menu's edge (bars and border, or an integrated menu's reserve), on the screen as drawn (backdropBox) like the bars' bands; only its depth is the menu's
+  readonly property var reservedRect: GridPlacement.edgeBand(backdropView.r, root.edge, root.reservedDepth * root.pxScale)
 
   // Alignment guides. Every module's place (null without one)
   readonly property var places: root.list.map(module => module?.place ?? null)

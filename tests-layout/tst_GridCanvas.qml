@@ -483,16 +483,16 @@ TestCase {
     const a = root.drawnRect(layer, 0);
     const b = root.drawnRect(layer, 1);
     layer.end();
+    layer.canvas.fitBox = Qt.binding(() => GridPlacement.shiftedBox(fitBefore, layer.editor.viewShift));
+    // As an edit lands (GridEditor._edit): the owner's draft re-assigns its modules (ConfigDraft.changed), then the editor shows the shift (_showShift), each queued
+    Qt.callLater(() => {
+      layer.canvas.modules = [root.at(0, 0, 2, 2), root.at(1, 2, 2, 2)];
+    });
     Qt.callLater(() => {
       layer.editor.viewShift = {
         "x": 1,
         "y": -1
       };
-      layer.canvas.fitBox = GridPlacement.shiftedBox(fitBefore, {
-        "x": 1,
-        "y": -1
-      });
-      layer.canvas.modules = [root.at(0, 0, 2, 2), root.at(1, 2, 2, 2)];
     });
     root.compareRect(layer, 0, a);
     root.compareRect(layer, 1, b);
@@ -541,6 +541,38 @@ TestCase {
     wait(Appearance.animFast / 2);
     root.compareRect(layer, 0, a);
     root.compareRect(layer, 1, b);
+  }
+
+  // The band on an edge menu's own edge holds with the wallpaper while the live screen moves
+  function test_own_edge_band_holds_with_the_wallpaper() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    const canvas = layer.canvas;
+    canvas.edge = "top";
+    canvas.screenSize = {
+      "width": 1600,
+      "height": 900
+    };
+    canvas.backdropBox = {
+      "x": -6,
+      "y": -1,
+      "w": 16,
+      "h": 9
+    };
+    canvas.screenBox = {
+      "x": -5.5,
+      "y": -1,
+      "w": 16,
+      "h": 9
+    };
+    canvas.reservedDepth = 40;
+    verify(canvas.pxScale > 0);
+    const r = GridPlacement.canvasScreenRect(canvas.fit, canvas.backdropBox);
+    const b = canvas.reservedRect;
+    verify(Math.abs(b.x - r.x) < 0.5);
+    verify(Math.abs(b.width - r.width) < 0.5);
+    verify(Math.abs(b.y - r.y) < 0.5);
+    verify(Math.abs(b.height - 40 * canvas.pxScale) < 0.5);
   }
 
   // A place change with no drag still glides

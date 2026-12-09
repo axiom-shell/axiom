@@ -57,8 +57,7 @@ EditTarget {
   // A menu's screen as it was when the history began (an edge menu's
   // offset then included; a free menu's where it opens, without integrated
   // menus' zones), moved as edits shift the grid, so the modules hold still
-  // as the menu grows. A free menu's backdrop is this; an edge menu's
-  // still follows its live screenBox
+  // as the menu grows. The backdrop of a free or edge menu is this
   fitBox: {
     const start = root.editor.startBounds;
     const screen = !root.menu ? null : root.free ? OverlayManager.menus.freeScreenBoxOf(root.menu, start, false) : OverlayManager.menus.screenBoxOf(root.menu, start, root.editor.startExtra);
@@ -92,9 +91,8 @@ EditTarget {
   boxColor: Style.surfacePage
   screenBox: root.editor.screenBox
   // A free menu's "Opens here": its box where the real one opens round its
-  // modules as they are (integrated menus' zones counted), the one thing on
-  // the canvas that follows the real menu. None for an edge menu, whose
-  // screen follows it along its edge
+  // modules as they are (integrated menus' zones counted). None for an edge
+  // menu: its dashed screen edge (screenBox) is where it opens
   outlines: {
     if (!root.free)
       return [];
@@ -119,9 +117,10 @@ EditTarget {
       }
     ];
   }
-  // The wallpaper, bars and other menus hold where the history began (fitBox),
-  // free or edge; the dashed screen edge, the tint past it and the reserved
-  // band (screenBox) follow the real menu, its "opens here"
+  // The wallpaper, the bars (its own edge's band too) and the other menus hold
+  // where the history began (fitBox), free or edge; an edge menu's dashed
+  // screen edge and the tint past it (screenBox) follow the real menu: its
+  // "Opens here"
   backdropBox: !root.menu ? null : root.free ? (root.screen ? root.fitBox : null) : root.editor.screenBox ? root.fitBox : null
   backdrop: Component {
     ScreenBackground {
