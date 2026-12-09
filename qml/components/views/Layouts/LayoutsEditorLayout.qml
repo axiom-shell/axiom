@@ -65,6 +65,7 @@ GridDragLayer {
       icon: root.target.icon
       emptyText: root.target.emptyText
       edge: root.target.edge
+      fitBox: root.target.fitBox
       screenBox: root.target.screenBox
       screenSize: root.target.screenSize
       reservedDepth: root.target.reservedDepth

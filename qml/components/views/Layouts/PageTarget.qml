@@ -23,6 +23,14 @@ EditTarget {
     }, Sizing.shrinkOf(fit.scale))).filter(fit => fit.shrunk)
 
   editor: OverlayManager.layout
+  // The page's size when its history began (at least 8 × 4 units), moved as
+  // edits shift the grid
+  fitBox: GridPlacement.shiftedBox({
+    "x": 0,
+    "y": 0,
+    "w": Math.max(root.editor.startBounds.cols, 8),
+    "h": Math.max(root.editor.startBounds.rows, 4)
+  }, root.editor.viewShift)
   sizing: root.view?.sizing ?? null
   // The monitor that shrinks it most
   sizingFit: Sizing.tightest(root._fits)

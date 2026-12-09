@@ -48,13 +48,18 @@ QtObject {
   }
 
   // A menu's screen around its grid, in grid units from its origin
-  // (GridPlacement.screenBox), for the layouts editor; null without one
-  function screenBoxOf(menu) {
-    const place = root.placementOf(menu);
+  // (GridPlacement.screenBox), for the layouts editor; null without one.
+  // With `bounds` and `offset` (null: the menu's own): as it sat for
+  // modules reaching that far, at that offset
+  function screenBoxOf(menu, bounds, offset) {
+    const at = menu && offset !== undefined && offset !== null ? Object.assign({}, menu, {
+      "offset": offset
+    }) : menu;
+    const place = root.placementOf(at, bounds);
     if (!place)
       return null;
-    const layout = MenusConfig.layoutOf(menu);
-    return GridPlacement.screenBox(place.screenWidth, place.screenHeight, layout.unit, GridPlacement.bounds(menu.layout.modules), menu.edge, place.along, place.across, layout.gap);
+    const layout = MenusConfig.layoutOf(at);
+    return GridPlacement.screenBox(place.screenWidth, place.screenHeight, layout.unit, bounds ?? GridPlacement.bounds(menu.layout.modules), menu.edge, place.along, place.across, layout.gap);
   }
 
   // The draft's other enabled menus on the screen of the one at `index`,

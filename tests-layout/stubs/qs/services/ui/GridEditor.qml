@@ -9,6 +9,18 @@ QtObject {
   // Indices of a group of modules selected together
   property var group: []
 
+  // The canvas's pan ({ x, y } units) and zoom, as placeView sets them
+  property var viewPan: ({
+      "x": 0,
+      "y": 0
+    })
+  property real viewZoom: 1
+
+  function placeView(pan, zoom) {
+    viewPan = pan;
+    viewZoom = zoom;
+  }
+
   function isSelected(index) {
     return selected === index || group.includes(index);
   }

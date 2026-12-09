@@ -45,6 +45,20 @@ EditTarget {
   icon: root.free ? "menu_open" : root.menu ? Utils.edgeArrow(root.menu.edge) : "side_navigation"
   emptyText: I18n.tr("No menus yet: add one with the + beside Menus.")
   edge: root.menu && !root.free ? root.menu.edge : ""
+  // An edge menu's: its screen as it was when the history began (its
+  // offset then included), moved as edits shift the grid, so the modules
+  // hold still as the menu grows and its live screen (screenBox) moves; a
+  // free menu's: as a page's (at least 8 × 4 units)
+  fitBox: {
+    const start = root.editor.startBounds;
+    const screen = root.menu && !root.free ? OverlayManager.menus.screenBoxOf(root.menu, start, root.editor.startExtra) : null;
+    return GridPlacement.shiftedBox(screen ?? {
+      "x": 0,
+      "y": 0,
+      "w": Math.max(start.cols, 8),
+      "h": Math.max(start.rows, 4)
+    }, root.editor.viewShift);
+  }
   screenBox: root.editor.screenBox
   screenSize: root.screen && !root.free ? ({
       "width": root.screen.width,

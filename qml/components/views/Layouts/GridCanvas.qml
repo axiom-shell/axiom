@@ -9,8 +9,11 @@ import qs.components.content.parts
 import qs.components.views.base
 
 // The edited page (or edge menu) as it will look: its modules on their
-// grid of quarter cards, drawn at the scale that fits, with room around them
-// to drop into (left of or above the grid shifts it to make room). Drag a
+// grid of quarter cards, drawn at the scale that fits a fixed frame
+// (`fitBox`, never the modules) with room around it to drop into, so an
+// edit never rescales or moves the view (the editor's `viewShift` follows
+// the grid when an edit shifts it; its `viewPan` and `viewZoom` are the
+// user's own). Drag a
 // module to move it, an edge or corner to resize it; a library module
 // dropped into a gap shrinks to fit it, one dropped onto modules pushes
 // them aside, and a module moved onto a module of the same size to swap
@@ -37,6 +40,17 @@ WorkArea {
   property string emptyHint: I18n.tr("Empty: drag modules here from the library below, or click one to add it.")
   // An edge menu's edge ("left", …), drawn along that side; "" for a page
   property string edge: ""
+  // The frame the canvas fits ({ x, y, w, h } in grid units from the grid's
+  // origin): fixed to something that is not the modules (the target says
+  // what), with `fitMargin` round it
+  property var fitBox: ({
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "h": 4
+    })
+  // Places in a grid unit (a custom widget's modules are in sub-cells)
+  property int subCells: 1
   // An edge menu's screen around it ({ x, y, w, h } in grid units from
   // the grid's origin, GridPlacement.screenBox), else null: drawn as a
   // dashed outline, with the units outside it tinted (they'd scroll)
@@ -110,9 +124,20 @@ WorkArea {
   // The axis the menu's edge runs along (a side menu's rows, else columns)
   readonly property bool alongRows: root.edge === "left" || root.edge === "right"
   readonly property bool hasScreen: root.screenBox !== null && root.screenBox !== undefined
-  // The grid drawn, scaled to fit the area from the default card size
-  // (geometry is scaled by hand: GridPlacement.canvasFit)
-  readonly property var fit: GridPlacement.canvasFit(GridPlacement.schematicExtent(root.bounds, root.hasScreen ? root.screenBox : null), area.width, area.height, 0.6)
+  // One grid unit of room round the frame
+  readonly property int fitMargin: root.subCells
+  // The grid drawn, scaled to fit the frame in the area from the default
+  // card size, at the editor's pan and zoom (geometry is scaled by hand:
+  // GridPlacement.canvasView)
+  readonly property var fit: GridPlacement.canvasView({
+    "fitBox": root.fitBox,
+    "pan": root.dragLayer.editor.viewPan,
+    "zoom": root.dragLayer.editor.viewZoom,
+    "margin": root.fitMargin,
+    "width": area.width,
+    "height": area.height,
+    "maxScale": 0.6
+  })
   // The units the area shows, and how many a lattice square spans
   readonly property var extent: GridPlacement.canvasExtent(root.fit, area.width, area.height)
   readonly property real step: root.fit.step
@@ -372,7 +397,7 @@ WorkArea {
       id: lattice
       anchors.fill: parent
       visible: root.editable
-      readonly property string paintKey: [root.extent.leadCols, root.extent.leadRows, root.extent.cols, root.extent.rows, root.step, root.fit.originX, root.fit.originY, root.bounds.cols, root.bounds.rows, root.screenRect.x, root.screenRect.y, root.screenRect.width, root.screenRect.height, root.cellRadius, JSON.stringify(root.latticeSpan), width, height, Style.revision].join(",")
+      readonly property string paintKey: [root.extent.leadCols, root.extent.leadRows, root.extent.cols, root.extent.rows, root.step, root.fit.originX, root.fit.originY, JSON.stringify(root.fitBox), root.bounds.cols, root.bounds.rows, root.screenRect.x, root.screenRect.y, root.screenRect.width, root.screenRect.height, root.cellRadius, JSON.stringify(root.latticeSpan), width, height, Style.revision].join(",")
       onPaintKeyChanged: lattice.requestPaint()
       onPaint: {
         const ctx = lattice.getContext("2d");

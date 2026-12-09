@@ -28,6 +28,14 @@ import qs.services.ui
 // group), nudge with the arrows and go with removeSelection.
 // Every edit can be undone (undo/redo; the owner calls clearHistory()
 // when it reloads the modules).
+//
+// The canvas never fits the modules: it fits a frame (GridCanvas.fitBox)
+// fixed to what the history began with (`startBounds`, `startExtra`), and
+// the view follows the grid. `viewShift` sums what edits shifted the grid
+// by (it goes with each undo step), so the frame moves with the modules
+// and nothing the user didn't touch moves on the canvas; `viewPan` and
+// `viewZoom` are the user's own pan and zoom of it, outside the history
+// (placeView). clearHistory() starts all three over.
 QtObject {
   id: root
 
@@ -74,6 +82,10 @@ QtObject {
   // schema
   property var factory: null
 
+  // The box the grid is designed in ({ cols, rows } grid units): the
+  // `area`, else how far the modules reach (a custom widget's: its lattice)
+  property var boundsOf: () => root.area ?? GridPlacement.bounds(root._modules())
+
   // Called in every edit, as the grid shifts back to 0, 0: with the shift
   // taken off ({ x, y } grid units, a place left of or above the grid
   // being negative) and how far the modules reached before the edit
@@ -91,6 +103,37 @@ QtObject {
   // and removed together
   readonly property var group: root._group
   property var _group: []
+
+  // How the history began: boundsOf() and snapshotExtra() when it was
+  // cleared (what the canvas's frame is made from)
+  readonly property var startBounds: root._startBounds
+  property var _startBounds: ({
+      "cols": 0,
+      "rows": 0
+    })
+  readonly property var startExtra: root._startExtra
+  property var _startExtra: null
+  // What edits shifted the grid by since then ({ x, y } grid units, summed
+  // from normalize's): kept in each snapshot
+  readonly property var viewShift: root._viewShift
+  property var _viewShift: ({
+      "x": 0,
+      "y": 0
+    })
+  // The user's pan ({ x, y } grid units from the frame's centre) and zoom
+  // (1 = the fit) of the canvas
+  readonly property var viewPan: root._viewPan
+  property var _viewPan: ({
+      "x": 0,
+      "y": 0
+    })
+  readonly property real viewZoom: root._viewZoom
+  property real _viewZoom: 1
+
+  function placeView(pan, zoom) {
+    root._viewPan = pan;
+    root._viewZoom = zoom;
+  }
 
   // Why these modules can't be saved as is, each prefixed with `name`, on
   // a bounded grid of `area` ({ cols, rows }; this one's when left out)
@@ -364,7 +407,7 @@ QtObject {
   // `places` (GridPlacement.guideFrame): the `area`, else the other
   // modules, an edge menu's screen along its edge
   function guideFrame(places, exclude) {
-    return GridPlacement.guideFrame(root.shiftsBack ? null : root.area, places, exclude, root.screenBox, root.edge);
+    return GridPlacement.guideFrame(root.shiftsBack ? null : root.boundsOf(), places, exclude, root.screenBox, root.edge);
   }
 
   // The selection centred across (`axis` "x") or down ("y") in its frame
@@ -415,7 +458,8 @@ QtObject {
   readonly property EditHistory _history: EditHistory {
     snapshot: () => ({
           "modules": root._modules() ?? [],
-          "extra": root.snapshotExtra()
+          "extra": root.snapshotExtra(),
+          "viewShift": root._viewShift
         })
     restore: snap => root._restore(snap)
   }
@@ -428,6 +472,7 @@ QtObject {
       return;
     modules.splice(0, modules.length, ...Utils.clone(snap.modules));
     root.restoreExtra(snap.extra);
+    root._viewShift = snap.viewShift;
     root._group = [];
     // restoreExtra may replace the array behind _modules(): ask again
     if (root._selected >= (root._modules()?.length ?? 0))
@@ -445,9 +490,20 @@ QtObject {
       root._history.redo();
   }
 
-  // When the edited modules are reloaded (the draft loaded or reset)
+  // When the edited modules are reloaded (the draft loaded or reset): the
+  // canvas starts over on them, its frame, shift, pan and zoom
   function clearHistory() {
     root._history.clear();
+    root._startBounds = root.boundsOf();
+    root._startExtra = root.snapshotExtra();
+    root._viewShift = {
+      "x": 0,
+      "y": 0
+    };
+    root.placeView({
+      "x": 0,
+      "y": 0
+    }, 1);
   }
 
   // -- Editing --
@@ -468,8 +524,14 @@ QtObject {
     if (focus === false)
       return;
     root._history.push(snap);
-    if (root.shiftsBack)
-      root.shifted(GridPlacement.normalize(modules, root.hold), boundsBefore);
+    if (root.shiftsBack) {
+      const shift = GridPlacement.normalize(modules, root.hold);
+      root.shifted(shift, boundsBefore);
+      root._viewShift = {
+        "x": root._viewShift.x + shift.x,
+        "y": root._viewShift.y + shift.y
+      };
+    }
     // Re-selected as the edit left it, with no commit: the edit may be a form's own commit (a typed Size runs resizeModule), which a commit here would re-enter
     if (groupBefore.length > 0 && focus === undefined) {
       root._selectGroup(groupBefore.map(m => modules.indexOf(m)).filter(i => i >= 0));

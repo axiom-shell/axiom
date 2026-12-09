@@ -20,6 +20,14 @@ QtObject {
   // px, a band along the edge, other menus
   property string edge: ""
   property var screenBox: null
+  // The frame the canvas fits (GridCanvas.fitBox: a box in grid units), set
+  // by each target from what its history began with
+  property var fitBox: ({
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "h": 4
+    })
   property var screenSize: null
   property real reservedDepth: 0
   property string reservedLabel: ""

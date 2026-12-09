@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.config
+import qs.components.methods
 
 // The layouts editor on a screen layout (a ScreenLayoutEditor's draft:
 // the desktop's, the lock screen's, the greeter's): its modules on the
@@ -35,6 +36,14 @@ EditTarget {
       "card": null
     }) : null
   modules: root.layout ? root.layout.modules : null
+  // The whole screen it's edited on, round the grid at its card size
+  // (ScreenLayoutEditor.lattice)
+  fitBox: root.screenEditor.lattice && root.screenEditor.screen ? GridPlacement.layoutScreenBox(root.screenEditor.lattice, root.screenEditor.insets, root.screenEditor.screen.width, root.screenEditor.screen.height) : ({
+      "x": 0,
+      "y": 0,
+      "w": root.grid.cols,
+      "h": root.grid.rows
+    })
   screenBox: root.layout ? ({
       "x": 0,
       "y": 0,
