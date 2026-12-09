@@ -316,8 +316,7 @@ TestCase {
     WorkArea {
       title: "Canvas"
       showActions: false
-      statusLines: 2
-      hintWhenIdle: "Drag to move"
+      statusLines: 1
       status: [
         Item {
           objectName: "buttonRow"
@@ -1452,37 +1451,32 @@ TestCase {
     verify(area.implicitHeight > before, "and takes room");
   }
 
-  // `statusLines`: the hint and status take two caption lines, shown or not,
-  // and the hint is one elided line: the well doesn't move with `idle`
+  // `statusLines`: the status rows take that many caption lines, shown or not:
+  // the well doesn't move as a row shows
   function test_work_area_status_lines_hold_the_well_still() {
     harness.configure({});
-    const hintText = "Drag to move and drag an edge to resize and click a module to edit it, then keep reading this hint until it has run well past the width";
     const area = createTemporaryObject(workAreaComp, root, {
       "width": 300,
       "height": 400,
-      "statusLines": 2,
-      "hintWhenIdle": hintText
+      "statusLines": 1
     });
     waitForRendering(area);
     const work = find(area, it => it.objectName === "work", [])[0];
-    const hint = find(area, it => it.text === hintText, [])[0];
-    verify(work && hint);
-    const box = hint.parent.parent;
+    const child = find(area, it => it.objectName === "statusChild", [])[0];
+    verify(work && child);
+    const box = child.parent.parent.parent;
     const metrics = createTemporaryObject(captionMetricsComp, root);
-    const room = 2 * metrics.lineSpacing + Widget.spacing / 2;
     const place = () => [work.mapToItem(area, 0, 0).y, work.height];
-    area.idle = false;
-    waitForRendering(area);
     const hidden = place();
-    area.idle = true;
+    child.visible = true;
     waitForRendering(area);
-    compare(place(), hidden, "the well stays put as the hint shows");
-    compare(box.height, room, "two lines of room");
-    compare(hint.lineCount, 1, "the hint is one line");
+    compare(place(), hidden, "the well stays put as the row shows");
+    verify(child.mapToItem(box, 0, 0).y + child.height <= box.height + 0.5, "the row sits whole in the room");
+    compare(box.height, metrics.lineSpacing, "one line of room");
   }
 
-  // `statusRoom` set above the lines' default (a hint line and one row of
-  // buttons): the room is that tall, the well holds still, a shown row fits
+  // `statusRoom` set above the lines' default (one row of buttons): the room
+  // is that tall, the well holds still, a shown row fits
   function test_work_area_status_room_holds_a_button_row_still() {
     harness.configure({});
     const area = createTemporaryObject(workAreaRoomComp, root, {
@@ -1492,28 +1486,20 @@ TestCase {
     waitForRendering(area);
     const work = find(area, it => it.objectName === "work", [])[0];
     const row = find(area, it => it.objectName === "buttonRow", [])[0];
-    const hint = find(area, it => it.text === "Drag to move", [])[0];
-    verify(work && row && hint);
-    const box = hint.parent.parent;
-    const metrics = createTemporaryObject(captionMetricsComp, root);
-    compare(hint.height, Math.ceil(metrics.lineSpacing), "a caption line takes whole pixels");
-    area.statusRoom = Math.ceil(metrics.lineSpacing) + Widget.spacing / 2 + Widget.height;
+    verify(work && row);
+    const box = row.parent.parent.parent;
+    area.statusRoom = Widget.height;
     const place = () => [work.mapToItem(area, 0, 0).y, work.height];
-    area.idle = false;
     waitForRendering(area);
     const first = place();
-    area.idle = true;
-    waitForRendering(area);
-    compare(place(), first, "the well stays put as the hint shows");
     row.visible = true;
     waitForRendering(area);
-    compare(place(), first, "and as the row shows");
+    compare(place(), first, "the well stays put as the row shows");
     compare(box.height, area.statusRoom, "the room is the set statusRoom");
     verify(row.mapToItem(box, 0, 0).y + row.height <= box.height, "the row sits whole in the room");
     row.visible = false;
-    area.idle = false;
     waitForRendering(area);
-    compare(place(), first, "and as both go");
+    compare(place(), first, "and as it goes");
   }
 
   // Groups flow into columns: a hidden one takes no column, none overlaps

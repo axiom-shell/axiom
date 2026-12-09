@@ -7,9 +7,8 @@ import qs.components.views.base
 
 // The layouts editor's canvas layout: the modules being edited drawn on a
 // GridCanvas filling this item (the layouts detail), unboxed (embedded): its
-// count, ⓘ and the entry's tools are the detail header's (Layouts.qml); two
-// fixed lines under it: the hint or the first thing blocking saving, then how
-// it fits (an edge menu's nudge and Grid offset are in its settings). The
+// count, ⓘ and the entry's tools are the detail header's (Layouts.qml); one
+// fixed line under it: the first thing blocking saving, else how it fits (an edge menu's nudge and Grid offset are in its settings). The
 // selected module's settings, the entry's own settings and the module library
 // open in an InspectorSheet over it (one at a time,
 // OverlayManager.layoutsPage.inspector; InspectorHost holds the plumbing), the
@@ -52,9 +51,9 @@ GridDragLayer {
       embedded: true
       // Save and Discard, undo and redo are the detail's
       showActions: false
-      // Two caption lines under the header, shown or not: the hint or the
-      // first issue, then the fit line; the canvas never moves
-      statusLines: 2
+      // One fixed caption line under the header, shown or not: the first thing
+      // blocking saving, else how it fits; the canvas never moves
+      statusLines: 1
       showUndo: false
       showSettings: true
       onSettingsRequested: index => {

@@ -18,10 +18,9 @@ import qs.components.views.base
 // Drag a box on the background (Shift: adding) or Shift/Ctrl+click
 // modules to select several, then drag one to move them all.
 // A WorkArea: the icon, title and count in its header, then at its
-// right undo / redo before Save and Discard; under it, how to use the
-// canvas while nothing is selected or the first thing blocking saving
-// (`issues`), then how it fits. Keys while it has focus (a host gives it
-// with takeFocus()): Ctrl+Z, Ctrl+Shift+Z (Ctrl+Y); with a selection,
+// right undo / redo before Save and Discard; under it the first thing
+// blocking saving (`issues`), else how it fits. Keys while it has focus
+// (a host gives it with takeFocus()): Ctrl+Z, Ctrl+Shift+Z (Ctrl+Y); with a selection,
 // arrows move it, Shift+arrows resize a single module, Delete removes it,
 // Escape deselects it. Geometry is scaled by hand (not Item.scale) so text
 // and controls stay crisp.
@@ -55,8 +54,8 @@ WorkArea {
   property bool fitWarning: false
   // A link beside it (EditTarget.fitLink), or null
   property var fitLink: null
-  // What blocks saving (IssueList's shape): the first shows in the hint's
-  // line, one line, whether or not there are modules to edit (the host lists
+  // What blocks saving (IssueList's shape): the first shows on the status
+  // line, in place of the fit line, one line, whether or not there are modules to edit (the host lists
   // them all elsewhere: the Layouts settings sheet)
   property var issues: []
   // A menu's lattice along its edge ({ from, to } in units from the
@@ -181,8 +180,6 @@ WorkArea {
   anchors.fill: parent
   count: root.editable ? root.list.length : -1
   help: I18n.tr("Drag a module to move it, an edge or corner to resize it, a box on the background to select several (Shift adds). Arrows move the selection, Shift+arrows resize a single module, Delete removes it, Escape deselects, Ctrl+Z undoes.")
-  hintWhenIdle: root.editable && root.issues.length === 0 ? I18n.tr("Drag to move · drag an edge to resize · click to edit") : ""
-  idle: root.editable && root.dragLayer.editor.selected < 0 && root.dragLayer.editor.group.length === 0
 
   undoRedo: UndoRedoButtons {
     visible: root.editable && root.showUndo
@@ -192,7 +189,7 @@ WorkArea {
     onRedo: root.dragLayer.editor.redo()
   }
 
-  // The first issue, then how it fits
+  // The first issue while there is one, else how it fits
   status: ColumnLayout {
     visible: root.editable && root.fitText !== "" || root.issues.length > 0
     Layout.fillWidth: true
@@ -206,7 +203,7 @@ WorkArea {
     }
 
     RowLayout {
-      visible: root.editable && root.fitText !== ""
+      visible: root.editable && root.fitText !== "" && root.issues.length === 0
       Layout.fillWidth: true
       spacing: Widget.spacing
 

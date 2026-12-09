@@ -264,7 +264,6 @@ GridDragLayer {
       showUndo: false
       showMargins: false
       showSettings: true
-      statusLines: 2
       onSettingsRequested: index => {
         CustomWidgetsManager.page.openInspector("element");
         inspectorHost.focusSheet();

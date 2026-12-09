@@ -6,10 +6,9 @@ import qs.components.reusable
 import qs.components.content.base
 
 // An editor's work surface: a box (`surface`, none with `embedded`, set
-// only where this is its pane's only main content) with a header, an
-// the hint and status under it (`hintWhenIdle` while `idle`, then the
-// `status` rows; `statusLines` gives them a fixed room, `statusRoom` tall, in
-// which the hint keeps its line) and a sunken well holding the work (children). The
+// only where this is its pane's only main content) with a header, the
+// status under it (`status` rows; `statusLines` gives them a fixed room,
+// `statusRoom` tall) and a sunken well holding the work (children). The
 // header's tools sit at the right in a fixed order: `undoRedo`, `tools`, then
 // Save and Discard (`showActions`, `dirty`, `canSave`; signals `save` and `reset`).
 // An embedded work area with no `title` draws no header at all.
@@ -32,16 +31,12 @@ Surface {
   // Controls just after the title, within `extrasRoom`
   property alias extras: header.extras
   readonly property alias extrasRoom: header.extrasRoom
-  // Rows under the hint (fit, nudge, crowded widgets); each elides its own text
+  // Rows under the header (fit, nudge, crowded widgets); each elides its own text
   property alias status: statusRow.data
-  // Shown above the status while `idle`
-  property string hintWhenIdle: ""
-  property bool idle: false
-  // While above 0, the hint and the status take exactly this many caption
-  // lines, shown or not: the hint elided to one line, anything past the
-  // room cut (a status row elides its own text), so the well never moves
-  // as they come and go (as PreviewTile.captionLines). 0: they take what
-  // they need
+  // While above 0, the status rows take exactly this many caption lines,
+  // shown or not: anything past the room cut (a status row elides its own
+  // text), so the well never moves as they come and go (as
+  // PreviewTile.captionLines). 0: they take what they need
   property int statusLines: 0
   // That room's height, px: `statusLines` caption lines; a host whose rows
   // aren't text lines sets it
@@ -114,7 +109,7 @@ Surface {
       id: statusBox
       Layout.fillWidth: true
       Layout.preferredHeight: root.statusLines > 0 ? root.statusRoom : statusColumn.implicitHeight
-      Layout.bottomMargin: root.statusLines > 0 || root.idle && root.hintWhenIdle !== "" || statusRow.visibleChildren.length > 0 ? 0 : -Widget.spacing
+      Layout.bottomMargin: root.statusLines > 0 || statusRow.visibleChildren.length > 0 ? 0 : -Widget.spacing
       clip: root.statusLines > 0
 
       ColumnLayout {
@@ -124,21 +119,9 @@ Surface {
         anchors.top: parent.top
         spacing: 0
 
-        StyledText {
-          id: hint
-          visible: root.hintWhenIdle !== "" && (root.idle || root.statusLines > 0)
-          // With a fixed room it keeps its line while not idle, blank: the rows under it stay put
-          opacity: root.idle ? 1 : 0
-          Layout.fillWidth: true
-          role: "caption"
-          tone: "muted"
-          overflow: root.statusLines > 0 ? "line" : "wrap"
-          text: root.hintWhenIdle
-        }
         RowLayout {
           id: statusRow
           Layout.fillWidth: true
-          Layout.topMargin: hint.visible && statusRow.visibleChildren.length > 0 ? Widget.spacing / 2 : 0
           spacing: Widget.spacing
         }
       }

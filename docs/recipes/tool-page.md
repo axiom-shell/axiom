@@ -51,7 +51,7 @@ The steps are the list-pane shape's. For an entry page, build the home, detail a
 - One left edge: nothing in `pinned`, the body or `footer` sets a side margin of its own.
 - `ToolPane`'s own children go through its default slot; never add one to `headerExtras` or `bodyContent` by hand.
 - Empty states differ by words and action, not only by icon: `"none"` (the page's icon, "No … yet", how to add), `"select"` ("Select a … to edit it") and `"results"` ("Nothing matches", Clear).
-- With a `WorkArea` the inspector is hidden while nothing is selected, the status line carrying the instruction; pane geometry is in whole pixels.
+- With a `WorkArea` the inspector is hidden while nothing is selected, the status line carrying the selection's state (fit, issues); the instruction is the ⓘ help; pane geometry is in whole pixels.
 - A hidden child of a hidden parent reads as hidden: decide a pinned or filter row's visibility from its own condition, not from `visibleChildren` of what it sits in.
 
 ## Check it
