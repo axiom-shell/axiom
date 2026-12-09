@@ -30,6 +30,9 @@ QtObject {
     })
   // The surface of the menu box the grid is edited for (GridCanvas.box), or null
   property var box: null
+  // The card, gap and content zoom in px where the grid really shows
+  // (GridCanvas.realGrid: { unit, gap, zoom }), or null
+  property var realGrid: null
   // The fill `box` is drawn in
   property color boxColor: "transparent"
   // Where the screen is drawn (GridCanvas.backdropBox: a box in grid units),

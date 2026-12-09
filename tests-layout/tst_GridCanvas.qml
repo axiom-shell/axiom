@@ -302,4 +302,94 @@ TestCase {
     waitForRendering(layer);
     holds("idle again");
   }
+
+  // The unit under the area point (x, y), as the canvas draws it now
+  function unitAt(canvas, x, y) {
+    return Qt.point((x - canvas.fit.originX) / canvas.fit.step, (y - canvas.fit.originY) / canvas.fit.step);
+  }
+
+  // The canvas's area origin in the layer (it sits under the header): the
+  // canvas's own coordinates of a place's rect, less the rect in the area
+  function areaOrigin(layer) {
+    const place = {
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1
+    };
+    layer.canvas.modules = [
+      {
+        "type": "Clock",
+        "place": place
+      }
+    ];
+    const r = layer.canvas.tileRect(0);
+    const at = layer.canvas.rectFor(place);
+    layer.canvas.modules = [];
+    return layer.canvas.mapToItem(layer, r.x - at.x, r.y - at.y);
+  }
+
+  // One wheel notch zooms by 1.1 and keeps the unit under the pointer there
+  function test_wheel_zooms_at_the_pointer() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    const o = root.areaOrigin(layer);
+    const x = Math.round(o.x) + 150;
+    const y = Math.round(o.y) + 100;
+    const before = root.unitAt(layer.canvas, 150, 100);
+    mouseWheel(layer, x, y, 0, 120);
+    fuzzyCompare(layer.editor.viewZoom, 1.1, 0.0001);
+    const after = root.unitAt(layer.canvas, 150, 100);
+    fuzzyCompare(after.x, before.x, 0.0001);
+    fuzzyCompare(after.y, before.y, 0.0001);
+  }
+
+  // The middle button drags the view: the content follows the pointer
+  function test_middle_drag_pans() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    const step = layer.canvas.fit.step;
+    mousePress(layer, 200, 100, Qt.MiddleButton);
+    mouseMove(layer, 260, 130, 10, Qt.MiddleButton);
+    mouseRelease(layer, 260, 130, Qt.MiddleButton);
+    fuzzyCompare(layer.editor.viewPan.x, -60 / step, 0.0001);
+    fuzzyCompare(layer.editor.viewPan.y, -30 / step, 0.0001);
+  }
+
+  // Space held, a left drag pans, and neither the selection nor the marquee moves
+  function test_space_left_drag_pans_and_selects_nothing() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    layer.editor.select(3);
+    layer.canvas.takeFocus();
+    const step = layer.canvas.fit.step;
+    keyPress(Qt.Key_Space);
+    verify(layer.canvas.spaceHeld);
+    mousePress(layer, 200, 100, Qt.LeftButton);
+    mouseMove(layer, 250, 100, 10, Qt.LeftButton);
+    mouseRelease(layer, 250, 100, Qt.LeftButton);
+    keyRelease(Qt.Key_Space);
+    verify(!layer.canvas.spaceHeld);
+    fuzzyCompare(layer.editor.viewPan.x, -50 / step, 0.0001);
+    compare(layer.editor.selected, 3);
+    compare(layer.editor.group.length, 0);
+  }
+
+  // Ctrl+0 puts the view back on the frame; Ctrl+1 without a real grid changes nothing
+  function test_ctrl_0_fits_and_ctrl_1_needs_a_real_grid() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    layer.editor.placeView({
+      "x": 3,
+      "y": 2
+    }, 1.5);
+    layer.canvas.takeFocus();
+    keyClick(Qt.Key_1, Qt.ControlModifier);
+    compare(layer.editor.viewZoom, 1.5);
+    compare(layer.editor.viewPan.x, 3);
+    keyClick(Qt.Key_0, Qt.ControlModifier);
+    compare(layer.editor.viewZoom, 1);
+    compare(layer.editor.viewPan.x, 0);
+    compare(layer.editor.viewPan.y, 0);
+  }
 }

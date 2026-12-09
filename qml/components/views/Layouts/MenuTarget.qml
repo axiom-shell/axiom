@@ -61,14 +61,24 @@ EditTarget {
       "h": Math.max(start.rows, 4)
     }, root.editor.viewShift);
   }
+  // Where the grid really shows: its card, gap and content zoom on its screen
+  realGrid: {
+    if (!root.menu)
+      return null;
+    const layout = MenusConfig.layoutOf(root.menu, root.screen);
+    return {
+      "unit": layout.unit,
+      "gap": layout.gap,
+      "zoom": layout.zoom
+    };
+  }
   // A free menu's own box round its modules as they are now, in units (the
   // real one's padding past them): a flat surface, none while tiled
   box: {
     if (!root.free || !root.menu || MenusConfig.tiledOf(root.menu))
       return null;
-    const layout = MenusConfig.layoutOf(root.menu);
     const bounds = GridPlacement.bounds(root.menu.layout.modules);
-    const pad = MenuManager.frameOf(root.menu).after / GridPlacement.stepOf(layout.unit, layout.gap);
+    const pad = MenuManager.frameOf(root.menu).after / GridPlacement.stepOf(root.realGrid.unit, root.realGrid.gap);
     return {
       "x": -pad,
       "y": -pad,

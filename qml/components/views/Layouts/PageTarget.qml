@@ -31,6 +31,8 @@ EditTarget {
     "w": Math.max(root.editor.startBounds.cols, 8),
     "h": Math.max(root.editor.startBounds.rows, 4)
   }, root.editor.viewShift)
+  // Where it really shows: the primary monitor's overlay
+  realGrid: root.view ? OverlayManager.pageGridOf(root.view) : null
   // The page colour, as drawn, behind it (not dimmed)
   backdropBox: root.fitBox
   backdrop: Component {

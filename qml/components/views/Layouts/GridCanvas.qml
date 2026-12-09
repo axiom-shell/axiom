@@ -24,8 +24,10 @@ import qs.components.views.base
 // A WorkArea: the icon, title and count in its header, then at its
 // right undo / redo before Save and Discard; under it the first thing
 // blocking saving (`issues`), else how it fits. Keys while it has focus
-// (a host gives it with takeFocus()): Ctrl+Z, Ctrl+Shift+Z (Ctrl+Y); with a
-// selection,
+// (a host gives it with takeFocus()): Ctrl+Z, Ctrl+Shift+Z (Ctrl+Y), Ctrl+0
+// (fit the frame), Ctrl+1 (real size, where the grid really shows:
+// `realGrid`), Space held with a left drag pans (as the middle button does;
+// never while a module is carried or resized); with a selection,
 // arrows move it, Shift+arrows resize a single module, Delete removes it,
 // Escape deselects it. Geometry is scaled by hand (not Item.scale) so text
 // and controls stay crisp.
@@ -128,6 +130,9 @@ WorkArea {
   readonly property var list: root.editable ? root.modules : []
   readonly property var bounds: GridPlacement.bounds(root.underlay.length > 0 ? root.list.concat(root.underlay) : root.list)
 
+  // Whether Space is held with the canvas focused: a left drag then pans
+  property bool spaceHeld: false
+
   // Gives the canvas its keys (its `area` holds them): for a host handing focus back
   function takeFocus() {
     area.forceActiveFocus();
@@ -149,15 +154,16 @@ WorkArea {
   // The grid drawn, scaled to fit the frame in the area from the default
   // card size, at the editor's pan and zoom (geometry is scaled by hand:
   // GridPlacement.canvasView)
-  readonly property var fit: GridPlacement.canvasView({
-    "fitBox": root.fitBox,
-    "pan": root.dragLayer.editor.viewPan,
-    "zoom": root.dragLayer.editor.viewZoom,
-    "margin": root.fitMargin,
-    "width": area.width,
-    "height": area.height,
-    "maxScale": 0.6
-  })
+  readonly property var viewInput: ({
+      "fitBox": root.fitBox,
+      "pan": root.dragLayer.editor.viewPan,
+      "zoom": root.dragLayer.editor.viewZoom,
+      "margin": root.fitMargin,
+      "width": area.width,
+      "height": area.height,
+      "maxScale": 0.6
+    })
+  readonly property var fit: GridPlacement.canvasView(root.viewInput)
   // The units the area shows, and how many a lattice square spans
   readonly property var extent: GridPlacement.canvasExtent(root.fit, area.width, area.height)
   readonly property real step: root.fit.step
@@ -224,7 +230,7 @@ WorkArea {
 
   anchors.fill: parent
   count: root.editable ? root.list.length : -1
-  help: I18n.tr("Drag a module to move it, an edge or corner to resize it, a box on the background to select several (Shift adds). Arrows move the selection, Shift+arrows resize a single module, Delete removes it, Escape deselects, Ctrl+Z undoes.")
+  help: I18n.tr("Drag a module to move it, an edge or corner to resize it, a box on the background to select several (Shift adds). Arrows move the selection, Shift+arrows resize a single module, Delete removes it, Escape deselects, Ctrl+Z undoes. Scroll to zoom, drag with the middle button or Space to pan, Ctrl+0 fits, Ctrl+1 shows real size.")
 
   undoRedo: UndoRedoButtons {
     visible: root.editable && root.showUndo
@@ -283,6 +289,30 @@ WorkArea {
       const shift = (event.modifiers & Qt.ShiftModifier) !== 0;
       if (!root.editable)
         return;
+      if (event.key === Qt.Key_Space && !ctrl && root.dragLayer.dragging === null && !root.dragLayer.landingPlace) {
+        root.spaceHeld = true;
+        event.accepted = true;
+        return;
+      }
+      if (ctrl && event.key === Qt.Key_0) {
+        editor.placeView({
+          "x": 0,
+          "y": 0
+        }, 1);
+        event.accepted = true;
+        return;
+      }
+      if (ctrl && event.key === Qt.Key_1) {
+        if (root.realGrid) {
+          const whole = GridPlacement.canvasView(Object.assign({}, root.viewInput, {
+            "zoom": 1
+          }));
+          const view = GridPlacement.canvasZoomAt(root.viewInput, area.width / 2, area.height / 2, GridPlacement.canvasRealZoom(whole, root.realStep));
+          editor.placeView(view.pan, view.zoom);
+        }
+        event.accepted = true;
+        return;
+      }
       if (ctrl && event.key === Qt.Key_Z) {
         if (shift)
           editor.redo();
@@ -318,6 +348,17 @@ WorkArea {
         return;
       }
       event.accepted = true;
+    }
+
+    Keys.onReleased: event => {
+      if (event.key === Qt.Key_Space && !event.isAutoRepeat) {
+        root.spaceHeld = false;
+        event.accepted = true;
+      }
+    }
+    onActiveFocusChanged: {
+      if (!area.activeFocus)
+        root.spaceHeld = false;
     }
 
     Connections {
@@ -832,6 +873,47 @@ WorkArea {
       anchors.bottomMargin: Widget.padding
       dragLayer: root.dragLayer
       active: root.dragLayer.carryingRemovable
+    }
+
+    // The wheel zooms at the pointer; the middle button, or the left with
+    // Space held, drags the canvas (over everything, so no module starts a drag)
+    // not Pressable: a drag and the wheel, not a click; a left press without Space passes to what is under it
+    MouseArea {
+      id: panArea
+      anchors.fill: parent
+      z: 7
+      enabled: root.editable
+      acceptedButtons: Qt.MiddleButton | Qt.LeftButton
+      preventStealing: true
+      property point lastPoint: Qt.point(0, 0)
+
+      onPressed: mouse => {
+        if (mouse.button === Qt.LeftButton && !root.spaceHeld) {
+          mouse.accepted = false;
+          return;
+        }
+        area.forceActiveFocus();
+        panArea.lastPoint = Qt.point(mouse.x, mouse.y);
+      }
+      onPositionChanged: mouse => {
+        const editor = root.dragLayer.editor;
+        editor.placeView(GridPlacement.canvasPanned(editor.viewPan, root.fit, mouse.x - panArea.lastPoint.x, mouse.y - panArea.lastPoint.y), editor.viewZoom);
+        panArea.lastPoint = Qt.point(mouse.x, mouse.y);
+      }
+      onWheel: wheel => {
+        const editor = root.dragLayer.editor;
+        const view = GridPlacement.canvasZoomAt(root.viewInput, wheel.x, wheel.y, editor.viewZoom * Math.pow(1.1, wheel.angleDelta.y / 120));
+        editor.placeView(view.pan, view.zoom);
+      }
+    }
+
+    // The hand while panning or while Space makes a drag pan
+    MouseArea {
+      anchors.fill: parent
+      z: 7
+      enabled: root.spaceHeld || panArea.pressed
+      acceptedButtons: Qt.NoButton
+      cursorShape: panArea.pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
     }
 
     // The box being dragged to select modules

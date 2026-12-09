@@ -50,6 +50,13 @@ EditTarget {
   // don't fit it at their Card size (the units they are drawn in), else the
   // frame itself. The frame and the modules never follow it
   backdropBox: root.screenEditor.shrunk && root.screenEditor.screen ? GridPlacement.layoutScreenBox(root.screenEditor.arrangement, root.screenEditor.insets, root.screenEditor.screen.width, root.screenEditor.screen.height) : root.fitBox
+  // The arranged grid, unstretched: the card, gap and content zoom the
+  // screen really shows
+  realGrid: root.screenEditor.arrangement ? ({
+      "unit": root.screenEditor.arrangement.unit,
+      "gap": root.screenEditor.arrangement.gap,
+      "zoom": root.screenEditor.arrangement.zoom
+    }) : null
   // The layout's background (OverlayConfig.screenBackground: its source,
   // colour, blur and Dim, in fractions)
   readonly property var layoutBackground: OverlayConfig.screenBackground(root.layout)

@@ -36,6 +36,10 @@
     "rules": ["getter-pairs"],
     "reason": "a tile's rect read by its id: `Of` reads an attribute, as the rule says; the noun's `For` half (`GridCanvas.rectFor`, `MonitorManager.rectFor`) is the misnamed one"
   },
+  "OverlayManager._layoutOn": {
+    "rules": ["getter-pairs"],
+    "reason": "a page's layout on a screen, by its name: `On` names a screen, as the rule says (zoneOn, requestOn); the noun's `Of` and `For` halves (MenusConfig.layoutOf, OverlayConfig/PopoutsConfig/DesktopConfig.layoutFor) are baselined and are the misnamed ones"
+  },
   "OverlayManager._moduleDraftsDirty": {
     "rules": ["retired"],
     "reason": "reads the layouts editor's drafts' `isDirty`, the name `ConfigDraft` and every draft owner still give it; the rename to `dirty` fixes the read, and this entry then waives nothing and fails"

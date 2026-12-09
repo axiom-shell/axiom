@@ -68,6 +68,7 @@ GridDragLayer {
       fitBox: root.target.fitBox
       screenBox: root.target.screenBox
       box: root.target.box
+      realGrid: root.target.realGrid
       boxColor: root.target.boxColor
       backdropBox: root.target.backdropBox
       backdrop: root.target.backdrop
