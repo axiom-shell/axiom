@@ -90,7 +90,7 @@ Item {
     takesInput: !root.docked
     shadowed: !root.docked
     outlined: true
-    radius: root.docked ? Style.radius : Style.radiusOuter
+    radius: Style.radius
     scrollKey: root.scrollKey
     width: root.docked ? root.width : Math.min(root.maxWidth, root.width - Widget.spacing * 2)
     height: root.docked ? root.height : Math.min(root.maxHeight, box.fullHeight)

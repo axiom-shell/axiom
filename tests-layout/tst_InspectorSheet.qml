@@ -557,6 +557,13 @@ TestCase {
     compare(b.radius, Style.radius);
   }
 
+  function test_floating_card_uses_the_in_window_radius() {
+    const sheet = makeSheet({
+      "anchorRect": Qt.rect(100, 100, 40, 40)
+    });
+    compare(root.box(sheet).radius, Style.radius);
+  }
+
   function test_docked_has_no_close_and_passes_escape_on() {
     const sheet = makeSheet({
       "docked": true

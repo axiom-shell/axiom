@@ -48,7 +48,7 @@ Item {
         solid: true
         takesInput: true
         shadowed: true
-        radius: Style.radiusOuter
+        radius: Style.radius
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.margins: Widget.spacing
