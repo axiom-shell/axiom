@@ -1021,58 +1021,25 @@ QtObject {
 
   // -- The layouts editor's canvas --
 
-  // The grid the editor draws for modules reaching `bounds`: `lead` units
-  // before them and `trail` after (at least 8 × 4 units), or with a screen
-  // (`screenBox`, from screenBox) reaching one unit past it all round.
-  // { leadCols, leadRows (units before 0, 0), cols, rows (in all), view
-  // (what canvasFit fits: { x, y, width, height } in units from 0, 0) }. The view
-  // of a screen is the screen (and any grid past it) and a unit round it,
-  // in fractions of a unit, so it stays put while the modules move on it.
-  function canvasExtent(bounds, screenBox, lead, trail) {
-    if (!screenBox) {
-      const cols = lead + Math.max(bounds.cols, 8) + trail;
-      const rows = lead + Math.max(bounds.rows, 4) + trail;
+  // The view a schematic of the modules reaching `bounds` fits (canvasFit):
+  // one unit round them (at least one unit of grid), so they sit centred;
+  // with a screen (`screenBox`, from screenBox), the screen (and any grid
+  // past it) and a unit round it, in fractions of a unit, so it stays put
+  // while the modules move on it.
+  // { view: { x, y, width, height } in units from 0, 0 }
+  function schematicExtent(bounds, screenBox) {
+    if (screenBox) {
+      const x = Math.min(screenBox.x - 1, -1);
+      const y = Math.min(screenBox.y - 1, -1);
       return {
-        "leadCols": lead,
-        "leadRows": lead,
-        "cols": cols,
-        "rows": rows,
         "view": {
-          "x": -lead,
-          "y": -lead,
-          "width": cols,
-          "height": rows
+          "x": x,
+          "y": y,
+          "width": Math.max(screenBox.x + screenBox.w + 1, bounds.cols + 1) - x,
+          "height": Math.max(screenBox.y + screenBox.h + 1, bounds.rows + 1) - y
         }
       };
     }
-    // A hair under, so a side exactly on a unit doesn't add one
-    const leadCols = Math.max(0, Math.ceil(-screenBox.x - 0.001)) + 1;
-    const leadRows = Math.max(0, Math.ceil(-screenBox.y - 0.001)) + 1;
-    const x = Math.min(screenBox.x - 1, -1);
-    const y = Math.min(screenBox.y - 1, -1);
-    return {
-      "leadCols": leadCols,
-      "leadRows": leadRows,
-      "cols": leadCols + Math.max(bounds.cols, Math.ceil(screenBox.x + screenBox.w - 0.001)) + 1,
-      "rows": leadRows + Math.max(bounds.rows, Math.ceil(screenBox.y + screenBox.h - 0.001)) + 1,
-      "view": {
-        "x": x,
-        "y": y,
-        "width": Math.max(screenBox.x + screenBox.w + 1, bounds.cols + 1) - x,
-        "height": Math.max(screenBox.y + screenBox.h + 1, bounds.rows + 1) - y
-      }
-    };
-  }
-
-  // The view a schematic of the modules reaching `bounds` fits (canvasFit):
-  // one unit round them (at least one unit of grid), so they sit centred;
-  // with a screen (`screenBox`), canvasExtent's view of it.
-  // { view: { x, y, width, height } in units from 0, 0 }
-  function schematicExtent(bounds, screenBox) {
-    if (screenBox)
-      return {
-        "view": root.canvasExtent(bounds, screenBox, 1, 3).view
-      };
     return {
       "view": {
         "x": -1,
@@ -1083,7 +1050,7 @@ QtObject {
     };
   }
 
-  // The view of that grid (canvasExtent) drawn centred in an area `width`
+  // The view of that grid (schematicExtent) drawn centred in an area `width`
   // × `height` px, scaled from cardUnit to fit (at most
   // `maxScale`): { scale, step (a unit and the gap after it), gap,
   // unitSize, originX, originY (where unit 0, 0 sits) }
@@ -1091,7 +1058,13 @@ QtObject {
     const view = extent.view;
     const refStep = root.stepOf(root.cardUnit);
     const scale = Math.max(0.05, Math.min(maxScale, width / (view.width * refStep), height / (view.height * refStep)));
-    const step = refStep * scale;
+    return root._viewFit(view, width, height, scale);
+  }
+
+  // A view ({ x, y, width, height } in units) centred in an area `width` ×
+  // `height` px at `scale` (1 = cardUnit): canvasFit's result
+  function _viewFit(view, width, height, scale) {
+    const step = root.stepOf(root.cardUnit) * scale;
     const gap = root.cardSpacing * scale;
     return {
       "scale": scale,
@@ -1100,6 +1073,98 @@ QtObject {
       "unitSize": step - gap,
       "originX": (width - view.width * step + gap) / 2 - view.x * step,
       "originY": (height - view.height * step + gap) / 2 - view.y * step
+    };
+  }
+
+  // The canvas's fit of `input`: { fitBox ({ x, y, w, h } units, the
+  // frame), pan ({ x, y } units), zoom (1 = the fit; unbounded), margin
+  // (units round the frame), width, height (the area, px), maxScale (the
+  // fit's most) }. Centred on the frame's centre moved by `pan`, scaled by
+  // `zoom`: canvasFit's shape. Only the frame enters, never the modules,
+  // so an edit never moves it. The resulting scale (1 = cardUnit) is held
+  // to [0.05, 2], not the zoom.
+  function canvasView(input) {
+    const whole = {
+      "x": input.fitBox.x - input.margin,
+      "y": input.fitBox.y - input.margin,
+      "width": input.fitBox.w + input.margin * 2,
+      "height": input.fitBox.h + input.margin * 2
+    };
+    const refStep = root.stepOf(root.cardUnit);
+    const base = Math.max(0.05, Math.min(input.maxScale, input.width / (whole.width * refStep), input.height / (whole.height * refStep)));
+    const scale = Math.max(0.05, Math.min(2, base * input.zoom));
+    return root._viewFit({
+      "x": whole.x + input.pan.x,
+      "y": whole.y + input.pan.y,
+      "width": whole.width,
+      "height": whole.height
+    }, input.width, input.height, scale);
+  }
+
+  // The units an area `width` × `height` px shows on a canvas (`fit`): the
+  // lattice to draw. { leadCols, leadRows (units before 0, 0; negative when
+  // 0, 0 is off the area), cols, rows (in all) }
+  function canvasExtent(fit, width, height) {
+    // A unit shows while any of it is in the area
+    const firstCol = Math.floor((-fit.originX - fit.unitSize) / fit.step) + 1;
+    const firstRow = Math.floor((-fit.originY - fit.unitSize) / fit.step) + 1;
+    const lastCol = Math.ceil((width - fit.originX) / fit.step) - 1;
+    const lastRow = Math.ceil((height - fit.originY) / fit.step) - 1;
+    return {
+      "leadCols": -firstCol,
+      "leadRows": -firstRow,
+      "cols": lastCol - firstCol + 1,
+      "rows": lastRow - firstRow + 1
+    };
+  }
+
+  // The fewest px a lattice square is drawn at: a smaller one draws as noise
+  // and costs a square for each unit shown
+  readonly property int latticeFloor: 24
+
+  // How many units a lattice square spans each way at a unit `step` px
+  // (canvasFit's): the smallest power of two (1, 2, 4, …) whose square is
+  // at least latticeFloor px
+  function latticeStride(step) {
+    let n = 1;
+    while (step > 0 && n * step < root.latticeFloor)
+      n *= 2;
+    return n;
+  }
+
+  // A box ({ x, y, w, h } in units) as normalize's `shift` ({ x, y }, what
+  // it took off the places) leaves it: moved the way the places moved
+  function shiftedBox(box, shift) {
+    return Object.assign({}, box, {
+      "x": box.x - shift.x,
+      "y": box.y - shift.y
+    });
+  }
+
+  // A `cols` × `rows` box (units) centered on the modules' `bounds` (from
+  // bounds)
+  function centeredBox(bounds, cols, rows) {
+    return {
+      "x": (bounds.cols - cols) / 2,
+      "y": (bounds.rows - rows) / 2,
+      "w": cols,
+      "h": rows
+    };
+  }
+
+  // A screen layout's whole screen (`screenWidth` × `screenHeight` px) in
+  // grid units from the grid's origin, its sides midway in the gaps (as
+  // screenBox's): the grid is `arrangement`'s (from screenArrangement:
+  // unit, gap, margin px all round) inside `insets` ({ left, top, right,
+  // bottom } px), at one unit size each way. { x, y, w, h }
+  function layoutScreenBox(arrangement, insets, screenWidth, screenHeight) {
+    const step = root.stepOf(arrangement.unit, arrangement.gap);
+    const half = arrangement.gap / 2;
+    return {
+      "x": (half - insets.left - arrangement.margin) / step,
+      "y": (half - insets.top - arrangement.margin) / step,
+      "w": screenWidth / step,
+      "h": screenHeight / step
     };
   }
 

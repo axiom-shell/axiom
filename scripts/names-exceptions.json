@@ -35,5 +35,13 @@
   "OverlayManager._moduleDraftsDirty": {
     "rules": ["retired"],
     "reason": "reads the layouts editor's drafts' `isDirty`, the name `ConfigDraft` and every draft owner still give it; the rename to `dirty` fixes the read, and this entry then waives nothing and fails"
+  },
+  "GridPlacement.centeredBox": {
+    "rules": ["object-keys"],
+    "reason": "returns a box in grid units, the { x, y, w, h } shape of a place (GridPlace w, h) and of screenBox, which canvasScreenRect and canvasView read; a { width, height } box would be a second shape for one concept"
+  },
+  "GridPlacement.layoutScreenBox": {
+    "rules": ["object-keys"],
+    "reason": "returns a screen box in grid units, screenBox's { x, y, w, h } shape, read by canvasScreenRect and canvasView beside screenBox's own"
   }
 }

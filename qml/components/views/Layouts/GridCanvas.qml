@@ -110,13 +110,11 @@ WorkArea {
   // The axis the menu's edge runs along (a side menu's rows, else columns)
   readonly property bool alongRows: root.edge === "left" || root.edge === "right"
   readonly property bool hasScreen: root.screenBox !== null && root.screenBox !== undefined
-  // The grid drawn: a unit of room before the modules and three after
-  // (to make space left of / above them, and to grow them right / down),
-  // or one unit past the screen all round (GridPlacement.canvasExtent)
-  readonly property var extent: GridPlacement.canvasExtent(root.bounds, root.hasScreen ? root.screenBox : null, 1, 3)
-  // Its scale to fit the area, from the default card size; geometry is
-  // scaled by hand (GridPlacement.canvasFit)
-  readonly property var fit: GridPlacement.canvasFit(root.extent, area.width, area.height, 0.6)
+  // The grid drawn, scaled to fit the area from the default card size
+  // (geometry is scaled by hand: GridPlacement.canvasFit)
+  readonly property var fit: GridPlacement.canvasFit(GridPlacement.schematicExtent(root.bounds, root.hasScreen ? root.screenBox : null), area.width, area.height, 0.6)
+  // The units the area shows, and how many a lattice square spans
+  readonly property var extent: GridPlacement.canvasExtent(root.fit, area.width, area.height)
   readonly property real step: root.fit.step
   readonly property real gap: root.fit.gap
   readonly property real unitSize: root.fit.unitSize
@@ -368,13 +366,13 @@ WorkArea {
       Component.onDestruction: root.dragLayer.unregisterTarget(gridTarget)
     }
 
-    // The unit lattice, one square per grid unit: stronger inside the
-    // modules' bounds. One Canvas, as there can be hundreds of squares.
+    // The unit lattice, one square per grid unit (per `latticeStride` units when
+    // they'd draw too small): stronger inside the modules' bounds. One Canvas, as there can be hundreds of squares.
     Canvas {
       id: lattice
       anchors.fill: parent
       visible: root.editable
-      readonly property string paintKey: [root.extent.cols, root.extent.rows, root.step, root.fit.originX, root.fit.originY, root.bounds.cols, root.bounds.rows, root.screenRect.x, root.screenRect.y, root.screenRect.width, root.screenRect.height, root.cellRadius, JSON.stringify(root.latticeSpan), width, height, Style.revision].join(",")
+      readonly property string paintKey: [root.extent.leadCols, root.extent.leadRows, root.extent.cols, root.extent.rows, root.step, root.fit.originX, root.fit.originY, root.bounds.cols, root.bounds.rows, root.screenRect.x, root.screenRect.y, root.screenRect.width, root.screenRect.height, root.cellRadius, JSON.stringify(root.latticeSpan), width, height, Style.revision].join(",")
       onPaintKeyChanged: lattice.requestPaint()
       onPaint: {
         const ctx = lattice.getContext("2d");
@@ -384,17 +382,25 @@ WorkArea {
         ctx.fillStyle = Style.warning;
         const radius = root.cellRadius;
         const extent = root.extent;
-        for (let row = -extent.leadRows; row < extent.rows - extent.leadRows; row++) {
-          for (let col = -extent.leadCols; col < extent.cols - extent.leadCols; col++) {
-            const inside = col >= 0 && row >= 0 && col < root.bounds.cols && row < root.bounds.rows;
+        const n = GridPlacement.latticeStride(root.step);
+        // A square spans n units, from a multiple of n, so they stay put on a pan
+        const firstCol = Math.floor(-extent.leadCols / n) * n;
+        const firstRow = Math.floor(-extent.leadRows / n) * n;
+        const size = n * root.step - root.gap;
+        for (let row = firstRow; row < extent.rows - extent.leadRows; row += n) {
+          for (let col = firstCol; col < extent.cols - extent.leadCols; col += n) {
+            // The square's centre, in units
+            const midCol = col + n / 2;
+            const midRow = row + n / 2;
+            const inside = midCol >= 0 && midRow >= 0 && midCol < root.bounds.cols && midRow < root.bounds.rows;
             const box = root.screenBox;
-            const along = root.alongRows ? row : col;
+            const along = Math.floor(root.alongRows ? midRow : midCol);
             const span = root.latticeSpan;
-            const past = root.hasScreen && (col + 0.5 < box.x || col + 0.5 > box.x + box.w || row + 0.5 < box.y || row + 0.5 > box.y + box.h) || (span !== null && (along < span.from || along > span.to));
+            const past = root.hasScreen && (midCol < box.x || midCol > box.x + box.w || midRow < box.y || midRow > box.y + box.h) || (span !== null && (along < span.from || along > span.to));
             const x = Math.round(root.fit.originX + col * root.step) + 0.5;
             const y = Math.round(root.fit.originY + row * root.step) + 0.5;
             ctx.beginPath();
-            ctx.roundedRect(x, y, root.unitSize - 1, root.unitSize - 1, radius, radius);
+            ctx.roundedRect(x, y, size - 1, size - 1, radius, radius);
             if (past) {
               ctx.globalAlpha = 0.08;
               ctx.fill();

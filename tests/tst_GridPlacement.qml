@@ -941,27 +941,205 @@ TestCase {
     compare(GridPlacement.menuModules(menu("strip", "content", "left", [])), [], "none");
   }
 
-  function test_canvas_extent() {
-    const bounds = {
-      "cols": 2,
-      "rows": 6
-    };
-    const free = GridPlacement.canvasExtent(bounds, null, 1, 3);
-    compare([free.leadCols, free.leadRows, free.cols, free.rows], [1, 1, 12, 10], "at least 8 × 4, plus lead and trail");
-    const onScreen = GridPlacement.canvasExtent(bounds, {
-      "x": -0.5,
-      "y": -2,
-      "w": 10,
+  function test_canvas_view() {
+    const box = {
+      "x": 0,
+      "y": 0,
+      "w": 8,
       "h": 4
-    }, 1, 3);
-    // One unit past the screen all round; a side exactly on a unit adds none
-    compare([onScreen.leadCols, onScreen.leadRows, onScreen.cols, onScreen.rows], [2, 3, 13, 10]);
-    compare(r4({
-      "x": onScreen.view.x,
-      "y": onScreen.view.y,
-      "width": onScreen.view.width,
-      "height": onScreen.view.height
-    }), [-1.5, -3, 12, 10], "the view: the screen (and the grid below it) and a unit round, in fractions");
+    };
+    const view = GridPlacement.canvasFit({
+      "view": {
+        "x": -1,
+        "y": -1,
+        "width": 10,
+        "height": 6
+      }
+    }, 650, 390, 0.6);
+    compare(GridPlacement.canvasView({
+      "fitBox": box,
+      "pan": {
+        "x": 0,
+        "y": 0
+      },
+      "zoom": 1,
+      "margin": 1,
+      "width": 650,
+      "height": 390,
+      "maxScale": 0.6
+    }), view, "no pan, zoom 1: canvasFit of the frame and a unit round");
+    const small = GridPlacement.canvasView({
+      "fitBox": box,
+      "pan": {
+        "x": 0,
+        "y": 0
+      },
+      "zoom": 1,
+      "margin": 1,
+      "width": 6500,
+      "height": 3900,
+      "maxScale": 0.6
+    });
+    compare(small.scale, 0.6, "at most maxScale");
+    const zoomed = GridPlacement.canvasView({
+      "fitBox": box,
+      "pan": {
+        "x": 0,
+        "y": 0
+      },
+      "zoom": 2,
+      "margin": 1,
+      "width": 650,
+      "height": 390,
+      "maxScale": 0.6
+    });
+    compare(zoomed.scale, view.scale * 2);
+    compare(GridPlacement.canvasView({
+      "fitBox": box,
+      "pan": {
+        "x": 0,
+        "y": 0
+      },
+      "zoom": 100,
+      "margin": 1,
+      "width": 650,
+      "height": 390,
+      "maxScale": 0.6
+    }).scale, 2, "the scale is held at 2, not the zoom");
+    compare(GridPlacement.canvasView({
+      "fitBox": box,
+      "pan": {
+        "x": 0,
+        "y": 0
+      },
+      "zoom": 0.001,
+      "margin": 1,
+      "width": 650,
+      "height": 390,
+      "maxScale": 0.6
+    }).scale, 0.05, "and at 0.05");
+    const panned = GridPlacement.canvasView({
+      "fitBox": box,
+      "pan": {
+        "x": 1.5,
+        "y": -2
+      },
+      "zoom": 1,
+      "margin": 1,
+      "width": 650,
+      "height": 390,
+      "maxScale": 0.6
+    });
+    compare([panned.scale, panned.step], [view.scale, view.step], "a pan keeps the scale");
+    compare([panned.originX, panned.originY], [view.originX - 1.5 * view.step, view.originY + 2 * view.step], "the view centre moves by the pan");
+  }
+
+  function test_canvas_extent() {
+    const fit = GridPlacement.canvasFit({
+      "view": {
+        "x": -1,
+        "y": -1,
+        "width": 10,
+        "height": 6
+      }
+    }, 650, 390, 0.6);
+    // Step 65, unit 55, origin (70, 70)
+    compare(GridPlacement.canvasExtent(fit, 650, 390), {
+      "leadCols": 1,
+      "leadRows": 1,
+      "cols": 10,
+      "rows": 6
+    }, "the units the area shows");
+    // Unit -1 ends 10 px before the origin
+    compare(GridPlacement.canvasExtent({
+      "originX": 11,
+      "originY": 70,
+      "step": 65,
+      "unitSize": 55
+    }, 650, 390).leadCols, 1, "a unit with a px in the area shows");
+    compare(GridPlacement.canvasExtent({
+      "originX": 10,
+      "originY": 70,
+      "step": 65,
+      "unitSize": 55
+    }, 650, 390).leadCols, 0, "one ending at the area's edge doesn't");
+    const panned = GridPlacement.canvasExtent({
+      "originX": -300,
+      "originY": 70,
+      "step": 65,
+      "unitSize": 55
+    }, 650, 390);
+    compare([panned.leadCols, panned.cols], [-4, 11], "0, 0 off the area: a negative lead");
+  }
+
+  function test_lattice_stride() {
+    compare(GridPlacement.latticeFloor, 24);
+    compare(GridPlacement.latticeStride(130), 1);
+    compare(GridPlacement.latticeStride(24), 1, "at the floor");
+    compare(GridPlacement.latticeStride(23), 2);
+    compare(GridPlacement.latticeStride(10), 4);
+    compare(GridPlacement.latticeStride(3), 8);
+    compare(GridPlacement.latticeStride(0), 1, "no step, no loop");
+  }
+
+  function test_shifted_and_centered_box() {
+    const box = {
+      "x": 0,
+      "y": 1,
+      "w": 8,
+      "h": 4
+    };
+    compare(GridPlacement.shiftedBox(box, {
+      "x": -2,
+      "y": 1
+    }), {
+      "x": 2,
+      "y": 0,
+      "w": 8,
+      "h": 4
+    }, "moved as normalize moved the places");
+    compare(GridPlacement.shiftedBox(box, {
+      "x": 0,
+      "y": 0
+    }), box);
+    compare(GridPlacement.centeredBox({
+      "cols": 6,
+      "rows": 2
+    }, 8, 4), {
+      "x": -1,
+      "y": -1,
+      "w": 8,
+      "h": 4
+    }, "centered on the modules");
+  }
+
+  function test_layout_screen_box() {
+    const arrangement = {
+      "unit": 500,
+      "gap": 20,
+      "margin": 20
+    };
+    // Step 130
+    const bare = GridPlacement.layoutScreenBox(arrangement, {
+      "left": 0,
+      "top": 0,
+      "right": 0,
+      "bottom": 0
+    }, 1300, 780);
+    compare(bare, {
+      "x": -10 / 130,
+      "y": -10 / 130,
+      "w": 10,
+      "h": 6
+    }, "no insets: the grid and its margin, sides midway in the gaps");
+    const barred = GridPlacement.layoutScreenBox(arrangement, {
+      "left": 60,
+      "top": 40,
+      "right": 40,
+      "bottom": 0
+    }, 1300, 780);
+    compare(barred.x, (10 - 60 - 20) / 130, "the left bar moves the screen's left");
+    compare([barred.y, barred.w, barred.h], [(10 - 40 - 20) / 130, 10, 6], "the top; the screen's own size");
   }
 
   function test_schematic_extent() {
@@ -994,7 +1172,245 @@ TestCase {
       "cols": 2,
       "rows": 6
     };
-    compare(GridPlacement.schematicExtent(bounds, box).view, GridPlacement.canvasExtent(bounds, box, 1, 3).view, "a screen: the canvas's view of it");
+    compare(GridPlacement.schematicExtent(bounds, box).view, {
+      "x": -1.5,
+      "y": -3,
+      "width": 12,
+      "height": 10
+    }, "a screen (and the grid below it) and a unit round, in fractions");
+  }
+
+  // The invariant: after an edit, `normalize` and viewShift += shift, every
+  // module the edit didn't move keeps its exact rect on the canvas
+  function test_canvas_view_holds() {
+    const start = {
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "h": 4
+    };
+    const moduleAt = (x, y, w, h) => ({
+          "type": "Test",
+          "place": {
+            "x": x,
+            "y": y,
+            "w": w,
+            "h": h
+          }
+        });
+    const before = () => [moduleAt(0, 0, 2, 2), moduleAt(3, 1, 2, 2), moduleAt(6, 2, 1, 1)];
+    // Each edit moves modules[0] (and any others it lists in `moved`)
+    const edits = [
+      {
+        "name": "a drop left of everything",
+        "edit": modules => modules[0].place.x = -2,
+        "moved": [0]
+      },
+      {
+        "name": "a drop above everything",
+        "edit": modules => modules[0].place.y = -1,
+        "moved": [0]
+      },
+      {
+        "name": "the leftmost moved inward",
+        "edit": modules => modules[0].place.x = 4,
+        "moved": [0]
+      },
+      {
+        "name": "the topmost moved down",
+        "edit": modules => modules[0].place.y = 3,
+        "moved": [0]
+      },
+      {
+        "name": "a group move",
+        "edit": modules => {
+          modules[0].place.x = -1;
+          modules[1].place.x = 2;
+          modules[0].place.y = 1;
+          modules[1].place.y = 2;
+        },
+        "moved": [0, 1]
+      }
+    ];
+    const views = [
+      {
+        "pan": {
+          "x": 0,
+          "y": 0
+        },
+        "zoom": 1
+      },
+      {
+        "pan": {
+          "x": 1.5,
+          "y": -2
+        },
+        "zoom": 1.7
+      }
+    ];
+    views.forEach(v => edits.forEach(e => {
+        const modules = before();
+        const old = GridPlacement.canvasView({
+          "fitBox": start,
+          "pan": v.pan,
+          "zoom": v.zoom,
+          "margin": 1,
+          "width": 650,
+          "height": 390,
+          "maxScale": 0.6
+        });
+        const rects = modules.map(m => GridPlacement.canvasRect(old, m.place));
+        e.edit(modules);
+        const shift = GridPlacement.normalize(modules, null);
+        const fit = GridPlacement.canvasView({
+          "fitBox": GridPlacement.shiftedBox(start, shift),
+          "pan": v.pan,
+          "zoom": v.zoom,
+          "margin": 1,
+          "width": 650,
+          "height": 390,
+          "maxScale": 0.6
+        });
+        compare(fit.scale, old.scale, e.name + ": the scale holds");
+        modules.forEach((m, i) => {
+          if (e.moved.indexOf(i) < 0)
+            compare(GridPlacement.canvasRect(fit, m.place), rects[i], e.name + ": module " + i + " keeps its rect");
+        });
+      }));
+  }
+
+  // An edge menu's frame is its screen at the start, moved only by
+  // normalize: an edit holds the modules, and the live screen moves as the
+  // real menu does (MenuEditor._keepPlace keeps its start cell)
+  function test_canvas_view_holds_edge() {
+    const frame = {
+      "startPad": 10,
+      "endPad": 10,
+      "across": 20,
+      "before": 5,
+      "after": 8,
+      "reserves": true
+    };
+    const menuOf = (edge, offset, modules) => ({
+          "edge": edge,
+          "placement": "edge",
+          "length": "fit",
+          "offset": offset,
+          "gridOffset": 0,
+          "layout": {
+            "modules": modules
+          }
+        });
+    const liveBox = menu => {
+      const b = GridPlacement.bounds(menu.layout.modules);
+      const p = GridPlacement.menuPlacement(menu, b, 500, frame, 1920, 1080);
+      return GridPlacement.screenBox(1920, 1080, 500, b, menu.edge, p.along, p.across);
+    };
+    const viewOf = box => GridPlacement.canvasView({
+        "fitBox": box,
+        "pan": {
+          "x": 0,
+          "y": 0
+        },
+        "zoom": 1,
+        "margin": 1,
+        "width": 650,
+        "height": 390,
+        "maxScale": 0.6
+      });
+    const round4 = box => [box.x, box.y, box.w, box.h].map(v => Math.round(v * 1e4) / 1e4);
+    // The edit as the editor runs it: push a module, normalize, then keep
+    // the menu's start cell (MenuEditor._keepPlace)
+    const grow = (menu, added) => {
+      const was = GridPlacement.menuPlacement(menu, GridPlacement.bounds(menu.layout.modules), 500, frame, 1920, 1080);
+      menu.layout.modules.push(added);
+      const shift = GridPlacement.normalize(menu.layout.modules, null);
+      const vertical = menu.edge === "left" || menu.edge === "right";
+      const units = GridPlacement.unitsAlong(menu);
+      const range = GridPlacement.offsetRange(was.lattice, units);
+      const offset = GridPlacement.offsetFor(was.lattice, was.cell + (vertical ? shift.y : shift.x), units);
+      menu.offset = Math.max(range.min, Math.min(offset, range.max));
+      return shift;
+    };
+    const rectOf = (fit, place) => {
+      const r = GridPlacement.canvasRect(fit, place);
+      return [r.x, r.y, r.width, r.height];
+    };
+    const screenOf = (fit, box) => {
+      const r = GridPlacement.canvasScreenRect(fit, box);
+      return [r.x, r.y, r.width, r.height];
+    };
+    const first = at(0, 0, 4, 4).place;
+
+    // (a1) a centered bottom menu growing along: it keeps its start cell,
+    // so nothing moves
+    const a1 = menuOf("bottom", 0, [at(0, 0, 4, 4)]);
+    const startA1 = liveBox(a1);
+    compare(round4(startA1), [-700 / 130, -550 / 130, 1920 / 130, 1080 / 130].map(v => Math.round(v * 1e4) / 1e4), "(a1) the screen at the start");
+    const fitA1 = viewOf(startA1);
+    const shiftA1 = grow(a1, at(4, 0, 2, 4));
+    compare(shiftA1, {
+      "x": 0,
+      "y": 0
+    });
+    compare(a1.offset, 1, "(a1) the keep rule moves the offset");
+    const afterA1 = viewOf(GridPlacement.shiftedBox(startA1, shiftA1));
+    compare(liveBox(a1), startA1, "(a1) the live screen holds");
+    compare(screenOf(afterA1, liveBox(a1)), screenOf(fitA1, startA1), "(a1) it moves 0 on the canvas");
+    compare(rectOf(afterA1, first), rectOf(fitA1, first), "(a1) the module holds");
+    compare(r4(GridPlacement.canvasRect(afterA1, first)), [252.24, 200.82, 145.52, 145.52]);
+    compare(r4(GridPlacement.canvasScreenRect(afterA1, liveBox(a1))), [45.6, 37.84, 558.81, 314.33]);
+    compare(afterA1.scale, fitA1.scale, "(a1) the scale holds");
+
+    // (a2) the same growth at the lattice's end: the keep rule's offset is
+    // clamped, the menu moves one cell towards the edge's start
+    const a2 = menuOf("bottom", 4, [at(0, 0, 4, 4)]);
+    const startA2 = liveBox(a2);
+    compare(GridPlacement.menuPlacement(a2, GridPlacement.bounds(a2.layout.modules), 500, frame, 1920, 1080).cell, 9);
+    compare(round4(startA2), [-1220 / 130, -550 / 130, 1920 / 130, 1080 / 130].map(v => Math.round(v * 1e4) / 1e4), "(a2) the screen at the start");
+    const fitA2 = viewOf(startA2);
+    const shiftA2 = grow(a2, at(4, 0, 2, 4));
+    compare(a2.offset, 4, "(a2) clamped to the range");
+    const afterA2 = viewOf(GridPlacement.shiftedBox(startA2, shiftA2));
+    const endBox = liveBox(a2);
+    compare(round4(endBox), [-1090 / 130, -550 / 130, 1920 / 130, 1080 / 130].map(v => Math.round(v * 1e4) / 1e4), "(a2) the screen moved one cell");
+    compare(rectOf(afterA2, first), rectOf(fitA2, first), "(a2) the module holds");
+    const screenA2 = screenOf(afterA2, endBox);
+    const wasA2 = screenOf(fitA2, startA2);
+    fuzzyCompare(screenA2[0] - wasA2[0], fitA2.step, 1e-9, "(a2) the screen moves one step right");
+    compare([screenA2[1], screenA2[2], screenA2[3]], [wasA2[1], wasA2[2], wasA2[3]]);
+
+    // (b) a row added under a bottom menu: the screen moves down one step
+    const b = menuOf("bottom", 0, [at(0, 0, 4, 4)]);
+    const startB = liveBox(b);
+    const fitB = viewOf(startB);
+    const shiftB = grow(b, at(0, 4, 4, 1));
+    compare(shiftB, {
+      "x": 0,
+      "y": 0
+    });
+    compare(b.offset, 0);
+    const afterB = viewOf(GridPlacement.shiftedBox(startB, shiftB));
+    compare(round4(liveBox(b))[1], Math.round(-420 / 130 * 1e4) / 1e4, "(b) the screen's top");
+    compare(rectOf(afterB, first), rectOf(fitB, first), "(b) the module holds");
+    fuzzyCompare(screenOf(afterB, liveBox(b))[1] - screenOf(fitB, startB)[1], fitB.step, 1e-9, "(b) down one step");
+
+    // (c) a row added above a top menu: normalize takes one row off, the
+    // modules keep their rects, the screen moves up one step
+    const c = menuOf("top", 0, [at(0, 0, 4, 4)]);
+    const startC = liveBox(c);
+    compare(round4(startC), [-700 / 130, -10 / 130, 1920 / 130, 1080 / 130].map(v => Math.round(v * 1e4) / 1e4), "(c) the screen at the start");
+    const fitC = viewOf(startC);
+    const shiftC = grow(c, at(0, -1, 4, 1));
+    compare(shiftC, {
+      "x": 0,
+      "y": -1
+    });
+    compare(c.offset, 0);
+    const afterC = viewOf(GridPlacement.shiftedBox(startC, shiftC));
+    compare(rectOf(afterC, c.layout.modules[0].place), rectOf(fitC, first), "(c) the untouched module holds");
+    compare(afterC.scale, fitC.scale, "(c) the scale holds");
+    fuzzyCompare(screenOf(afterC, liveBox(c))[1] - screenOf(fitC, startC)[1], -fitC.step, 1e-9, "(c) up one step");
   }
 
   function test_canvas_geometry() {
@@ -1015,21 +1431,6 @@ TestCase {
     compare([fit.scale, fit.step, fit.gap, fit.unitSize], [0.5, 65, 10, 55]);
     compare([fit.originX, fit.originY], [70, 70], "centred, a lead unit in (plus half a gap)");
     compare(GridPlacement.canvasFit(extent, 6500, 3900, 0.6).scale, 0.6, "at most maxScale");
-    // The screen stays put on the canvas as the grid moves on it
-    const screenAt = boxX => {
-      const box = {
-        "x": boxX,
-        "y": -2,
-        "w": 10,
-        "h": 4
-      };
-      const at = GridPlacement.canvasScreenRect(GridPlacement.canvasFit(GridPlacement.canvasExtent({
-        "cols": 2,
-        "rows": 2
-      }, box, 1, 3), 650, 390, 0.6), box);
-      return r4(at);
-    };
-    compare(screenAt(-3.5), screenAt(-4), "half a unit along");
     compare(r4(GridPlacement.canvasRect(fit, {
       "x": 1,
       "y": 0,
