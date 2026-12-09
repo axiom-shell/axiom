@@ -1143,6 +1143,16 @@ QtObject {
     return Math.max(0.05 / fit.scale, Math.min(2 / fit.scale, realStep / fit.step));
   }
 
+  // A place's real size in px where the grid really shows (`grid`: { unit
+  // (the card), gap }, as drawn), its units `subCells` to a grid unit: the
+  // span of its w and h in grid units. { width, height }
+  function realSize(place, grid, subCells) {
+    return {
+      "width": root.span(place.w / subCells, grid.unit, grid.gap),
+      "height": root.span(place.h / subCells, grid.unit, grid.gap)
+    };
+  }
+
   // The units an area `width` × `height` px shows on a canvas (`fit`): the
   // lattice to draw. { leadCols, leadRows (units before 0, 0; negative when
   // 0, 0 is off the area), cols, rows (in all) }

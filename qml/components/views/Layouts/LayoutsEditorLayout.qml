@@ -69,6 +69,7 @@ GridDragLayer {
       screenBox: root.target.screenBox
       box: root.target.box
       realGrid: root.target.realGrid
+      outlines: root.target.outlines
       boxColor: root.target.boxColor
       backdropBox: root.target.backdropBox
       backdrop: root.target.backdrop

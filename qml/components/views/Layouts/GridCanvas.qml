@@ -58,6 +58,14 @@ WorkArea {
   // ({ unit, gap, zoom }), or null; a place unit's real px follows
   property var realGrid: null
   readonly property real realStep: root.realGrid ? GridPlacement.stepOf(root.realGrid.unit, root.realGrid.gap) / root.subCells : 0
+  // A place's real px ({ width, height }) where the grid really shows, or null
+  function realSizeOf(place) {
+    return root.realGrid ? GridPlacement.realSize(place, root.realGrid, root.subCells) : null;
+  }
+  // Reference sizes drawn faintly, dashed and labelled (page-size outlines):
+  // [{ key, label, box }], box in grid units from the grid's origin, or null
+  // (not drawn): a custom widget's page sizes, a page's monitors
+  property var outlines: []
   // The surface of the menu box or widget card the grid is edited for ({ x,
   // y, w, h }: grid units from the grid's origin, fractional), or
   // null: drawn under the lattice, its sides midway in the gaps
@@ -577,6 +585,39 @@ WorkArea {
       }
     }
 
+    // The page-size outlines, as faint as the other menus; the count is from
+    // config (the page sizes, the monitors), the boxes may be null
+    Repeater {
+      model: root.editable ? root.outlines.length : 0
+
+      Item {
+        id: outline
+        required property int index
+        readonly property var info: root.outlines[outline.index] ?? null
+        readonly property var r: outline.info?.box ? GridPlacement.canvasScreenRect(root.fit, outline.info.box) : root.noRect
+        visible: (outline.info?.box ?? null) !== null
+        x: outline.r.x
+        y: outline.r.y
+        width: outline.r.width
+        height: outline.r.height
+        opacity: Style.opacityDisabled
+
+        DashedOutline {
+          anchors.fill: parent
+          ink: Style.borderStrong
+          radius: root.cellRadius
+        }
+
+        StyledText {
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.margins: 2
+          text: outline.info?.label ?? ""
+          role: "micro"
+        }
+      }
+    }
+
     // The other menus on the screen, dimmed (OverlayManager.menus.showingOthers)
     Repeater {
       model: root.editable && root.pxScale > 0 ? root.ghosts.length : 0
@@ -777,6 +818,7 @@ WorkArea {
           gap: root.gap
           growth: root.growthOf(tile.index)
           tileContent: root.tileContent
+          realSizeOf: root.realSizeOf
           contextKeepsGroup: root.contextKeepsGroup
           showSettings: root.showSettings
           onContextRequested: (x, y) => root.tileContext(tile.index, tile, x, y)

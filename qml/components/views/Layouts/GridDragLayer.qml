@@ -25,8 +25,9 @@ DragLayer {
   // For a grid of something other than overlay modules (a custom widget's
   // elements): type => { icon, label } (label translated), else null
   property var describe: null
-  // A tile's size while it's resized, from its w × h grid units
-  property var sizeLabel: (w, h) => I18n.tr("{0} × {1} cards", GridPlacement.cards(w), GridPlacement.cards(h))
+  // A tile's size while it's resized (or selected), from its w × h grid
+  // units, and its real size (`realSize`: { width, height } px) or null
+  property var sizeLabel: (w, h, realSize) => realSize ? I18n.tr("{0} × {1} cards · {2} × {3} px", GridPlacement.cards(w), GridPlacement.cards(h), Math.round(realSize.width), Math.round(realSize.height)) : I18n.tr("{0} × {1} cards", GridPlacement.cards(w), GridPlacement.cards(h))
   // How many there are, named (the canvas's count, a carried group)
   property var countLabel: n => I18n.tr("{0} modules", n)
 

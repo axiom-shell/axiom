@@ -33,6 +33,16 @@ EditTarget {
   }, root.editor.viewShift)
   // Where it really shows: the primary monitor's overlay
   realGrid: root.view ? OverlayManager.pageGridOf(root.view) : null
+  // One per monitor: the room its overlay has, centred on the modules as the
+  // overlay centres them (none until that overlay reports)
+  outlines: General.outputs.map(screen => {
+    const room = root.view ? OverlayManager.pageRoomOf(root.view, screen.name) : null;
+    return {
+      "key": screen.name,
+      "label": screen.name,
+      "box": room ? GridPlacement.centeredBox(GridPlacement.bounds(root.modules), room.cols, room.rows) : null
+    };
+  })
   // The page colour, as drawn, behind it (not dimmed)
   backdropBox: root.fitBox
   backdrop: Component {

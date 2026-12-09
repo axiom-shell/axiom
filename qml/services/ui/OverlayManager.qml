@@ -435,6 +435,21 @@ QtObject {
     };
   }
 
+  // How many page units (fractional) `view` has room for on a screen's
+  // overlay, before it is shrunk to fit: { cols, rows }, or null without
+  // that overlay
+  function pageRoomOf(view, screenName) {
+    const area = root.areas[screenName];
+    if (!area)
+      return null;
+    const layout = root._layoutOn(screenName, view);
+    const step = GridPlacement.stepOf(OverlayConfig.pageUnit(view, layout.unit));
+    return {
+      "cols": (area.width / layout.zoom + GridPlacement.cardSpacing) / step,
+      "rows": (area.height / layout.zoom + GridPlacement.cardSpacing) / step
+    };
+  }
+
   // -- Pages --
 
   function selectedView() {

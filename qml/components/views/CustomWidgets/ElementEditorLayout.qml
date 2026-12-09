@@ -108,7 +108,7 @@ GridDragLayer {
     } : null;
   }
   // In grid units (4 sub-cells each)
-  sizeLabel: (w, h) => I18n.tr("{0} × {1}", w / CustomWidgetData.subCells, h / CustomWidgetData.subCells)
+  sizeLabel: (w, h, realSize) => realSize ? I18n.tr("{0} × {1} · {2} × {3} px", w / CustomWidgetData.subCells, h / CustomWidgetData.subCells, Math.round(realSize.width), Math.round(realSize.height)) : I18n.tr("{0} × {1}", w / CustomWidgetData.subCells, h / CustomWidgetData.subCells)
   countLabel: n => I18n.tr("{0} elements", n)
 
   // Offered while the module has no elements and no screens (the library's
@@ -303,6 +303,27 @@ GridDragLayer {
           "gap": GridPlacement.cardSpacing,
           "zoom": 1
         })
+      // The sizes a page may give the widget, and the one it is placed at
+      // I18n.tr("Placed") I18n.tr("Square") I18n.tr("Wide") I18n.tr("Large") I18n.tr("Strip")
+      outlines: {
+        const placed = CustomWidgetsManager.editor.placedSize(CustomWidgetsManager.editor.selectedIndex);
+        return (placed ? [
+            {
+              "key": "placed",
+              "label": "Placed",
+              "size": placed
+            }
+          ] : []).concat(CustomWidgetData.pageSizes).map(o => ({
+              "key": o.key,
+              "label": I18n.tr(o.label),
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": o.size[0] * CustomWidgetData.subCells,
+                "h": o.size[1] * CustomWidgetData.subCells
+              }
+            }));
+      }
       underlay: root.underlay
       tileContent: elementTile
       showActions: false

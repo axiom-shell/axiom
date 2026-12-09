@@ -1829,6 +1829,32 @@ TestCase {
     compare(onScreen.map(m => [m.side, m.units, m.exact, m.even]), [["left", 14, false, true], ["right", 14, false, true]], "a screen side between units: rounded, not exact, and even when centred");
   }
 
+  function test_real_size() {
+    compare(GridPlacement.realSize({
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 4
+    }, {
+      "unit": 500,
+      "gap": GridPlacement.cardSpacing,
+      "zoom": 1
+    }, 4), {
+      "width": GridPlacement.span(6 / 4, 500),
+      "height": GridPlacement.span(4 / 4, 500)
+    }, "a custom widget's places are quarter units: the size ModulePreviews gives it");
+    compare(GridPlacement.realSize({
+      "x": 0,
+      "y": 0,
+      "w": 3,
+      "h": 2
+    }, {
+      "unit": 120,
+      "gap": 8,
+      "zoom": 1
+    }, 1).width, GridPlacement.span(3, 120, 8), "a menu row: its own gap");
+  }
+
   function test_move_to() {
     const arr = ["a", "b", "c"];
     compare(GridPlacement.moveTo(arr, 0, 2), 1);

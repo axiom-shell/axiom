@@ -33,6 +33,8 @@ QtObject {
   // The card, gap and content zoom in px where the grid really shows
   // (GridCanvas.realGrid: { unit, gap, zoom }), or null
   property var realGrid: null
+  // Reference sizes the canvas outlines (GridCanvas.outlines)
+  property var outlines: []
   // The fill `box` is drawn in
   property color boxColor: "transparent"
   // Where the screen is drawn (GridCanvas.backdropBox: a box in grid units),
