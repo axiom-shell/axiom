@@ -264,7 +264,7 @@ GridDragLayer {
       modules: root.editable ? root.elements : null
       // The frame every tab fits: the primary monitor, in places, centred on
       // the lattice the history began with (so Base and each screen share
-      // it; the lattice itself with no monitor), as the grid has moved since (GridEditor.viewShift)
+      // it; the lattice itself with no monitor), as every layer's elements have moved together since (GridEditor.viewShift)
       fitBox: {
         const size = canvas.screenSize && canvas.realStep > 0 ? {
           "w": canvas.screenSize.width / canvas.realStep,
@@ -289,7 +289,7 @@ GridDragLayer {
         }
       }
       subCells: CustomWidgetData.subCells
-      // The module's card as it is now, on every layer's elements (the lattice its box fits)
+      // The card: the cover of every layer's elements, which sits at 0, 0 (the lattice its box fits)
       box: {
         const lattice = CustomWidgetsManager.editor.lattice;
         return {

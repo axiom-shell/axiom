@@ -40,21 +40,22 @@ QtObject {
 
   // The selected definition's module elements on their lattice, edited as
   // the layouts editor edits a submenu's modules: moves, resizes, pushes,
-  // the selection and undo (GridEditor; kept from the top left while the
-  // definition has no screens, so the module's box fits its elements; with
-  // screens every layer is placed absolutely, as they share one lattice;
-  // and inside a module's largest, module.size's maximum of
-  // GridPlacement.maxSpan units, so the definition can be saved; its
-  // `boundsOf` is `lattice`, the one frame Base and every screen share)
+  // the selection and undo (GridEditor). Every layer (Base and each
+  // screen, which share one lattice) is placed from the cover of all of
+  // them and shifted together, so the elements grow in every direction;
+  // the most they can reach is module.size's maximum (GridPlacement.maxSpan
+  // units), so the definition can be saved. Its `boundsOf` is `lattice`,
+  // the one frame Base and every screen share
   readonly property GridEditor elements: GridEditor {
     modulesOf: () => root._elements()
     host: "overlay"
-    area: ({
+    allModulesOf: () => CustomWidgetData.allElements(root._local()?.items[root.selectedIndex]?.module)
+    maxBounds: ({
         "cols": GridPlacement.maxSpan * CustomWidgetData.subCells,
         "rows": GridPlacement.maxSpan * CustomWidgetData.subCells
       })
     boundsOf: () => root.lattice
-    shiftsBack: (root.selected?.module?.views?.length ?? 0) === 0
+    guidesOnBounds: (root.selected?.module?.views?.length ?? 0) > 0
     scopeKey: root.selectedId + "/" + root.viewIndex
     // One undo history for the whole definition, its screens included
     historyKey: root.selectedId

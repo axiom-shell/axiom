@@ -559,6 +559,13 @@ QtObject {
     return !!place && place.x >= 0 && place.y >= 0 && place.x + place.w <= cols && place.y + place.h <= rows;
   }
 
+  // Whether the cover of `places` (nulls skipped) is at most `cols` ×
+  // `rows`, wherever it sits; true with none
+  function coverWithin(places, cols, rows) {
+    const box = root.cover(places);
+    return !box || (box.w <= cols && box.h <= rows);
+  }
+
   // The first free w × h spot in reading order inside a `cols` × `rows`
   // grid (a lock screen's), else null
   function firstFreeIn(modules, w, h, cols, rows) {

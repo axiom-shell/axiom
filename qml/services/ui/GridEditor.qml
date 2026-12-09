@@ -16,8 +16,11 @@ import qs.services.ui
 // after the overlay closes. Every edit keeps the selection on its module and shifts
 // the grid so its top left module sits at 0, 0: a place left of or above
 // the grid (negative x or y) makes room there. A grid with an `area` (the
-// lock screen's) is bounded instead: places are absolute, inside it,
-// unless it still `shiftsBack` (a custom widget's elements).
+// lock screen's) is bounded instead: places are absolute, inside it, and
+// it never shifts. `allModulesOf` (every module that shifts together: a
+// custom widget's layers), `maxBounds` (the most the modules may reach
+// across and down, wherever they sit) and `guidesOnBounds` (guides judged
+// against `boundsOf` rather than the other modules) are an owner's hooks.
 // Required module types (`x-required`) are never removed or duplicated.
 //
 // Drops, moves and resizes are worked out first as a plan (planAdd,
@@ -50,10 +53,15 @@ QtObject {
   // are put, and the grid never shifts. null: it grows and shifts back
   // to 0, 0 after every edit
   property var area: null
-  // Whether edits shift the grid back to 0, 0 (an unbounded grid's
-  // way); a bounded one that does keeps its modules from the top left
-  // inside its `area`, which is then no frame to centre on
-  property bool shiftsBack: root.area === null
+  // Returns every module that shifts with the edited ones: the modules
+  // above, and for a custom widget every layer's elements
+  property var allModulesOf: () => root._modules()
+  // The most the modules may reach ({ cols, rows } grid units across and
+  // down), wherever they sit. null: no limit
+  property var maxBounds: null
+  // Whether guides and centring are judged against `boundsOf` rather than
+  // the other modules (a bounded grid's way)
+  property bool guidesOnBounds: root.area !== null
   // An edge menu's screen around its grid (GridPlacement.screenBox) and
   // its edge: the screen along the edge is what its modules are centred
   // on (guideFrame). null for a page or a submenu
@@ -287,6 +295,16 @@ QtObject {
     return root._place(Math.max(0, Math.min(place.x, root.area.cols - place.w)), Math.max(0, Math.min(place.y, root.area.rows - place.h)), place.w, place.h);
   }
 
+  // Whether `places` and the places of the other modules that shift with
+  // them (allModulesOf's) reach no more than maxBounds
+  function _withinMax(places) {
+    if (!root.maxBounds)
+      return true;
+    const own = root._modules();
+    const others = root._placesOf(root.allModulesOf().filter(m => !own.includes(m)));
+    return GridPlacement.coverWithin(others.concat(places), root.maxBounds.cols, root.maxBounds.rows);
+  }
+
   function _placesOf(modules) {
     return (modules ?? []).map(module => module?.place ?? null);
   }
@@ -298,6 +316,8 @@ QtObject {
   // one's), place (where it lands), places (every module's place after,
   // a new one last; null when invalid), valid, noop (nothing changes) }
   function _plan(kind, index, type, place, places) {
+    if (places && !root._withinMax(places))
+      places = null;
     return {
       "kind": kind,
       "index": index,
@@ -416,7 +436,7 @@ QtObject {
   // `places` (GridPlacement.guideFrame): the `area`, else the other
   // modules, an edge menu's screen along its edge
   function guideFrame(places, exclude) {
-    return GridPlacement.guideFrame(root.shiftsBack ? null : root.boundsOf(), places, exclude, root.screenBox, root.edge);
+    return GridPlacement.guideFrame(root.guidesOnBounds ? root.boundsOf() : null, places, exclude, root.screenBox, root.edge);
   }
 
   // The selection centred across (`axis` "x") or down ("y") in its frame
@@ -532,7 +552,7 @@ QtObject {
   // Runs an edit. `edit` returns the module to select, false for no
   // change, or undefined to keep the selection on its module. Then
   // shifts the grid so nothing sits at a negative place, or past 0, 0
-  // (unless it's bounded by an `area` and doesn't `shiftsBack`).
+  // (unless it's bounded by an `area`).
   function _edit(edit) {
     const modules = root._modules();
     if (!modules)
@@ -545,8 +565,8 @@ QtObject {
     if (focus === false)
       return;
     root._history.push(snap);
-    if (root.shiftsBack) {
-      const shift = GridPlacement.normalize(modules, root.hold);
+    if (!root.area) {
+      const shift = GridPlacement.normalize(root.allModulesOf(), root.hold);
       root.shifted(shift, boundsBefore);
       root._viewShift = {
         "x": root._viewShift.x + shift.x,
@@ -603,7 +623,7 @@ QtObject {
 
   // A new module at its schema defaults: dropped at `place` when given
   // (planAdd), else at its default size in the first free spot (refused
-  // when a bounded grid has none)
+  // when a bounded grid has none, or past maxBounds)
   function addModule(type, place) {
     // The typed text in the selected module's form first: the new module is selected (as select)
     EditsManager.commitTyping();
@@ -616,7 +636,7 @@ QtObject {
     root._edit(modules => {
       const size = root.defaultSize(type);
       const at = root._freeSpot(modules, size[0], size[1]);
-      if (!at)
+      if (!at || !root._withinMax(root._placesOf(modules).concat([at])))
         return false;
       const module = root._newModule(type, Object.assign({}, at));
       modules.push(module);
@@ -661,7 +681,7 @@ QtObject {
     root._edit(modules => {
       const module = modules[index];
       const place = root._freeSpot(modules, module.place.w, module.place.h);
-      if (!place)
+      if (!place || !root._withinMax(root._placesOf(modules).concat([place])))
         return false;
       const copy = Utils.clone(module);
       copy.place = place;

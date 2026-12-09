@@ -1070,6 +1070,45 @@ TestCase {
     }, "none");
   }
 
+  function test_all_elements_one_frame() {
+    const def = {
+      "module": {
+        "elements": [at(0, 0, 4, 4)],
+        "views": [
+          {
+            "elements": [at(6, 2, 4, 4)]
+          }
+        ]
+      }
+    };
+    def.module.elements[0].place.x = -3;
+    const all = CustomWidgetData.allElements(def.module);
+    compare(GridPlacement.normalize(all), {
+      "x": -3,
+      "y": 0
+    });
+    compare(def.module.elements[0].place.x, 0);
+    compare(def.module.views[0].elements[0].place.x, 9, "the screen shifted with Base");
+    compare(CustomWidgetData.lattice(all), {
+      "cols": 13,
+      "rows": 6
+    }, "the card covers every layer");
+    all[0].place.y = 7;
+    compare(def.module.elements[0].place.y, 7, "the layers' own objects");
+  }
+
+  function at(x, y, w, h) {
+    return {
+      "type": "Test",
+      "place": {
+        "x": x,
+        "y": y,
+        "w": w,
+        "h": h
+      }
+    };
+  }
+
   function test_lattice() {
     compare(CustomWidgetData.lattice([], [4, 2]), {
       "cols": 16,

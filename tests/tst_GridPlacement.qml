@@ -346,6 +346,31 @@ TestCase {
     verify(!GridPlacement.within(null, 4, 4));
   }
 
+  function test_cover_within() {
+    const reach = [at(-8, 0, 4, 4).place, at(116, 124, 4, 4).place];
+    verify(GridPlacement.coverWithin(reach, 128, 128), "128 × 128 from a negative x");
+    verify(!GridPlacement.coverWithin(reach.concat([at(120, 0, 1, 1).place]), 128, 128), "one unit past across");
+    verify(!GridPlacement.coverWithin(reach.concat([at(0, 128, 1, 1).place]), 128, 128), "one unit past down");
+    verify(GridPlacement.coverWithin([], 128, 128), "none");
+    verify(GridPlacement.coverWithin([null, reach[0], null], 4, 4), "nulls skipped");
+  }
+
+  function test_normalize_block_move() {
+    // Two layers' elements moved together by (5, 3) and normalized as one list come back as they were
+    const base = [at(0, 0, 4, 4), at(6, 2, 2, 2)];
+    const screen = [at(3, 1, 4, 4)];
+    const before = JSON.stringify([base, screen]);
+    base.concat(screen).forEach(m => {
+      m.place.x += 5;
+      m.place.y += 3;
+    });
+    compare(GridPlacement.normalize(base.concat(screen)), {
+      "x": 5,
+      "y": 3
+    });
+    compare(JSON.stringify([base, screen]), before);
+  }
+
   function test_lattice_unit() {
     // 16 × 9 on 2560 × 1440 with 20 px margins: height decides, the gaps
     // `ratio` px per px of card
