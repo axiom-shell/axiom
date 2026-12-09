@@ -50,12 +50,12 @@ QtObject {
       "zone": "",
       "index": -1
     })
-  // The section last selected or added to, where the library adds; also set
-  // by the library's switch and a lane's +
-  property string lastZone: "center"
+  // The board's bottom lane (the bar's last section): where a library click
+  // adds while no widget is selected
+  readonly property string endZone: BarsConfig.sectionNames[BarsConfig.sectionNames.length - 1]
   // A library click lands right after the selected widget: one is selected
-  // and sits in `lastZone`
-  readonly property bool addsAfterSelection: root.selectedWidget.zone !== "" && root.selectedWidget.zone === root.lastZone
+  // (a bar switch clears the selection, so this only guards a stale one)
+  readonly property bool addsAfterSelection: root.selectedWidgetConfig() !== null
 
   // Bar settings' tab (Layout, Surface, Style, Behaviour), kept as
   // the page is rebuilt
@@ -288,12 +288,9 @@ QtObject {
       return;
     items.splice(0, items.length, ...Utils.clone(snap.items));
     root.selectedBarIndex = Math.max(0, Math.min(snap.bar, items.length - 1));
-    const before = root.selectedWidget;
     root.selectedWidget = snap.widget;
     if (!selectedWidgetConfig())
       clearSelection();
-    else if (snap.widget.zone !== before.zone || snap.widget.index !== before.index)
-      root.lastZone = snap.widget.zone;
     applyChanges();
   }
 
@@ -497,7 +494,7 @@ QtObject {
       clearSelection();
     } else if (index < selected) {
       root.selectedBarIndex = selected - 1;
-      root.selectedWidget = widget;
+      selectWidget(widget.zone, widget.index);
     }
     applyChanges();
   }
@@ -621,22 +618,16 @@ QtObject {
       "zone": zone,
       "index": index
     };
-    if (zone !== "")
-      root.lastZone = zone;
   }
 
-  function setLastZone(zone) {
-    root.lastZone = zone;
-  }
-
-  // Adds a library pick where a click lands: right after the selected widget
-  // while the switch shows its section, else at the end of `lastZone`
+  // Adds a library pick where a click lands: right after the selected widget,
+  // else at the end of `endZone`
   function addLibraryWidget(widgetType) {
     const sel = root.selectedWidget;
     if (root.addsAfterSelection)
       root.addWidget(sel.zone, widgetType, sel.index + 1);
     else
-      root.addWidget(root.lastZone, widgetType);
+      root.addWidget(root.endZone, widgetType);
   }
 
   function clearSelection() {
@@ -698,11 +689,7 @@ QtObject {
       if (sel.index === index)
         clearSelection();
       else if (sel.index > index)
-        // an index shift, not a selection: the switch stays
-        root.selectedWidget = {
-          "zone": sel.zone,
-          "index": sel.index - 1
-        };
+        selectWidget(sel.zone, sel.index - 1);
     }
     applyChanges();
   }
@@ -748,11 +735,7 @@ QtObject {
       if (sel.zone === toZone && index >= at)
         index++;
       if (index !== sel.index)
-        // an index shift, not a selection: the switch stays
-        root.selectedWidget = {
-          "zone": sel.zone,
-          "index": index
-        };
+        selectWidget(sel.zone, index);
     }
     applyChanges();
   }

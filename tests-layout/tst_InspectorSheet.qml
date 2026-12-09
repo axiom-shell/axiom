@@ -15,8 +15,7 @@ import qs.services.core
 // outside it passes them on; Escape and close ask to close; a loader that
 // isn't wanted leaves none built.
 // A `popdown`: under its anchor, a click outside closes it.
-// A `docked` sheet fills its place, with no Close, and passes Escape on;
-// `headerTools` sit in the header before Close.
+// A `docked` sheet fills its place, with no Close, and passes Escape on.
 // A body that fits shows no scroll bar; one that overflows shows it.
 // Tabs (`tabModel`) sit under the header row while there are some.
 // Its height follows its body: a part switched off or a group whose rows all
@@ -100,21 +99,6 @@ TestCase {
           title: "Two"
         }
       }
-    }
-  }
-
-  Component {
-    id: toolSheetComp
-
-    InspectorSheet {
-      title: "Title"
-      headerTools: [
-        Rectangle {
-          objectName: "tool"
-          width: 20
-          height: 20
-        }
-      ]
     }
   }
 
@@ -581,16 +565,6 @@ TestCase {
     sheet.forceActiveFocus();
     keyClick(Qt.Key_Escape);
     compare(closeSpy.count, 0, "Escape asks nothing");
-  }
-
-  function test_header_tools_sit_before_close() {
-    harness.configure({});
-    const sheet = createTemporaryObject(toolSheetComp, stage);
-    verify(sheet);
-    wait(50);
-    const tool = harness.findAll(sheet, it => it.objectName === "tool")[0];
-    const close = root.buttonNamed(sheet, "close");
-    verify(tool.mapToItem(root, 0, 0).x < close.mapToItem(root, 0, 0).x, "before Close");
   }
 
   function test_built_and_shown_takes_no_focus() {

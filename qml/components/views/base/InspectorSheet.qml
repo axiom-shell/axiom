@@ -48,8 +48,6 @@ Item {
   property real maxWidth: Widget.textPx(340)
   property real maxHeight: root.height - Widget.spacing * 2
   default property alias content: box.content
-  // Controls in the header, before Close
-  property alias headerTools: header.trailingTools
 
   signal closeRequested
   signal tabClicked(int index)

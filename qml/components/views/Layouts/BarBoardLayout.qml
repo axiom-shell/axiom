@@ -91,22 +91,10 @@ BarDragLayer {
           title: I18n.tr("Widget library")
           icon: "widgets"
           scrollKey: "Layouts/bar/inspector/library"
-          // The section a click adds to
-          headerTools: [
-            StyledToggle {
-              id: zoneToggle
-              options: root.zones.map(z => z.key)
-              labels: root.zones.reduce((map, z) => Object.assign(map, {
-                  [z.key]: z.label
-                }), {})
-              value: BarManager.lastZone
-              onPicked: value => BarManager.setLastZone(value)
-            }
-          ]
 
           EditorLibrary {
             id: widgetLibrary
-            caption: BarManager.addsAfterSelection ? I18n.tr("Drag a widget onto a section, or click one to add it after the selected widget.") : I18n.tr("Drag a widget onto a section, or click one to add it at the end of the {0} section.", root.zoneLabel(BarManager.lastZone))
+            caption: BarManager.addsAfterSelection ? I18n.tr("Drag a widget onto a section, or click one to add it after the selected widget.") : I18n.tr("Drag a widget onto a section, or click one to add it at the end of the {0} section.", root.zoneLabel(BarManager.endZone))
             types: BarsConfig.libraryWidgetTypes
             groups: OverlayConfig.libraryGroups
             minColumns: 2

@@ -237,7 +237,6 @@ FocusScope {
           fit: fitStatus.turnedOff ? null : fitStatus.narrowest?.sections?.[lane.modelData.key] ?? null
           fitScreen: fitStatus.narrowest?.screen ?? ""
           onAddRequested: anchor => {
-            BarManager.setLastZone(lane.modelData.key);
             root._pendingZone = lane.modelData.key;
             addPopup.openAt(anchor);
           }
