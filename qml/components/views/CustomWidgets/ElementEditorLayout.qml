@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import qs.config
 import qs.services.core
 import qs.services.apps
+import qs.services.ui
 import qs.components.methods
 import qs.components.reusable
 import qs.components.forms
@@ -280,6 +281,7 @@ GridDragLayer {
         } : null;
       }
       backdropBox: canvas.fitBox
+      barInsets: ScreenEdgeManager.barInsetsOn(General.screensNamed(General.primaryMonitor)[0] ?? null)
       backdrop: Component {
         ScreenBackground {
           anchors.fill: parent

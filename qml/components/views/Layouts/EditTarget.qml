@@ -43,6 +43,7 @@ QtObject {
   property Component backdrop: null
   property bool backdropDimmed: true
   property var screenSize: null
+  property var barInsets: null
   property real reservedDepth: 0
   property string reservedLabel: ""
   property var ghosts: []

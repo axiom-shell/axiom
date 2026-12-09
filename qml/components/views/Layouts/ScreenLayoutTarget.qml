@@ -77,6 +77,7 @@ EditTarget {
       "width": root.screenEditor.screen.width,
       "height": root.screenEditor.screen.height
     }) : null
+  barInsets: root.screenEditor.insets
   screenBox: root.layout ? ({
       "x": 0,
       "y": 0,

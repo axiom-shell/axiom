@@ -75,6 +75,7 @@ GridDragLayer {
       backdrop: root.target.backdrop
       backdropDimmed: root.target.backdropDimmed
       screenSize: root.target.screenSize
+      barInsets: root.target.barInsets
       reservedDepth: root.target.reservedDepth
       reservedLabel: root.target.reservedLabel
       ghosts: root.target.ghosts

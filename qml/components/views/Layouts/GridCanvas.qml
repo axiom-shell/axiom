@@ -91,6 +91,9 @@ WorkArea {
   // `reservedLabel`), and the other menus (`ghosts`: [{ name, rect, modules:
   // [{ type, rect }] }], rects { x, y, width, height } in screen px)
   property var screenSize: null
+  // What the bars and border keep clear on each side of it ({ top, bottom,
+  // left, right } px, or null), drawn as bands on `backdropBox`'s screen
+  property var barInsets: null
   property real reservedDepth: 0
   property string reservedLabel: ""
   property var ghosts: []
@@ -189,10 +192,10 @@ WorkArea {
       "height": 0
     })
 
-  // Screen px in the area, through the screen's outline
-  readonly property real pxScale: root.hasScreen && root.screenSize && root.screenSize.width > 0 ? root.screenRect.width / root.screenSize.width : 0
+  // Screen px in the area, through the screen as drawn (`backdropBox`)
+  readonly property real pxScale: root.backdropBox && root.screenSize && root.screenSize.width > 0 ? backdropView.r.width / root.screenSize.width : 0
   function screenPx(r) {
-    return Qt.rect(root.screenRect.x + r.x * root.pxScale, root.screenRect.y + r.y * root.pxScale, r.width * root.pxScale, r.height * root.pxScale);
+    return Qt.rect(backdropView.r.x + r.x * root.pxScale, backdropView.r.y + r.y * root.pxScale, r.width * root.pxScale, r.height * root.pxScale);
   }
   // The band along the menu's edge, in the area
   readonly property var reservedRect: GridPlacement.edgeBand(root.screenRect, root.edge, root.reservedDepth * root.pxScale)
@@ -582,6 +585,35 @@ WorkArea {
         text: root.reservedLabel
         textColor: Style.textAccent
         role: "micro"
+      }
+    }
+
+    // The bars' and border's bands along the screen as drawn, except the
+    // edge menu's own edge (its band above); one per ScreenEdge
+    Repeater {
+      model: root.editable ? 4 : 0
+
+      Rectangle {
+        id: barBand
+        required property int index
+        readonly property string edge: ScreenEdge.name(barBand.index)
+        readonly property real depth: (root.barInsets ? root.barInsets[barBand.edge] : 0) * root.pxScale
+        readonly property var r: GridPlacement.edgeBand(backdropView.r, barBand.edge, barBand.depth)
+        visible: barBand.depth > 0 && barBand.edge !== root.edge
+        x: barBand.r.x
+        y: barBand.r.y
+        width: barBand.r.width
+        height: barBand.r.height
+        color: Style.accentWash
+
+        StyledLabel {
+          visible: parent.width > width && parent.height > height
+          anchors.centerIn: parent
+          rotation: parent.width < width + Widget.padding && parent.height > parent.width ? -90 : 0
+          text: I18n.tr("Bar")
+          textColor: Style.textAccent
+          role: "micro"
+        }
       }
     }
 

@@ -102,6 +102,8 @@ EditTarget {
       "width": root.screen.width,
       "height": root.screen.height
     }) : null
+  // What the bars and border keep clear on its screen
+  barInsets: ScreenEdgeManager.barInsetsOn(root.screen)
   reservedDepth: root.place ? GridPlacement.menuReservedDepth(root.place) : 0
   reservedLabel: root.place?.frame.reserves ? I18n.tr("Reserved while open") : I18n.tr("Bars and border")
   // The other enabled menus on its screen, in screen px
