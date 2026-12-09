@@ -46,12 +46,10 @@ WorkArea {
   // The frame the canvas fits ({ x, y, w, h } in grid units from the grid's
   // origin): fixed to something that is not the modules (the target says
   // what), with `fitMargin` round it
-  property var fitBox: ({
-      "x": 0,
-      "y": 0,
-      "w": 8,
-      "h": 4
-    })
+  property var fitBox: GridPlacement.flooredBox({
+    "cols": 0,
+    "rows": 0
+  })
   // Places in a grid unit (a custom widget's modules are in sub-cells)
   property int subCells: 1
   // The card, gap and content zoom, in px, where the grid really shows
