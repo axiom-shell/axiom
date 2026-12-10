@@ -135,6 +135,28 @@ TestCase {
   }
 
   Component {
+    id: groupedBarComp
+
+    StyledTabBar {
+      tabs: ["One", "Two"]
+      tabOptions: [["A", "B"], ["C", "D", "E"]]
+      currentIndex: 3
+    }
+  }
+
+  SignalSpy {
+    id: optionSpy
+
+    signalName: "tabClicked"
+  }
+
+  SignalSpy {
+    id: groupSpy
+
+    signalName: "groupClicked"
+  }
+
+  Component {
     id: tileComp
 
     ActionTile {
@@ -671,6 +693,195 @@ TestCase {
     verify(Math.abs(centre - (tab.x + tab.width / 2)) <= 1, "centred under the current tab");
     verify(underline.width <= tab.width + 0.5);
     verify(underline.width >= Math.min(tab.width, label.implicitWidth) - 0.5, "as wide as the label");
+    compare(harness.containedProblems(bar), []);
+  }
+
+  // The option buttons of a bar, in order
+  function optionsOf(bar) {
+    return [...new Set(findAll(bar, it => it.checked !== undefined && it.marked !== undefined))].sort((a, b) => a.x - b.x);
+  }
+
+  // A group's label cell
+  function cellOf(bar, label) {
+    const text = findAll(bar, it => it.text === label && it.truncated !== undefined)[0];
+    verify(text, label);
+    return text.parent.parent;
+  }
+
+  function test_grouped_tab_bar_cells_span_their_options_data() {
+    return rows();
+  }
+
+  function test_grouped_tab_bar_cells_span_their_options(data) {
+    harness.configure(data);
+    const bar = createTemporaryObject(groupedBarComp, root, {
+      "width": Widget.textPx(600)
+    });
+    waitForRendering(bar);
+    tryVerify(() => bar._current !== null);
+    const options = optionsOf(bar);
+    compare(options.length, 5);
+    const labelHeight = Math.ceil(cellOf(bar, "One").children.find(c => c.role !== undefined).implicitHeight);
+    compare(bar.height, Math.max(Math.round(Widget.height * 1.5), Widget.height + labelHeight));
+    if (labelHeight <= Math.round(Widget.height * 1.5) - Widget.height)
+      compare(bar.height, Math.round(Widget.height * 1.5));
+    const spans = [["One", options[0], options[1]], ["Two", options[2], options[4]]];
+    for (const [label, first, last] of spans) {
+      const cell = cellOf(bar, label);
+      tryVerify(() => cell.width > 0);
+      fuzzyCompare(cell.x, first.x, 0.5, label + " cell's left");
+      fuzzyCompare(cell.x + cell.width, last.x + last.width, 0.5, label + " cell's right");
+      const text = findAll(cell, it => it.truncated !== undefined)[0];
+      compare(text.truncated, false, label + " is whole");
+    }
+    for (const option of options)
+      fuzzyCompare(option.y, bar.height - Widget.height, 0.5, "options on the bottom row");
+    compare(harness.containedProblems(bar), []);
+  }
+
+  function test_grouped_tab_bar_marks_the_current_option_and_group() {
+    harness.configure({});
+    const bar = createTemporaryObject(groupedBarComp, root, {
+      "width": Widget.textPx(600)
+    });
+    waitForRendering(bar);
+    tryVerify(() => bar._current !== null && bar._settled);
+    const strip = bar.children.find(c => c.flickableDirection !== undefined);
+    const pill = strip.contentItem.children.find(c => c.objectName === "tabPill");
+    const tint = strip.contentItem.children.find(c => c.objectName === "tabTint");
+    const options = optionsOf(bar);
+    tryCompare(pill, "x", options[3].x);
+    tryCompare(pill, "y", bar.height - Widget.height);
+    compare(pill.height, Widget.height);
+    compare(pill.width, options[3].width);
+    const two = cellOf(bar, "Two");
+    verify(tint.visible, "the tint shows");
+    tryCompare(tint, "x", two.x);
+    fuzzyCompare(tint.width, two.width, 0.5);
+    compare(tint.y, 0);
+    compare(tint.height, bar.height);
+    bar.currentIndex = 0;
+    tryCompare(tint, "x", cellOf(bar, "One").x);
+  }
+
+  function test_grouped_tab_bar_clicks() {
+    harness.configure({});
+    const bar = createTemporaryObject(groupedBarComp, root, {
+      "width": Widget.textPx(600)
+    });
+    waitForRendering(bar);
+    tryVerify(() => bar._current !== null);
+    optionSpy.target = bar;
+    groupSpy.target = bar;
+    optionSpy.clear();
+    groupSpy.clear();
+    const options = optionsOf(bar);
+    mouseClick(options[2], options[2].width / 2, options[2].height / 2);
+    compare(optionSpy.count, 1);
+    compare(optionSpy.signalArguments[0][0], 2);
+    compare(groupSpy.count, 0);
+    optionSpy.clear();
+    const one = cellOf(bar, "One");
+    mouseClick(one, one.width / 2, one.height / 2);
+    compare(groupSpy.count, 1);
+    compare(groupSpy.signalArguments[0][0], 0);
+    compare(optionSpy.count, 0, "a group label is not an option");
+    verify(findAll(one, it => it.tabStop !== undefined).every(p => !p.activeFocusOnTab), "the label takes no Tab focus");
+  }
+
+  function test_grouped_tab_bar_marks_show_on_the_option_and_its_group() {
+    harness.configure({});
+    const bar = createTemporaryObject(groupedBarComp, root, {
+      "width": Widget.textPx(600),
+      "marked": [4]
+    });
+    waitForRendering(bar);
+    const dots = [...new Set(findAll(bar, it => it.shown !== undefined && it.tone !== undefined))];
+    compare(dots.length, 7, "one per option and per group label");
+    tryVerify(() => dots.filter(d => d.visible).length === 2);
+    const options = optionsOf(bar);
+    const shown = dots.filter(d => d.visible).map(d => d.parent.role !== undefined ? d.parent.parent : d.parent);
+    verify(shown.includes(options[4].contentItem), "on option E");
+    verify(shown.includes(cellOf(bar, "Two")), "on label Two");
+    verify(!shown.includes(cellOf(bar, "One")), "not on label One");
+  }
+
+  function test_grouped_tab_bar_keys_walk_the_options() {
+    harness.configure({});
+    const bar = createTemporaryObject(groupedBarComp, root, {
+      "width": Widget.textPx(600),
+      "currentIndex": 1
+    });
+    waitForRendering(bar);
+    tryVerify(() => bar._current !== null);
+    optionSpy.target = bar;
+    optionSpy.clear();
+    const options = optionsOf(bar);
+    options[1].forceActiveFocus();
+    verify(options[1].activeFocus);
+    keyClick(Qt.Key_Right);
+    compare(optionSpy.count, 1);
+    compare(optionSpy.signalArguments[0][0], 2, "across the group boundary");
+    optionSpy.clear();
+    options[0].forceActiveFocus();
+    keyClick(Qt.Key_Left);
+    compare(optionSpy.count, 0, "none before the first");
+    options[4].forceActiveFocus();
+    keyClick(Qt.Key_Right);
+    compare(optionSpy.count, 0, "none past the last");
+    keyClick(Qt.Key_Left);
+    compare(optionSpy.signalArguments[0][0], 3);
+  }
+
+  function test_flat_tab_bar_takes_no_arrow_keys() {
+    harness.configure({});
+    const bar = createTemporaryObject(tabBarComp, root, {
+      "width": Widget.textPx(400)
+    });
+    waitForRendering(bar);
+    optionSpy.target = bar;
+    optionSpy.clear();
+    const tabs = optionsOf(bar);
+    tabs[0].forceActiveFocus();
+    keyClick(Qt.Key_Right);
+    compare(optionSpy.count, 0);
+  }
+
+  function test_grouped_tab_bar_scrolls_both_rows_together() {
+    harness.configure({});
+    const bar = createTemporaryObject(groupedBarComp, root, {
+      "width": Widget.textPx(120),
+      "scrollable": true
+    });
+    waitForRendering(bar);
+    tryVerify(() => bar._current !== null);
+    const flick = bar.children.find(c => c.flickableDirection !== undefined);
+    const options = optionsOf(bar);
+    const two = cellOf(bar, "Two");
+    const follows = () => Math.abs(two.mapToItem(flick.contentItem, 0, 0).x - options[2].mapToItem(flick.contentItem, 0, 0).x) < 0.5;
+    verify(follows());
+    bar.currentIndex = 4;
+    tryVerify(() => flick.contentX > 0);
+    verify(follows(), "the label follows its options after the scroll");
+    compare(two.parent, flick.contentItem);
+  }
+
+  function test_mixed_tab_bar_pill_glides_between_full_and_bottom_row() {
+    harness.configure({});
+    const bar = createTemporaryObject(groupedBarComp, root, {
+      "tabs": ["Solo", "Duo"],
+      "tabOptions": [[], ["C", "D"]],
+      "currentIndex": 0,
+      "width": Widget.textPx(600)
+    });
+    waitForRendering(bar);
+    tryVerify(() => bar._current !== null && bar._settled);
+    const strip = bar.children.find(c => c.flickableDirection !== undefined);
+    const pill = strip.contentItem.children.find(c => c.objectName === "tabPill");
+    tryCompare(pill, "height", bar.height);
+    bar.currentIndex = 1;
+    tryCompare(pill, "y", bar.height - Widget.height);
+    tryCompare(pill, "height", Widget.height);
     compare(harness.containedProblems(bar), []);
   }
 
