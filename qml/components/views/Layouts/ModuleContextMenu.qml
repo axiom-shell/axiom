@@ -12,7 +12,7 @@ import qs.components.reusable
 // selection as its key does. A host's own rows go in `leadItems` (first) and
 // `extraItems` (before Remove), answered by the host's own `onTriggered` on
 // the instance; this one acts only on its own ids (settings, duplicate, copy,
-// paste, size:, align:, distribute:, replace:, move:, remove). Copy and Paste
+// paste, size:, replace:, move:, remove). Copy and Paste
 // are signals the host answers with its clipboard. `target` is the layouts
 // editor's EditTarget (null elsewhere: no Move to); the replace types come
 // from the host (the layouts modules or the element kinds).
@@ -53,19 +53,6 @@ StyledContextMenu {
           "enabled": editor.canResize(root.source, w, h)
         });
     return [row(size[0], size[1], I18n.tr("Default size"))].concat([[1, 1], [2, 1], [1, 2], [2, 2], [4, 2]].filter(card => card[0] * scale !== size[0] || card[1] * scale !== size[1]).map(card => row(card[0] * scale, card[1] * scale, I18n.tr("{0} × {1} cards", card[0], card[1]))));
-  }
-
-  // A row per align or distribute choice, enabled when its plan moves something
-  function _arrangeItems(choices, prefix, planOf) {
-    return choices.map(choice => {
-      const plan = planOf(choice);
-      return {
-        "id": prefix + choice.id,
-        "icon": choice.icon,
-        "text": choice.text,
-        "enabled": plan.valid && !plan.noop
-      };
-    });
   }
 
   // Move to ▸: the other Custom pages and the menus whose host takes every
@@ -120,64 +107,6 @@ StyledContextMenu {
         "text": I18n.tr("Size"),
         "submenu": root._sizeItems(module)
       });
-    if (group) {
-      items.push({
-        "id": "align",
-        "icon": "align_horizontal_left",
-        "text": I18n.tr("Align"),
-        "submenu": root._arrangeItems([
-          {
-            "id": "x:start",
-            "icon": "align_horizontal_left",
-            "text": I18n.tr("Left")
-          },
-          {
-            "id": "x:center",
-            "icon": "align_horizontal_center",
-            "text": I18n.tr("Center")
-          },
-          {
-            "id": "x:end",
-            "icon": "align_horizontal_right",
-            "text": I18n.tr("Right")
-          },
-          {
-            "id": "y:start",
-            "icon": "align_vertical_top",
-            "text": I18n.tr("Top")
-          },
-          {
-            "id": "y:center",
-            "icon": "align_vertical_center",
-            "text": I18n.tr("Middle")
-          },
-          {
-            "id": "y:end",
-            "icon": "align_vertical_bottom",
-            "text": I18n.tr("Bottom")
-          }
-        ], "align:", choice => {
-          const axisSide = choice.id.split(":");
-          return editor.planAlign(axisSide[0], axisSide[1]);
-        })
-      }, {
-        "id": "distribute",
-        "icon": "horizontal_distribute",
-        "text": I18n.tr("Distribute"),
-        "submenu": root._arrangeItems([
-          {
-            "id": "x",
-            "icon": "horizontal_distribute",
-            "text": I18n.tr("Across")
-          },
-          {
-            "id": "y",
-            "icon": "vertical_distribute",
-            "text": I18n.tr("Down")
-          }
-        ], "distribute:", choice => editor.planDistribute(choice.id))
-      });
-    }
     if (root.target && removable.length > 0) {
       const moves = root._moveItems(removable.map(i => editor.module(i)));
       if (moves.length > 0)
@@ -238,11 +167,6 @@ StyledContextMenu {
           "w": size[0],
           "h": size[1]
         });
-    } else if (id.startsWith("align:")) {
-      const axisSide = id.slice(6).split(":");
-      editor.alignSelection(axisSide[0], axisSide[1]);
-    } else if (id.startsWith("distribute:")) {
-      editor.distributeSelection(id.slice(11));
     } else if (id.startsWith("replace:")) {
       editor.replaceModule(root.source, id.slice(8));
     } else if (id.startsWith("move:")) {

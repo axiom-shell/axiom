@@ -2024,30 +2024,6 @@ TestCase {
     compare(GridPlacement.moveTo(arr, 7, 0), -1);
   }
 
-  function test_aligned_places() {
-    const places = [p(1, 0, 2, 2), p(4, 3, 4, 1), p(9, 5, 2, 3), p(20, 20, 1, 1)];
-    const x = GridPlacement.alignedPlaces(places, [0, 1, 2], "x", "start");
-    compare(x.map(q => q.x), [1, 1, 1, 20], "x start: the cover's x, a non-member kept");
-    compare(x[1].y, 3, "only along the axis");
-    const end = GridPlacement.alignedPlaces(places, [0, 1, 2], "y", "end");
-    compare(end.map(q => q.y + q.h), [8, 8, 8, 21], "y end: every bottom the cover's");
-    compare(GridPlacement.alignedPlaces(places, [0, 1, 2], "x", "end").map(q => q.x + q.w), [11, 11, 11, 21]);
-    compare(GridPlacement.alignedPlaces(places, [0, 1, 2], "y", "start").map(q => q.y), [0, 0, 0, 20]);
-    compare(places[0], p(1, 0, 2, 2), "the input is untouched");
-    const mid = GridPlacement.alignedPlaces([p(0, 0, 6, 1), p(1, 2, 2, 1), p(0, 4, 4, 1)], [0, 1, 2], "x", "center");
-    compare(mid.map(q => q.x), [0, 2, 1], "center on the cover");
-    compare(GridPlacement.alignedPlaces([p(0, 0, 6, 1), p(0, 2, 3, 1)], [0, 1], "x", "center"), null, "a half-unit centre refused");
-  }
-
-  function test_distributed_places() {
-    const even = GridPlacement.distributedPlaces([p(0, 0, 2, 1), p(2, 0, 2, 1), p(8, 0, 2, 1)], [0, 1, 2], "x");
-    compare(even.map(q => q.x), [0, 4, 8], "gaps 0 and 4 become 2 and 2");
-    const odd = GridPlacement.distributedPlaces([p(0, 0, 2, 1), p(2, 0, 2, 1), p(7, 0, 2, 1)], [0, 1, 2], "x");
-    compare(odd.map(q => q.x), [0, 4, 7], "gaps 0 and 3 become 2 and 1");
-    const down = GridPlacement.distributedPlaces([p(0, 0, 1, 2), p(0, 7, 1, 2), p(0, 2, 1, 2), p(5, 9, 1, 1)], [0, 1, 2], "y");
-    compare(down.map(q => q.y), [0, 7, 4, 9], "by start, the outer two kept, a non-member kept");
-  }
-
   function test_pasted_places() {
     const group = [p(3, 3, 2, 1), p(3, 4, 1, 1)];
     compare(GridPlacement.pastedPlaces([p(0, 0, 2, 2)], group, {

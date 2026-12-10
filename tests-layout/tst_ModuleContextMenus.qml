@@ -155,10 +155,6 @@ TestCase {
     const layer = createTemporaryObject(moduleComp, root);
     verify(layer);
     layer.editor.modulesOf = () => modules;
-    layer.editor.nextPlan = {
-      "valid": true,
-      "noop": false
-    };
     if (selected.length > 1)
       layer.editor.group = selected;
     else
@@ -266,20 +262,7 @@ TestCase {
     const layer = root.moduleLayer([root.mod("a", "Clock"), root.mod("b", "Notes")], [0, 1]);
     root.layoutsMenu(layer);
     const menu = layer.menu;
-    compare(root.texts(menu), ["Duplicate", "Copy", "Paste", "Align", "Distribute", "Move to", "Remove 2"]);
-    compare(root.row(menu, "align").submenu.length, 6);
-    compare(root.row(menu, "distribute").submenu.map(item => item.text), ["Across", "Down"]);
-    compare(root.row(menu, "align").submenu[0].enabled, true);
-    menu.triggered("align:y:end");
-    menu.triggered("distribute:x");
-    compare(layer.editor.calls[0].slice(1), ["y", "end"]);
-    compare(layer.editor.calls[1].slice(1), ["x"]);
-    layer.editor.nextPlan = {
-      "valid": true,
-      "noop": true
-    };
-    menu.others = [1];
-    compare(root.row(menu, "distribute").submenu[0].enabled, false);
+    compare(root.texts(menu), ["Duplicate", "Copy", "Paste", "Move to", "Remove 2"]);
   }
 
   function test_module_menu_with_a_required_module() {
@@ -351,7 +334,7 @@ TestCase {
     layer.editor.group = [0, 1];
     layer.editor.selected = -1;
     menu.others = [1];
-    compare(root.texts(menu), ["Copy look to the selected", "Duplicate", "Copy", "Paste", "Align", "Distribute", "Copy to screen", "Remove 2"]);
+    compare(root.texts(menu), ["Copy look to the selected", "Duplicate", "Copy", "Paste", "Copy to screen", "Remove 2"]);
     const picked = createTemporaryObject(spyComp, root, {
       "target": menu,
       "signalName": "triggered"

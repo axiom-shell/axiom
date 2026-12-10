@@ -476,47 +476,6 @@ QtObject {
     root.applyPlan(root.planCentre(axis));
   }
 
-  // The selection (at least two modules) taking the places `out` (every
-  // module's, or null: it can't) as a plan: invalid when one would
-  // overlap another or leave the `area`, noop when nothing moves
-  function _planArranged(members, out) {
-    const places = root._placesOf(root._modules());
-    const plan = root._plan("group", -1, "", out ? GridPlacement.cover(members.map(i => out[i])) : null, out && members.every(i => GridPlacement.clearOf(out, out[i], i, root.area)) ? out : null);
-    plan.members = members;
-    plan.noop = plan.valid && members.every(i => GridPlacement.samePlace(out[i], places[i]));
-    return plan;
-  }
-
-  // The selection's edges (`side` "start", "center" or "end") brought
-  // level on `axis` ("x" | "y"), as a plan (GridPlacement.alignedPlaces).
-  // Invalid with `offCentre` when centring would sit between units
-  function planAlign(axis, side) {
-    const members = root.selection();
-    if (members.length < 2)
-      return root._plan("group", -1, "", null, null);
-    const out = GridPlacement.alignedPlaces(root._placesOf(root._modules()), members, axis, side);
-    const plan = root._planArranged(members, out);
-    plan.offCentre = out === null;
-    return plan;
-  }
-
-  function alignSelection(axis, side) {
-    root.applyPlan(root.planAlign(axis, side));
-  }
-
-  // The selection spaced evenly along `axis` ("x" | "y") as a plan
-  // (GridPlacement.distributedPlaces)
-  function planDistribute(axis) {
-    const members = root.selection();
-    if (members.length < 2)
-      return root._plan("group", -1, "", null, null);
-    return root._planArranged(members, GridPlacement.distributedPlaces(root._placesOf(root._modules()), members, axis));
-  }
-
-  function distributeSelection(axis) {
-    root.applyPlan(root.planDistribute(axis));
-  }
-
   // Whether module `index` may take the size w × h (top left kept)
   function canResize(index, w, h) {
     const place = root.module(index)?.place;

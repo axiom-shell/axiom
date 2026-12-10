@@ -4,8 +4,8 @@ import qs.config
 // Stand-in for the shell's GridEditor in the layout harness: the selection a
 // CanvasModule reads and sets, and the resize it plans and applies; here a
 // resize plans nothing and applying changes nothing. A test sets `viewShift`,
-// `scopeKey` and `nextPlan` (what a carried module's planMove returns, and
-// the align and distribute plans); `modulesOf` stands for the modules.
+// `scopeKey` and `nextPlan` (what a carried module's planMove returns);
+// `modulesOf` stands for the modules.
 QtObject {
   // Index of the selected module, -1 for none (or for a group)
   property int selected: -1
@@ -40,14 +40,6 @@ QtObject {
     calls = calls.concat([["duplicateSelection"]]);
   }
 
-  function alignSelection(axis, side) {
-    calls = calls.concat([["alignSelection", axis, side]]);
-  }
-
-  function distributeSelection(axis) {
-    calls = calls.concat([["distributeSelection", axis]]);
-  }
-
   function replaceModule(index, type) {
     calls = calls.concat([["replaceModule", index, type]]);
   }
@@ -74,14 +66,6 @@ QtObject {
 
   function canResize(index, w, h) {
     return true;
-  }
-
-  function planAlign(axis, side) {
-    return nextPlan;
-  }
-
-  function planDistribute(axis) {
-    return nextPlan;
   }
 
   function placeView(pan, zoom) {
