@@ -32,7 +32,7 @@ PopoutWrapperBase {
   // The window showing the popout, a layer surface along the bar's edge,
   // on the Overlay layer, over the bar: a detached box (a transparent
   // bar's, a floating bar's showing no islands) slides in from off the
-  // screen, over the bars (EdgePlacement.slideFrom)
+  // screen, over the bars (EdgePlacement.slideDistance)
   // Over the overlay and fullscreen windows (BlurManager.backsOn), the box
   // and a submenu in its window
   readonly property bool inOverlayLayer: layerSlot.inOverlayLayer
@@ -240,8 +240,7 @@ PopoutWrapperBase {
     centre: root.anchorCenter
     aligned: mainPopup.alignedBoxStart
     contentLength: mainPopup.boxLength
-    probeStart: mainPopup.alignedBoxStart
-    probeLength: mainPopup.boxLength
+    contentDepth: root._boxDepth
     coverStart: surface.coverStart
     coverEnd: surface.coverEnd
     drawnSurfaceStart: mainPopup.shownAlongPos
@@ -265,8 +264,8 @@ PopoutWrapperBase {
   // The bar window's thickness (more than the bar's depth with pills)
   readonly property real barWindowThickness: root.barWindow?.thickness ?? root.barConfig.depth
   // How far back from its attach edge a detached box's window edge lies:
-  // the screen edge (EdgePlacement.slideFrom)
-  readonly property real slideDistance: surface.detached ? placement.slideFrom : 0
+  // the screen edge (EdgePlacement.slideDistance)
+  readonly property real slideDistance: surface.detached ? placement.slideDistance : 0
   // Where the surface starts, from the bar's outer edge: a detached box's
   // reaches back to the screen edge (attachAt less slideDistance is 0), to
   // slide in from there
@@ -497,35 +496,15 @@ PopoutWrapperBase {
     implicitWidth: root.barConfig.vertical ? depth : 0
     implicitHeight: root.barConfig.vertical ? 0 : depth
 
-    // The screen's px across the bar from past it to the far side's frame
-    // line, read from neither the box nor the zoom
-    readonly property real _screenDepth: {
-      if (!root.screen)
-        return 0;
-      if (root.barConfig.vertical)
-        return root.screen.width - ScreenEdgeManager.frameLineOn(root.screen, root.barConfig.left ? ScreenEdge.Right : ScreenEdge.Left) - mainPopup._barNear;
-      return root.screen.height - ScreenEdgeManager.frameLineOn(root.screen, root.barConfig.top ? ScreenEdge.Bottom : ScreenEdge.Top) - mainPopup._barNear;
-    }
-    // ...less where the popout attaches (`_roomDepth`: what the box has
-    // left, read imperatively by popoutRoom), and along the bar the screen
-    // between its frame lines (`_screenLength`)
-    readonly property real _roomDepth: mainPopup._screenDepth - root.attachAt
-    readonly property real _screenLength: {
-      if (!root.screen)
-        return 0;
-      if (root.barConfig.vertical)
-        return root.screen.height - ScreenEdgeManager.frameLineOn(root.screen, ScreenEdge.Top) - ScreenEdgeManager.frameLineOn(root.screen, ScreenEdge.Bottom);
-      return root.screen.width - ScreenEdgeManager.frameLineOn(root.screen, ScreenEdge.Left) - ScreenEdgeManager.frameLineOn(root.screen, ScreenEdge.Right);
-    }
-    // What's left of that for the content, as drawn: across, less the
-    // deepest the popout could attach there whatever its length
-    // (EdgePlacement.contentFromBar, not attachAt, which follows the box's
+    // What's left of the screen for the content, as drawn: along the bar
+    // and across it, less the deepest the popout could attach there whatever
+    // its length (EdgePlacement.room, not attachAt, which follows the box's
     // length) and the box's chrome (the popout's Size fits it into this,
     // BarPopouts._layout). A submenu's stretch (slot.stretchAcross) is left
     // out: it follows the box, and so the zoom
     readonly property var contentRoom: {
-      const depth = mainPopup._screenDepth - placement.contentFromBar - surface.contentInset * 2;
-      const length = mainPopup._screenLength - surface.contentInset * 2;
+      const depth = placement.room.across - surface.contentInset * 2;
+      const length = placement.room.along - surface.contentInset * 2;
       return {
         "width": root.barConfig.vertical ? depth : length,
         "height": root.barConfig.vertical ? length : depth
@@ -536,7 +515,7 @@ PopoutWrapperBase {
     // content's px (it's drawn at the zoom). Content that grows on its own
     // reads it through its window: StyledComboEntry opens its list inline
     // here, no taller than this
-    readonly property real popoutRoom: (root.barConfig.vertical ? mainPopup._screenLength - root.targetBoxHeight : mainPopup._roomDepth - root._boxDepth) / root.zoom
+    readonly property real popoutRoom: (root.barConfig.vertical ? placement.room.along - root.targetBoxHeight : placement.room.across - root._boxDepth) / root.zoom
     // The surface in this window: where it is in the bar's, moved by where
     // the bar is on the screen
     readonly property real surfaceX: barOrigin.x - windowOrigin.x + barX

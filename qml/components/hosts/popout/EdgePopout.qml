@@ -94,8 +94,8 @@ PopoutWrapperBase {
     closed: !root.occupied || jump.snapping
   }
   // How far back from its attach edge its window edge lies
-  // (EdgePlacement.slideFrom)
-  readonly property real slideDistance: (root._fromEdge.value ?? false) ? placement.slideFrom : 0
+  // (EdgePlacement.slideDistance)
+  readonly property real slideDistance: (root._fromEdge.value ?? false) ? placement.slideDistance : 0
   // Over the overlay and fullscreen windows (BlurManager.backsOn), it and
   // a submenu in its window
   readonly property bool inOverlayLayer: layerSlot.inOverlayLayer
@@ -196,7 +196,7 @@ PopoutWrapperBase {
   property real distance: 0
   // A detached box fades in where it sits instead of sliding in
   property bool fade: false
-  readonly property bool fades: root.fade && placement.detached
+  readonly property bool fades: root.fade && placement.attachDetached
   // Over a fullscreen window, which covers the border and the bars, there's
   // nothing to join: it's held as well, with an automatic gap unless held
   // already (and slides under nothing, whose layer that window hides).
@@ -285,22 +285,13 @@ PopoutWrapperBase {
 
   // The natural box centred at `position`: an end joins when the box would
   // be pushed back from that edge, or leave less than a connector gap
-  // between its fillet and it (EdgePlacement.startJoined/endJoined)
+  // between its fillet and it (the adapter's probe)
   readonly property real naturalBox: reachLength + contentPadding * 2
-  readonly property bool startJoined: placement.startJoined
-  readonly property bool endJoined: placement.endJoined
 
-  // Largest content box that fits along the edge: from stroke to stroke
-  // when both ends join, else keeping its inset from each end that
-  // doesn't, as the clamp in place does; on a floating bar's island, no
-  // further than islands reach (the box starts where they do)
-  readonly property real maxBoxLength: {
-    const start = root.startJoined ? placement.joinStart : placement.lo;
-    const end = root.endJoined ? placement.joinEnd : placement.hi;
-    if (placement.atIsland)
-      return Math.min(end, placement.islandEnd) - Math.max(start, placement.islandStart);
-    return end - start;
-  }
+  // Largest content box that fits along the edge (EdgePlacement.maxBoxLength)
+  readonly property real maxBoxLength: placement.maxBoxLength
+  // What the box may fill whatever its content (EdgePlacement.room)
+  readonly property var room: placement.room
 
   // The box along the edge, in edge coordinates (0 at the perpendicular
   // edges' inner side): flush on a joined end, else centred at `position`
@@ -320,12 +311,15 @@ PopoutWrapperBase {
     // sent, not chasing it with an ease of its own
     stretchGlides: false
     edge: root.edge
-    held: root.holds
+    detached: root.holds
     bare: root.bare
     distance: root.held ? root.distance : 0
-    // Its box across the edge, as deep as its content gets
-    // (maxContentDepth), so a box held off the edge doesn't move as it grows
-    heldDepth: Math.max(root._contentAcross, root.maxContentDepth > 0 ? Math.ceil(root.maxContentDepth + root.contentPadding * 2) : 0)
+    // Its box across the edge as it draws it (the surface's boxWidth or
+    // boxHeight)
+    contentDepth: root._contentAcross + root.attachExtra + (root.vertical ? 0 : slot.shownStretchAcross)
+    // ...as deep as its content gets (maxContentDepth), so a box held off the
+    // edge doesn't move as it grows
+    detachedDepth: Math.max(root._contentAcross, root.maxContentDepth > 0 ? Math.ceil(root.maxContentDepth + root.contentPadding * 2) : 0)
     centre: root.edgeLength * root.position + root.positionOffset
     probeStart: placement.centre - root.naturalBox / 2
     probeLength: root.naturalBox
@@ -492,7 +486,7 @@ PopoutWrapperBase {
     // their own; none until it's granted its place, or while it's given
     // it up
     mask: Region {
-      item: !root.claimed ? null : placement.detached ? boxArea : surface
+      item: !root.claimed ? null : placement.attachDetached ? boxArea : surface
     }
 
     Item {

@@ -3,7 +3,6 @@ import QtQuick
 import Quickshell
 
 import qs.config
-import qs.services.compositor
 import qs.services.ui
 import qs.components.methods
 import qs.components.methods.placement
@@ -13,21 +12,23 @@ import qs.components.hosts.chrome
 // Where a surface growing out of a screen edge goes along it, and
 // everything that follows from what it meets there, for every host alike:
 // bar popouts, edge popouts (OSDs, floating edge menus, the attached
-// launcher) and docks. It asks PlacementEngine.solve what its ends meet and
-// do and PlacementEngine.drawn what they touch, and gathers what's on the
-// screen for SurfaceContext (frame: its room; layout: its box), which hold
-// every rule, so one intersection behaves the same whoever draws it; and it
-// owns the side effects that follow: the pill stretched to carry it
-// (PillStretch), pill bars it joins at an end (PillBarJoin) and the strokes
-// it covers (StrokeOpening).
+// launcher) and docks. It sends PlacementEngine.solve one request over the
+// screen's scene and answers a host through the result, which holds every
+// rule, so one intersection behaves the same whoever draws it: solved at
+// four cuts, so that no member reads its own answer (`_frameResult`: the frame,
+// without the box; `_roomResult`: the room at its pill point; `_boxResult`:
+// the box's mode, without its depth; `result`: the whole request).
+// PlacementEngine.drawn says what its ends touch; it owns the side effects
+// that follow: the pill stretched to carry it (PillStretch), pill bars it
+// joins at an end (PillBarJoin) and the strokes it covers (StrokeOpening).
 //
 // Along the edge, inputs and outputs are in the host's coordinates, whose
 // 0 lies `alongStart` px along the screen edge (an edge popout's past
 // what's reserved at its start, a bar popout's at its bar window's start).
 // Across it, in px from the screen edge.
 //
-// Given `held`, `distance` and `heldDepth`, the room a box keeps at an
-// unjoined end (startInset/endInset) is its gaps when held, else
+// Given `detached`, `distance` and `detachedDepth`, the room a box keeps at an
+// unjoined end (startInset/endInset) is its gaps when detached, else
 // SurfaceContext.endRoom: its fillet's room past the corner into the
 // perpendicular edge, and at a wall, where windows start with the fillet
 // shrunk to the room there (SurfaceContext.wallFillet). Without that room
@@ -40,14 +41,15 @@ QtObject {
   // A ScreenEdge
   property int edge: ScreenEdge.Top
   // Held off the edge (a `detached` OSD, edge menu, dock, launcher or
-  // window switcher, or a surface over a fullscreen window): it follows no
-  // bar, joins nothing, and keeps `gaps` from the frame lines: the
-  // automatic ones, `distance` (0-0.5) across the free screen from its edge
-  // for a box `heldDepth` deep (ScreenEdgeManager.detachedGaps)
-  property bool held: false
+  // window switcher, or a surface over a fullscreen window): the host's
+  // ask; it follows no bar, joins nothing, and keeps the automatic gaps
+  // from the frame lines, `distance` (0-0.5) across the free screen from
+  // its edge for a box `detachedDepth` deep. Whether it is detached is
+  // `attachDetached`
+  property bool detached: false
   property real distance: 0
-  property real heldDepth: 0
-  // Over a fullscreen window (a host's hold, with `held`, which an open
+  property real detachedDepth: 0
+  // Over a fullscreen window (a host's hold, with `detached`, which an open
   // EdgePopout takes up at once), which
   // covers the bars and the border: placed as if the screen's edges were
   // bare, its window spanning the screen (ExclusionMode.Ignore), and
@@ -56,22 +58,19 @@ QtObject {
   // The request's `surface` (the lexicon's surface kind): a bar popout, an
   // edge popout (OSDs, edge menus, the attached launcher) or a dock
   property string surfaceKind: "edgePopout"
-  // Whether it is a box of its own held off the edge: the host's `held`
-  // (EdgePopout's includes over a fullscreen window) or an edge away
-  // (result.attach.edgeAway)
-  readonly property bool holds: root.held || root.result.attach.edgeAway
-  readonly property var gaps: root.holds ? ScreenEdgeManager.detachedGaps(root.screen, root.edge, root.distance, root.heldDepth, root.bare) : null
   readonly property int connectorGap: Appearance.connectorGap
 
   // What it asks of PlacementEngine.solve over the screen's scene: the bar
   // it follows (a bar popout's own bar, or past the connected bars inside
   // it the innermost of them, which it grows out of as an edge popout
   // would; else the bar on its edge other than a solid one, while it
-  // shows), whether it is detached, and what each end meets and does. Its
-  // box stays `layout`'s: it asks for none (no `content`, `anchor.at` 0), as
-  // its size and start depend on what `result` gives
+  // shows), whether it is detached, its box, and what each end meets and
+  // does. Along the edge it sends screen px (`_toScreen`). The cuts leave
+  // out what reads their answer: the frame's request asks for no box; the
+  // room's for the box at its pill point alone (an endless one where the
+  // host sets a probe); the box's for its depth
   property var followWindow: undefined
-  readonly property var request: ({
+  readonly property var _frameRequest: ({
       "id": root.owner,
       "surface": root.surfaceKind,
       "screenName": root.screen?.name ?? "",
@@ -82,24 +81,82 @@ QtObject {
         "barId": root.followWindow?.barConfig.id ?? ""
       },
       "content": null,
+      "rest": null,
       "follow": root.followWindow !== undefined ? "opener" : "edge",
-      "detached": root.held ? {
-        "distance": 0
+      "detached": root.detached ? {
+        "distance": root.distance
       } : null
     })
+  // Where it would rest, which decides its joins: the host's probe, else its
+  // box
+  readonly property var _rest: {
+    const probed = !isNaN(root.probeLength);
+    const start = root._toScreen(probed ? root.probeStart : root.aligned);
+    return {
+      "start": start,
+      "end": start + (probed ? root.probeLength : root.contentLength),
+      "centre": root._toScreen(root.centre)
+    };
+  }
+  // The whole request but its depth, which the box's mode (and so the host's
+  // `contentDepth`) reads
+  readonly property var _boxRequest: Object.assign({}, root._frameRequest, {
+    "anchor": {
+      "kind": "centre",
+      "at": root._toScreen(root.aligned + root.contentLength / 2),
+      "barId": root.followWindow?.barConfig.id ?? ""
+    },
+    "content": {
+      "length": root.contentLength,
+      "depth": 0
+    },
+    "rest": root._rest
+  })
+  readonly property var request: Object.assign({}, root._boxRequest, {
+    "content": {
+      "length": root.contentLength,
+      "depth": root.contentDepth
+    },
+    "detached": root.detached ? {
+      "distance": root.distance,
+      "depth": root.detachedDepth
+    } : null,
+    "origin": {
+      "x": root.origin?.x ?? 0,
+      "y": root.origin?.y ?? 0,
+      "known": root.origin !== null
+    }
+  })
   readonly property var model: Object.assign({}, ScreenEdgeManager.sceneOn(root.screen?.name ?? ""), {
     "fullscreen": root.bare
   })
-  readonly property var result: PlacementEngine.solve({
-    "request": root.request,
-    "model": root.model,
-    "prev": null,
-    "env": Object.assign({
-      "screen": root.screen
-    }, ScreenEdgeManager.placementEnv),
-    "tuning": PlacementEngine.tuning
-  })
-  readonly property var barWindow: root.result.attach.barId === "" ? null : ScreenEdgeManager.barOn(root.screen, root.edge, root.result.attach.barId)
+  function _solve(request) {
+    return PlacementEngine.solve({
+      "request": request,
+      "model": root.model,
+      "prev": null,
+      "env": Object.assign({
+        "screen": root.screen
+      }, ScreenEdgeManager.placementEnv),
+      "tuning": PlacementEngine.tuning
+    });
+  }
+  readonly property var _frameResult: root._solve(root._frameRequest)
+  readonly property var _roomResult: root._solve(Object.assign({}, root._frameRequest, {
+    "anchor": Object.assign({}, root._frameRequest.anchor, {
+      "kind": "centre",
+      "at": root._toScreen(root.centre)
+    })
+  }, isNaN(root.probeLength) ? null : {
+    "content": {
+      "length": Infinity,
+      "depth": 0
+    },
+    "rest": root._rest
+  }))
+  readonly property var _boxResult: root._solve(root._boxRequest)
+  readonly property var result: root._solve(root.request)
+  readonly property var barWindow: root._frameResult.attach.barId === "" ? null : ScreenEdgeManager.barOn(root.screen, root.edge, root._frameResult.attach.barId)
   // How much further from the screen edge the followed bar's outer edge
   // lies than the host's own bar's (a bar popout grown out of a connected
   // bar inside its own): what attachFromBar, measured from the host's bar,
@@ -110,18 +167,22 @@ QtObject {
   readonly property var container: root.barWindow?.container ?? null
   readonly property bool island: root.barConfig?.island ?? false
 
-  // Where the host's coordinates start along the screen edge
-  property real alongStart: root.bare ? 0 : ScreenEdgeManager.reservedWithMenusOn(root.screen, root.startSide)
+  // Where the host's coordinates start along the screen edge: past what's
+  // reserved at its start
+  property real alongStart: root._reservedOf(root.startSide)
 
   // The box, in the host's coordinates: its centre (picks the pill), where
   // its content would start and its length, and where it would like to be
   // at rest, which decides its joins (`probeStart`, `probeLength`: a box
-  // that changes size, magnified or capped, never joins or parts an end)
+  // that changes size, magnified or capped, never joins or parts an end;
+  // NaN, unset: its box), and how deep it is across the edge as its host
+  // draws it
   property real centre: 0
   property real aligned: 0
   property real contentLength: 0
-  property real probeStart: 0
-  property real probeLength: 0
+  property real contentDepth: 0
+  property real probeStart: NaN
+  property real probeLength: NaN
   // The part of the surface (from its start) over the stroke it stands on,
   // left open there (AttachedSurface.coverStart/coverEnd); the whole
   // surface unless set
@@ -137,8 +198,9 @@ QtObject {
   property var submenu: null
   readonly property var submenuWall: root.submenu?.wall ?? null
   readonly property var submenuSpan: root.opens ? (root.submenu?.joinSpan ?? null) : null
-  // The host's PopoutClaim, if it has one: its resting footprint is the box
-  // whose slide path the split reads (overBars)
+  // The host's PopoutClaim, if it has one: its key is the surface's own
+  // among the popouts, which the docks on its screen are read without
+  // (dockFootprints)
   property PopoutClaim claim: null
 
   // Its pill stretch: a key unique per surface on a bar, and whether it
@@ -182,120 +244,60 @@ QtObject {
     return x - root.alongStart;
   }
 
-  // -- Its frame (SurfaceContext.sides): ends and room --
-  function _side(location, held) {
-    const frame = root.bare ? 0 : ScreenEdgeManager.frameLineOn(root.screen, location);
-    const reserved = root.bare ? 0 : ScreenEdgeManager.reservedWithMenusOn(root.screen, location);
-    return {
-      "frame": frame,
-      "reserved": reserved,
-      "gapsOut": CompositorManager.gapsOut[ScreenEdge.name(location)] ?? 0,
-      "barHeld": held
-    };
+  // Where windows start past the perpendicular edge on `side` (what's
+  // reserved there, integrated menus included), in screen px; 0 over a
+  // fullscreen window
+  function _reservedOf(side) {
+    const edge = root.model.edges[ScreenEdge.name(side)];
+    return root.bare ? 0 : edge.reserved + edge.menuZone;
   }
-  readonly property var _params: ({
-      "edge": root.edge,
-      "span": root._span,
-      "border": Appearance.screenBorder,
-      "bareEdge": root.bareEdge,
-      "gap": root.connectorGap,
-      "stroke": Appearance.borderWidth,
-      "radius": Appearance.borderRadius,
-      "held": root.holds,
-      "gaps": root.gaps,
-      "bare": root.bare,
-      "bar": root.barConfig,
-      "barStart": root.barStart,
-      "barLength": root._barLength,
-      "islandStart": root.barStart + (root.container?.islandStart ?? 0),
-      "islandEnd": root.barStart + (root.container?.islandEnd ?? root._barLength),
-      "start": root._side(root.startSide, root.barConfig?.ends?.start?.held ?? false),
-      "end": root._side(root.endSide, root.barConfig?.ends?.end?.held ?? false)
-    })
-  readonly property var frame: SurfaceContext.sides(Object.assign({}, root._params, {
-    "ends": root.result.ends,
-    "detached": root.result.attach.detached
-  }))
-  // What each end meets, and what that makes it (result.ends, as
-  // SurfaceContext.sides gives them)
-  readonly property var startEnd: root.frame.startEnd
-  readonly property var endEnd: root.frame.endEnd
+
+  // -- Its frame (_frameResult.frame): ends and room --
+  // What each end meets, and what that makes it
+  readonly property var startEnd: root._frameResult.frame?.startEnd ?? null
+  readonly property var endEnd: root._frameResult.frame?.endEnd ?? null
   // How far the window reaches onto the perpendicular strokes past each
   // end, where a joined end sits (as a bar's inside the border does)
-  readonly property real startStrokeInset: root.startEnd.strokeInset
-  readonly property real endStrokeInset: root.endEnd.strokeInset
-  // The radius each unjoined end curves with, a wall's shrunk to the room
-  // there (result.ends)
-  readonly property real startFillet: root.startEnd.fillet
-  readonly property real endFillet: root.endEnd.fillet
+  readonly property real startStrokeInset: root.startEnd?.strokeInset ?? 0
+  readonly property real endStrokeInset: root.endEnd?.strokeInset ?? 0
+  // The radius each end curves with: a wall's shrunk to the room there, a
+  // joined pill bar's decided at the box's far wall (result.ends)
+  readonly property real startFillet: root.result.ends.start.fillet
+  readonly property real endFillet: root.result.ends.end.fillet
   // In the host's coordinates: where windows start past the perpendicular
   // edges (what an edge popout's window spans), where an unjoined box may
   // reach, where joined ends sit, and where a floating bar's islands may
   // reach
-  readonly property real innerStart: root._fromScreen(root._params.start.reserved)
-  readonly property real innerEnd: root._fromScreen(root._span - root._params.end.reserved)
-  readonly property real lo: root._fromScreen(root.frame.startLimit)
-  readonly property real hi: root._fromScreen(root.frame.endLimit)
-  readonly property real joinStart: root._fromScreen(root.frame.joinStart)
-  readonly property real joinEnd: root._fromScreen(root.frame.joinEnd)
+  readonly property real innerStart: root._fromScreen(root._reservedOf(root.startSide))
+  readonly property real innerEnd: root._fromScreen(root._span - root._reservedOf(root.endSide))
+  readonly property real lo: root._fromScreen(root._frameResult.frame?.startLimit ?? 0)
+  readonly property real hi: root._fromScreen(root._frameResult.frame?.endLimit ?? 0)
+  readonly property real joinStart: root._fromScreen(root._frameResult.frame?.joinStart ?? 0)
+  readonly property real joinEnd: root._fromScreen(root._frameResult.frame?.joinEnd ?? 0)
   // The perpendicular strokes' outer edges (a floating bar's island
   // reach): what a stroke the box grows from reaches to without it
-  readonly property real strokeFrom: root._fromScreen(root.frame.strokeFrom)
-  readonly property real strokeTo: root._fromScreen(root.frame.strokeTo)
-  readonly property real islandStart: root._fromScreen(root.frame.islandStart)
-  readonly property real islandEnd: root._fromScreen(root.frame.islandEnd)
+  readonly property real strokeFrom: root._fromScreen(root._frameResult.frame?.strokeFrom ?? 0)
+  readonly property real strokeTo: root._fromScreen(root._frameResult.frame?.strokeTo ?? 0)
+  readonly property real islandStart: root._fromScreen(root._frameResult.frame?.islandStart ?? 0)
+  readonly property real islandEnd: root._fromScreen(root._frameResult.frame?.islandEnd ?? 0)
   // ...and as distances in from the inner sides
   readonly property real startInset: root.lo - root.innerStart
   readonly property real endInset: root.innerEnd - root.hi
   // Standing on an island, decided without the box's length, which may be
   // capped by what it decides
-  readonly property bool atIsland: root.island && root.result.attach.pills.length > 0
-  // Which ends it joins, from where it would rest
-  readonly property var _joins: SurfaceContext.joinsOf(root.frame, {
-    "start": root._toScreen(root.probeStart),
-    "end": root._toScreen(root.probeStart) + root.probeLength
-  }, root.connectorGap)
-  readonly property bool startJoined: root._joins.startJoined
-  readonly property bool endJoined: root._joins.endJoined
-  // The followed bar's pills or islands at rest, in screen coordinates
-  readonly property var _pills: root.result.attach.pills
-  // How far a transparent bar's box moves in to line up with the windows as
-  // they start past it when it reserves its space, whether it does or not
-  // (the same spot either way)
-  readonly property real _detachedPush: root.barConfig ? BarsConfig.detachedPush(root.barConfig, ScreenEdgeManager.windowsPast(root.screen, root.edge, root.barConfig.frame, root.barConfig.trim), root.connectorGap) : 0
-  // -- Its box (SurfaceContext.layout) --
-  readonly property var _layout: SurfaceContext.layout(root.frame, Object.assign({}, root._params, {
-    "pills": root._pills,
-    "centre": root._toScreen(root.centre),
-    "aligned": root._toScreen(root.aligned),
-    "length": root.contentLength,
-    "startJoined": root.startJoined,
-    "endJoined": root.endJoined,
-    // The followed bar's own inner side (a bar popout's, past the
-    // connected bars inside its own), wherever it lies among the bars
-    // stacked on the edge; else the innermost's
-    "frameLine": root.bare ? 0 : root.barConfig ? ScreenEdgeManager.barFrameLineOn(root.screen, root.barConfig) : ScreenEdgeManager.frameLineOn(root.screen, root.edge),
-    "reserved": root.bare ? 0 : ScreenEdgeManager.reservedWithMenusOn(root.screen, root.edge),
-    "detachedGap": root._detachedPush,
-    "detached": root.result.attach.detached,
-    "ownBar": root.ownBar,
-    "across": root.gaps?.across ?? 0,
-    "menuZone": root.bare ? 0 : ScreenEdgeManager.zoneOn(root.screen?.name ?? "", root.edgeName)
-  }))
-  // The deepest its attach edge may go from its bar's outer edge whatever
-  // the box's length (SurfaceContext.contentFrom), for what is fitted
-  // without it, which a box between pills would otherwise loop on: its
-  // length picks how deep it attaches. Decided without the box, as
-  // `atIsland` is, so it reads none of `contentLength`, `aligned`, the
-  // probe or `_layout`
-  readonly property real contentFromBar: SurfaceContext.contentFrom(Object.assign({}, root._params, {
-    "pills": root._pills,
-    "centre": root._toScreen(root.centre),
-    "detachedGap": root._detachedPush
-  })) + root._attachShift
+  readonly property bool atIsland: root.island && root._frameResult.attach.pills.length > 0
+  // The longest content box that fits along the edge at its rest joins: from
+  // stroke to stroke where both ends join, else keeping its inset from each
+  // end that doesn't, and on a floating bar's island no further than islands
+  // reach (_roomResult: an endless content at its anchor; 0 where the host
+  // sets no probe)
+  readonly property real maxBoxLength: {
+    const box = root._roomResult.box;
+    return box ? box.end - box.start - box.grow : 0;
+  }
   // EdgeAttach.place's answer in the host's coordinates
   readonly property var place: {
-    const l = root._layout;
+    const l = root.result.box;
     const shift = r => r ? Object.assign({}, r, {
         "start": root._fromScreen(r.start)
       }) : r;
@@ -312,56 +314,63 @@ QtObject {
     });
   }
   // Standing on a pill's or island's far stroke
-  readonly property bool onPill: root._layout.onPill
-  // A box of its own (result.attach.detached): held, or on a bar with
-  // nothing to grow out of (a transparent one, a floating one showing no
-  // islands)
-  readonly property bool detached: root.result.attach.detached
+  readonly property bool onPill: root.result.box?.onPill ?? false
+  // The decided detachment (the input `detached` is the host's ask): held,
+  // or on a bar with nothing to grow out of (a transparent one, a floating
+  // one showing no islands). It is the same in every cut
+  readonly property bool attachDetached: root._frameResult.attach.detached
+  // Its edge's bars are all away (`detached`, for a dock, adds it to its own)
+  readonly property bool attachEdgeAway: root._frameResult.attach.edgeAway
   // Runs straight off its attach edge: a bare screen edge, or without the
   // border, the outer edge a merged box grows from
-  readonly property bool straight: root._layout.straight
+  readonly property bool straight: root.result.box?.straight ?? false
   // Extra box depth at the attach edge that a merged box's content keeps
-  // clear of where the pills would be by
-  readonly property real attachClearance: root._layout.attachClearance
+  // clear of where the pills would be by (_boxResult: read by the host's
+  // `contentDepth`, so not from a request that asks for it)
+  readonly property real attachClearance: root._boxResult.box?.attachClearance ?? 0
   // How deep the plain fill it joins runs from the screen edge to its
   // attach edge (the border's margin, a floating or pill bar's empty
   // depth), which a host takes off its padding there
-  readonly property real attachFill: root._layout.attachFill
+  readonly property real attachFill: root._boxResult.box?.attachFill ?? 0
   // Where its attach edge goes, across from the screen edge (held, a
   // connector gap short of its box), and from its own bar's outer edge
   // (the host's: a bar popout's, past the bars it grows through)
-  readonly property real attachAt: root._layout.attachAt
+  readonly property real attachAt: root.result.box?.attachAt ?? 0
   // Where it goes by default: on the stroke of what reserves the edge (the
   // border, a bar, integrated menus; not docks), none on a bare edge
-  readonly property real attachBase: root._layout.attachBase
-  readonly property real attachFromBar: root._layout.attachFromBar + root._attachShift
-  readonly property real barOuter: root._layout.barOuter
+  readonly property real attachBase: root.result.box?.attachBase ?? 0
+  readonly property real attachFromBar: (root.result.box?.attachFromBar ?? 0) + root._attachShift
+  readonly property real barOuter: root.result.box?.barOuter ?? 0
   // A detached box slides in from off the screen, over the bars and border
   // (SurfaceContext)
-  readonly property bool slidesFromEdge: root._layout.slidesFromEdge
+  readonly property bool slidesFromEdge: root.result.box?.slidesFromEdge ?? false
   // How far back from its attach edge its window edge lies (the screen
-  // edge, SurfaceContext.slideDistanceOf), whether or not it slides from there
-  // now (the host gates it on its latched slidesFromEdge)
-  readonly property real slideFrom: SurfaceContext.slideDistanceOf(root._layout)
-  // A detached box's split as it slides in (SurfaceContext.overBars), on the
-  // screen: the part over the bars and border it fills itself, the part
+  // edge), whether or not it slides from there now (the host gates it on
+  // its latched slidesFromEdge)
+  readonly property real slideDistance: root.result.slideDistance ?? 0
+  // What the answer says of the box: the room it may fill whatever its
+  // content, the box and its layer window on the screen, what it covers,
+  // the edge it slides in from, and, detached, the rect from the screen
+  // edge to it
+  readonly property var room: root._roomResult.room
+  readonly property var box: root.result.box
+  readonly property var window: root.result.window
+  readonly property var footprint: root.result.footprint
+  readonly property var slideEdge: root.result.slideEdge
+  readonly property var reach: root.result.reach
+  // The open docks' footprints on its screen, not its own, one array each
+  readonly property var dockFootprints: PopoutGeometry.dockFootprintsOf(PopoutManager.entries, root.screen?.name ?? "", root.claim?.key ?? "")
+  // A detached box's split as it slides in (PlacementEngine.overBarsOf), on
+  // the screen: the part over the bars and border it fills itself, the part
   // past them the backing window fills; null attached, over a fullscreen
   // window or on a bare edge. Where a shown dock lies across its slide path
   // the line is that dock's inner side
-  readonly property var overBars: SurfaceContext.overBars({
-    "edge": root.edge,
-    "frameLine": root._layout.frameLine,
-    "width": root.screen?.width ?? 0,
-    "height": root.screen?.height ?? 0,
-    "detached": root.detached,
-    "bare": root.bare,
-    "footprint": root.claim?.footprint ?? [],
-    "id": root.claim?.key ?? "",
-    "screen": root.screen?.name ?? "",
-    "entries": PopoutManager.entries
+  readonly property var overBars: root.result.frame === null ? null : PlacementEngine.overBarsOf({
+    "result": root.result,
+    "docks": root.dockFootprints
   })
   // On a pill's far stroke the surface covers that stroke's inner fringe
-  readonly property int backfill: root._layout.backfill
+  readonly property int backfill: root.result.box?.backfill ?? 0
   // How a joined submenu meets the stroke the box grows from, from where
   // its outer wall rests (SurfaceContext.submenuJoin): its fillet curving
   // in, or its wall running straight up into it, and the box's pill or
@@ -385,8 +394,8 @@ QtObject {
     "pills": root.onPill ? root.result.attach.pills.map(p => Object.assign({}, p, {
         "start": root._fromScreen(p.start)
       })) : [],
-    "stretchFrom": root._fromScreen(root._layout.stretchFrom),
-    "stretchTo": root._fromScreen(root._layout.stretchTo),
+    "stretchFrom": root._fromScreen(root.result.box.stretchFrom),
+    "stretchTo": root._fromScreen(root.result.box.stretchTo),
     "strokeFrom": root.strokeFrom,
     "strokeTo": root.strokeTo
   })
@@ -413,10 +422,10 @@ QtObject {
   // What it grows out of: its bar (pills, islands, a merged box's outer
   // edge, a solid bar's own stroke with the border off), the border, or a
   // bare edge. AttachedSurface's shadowLook.
-  readonly property var shadow: root._layout.shadow
+  readonly property var shadow: root.result.box?.shadow ?? null
   // (BarStyle's while the bar is gone: bars changing, the decision may
-  // lag a moment)
-  readonly property var shadowLook: root.shadow.look === "bar" && root.ownBar ? root.ownBar : BarStyle.look
+  // lag a moment, and with no shadow decided)
+  readonly property var shadowLook: root.shadow?.look === "bar" && root.ownBar ? root.ownBar : BarStyle.look
 
   // -- Its fill (BlurManager) --
   // Whether its window is on the Overlay layer, and where it is on screen
@@ -510,37 +519,37 @@ QtObject {
   property StrokeOpening _ownOpening: StrokeOpening {
     screen: root.screen
     barId: root.barConfig?.id ?? ""
-    sink: root._layout.ownSink
+    sink: root.result.box?.ownSink ?? null
     span: root._hollow ? null : root._coverSpan
   }
   property StrokeOpening _submenuOpening: StrokeOpening {
     screen: root.screen
     barId: root.barConfig?.id ?? ""
-    sink: root._layout.ownSink
+    sink: root.result.box?.ownSink ?? null
     span: root.submenuSpan ? root._edgeSpan(root.submenuSpan.start, root.submenuSpan.end) : null
   }
   property StrokeOpening _startOpening: StrokeOpening {
     screen: root.screen
-    sink: root.startEnd.sink
+    sink: root.startEnd?.sink ?? null
     span: !root._hollow && root.attachedSurface?.startJoined ? root._contactSpan(true) : null
   }
   property StrokeOpening _endOpening: StrokeOpening {
     screen: root.screen
-    sink: root.endEnd.sink
+    sink: root.endEnd?.sink ?? null
     span: !root._hollow && root.attachedSurface?.endJoined ? root._contactSpan(false) : null
   }
 
   // Joined ends run straight off a bare screen edge, or into a pill bar's
   // stub where its pill doesn't already run on past the wall
   // (PillBarJoin.filleted)
-  readonly property bool startStraightJoin: root.startEnd.straight || (root._startPill.joined && !root._startPill.filleted)
-  readonly property bool endStraightJoin: root.endEnd.straight || (root._endPill.joined && !root._endPill.filleted)
+  readonly property bool startStraightJoin: (root.startEnd?.straight ?? false) || (root._startPill.joined && !root._startPill.filleted)
+  readonly property bool endStraightJoin: (root.endEnd?.straight ?? false) || (root._endPill.joined && !root._endPill.filleted)
   property PillBarJoin _startPill: PillBarJoin {
     screen: root.screen
     edge: root.edge
     side: root.startSide
     open: root.open
-    joined: root.place.startJoined && root.startEnd.sink === "pillBar"
+    joined: root.place.startJoined && root.startEnd?.sink === "pillBar"
     showing: root.showing
     hollow: root._hollow
     joinReach: root.joinReach
@@ -552,7 +561,7 @@ QtObject {
     edge: root.edge
     side: root.endSide
     open: root.open
-    joined: root.place.endJoined && root.endEnd.sink === "pillBar"
+    joined: root.place.endJoined && root.endEnd?.sink === "pillBar"
     showing: root.showing
     hollow: root._hollow
     joinReach: root.joinReach

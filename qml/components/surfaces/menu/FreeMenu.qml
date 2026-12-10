@@ -292,7 +292,7 @@ PopoutWrapperBase {
     id: shape
     readonly property int edge: root.slideEdge
     readonly property int connectorGap: Appearance.connectorGap
-    readonly property bool detached: root._free.detached
+    readonly property bool attachDetached: root._free.detached
     readonly property bool straight: root._free.straight
     readonly property var place: root._free.place
     readonly property bool startStraightJoin: false

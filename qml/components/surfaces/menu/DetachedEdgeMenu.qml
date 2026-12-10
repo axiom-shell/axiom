@@ -106,8 +106,8 @@ EdgePopout {
   maxContentDepth: !root.vertical && root._body ? root._body.maxGrownHeight : 0
   // The body's length cap, as a free menu's (FreeMenu.maxLength): along
   // the edge its box's room less padding, a column under a top or bottom
-  // edge the screen's height from the edge to the far side's reserve
-  readonly property real maxLength: root._bodyVertical !== root.vertical ? (root.screen?.height ?? 0) - root.attachAt - (root.bare ? 0 : ScreenEdgeManager.reservedWithMenusOn(root.screen, ScreenEdge.opposite(root.edge))) - root.attachExtra - root.contentPadding * 2 : root.maxBoxLength - root.contentPadding * 2
+  // edge the room across from where it attaches to the far side's reserve
+  readonly property real maxLength: root._bodyVertical !== root.vertical ? root.room.across - root.attachExtra - root.contentPadding * 2 : root.maxBoxLength - root.contentPadding * 2
   // Room for its submenus' stretch from the start (EdgePopout.roomForSubmenus):
   // from config, as the body loads with the window
   roomForSubmenus: root.menu.layout.modules.some(module => module?.type === "Submenu")

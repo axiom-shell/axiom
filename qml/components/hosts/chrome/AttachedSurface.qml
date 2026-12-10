@@ -60,7 +60,7 @@ Item {
   property bool flushEndThrough: true
   property bool detached: false
   // A detached box's distance from its surface's start (its window edge, on
-  // the screen edge) past the connector gap (EdgePlacement.slideFrom): the
+  // the screen edge) past the connector gap (EdgePlacement.slideDistance): the
   // box slides in from there.
   property real detachedOffset: 0
   // A detached box fades in and out in place instead of sliding

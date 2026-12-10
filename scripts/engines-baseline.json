@@ -21,12 +21,6 @@
   },
   "qml/components/hosts/popout/EdgePlacement.qml": {
     "facade-only": [
-      "_joins:SurfaceContext",
-      "_layout:SurfaceContext",
-      "contentFromBar:SurfaceContext",
-      "frame:SurfaceContext",
-      "overBars:SurfaceContext",
-      "slideFrom:SurfaceContext",
       "submenuJoin:SurfaceContext"
     ]
   },

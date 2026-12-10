@@ -54,14 +54,14 @@ Scope {
   readonly property string _edgeName: ScreenEdge.name(root.edge)
   readonly property int connectorGap: placement.connectorGap
   // Held off the edge: detached, or its edge's bars all away
-  // (EdgePlacement.holds)
-  readonly property bool held: placement.holds
+  // (EdgePlacement.attachEdgeAway)
+  readonly property bool detached: root.dock.detached || placement.attachEdgeAway
   // Held off the edge, it fades in and out where it sits instead of sliding
-  readonly property bool fades: root.held && root.dock.animation === "fade"
+  readonly property bool fades: root.detached && root.dock.animation === "fade"
   // Where the window starts across the edge (what's reserved there; not
   // docks, its own included)
   readonly property real reservedHere: ScreenEdgeManager.reservedWithMenusOn(root.screen, root.edge)
-  readonly property bool attached: !placement.detached
+  readonly property bool attached: !placement.attachDetached
   // Where its attach edge goes, from the screen edge: following a bar, as
   // that meets it; else the stroke of what reserves the edge (the screen
   // edge when bare; EdgePlacement.attachAt)
@@ -74,7 +74,7 @@ Scope {
     source: placement.slidesFromEdge && !root.fades
     closed: !root._out
   }
-  readonly property real slideDistance: (root._fromEdge.value ?? false) ? placement.slideFrom : 0
+  readonly property real slideDistance: (root._fromEdge.value ?? false) ? placement.slideDistance : 0
   // An attached window's edge sits on its attach edge (reaching back onto
   // the stroke it joins, as EdgePopout's); a detached one's on the screen
   // edge (slideDistance). A preview reserves nothing, so the docks' zones on
@@ -126,9 +126,10 @@ Scope {
     screen: root.screen
     surfaceKind: "dock"
     edge: root.edge
-    held: root.dock.detached
+    detached: root.dock.detached
     distance: root.dock.distance / 100
-    heldDepth: root.thickness
+    detachedDepth: root.thickness
+    contentDepth: root.thickness + (root.attached ? placement.attachClearance : 0)
     centre: root.centre
     // Its joins from where it would rest, so magnifying never joins or
     // parts an end
@@ -515,7 +516,7 @@ Scope {
       readonly property real alongStart: root.surfaceBoxStart
       readonly property bool open: root.shown > 0 && !root.preview
       readonly property real alongLength: open ? root.surfaceBoxLength : 0
-      readonly property real fromEdge: open && root.held && (root.mode === "always" || !root.latched || root._reachedBox) ? root.boxOffset : 0
+      readonly property real fromEdge: open && root.detached && (root.mode === "always" || !root.latched || root._reachedBox) ? root.boxOffset : 0
       readonly property real crossDepth: open ? root.boxOffset + root.thickness + root.grown - fromEdge : 0
 
       x: root.vertical ? root.crossAt(fromEdge, crossDepth) : alongStart

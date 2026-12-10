@@ -37,7 +37,7 @@ AttachedSurface {
   edge: root.geometry.edge
   castShadow: true
   connectorGap: root.geometry.connectorGap
-  detached: root.geometry.detached
+  detached: root.geometry.attachDetached
   straight: root.geometry.straight
   startJoined: root.geometry.place.startJoined
   endJoined: root.geometry.place.endJoined

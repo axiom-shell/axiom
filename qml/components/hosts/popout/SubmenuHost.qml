@@ -46,7 +46,7 @@ Item {
   readonly property bool vertical: root.edge === ScreenEdge.Left || root.edge === ScreenEdge.Right
   readonly property SubmenuSide side: SubmenuSide {
     edge: root.edge
-    detached: root.geometry.detached
+    detached: root.geometry.attachDetached
     straight: root.geometry.straight
     attachLine: root.edge === ScreenEdge.Bottom ? root.popupSurface.y + root.popupSurface.height - root.popupSurface.backfill : root.popupSurface.y + root.popupSurface.backfill
     backfill: root.popupSurface.backfill
