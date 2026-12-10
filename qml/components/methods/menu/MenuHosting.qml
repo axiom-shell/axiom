@@ -42,7 +42,7 @@ QtObject {
   //   screens      the connected screens: [{ name, x, y, width, height }]
   //   configured   its `screen` setting's screen
   // Its widget's screen; else, opening at the cursor, the screen under
-  // it; else its configured screen (for `centre` and `point`, or the
+  // it; else its configured screen (for `centre` and `placed`, or the
   // cursor unknown or off every screen)
   function openedOn(p) {
     if (p.opener)

@@ -145,39 +145,6 @@ var rows = [
     }
   },
   {
-    "id": "PL-61",
-    "why": "a point anchor centres on that % of the screen",
-    "call": "freePlace",
-    "input": {
-      "width": 1000,
-      "height": 600,
-      "insets": {
-        "top": 50,
-        "bottom": 10,
-        "left": 10,
-        "right": 10
-      },
-      "box": {
-        "width": 200,
-        "height": 100
-      },
-      "opener": null,
-      "anchor": {
-        "at": "point",
-        "x": 80,
-        "y": 70
-      },
-      "cursor": null,
-      "spot": null
-    },
-    "expect": {
-      "x": 700,
-      "y": 370,
-      "slideFrom": "bottom",
-      "rule": "pointCentersIt"
-    }
-  },
-  {
     "id": "PL-62",
     "why": "a cursor anchor before the cursor is known centres on the free area",
     "call": "freePlace",
@@ -235,6 +202,297 @@ var rows = [
     "expect": {
       "x": 400,
       "y": 270,
+      "slideFrom": "bottom",
+      "rule": "freeAreaCentersIt"
+    }
+  },
+  {
+    "id": "PL-64",
+    "why": "a placed anchor at 0, 0 centres the box on its grid, within half a cell of the centre anchor",
+    "call": "freePlace",
+    "input": {
+      "width": 1000,
+      "height": 600,
+      "insets": {
+        "top": 50,
+        "bottom": 10,
+        "left": 10,
+        "right": 10
+      },
+      "box": {
+        "width": 200,
+        "height": 110
+      },
+      "opener": null,
+      "anchor": {
+        "at": "placed",
+        "x": 0,
+        "y": 0
+      },
+      "cursor": null,
+      "spot": null,
+      "grid": {
+        "unit": 160,
+        "gap": 20,
+        "pad": 20,
+        "cols": 4,
+        "rows": 2
+      }
+    },
+    "expect": {
+      "x": 378,
+      "y": 245,
+      "slideFrom": "top",
+      "rule": "gridPlacesIt"
+    }
+  },
+  {
+    "id": "PL-65",
+    "why": "a placed anchor's cells count from centred: three right, two up",
+    "call": "freePlace",
+    "input": {
+      "width": 1000,
+      "height": 600,
+      "insets": {
+        "top": 50,
+        "bottom": 10,
+        "left": 10,
+        "right": 10
+      },
+      "box": {
+        "width": 200,
+        "height": 110
+      },
+      "opener": null,
+      "anchor": {
+        "at": "placed",
+        "x": 3,
+        "y": -2
+      },
+      "cursor": null,
+      "spot": null,
+      "grid": {
+        "unit": 160,
+        "gap": 20,
+        "pad": 20,
+        "cols": 4,
+        "rows": 2
+      }
+    },
+    "expect": {
+      "x": 513,
+      "y": 155,
+      "slideFrom": "top",
+      "rule": "gridPlacesIt"
+    }
+  },
+  {
+    "id": "PL-66",
+    "why": "past the lattice it keeps to the first cells; down, a cell under the top inset is clamped clear of it",
+    "call": "freePlace",
+    "input": {
+      "width": 1000,
+      "height": 600,
+      "insets": {
+        "top": 50,
+        "bottom": 10,
+        "left": 10,
+        "right": 10
+      },
+      "box": {
+        "width": 200,
+        "height": 110
+      },
+      "opener": null,
+      "anchor": {
+        "at": "placed",
+        "x": -100,
+        "y": -100
+      },
+      "cursor": null,
+      "spot": null,
+      "grid": {
+        "unit": 160,
+        "gap": 20,
+        "pad": 20,
+        "cols": 4,
+        "rows": 2
+      }
+    },
+    "expect": {
+      "x": 18,
+      "y": 50,
+      "slideFrom": "top",
+      "rule": "gridPlacesIt"
+    }
+  },
+  {
+    "id": "PL-67",
+    "why": "the cells of a spot on the grid are PL-65's: its fixed point in one step",
+    "call": "freeCells",
+    "input": {
+      "width": 1000,
+      "height": 600,
+      "insets": {
+        "top": 50,
+        "bottom": 10,
+        "left": 10,
+        "right": 10
+      },
+      "box": {
+        "width": 200,
+        "height": 110
+      },
+      "grid": {
+        "unit": 160,
+        "gap": 20,
+        "pad": 20,
+        "cols": 4,
+        "rows": 2
+      },
+      "spot": {
+        "x": 513,
+        "y": 155
+      }
+    },
+    "expect": {
+      "x": 3,
+      "y": -2,
+      "rule": "placedCellsOf"
+    }
+  },
+  {
+    "id": "PL-68",
+    "why": "a spot off the grid gives the nearest cells",
+    "call": "freeCells",
+    "input": {
+      "width": 1000,
+      "height": 600,
+      "insets": {
+        "top": 50,
+        "bottom": 10,
+        "left": 10,
+        "right": 10
+      },
+      "box": {
+        "width": 200,
+        "height": 110
+      },
+      "grid": {
+        "unit": 160,
+        "gap": 20,
+        "pad": 20,
+        "cols": 4,
+        "rows": 2
+      },
+      "spot": {
+        "x": 500,
+        "y": 160
+      }
+    },
+    "expect": {
+      "x": 3,
+      "y": -2
+    }
+  },
+  {
+    "id": "PL-69",
+    "why": "a spot past the start gives the nearest cells whose box is wholly in the free area, never under the top inset",
+    "call": "freeCells",
+    "input": {
+      "width": 1000,
+      "height": 600,
+      "insets": {
+        "top": 50,
+        "bottom": 10,
+        "left": 10,
+        "right": 10
+      },
+      "box": {
+        "width": 200,
+        "height": 110
+      },
+      "grid": {
+        "unit": 160,
+        "gap": 20,
+        "pad": 20,
+        "cols": 4,
+        "rows": 2
+      },
+      "spot": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "expect": {
+      "x": -8,
+      "y": -4
+    }
+  },
+  {
+    "id": "PL-70",
+    "why": "a spot past the end gives the last cells inside",
+    "call": "freeCells",
+    "input": {
+      "width": 1000,
+      "height": 600,
+      "insets": {
+        "top": 50,
+        "bottom": 10,
+        "left": 10,
+        "right": 10
+      },
+      "box": {
+        "width": 200,
+        "height": 110
+      },
+      "grid": {
+        "unit": 160,
+        "gap": 20,
+        "pad": 20,
+        "cols": 4,
+        "rows": 2
+      },
+      "spot": {
+        "x": 950,
+        "y": 590
+      }
+    },
+    "expect": {
+      "x": 9,
+      "y": 5
+    }
+  },
+  {
+    "id": "PL-71",
+    "why": "a placed anchor with no grid falls to the free area's centre",
+    "call": "freePlace",
+    "input": {
+      "width": 1000,
+      "height": 600,
+      "insets": {
+        "top": 50,
+        "bottom": 10,
+        "left": 10,
+        "right": 10
+      },
+      "box": {
+        "width": 200,
+        "height": 110
+      },
+      "opener": null,
+      "anchor": {
+        "at": "placed",
+        "x": 3,
+        "y": -2
+      },
+      "cursor": null,
+      "spot": null,
+      "grid": null
+    },
+    "expect": {
+      "x": 400,
+      "y": 265,
       "slideFrom": "bottom",
       "rule": "freeAreaCentersIt"
     }

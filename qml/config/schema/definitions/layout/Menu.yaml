@@ -34,32 +34,25 @@ properties:
         type: string
         title: Opens at
         default: centre
-        enum: [centre, cursor, point]
+        enum: [centre, cursor, placed]
         x-control: toggle
-        x-enumLabels: {centre: Center, cursor: Cursor, point: Point}
+        x-enumLabels: {centre: Center, cursor: Cursor, placed: Placed}
         x-enumShowIf: {cursor: {/$supports.cursorPos: true}}
-        description: Bind or script opens it here; a bar widget's opens at the widget.
+        description: "Bind or script opens it here; a bar widget's opens at the widget. Placed: where it sits in the layouts editor."
       x:
-        x-group: Placement
+        x-settings: false
         type: integer
-        title: Across
-        default: 50
-        minimum: 0
-        maximum: 100
-        x-unit: '%'
-        description: Its centre, from the screen's left edge.
-        x-showIf: {at: point}
+        default: 0
+        minimum: -200
+        maximum: 200
+        description: Grid cells from centered across.
       'y':
-        x-group: Placement
+        x-settings: false
         type: integer
-        title: Down
-        default: 50
-        minimum: 0
-        maximum: 100
-        x-unit: '%'
-        description: Its centre, from the screen's top edge.
-        x-showIf: {at: point}
-        x-beside: true
+        default: 0
+        minimum: -200
+        maximum: 200
+        description: Grid cells from centered down.
   screen:
     $ref: '#/definitions/ScreenTarget'
     x-group: General

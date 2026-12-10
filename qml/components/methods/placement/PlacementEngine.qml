@@ -7,10 +7,12 @@ import QtQuick
 // Inputs: `attachedAt` takes the edge a spot picker shows, the spot dragged
 // to (0-1 from the top left) and whether the surface floats; `freePlace`
 // takes a free menu's screen size, kept-clear insets, box, opener, anchor,
-// cursor and spot (FreeMenuPlace.place's own).
+// cursor, spot and grid (FreeMenuPlace.place's own); `freeCells` takes the
+// screen size, insets, box, grid and the spot asked for.
 //
 // Stages: none yet, extras only (`attachedAt`, `freePlace`: where a free
-// menu's box goes).
+// menu's box goes, `freeCells`: the grid cells a free menu's placed anchor
+// opens its box at a spot).
 //
 // Invariants: a floating surface within `tuning.attachSnap` of an edge stays
 // attached to it; past it, it detaches at that distance (EdgeAttach.attachSnap).
@@ -33,9 +35,16 @@ QtObject {
         "extra": true
       },
       "freePlace": {
-        "in": ["width", "height", "insets", "box", "opener", "anchor", "cursor", "spot"],
+        "in": ["width", "height", "insets", "box", "opener", "anchor", "cursor", "spot", "grid"],
         "out": {
           "": "FreeMenuPlace.place"
+        },
+        "extra": true
+      },
+      "freeCells": {
+        "in": ["width", "height", "insets", "box", "grid", "spot"],
+        "out": {
+          "": "FreeMenuPlace.placedCellsOf"
         },
         "extra": true
       }
@@ -65,8 +74,23 @@ QtObject {
       opener,
       anchor,
       cursor,
-      spot
+      spot,
+      grid
     } = input;
     return FreeMenuPlace.place(input);
+  }
+
+  // The grid cells a free menu's placed anchor opens its box at a spot:
+  // `{ x, y, rule }`
+  function freeCells(input) {
+    const {
+      width,
+      height,
+      insets,
+      box,
+      grid,
+      spot
+    } = input;
+    return FreeMenuPlace.placedCellsOf(input);
   }
 }

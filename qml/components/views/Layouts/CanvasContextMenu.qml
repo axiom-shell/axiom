@@ -15,7 +15,7 @@ import qs.components.reusable
 // signal the host answers with its clipboard.
 // Placement and Opens at labels are the schema's keys, shown through
 // I18n.tr: I18n.tr("Edge") I18n.tr("Strip") I18n.tr("Free") I18n.tr("Center")
-// I18n.tr("Cursor") I18n.tr("Point") I18n.tr("Top") I18n.tr("Bottom") I18n.tr("Left")
+// I18n.tr("Cursor") I18n.tr("Placed") I18n.tr("Top") I18n.tr("Bottom") I18n.tr("Left")
 // I18n.tr("Right"); titles I18n.tr("Placement")
 // I18n.tr("Screen edge") I18n.tr("Opens at")
 StyledContextMenu {

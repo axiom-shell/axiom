@@ -397,13 +397,13 @@ TestCase {
     compare(root.texts(menu), ["Add module", "Paste", "Select all", "Placement", "Opens at", "Menu settings", "Fit view", "Real size"]);
     compare(root.row(menu, "placement").submenu.map(item => item.text), ["Edge", "Strip", "Free"]);
     compare(root.row(menu, "placement").submenu[2].checked, true);
-    compare(root.row(menu, "anchor").submenu.map(item => item.text), ["Center", "Point"]);
+    compare(root.row(menu, "anchor").submenu.map(item => item.text), ["Center", "Placed"]);
     compare(root.row(menu, "realSize").enabled, false);
     compare(root.row(menu, "paste").enabled, false);
     CompositorManager.supports = {
       "cursorPos": true
     };
-    compare(root.row(menu, "anchor").submenu.map(item => item.text), ["Center", "Cursor", "Point"]);
+    compare(root.row(menu, "anchor").submenu.map(item => item.text), ["Center", "Cursor", "Placed"]);
     menu.triggered("placement:edge");
     menu.triggered("anchor:cursor");
     compare(OverlayManager.calls.map(call => call.slice(1)), [["placement", "edge"], ["freeAnchor.at", "cursor"]]);

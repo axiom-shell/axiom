@@ -34,7 +34,7 @@ QtObject {
   readonly property var freeAnchorLabels: ({
       "centre": "Center",
       "cursor": "Cursor",
-      "point": "Point"
+      "placed": "Placed"
     })
 
   function isFree(menu) {

@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import qs.components.methods
 
 // Where a free menu's box goes on its screen (surfaces/menu/FreeMenu),
 // and the side its slide comes in from. Pure: the host passes the screen,
@@ -22,15 +23,19 @@ QtObject {
   //   opener          { x, y, width, height, edge (an edge name) } on this
   //                   screen: a bar widget that opened it as its popout,
   //                   else null
-  //   anchor          its freeAnchor: { at: centre | cursor | point, x, y
-  //                   (point: the box's centre, % of the screen) }
+  //   anchor          its freeAnchor: { at: centre | cursor | placed, x, y
+  //                   (placed: whole grid cells from centred) }
   //   cursor          { x, y } on this screen, or null (unknown)
   //   spot            { x, y }: the box's top-left asked for (spot()),
   //                   or null
+  //   grid            { unit, gap, pad, cols, rows }: the menu's card unit
+  //                   and gap on this screen, the box's pad round its
+  //                   modules, the modules' reach in grid units, or null
+  //                   (no grid: a placed anchor centres on the free area)
   // The first rule that applies places it: spotPlacesIt, openerPlacesIt,
-  // cursorCentersIt, pointCentersIt, freeAreaCentersIt.
+  // cursorCentersIt, gridPlacesIt, freeAreaCentersIt.
   function place(input) {
-    return root.spotPlacesIt(input) ?? root.openerPlacesIt(input) ?? root.cursorCentersIt(input) ?? root.pointCentersIt(input) ?? root.freeAreaCentersIt(input);
+    return root.spotPlacesIt(input) ?? root.openerPlacesIt(input) ?? root.cursorCentersIt(input) ?? root.gridPlacesIt(input) ?? root.freeAreaCentersIt(input);
   }
 
   // With a spot it goes there, clamped
@@ -68,11 +73,47 @@ QtObject {
     return root._placedAt(input, input.cursor.x, input.cursor.y, "", "cursorCentersIt");
   }
 
-  // A point anchor is centred on that point (% of the screen)
-  function pointCentersIt(input) {
-    if (input.anchor?.at !== "point")
+  // A placed anchor sits on its grid: x, y whole cells from centred on the
+  // menu's lattice over its screen (an edge menu's offset, on two axes),
+  // kept on it
+  function gridPlacesIt(input) {
+    if (input.anchor?.at !== "placed" || !input.grid)
       return null;
-    return root._placedAt(input, input.width * (input.anchor.x ?? 50) / 100, input.height * (input.anchor.y ?? 50) / 100, "", "pointCentersIt");
+    const grid = input.grid;
+    const x = GridPlacement.alongStart(root._lattice(input.width, grid), input.anchor.x, grid.cols) - grid.pad;
+    const y = GridPlacement.alongStart(root._lattice(input.height, grid), input.anchor.y, grid.rows) - grid.pad;
+    return root._placedAt(input, x + input.box.width / 2, y + input.box.height / 2, "", "gridPlacesIt");
+  }
+
+  // The cells gridPlacesIt opens the box at for a spot: { x, y, rule }, the
+  // nearest whole cells with the box inside the free area (0 on an axis its
+  // modules are longer than the lattice on). `input` is place()'s with
+  // `grid` and `spot`; its anchor isn't read.
+  function placedCellsOf(input) {
+    const grid = input.grid, insets = input.insets;
+    return {
+      "x": root._nearestOffset(input.width, grid, grid.cols, input.spot.x, insets.left, insets.right, input.box.width),
+      "y": root._nearestOffset(input.height, grid, grid.rows, input.spot.y, insets.top, insets.bottom, input.box.height),
+      "rule": "placedCellsOf"
+    };
+  }
+
+  // The lattice over a whole screen side `side` px long
+  function _lattice(side, grid) {
+    return GridPlacement.menuLattice(side, grid.unit, grid.pad, grid.pad, 0, grid.gap);
+  }
+
+  // The offset (cells from centred) that starts `units` cells at the one
+  // nearest `spot` px, the box (`length` px long) inside `side` less the
+  // insets
+  function _nearestOffset(side, grid, units, spot, startInset, endInset, length) {
+    const lattice = root._lattice(side, grid);
+    const lo = Math.ceil((startInset + grid.pad - lattice.origin) / lattice.step);
+    const hi = Math.floor((side - endInset - length + grid.pad - lattice.origin) / lattice.step);
+    const cell = Math.round((spot + grid.pad - lattice.origin) / lattice.step);
+    const range = GridPlacement.offsetRange(lattice, units);
+    const inside = lo <= hi ? Math.max(lo, Math.min(cell, hi)) : cell;
+    return Math.max(range.min, Math.min(GridPlacement.offsetFor(lattice, inside, units), range.max));
   }
 
   // Else it's centred on the free area (a cursor anchor before the cursor
