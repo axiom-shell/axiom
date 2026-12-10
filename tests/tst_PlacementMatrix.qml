@@ -101,7 +101,7 @@ TestCase {
   }
 
   // The surfaces of a scene: a bar popout per bar on its own edge, an edge
-  // popout and an edge menu on every edge. `held`, `distance` and `heldDepth`
+  // popout and an edge menu on every edge. `detached`, `distance` and `detachedDepth`
   // are the hosts' (EdgePopout's edge menu is held, 0 across the free
   // screen, its box `boxDepth` deep)
   function _surfaces(s) {

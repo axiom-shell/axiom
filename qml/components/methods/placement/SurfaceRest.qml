@@ -7,7 +7,7 @@ import qs.components.methods
 // reach, window, footprint, slots, slideEdge, slideDistance, rules,
 // problems, frameLine, frame, screen }`.
 // `request` is `{ id, surface, screenName, edgeName, anchor: { kind, at, barId,
-// x, y }, content, follow, detached, origin, opener, cursor, spot }`;
+// x, y }, content, rest, follow, detached, origin, opener, cursor, spot }`;
 // `anchor.kind` names which point of the box lies at `anchor.at`, screen px
 // along: `start`, `centre` or `end` (a free menu's, `at` unread: `centre`,
 // `cursor` or `point` at `x`/`y` %); `origin` `{ x, y, known }` the layer's.
@@ -36,7 +36,7 @@ import qs.components.methods
 // of the edge stages, its box is FreeMenuPlace's over the work area less every
 // shown bar's line plus the gap, its ends are free and its `frame` null.
 // The stages run on one record, each from the keys before it: bare scene,
-// attach, ends, held, gaps, detachedPush, dockZone, params, frame, room,
+// attach, ends, held, gaps, detachedGap, dockZone, params, frame, room,
 // joins, length, ends and frame at that length (boxEndsOf), box (a toast's:
 // insets, slots), slideEdge, slideDistance, outline, reach, window,
 // footprint (the producers: SurfaceContext, SurfaceRects, ToastMotion).
@@ -93,7 +93,7 @@ QtObject {
     s.ends = SurfaceContext.surfaceEndsOf(s);
     s.held = !!s.request.detached || s.attach.edgeAway;
     s.gaps = s.held ? root.detachedGaps(s) : null;
-    s.detachedPush = root.detachedGap(s);
+    s.detachedGap = root.detachedGap(s);
     s.dockZone = ["top", "right", "bottom", "left"].reduce((zones, name) => Object.assign(zones, {
         [name]: SurfaceContext.ownZoneExcluded(s.model.edges[name], s.request.id)
       }), {});
@@ -120,13 +120,13 @@ QtObject {
       }
       return;
     }
-    s.joins = s.request.content ? SurfaceContext.joinsOf(s.frame, SurfaceContext.alignedAt(s.request, s.request.content.length), s.request.content.length, s.params.gap) : null;
+    s.joins = s.request.content ? SurfaceContext.joinsOf(s.frame, SurfaceContext.restSpanOf(s.request), s.params.gap) : null;
     s.length = root.anchorWithinRoom(s);
     s.ends = SurfaceContext.boxEndsOf(s);
     s.frame = SurfaceContext.surfaceFrameOf(s);
     s.box = SurfaceContext.surfaceBoxOf(s);
-    if (s.box)
-      s.box = Object.assign({}, s.box, SurfaceRects.surfaceRectOf(s));
+    s.box = s.box && Object.assign({}, s.box, SurfaceRects.surfaceRectOf(s));
+    s.ends = SurfaceContext.boxPillEndsOf(s);
   }
 
   // How far back from its attach edge its window's edge lies, px: an edge
@@ -386,11 +386,11 @@ QtObject {
     };
   }
 
-  // The gaps a box held off the edge keeps (ScreenEdgeManager.detachedGaps):
-  // the automatic ones, the one across pushed in by `request.detached.distance`
-  // (0-0.5) of the room left between them and the opposite edge's, so 0 is
-  // where the automatic gap holds it and 0.5 centres it. `input`: request,
-  // model, env
+  // The gaps a box held off the edge keeps: the automatic ones, the one
+  // across pushed in by `request.detached.distance` (0-0.5) of the room left
+  // between them and the opposite edge's, less its depth (`detached.depth`,
+  // else `content.depth`), so 0 is where the automatic gap holds it and 0.5
+  // centres it. `input`: request, model, env
   function detachedGaps(input) {
     const {
       request,
@@ -412,16 +412,15 @@ QtObject {
       "env": env
     }).across;
     return {
-      "across": gaps.across + Math.min(distance, 0.5) * Math.max(0, room - (request.content?.depth ?? 0)),
+      "across": gaps.across + Math.min(distance, 0.5) * Math.max(0, room - (request.detached?.depth ?? request.content?.depth ?? 0)),
       "start": gaps.start,
       "end": gaps.end
     };
   }
 
   // How far past half a connector gap past a transparent bar's inner edge a
-  // box detached from it sits so it starts in line with the windows (the
-  // lexicon's name for BarsConfig.detachedPush): where windows start with the
-  // bar reserving its space (past what reserves the edge, gaps_out on, at
+  // box detached from it sits so it starts in line with the windows: where
+  // windows start with the bar reserving its space (past what reserves the edge, gaps_out on, at
   // least gaps_out less the bar's `trim`) less half a connector gap; 0 for
   // any other followed bar or none. `input`: request, model, env, attach
   function detachedGap(input) {
@@ -468,7 +467,7 @@ QtObject {
       attachLine = params.frameLine + root.autoGaps(input).across - params.gap / 2;
     else if (params.bar)
       attachLine = params.frameLine - params.bar.depth + SurfaceContext.contentFrom(Object.assign({}, params, {
-        "centre": request.anchor.at
+        "centre": SurfaceContext.restCenterOf(request, request.anchor.at)
       }));
     return {
       "along": root._roomAlongOf(input, ends.start.outcome === "join", ends.end.outcome === "join"),

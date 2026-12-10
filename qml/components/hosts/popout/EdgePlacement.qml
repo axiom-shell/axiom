@@ -251,7 +251,10 @@ QtObject {
   // capped by what it decides
   readonly property bool atIsland: root.island && root.result.attach.pills.length > 0
   // Which ends it joins, from where it would rest
-  readonly property var _joins: SurfaceContext.joinsOf(root.frame, root._toScreen(root.probeStart), root.probeLength, root.connectorGap)
+  readonly property var _joins: SurfaceContext.joinsOf(root.frame, {
+    "start": root._toScreen(root.probeStart),
+    "end": root._toScreen(root.probeStart) + root.probeLength
+  }, root.connectorGap)
   readonly property bool startJoined: root._joins.startJoined
   readonly property bool endJoined: root._joins.endJoined
   // The followed bar's pills or islands at rest, in screen coordinates
@@ -273,7 +276,7 @@ QtObject {
     // stacked on the edge; else the innermost's
     "frameLine": root.bare ? 0 : root.barConfig ? ScreenEdgeManager.barFrameLineOn(root.screen, root.barConfig) : ScreenEdgeManager.frameLineOn(root.screen, root.edge),
     "reserved": root.bare ? 0 : ScreenEdgeManager.reservedWithMenusOn(root.screen, root.edge),
-    "detachedPush": root._detachedPush,
+    "detachedGap": root._detachedPush,
     "detached": root.result.attach.detached,
     "ownBar": root.ownBar,
     "across": root.gaps?.across ?? 0,
@@ -288,7 +291,7 @@ QtObject {
   readonly property real contentFromBar: SurfaceContext.contentFrom(Object.assign({}, root._params, {
     "pills": root._pills,
     "centre": root._toScreen(root.centre),
-    "detachedPush": root._detachedPush
+    "detachedGap": root._detachedPush
   })) + root._attachShift
   // EdgeAttach.place's answer in the host's coordinates
   readonly property var place: {

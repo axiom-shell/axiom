@@ -289,8 +289,8 @@ QtObject {
     const edge = ScreenEdge.fromName(name);
     const half = env.strokeWidth / 2;
     const fillets = root._filletsOf(input);
-    const startJoins = box.startJoined && !input.frame.startEnd.straight && !fillets.sharp;
-    const endJoins = box.endJoined && !input.frame.endEnd.straight && !fillets.sharp;
+    const startJoins = box.startJoined && !input.frame.startEnd.straight && !fillets.sharp && input.ends.start.fillet > 0;
+    const endJoins = box.endJoined && !input.frame.endEnd.straight && !fillets.sharp && input.ends.end.fillet > 0;
     const back = box.detached ? 0 : box.backfill;
     const slide = box.detached ? input.slideDistance : 0;
     const depth = request.content.depth;
