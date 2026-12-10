@@ -109,6 +109,18 @@ TestCase {
   }
 
   Component {
+    id: bodyComp
+
+    Item {}
+  }
+
+  Component {
+    id: comingSoonComp
+
+    ComingSoon {}
+  }
+
+  Component {
     id: keyMapComp
 
     KeyboardMap {}
@@ -919,6 +931,28 @@ TestCase {
     state.availableHeight = full;
     waitForRendering(state, 1000);
     compare(state.implicitHeight, full);
+  }
+
+  // The coming-soon note holds its one line whole, centred in a body
+  function test_coming_soon_holds_its_text_data() {
+    return rows();
+  }
+
+  function test_coming_soon_holds_its_text(data) {
+    harness.configure(data);
+    const body = createTemporaryObject(bodyComp, root, {
+      "width": Widget.textPx(data.width === "narrow" ? 160 : 400),
+      "height": Widget.textPx(300)
+    });
+    const note = createTemporaryObject(comingSoonComp, body);
+    waitForRendering(body);
+    const line = find(note, it => it.text === "Coming soon" && it.truncated !== undefined, [])[0];
+    verify(line, "the Coming soon line");
+    compare(line.truncated, false);
+    compare(line.lineCount, 1);
+    compare(harness.containedProblems(body, true), []);
+    fuzzyCompare(note.x + note.width / 2, body.width / 2, 0.5);
+    fuzzyCompare(note.y + note.height / 2, body.height / 2, 0.5);
   }
 
   // A tool pane's empty state sits a third of the way down its body, centred
