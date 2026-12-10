@@ -19,7 +19,7 @@ import qs.services.ui
 // - "solid": with the border off, a solid bar's own inner stroke, open
 //   opaque or not (the bar and the surface are separate windows, whose
 //   stacking isn't the bar's), on whole pixels (ChromeEngine.opening)
-// Anything else ("pillBar": PillBarJoin, null) publishes nothing.
+// Anything else ("pillBar", null) publishes nothing.
 //
 // A surface joined to a perpendicular edge (a pill, a bar popout, an edge
 // popout or dock running the whole edge) opens that edge's stroke down to

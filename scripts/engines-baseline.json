@@ -4,11 +4,6 @@
       "paintRank:PaintOrder"
     ]
   },
-  "qml/components/hosts/chrome/PillBarJoin.qml": {
-    "facade-only": [
-      "filleted:EdgeAttach"
-    ]
-  },
   "qml/components/hosts/chrome/PillStretch.qml": {
     "facade-only": [
       "_drawn:EdgeAttach"

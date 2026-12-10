@@ -136,7 +136,7 @@ Rectangle {
   // - endReaches: a pill asked to run from an end of the bar ([{ atStart,
   //   to, straight }], BarPills.endReaches), by a surface joining this bar
   //   from the perpendicular edge: a pill bar merging into this one's corner
-  //   (CornerMerge), a popout whose side joins it (PillBarJoin)
+  //   (CornerMerge), a popout whose side joins it (EdgePlacement's pill-bar end)
   // `stretches` and `openings` above are what `drawn` shows of them.
   property OwnerRegistry _publishers: OwnerRegistry {}
   readonly property var publishers: root._publishers.values

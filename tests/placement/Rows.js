@@ -2033,5 +2033,34 @@ var rows = [
         "startJoined": true
       }
     }
+  },
+  {
+    "id": "PL-91",
+    "why": "a join contact keeps where its cover runs to before whole pixels",
+    "call": "drawn",
+    "fixture": "userBar4Drawn",
+    "with": {
+      "state": {
+        "surface": {
+          "cover": {
+            "end": 30.5
+          }
+        }
+      }
+    },
+    "expect": {
+      "contacts": [
+        {
+          "outcome": "wall"
+        },
+        {
+          "edgeName": "bottom",
+          "outcome": "join",
+          "rule": "borderJoins",
+          "end": 70,
+          "coverTo": 70.5
+        }
+      ]
+    }
   }
 ];

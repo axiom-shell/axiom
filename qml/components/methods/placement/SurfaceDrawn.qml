@@ -15,7 +15,9 @@ QtObject {
   // What a surface's ends touch at `motion.progress` (0..1, nothing before
   // it starts out), the start end first: `[{ sink, sinkId, edgeName (the
   // perpendicular edge touched), start, end, startFillet, endFillet,
-  // outcome ("join" or "wall"), rule }]`, in whole px along that edge. A
+  // outcome ("join" or "wall"), rule, coverTo (a join's) }]`, in whole px
+  // along that edge, but a join's `coverTo`: where its cover runs to there
+  // before rounding (the fillet's tip, or the far wall joined straight). A
   // join covers the stroke the surface's end runs into (joinOpening over
   // `state.surface`, left out while there is none); a wall touches the
   // windows' line, `start` = `end` = its `line`. `state`: edgeName (the
@@ -52,12 +54,15 @@ QtObject {
     if (end.outcome !== "join" || !state.surface)
       return null;
     const s = state.surface;
-    const opening = ChromeEngine.opening(EdgeAttach.joinOpening(state.edgeName, atStart, s.from, s.depth, s.cover[side], state.screenDepth, s.fillet[side]));
+    const join = EdgeAttach.joinOpening(state.edgeName, atStart, s.from, s.depth, s.cover[side], state.screenDepth, s.fillet[side]);
+    const opening = ChromeEngine.opening(join);
+    const coverTo = state.edgeName === "right" || state.edgeName === "bottom" ? join.start : join.end;
     return opening ? Object.assign(contact, {
       "start": opening.start,
       "end": opening.end,
       "startFillet": opening.startFillet ?? 0,
-      "endFillet": opening.endFillet ?? 0
+      "endFillet": opening.endFillet ?? 0,
+      "coverTo": coverTo
     }) : null;
   }
 

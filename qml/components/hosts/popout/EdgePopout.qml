@@ -259,7 +259,7 @@ PopoutWrapperBase {
   // Unless held (or detached, or on an island), it joins the
   // perpendicular edges when the box reaches them, as a bar popout pushed
   // to an end does: flush on that edge's stroke (or a pill bar's far side,
-  // PillBarJoin), merging into it (EdgePlacement.startEnd/endEnd,
+  // a pill-bar end), merging into it (EdgePlacement.startEnd/endEnd,
   // SurfaceContext). Both ends joined stretch the box along the whole edge.
   // The content's length along the edge, ignoring the cap (maxBoxLength),
   // which the joins are decided from: they raise the cap, so deciding from

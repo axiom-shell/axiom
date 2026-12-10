@@ -311,7 +311,7 @@ QtObject {
 
   /**
    * Whether a surface's end joined to a pill bar curves into its far
-   * stroke with a fillet (PillBarJoin.filleted) rather than running
+   * stroke with a fillet (`ends.<side>.fillet`) rather than running
    * straight into a stub squared at its wall. `pills` are that bar's own
    * pills as laid out ({ start, length }, before any surface stretches
    * them), `wall` where the surface's far wall meets it (the bar's

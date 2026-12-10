@@ -33,7 +33,7 @@ QtObject {
   // A pill asked to run from an end of the bar ({ atStart, to, straight },
   // BarPills.endReaches), grown there if there's none: a surface joining
   // this bar from the perpendicular edge. Published as given: it follows the
-  // surface along its slide itself (PillBarJoin), so it holds nothing back.
+  // surface along its slide itself (EdgePlacement's join contact), so it holds nothing back.
   property var endReach: null
   // The stretch follows its surface along a slide by itself (a submenu's
   // pill reach, published as its outer wall is drawn): drawn as published, at once
