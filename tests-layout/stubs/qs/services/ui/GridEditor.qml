@@ -22,6 +22,16 @@ QtObject {
     })
   property string scopeKey: ""
   property var nextPlan: null
+  // What the canvas asked of it: [name, ...args]
+  property var calls: []
+
+  function selectAll() {
+    calls = calls.concat([["selectAll"]]);
+  }
+
+  function duplicateSelection() {
+    calls = calls.concat([["duplicateSelection"]]);
+  }
 
   function placeView(pan, zoom) {
     viewPan = pan;

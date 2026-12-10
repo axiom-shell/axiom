@@ -21,17 +21,20 @@ import qs.components.views.base
 // with it (GridEditor's plans, shown live while dragging). Only a place
 // change glides; a pan, a zoom or a switch of target doesn't.
 // Drag a box on the background (Shift: adding) or Shift/Ctrl+click
-// modules to select several, then drag one to move them all.
+// modules to select several, then drag one to move them all. A right click
+// on the background asks for its menu (`backgroundContext`). A corner shows
+// the zoom as a % of real size, with Fit and 1:1.
 // A WorkArea: the icon, title and count in its header, then at its
 // right undo / redo before Save and Discard; under it the first thing
 // blocking saving (`issues`), else how it fits. Keys while it has focus
 // (a host gives it with takeFocus()): Ctrl+Z, Ctrl+Shift+Z (Ctrl+Y), Ctrl+0
 // (fit the frame), Ctrl+1 (real size, where the grid really shows:
-// `realGrid`), Space held with a left drag pans (as the middle button does;
-// never while a module is carried or resized); with a selection,
-// arrows move it, Shift+arrows resize a single module, Delete removes it,
-// Escape deselects it. Geometry is scaled by hand (not Item.scale) so text
-// and controls stay crisp.
+// `realGrid`), Ctrl+A (select all), Ctrl+D (duplicate), Ctrl+C / Ctrl+V
+// (`copyRequested` / `pasteRequested`), Space held with a left drag pans
+// (as the middle button does; never while a module is carried or resized);
+// with a selection, arrows move it, Shift+arrows resize a single module,
+// Delete removes it, Escape deselects it. Geometry is scaled by hand (not
+// Item.scale) so text and controls stay crisp.
 WorkArea {
   id: root
 
@@ -126,6 +129,13 @@ WorkArea {
   // A right click on tile `index` (selected by it), at (x, y) in `tile`
   // (an Item): the owner opens the menu it wants
   signal tileContext(int index, var tile, real x, real y)
+  // A right click on the background (not a tile) at (x, y) in `area` (an
+  // Item), over the unit `at` ({ x, y }): the owner opens the menu it wants
+  signal backgroundContext(var area, real x, real y, var at)
+  // Ctrl+C / Ctrl+V with the canvas focused: the owner copies the selection
+  // or pastes its clipboard
+  signal copyRequested
+  signal pasteRequested
   // Whether that right click keeps a selected group (the owner's menu acts on
   // it); off, it selects the tile alone
   property bool contextKeepsGroup: false
@@ -142,6 +152,25 @@ WorkArea {
 
   // Whether Space is held with the canvas focused: a left drag then pans
   property bool spaceHeld: false
+
+  // Ctrl+0: the view back on the frame
+  function fitView() {
+    root.dragLayer.editor.placeView({
+      "x": 0,
+      "y": 0
+    }, 1);
+  }
+
+  // Ctrl+1: real size around the area's centre, where the grid really shows
+  function showRealSize() {
+    if (!root.realGrid)
+      return;
+    const whole = GridPlacement.canvasView(Object.assign({}, root.viewInput, {
+      "zoom": 1
+    }));
+    const view = GridPlacement.canvasZoomAt(root.viewInput, area.width / 2, area.height / 2, GridPlacement.canvasRealZoom(whole, root.realStep));
+    root.dragLayer.editor.placeView(view.pan, view.zoom);
+  }
 
   // Gives the canvas its keys (its `area` holds them): for a host handing focus back
   function takeFocus() {
@@ -316,21 +345,32 @@ WorkArea {
         return;
       }
       if (ctrl && event.key === Qt.Key_0) {
-        editor.placeView({
-          "x": 0,
-          "y": 0
-        }, 1);
+        root.fitView();
         event.accepted = true;
         return;
       }
       if (ctrl && event.key === Qt.Key_1) {
-        if (root.realGrid) {
-          const whole = GridPlacement.canvasView(Object.assign({}, root.viewInput, {
-            "zoom": 1
-          }));
-          const view = GridPlacement.canvasZoomAt(root.viewInput, area.width / 2, area.height / 2, GridPlacement.canvasRealZoom(whole, root.realStep));
-          editor.placeView(view.pan, view.zoom);
-        }
+        root.showRealSize();
+        event.accepted = true;
+        return;
+      }
+      if (ctrl && event.key === Qt.Key_A) {
+        editor.selectAll();
+        event.accepted = true;
+        return;
+      }
+      if (ctrl && event.key === Qt.Key_D) {
+        editor.duplicateSelection();
+        event.accepted = true;
+        return;
+      }
+      if (ctrl && event.key === Qt.Key_C) {
+        root.copyRequested();
+        event.accepted = true;
+        return;
+      }
+      if (ctrl && event.key === Qt.Key_V) {
+        root.pasteRequested();
         event.accepted = true;
         return;
       }
@@ -407,6 +447,10 @@ WorkArea {
       anchors.fill: parent
       enabled: root.editable
       preventStealing: true
+      acceptedButtons: Qt.LeftButton | Qt.RightButton
+      // The current press is the right button's: it draws no box and its
+      // release clears no selection
+      property bool contextPress: false
       // The box being dragged (area px), else null
       property var box: null
       property point from: Qt.point(0, 0)
@@ -425,13 +469,26 @@ WorkArea {
       }
 
       onPressed: mouse => {
+        marquee.contextPress = mouse.button === Qt.RightButton;
+        if (marquee.contextPress && marquee.touched(Qt.rect(mouse.x, mouse.y, 0, 0)).length > 0) {
+          mouse.accepted = false;
+          return;
+        }
         area.forceActiveFocus();
+        if (marquee.contextPress) {
+          const unit = GridPlacement.canvasDropPlace(root.fit, mouse.x, mouse.y, 1, 1, null);
+          root.backgroundContext(area, mouse.x, mouse.y, {
+            "x": unit.x,
+            "y": unit.y
+          });
+          return;
+        }
         marquee.from = Qt.point(mouse.x, mouse.y);
         marquee.base = (mouse.modifiers & Qt.ShiftModifier) ? root.dragLayer.editor.selection() : [];
         marquee.box = null;
       }
       onPositionChanged: mouse => {
-        if (!marquee.pressed)
+        if (!marquee.pressed || marquee.contextPress)
           return;
         if (!marquee.box && Math.hypot(mouse.x - marquee.from.x, mouse.y - marquee.from.y) < 6)
           return;
@@ -439,7 +496,7 @@ WorkArea {
         root.dragLayer.editor.selectGroup(marquee.base.concat(marquee.touched(marquee.box)));
       }
       onReleased: {
-        if (!marquee.box && marquee.base.length === 0)
+        if (!marquee.contextPress && !marquee.box && marquee.base.length === 0)
           root.dragLayer.editor.clearSelection();
         marquee.box = null;
       }
@@ -978,6 +1035,40 @@ WorkArea {
       anchors.bottomMargin: Widget.padding
       dragLayer: root.dragLayer
       active: root.dragLayer.carryingRemovable
+    }
+
+    // The zoom as a % of real size, with Fit and 1:1
+    Row {
+      id: zoomCorner
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      anchors.margins: Widget.padding
+      z: 6
+      visible: root.editable
+      spacing: Widget.spacing / 2
+
+      StyledLabel {
+        anchors.verticalCenter: parent.verticalCenter
+        visible: !!root.realGrid
+        text: I18n.tr("{0}%", Math.round(root.fit.step / root.realStep * 100))
+        role: "caption"
+        tone: "muted"
+      }
+
+      FlatIconButton {
+        iconText: "fit_screen"
+        tooltipText: I18n.tr("Fit view")
+        onClicked: root.fitView()
+      }
+
+      StyledTextButton {
+        anchors.verticalCenter: parent.verticalCenter
+        kind: "text"
+        text: I18n.tr("1:1")
+        tooltipText: I18n.tr("Real size")
+        enabled: !!root.realGrid
+        onClicked: root.showRealSize()
+      }
     }
 
     // The wheel zooms at the pointer; the middle button, or the left with
