@@ -43,7 +43,7 @@ Scope {
           position: entry.osd.position / 100
           // Held off the edge, `distance` across the free screen from it,
           // sliding or fading in
-          held: entry.osd.detached
+          detached: entry.osd.detached
           distance: entry.osd.distance / 100
           fade: entry.osd.animation === "fade"
           triggerEnabled: entry.osd.openOnHover

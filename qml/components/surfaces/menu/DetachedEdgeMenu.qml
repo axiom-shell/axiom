@@ -37,7 +37,7 @@ EdgePopout {
 
   // Held off the edge, `distance` across the free screen from it
   // (EdgePlacement.gaps); at a widget it sits on its bar's edge
-  held: MenusConfig.detachedOf(root.menu)
+  detached: MenusConfig.detachedOf(root.menu)
   distance: root.atWidget ? 0 : root.menu.distance / 100
   fade: !root.atWidget && root.menu.animation !== "slide"
 

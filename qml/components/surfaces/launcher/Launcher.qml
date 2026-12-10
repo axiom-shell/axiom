@@ -125,7 +125,7 @@ Scope {
     screen: root.screen
     edge: LauncherConfig.edge
     position: LauncherConfig.position
-    held: LauncherConfig.detached
+    detached: LauncherConfig.detached
     distance: LauncherConfig.distance
     fade: LauncherConfig.fade
     triggerEnabled: false

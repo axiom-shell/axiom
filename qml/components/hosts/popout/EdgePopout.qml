@@ -79,23 +79,22 @@ PopoutWrapperBase {
   property bool closeOnClickOutside: false
   // Space between the box and its content
   property real contentPadding: Appearance.borderWidth + PopoutsConfig.padding
-  // Extra distance in from the attach edge (for a detached box)
-  property real edgeOffset: root.attachAt - root.attachBase
-  // A detached box (held, over a fullscreen window, or past a bar it
+  // A detached box (`detached`, over a fullscreen window, or past a bar it
   // doesn't grow out of) slides in from off the screen
   // (EdgePlacement.slidesFromEdge), over the bars, its window on
   // the Overlay layer. Whether it slides from the edge follows only while
   // closed, and as it jumps over a fullscreen window or back (`jump.snapping`),
   // so an open popout keeps its window when the overlay opens or its
-  // edge's bar changes or goes away.
+  // edge's bar changes or goes away. Its value goes to the placement as
+  // `slides`.
   // One that fades (`fade`, a detached box only) fades in where it sits.
   property ClosedLatch _fromEdge: ClosedLatch {
     source: placement.slidesFromEdge && !root.fades
     closed: !root.occupied || jump.snapping
   }
-  // How far back from its attach edge its window edge lies
-  // (EdgePlacement.slideDistance)
-  readonly property real slideDistance: (root._fromEdge.value ?? false) ? placement.slideDistance : 0
+  // How far back from its attach edge its window edge lies, 0 while it
+  // doesn't slide (EdgePlacement.slideDistance)
+  readonly property real slideDistance: placement.slideDistance
   // Over the overlay and fullscreen windows (BlurManager.backsOn), it and
   // a submenu in its window
   readonly property bool inOverlayLayer: layerSlot.inOverlayLayer
@@ -176,30 +175,30 @@ PopoutWrapperBase {
     // LayerOrigin.settled): the estimate before that can be far off, so a
     // claim made from it can miss what it covers
     wanted: root.claimKey !== "" && root.isOpen && root.contentItem !== null && placeOnScreen.settled
-    // Where its window is, else where it most likely is (LayerOrigin.placed)
-    footprint: PopoutGeometry.offset(surface.footprint, Qt.point(placeOnScreen.placed.x + surface.x, placeOnScreen.placed.y + surface.y))
+    // What it covers on the screen, placed from its layer's rect
+    // (EdgePlacement.footprint)
+    footprint: placement.footprint ?? []
     onEvicted: root.hide()
     onRefused: root.hide()
   }
 
   readonly property bool vertical: placement.vertical
-  readonly property bool bareEdge: placement.bareEdge
 
   // Held off the edge (a `detached` OSD, edge menu, launcher or window
   // switcher): a detached box at its automatic gaps from the frame lines
   // on its edge and at its ends, so it lines up with a floating bar's
   // islands, or with the windows, and `distance` (0-0.5) across the free
-  // screen from its edge (ScreenEdgeManager.detachedGaps): 0.5 centres it. Its
-  // gaps are what places it, so a change of `held` never reads them
+  // screen from its edge (SurfaceRest.detachedGaps): 0.5 centres it. Its
+  // gaps are what places it, so a change of `detached` never reads them
   // before they follow.
-  property bool held: false
+  property bool detached: false
   property real distance: 0
   // A detached box fades in where it sits instead of sliding in
   property bool fade: false
   readonly property bool fades: root.fade && placement.attachDetached
   // Over a fullscreen window, which covers the border and the bars, there's
-  // nothing to join: it's held as well, with an automatic gap unless held
-  // already (and slides under nothing, whose layer that window hides).
+  // nothing to join: it's detached as well, with an automatic gap unless
+  // detached already (and slides under nothing, whose layer that window hides).
   // The one change an open box moves for: it jumps straight to the shape
   // and place it would open at now, with no animation (`settled` off while
   // it jumps, the latches following at `jump.snapping`).
@@ -214,16 +213,14 @@ PopoutWrapperBase {
     onJumpingChanged: root.settled = jump.jumping ? false : root._shown
   }
   readonly property bool _overFullscreen: jump.fullscreen
-  // Held, by `held` or over a fullscreen window
-  readonly property bool holds: root.held || root._overFullscreen
   // Placed as if the bars and the border weren't there (they're under the
   // fullscreen window): its window spans the screen, its gaps from the
   // screen's edges (EdgePlacement.bare)
   readonly property bool bare: root._overFullscreen
 
-  // Docks reserving space inside the border don't push it in: it reaches
-  // past them, on its own edge and at both ends
-  // (Over a fullscreen window it ignores every zone: none to reach past)
+  // How far the docks reserving space on an edge reach in (0 over a
+  // fullscreen window): what the attached toast stack's area reaches past
+  // (ToastStack)
   function dockZone(edgeName) {
     return root.bare ? 0 : ScreenEdgeManager.dockZoneOn(root.screen?.name ?? "", edgeName);
   }
@@ -234,7 +231,7 @@ PopoutWrapperBase {
 
   // Where the window's attach edge goes by default (EdgePlacement.attachBase)
   readonly property real attachBase: placement.attachBase
-  // Where it goes: held, a connector gap short of where its box goes;
+  // Where it goes: detached, a connector gap short of where its box goes;
   // following a bar, as that meets it; else on what reserves the edge
   // (EdgePlacement.attachAt)
   readonly property real attachAt: placement.attachAt
@@ -256,11 +253,11 @@ PopoutWrapperBase {
   // content is as far from the screen edge as from the box's other sides
   readonly property real attachExtra: root.attachClearance - Math.min(placement.attachFill, Math.max(0, root.contentPadding - Appearance.borderWidth))
 
-  // Unless held (or detached, or on an island), it joins the
-  // perpendicular edges when the box reaches them, as a bar popout pushed
-  // to an end does: flush on that edge's stroke (or a pill bar's far side,
-  // a pill-bar end), merging into it (EdgePlacement.startEnd/endEnd,
-  // SurfaceContext). Both ends joined stretch the box along the whole edge.
+  // Unless detached (or on an island), it joins the perpendicular edges
+  // when the box reaches them, as a bar popout pushed to an end does: flush
+  // on that edge's stroke (or a pill bar's far side, a pill-bar end),
+  // merging into it (EdgePlacement.drawn, SurfaceContext). Both ends joined
+  // stretch the box along the whole edge.
   // The content's length along the edge, ignoring the cap (maxBoxLength),
   // which the joins are decided from: they raise the cap, so deciding from
   // the capped length would feed back into itself. Infinity for content
@@ -274,7 +271,7 @@ PopoutWrapperBase {
   readonly property real endStrokeInset: placement.endStrokeInset
   // Length of the edge between the perpendicular edges' inner sides
   readonly property real edgeLength: placement.innerEnd - placement.innerStart
-  // The least room the box keeps from each end that isn't joined: held,
+  // The least room the box keeps from each end that isn't joined: detached,
   // its gaps from the frame lines there; at a wall (another bar, a menu's
   // strip), up to where windows start; else its fillet's past the corner
   // (EdgePlacement.startInset/endInset, in this window's edge coordinates)
@@ -311,9 +308,10 @@ PopoutWrapperBase {
     // sent, not chasing it with an ease of its own
     stretchGlides: false
     edge: root.edge
-    detached: root.holds
+    detached: root.detached || root._overFullscreen
     bare: root.bare
-    distance: root.held ? root.distance : 0
+    distance: root.detached ? root.distance : 0
+    slides: root._fromEdge.value ?? false
     // Its box across the edge as it draws it (the surface's boxWidth or
     // boxHeight)
     contentDepth: root._contentAcross + root.attachExtra + (root.vertical ? 0 : slot.shownStretchAcross)
@@ -335,7 +333,7 @@ PopoutWrapperBase {
     showing: root.occupied && root.contentItem !== null && root.claimed
     open: root.isOpen && root.claimed
     inOverlayLayer: root.inOverlayLayer
-    origin: placeOnScreen.origin
+    origin: placeOnScreen.layerRect
     attachedSurface: surface
     opens: surfaceWindow.visible && root.claimed
   }
@@ -408,11 +406,13 @@ PopoutWrapperBase {
     visible: layerSlot.shown
     color: "transparent"
 
-    // Overlay so the connector draws over the border/bar stroke it joins.
-    // Normal exclusion with no zone of its own places the window inside
-    // the border's and bars' reserved area; the -borderWidth margin then
-    // lines it up with their inner stroke, whether that's a bar or the
-    // plain border.
+    // Overlay so the connector draws over the border or bar stroke it joins.
+    // Its anchors, margins and exclusion are the placement answer's
+    // (EdgePlacement.window: its edge from its attach edge, less its
+    // backfill and the way it slides in, past the docks; along, onto the
+    // perpendicular strokes; over a fullscreen window the whole screen). Its
+    // depth is its own: the surface, its shadow and the room it keeps, past
+    // the answer's box
     WlrLayershell.layer: layerSlot.layer
     readonly property string layerNamespace: root.layerNamespace
     LayerSlot {
@@ -425,8 +425,8 @@ PopoutWrapperBase {
     // picker's click point)
     readonly property var screenOrigin: placeOnScreen.origin
     WlrLayershell.keyboardFocus: root.wantsKeyboardFocus || root.keyboardOnDemand ? (focusGrab.exclusive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand) : WlrKeyboardFocus.None
-    // Over a fullscreen window, the whole screen (as the toasts' area)
-    exclusionMode: root.bare ? ExclusionMode.Ignore : ExclusionMode.Normal
+    // The answer's exclusion (EdgePlacement.window)
+    exclusionMode: placement.window?.exclusion === "ignore" ? ExclusionMode.Ignore : ExclusionMode.Normal
     exclusiveZone: 0
 
     // What PopoutAnchors in its content open in
@@ -438,21 +438,18 @@ PopoutWrapperBase {
 
     // Spans the whole edge; the input mask limits it to the surface.
     anchors {
-      top: root.edge === ScreenEdge.Top || root.vertical
-      bottom: root.edge === ScreenEdge.Bottom || root.vertical
-      left: root.edge === ScreenEdge.Left || !root.vertical
-      right: root.edge === ScreenEdge.Right || !root.vertical
+      top: placement.window?.anchors.top ?? false
+      bottom: placement.window?.anchors.bottom ?? false
+      left: placement.window?.anchors.left ?? false
+      right: placement.window?.anchors.right ?? false
     }
 
-    // On a bare screen edge (no border, no bar) there's no stroke to land
-    // on: the surface sits at the edge and runs straight off it
     readonly property string screenName: root.screen?.name ?? ""
-    readonly property real attachMargin: (root.bareEdge ? 0 : -Appearance.borderWidth) - surface.backfill + root.edgeOffset - root.slideDistance - root.dockZone(ScreenEdge.name(root.edge))
     margins {
-      top: root.edge === ScreenEdge.Top ? surfaceWindow.attachMargin : root.vertical ? -root.startStrokeInset - root.dockZone("top") : 0
-      bottom: root.edge === ScreenEdge.Bottom ? surfaceWindow.attachMargin : root.vertical ? -root.endStrokeInset - root.dockZone("bottom") : 0
-      left: root.edge === ScreenEdge.Left ? surfaceWindow.attachMargin : root.vertical ? 0 : -root.startStrokeInset - root.dockZone("left")
-      right: root.edge === ScreenEdge.Right ? surfaceWindow.attachMargin : root.vertical ? 0 : -root.endStrokeInset - root.dockZone("right")
+      top: placement.window?.margins.top ?? 0
+      bottom: placement.window?.margins.bottom ?? 0
+      left: placement.window?.margins.left ?? 0
+      right: placement.window?.margins.right ?? 0
     }
 
     // The surface, or room for it at the content's largest
@@ -475,8 +472,8 @@ PopoutWrapperBase {
         return own;
       // From this window's edge (its attach edge, less its backfill and
       // the way it slides in from) to the far edge's reserved space
-      const far = root.bare ? 0 : ScreenEdgeManager.reservedWithMenusOn(root.screen, root.edge === ScreenEdge.Top ? ScreenEdge.Bottom : ScreenEdge.Top);
-      return Math.max(own, (root.screen?.height ?? 0) - far - root.attachAt + surface.backfill + root.slideDistance);
+      // (EdgePlacement.innerFar)
+      return Math.max(own, placement.innerFar - root.attachAt + surface.backfill + root.slideDistance);
     }
     implicitWidth: root.vertical ? surfaceWindow.depth : 0
     implicitHeight: root.vertical ? 0 : surfaceWindow.depth

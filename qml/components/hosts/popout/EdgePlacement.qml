@@ -279,6 +279,8 @@ QtObject {
   // reach
   readonly property real innerStart: root._fromScreen(root._reservedOf(root.startSide))
   readonly property real innerEnd: root._fromScreen(root._span - root._reservedOf(root.endSide))
+  // Where windows start past the opposite edge, across from the screen edge
+  readonly property real innerFar: root._spanAcross - root._reservedOf(ScreenEdge.opposite(root.edge))
   readonly property real lo: root._fromScreen(root._frameResult.frame?.startLimit ?? 0)
   readonly property real hi: root._fromScreen(root._frameResult.frame?.endLimit ?? 0)
   readonly property real joinStart: root._fromScreen(root._frameResult.frame?.joinStart ?? 0)

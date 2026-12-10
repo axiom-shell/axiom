@@ -54,7 +54,7 @@ Scope {
         screen: screenScope.modelData
         edge: WindowSwitcherConfig.edge
         position: WindowSwitcherConfig.position
-        held: WindowSwitcherConfig.detached
+        detached: WindowSwitcherConfig.detached
         distance: WindowSwitcherConfig.distance
         fade: WindowSwitcherConfig.fade
         triggerEnabled: false
