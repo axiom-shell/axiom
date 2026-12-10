@@ -343,13 +343,11 @@ TestCase {
     const wrapAt = bar.wrapAt;
     const tall = Math.round(Widget.height * 1.5);
     home.leadSize = Qt.size(Widget.px(100), tall);
-    home.leadTop = tall - Widget.height;
     waitForRendering(home);
     compare(search.mapToItem(home, 0, 0).y, searchY + tall - Widget.height, "the toolbar moves down by the room");
     compare(bar.wrapAt, wrapAt + Widget.px(100), "wrapAt counts the slot");
     compare(home.leadRect, Qt.rect(0, tall - Widget.height, Widget.px(100), Widget.height), "the slot's rect");
     home.leadSize = Qt.size(0, 0);
-    home.leadTop = 0;
     tryCompare(home, "leadRect", Qt.rect(0, 0, 0, 0));
   }
 

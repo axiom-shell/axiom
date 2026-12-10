@@ -14,7 +14,7 @@ import qs.components.reusable
 // frame's size; it reads the built home (`home`, for a sheet's anchor) and
 // detail (null while unbuilt). One tab shows no bar; with more the page draws
 // its own StyledTabBar over the shown home's reserved first line (EntryHome's
-// `leadSize`, `leadRect`), never reparented: it takes the home loader's
+// `leadSize`, `leadTop`, `leadRect`), never reparented: it takes the home loader's
 // entrance (`opacity`, `riseOffset`), so it holds still across a switch of
 // tab. A coming-soon tab shows the bar and a ComingSoon, nothing else.
 // `page` holds the tab shown (`homeTab`, `lastTabs`); each leaf's own `page`
@@ -165,7 +165,8 @@ Item {
     id: soon
 
     property size leadSize: Qt.size(0, 0)
-    property real leadTop: 0
+    // The room above the slot for the bar's taller half (EntryHome derives it the same)
+    readonly property real leadTop: Math.max(0, soon.leadSize.height - Widget.height)
     readonly property rect leadRect: soon.leadSize.width > 0 ? Qt.rect(0, soon.leadTop, soon.leadSize.width, Widget.height) : Qt.rect(0, 0, 0, 0)
 
     Item {
@@ -208,12 +209,6 @@ Item {
     target: homeLoader.item
     property: "leadSize"
     value: Qt.size(tabBar.implicitWidth, tabBar.implicitHeight)
-    when: homeLoader.item !== null && root._walk.length > 1
-  }
-  Binding {
-    target: homeLoader.item
-    property: "leadTop"
-    value: Math.max(0, tabBar.implicitHeight - Widget.height)
     when: homeLoader.item !== null && root._walk.length > 1
   }
 

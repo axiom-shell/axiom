@@ -15,7 +15,7 @@ import qs.components.content.base
 // where it is, for a sheet beside it) and help (`helpTooltip`,
 // `helpRequested`) and, while `dirty`, Save and Discard (`save`, `reset`);
 // `leadSize` reserves the line's start for the page's own tab bar (EntryPage
-// draws it over `leadRect`); under it the `filterChips` (`filters` says which
+// draws it over `leadRect`, with `leadTop` above the line for its taller half); under it the `filterChips` (`filters` says which
 // are on, `filterToggled`) and the count. The entries are square tiles, a
 // PreviewTile each (a section with `look` "card": short card tiles, the
 // entry's `icon`, title and caption, no preview), in rows of as many columns
@@ -78,8 +78,9 @@ Item {
   // that wide and `Widget.height` high starts the first line, with room above
   // the line for the bar's taller half (`Qt.size(0, 0)`: no bar)
   property size leadSize: Qt.size(0, 0)
-  // The room above the slot for the bar's taller half (the page sets it)
-  property real leadTop: 0
+  // The room above the slot for the bar's taller half (ComingSoonHome in
+  // EntryPage derives it the same)
+  readonly property real leadTop: Math.max(0, root.leadSize.height - Widget.height)
   // The slot's rect in the home, for the page to draw its bar over (empty
   // while no bar)
   readonly property rect leadRect: {
