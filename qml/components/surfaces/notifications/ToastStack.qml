@@ -68,37 +68,21 @@ Scope {
   readonly property bool showing: root.count > 0
 
   // A fullscreen window on its screen now (quietFullscreen)
-  // Read raw, as the layer service reads it: `_snap` runs in the same deferred batch as LayerManager's pass, so this placement and BlurManager's backing change together, with no frame between (the layer service's `hasFullscreen` here would put `_snap` a batch later)
   readonly property bool fullscreenNow: CompositorManager.hasFullscreen(root.screenName)
   // Over a fullscreen window nothing else shows: the stack sits on the
   // whole screen, its gaps from the screen's edges. Showing toasts jump
-  // there and back at once, as an EdgePopout does: the latch follows a
-  // tick after the change (`_snap`: the handler can run before its source
-  // binding), the cards not gliding (`_still`).
-  property ClosedLatch _fullscreenLatch: ClosedLatch {
-    source: root.fullscreenNow
-    closed: !root.showing || root._snapping
+  // there and back at once, as an EdgePopout does (`jump`), the cards not
+  // gliding (`jump.jumping`), and likewise as the auto-hiding bars on its
+  // screen go out of place or back.
+  property JumpLatch _jumpLatch: JumpLatch {
+    id: jump
+
+    screen: root.screen
+    occupied: root.showing
+    active: root.showing
+    fullscreenNow: root.fullscreenNow
   }
-  readonly property bool fullscreen: root._fullscreenLatch.value ?? false
-  property bool _snapping: false
-  property bool _still: false
-  onFullscreenNowChanged: {
-    if (root.showing)
-      Qt.callLater(root._snap);
-  }
-  // The auto-hiding bars on its screen out of place: showing toasts jump to
-  // their place measured past the bars in place, as at a fullscreen change
-  readonly property string _away: ScreenEdgeManager.awayOn(root.screen).join(" ")
-  on_AwayChanged: {
-    if (root.showing)
-      Qt.callLater(root._snap);
-  }
-  function _snap() {
-    root._still = true;
-    root._snapping = true;
-    root._snapping = false;
-    Qt.callLater(() => root._still = false);
-  }
+  readonly property bool fullscreen: jump.fullscreen
 
   // One box out of its edge (NotificationsConfig.detached off); over a
   // fullscreen window it's held off the bare edge, as every EdgePopout
@@ -185,7 +169,7 @@ Scope {
   // held while a toast shows
   property ClosedLatch _slideReach: ClosedLatch {
     source: root.attached || root.fullscreen ? 0 : ScreenEdgeManager.reservedWithMenusOn(root.screen, root.slideEdge) + box.dockZone(ScreenEdge.name(root.slideEdge))
-    closed: !root.showing || root._snapping
+    closed: !root.showing || jump.snapping
   }
   readonly property real slideReach: root._slideReach.value ?? 0
 
@@ -453,10 +437,10 @@ Scope {
         x: toastCard.place.x
         y: toastCard.place.y
         // Glides as the stack reflows; not on arrival, which slides it in,
-        // nor as it jumps over a fullscreen window or back (_still)
+        // nor as it jumps over a fullscreen window or back (jump.jumping)
         property bool _placed: false
         Glide on y {
-          enabled: toastCard._placed && !root._still
+          enabled: toastCard._placed && !jump.jumping
           duration: Appearance.animNormal
         }
 

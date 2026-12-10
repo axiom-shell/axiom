@@ -31,11 +31,6 @@
     ]
   },
   "qml/components/hosts/popout/EdgePopout.qml": {
-    "apply": [
-      "EdgePopout:Qt.callLater",
-      "_jump:Qt.callLater",
-      "_snap:Qt.callLater"
-    ],
     "facade-only": [
       "paintRank:PaintOrder"
     ]

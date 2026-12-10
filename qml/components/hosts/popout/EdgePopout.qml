@@ -85,13 +85,13 @@ PopoutWrapperBase {
   // doesn't grow out of) slides in from off the screen
   // (EdgePlacement.slidesFromEdge), over the bars, its window on
   // the Overlay layer. Whether it slides from the edge follows only while
-  // closed, and as it jumps over a fullscreen window or back (`_snapping`),
+  // closed, and as it jumps over a fullscreen window or back (`jump.snapping`),
   // so an open popout keeps its window when the overlay opens or its
   // edge's bar changes or goes away.
   // One that fades (`fade`, a detached box only) fades in where it sits.
   property ClosedLatch _fromEdge: ClosedLatch {
     source: placement.slidesFromEdge && !root.fades
-    closed: !root.occupied || root._snapping
+    closed: !root.occupied || jump.snapping
   }
   // How far back from its attach edge its window edge lies
   // (EdgePlacement.slideFrom)
@@ -201,37 +201,19 @@ PopoutWrapperBase {
   // nothing to join: it's held as well, with an automatic gap unless held
   // already (and slides under nothing, whose layer that window hides).
   // The one change an open box moves for: it jumps straight to the shape
-  // and place it would open at now, with no animation (`settled` off for
-  // a tick while the latches follow, `_snapping`).
-  // Read raw, as the layer service reads it: `_snap` runs in the same deferred batch as LayerManager's pass, so this placement and BlurManager's backing change together, with no frame between (the layer service's `hasFullscreen` here would put `_snap` a batch later)
-  readonly property bool fullscreen: CompositorManager.hasFullscreen(root.screen?.name ?? "")
-  property ClosedLatch _fullscreenLatch: ClosedLatch {
-    source: root.fullscreen
-    closed: !root.occupied || root._snapping
+  // and place it would open at now, with no animation (`settled` off while
+  // it jumps, the latches following at `jump.snapping`).
+  readonly property bool fullscreenNow: CompositorManager.hasFullscreen(root.screen?.name ?? "")
+  property JumpLatch _jumpLatch: JumpLatch {
+    id: jump
+
+    screen: root.screen
+    occupied: root.occupied
+    active: root.isOpen
+    fullscreenNow: root.fullscreenNow
+    onJumpingChanged: root.settled = jump.jumping ? false : root._shown
   }
-  readonly property bool _overFullscreen: root._fullscreenLatch.value ?? false
-  property bool _snapping: false
-  onFullscreenChanged: root._jump()
-  // The auto-hiding bars on its screen out of place, as a string so it
-  // changes only when the set does: its edges' frame lines move with it
-  readonly property string _away: ScreenEdgeManager.awayOn(root.screen).join(" ")
-  on_AwayChanged: root._jump()
-  // Re-placed at once, with no animation (a slide would need each host to
-  // read the bar's Glide progress)
-  function _jump() {
-    // Closed, it follows anyway; closing, it's on its way out
-    if (!root.occupied || root.isClosing)
-      return;
-    root.settled = false;
-    // Once the latches' sources have followed: this handler can run
-    // before their bindings do, and would latch the old value
-    Qt.callLater(root._snap);
-  }
-  function _snap() {
-    root._snapping = true;
-    root._snapping = false;
-    Qt.callLater(() => root.settled = root._shown);
-  }
+  readonly property bool _overFullscreen: jump.fullscreen
   // Held, by `held` or over a fullscreen window
   readonly property bool holds: root.held || root._overFullscreen
   // Placed as if the bars and the border weren't there (they're under the
@@ -378,7 +360,7 @@ PopoutWrapperBase {
     if (!root._shown)
       root.settled = false;
     else
-      Qt.callLater(() => root.settled = root._shown);
+      Qt.callLater(() => root.settled = root._shown); // allowed: settle the box's first show
   }
 
   // -- Its submenu (SubPopout, through its SubmenuHost) --
