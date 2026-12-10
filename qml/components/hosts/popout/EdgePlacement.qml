@@ -50,6 +50,10 @@ QtObject {
   property bool detached: false
   property real distance: 0
   property real detachedDepth: 0
+  // Whether the host slides its detached box in from off the screen (its
+  // window's edge on the screen edge): off where it fades in where it sits
+  // or keeps the window it opened with (EdgePopout._fromEdge)
+  property bool slides: true
   // Over a fullscreen window (a host's hold, with `detached`, which an open
   // EdgePopout takes up at once), which
   // covers the bars and the border: placed as if the screen's edges were
@@ -69,7 +73,8 @@ QtObject {
   // does. Along the edge it sends screen px (`_toScreen`). The cuts leave
   // out what reads their answer: the frame's request asks for no box; the
   // room's for the box at its pill point alone (an endless one where the
-  // host sets a probe); the box's for its depth
+  // host sets a probe); the box's for its depth; `slides` and the origin's
+  // size are the whole request's only
   property var followWindow: undefined
   readonly property var _frameRequest: ({
       "id": root.owner,
@@ -122,9 +127,12 @@ QtObject {
       "distance": root.distance,
       "depth": root.detachedDepth
     } : null,
+    "slides": root.slides,
     "origin": {
       "x": root.origin?.x ?? 0,
       "y": root.origin?.y ?? 0,
+      "width": root.origin?.width ?? 0,
+      "height": root.origin?.height ?? 0,
       "known": root.origin !== null
     }
   })
@@ -343,11 +351,11 @@ QtObject {
   readonly property real attachFromBar: (root.result.box?.attachFromBar ?? 0) + root._attachShift
   readonly property real barOuter: root.result.box?.barOuter ?? 0
   // A detached box slides in from off the screen, over the bars and border
-  // (SurfaceContext)
-  readonly property bool slidesFromEdge: root.result.box?.slidesFromEdge ?? false
-  // How far back from its attach edge its window edge lies (the screen
-  // edge), whether or not it slides from there now (the host gates it on
-  // its latched slidesFromEdge)
+  // (SurfaceContext; the box's cut: `slides`, which its host latches from
+  // it, is the whole request's)
+  readonly property bool slidesFromEdge: root._boxResult.box?.slidesFromEdge ?? false
+  // How far back from its attach edge its window edge lies: the screen
+  // edge, 0 where it doesn't slide (`slides`)
   readonly property real slideDistance: root.result.slideDistance ?? 0
   // What the answer says of the box: the room it may fill whatever its
   // content, the box and its layer window on the screen, what it covers,
@@ -429,8 +437,9 @@ QtObject {
   readonly property var shadowLook: root.shadow?.look === "bar" && root.ownBar ? root.ownBar : BarStyle.look
 
   // -- Its fill (BlurManager) --
-  // Whether its window is on the Overlay layer, and where it is on screen
-  // (null until known): the blur window draws its fill and casts its
+  // Whether its window is on the Overlay layer, and where its window is on
+  // screen `{ x, y, width, height }` (LayerOrigin.layerRect; a bar popout's
+  // window origin, a point; null until known): the blur window draws its fill and casts its
   // shadow where it backs that layer on its screen; else it fills itself,
   // solid while blur is paused for a fullscreen window there
   required property bool inOverlayLayer

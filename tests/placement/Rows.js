@@ -2062,5 +2062,49 @@ var rows = [
         }
       ]
     }
+  },
+  {
+    "id": "PL-92",
+    "why": "a detached box its host doesn't slide (it fades in, or keeps the window it opened with) keeps its window's edge on its attach edge: no slide distance",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "request": {
+        "id": "m",
+        "surface": "edgeMenu",
+        "edgeName": "right",
+        "anchor": {
+          "at": 400
+        },
+        "detached": {
+          "distance": 0
+        },
+        "slides": false,
+        "content": {
+          "length": 300,
+          "depth": 60
+        }
+      },
+      "model": {
+        "edges": {
+          "right": {
+            "frame": 40,
+            "reserved": 40,
+            "frameLine": 40
+          }
+        }
+      },
+      "env": {
+        "gapsOut": {
+          "right": 46
+        }
+      }
+    },
+    "expect": {
+      "slideDistance": 0,
+      "box": {
+        "attachAt": 60
+      }
+    }
   }
 ];

@@ -1025,11 +1025,12 @@ QtObject {
    * How far back from its attach edge a detached box's window edge lies:
    * on the screen edge (attachAt is measured from it), so the box slides in
    * from off the screen, over the bars and border, and rests where it
-   * attaches. 0 for an attached box. Not gated on slidesFromEdge, which a
-   * host latches while open.
+   * attaches. 0 for an attached box, or one its host doesn't slide in
+   * (`request.slides` false: it fades in where it sits, or keeps the window
+   * it opened with while open).
    */
-  function slideDistanceOf(layout) {
-    return layout.detached ? layout.attachAt : 0;
+  function slideDistanceOf(layout, request) {
+    return layout.detached && request?.slides !== false ? layout.attachAt : 0;
   }
 
   /**

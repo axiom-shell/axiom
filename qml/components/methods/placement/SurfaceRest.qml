@@ -7,10 +7,10 @@ import qs.components.methods
 // reach, window, footprint, slots, slideEdge, slideDistance, rules,
 // problems, frameLine, frame, screen }`.
 // `request` is `{ id, surface, screenName, edgeName, anchor: { kind, at, barId,
-// x, y }, content, rest, follow, detached, origin, opener, cursor, spot }`;
+// x, y }, content, rest, follow, detached, slides, origin, opener, cursor, spot }`;
 // `anchor.kind` names which point of the box lies at `anchor.at`, screen px
 // along: `start`, `centre` or `end` (a free menu's, `at` unread: `centre`,
-// `cursor` or `point` at `x`/`y` %); `origin` `{ x, y, known }` the layer's.
+// `cursor` or `point` at `x`/`y` %); `origin` `{ x, y, width, height, known }` the layer's rect.
 // `attach` the bar it follows, whether it is detached and `mode` (how the box
 // grows from its bar: null without a box), `ends` `{ start, end }` what each
 // end does, `room` `{ along, across, rule }` what the box may fill whatever its
@@ -138,7 +138,7 @@ QtObject {
       return null;
     if (s.request.surface === "toast")
       return s.request.detached ? ToastMotion.toastSlideDistanceOf(s) : 0;
-    return SurfaceContext.slideDistanceOf(s.box);
+    return SurfaceContext.slideDistanceOf(s.box, s.request);
   }
 
   // The result record from the accumulated `s`

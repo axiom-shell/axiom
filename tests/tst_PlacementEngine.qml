@@ -505,6 +505,80 @@ TestCase {
     compare(attached.slideDistance, 0);
   }
 
+  // A detached box its host doesn't slide in (request.slides false) keeps its window's edge on its attach edge: no slide distance, its window margin that much further in, the box resting in the same place
+  function test_window_on_the_attach_edge_when_it_doesnt_slide() {
+    const input = Fixtures.userBar4Solve();
+    const solveWith = extra => PlacementEngine.solve(Object.assign({}, input, {
+        "model": Object.assign({}, input.model, {
+          "edges": Object.assign({}, input.model.edges, {
+            "right": Object.assign({}, input.model.edges.right, {
+              "frame": 40,
+              "reserved": 40,
+              "frameLine": 40
+            })
+          })
+        }),
+        "env": Object.assign({}, input.env, {
+          "gapsOut": Object.assign({}, input.env.gapsOut, {
+            "right": 46
+          })
+        }),
+        "request": Object.assign({
+          "id": "m",
+          "surface": "edgeMenu",
+          "edgeName": "right",
+          "anchor": {
+            "at": 400
+          },
+          "detached": {
+            "distance": 0
+          },
+          "content": {
+            "length": 300,
+            "depth": 60
+          }
+        }, extra)
+      }));
+    const slid = solveWith({});
+    const still = solveWith({
+      "slides": false
+    });
+    verify(slid.slideDistance > 0);
+    compare(still.slideDistance, 0);
+    fuzzyCompare(still.window.margins.right - slid.window.margins.right, slid.slideDistance, 1);
+    compare(still.footprint, slid.footprint);
+  }
+
+  // A known origin gives the layer's own size: a deeper window on the bottom edge (two layers sharing their bottom edge) places the same footprint
+  function test_known_origin_of_a_deeper_window() {
+    const input = Fixtures.userBar4Solve();
+    const width = input.env.screen.width;
+    const solveAt = (y, height) => PlacementEngine.solve(Object.assign({}, input, {
+        "request": {
+          "id": "m",
+          "surface": "edgeMenu",
+          "edgeName": "bottom",
+          "anchor": {
+            "at": 400
+          },
+          "content": {
+            "length": 300,
+            "depth": 60
+          },
+          "origin": {
+            "x": 0,
+            "y": y,
+            "width": width,
+            "height": height,
+            "known": true
+          }
+        }
+      }));
+    const first = solveAt(1000, 200);
+    const second = solveAt(990, 210);
+    compare(first.footprint, second.footprint);
+  }
+
   // Over a fullscreen window the scene is the bare one: the model over an empty screen with the island gaps (not the windows' gaps), off fullscreen, answers the same but the bare rule; an edge surface there is held at distance 0 unless it asks for a hold of its own
   function test_bare_scene_replaces_the_bars() {
     const request = {
