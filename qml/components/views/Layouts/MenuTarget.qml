@@ -18,6 +18,8 @@ EditTarget {
   readonly property var menu: OverlayManager.menus.selectedMenu()
   // A free menu has no edge: just its grid
   readonly property bool free: MenusConfig.isFree(root.menu)
+  // A free menu that opens where placed (its cells, MenuEditor._keepCells)
+  readonly property bool opensPlaced: root.free && root.menu?.freeAnchor?.at === "placed"
   // A free menu opened from a Submenu module: shown beside that menu (MenuEditor.canPreview)
   readonly property bool besideParent: root.free && OverlayManager.menus.submenuParentOf(root.menu?.id ?? "") !== null
   readonly property bool vertical: root.menu?.edge === "left" || root.menu?.edge === "right"
@@ -55,12 +57,12 @@ EditTarget {
   emptyText: I18n.tr("No menus yet: add one with the + beside Menus.")
   edge: root.menu && !root.free ? root.menu.edge : ""
   // A menu's screen as it was when the history began (an edge menu's
-  // offset then included; a free menu's where it opens, without integrated
-  // menus' zones), moved as edits shift the grid, so the modules hold still
-  // as the menu grows. The backdrop of a free or edge menu is this
+  // offset then included; a free menu's at the Opens at it began with,
+  // without integrated menus' zones), moved as edits shift the grid, so the
+  // modules hold still as the menu grows or its Opens at changes
   fitBox: {
     const start = root.editor.startBounds;
-    const screen = !root.menu ? null : root.free ? OverlayManager.menus.freeScreenBoxOf(root.menu, start, false) : OverlayManager.menus.screenBoxOf(root.menu, start, root.editor.startExtra);
+    const screen = !root.menu ? null : root.free ? OverlayManager.menus.freeScreenBoxOf(root.menu, start, false, root.editor.startExtra?.anchor ?? null) : OverlayManager.menus.screenBoxOf(root.menu, start, root.editor.startExtra?.offset ?? null);
     return GridPlacement.shiftedBox(screen ?? GridPlacement.flooredBox(start), root.editor.viewShift);
   }
   // Where the grid really shows: its card, gap and content zoom on its screen
@@ -91,7 +93,8 @@ EditTarget {
   boxColor: Style.surfacePage
   screenBox: root.editor.screenBox
   // A free menu's "Opens here": its box where the real one opens round its
-  // modules as they are (integrated menus' zones counted), with no label.
+  // modules as they are (integrated menus' zones counted), with no label,
+  // put on the screen as drawn (backdropBox).
   // None for an edge menu: its dashed screen edge (screenBox) is where it opens
   outlines: {
     if (!root.free)
@@ -111,17 +114,19 @@ EditTarget {
         "label": "",
         // The menu's box as it sits on its live screen, put at the same spot on the held one
         "box": hidden ? null : GridPlacement.shiftedBox(inner, {
-          "x": live.x - root.fitBox.x,
-          "y": live.y - root.fitBox.y
+          "x": live.x - root.backdropBox.x,
+          "y": live.y - root.backdropBox.y
         })
       }
     ];
   }
   // The wallpaper, the bars (its own edge's band too) and the other menus hold
-  // where the history began (fitBox), free or edge; an edge menu's follow the
+  // where the history began (fitBox), free or edge, except a free menu that
+  // opens where placed: its follow its cells (the screen where they open it
+  // round its modules as they are); an edge menu's follow the
   // real menu across its edge (its live screenBox: GridPlacement.withAcross),
   // and its dashed screen edge and the tint past it (screenBox) follow it both ways
-  backdropBox: !root.menu ? null : root.free ? (root.screen ? root.fitBox : null) : root.editor.screenBox ? GridPlacement.withAcross(root.fitBox, root.edge, root.editor.screenBox) : null
+  backdropBox: !root.menu ? null : root.free ? (!root.screen ? null : root.opensPlaced ? OverlayManager.menus.freeScreenBoxOf(root.menu, GridPlacement.bounds(root.menu.layout.modules), false) : root.fitBox) : root.editor.screenBox ? GridPlacement.withAcross(root.fitBox, root.edge, root.editor.screenBox) : null
   backdrop: Component {
     ScreenBackground {
       anchors.fill: parent
