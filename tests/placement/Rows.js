@@ -1974,5 +1974,64 @@ var rows = [
         }
       }
     }
+  },
+  {
+    "id": "PL-89",
+    "why": "an end meeting another edge's reserving dock band is free, a corner's room past the band: a bottom popout's start beside the left dock's 50 px band starts at the frame line 14 + the band 50 + the end room 52, drawn with its own corner, not joined at the band's inner line where nothing is drawn",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "with": {
+      "request": {
+        "edgeName": "bottom",
+        "content": {
+          "length": 300,
+          "depth": 200
+        }
+      }
+    },
+    "expect": {
+      "ends": {
+        "start": {
+          "outcome": "free",
+          "rule": "ownZoneExcluded",
+          "sink": null
+        },
+        "end": {
+          "outcome": "join"
+        }
+      },
+      "box": {
+        "start": 116,
+        "startJoined": false
+      }
+    }
+  },
+  {
+    "id": "PL-90",
+    "why": "a surface's own dock zone never frees its end: the left dock's own bottom-edge request still joins, its start at the frame line 14 less the stroke, 13, with no band cleared",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "with": {
+      "request": {
+        "id": "dock:b",
+        "edgeName": "bottom",
+        "content": {
+          "length": 300,
+          "depth": 200
+        }
+      }
+    },
+    "expect": {
+      "ends": {
+        "start": {
+          "outcome": "join",
+          "rule": "borderJoins"
+        }
+      },
+      "box": {
+        "start": 13,
+        "startJoined": true
+      }
+    }
   }
 ];

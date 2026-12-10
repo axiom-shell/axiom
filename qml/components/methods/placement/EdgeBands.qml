@@ -141,7 +141,8 @@ QtObject {
   // What a band is to an end that meets it (EndOutcomes' `face`), from its
   // `kind` (a bar's, or a zone's `menu` or `dock`) and whether the screen
   // border is on: a solid bar is the border's stroke while it is, else its
-  // own; a dock is never met (an end reaches past it), so it has none
+  // own; a dock is never met: an end meeting its edge keeps clear of its
+  // band, free (SurfaceContext._surfaceEndOf), so it has none
   function faceOf(kind, border) {
     if (kind === "solid")
       return border ? "border" : "stroke";

@@ -383,10 +383,12 @@ QtObject {
   // meeting `perpName`'s band, over the followed bar's face (`own`:
   // _bandCell's). In order: a detached box is free; an end meeting a wall
   // stops at it unless its own bar holds that end clear already (an island
-  // bar's end, kept to the windows); an island's ends run flush; else the
+  // bar's end, kept to the windows); an island's ends run flush; an end
+  // meeting an edge whose dock band the box keeps clear of is free; else the
   // end joins what it meets
   function _surfaceEndOf(input, perpName, endName, own) {
     const {
+      request,
       model,
       env,
       attach
@@ -408,6 +410,12 @@ QtObject {
         "outcome": "flush",
         "fillet": env.radius,
         "rule": own.cell.rule
+      };
+    else if (root.ownZoneExcluded(model.edges[perpName], request.id) > 0)
+      decided = {
+        "outcome": "free",
+        "fillet": env.radius,
+        "rule": "ownZoneExcluded"
       };
     else
       decided = root._joiningEnd(input, met);
@@ -434,7 +442,8 @@ QtObject {
   // stroke of), face (what it meets), rule, rules: { fillet, own } }, from
   // the request on `model`'s scene (`env`, `tuning`) and what `attach`
   // decided. The end's `rule` is its cell's (EndOutcomes), wallFillet's for a
-  // wall, or faceOfInnermostShown where a hidden bar was looked past.
+  // wall, ownZoneExcluded's for a free end beside another edge's dock band,
+  // or faceOfInnermostShown where a hidden bar was looked past.
   function surfaceEndsOf(input) {
     const {
       request,
