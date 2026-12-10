@@ -12,7 +12,6 @@ import qs.components.hosts.popout
 // Imported (though views load by URL) so qs scans what they import and
 // the folders whose files see each other (scripts/check_structure.py)
 import qs.components.content.Palette // qmllint disable unused-imports
-import qs.components.views.CustomWidgets // qmllint disable unused-imports
 import qs.components.views.Keybinds // qmllint disable unused-imports
 import qs.components.views.WindowRules // qmllint disable unused-imports
 import qs.components.views.Settings // qmllint disable unused-imports

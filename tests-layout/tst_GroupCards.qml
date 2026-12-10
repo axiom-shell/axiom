@@ -7,7 +7,7 @@ import qs.components.forms
 import qs.components.methods
 import qs.components.reusable
 import qs.components.views.base
-import qs.components.views.CustomWidgets
+import qs.components.views.Layouts
 import qs.components.views.Settings
 
 // An editor's group is the settings page's card: an outlined surface box, its

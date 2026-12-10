@@ -7,6 +7,7 @@ import qs.services.ui
 import qs.components.methods
 import qs.components.reusable
 import qs.components.views.base
+import qs.components.views.Layouts
 
 // The Custom widgets page (`qml/components/methods/CustomWidgetData.qml`), an
 // entry page (docs/recipes/tool-page.md): a home of widget tiles (My widgets,

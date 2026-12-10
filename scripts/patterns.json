@@ -355,7 +355,7 @@
       "qml/components/hosts/popout/BarPopouts.qml",
       "qml/components/hosts/popout/SubPopout.qml",
       "qml/components/content/parts/custom/CustomElement.qml",
-      "qml/components/views/CustomWidgets/BarPreview.qml",
+      "qml/components/views/Layouts/BarPreview.qml",
       "qml/components/views/Layouts/SelectedModulePreview.qml",
       "qml/components/views/Layouts/MenuPreview.qml"
     ],
