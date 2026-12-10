@@ -98,12 +98,17 @@ TestCase {
     const inner = frame.children[0].children[0];
     mouseClick(frame, 200, 100, Qt.LeftButton);
     compare(inner.clicks, 1, "reaches the content by default");
+    mouseWheel(frame, 200, 100, 0, 120);
+    compare(inner.wheels, 1, "the wheel reaches the content by default");
+    mouseMove(frame, 150, 80);
+    mouseMove(frame, 200, 100);
+    verify(inner.containsMouse, "hover reaches the content by default");
     frame.takesInput = true;
     mouseClick(frame, 200, 100, Qt.LeftButton);
     mouseClick(frame, 200, 100, Qt.RightButton);
     compare(inner.clicks, 1, "clicks stopped");
     mouseWheel(frame, 200, 100, 0, 120);
-    compare(inner.wheels, 0, "wheel stopped");
+    compare(inner.wheels, 1, "wheel stopped");
     const covered = make(400, 200, {
       "takesInput": true
     });

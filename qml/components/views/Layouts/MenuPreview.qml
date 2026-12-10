@@ -14,7 +14,7 @@ import qs.components.views.base
 // module(s) outlined. A PreviewCorner floating over the canvas's top-right
 // corner (fill the canvas with this item); its fold is EditsManager's
 // `layoutPreviewsFolded`, the same card as SelectedModulePreview's. Its modules
-// take no clicks.
+// take no input (clicks, hover or the wheel): it is a picture.
 Item {
   id: root
 

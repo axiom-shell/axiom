@@ -6,8 +6,9 @@ import QtQuick
 // never up; at least `minZoom`, default 0), centred and cut to it. The
 // scaled item declares `contentZoom`, so the texts inside draw as under any
 // zoom (TextRender.zoomAt). Put the content inside, filling nothing: it is
-// `naturalWidth` x `naturalHeight` and anchors fill that. With `takesInput` the
-// content takes no presses, hover or wheel (a preview card's live modules).
+// `naturalWidth` x `naturalHeight` and anchors fill that. With `takesInput`
+// the frame takes presses, hover and the wheel itself, so none reach the
+// content (a preview card's live modules).
 Item {
   id: root
 
@@ -18,7 +19,8 @@ Item {
   // floors it (the fit never goes under it, the content then overflows, cut)
   property real maxZoom: 1
   property real minZoom: 0
-  // Takes presses (every button), hover and the wheel over the frame itself, so none reach the content (a picture of live content)
+  // Takes presses (every button), hover and the wheel over the frame itself,
+  // so none reach the content (a picture of live content)
   property bool takesInput: false
   // How far the content is scaled: the fit of the frame's width and (when it
   // has one) height, between `minZoom` and `maxZoom`
