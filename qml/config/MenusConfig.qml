@@ -37,6 +37,16 @@ QtObject {
   // through I18n.tr), for the menu pickers
   readonly property var placementLabels: ConfigManager.configSchema.definitions.Menu.properties.placement["x-enumLabels"]
 
+  // Each place a free menu opens at's label (`freeAnchor.at`'s `x-enumLabels`,
+  // as placementLabels)
+  readonly property var freeAnchorLabels: ConfigManager.configSchema.definitions.Menu.properties.freeAnchor.properties.at["x-enumLabels"]
+
+  // Each screen edge's label: the schema's `edge` enum, which has no
+  // `x-enumLabels`, labelled as the form labels it (Utils.enumLabel)
+  readonly property var edgeLabels: ConfigManager.configSchema.definitions.Menu.properties.edge.enum.reduce((labels, value) => Object.assign(labels, {
+      [value]: Utils.enumLabel(value)
+    }), {})
+
   // The menu a bar widget opens as its popout (its `popout.menu`, with
   // `popout.enabled` on), else "": it opens its own popout, if any. A menu
   // that's gone or disabled leaves it its own. Widgets without the fields

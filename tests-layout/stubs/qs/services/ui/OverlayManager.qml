@@ -5,12 +5,24 @@ import QtQuick
 // MenuOpening (the menu editor) and TargetSettings (`editTarget`,
 // `selectedViewIndex`, `selectedView()`) read, all fixed (nothing previewing,
 // nothing referencing the menu, saved, no page selected, a lock screen
-// edited), but `showingOthers`, which its toggle flips.
+// edited), but `showingOthers`, which its toggle flips. The clipboard, the
+// entries a module moves to and the menu fields written are a test's to read
+// (`calls`: [name, ...args]).
 QtObject {
   id: root
 
   property int selectedViewIndex: -1
+  property var copiedModules: []
+  property int copiedScale: 1
+  property string editEntryId: ""
+  property var localViews: []
+  property var calls: []
   readonly property string editTarget: "lockscreen"
+
+  function addModulesTo(entryId, modules, scale) {
+    calls = calls.concat([["addModulesTo", entryId, modules, scale]]);
+    return true;
+  }
 
   function selectedView() {
     return null;
@@ -35,6 +47,15 @@ QtObject {
   readonly property QtObject menus: QtObject {
     property string previewing: ""
     property bool showingOthers: false
+    property var localMenus: []
+
+    function menuLabel(menu, index) {
+      return menu.name;
+    }
+
+    function updateMenuField(key, value) {
+      root.calls = root.calls.concat([["updateMenuField", key, value]]);
+    }
 
     function canPreview(menu) {
       return true;

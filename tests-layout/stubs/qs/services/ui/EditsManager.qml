@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import qs.config
 
 // Stand-in for the shell's EditsManager in the layout harness: the number
 // field tells it about typing and ScrollMemory asks where a list was left;
@@ -19,6 +20,16 @@ QtObject {
 
   function setLibraryGrouped(value) {
     libraryGrouped = value;
+  }
+
+  // A library type's shown label and a group's heading: schema keys, through
+  // I18n.tr; "Other" for the types in no group
+  function libraryLabelOf(type) {
+    return I18n.tr(type.label);
+  }
+
+  function libraryHeadingOf(name) {
+    return name ? I18n.tr(name) : I18n.tr("Other");
   }
 
   function setPreviewPick(value) {

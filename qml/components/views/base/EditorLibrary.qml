@@ -63,8 +63,8 @@ ColumnLayout {
     minTileWidth: root.minTileWidth
     delegate: root.delegate
     // Schema keys (labels, group names)
-    labelOf: type => I18n.tr(type.label)
-    headingOf: name => name ? I18n.tr(name) : I18n.tr("Other")
+    labelOf: EditsManager.libraryLabelOf
+    headingOf: EditsManager.libraryHeadingOf
     onGroupingChosen: grouped => EditsManager.setLibraryGrouped(grouped)
   }
 }

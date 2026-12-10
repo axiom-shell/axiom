@@ -5,6 +5,11 @@ import QtQuick
 // custom widget definitions, and what CustomLayout reads of them.
 QtObject {
   property var items: []
+  property var elementKinds: []
+
+  function libraryKey(module) {
+    return module?.type ?? "";
+  }
 
   function defaultElements(size, hasValue) {
     return [];
