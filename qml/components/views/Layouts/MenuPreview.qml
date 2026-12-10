@@ -13,7 +13,8 @@ import qs.components.views.base
 // menu's own padding on the overlay's page colour, with the selected
 // module(s) outlined. A PreviewCorner floating over the canvas's top-right
 // corner (fill the canvas with this item); its fold is EditsManager's
-// `layoutPreviewsFolded`, the same card as SelectedModulePreview's.
+// `layoutPreviewsFolded`, the same card as SelectedModulePreview's. Its modules
+// take no clicks.
 Item {
   id: root
 
@@ -51,6 +52,7 @@ Item {
         naturalWidth: body.implicitWidth + 2 * root.pad
         naturalHeight: body.implicitHeight + 2 * root.pad
         minZoom: 0.05
+        takesInput: true
 
         Surface {
           anchors.fill: parent
