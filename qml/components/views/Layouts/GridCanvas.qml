@@ -64,7 +64,8 @@ WorkArea {
   function realSizeOf(place) {
     return root.realGrid ? GridPlacement.realSize(place, root.realGrid, root.subCells) : null;
   }
-  // Reference sizes drawn faintly, dashed and labelled (page-size outlines):
+  // Reference sizes drawn faintly and dashed (page-size outlines), labelled
+  // unless the label is empty (a free menu's "Opens here"):
   // [{ key, label, box }], box in grid units from the grid's origin, or null
   // (not drawn): a custom widget's page sizes, a page's monitors
   property var outlines: []

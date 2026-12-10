@@ -74,10 +74,10 @@ EditTarget {
       "zoom": layout.zoom
     };
   }
-  // A free menu's own box round its modules as they are now, in units (the
-  // real one's padding past them): a flat surface, none while tiled
+  // A menu's own box round its modules as they are now (free, edge or strip),
+  // in units (the real one's padding past them): a flat surface, none while tiled
   box: {
-    if (!root.free || !root.menu || MenusConfig.tiledOf(root.menu))
+    if (!root.menu || MenusConfig.tiledOf(root.menu))
       return null;
     const bounds = GridPlacement.bounds(root.menu.layout.modules);
     const pad = MenuManager.frameOf(root.menu).after / GridPlacement.stepOf(root.realGrid.unit, root.realGrid.gap);
@@ -91,8 +91,8 @@ EditTarget {
   boxColor: Style.surfacePage
   screenBox: root.editor.screenBox
   // A free menu's "Opens here": its box where the real one opens round its
-  // modules as they are (integrated menus' zones counted). None for an edge
-  // menu: its dashed screen edge (screenBox) is where it opens
+  // modules as they are (integrated menus' zones counted), with no label.
+  // None for an edge menu: its dashed screen edge (screenBox) is where it opens
   outlines: {
     if (!root.free)
       return [];
@@ -108,7 +108,7 @@ EditTarget {
     return [
       {
         "key": "opens",
-        "label": I18n.tr("Opens here"),
+        "label": "",
         // The menu's box as it sits on its live screen, put at the same spot on the held one
         "box": hidden ? null : GridPlacement.shiftedBox(inner, {
           "x": live.x - root.fitBox.x,
