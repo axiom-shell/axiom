@@ -178,7 +178,7 @@ QtObject {
   }
 
   // Switched to Placed: it opens where its block shows now, on the nearest
-  // whole cells inside the free area (P2-D49)
+  // whole cells inside the free area
   function _keepShownPlace(menu) {
     const start = root._freeInputOf(menu, root.layout.startBounds, false, root.layout.startExtra?.anchor ?? null);
     if (!start)
