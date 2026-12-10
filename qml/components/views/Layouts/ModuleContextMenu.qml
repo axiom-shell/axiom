@@ -178,7 +178,7 @@ StyledContextMenu {
         ], "distribute:", choice => editor.planDistribute(choice.id))
       });
     }
-    if (root.target) {
+    if (root.target && removable.length > 0) {
       const moves = root._moveItems(removable.map(i => editor.module(i)));
       if (moves.length > 0)
         items.push({

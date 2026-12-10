@@ -289,6 +289,7 @@ TestCase {
     compare(root.row(layer.menu, "remove").enabled, false);
     compare(root.row(layer.menu, "duplicate").enabled, false);
     compare(root.row(layer.menu, "replace"), undefined);
+    compare(root.row(layer.menu, "move"), undefined);
   }
 
   function test_move_to_lists_what_takes_the_modules() {

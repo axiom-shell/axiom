@@ -7,11 +7,11 @@ import qs.components.reusable
 
 // A live preview card floating over the top-right corner of a canvas's well
 // (fill the well with this item): one opaque card holding a header line (the
-// title, the fold button) and the content put inside it. Its `fitZoom(size)` is every preview card's fit: 40 % of the canvas each way. Folded, only a small
+// title, the fold button) and the content put inside it. Folded, only a small
 // button is built and the canvas under the corner stays reachable. The card
 // takes presses and hover itself (`takesInput`), so none reach the canvas
 // under it. The fold is the owner's (`folded`, `setFolded`: EditsManager keeps
-// it across restarts).
+// it across restarts). Its `fitZoom(size)` is the fit every preview card uses.
 Item {
   id: root
 

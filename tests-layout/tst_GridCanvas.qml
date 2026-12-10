@@ -399,6 +399,7 @@ TestCase {
   }
 
   // Ctrl+A and Ctrl+D go to the editor; Ctrl+C and Ctrl+V are the owner's
+  // (Ctrl+C only with a selection)
   function test_keys_select_duplicate_copy_paste() {
     const layer = createTemporaryObject(canvasComp, root);
     verify(layer);
@@ -414,6 +415,10 @@ TestCase {
     keyClick(Qt.Key_A, Qt.ControlModifier);
     keyClick(Qt.Key_D, Qt.ControlModifier);
     compare(layer.editor.calls, [["selectAll"], ["duplicateSelection"]]);
+    compare(layer.editor.selection(), []);
+    keyClick(Qt.Key_C, Qt.ControlModifier);
+    compare(copy.count, 0);
+    layer.editor.selected = 0;
     keyClick(Qt.Key_C, Qt.ControlModifier);
     compare(copy.count, 1);
     compare(paste.count, 0);

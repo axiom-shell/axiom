@@ -87,13 +87,7 @@ QtObject {
       "anchor": anchor ?? menu.freeAnchor,
       "cursor": null,
       "spot": null,
-      "grid": {
-        "unit": layout.unit,
-        "gap": layout.gap,
-        "pad": after,
-        "cols": bounds.cols,
-        "rows": bounds.rows
-      }
+      "grid": GridPlacement.menuGrid(layout, bounds, after)
     };
   }
 

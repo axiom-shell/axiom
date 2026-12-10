@@ -1057,6 +1057,20 @@ QtObject {
     };
   }
 
+  // A free menu's grid as FreeMenuPlace reads it (PlacementEngine.freePlace's
+  // `grid`): `layout`'s card unit and gap (MenusConfig.layoutOf), `pad` px
+  // from its box's edge to its modules, and `bounds` (from bounds) as
+  // cols x rows
+  function menuGrid(layout, bounds, pad) {
+    return {
+      "unit": layout.unit,
+      "gap": layout.gap,
+      "pad": pad,
+      "cols": bounds.cols,
+      "rows": bounds.rows
+    };
+  }
+
   // A menu as it sits on its screen (`place`, from menuPlacement), in
   // screen px: { rect (its box: the modules plus the frame's `after` all
   // round), modules: [{ type, rect }] } (rects { x, y, width, height }),

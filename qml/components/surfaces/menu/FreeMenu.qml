@@ -160,13 +160,7 @@ PopoutWrapperBase {
     "anchor": root.menu.freeAnchor,
     "cursor": root._cursor,
     "spot": root.spot,
-    "grid": root._body?.layout ? {
-      "unit": root._body.layout.unit,
-      "gap": root._body.layout.gap,
-      "pad": root.contentPadding,
-      "cols": GridPlacement.bounds(root.menu.layout.modules).cols,
-      "rows": GridPlacement.bounds(root.menu.layout.modules).rows
-    } : null
+    "grid": root._body?.layout ? GridPlacement.menuGrid(root._body.layout, GridPlacement.bounds(root.menu.layout.modules), root.contentPadding) : null
   })
   // ...that edge, kept once shown: its box growing past its middle
   // mustn't turn its shape round

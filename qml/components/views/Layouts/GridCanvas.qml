@@ -134,7 +134,7 @@ WorkArea {
   // Item), over the unit `at` ({ x, y }): the owner opens the menu it wants
   signal backgroundContext(var area, real x, real y, var at)
   // Ctrl+C / Ctrl+V with the canvas focused: the owner copies the selection
-  // or pastes its clipboard
+  // (Ctrl+C only with a selection) or pastes its clipboard
   signal copyRequested
   signal pasteRequested
   // Whether that right click keeps a selected group (the owner's menu acts on
@@ -366,7 +366,8 @@ WorkArea {
         return;
       }
       if (ctrl && event.key === Qt.Key_C) {
-        root.copyRequested();
+        if (editor.selection().length > 0)
+          root.copyRequested();
         event.accepted = true;
         return;
       }

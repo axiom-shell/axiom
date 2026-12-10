@@ -963,6 +963,34 @@ TestCase {
     compare(r4(GridPlacement.menuOnScreen(integrated, strip, 500).rect), [1652, 2, 256, 1076], "a strip's box runs its whole edge");
   }
 
+  function test_menu_grid() {
+    const layout = {
+      "unit": 120,
+      "gap": 8,
+      "zoom": 1
+    };
+    compare(GridPlacement.menuGrid(layout, {
+      "cols": 4,
+      "rows": 2
+    }, 14), {
+      "unit": 120,
+      "gap": 8,
+      "pad": 14,
+      "cols": 4,
+      "rows": 2
+    });
+    compare(GridPlacement.menuGrid(layout, {
+      "cols": 0,
+      "rows": 0
+    }, 14), {
+      "unit": 120,
+      "gap": 8,
+      "pad": 14,
+      "cols": 0,
+      "rows": 0
+    }, "an empty menu");
+  }
+
   function test_menu_fills_edge_and_modules() {
     const menu = (placement, length, edge, modules) => ({
           "placement": placement,
