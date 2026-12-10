@@ -21,6 +21,8 @@ import qs.components.hosts.overlay
 // Its buttons: the pop-out toggle (an edge menu's `popOutButton`, which
 // docks it again), the pin (`pinButton`) and, last, the close
 // (`closeButton`; not while popped out, when the toggle closes it).
+// `showButtons` false (the layouts editor's Previews card) draws it without
+// them and without Escape or focus, so it leaves the keyboard to the canvas.
 Item {
   id: root
 
@@ -29,6 +31,8 @@ Item {
   // Room along the edge
   property real maxLength: 0
   property bool submenu: false
+  // Its buttons, Escape and keyboard focus (false: a preview in a view)
+  property bool showButtons: true
   // In the free host (FreeMenu)
   property bool free: false
   // The screen its cards are sized on (MenusConfig.layoutOf): a
@@ -69,6 +73,8 @@ Item {
 
   // Its grid on its screen (MenusConfig.layoutOf)
   readonly property var layout: MenusConfig.layoutOf(root.menu, root.screen)
+  // Each module's card as drawn, px from its grid's origin (ModuleGrid.cardRects)
+  readonly property alias cardRects: moduleGrid.cardRects
 
   OverlayGrid {
     id: overlayGrid
@@ -105,8 +111,8 @@ Item {
 
   // Escape closes the menu once it has the keyboard (both hosts take it
   // on demand, when clicked)
-  focus: true
-  Keys.enabled: !root.submenu
+  focus: root.showButtons
+  Keys.enabled: !root.submenu && root.showButtons
   Keys.onEscapePressed: MenuManager.close(root.menu.id)
 
   implicitWidth: root.vertical ? moduleGrid.implicitWidth : root.length
@@ -168,7 +174,7 @@ Item {
     anchors.right: root._buttonsEdge === "right" ? undefined : parent.right
     anchors.left: root._buttonsEdge === "right" ? parent.left : undefined
     anchors.margins: Widget.spacing / 4
-    visible: !root.submenu
+    visible: !root.submenu && root.showButtons
 
     // Pop out (MenuManager.togglePoppedOut): off its edge where it
     // is, held open until it closes; on again, it docks, closed (the only

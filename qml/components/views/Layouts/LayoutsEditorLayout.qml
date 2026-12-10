@@ -116,10 +116,23 @@ GridDragLayer {
         anchors.fill: parent
         z: 2
         active: root.target.modules !== null && root.target.realGrid !== null
-        sourceComponent: SelectedModulePreview {
+        sourceComponent: (root.target as MenuTarget) !== null ? menuPreview : modulePreview
+      }
+
+      Component {
+        id: modulePreview
+        SelectedModulePreview {
           target: root.target
           dragLayer: root
           realSizeOf: canvas.realSizeOf
+        }
+      }
+
+      Component {
+        id: menuPreview
+        MenuPreview {
+          target: root.target as MenuTarget
+          dragLayer: root
         }
       }
     }

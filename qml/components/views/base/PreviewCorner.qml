@@ -2,11 +2,12 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.components.methods
 import qs.components.reusable
 
 // A live preview card floating over the top-right corner of a canvas's well
 // (fill the well with this item): one opaque card holding a header line (the
-// title, the fold button) and the content put inside it. Folded, only a small
+// title, the fold button) and the content put inside it. Its `fitZoom(size)` is every preview card's fit: 40 % of the canvas each way. Folded, only a small
 // button is built and the canvas under the corner stays reachable. The card
 // takes presses and hover itself (`takesInput`), so none reach the canvas
 // under it. The fold is the owner's (`folded`, `setFolded`: EditsManager keeps
@@ -21,6 +22,12 @@ Item {
   required property var setFolded
   // What the card holds under the header (laid out in a column)
   default property Component content
+
+  // The zoom a preview of `size` ({ width, height } px) is drawn at to fit
+  // 40 % of the canvas each way, never past 1:1 (CustomWidgetData.fitZoom)
+  function fitZoom(size) {
+    return CustomWidgetData.fitZoom(size, root.width * 0.4, root.height * 0.4);
+  }
 
   anchors.fill: parent
 

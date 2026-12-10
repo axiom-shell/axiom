@@ -30,11 +30,12 @@ Item {
   // Its real px, { width, height } (null: none selected)
   readonly property var realSize: root.module ? root.realSizeOf(root.module.place) : null
   // The zoom the module's real size fits 40 % of the canvas each way, never past it
-  readonly property real zoom: root.realSize ? CustomWidgetData.fitZoom(root.realSize, root.width * 0.4, root.height * 0.4) : 1
+  readonly property real zoom: root.realSize ? previewCorner.fitZoom(root.realSize) : 1
 
   anchors.fill: parent
 
   PreviewCorner {
+    id: previewCorner
     title: I18n.tr("Previews")
     folded: EditsManager.layoutPreviewsFolded
     setFolded: EditsManager.setLayoutPreviewsFolded
