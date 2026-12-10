@@ -6,7 +6,7 @@ import qs.services.apps
 import qs.components.methods
 import qs.components.views.base
 
-// Custom widgets page, Module tab: the layouts editor's canvas filling the
+// Layouts › Widgets, Module tab: the layouts editor's canvas filling the
 // tab, editing the layer's elements as it edits a submenu's modules (drag in,
 // move, resize from any side, push, box-select, guides, undo). Its header row
 // holds the screen chips (Base, a tab per screen, "+": they scroll sideways in

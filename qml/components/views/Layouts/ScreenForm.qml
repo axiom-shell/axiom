@@ -6,7 +6,7 @@ import qs.services.apps
 import qs.components.reusable
 import qs.components.forms
 
-// Custom widgets page, Module tab: the selected screen's form as form rows,
+// Layouts › Widgets, Module tab: the selected screen's form as form rows,
 // the screen popdown's body: the screen itself (its name, whether the base
 // shows under it), Show when (the key, the test and the values), then a row
 // of Duplicate, Move left, Move right and Remove; nothing at all while the

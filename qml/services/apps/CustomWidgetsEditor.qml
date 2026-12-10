@@ -7,7 +7,7 @@ import qs.services.compositor
 import qs.services.system
 import qs.services.ui
 
-// The Custom widgets page's editor (CustomWidgetsManager.editor): a draft of
+// Layouts › Widgets' editor (CustomWidgetsManager.editor): a draft of
 // the CustomWidgets section, the selected definition, the layer being
 // edited (the base elements, or one screen: module.views) and element, and
 // the edits. Unsaved edits show live on the bars and modules through a preview,

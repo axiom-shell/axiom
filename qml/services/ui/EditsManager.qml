@@ -42,16 +42,12 @@ QtObject {
       "dirty": MonitorManager.isDirty
     },
     {
-      "type": "CustomWidgets",
-      "dirty": CustomWidgetsManager.editor.dirty
-    },
-    {
       "type": "WindowRules",
       "dirty": WindowRulesManager.editor.isDirty
     },
     {
       "type": "Layouts",
-      "dirty": OverlayManager.layoutsDirty
+      "dirty": OverlayManager.layoutsDirty || CustomWidgetsManager.editor.dirty
     }
   ].filter(page => page.dirty).map(page => page.type)
 

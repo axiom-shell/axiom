@@ -10,7 +10,7 @@ import qs.components.reusable
 import qs.components.forms
 import qs.components.views.base
 
-// Custom widgets page, Bar tab: one banner across the page holding the
+// Layouts › Widgets, Bar tab: one banner across the page holding the
 // widget as it's drawn on a bar across and on one down the side (the real
 // bar widget, on the first bar's look) and a caption, then its bar style with its status colour (and Color by state), its text
 // (Waybar's format and icons) and its clicks.

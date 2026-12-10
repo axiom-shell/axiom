@@ -8,7 +8,7 @@ import qs.components.methods
 import qs.components.reusable
 import qs.components.forms
 
-// Custom widgets page, Data tab: the Actions card. The selected definition's
+// Layouts › Widgets, Data tab: the Actions card. The selected definition's
 // actions (actions.items), one ActionRow each, an Add button, the setting that
 // reruns the script after one, and, folded, how a script runs them from
 // outside: a FieldGroup, so its fold row is a direct child of the card and

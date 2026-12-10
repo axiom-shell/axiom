@@ -10,7 +10,7 @@ import qs.components.forms
 import qs.components.content.parts
 import qs.components.views.base
 
-// Custom widgets page, Data tab: where the widget is used and where to put
+// Layouts › Widgets, Data tab: where the widget is used and where to put
 // it, the run state, the script (what runs and
 // how: name, icon, command, run mode, output, and folded the conditions and
 // the head of the script), the widget's actions (ActionsEditor), the

@@ -5,7 +5,7 @@ import qs.config
 import qs.services.apps
 import qs.components.reusable
 
-// Custom widgets page: the selected definition's last action commands, newest
+// Layouts › Widgets: the selected definition's last action commands, newest
 // first (CustomWidgetsEditor.actionLog: the page's, never saved), each as
 // "Ran: <command> → exit N · 120 ms · <stderr>", or "Refused: <why>" for
 // one that wasn't run (busy, disabled, no command…). Test mode and the real

@@ -6,7 +6,7 @@ import qs.services.apps
 import qs.components.reusable
 import qs.components.methods
 
-// Custom widgets page, Module tab: the layers being edited. SegmentTabs of
+// Layouts › Widgets, Module tab: the layers being edited. SegmentTabs of
 // "Base" and a tab per screen (the first whose condition holds is drawn over
 // the base; the selected screen's tab carries a caret and opens the host's
 // popdown), then "+" as its last segment (never a tab), which adds a blank

@@ -5,7 +5,7 @@ import qs.config
 import qs.components.reusable
 import qs.components.forms
 
-// Custom widgets page: a JSON value of the selected definition at `path`
+// Layouts › Widgets: a JSON value of the selected definition at `path`
 // (a key, or a path of keys), a form row (FieldRow: its label and
 // description above a monospace area, as a schema text field's), written to
 // it once it parses (CustomWidgetsEditor.set); "Not valid JSON yet." as its

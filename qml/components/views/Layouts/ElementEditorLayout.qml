@@ -12,7 +12,7 @@ import qs.components.content.parts.custom
 import qs.components.views.base
 import qs.components.surfaces.wallpaper.design
 
-// Custom widgets page, Module tab: the layouts editor's canvas filling the tab, unboxed,
+// Layouts › Widgets, Module tab: the layouts editor's canvas filling the tab, unboxed,
 // in one GridDragLayer (as LayoutsEditorLayout holds the layouts editor's), so
 // elements are carried from the library onto the module. The canvas's own
 // header row holds what the host puts after "Module" (`canvasExtras`, within

@@ -173,6 +173,13 @@ ReservedAreaWindow {
     }
 
     function page(type: string) {
+      // The retired page type's entry point, kept for scripts: it opens Layouts › Widgets › Mine
+      // (a Custom page named "CustomWidgets" still opens as itself)
+      if (type === "CustomWidgets" && OverlayConfig.typeOfPage(type) === "") {
+        OverlayManager.layoutsPage.selectHomeTab("widgets/mine");
+        root.openPage(OverlayConfig.layoutsPage.type);
+        return;
+      }
       root.openPage(type);
     }
   }

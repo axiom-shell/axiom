@@ -2221,7 +2221,6 @@
     "Pill": "",
     "Gauge": "",
     "Continuously (one sample a line)": "",
-    "Edited on the Custom widgets page.": "",
     "Sparkline": "",
     "Every interval": "",
     "Design size": "",
@@ -4740,6 +4739,7 @@
     "Coming soon": "",
     "Mine": "",
     "Other configs": "",
-    "Widgets": ""
+    "Widgets": "",
+    "Edited in Layouts › Widgets.": ""
   }
 }

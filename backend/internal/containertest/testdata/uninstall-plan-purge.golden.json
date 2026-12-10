@@ -772,12 +772,6 @@
       },
       {
         "kind": "installed",
-        "path": "$HOME/.local/share/applications/axiom-customwidgets.desktop",
-        "step": "files",
-        "what": "Delete"
-      },
-      {
-        "kind": "installed",
         "path": "$HOME/.local/share/applications/axiom-keybinds.desktop",
         "step": "files",
         "what": "Delete"

@@ -6,7 +6,7 @@ import qs.services.apps
 import qs.components.reusable
 import qs.components.content.parts
 
-// Custom widgets page, Help tab (also the empty pane's "How custom widgets
+// Layouts › Widgets, Help tab (also the empty pane's "How custom widgets
 // work"): a guide per task (show output on the bar, a button, colours, a list,
 // screens, placing, sharing), then the reference: what a script prints and
 // how the definition reads it. One section open at a time
