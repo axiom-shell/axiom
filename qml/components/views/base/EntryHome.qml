@@ -14,7 +14,9 @@ import qs.components.content.base
 // sort (`sortOptions`, `sortBy`, `sortPicked`), the add button (`addText`,
 // `addRequested`; `addRect` is where it is, for a sheet beside it) and help
 // (`helpTooltip`, `helpRequested`) and, while `dirty`, Save and Discard
-// (`save`, `reset`; on every tab); under it the `filterChips` (`filters` says
+// (`save`, `reset`; on every tab); `leadSize` reserves the line's start for
+// the page's own tab bar (EntryPage draws it over `leadRect`); under it the
+// `filterChips` (`filters` says
 // which are on, `filterToggled`) and the count. A tab marked coming soon shows
 // its tabs and an EmptyState with its `description`, nothing else of the
 // toolbar but Save and Discard. The entries are square tiles, a PreviewTile
@@ -78,6 +80,20 @@ Item {
   // [{ value, label, icon }] for the sort, `sortBy` the current value
   property var sortOptions: []
   property string sortBy: ""
+  // The page's tab bar's size (the page draws it, EntryPage): an empty slot
+  // that wide and `Widget.height` high starts the first line, with room above
+  // the line for the bar's taller half (`Qt.size(0, 0)`: no bar)
+  property size leadSize: Qt.size(0, 0)
+  // The slot's rect in the home, for the page to draw its bar over (empty
+  // while no bar)
+  readonly property rect leadRect: {
+    // Re-read as the layout moves the slot
+    void [root.width, root.height, root.leadSize, bar.x, bar.y, bar.width, bar.height, leadSlot.parent.x, leadSlot.parent.y, leadSlot.x, leadSlot.y, leadSlot.width, leadSlot.height, leadSlot.visible];
+    if (!leadSlot.visible)
+      return Qt.rect(0, 0, 0, 0);
+    const at = leadSlot.mapToItem(root, 0, 0);
+    return Qt.rect(at.x, at.y, leadSlot.width, leadSlot.height);
+  }
   // "" for no add button
   property string addText: ""
   // The add button's rect in the home (empty while it is hidden)
@@ -463,6 +479,8 @@ Item {
 
       // A nested layout stretches by default
       Layout.fillHeight: false
+      // The room the page's bar's label row reaches into above the line
+      Layout.topMargin: Math.max(0, root.leadSize.height - Widget.height)
       searchable: !root._soon
       searchPlaceholder: root.searchPlaceholder
       searchWidth: Widget.textPx(240)
@@ -470,7 +488,7 @@ Item {
       total: root.total
       countWithFilters: true
       // The first line's width: tabs, search, tail, Save and Discard while dirty, and the gaps between (on a coming-soon tab the tabs, Save and Discard)
-      wrapAt: (root.tabModel.length > 0 ? tabs.implicitWidth : jumps.visible ? jumps.implicitWidth : 0) + (root._soon ? Widget.spacing * 2 : bar.searchWidth + trailingRow.implicitWidth + Widget.spacing * 3) + (root.dirty ? actions.implicitWidth + (root._soon ? 0 : Widget.spacing) : 0)
+      wrapAt: root.leadSize.width + (root.tabModel.length > 0 ? tabs.implicitWidth : jumps.visible ? jumps.implicitWidth : 0) + (root._soon ? Widget.spacing * 2 : bar.searchWidth + trailingRow.implicitWidth + Widget.spacing * 3) + (root.dirty ? actions.implicitWidth + (root._soon ? 0 : Widget.spacing) : 0)
       onSearchEdited: {
         root.searchText = bar.searchText;
         root.searchEdited();
@@ -485,6 +503,13 @@ Item {
       }
 
       leading: [
+        // Where the page draws its bar
+        Item {
+          id: leadSlot
+          visible: root.leadSize.width > 0
+          Layout.preferredWidth: root.leadSize.width
+          Layout.preferredHeight: Widget.height
+        },
         StyledTabBar {
           id: tabs
           visible: root.tabModel.length > 0
@@ -496,7 +521,7 @@ Item {
         },
         JumpStrip {
           id: jumps
-          visible: root.tabModel.length === 0 && root.sections.length > 0
+          visible: root.tabModel.length === 0 && root.leadSize.width === 0 && root.sections.length > 0
           items: root.sections.map(section => ({
                 "id": section.id,
                 "label": section.title

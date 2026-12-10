@@ -130,8 +130,19 @@ TestCase {
 
   function test_tab_and_sort() {
     const page = make();
-    page.selectHomeTab(1);
-    compare(page.homeTab, 1);
+    compare(page.homeTab, "");
+    page.selectHomeTab("widgets/community");
+    compare(page.homeTab, "widgets/community");
+    compare(page.lastTabs, {
+      "widgets": "widgets/community"
+    });
+    page.selectHomeTab("mine");
+    compare(page.homeTab, "mine");
+    compare(page.lastTabs, {
+      "widgets": "widgets/community"
+    });
+    page.selectHomeTab("widgets");
+    compare(page.homeTab, "widgets");
     page.sortBy = "edited";
     compare(page.sortBy, "edited");
   }

@@ -332,6 +332,7 @@ QtObject {
         root.layoutsPage.openInspector("bar");
     } else if (page === "CustomWidgets" && target !== "") {
       CustomWidgetsManager.editor.ensureLoaded();
+      CustomWidgetsManager.page.selectHomeTab("mine");
       CustomWidgetsManager.page.openDetail(target, null);
     } else if (page === "Layouts" && target !== "") {
       root.loadLayouts();

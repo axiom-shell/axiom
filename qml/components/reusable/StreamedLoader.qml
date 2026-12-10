@@ -28,11 +28,12 @@ import qs.components.methods
 // slides the whole page in and two motions made it jitter (the sidebar and
 // page entrances keep the rise); the slide's Translate and its animation are
 // made only for a loader that rises, so a fade-only loader costs ~25 % less
-// to build. Anything can be loaded, a Popup included: it is parented to the
-// loader, so put the loader where the popup's x/y are measured from; call
-// into it as `(loader.item as Type)?.fn()`. Ids inside it are out of reach
-// from outside: something the page calls by id or reads through an alias
-// stays outside; stream its insides instead (MonthGrid streams its day
+// to build. Something drawn outside the loader that enters with its item
+// reads `opacity` and `riseOffset`. Anything can be loaded, a Popup included:
+// it is parented to the loader, so put the loader where the popup's x/y are
+// measured from; call into it as `(loader.item as Type)?.fn()`. Ids inside it
+// are out of reach from outside: something the page calls by id or reads
+// through an alias stays outside; stream its insides instead (MonthGrid streams its day
 // cells, GridCanvas its tiles). `focusItem()` gives the item the keys, once
 // built when called before.
 Loader {
@@ -71,6 +72,9 @@ Loader {
   property bool _entered: false
   // The slide's distance left
   property real _enter: 0
+  // The slide's distance left, in px: how far below its place the item is
+  // drawn now (0 once risen, or for a loader that doesn't rise)
+  readonly property real riseOffset: Math.round(root._enter)
   property SequentialAnimation _riseAnim: null
   active: root._granted && root.wanted
   visible: root.wanted && !root._allHiddenOf(root.item)
@@ -124,7 +128,7 @@ Loader {
     id: slideComp
 
     Translate {
-      y: Math.round(root._enter)
+      y: root.riseOffset
     }
   }
 

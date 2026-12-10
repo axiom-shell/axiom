@@ -11,8 +11,11 @@ import QtQuick
 QtObject {
   id: root
 
-  // The home's tab
-  property int homeTab: 0
+  // The home's tab: a tab's full id (a leaf's `"<group id>/<option id>"`, a
+  // tab without options its `id`) or a group's id; "" the first leaf
+  property string homeTab: ""
+  // The option each group showed last, `{group id: leaf full id}`
+  property var lastTabs: ({})
 
   // The home's search, its chips as `{group: [values]}` and its chosen sort
   // key
@@ -41,8 +44,16 @@ QtObject {
   // selection, "" for none); it goes when the detail closes
   property string inspector: ""
 
-  function selectHomeTab(index) {
-    root.homeTab = index;
+  // `id` as `homeTab`; a leaf id with a "/" first records its group's last
+  // option, so the page resolving a group's id reads the new one
+  function selectHomeTab(id) {
+    const slash = id.indexOf("/");
+    if (slash > 0) {
+      const next = Object.assign({}, root.lastTabs);
+      next[id.slice(0, slash)] = id;
+      root.lastTabs = next;
+    }
+    root.homeTab = id;
   }
 
   // group: the chip row's name

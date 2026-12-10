@@ -40,6 +40,10 @@
     "rules": ["retired"],
     "reason": "reads the layouts editor's drafts' `isDirty`, the name `ConfigDraft` and every draft owner still give it; the rename to `dirty` fixes the read, and this entry then waives nothing and fails"
   },
+  "CustomWidgetsEditor.dirty": {
+    "rules": ["retired"],
+    "reason": "reads its ConfigDraft's `isDirty`, the name `ConfigDraft` and every draft owner still give it; the rename to `dirty` fixes the read, and this entry then waives nothing and fails"
+  },
   "GridPlacement.centeredBox": {
     "rules": ["object-keys"],
     "reason": "returns a box in grid units, the { x, y, w, h } shape of a place (GridPlace w, h) and of screenBox, which canvasScreenRect and canvasView read; a { width, height } box would be a second shape for one concept"
