@@ -554,6 +554,76 @@ QtObject {
     };
   }
 
+  // `places` with those at the indexes `members` moved to share a side of
+  // their cover on `axis` ("x" | "y"): `side` "start", "end" or "center"
+  // (by centredIn, so null when one would sit between units). A new array;
+  // only members move.
+  function alignedPlaces(places, members, axis, side) {
+    const out = (places ?? []).map(p => root._copy(p));
+    const box = root.cover(members.map(i => out[i]));
+    const along = axis === "x" ? "w" : "h";
+    for (const i of members) {
+      const at = side === "center" ? root.centredIn(out[i], box, axis) : side === "end" ? box[axis] + box[along] - out[i][along] : box[axis];
+      if (at === null)
+        return null;
+      out[i][axis] = at;
+    }
+    return out;
+  }
+
+  // `places` with those at the indexes `members` spaced with even gaps
+  // along `axis` ("x" | "y"), the first and last by start kept. Gaps are
+  // whole units, the remainder going to the first ones. A new array.
+  function distributedPlaces(places, members, axis) {
+    const out = (places ?? []).map(p => root._copy(p));
+    const along = axis === "x" ? "w" : "h";
+    const order = members.slice().sort((a, b) => out[a][axis] - out[b][axis] || a - b);
+    if (order.length < 3)
+      return out;
+    const first = out[order[0]];
+    const last = out[order[order.length - 1]];
+    const sizes = order.reduce((sum, i) => sum + out[i][along], 0) - last[along];
+    const gaps = order.length - 1;
+    const room = last[axis] - first[axis] - sizes;
+    const base = Math.floor(room / gaps);
+    let at = first[axis];
+    order.forEach((i, n) => {
+      out[i][axis] = at;
+      at += out[i][along] + base + (n < room - base * gaps ? 1 : 0);
+    });
+    return out;
+  }
+
+  // Where `copies` (places) go among `places`, their arrangement kept: their
+  // cover's top left at `at` ({ x, y } or null) when every copy is clear
+  // there (and inside `area` ({ cols, rows }), when given), else at the
+  // first free spot of the cover's size. The copies' new places in order,
+  // or null when there is no room.
+  function pastedPlaces(places, copies, at, area) {
+    const box = root.cover(copies);
+    if (!box)
+      return null;
+    const moved = spot => copies.map(c => {
+        const q = root._copy(c);
+        q.x += spot.x - box.x;
+        q.y += spot.y - box.y;
+        return q;
+      });
+    if (at && moved(at).every(c => root.clearOf(places, c, -1, area)))
+      return moved(at);
+    const taken = (places ?? []).map(p => ({
+          "place": p
+        }));
+    const free = area ? root.firstFreeIn(taken, box.w, box.h, area.cols, area.rows) : root.firstFree(taken, box.w, box.h);
+    return free ? moved(free) : null;
+  }
+
+  // `places` on a grid of scale `to` (1 | 2) from one of scale `from`:
+  // each through scalePlace, finer when `to` > `from`; nulls kept
+  function scaledPlaces(places, from, to) {
+    return (places ?? []).map(p => p && from !== to ? root.scalePlace(p, to > from) : p);
+  }
+
   // Whether `place` lies wholly inside a `cols` × `rows` grid
   function within(place, cols, rows) {
     return !!place && place.x >= 0 && place.y >= 0 && place.x + place.w <= cols && place.y + place.h <= rows;

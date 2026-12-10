@@ -67,4 +67,22 @@ QtObject {
       }
     ] : [];
   }
+
+  // `sections` (from sections()) as menu rows: one section flat, a row per
+  // type { id: prefix + type, text: labelOf(type) }; several, a submenu row
+  // per section { id: prefix + "group:" + name, text: headingOf(name),
+  // submenu: rows }
+  function menuItems(sections, prefix, labelOf, headingOf) {
+    const rows = types => types.map(type => ({
+            "id": prefix + type.type,
+            "text": labelOf(type)
+          }));
+    if (sections.length === 1)
+      return rows(sections[0].types);
+    return sections.map(section => ({
+          "id": prefix + "group:" + section.name,
+          "text": headingOf(section.name),
+          "submenu": rows(section.types)
+        }));
+  }
 }
