@@ -305,7 +305,7 @@ GridDragLayer {
           "gap": GridPlacement.cardSpacing,
           "zoom": 1
         })
-      // The sizes a page may give the widget, and the one it is placed at
+      // The sizes a page may give the widget, and the one it is placed at, centred on the held frame (as fitBox)
       // I18n.tr("Placed") I18n.tr("Square") I18n.tr("Wide") I18n.tr("Large") I18n.tr("Strip")
       outlines: {
         const placed = CustomWidgetsManager.editor.placedSize(CustomWidgetsManager.editor.selectedIndex);
@@ -318,12 +318,7 @@ GridDragLayer {
           ] : []).concat(CustomWidgetData.pageSizes).map(o => ({
               "key": o.key,
               "label": I18n.tr(o.label),
-              "box": {
-                "x": 0,
-                "y": 0,
-                "w": o.size[0] * CustomWidgetData.subCells,
-                "h": o.size[1] * CustomWidgetData.subCells
-              }
+              "box": GridPlacement.shiftedBox(GridPlacement.centeredBox(root.editor.startBounds, o.size[0] * CustomWidgetData.subCells, o.size[1] * CustomWidgetData.subCells), root.editor.viewShift)
             }));
       }
       underlay: root.underlay
