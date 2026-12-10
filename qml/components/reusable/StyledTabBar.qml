@@ -6,20 +6,21 @@ import qs.components.methods
 
 // A row of equal-width tabs (StyledTabButtons), one per label in `tabs`, each
 // as wide as the widest needs at the bar's own width (`marked` tabs show an
-// unsaved dot). The owner keeps the current
-// index: set `currentIndex`, and update it from tabClicked. The current tab's
-// highlight is the bar's own, sliding from tab to tab: a highest pill under
-// the current tab and a 2 px accent underline under its label, both sliding,
-// on a full-width baseline. `scrollable` keeps every label whole instead: the
-// tabs take their own widths, packed at the start, in a row that scrolls
-// sideways, the current tab kept in view.
+// unsaved dot). The owner keeps the current index: set `currentIndex`, and
+// update it from tabClicked. The current tab's highlight is the bar's own,
+// sliding from tab to tab: a highest pill under the current tab and a 2 px
+// accent underline under its label, both sliding, on a full-width baseline.
+// `scrollable` keeps every label whole instead: the tabs take their own
+// widths, packed at the start, in a row that scrolls sideways, the current tab
+// kept in view.
 // `tabOptions` groups tabs: a tab with options is a group, drawn as its label
 // (click-only: `groupClicked`) over its options, which are the buttons;
 // `currentIndex`, `marked` and `tabClicked` then count options in order across
 // tabs (a tab without options is one option, so a flat bar's indices are its
 // tabs'). The current option's group gets a light tint behind both rows, and
-// Left/Right walk the options. A grouped bar is 1.5 rows high (taller when the label text needs it), its
-// options a row at the bottom, and scrolls both rows as one.
+// Left/Right walk the options. A grouped bar is 1.5 rows high (taller when the
+// label text needs it), its options a row at the bottom, and scrolls both rows
+// as one. The options widen until each group's label fits whole.
 Item {
   id: root
 
@@ -89,6 +90,12 @@ Item {
     }
     return tallest;
   }
+  // What each option of group g needs so the group's label fits whole above them
+  function _share(g) {
+    const group = root._walk.groups[g];
+    const n = group.last - group.first + 1;
+    return Math.ceil(((groupRepeater.itemAt(g)?.implicitWidth ?? 0) - row.spacing * (n - 1)) / n);
+  }
   // The label row's height: what the bottom row of options leaves above it
   readonly property real _labelRowHeight: row.y + row.height - Widget.height
 
@@ -97,11 +104,13 @@ Item {
   readonly property var _host: InkHost.find(root.parent)
   readonly property var _current: root.currentIndex >= 0 && root.currentIndex < tabRepeater.count ? tabRepeater.itemAt(root.currentIndex) : null
   readonly property real _markWidth: root._current ? Math.min(root._current.width, root._current.contentItem.implicitWidth + Style.space2 * 2) : 0
-  // Each equal tab's width: the widest tab's own, in whole pixels (a fractional one is rounded down by the layout and elides its label)
+  // Each equal tab's width: the widest tab's own or a group's share, in whole pixels (a fractional one is rounded down by the layout and elides its label)
   readonly property real _tabWidth: {
     let widest = 0;
     for (let i = 0; i < tabRepeater.count; i++)
       widest = Math.max(widest, tabRepeater.itemAt(i)?.implicitWidth ?? 0);
+    for (let g = 0; g < groupRepeater.count; g++)
+      widest = Math.max(widest, root._share(g));
     return Math.ceil(widest);
   }
 
@@ -208,6 +217,7 @@ Item {
         x: cell._first ? row.x + cell._first.x : 0
         y: 0
         width: cell._first && cell._last ? cell._last.x + cell._last.width - cell._first.x : 0
+        implicitWidth: groupLabel.implicitWidth
         implicitHeight: groupLabel.implicitHeight
         height: root._labelRowHeight
 
@@ -301,6 +311,12 @@ Item {
           // An option without a group, in a grouped bar, takes the bar's full height; the rest sit on the bottom row
           Layout.fillHeight: !root._grouped || root._walk.groupOf[index] < 0
           Layout.preferredHeight: root._grouped ? Widget.height : -1
+          // Scrollable, an option is as wide as its group's label needs
+          Layout.minimumWidth: {
+            void groupRepeater.count;
+            const g = root._walk.groupOf[index];
+            return root.scrollable && g >= 0 ? root._share(g) : 0;
+          }
           Layout.alignment: Qt.AlignBottom
           leftPadding: root.scrollable ? Style.space3 : undefined
           rightPadding: root.scrollable ? Style.space3 : undefined

@@ -165,11 +165,12 @@ Item {
     id: soon
 
     property size leadSize: Qt.size(0, 0)
-    readonly property rect leadRect: soon.leadSize.width > 0 ? Qt.rect(0, Math.max(0, soon.leadSize.height - Widget.height), soon.leadSize.width, Widget.height) : Qt.rect(0, 0, 0, 0)
+    property real leadTop: 0
+    readonly property rect leadRect: soon.leadSize.width > 0 ? Qt.rect(0, soon.leadTop, soon.leadSize.width, Widget.height) : Qt.rect(0, 0, 0, 0)
 
     Item {
       anchors.fill: parent
-      anchors.topMargin: Math.max(0, soon.leadSize.height - Widget.height) + Widget.height + Style.cardGap
+      anchors.topMargin: soon.leadTop + Widget.height + Style.cardGap
 
       ComingSoon {}
     }
@@ -207,6 +208,12 @@ Item {
     target: homeLoader.item
     property: "leadSize"
     value: Qt.size(tabBar.implicitWidth, tabBar.implicitHeight)
+    when: homeLoader.item !== null && root._walk.length > 1
+  }
+  Binding {
+    target: homeLoader.item
+    property: "leadTop"
+    value: Math.max(0, tabBar.implicitHeight - Widget.height)
     when: homeLoader.item !== null && root._walk.length > 1
   }
 

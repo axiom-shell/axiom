@@ -739,6 +739,40 @@ TestCase {
     compare(harness.containedProblems(bar), []);
   }
 
+  function test_grouped_tab_bar_widens_its_options_to_fit_a_wide_label_data() {
+    return [
+      {
+        "tag": "flat",
+        "scrollable": false
+      },
+      {
+        "tag": "scrollable",
+        "scrollable": true
+      }
+    ];
+  }
+
+  function test_grouped_tab_bar_widens_its_options_to_fit_a_wide_label(data) {
+    const bar = createTemporaryObject(groupedBarComp, root, {
+      "width": Widget.textPx(600),
+      "tabs": ["Appearance"],
+      "tabOptions": [["A", "B"]],
+      "currentIndex": 0,
+      "scrollable": data.scrollable
+    });
+    waitForRendering(bar);
+    tryVerify(() => bar._current !== null);
+    const options = optionsOf(bar);
+    compare(options.length, 2);
+    const cell = cellOf(bar, "Appearance");
+    const label = findAll(cell, it => it.truncated !== undefined)[0];
+    tryVerify(() => label.width === label.implicitWidth);
+    compare(label.truncated, false);
+    tryVerify(() => cell.width > 0);
+    fuzzyCompare(options[0].mapToItem(cell, 0, 0).x, 0, 0.5);
+    fuzzyCompare(options[1].mapToItem(cell, options[1].width, 0).x, cell.width, 0.5);
+  }
+
   function test_grouped_tab_bar_marks_the_current_option_and_group() {
     harness.configure({});
     const bar = createTemporaryObject(groupedBarComp, root, {

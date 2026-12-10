@@ -486,10 +486,11 @@ TestCase {
     const note = harness.findAll(page, it => it.visible && it.anchors?.centerIn !== undefined && it.anchors.centerIn !== null && harness.texts(it).some(t => t.text === "Coming soon"))[0];
     verify(note !== undefined, "the note is found");
     const centre = note.mapToItem(null, note.width / 2, note.height / 2);
-    const around = note.parent.mapToItem(null, note.parent.width / 2, note.parent.height / 2);
-    verify(Math.abs(centre.x - around.x) <= 1, "centred across");
-    verify(Math.abs(centre.y - around.y) <= 1, "centred down");
     const bar = tabBarOf(page);
+    const bodyTop = bar.mapToItem(null, 0, bar.height).y + Style.cardGap;
+    const bodyBottom = page.mapToItem(null, 0, page.height).y;
+    verify(Math.abs(centre.x - page.mapToItem(null, page.width / 2, 0).x) <= 1, "centred across");
+    verify(Math.abs(centre.y - (bodyTop + bodyBottom) / 2) <= 1, "centred down");
     verify(note.mapToItem(null, 0, 0).y >= bar.mapToItem(null, 0, bar.height).y, "below the bar");
   }
 
@@ -521,9 +522,9 @@ TestCase {
     const state = createTemporaryObject(stateComp, root);
     state.selectHomeTab("community");
     const first = makeTwoTabs(state);
-    compare(first.home, null);
     tryVerify(() => harness.texts(first).map(it => it.text).includes("Coming soon"));
     tryVerify(() => tabBarOf(first).visible);
+    compare(first.home, null);
     compare(tabBarOf(first).currentIndex, 1);
     first.destroy();
     root.made = root.made.filter(it => it !== first);
@@ -601,6 +602,8 @@ TestCase {
             "marked": true
           }) : option)
       }) : tab);
+    verify(page.home !== null, "the flip leaves Back's home built");
+    verify(page.detail !== null);
     tryCompare(made.states.a1, "detailShown", false);
     tryCompare(page, "detail", null);
   }

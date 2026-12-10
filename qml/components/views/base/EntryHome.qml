@@ -8,17 +8,18 @@ import qs.components.reusable
 import qs.components.content.base
 
 // A page's home of entry tiles (the entry-page kit; ToolPane's tabs and empty
-// state over TileFlow's columns). One line holds, from the start, the room for the
-// page's tab bar and on its right the search (`searchPlaceholder`, `searchText`, `searchEdited`), the
-// sort (`sortOptions`, `sortBy`, `sortPicked`), the add button (`addText`,
-// `addRequested`; `addRect` is where it is, for a sheet beside it) and help
-// (`helpTooltip`, `helpRequested`) and, while `dirty`, Save and Discard
-// (`save`, `reset`); `leadSize` reserves the line's start for
-// the page's own tab bar (EntryPage draws it over `leadRect`); under it the
-// `filterChips` (`filters` says
-// which are on, `filterToggled`) and the count. The entries are square tiles, a PreviewTile
-// each (a section with `look` "card": short card tiles, the entry's `icon`,
-// title and caption, no preview), in rows of as many columns of at least `minTileWidth` as fit: `preview`
+// state over TileFlow's columns). One line holds, from the start, the room
+// for the page's tab bar and on its right the search (`searchPlaceholder`,
+// `searchText`, `searchEdited`), the sort (`sortOptions`, `sortBy`,
+// `sortPicked`), the add button (`addText`, `addRequested`; `addRect` is
+// where it is, for a sheet beside it) and help (`helpTooltip`,
+// `helpRequested`) and, while `dirty`, Save and Discard (`save`, `reset`);
+// `leadSize` reserves the line's start for the page's own tab bar (EntryPage
+// draws it over `leadRect`); under it the `filterChips` (`filters` says which
+// are on, `filterToggled`) and the count. The entries are square tiles, a
+// PreviewTile each (a section with `look` "card": short card tiles, the
+// entry's `icon`, title and caption, no preview), in rows of as many columns
+// of at least `minTileWidth` as fit: `preview`
 // is made in every tile's box (a page-tone frame) with its `entryId`, and
 // `entryAt(id)` gives what the tile shows ({ id, title, description, section,
 // origin, hidden, marked, dimmed, icon, tag, menuItems }; null for one being removed: its
@@ -77,6 +78,8 @@ Item {
   // that wide and `Widget.height` high starts the first line, with room above
   // the line for the bar's taller half (`Qt.size(0, 0)`: no bar)
   property size leadSize: Qt.size(0, 0)
+  // The room above the slot for the bar's taller half (the page sets it)
+  property real leadTop: 0
   // The slot's rect in the home, for the page to draw its bar over (empty
   // while no bar)
   readonly property rect leadRect: {
@@ -471,7 +474,7 @@ Item {
       // A nested layout stretches by default
       Layout.fillHeight: false
       // The room the page's bar's label row reaches into above the line
-      Layout.topMargin: Math.max(0, root.leadSize.height - Widget.height)
+      Layout.topMargin: root.leadTop
       searchable: true
       searchPlaceholder: root.searchPlaceholder
       searchWidth: Widget.textPx(240)
