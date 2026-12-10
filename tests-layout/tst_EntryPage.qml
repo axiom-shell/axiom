@@ -147,6 +147,47 @@ TestCase {
     }
   }
 
+  // A home with all of the toolbar: search, sort, a filter chip, New and help
+  Component {
+    id: toolsHomeComp
+
+    EntryHome {
+      objectName: "home"
+      searchPlaceholder: "Find"
+      ids: ["a", "b"]
+      total: 2
+      filterChips: [
+        {
+          "group": "use",
+          "value": "bar",
+          "label": "Bar"
+        }
+      ]
+      sortOptions: [
+        {
+          "value": "edited",
+          "label": "Recently edited",
+          "icon": "history"
+        },
+        {
+          "value": "name",
+          "label": "Name",
+          "icon": "sort_by_alpha"
+        }
+      ]
+      sortBy: "edited"
+      addText: "New"
+      helpTooltip: "Help"
+      entryAt: id => ({
+            "id": id,
+            "title": "Title " + id,
+            "description": "",
+            "marked": false,
+            "dimmed": false
+          })
+    }
+  }
+
   Component {
     id: tabbedComp
 
@@ -249,6 +290,20 @@ TestCase {
       "page": page,
       "states": states
     };
+  }
+
+  // One real tab, its leaf's `page` the page's own state, and a coming-soon one
+  function makeTwoTabs(state, marked) {
+    const page = createTemporaryObject(tabbedComp, root, {
+      "page": state,
+      "tabs": [tab("mine", "My widgets", state, toolsHomeComp, tabDetailComp, marked === true), tab("community", "Community", null)]
+    });
+    root.made.push(page);
+    return page;
+  }
+
+  function toolbarItems(home) {
+    return [harness.findAll(home, it => it.placeholderText === "Find")[0], harness.findAll(home, it => it.options !== undefined && it.picked !== undefined)[0], harness.findAll(home, it => it.text === "Bar" && it.toggled !== undefined)[0], harness.findAll(home, it => it.text === "New" && it.kind === "primary")[0], harness.findAll(home, it => it.tooltipText === "Help")[0]];
   }
 
   function tabBarOf(page) {
@@ -428,6 +483,85 @@ TestCase {
     for (const text of texts)
       verify(["Coming soon", "Soon", "Group A", "Group B", "A1", "A2", "B1", "B2"].includes(text), "unexpected text: " + text);
     verify(tabBarOf(page).visible);
+    const note = harness.findAll(page, it => it.visible && it.anchors?.centerIn !== undefined && it.anchors.centerIn !== null && harness.texts(it).some(t => t.text === "Coming soon"))[0];
+    verify(note !== undefined, "the note is found");
+    const centre = note.mapToItem(null, note.width / 2, note.height / 2);
+    const around = note.parent.mapToItem(null, note.parent.width / 2, note.parent.height / 2);
+    verify(Math.abs(centre.x - around.x) <= 1, "centred across");
+    verify(Math.abs(centre.y - around.y) <= 1, "centred down");
+    const bar = tabBarOf(page);
+    verify(note.mapToItem(null, 0, 0).y >= bar.mapToItem(null, 0, bar.height).y, "below the bar");
+  }
+
+  function test_back_on_a_tab_its_toolbar_is_where_it_was() {
+    const state = createTemporaryObject(stateComp, root);
+    const page = makeTwoTabs(state);
+    tryVerify(() => tabBarOf(page).visible);
+    tryCompare(homeLoaderOf(page), "riseOffset", 0);
+    const bar = tabBarOf(page);
+    const items = toolbarItems(page.home);
+    for (const item of items)
+      verify(item !== undefined);
+    const at = items.map(item => item.mapToItem(null, 0, 0));
+    state.selectHomeTab("community");
+    tryCompare(page, "home", null);
+    state.selectHomeTab("mine");
+    tryVerify(() => page.home !== null && bar.visible);
+    tryCompare(homeLoaderOf(page), "riseOffset", 0);
+    waitForRendering(page);
+    const back = toolbarItems(page.home).map(item => item.mapToItem(null, 0, 0));
+    for (let i = 0; i < at.length; i++) {
+      compare(back[i].x, at[i].x);
+      compare(back[i].y, at[i].y);
+    }
+    compare(page.home.leadSize, Qt.size(bar.implicitWidth, bar.implicitHeight));
+  }
+
+  function test_a_page_made_on_a_state_showing_a_tab_shows_that_tab() {
+    const state = createTemporaryObject(stateComp, root);
+    state.selectHomeTab("community");
+    const first = makeTwoTabs(state);
+    compare(first.home, null);
+    tryVerify(() => harness.texts(first).map(it => it.text).includes("Coming soon"));
+    tryVerify(() => tabBarOf(first).visible);
+    compare(tabBarOf(first).currentIndex, 1);
+    first.destroy();
+    root.made = root.made.filter(it => it !== first);
+    wait(0);
+    state.selectHomeTab("mine");
+    const second = makeTwoTabs(state);
+    tryVerify(() => second.home !== null);
+    tryVerify(() => tabBarOf(second).visible);
+    compare(tabBarOf(second).currentIndex, 0);
+  }
+
+  function test_a_tab_picked_and_opened_from_the_coming_soon_tab_shows_the_detail() {
+    const state = createTemporaryObject(stateComp, root);
+    const page = makeTwoTabs(state);
+    tryVerify(() => tabBarOf(page).visible);
+    state.selectHomeTab("community");
+    tryCompare(page, "home", null);
+    tryVerify(() => harness.texts(page).map(it => it.text).includes("Coming soon"));
+    state.selectHomeTab("mine");
+    state.openDetail("a", null);
+    tryVerify(() => page.detail !== null);
+    tryCompare(page.detail, "shown", true);
+    tryCompare(page, "home", null);
+    compare(tabBarOf(page).visible, false);
+    tryVerify(() => !harness.texts(page).map(it => it.text).includes("Coming soon"));
+  }
+
+  function test_a_marked_tab_shows_its_dot_while_another_shows() {
+    const state = createTemporaryObject(stateComp, root);
+    const page = makeTwoTabs(state, true);
+    state.selectHomeTab("community");
+    tryCompare(page, "home", null);
+    tryVerify(() => tabBarOf(page).visible);
+    const bar = tabBarOf(page);
+    compare(optionNamed(bar, "My widgets").marked, true);
+    compare(optionNamed(bar, "Community").marked, false);
+    page.tabs = [tab("mine", "My widgets", state, toolsHomeComp, tabDetailComp, false), tab("community", "Community", null)];
+    tryCompare(optionNamed(bar, "My widgets"), "marked", false);
   }
 
   function test_a_tile_to_detail_and_back_in_one_tab_leaves_the_other_alone() {
