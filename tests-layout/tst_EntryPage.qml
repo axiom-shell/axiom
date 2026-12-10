@@ -121,33 +121,6 @@ TestCase {
     }
   }
 
-  Component {
-    id: sectionsHomeComp
-
-    EntryHome {
-      ids: ["a", "b"]
-      total: 2
-      sections: [
-        {
-          "id": "s1",
-          "title": "One"
-        },
-        {
-          "id": "s2",
-          "title": "Two"
-        }
-      ]
-      entryAt: id => ({
-            "id": id,
-            "title": "Title " + id,
-            "description": "",
-            "section": id === "a" ? "s1" : "s2",
-            "marked": false,
-            "dimmed": false
-          })
-    }
-  }
-
   // A home with all of the toolbar: search, sort, a filter chip, New and help
   Component {
     id: toolsHomeComp
@@ -760,6 +733,30 @@ TestCase {
     compare(made.states.page.homeTab, "a/2");
   }
 
+  function test_left_and_right_walk_the_options_and_keep_the_focus() {
+    const made = makeTabbed();
+    const bar = tabBarOf(made.page);
+    wait(Appearance.animNormal + 50);
+    optionNamed(bar, "A1").forceActiveFocus();
+    const forward = [["a/2", "A2"], ["b/1", "B1"], ["b/2", "B2"], ["soon", "Soon"]];
+    for (const [id, label] of forward) {
+      keyClick(Qt.Key_Right);
+      tryCompare(made.states.page, "homeTab", id);
+      tryVerify(() => optionNamed(bar, label).activeFocus, 1000, label + " has the focus");
+      compare(tabBarOf(made.page), bar);
+    }
+    keyClick(Qt.Key_Right);
+    compare(made.states.page.homeTab, "soon");
+    const back = [["b/2", "B2"], ["b/1", "B1"], ["a/2", "A2"], ["a/1", "A1"]];
+    for (const [id, label] of back) {
+      keyClick(Qt.Key_Left);
+      tryCompare(made.states.page, "homeTab", id);
+      tryVerify(() => optionNamed(bar, label).activeFocus, 1000, label + " has the focus");
+      compare(tabBarOf(made.page), bar);
+    }
+    tryVerify(() => made.page.home !== null);
+  }
+
   function test_one_tab_shows_no_bar_and_no_lead() {
     const state = createTemporaryObject(stateComp, root);
     const page = make(state);
@@ -786,20 +783,5 @@ TestCase {
     }
     verify(optionAt >= 0 && searchAt >= 0, "both are in the chain: " + optionAt + ", " + searchAt);
     verify(optionAt < searchAt, "the option " + optionAt + " before the search " + searchAt);
-  }
-
-  function test_one_tab_with_sections_shows_the_jump_strip_and_no_bar() {
-    const state = createTemporaryObject(stateComp, root);
-    const page = createTemporaryObject(pageComp, root, {
-      "page": state,
-      "tabs": [tab("mine", "", state, sectionsHomeComp, tabDetailComp)]
-    });
-    root.made.push(page);
-    tryVerify(() => page.home !== null);
-    const strip = harness.findAll(page.home, it => it.items !== undefined && it.jumpRequested !== undefined)[0];
-    verify(strip !== undefined);
-    tryVerify(() => strip.visible);
-    compare(tabBarOf(page).visible, false);
-    compare(page.home.leadSize, Qt.size(0, 0));
   }
 }

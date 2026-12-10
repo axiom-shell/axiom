@@ -249,17 +249,6 @@ Item {
     return tile;
   }
 
-  // Unfolds a shut section (the page keeps the state) and scrolls its row to the top; nothing for a section without a row (a search emptied it)
-  function _jumpTo(id) {
-    const section = root.sections.find(s => s.id === id);
-    const at = root._rows.findIndex(r => r.kind === "section" && r.section === id);
-    if (!section || at < 0)
-      return;
-    if (!section.open)
-      root.sectionToggled(id, true);
-    list.positionViewAtIndex(at, ListView.Beginning);
-  }
-
   // A row of the list: a section's row or the block of its tiles
   component RowDelegate: Item {
     id: row
@@ -483,7 +472,7 @@ Item {
       total: root.total
       countWithFilters: true
       // The first line's width: the page's bar, search, tail, Save and Discard while dirty, and the gaps between
-      wrapAt: root.leadSize.width + (jumps.visible ? jumps.implicitWidth : 0) + bar.searchWidth + trailingRow.implicitWidth + Widget.spacing * 3 + (root.dirty ? actions.implicitWidth + Widget.spacing : 0)
+      wrapAt: root.leadSize.width + bar.searchWidth + trailingRow.implicitWidth + Widget.spacing * 3 + (root.dirty ? actions.implicitWidth + Widget.spacing : 0)
       onSearchEdited: {
         root.searchText = bar.searchText;
         root.searchEdited();
@@ -504,15 +493,6 @@ Item {
           visible: root.leadSize.width > 0
           Layout.preferredWidth: root.leadSize.width
           Layout.preferredHeight: Widget.height
-        },
-        JumpStrip {
-          id: jumps
-          visible: root.leadSize.width === 0 && root.sections.length > 0
-          items: root.sections.map(section => ({
-                "id": section.id,
-                "label": section.title
-              }))
-          onJumpRequested: id => root._jumpTo(id)
         }
       ]
 
