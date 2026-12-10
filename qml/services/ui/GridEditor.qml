@@ -476,6 +476,47 @@ QtObject {
     root.applyPlan(root.planCentre(axis));
   }
 
+  // The selection (at least two modules) taking the places `out` (every
+  // module's, or null: it can't) as a plan: invalid when one would
+  // overlap another or leave the `area`, noop when nothing moves
+  function _planArranged(members, out) {
+    const places = root._placesOf(root._modules());
+    const plan = root._plan("group", -1, "", out ? GridPlacement.cover(members.map(i => out[i])) : null, out && members.every(i => GridPlacement.clearOf(out, out[i], i, root.area)) ? out : null);
+    plan.members = members;
+    plan.noop = plan.valid && members.every(i => GridPlacement.samePlace(out[i], places[i]));
+    return plan;
+  }
+
+  // The selection's edges (`side` "start", "center" or "end") brought
+  // level on `axis` ("x" | "y"), as a plan (GridPlacement.alignedPlaces).
+  // Invalid with `offCentre` when centring would sit between units
+  function planAlign(axis, side) {
+    const members = root.selection();
+    if (members.length < 2)
+      return root._plan("group", -1, "", null, null);
+    const out = GridPlacement.alignedPlaces(root._placesOf(root._modules()), members, axis, side);
+    const plan = root._planArranged(members, out);
+    plan.offCentre = out === null;
+    return plan;
+  }
+
+  function alignSelection(axis, side) {
+    root.applyPlan(root.planAlign(axis, side));
+  }
+
+  // The selection spaced evenly along `axis` ("x" | "y") as a plan
+  // (GridPlacement.distributedPlaces)
+  function planDistribute(axis) {
+    const members = root.selection();
+    if (members.length < 2)
+      return root._plan("group", -1, "", null, null);
+    return root._planArranged(members, GridPlacement.distributedPlaces(root._placesOf(root._modules()), members, axis));
+  }
+
+  function distributeSelection(axis) {
+    root.applyPlan(root.planDistribute(axis));
+  }
+
   // Whether module `index` may take the size w × h (top left kept)
   function canResize(index, w, h) {
     const place = root.module(index)?.place;
@@ -699,6 +740,76 @@ QtObject {
       copy.id = Utils.newId(module.type, modules);
       modules.push(copy);
       return copy;
+    });
+  }
+
+  // Copies of `modules` (from a grid of `scale`) for the modules `into` (a
+  // grid of `intoScale` on `host`, bounded by `area` when given), their
+  // arrangement kept: at `at` ({ x, y } or null) when there is room, else
+  // the first free spot (GridPlacement.pastedPlaces). Types `host` doesn't
+  // take (by library key) and required ones are left out; each copy's id
+  // is new among `into` and the copies before it. The copies in order,
+  // or null when none is left or there is no room. Changes nothing and
+  // reads no editor state: any grid's owner may call it.
+  function pastedCopies(modules, scale, into, at, host, area, intoScale) {
+    const copies = [];
+    (modules ?? []).forEach(module => {
+      if (!module || !OverlayConfig.allowedIn(CustomWidgetsConfig.libraryKey(module), host) || OverlayConfig.isRequired(module.type))
+        return;
+      const copy = Utils.clone(module);
+      copy.id = Utils.newId(copy.type, (into ?? []).concat(copies));
+      copies.push(copy);
+    });
+    const places = GridPlacement.pastedPlaces(root._placesOf(into), GridPlacement.scaledPlaces(copies.map(c => c.place), scale, intoScale), at, area);
+    if (!places)
+      return null;
+    copies.forEach((copy, i) => copy.place = places[i]);
+    return copies;
+  }
+
+  // Copies of `modules` (from a grid of `scale`) added to this grid (see
+  // pastedCopies), selected: refused when none is left, there is no room
+  // or they would reach past maxBounds
+  function pasteModules(modules, scale, at) {
+    let pasted = [];
+    root._edit(items => {
+      const made = root.pastedCopies(modules, scale, items, at, root.host, root.area, root.sizeScale);
+      if (!made || !root._withinMax(root._placesOf(items).concat(made.map(c => c.place))))
+        return false;
+      items.push(...made);
+      pasted = made;
+      return made[0];
+    });
+    if (pasted.length > 1)
+      root.selectGroup(pasted.map(copy => root._modules().indexOf(copy)));
+  }
+
+  // The selection copied beside itself: one module by duplicateModule, a
+  // group pasted with its arrangement kept
+  function duplicateSelection() {
+    const members = root.selection();
+    if (members.length === 1)
+      root.duplicateModule(members[0]);
+    else if (members.length > 1)
+      root.pasteModules(members.map(i => root.module(i)), root.sizeScale, null);
+  }
+
+  // Every module selected (a group, or the one)
+  function selectAll() {
+    root.selectGroup((root._modules() ?? []).map((m, i) => i));
+  }
+
+  // Module `index` replaced by a new `type` module (a type or library key)
+  // in the same place: refused for a required module and a type the host
+  // doesn't take. Its options aren't carried over.
+  function replaceModule(index, type) {
+    const place = root.module(index)?.place;
+    if (!place || !root.canRemove(index) || !OverlayConfig.allowedIn(type, root.host) || OverlayConfig.isRequired(type))
+      return;
+    root._edit(modules => {
+      const module = root._newModule(type, Object.assign({}, place));
+      modules[index] = module;
+      return module;
     });
   }
 

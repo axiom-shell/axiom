@@ -55,14 +55,8 @@ DragLayer {
     return info.definition ? info.label : I18n.tr(info.label);
   }
 
-  // A widget's library key: a custom widget's by its definition
-  // ("CustomWidget:<id>"), so it's named and drawn as that one
-  function libraryKey(widget) {
-    return widget?.type === "CustomWidget" && widget.properties?.definition ? "CustomWidget:" + widget.properties.definition : (widget?.type ?? "");
-  }
-
   function widgetLabel(widget) {
-    return root.label(root.libraryKey(widget));
+    return root.label(CustomWidgetsConfig.libraryKey(widget));
   }
 
   // The type's Material Symbols icon (its schema `x-icon`)
