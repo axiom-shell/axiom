@@ -83,6 +83,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
   - Context along the slide follows the drawn far wall, never past where it rests, and nothing waits for it.
 - A bar popout keeps the anchor rect it opened at. A widget moving or growing meanwhile doesn't drag it, and it opens where it belongs the next time.
 - Over a fullscreen window an `EdgePopout` is held and placed as if the screen's edges were bare. Its window stays on the Overlay layer, so its layer never changes.
+- An open popout never moves, except an `EdgePopout`, the toast stack or a free menu whose screen gains or loses a fullscreen window or whose auto-hiding bars go out of place or back: it jumps, unanimated, to where it would open now, its window kept mapped (`JumpLatch`).
 - A bar popout's content never maps small and grows a frame later: it maps once its payload is applied and its positioners are laid out. Row, Column and Grid lay out on polish, which an unmapped window never runs, and on a bottom or right bar the popup would also have to move, which the compositor didn't always follow.
 - A popout never stays open over a higher one, whether it opens or its footprint changes while it shows (a resize, a switch in place, its window's real place arriving):
   - A claim closes only what its footprint overlaps; lower and equal ranks close, the newer wins, a higher rank refuses it. A popout's own submenu and parent never collide with it.

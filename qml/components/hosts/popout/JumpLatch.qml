@@ -44,13 +44,14 @@ QtObject {
     if (!root.active)
       return;
     root._jumping = true;
-    // Once the latch's source has followed: this handler can run before its
-    // binding does, and would latch the old value
-    Qt.callLater(root._snap); // allowed: settle the latches' sources follow first
+    // Once the latches' sources have followed (its own and its hosts', each
+    // closed on `snapping`): this handler can run before their bindings do,
+    // and would latch the old value
+    Qt.callLater(root._snap); // allowed: settle once the latches' sources follow
   }
   function _snap() {
     root._snapping = true;
     root._snapping = false;
-    Qt.callLater(() => root._jumping = false); // allowed: settle one still tick after the jump
+    Qt.callLater(() => root._jumping = false); // allowed: settle `jumping` ends a tick after the snap
   }
 }

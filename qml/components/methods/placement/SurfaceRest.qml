@@ -9,7 +9,7 @@ import qs.components.methods
 // `request` is `{ id, surface, screenName, edgeName, anchor: { kind, at, barId,
 // x, y }, content, follow, detached, origin, opener, cursor, spot }`;
 // `anchor.kind` names which point of the box lies at `anchor.at`, screen px
-// along the edge: its `start`, `centre` or `end` (a free menu's `centre`,
+// along: `start`, `centre` or `end` (a free menu's, `at` unread: `centre`,
 // `cursor` or `point` at `x`/`y` %); `origin` `{ x, y, known }` the layer's.
 // `attach` the bar it follows, whether it is detached and `mode` (how the box
 // grows from its bar: null without a box), `ends` `{ start, end }` what each

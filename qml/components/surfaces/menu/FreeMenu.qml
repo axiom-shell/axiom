@@ -170,11 +170,11 @@ PopoutWrapperBase {
   })
   // ...that edge, kept once shown: its box growing past its middle
   // mustn't turn its shape round
-  property ClosedLatch _slideFrom: ClosedLatch {
+  property ClosedLatch _slideEdge: ClosedLatch {
     source: ScreenEdge.fromName(root.place.slideEdge)
     closed: !root._shown || jump.snapping
   }
-  readonly property int slideEdge: root._slideFrom.value ?? ScreenEdge.Top
+  readonly property int slideEdge: root._slideEdge.value ?? ScreenEdge.Top
 
   // Set a tick after the box first shows, so it opens at its size and
   // shape and only animates after (as EdgePopout's)

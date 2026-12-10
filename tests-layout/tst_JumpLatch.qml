@@ -36,7 +36,7 @@ TestCase {
         closed: !jump.occupied || jump.snapping
       }
 
-      // As a free menu's `_slideFrom` is: closed on `!shown || snapping`
+      // As a free menu's `_slideEdge` is: closed on `!shown || snapping`
       property bool shown: false
       property ClosedLatch shownLatch: ClosedLatch {
         source: root.fullscreenNow
