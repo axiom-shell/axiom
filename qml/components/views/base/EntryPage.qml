@@ -11,9 +11,9 @@ import qs.components.reusable
 // again before the detail shrinks. The page gives its tabs (`tabs`: each leaf
 // its own state, an EntryHome and an EntryDetail as Components, a tab with
 // `options` a group) and its sheets as children (over both), and sets the
-// frame's size; it reads the built home (`home`, for a sheet's anchor) and
-// detail (null while unbuilt). One tab shows no bar; with more the page draws
-// its own StyledTabBar over the shown home's reserved first line (EntryHome's
+// frame's size; it reads the built home (`home`, for a sheet's anchor),
+// detail (null while unbuilt) and the shown leaf (`tabId`). One tab shows no
+// bar; with more the page draws its own StyledTabBar over the shown home's reserved first line (EntryHome's
 // `leadSize`, `leadTop`, `leadRect`), never reparented: it takes the home loader's
 // entrance (`opacity`, `riseOffset`), so it holds still across a switch of
 // tab. A coming-soon tab shows the bar and a ComingSoon, nothing else.
@@ -30,6 +30,8 @@ Item {
   // coming-soon leaf, { id, label, comingSoon: true }. A leaf's full id is
   // "<group id>/<option id>", a tab without options its `id`
   property var tabs: []
+  // The shown leaf's full id ("<group id>/<option id>", or a tab's id)
+  readonly property string tabId: root._tabId
 
   readonly property EntryHome home: homeLoader.item as EntryHome
   readonly property EntryDetail detail: detailLoader.item as EntryDetail

@@ -393,6 +393,8 @@ var all = []Step{
 	{Version: 120, Run: v120},
 	// v121: a free menu's Opens at Point became Placed (placed); freeAnchor x/y (% of the screen) went, so it opens centred until placed again (v121.go)
 	{Version: 121, Run: v121},
+	// v122: the Custom widgets page went (custom widgets are edited in Layouts › Widgets): its item is dropped, references to it open Layouts (v122.go)
+	{Version: 122, Run: v122},
 }
 
 // object is the object at path in cfg, nil when any part isn't one.

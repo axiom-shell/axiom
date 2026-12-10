@@ -6,14 +6,20 @@ import (
 	"github.com/axiom-shell/axiom/backend/internal/jsonx"
 )
 
-// v120 drops the Bar editor page (bars are edited in Layouts): every
-// `Overlay.items` object of type `BarEditor` goes (whatever its id), and
-// every stored reference to that page opens Layouts instead: a bar Button
-// (`properties.action` overlayPage, `properties.page`), a keybind, a saved
-// preset's bind and a hot corner (`action` overlayPage, `argument`). A
-// Custom page named "BarEditor" is what those references mean then, so
-// they are left alone. Values are matched by shape, never by position.
+// v120 drops the Bar editor page (bars are edited in Layouts): see retirePage.
 func v120(cfg *jsonx.Object) []string {
+	return retirePage(cfg, "BarEditor", "Bar editor", "bars")
+}
+
+// retirePage drops a page type that Layouts took over: every `Overlay.items`
+// object of type pageType goes (whatever its id), and every stored reference
+// to that page opens Layouts instead: a bar Button (`properties.action`
+// overlayPage, `properties.page`), a keybind, a saved preset's bind and a hot
+// corner (`action` overlayPage, `argument`). A Custom page named pageType is
+// what those references mean then, so they are left alone. label is the
+// page's name in the messages, edited what Layouts now edits. Values are
+// matched by shape, never by position.
+func retirePage(cfg *jsonx.Object, pageType, label, edited string) []string {
 	var changes []string
 	overlay := object(cfg, "Overlay")
 	custom := false
@@ -23,18 +29,18 @@ func v120(cfg *jsonx.Object) []string {
 			dropped := 0
 			for _, item := range items.Items {
 				page, _ := item.(*jsonx.Object)
-				if page != nil && page.Value("type") == "BarEditor" {
+				if page != nil && page.Value("type") == pageType {
 					dropped++
 					continue
 				}
-				if page != nil && page.Value("type") == "Custom" && page.Value("name") == "BarEditor" {
+				if page != nil && page.Value("type") == "Custom" && page.Value("name") == pageType {
 					custom = true
 				}
 				kept = append(kept, item)
 			}
 			if dropped > 0 {
 				items.Items = kept
-				changes = append(changes, "Overlay.items: removed the Bar editor page; bars are edited in Layouts")
+				changes = append(changes, "Overlay.items: removed the "+label+" page; "+edited+" are edited in Layouts")
 			}
 		}
 	}
@@ -43,7 +49,7 @@ func v120(cfg *jsonx.Object) []string {
 	}
 	refs := 0
 	open := func(o *jsonx.Object, pageKey string) {
-		if o != nil && o.Value("action") == "overlayPage" && o.Value(pageKey) == "BarEditor" {
+		if o != nil && o.Value("action") == "overlayPage" && o.Value(pageKey) == pageType {
 			o.Set(pageKey, "Layouts")
 			refs++
 		}
@@ -89,7 +95,7 @@ func v120(cfg *jsonx.Object) []string {
 		})
 	}
 	if refs > 0 {
-		changes = append(changes, fmt.Sprintf("%d reference(s) to the Bar editor page now open Layouts", refs))
+		changes = append(changes, fmt.Sprintf("%d reference(s) to the %s page now open Layouts", refs, label))
 	}
 	return changes
 }

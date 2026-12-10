@@ -4656,7 +4656,6 @@
     "Blank": "",
     "From a template": "",
     "Bar and module": "",
-    "My widgets": "",
     "Community": "",
     "Search custom widgets": "",
     "Unused": "",
@@ -4738,6 +4737,9 @@
     "Grid cells from centered down.": "",
     "Bind or script opens it here; a bar widget's opens at the widget. Placed: where it sits in the layouts editor.": "",
     "Grid cells from centered across.": "",
-    "Coming soon": ""
+    "Coming soon": "",
+    "Mine": "",
+    "Other configs": "",
+    "Widgets": ""
   }
 }

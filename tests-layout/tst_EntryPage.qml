@@ -13,8 +13,9 @@ import qs.components.views.base
 // detail closed from outside brings the home back. With `tabs` the page draws
 // its own tab bar over the shown home's first line: one tab per body with
 // its own state, a group's label going to its last option, a coming-soon tab
-// showing only the bar and the note, the bar never reparented and entering
-// with the home.
+// showing only the bar and the note, an option on the page's own state opened
+// from a coming-soon option, the bar never reparented and entering with the
+// home.
 TestCase {
   id: root
 
@@ -465,6 +466,17 @@ TestCase {
     tryVerify(() => page.home?.objectName === "homeB1");
   }
 
+  function test_tab_id_follows_the_shown_leaf() {
+    const made = makeTabbed();
+    compare(made.page.tabId, "a/1");
+    made.states.page.selectHomeTab("b/1");
+    tryCompare(made.page, "tabId", "b/1");
+    made.states.page.selectHomeTab("a");
+    tryCompare(made.page, "tabId", "a/1");
+    made.states.page.selectHomeTab("b");
+    tryCompare(made.page, "tabId", "b/1");
+  }
+
   function test_a_group_never_shown_goes_to_its_first_option() {
     const made = makeTabbed();
     made.states.page.selectHomeTab("b");
@@ -588,6 +600,75 @@ TestCase {
     tryVerify(() => page.detail !== null);
     tryCompare(page.detail, "shown", true);
     compare(tabBarOf(page).visible, false);
+  }
+
+  function test_a_tab_selected_and_its_detail_opened_at_once_shows_that_detail() {
+    const made = makeTabbed();
+    const page = made.page;
+    made.states.page.selectHomeTab("b/1");
+    made.states.b1.openDetail("a", null);
+    tryCompare(page, "tabId", "b/1");
+    tryVerify(() => page.detail !== null);
+    tryCompare(page.detail, "shown", true);
+    tryCompare(page, "home", null);
+    compare(made.states.a1.detailShown, false);
+    made.states.b1.closeDetail();
+    tryVerify(() => page.home !== null);
+    made.states.page.selectHomeTab("soon");
+    tryCompare(page, "home", null);
+    tryVerify(() => harness.texts(page).map(it => it.text).includes("Coming soon"));
+    made.states.page.selectHomeTab("a/1");
+    made.states.a1.openDetail("a", null);
+    tryCompare(page, "tabId", "a/1");
+    tryVerify(() => page.detail !== null);
+    tryCompare(page.detail, "shown", true);
+    tryCompare(page, "home", null);
+    tryVerify(() => !harness.texts(page).map(it => it.text).includes("Coming soon"));
+    compare(made.states.b1.detailShown, false);
+  }
+
+  function test_an_option_on_the_pages_own_state_selected_and_opened_from_a_coming_soon_option_shows_its_detail() {
+    const own = createTemporaryObject(stateComp, root);
+    const w = createTemporaryObject(stateComp, root);
+    const page = createTemporaryObject(tabbedComp, root, {
+      "page": own,
+      "tabs": [
+        {
+          "id": "layouts",
+          "label": "Layouts",
+          "options": [tab("mine", "Mine", own, homeComp, tabDetailComp), tab("other", "Other configs", null)]
+        },
+        {
+          "id": "widgets",
+          "label": "Widgets",
+          "options": [tab("mine", "Mine", w, homeB1Comp, tabDetailComp), tab("other", "Other configs", null), tab("community", "Community", null)]
+        }
+      ]
+    });
+    root.made.push(page);
+    own.selectHomeTab("widgets/community");
+    tryCompare(page, "tabId", "widgets/community");
+    tryCompare(page, "home", null);
+    tryVerify(() => harness.texts(page).map(it => it.text).includes("Coming soon"));
+    own.selectHomeTab("layouts/mine");
+    own.openDetail("a", null);
+    tryCompare(page, "tabId", "layouts/mine");
+    tryVerify(() => page.detail !== null);
+    tryCompare(page.detail, "shown", true);
+    tryCompare(page, "home", null);
+    tryVerify(() => !harness.texts(page).map(it => it.text).includes("Coming soon"));
+    own.selectHomeTab("widgets/mine");
+    w.openDetail("a", null);
+    tryCompare(page, "tabId", "widgets/mine");
+    tryVerify(() => page.detail !== null);
+    tryCompare(page.detail, "shown", true);
+    tryCompare(page, "home", null);
+    compare(own.detailShown, true);
+    own.selectHomeTab("layouts/mine");
+    tryCompare(page, "tabId", "layouts/mine");
+    tryVerify(() => page.detail !== null);
+    tryCompare(page.detail, "shown", true);
+    tryCompare(page, "home", null);
   }
 
   function test_a_marked_flip_during_back_keeps_the_detail_shrinking() {
