@@ -23,7 +23,7 @@ import qs.components.views.base
 // Drag a box on the background (Shift: adding) or Shift/Ctrl+click
 // modules to select several, then drag one to move them all. A right click
 // on the background asks for its menu (`backgroundContext`). A corner shows
-// the zoom as a % of real size, with Fit and 1:1.
+// the zoom as a % of real size, with Fit and Real size.
 // A WorkArea: the icon, title and count in its header, then at its
 // right undo / redo before Save and Discard; under it the first thing
 // blocking saving (`issues`), else how it fits. Keys while it has focus
@@ -1038,7 +1038,7 @@ WorkArea {
       active: root.dragLayer.carryingRemovable
     }
 
-    // The zoom as a % of real size, with Fit and 1:1
+    // The zoom as a % of real size, with Fit and Real size
     Row {
       id: zoomCorner
       anchors.left: parent.left
@@ -1062,10 +1062,8 @@ WorkArea {
         onClicked: root.fitView()
       }
 
-      StyledTextButton {
-        anchors.verticalCenter: parent.verticalCenter
-        kind: "text"
-        text: I18n.tr("1:1")
+      FlatIconButton {
+        iconText: "fullscreen"
         tooltipText: I18n.tr("Real size")
         enabled: !!root.realGrid
         onClicked: root.showRealSize()

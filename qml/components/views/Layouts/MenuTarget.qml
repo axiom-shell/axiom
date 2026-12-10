@@ -76,13 +76,24 @@ EditTarget {
       "zoom": layout.zoom
     };
   }
-  // A menu's own box round its modules as they are now (free, edge or strip),
-  // in units (the real one's padding past them): a flat surface, none while tiled
+  // A menu's own box, in units: an edge or strip menu's is the real one's on its
+  // screen (GridPlacement.menuOnScreen), along its whole edge when it takes it;
+  // a free menu's runs round its modules with the real one's padding; none while tiled
   box: {
     if (!root.menu || MenusConfig.tiledOf(root.menu))
       return null;
+    const step = GridPlacement.stepOf(root.realGrid.unit, root.realGrid.gap);
+    if (root.place && root.screenBox) {
+      const real = GridPlacement.menuOnScreen(root.menu, root.place, root.realGrid.unit, root.realGrid.gap).rect;
+      return {
+        "x": root.screenBox.x + real.x / step,
+        "y": root.screenBox.y + real.y / step,
+        "w": real.width / step,
+        "h": real.height / step
+      };
+    }
     const bounds = GridPlacement.bounds(root.menu.layout.modules);
-    const pad = MenuManager.frameOf(root.menu).after / GridPlacement.stepOf(root.realGrid.unit, root.realGrid.gap);
+    const pad = MenuManager.frameOf(root.menu).after / step;
     return {
       "x": -pad,
       "y": -pad,

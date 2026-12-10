@@ -944,6 +944,7 @@ TestCase {
     menu.length = "edge";
     const whole = GridPlacement.menuOnScreen(menu, GridPlacement.menuPlacement(menu, GridPlacement.bounds(menu.layout.modules), 500, frame, 1920, 1080), 500);
     compare(r4(whole.modules[0].rect), [1660, 10, 240, 1060], "taking the whole edge: stretched along it");
+    compare(r4(whole.rect), [1652, 2, 256, 1076], "taking the whole edge: its box runs the room plus after");
     // An integrated menu always takes its whole edge, its modules from its
     // start: a lone module two units down still spans it
     const integrated = {
@@ -959,6 +960,7 @@ TestCase {
     compare([strip.along, strip.cell], [10, null], "at its edge's start, off the lattice");
     compare(GridPlacement.menuAlong(integrated, 1080, 500, 10, 10), 10);
     compare(r4(GridPlacement.menuOnScreen(integrated, strip, 500).modules[0].rect), [1660, 10, 240, 1060], "stretched end to end");
+    compare(r4(GridPlacement.menuOnScreen(integrated, strip, 500).rect), [1652, 2, 256, 1076], "a strip's box runs its whole edge");
   }
 
   function test_menu_fills_edge_and_modules() {

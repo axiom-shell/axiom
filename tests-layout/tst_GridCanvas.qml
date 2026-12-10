@@ -463,7 +463,7 @@ TestCase {
     compare(background.count, 1);
   }
 
-  // The corner's Fit does Ctrl+0's work; with a real grid 1:1 reads 100%
+  // The corner's Fit does Ctrl+0's work; with a real grid Real size reads 100%
   function test_zoom_corner_fit_and_real_size() {
     const layer = createTemporaryObject(canvasComp, root);
     verify(layer);
@@ -482,7 +482,7 @@ TestCase {
       "gap": 10,
       "zoom": 1
     };
-    const real = harness.findAll(layer, it => it.text === "1:1")[0];
+    const real = harness.findAll(layer, it => it.iconText === "fullscreen")[0];
     verify(real);
     mouseClick(real);
     const readout = harness.findAll(layer, it => it.text === "100%")[0];
