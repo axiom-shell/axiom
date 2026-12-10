@@ -35,6 +35,13 @@ TestCase {
         source: root.fullscreenNow
         closed: !jump.occupied || jump.snapping
       }
+
+      // As a free menu's `_slideFrom` is: closed on `!shown || snapping`
+      property bool shown: false
+      property ClosedLatch shownLatch: ClosedLatch {
+        source: root.fullscreenNow
+        closed: !jump.shown || jump.snapping
+      }
     }
   }
 
@@ -83,5 +90,18 @@ TestCase {
     compare(jump.fullscreen, true);
     wait(50);
     compare(root.log, []);
+  }
+
+  function test_d_free_menu_shaped() {
+    const jump = createTemporaryObject(jumpComp, root, {
+      "occupied": true,
+      "active": true,
+      "shown": true
+    });
+    compare(jump.shownLatch.value ?? false, false);
+    root.fullscreenNow = true;
+    compare(jump.shownLatch.value ?? false, false);
+    tryCompare(jump, "jumping", false);
+    compare(jump.shownLatch.value, true);
   }
 }

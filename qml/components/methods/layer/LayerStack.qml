@@ -66,13 +66,6 @@ QtObject {
       "why": "An integrated edge menu: arranged before the bars and border, so it sits at the screen edge and pushes them and the windows inwards."
     },
     {
-      "namespace": "menu",
-      "order": 7,
-      "layer": "top",
-      "noAnim": true,
-      "why": "Free menus (FreeMenu): on Top over the windows, under every popout: the dock on Top, and the Overlay layer's. Their full-screen window reserves nothing and keeps clear of what's reserved, so it never meets an integrated menu of its order. Mapped, drawing and taking nothing while closed."
-    },
-    {
       "namespace": "bar",
       "order": 5,
       "layer": "top",
@@ -149,6 +142,13 @@ QtObject {
       "layer": "top",
       "noAnim": true,
       "why": "Docks: after every bar and the border on their edge, so they sit inside them."
+    },
+    {
+      "namespace": "menu",
+      "order": -8,
+      "layer": "overlay",
+      "noAnim": true,
+      "why": "Free menus (FreeMenu): on the Overlay layer, as edge popouts are, so one draws over a fullscreen window and over the dock; mapped before the -10 group, so every popout on that layer still draws over it. Their full-screen window reserves nothing and keeps clear of what's reserved. Mapped from the start, drawing and taking nothing while closed."
     },
     {
       "namespace": "osd",

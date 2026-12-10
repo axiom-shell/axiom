@@ -14,7 +14,7 @@ import qs.components.hosts.popout
 import qs.components.hosts.window
 
 // A free menu (placement `free`): a box of its own on no edge, in a
-// full-screen Top-layer window (axiom-menu) that never resizes, its input
+// full-screen Overlay-layer window (axiom-menu) that never resizes, its input
 // masked to the box. It opens where FreeMenuPlace puts it: at the bar
 // widget that opened it (a Button's click; as a widget's popout it is the
 // edge host's, DetachedEdgeMenu), else at its `freeAnchor` (the
@@ -172,7 +172,7 @@ PopoutWrapperBase {
   // mustn't turn its shape round
   property ClosedLatch _slideFrom: ClosedLatch {
     source: ScreenEdge.fromName(root.place.slideEdge)
-    closed: !root._shown
+    closed: !root._shown || jump.snapping
   }
   readonly property int slideEdge: root._slideFrom.value ?? ScreenEdge.Top
 
@@ -185,6 +185,15 @@ PopoutWrapperBase {
       root.settled = false;
     else
       Qt.callLater(() => root.settled = root._shown);
+  }
+  property JumpLatch _jumpLatch: JumpLatch {
+    id: jump
+
+    screen: root.screen
+    occupied: root.occupied
+    active: root.isOpen
+    fullscreenNow: CompositorManager.hasFullscreen(root.screen?.name ?? "")
+    onJumpingChanged: root.settled = jump.jumping ? false : root._shown
   }
 
   // Scaling in or out (`animation: scale`): its fill isn't the blur
@@ -277,7 +286,7 @@ PopoutWrapperBase {
 
   // What its box meets (SurfaceContext.free), as an EdgeSurface and its
   // SubmenuHost read a host's EdgePlacement: nothing, sliding in from
-  // `slideEdge`; its fill drawn by the blur window where that backs Top
+  // `slideEdge`; its fill drawn by the blur window where that backs Overlay
   // surfaces on its screen (not while it scales), its shadow BarStyle's
   QtObject {
     id: shape
@@ -322,8 +331,8 @@ PopoutWrapperBase {
     id: panel
     screen: root.screen
     // Where map order alone stacks: mapped from the start, drawing and
-    // taking nothing while closed (LayerSlot.idle), so opening never
-    // maps it after the bars and popouts it sits under
+    // taking nothing while closed (LayerSlot.idle), so opening it never
+    // maps it after the popouts on its layer (the -10 group, LayerStack)
     visible: menuSlot.shown
     LayerSlot {
       id: menuSlot
