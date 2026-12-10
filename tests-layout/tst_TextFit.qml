@@ -221,11 +221,10 @@ TestCase {
   }
 
   Component {
-    id: taggedTabsComp
+    id: equalTabsComp
 
     StyledTabBar {
       tabs: ["My widgets", "Community"]
-      tags: ["", "Soon"]
       currentIndex: 0
     }
   }
@@ -1238,9 +1237,10 @@ TestCase {
       harness.configure(size === undefined ? {} : {
         "fontSize": size
       });
-      const bar = createTemporaryObject(taggedTabsComp, root);
+      const bar = createTemporaryObject(equalTabsComp, root);
       waitForRendering(bar);
-      const tabs = [...new Set(find(bar, it => it.tag !== undefined && it.marked !== undefined, []))];
+      compare(bar.width, bar.implicitWidth, "the bar at its own width");
+      const tabs = [...new Set(find(bar, it => it.marked !== undefined && it.activeColor !== undefined, []))];
       compare(tabs.length, 2);
       for (const label of bar.tabs) {
         const text = find(bar, it => it.text === label && it.truncated !== undefined, [])[0];

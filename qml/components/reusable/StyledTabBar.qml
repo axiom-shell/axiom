@@ -6,7 +6,7 @@ import qs.components.methods
 
 // A row of equal-width tabs (StyledTabButtons), one per label in `tabs`, each
 // as wide as the widest needs at the bar's own width (`marked` tabs show an
-// unsaved dot, a tab with a `tags` entry a chip). The owner keeps the current
+// unsaved dot). The owner keeps the current
 // index: set `currentIndex`, and update it from tabClicked. The current tab's
 // highlight is the bar's own, sliding from tab to tab: a highest pill under
 // the current tab and a 2 px accent underline under its label, both sliding,
@@ -29,8 +29,6 @@ Item {
   property bool scrollable: false
   // Tab indices with unsaved edits: each shows a dot after its label
   property var marked: []
-  // Per tab, same order: a short word in a chip after its label ("" none)
-  property var tags: []
   // Per tab, same order: the labels of its options ([] or missing: the tab is itself an option)
   property var tabOptions: []
 
@@ -99,12 +97,12 @@ Item {
   readonly property var _host: InkHost.find(root.parent)
   readonly property var _current: root.currentIndex >= 0 && root.currentIndex < tabRepeater.count ? tabRepeater.itemAt(root.currentIndex) : null
   readonly property real _markWidth: root._current ? Math.min(root._current.width, root._current.contentItem.implicitWidth + Style.space2 * 2) : 0
-  // Each equal tab's width: the widest tab's own
+  // Each equal tab's width: the widest tab's own, in whole pixels (a fractional one is rounded down by the layout and elides its label)
   readonly property real _tabWidth: {
     let widest = 0;
     for (let i = 0; i < tabRepeater.count; i++)
       widest = Math.max(widest, tabRepeater.itemAt(i)?.implicitWidth ?? 0);
-    return widest;
+    return Math.ceil(widest);
   }
 
   // Off until laid out, so it doesn't grow in from nothing
@@ -309,7 +307,6 @@ Item {
           Layout.fillWidth: !root.scrollable
           text: modelData
           marked: root.marked.includes(index)
-          tag: root.tags[index] ?? ""
           checked: root.currentIndex === index
           onClicked: root.tabClicked(index)
           Keys.onLeftPressed: event => root._step(index, -1, event)

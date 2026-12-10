@@ -8,18 +8,15 @@ import qs.components.reusable
 import qs.components.content.base
 
 // A page's home of entry tiles (the entry-page kit; ToolPane's tabs and empty
-// state over TileFlow's columns). One line holds the tabs (`tabModel`,
-// `tabIndex`; a coming-soon one in `tabInfo` carries a "Soon" tag) and on its
-// right the search (`searchPlaceholder`, `searchText`, `searchEdited`), the
+// state over TileFlow's columns). One line holds, from the start, the room for the
+// page's tab bar and on its right the search (`searchPlaceholder`, `searchText`, `searchEdited`), the
 // sort (`sortOptions`, `sortBy`, `sortPicked`), the add button (`addText`,
 // `addRequested`; `addRect` is where it is, for a sheet beside it) and help
 // (`helpTooltip`, `helpRequested`) and, while `dirty`, Save and Discard
-// (`save`, `reset`; on every tab); `leadSize` reserves the line's start for
+// (`save`, `reset`); `leadSize` reserves the line's start for
 // the page's own tab bar (EntryPage draws it over `leadRect`); under it the
 // `filterChips` (`filters` says
-// which are on, `filterToggled`) and the count. A tab marked coming soon shows
-// its tabs and an EmptyState with its `description`, nothing else of the
-// toolbar but Save and Discard. The entries are square tiles, a PreviewTile
+// which are on, `filterToggled`) and the count. The entries are square tiles, a PreviewTile
 // each (a section with `look` "card": short card tiles, the entry's `icon`,
 // title and caption, no preview), in rows of as many columns of at least `minTileWidth` as fit: `preview`
 // is made in every tile's box (a page-tone frame) with its `entryId`, and
@@ -66,10 +63,6 @@ Item {
   id: root
 
   // -- Public API --
-  property var tabModel: []
-  property int tabIndex: 0
-  // Per tab, same order: [{ comingSoon, description }]
-  property var tabInfo: []
   // The search's text: set it to push text in; typing sets it too
   property string searchText: ""
   property string searchPlaceholder: ""
@@ -146,7 +139,6 @@ Item {
   property int columns: Math.max(1, Math.floor(root._rowWidth / root.minTileWidth))
   readonly property real tileWidth: Math.floor((root._rowWidth - Style.cardGap * (root.columns - 1)) / root.columns)
 
-  signal tabClicked(int index)
   signal searchEdited
   // group and value of the chip
   signal filterToggled(string group, string value)
@@ -190,7 +182,6 @@ Item {
   // -- Implementation --
   // The rows' width: the list keeps a focus ring's width free on each side
   readonly property real _rowWidth: root.width - 2 * Style.focusWidth
-  readonly property bool _soon: root.tabInfo[root.tabIndex]?.comingSoon === true
   // A search or chip narrows the entries (`count` differs from `total`; -1 total: unknown, narrowed)
   readonly property bool _narrowed: root.count !== root.total
   // The rows' ids, their sections and the sections, through a string
@@ -481,14 +472,14 @@ Item {
       Layout.fillHeight: false
       // The room the page's bar's label row reaches into above the line
       Layout.topMargin: Math.max(0, root.leadSize.height - Widget.height)
-      searchable: !root._soon
+      searchable: true
       searchPlaceholder: root.searchPlaceholder
       searchWidth: Widget.textPx(240)
-      count: root._soon || (root.sections.length > 0 && !root._narrowed) ? -1 : root.count
+      count: root.sections.length > 0 && !root._narrowed ? -1 : root.count
       total: root.total
       countWithFilters: true
-      // The first line's width: tabs, search, tail, Save and Discard while dirty, and the gaps between (on a coming-soon tab the tabs, Save and Discard)
-      wrapAt: root.leadSize.width + (root.tabModel.length > 0 ? tabs.implicitWidth : jumps.visible ? jumps.implicitWidth : 0) + (root._soon ? Widget.spacing * 2 : bar.searchWidth + trailingRow.implicitWidth + Widget.spacing * 3) + (root.dirty ? actions.implicitWidth + (root._soon ? 0 : Widget.spacing) : 0)
+      // The first line's width: the page's bar, search, tail, Save and Discard while dirty, and the gaps between
+      wrapAt: root.leadSize.width + (jumps.visible ? jumps.implicitWidth : 0) + bar.searchWidth + trailingRow.implicitWidth + Widget.spacing * 3 + (root.dirty ? actions.implicitWidth + Widget.spacing : 0)
       onSearchEdited: {
         root.searchText = bar.searchText;
         root.searchEdited();
@@ -510,18 +501,9 @@ Item {
           Layout.preferredWidth: root.leadSize.width
           Layout.preferredHeight: Widget.height
         },
-        StyledTabBar {
-          id: tabs
-          visible: root.tabModel.length > 0
-          Layout.fillWidth: false
-          tabs: root.tabModel
-          tags: root.tabInfo.map(info => info.comingSoon ? I18n.tr("Soon") : "")
-          currentIndex: root.tabIndex
-          onTabClicked: index => root.tabClicked(index)
-        },
         JumpStrip {
           id: jumps
-          visible: root.tabModel.length === 0 && root.leadSize.width === 0 && root.sections.length > 0
+          visible: root.leadSize.width === 0 && root.sections.length > 0
           items: root.sections.map(section => ({
                 "id": section.id,
                 "label": section.title
@@ -533,7 +515,6 @@ Item {
       trailing: [
         RowLayout {
           id: trailingRow
-          visible: !root._soon
           spacing: Widget.spacing
 
           StyledComboEntry {
@@ -572,7 +553,7 @@ Item {
 
       filters: [
         Repeater {
-          model: root._soon ? [] : root.filterChips
+          model: root.filterChips
 
           ToggleChip {
             id: chip
@@ -602,7 +583,7 @@ Item {
       MotionListView {
         id: list
         anchors.fill: parent
-        visible: !root._soon && root.count > 0
+        visible: root.count > 0
         clip: true
         // Each row keeps a focus ring's width free around its tiles
         spacing: Style.cardGap - 2 * Style.focusWidth
@@ -622,11 +603,11 @@ Item {
       }
 
       PaneEmptyState {
-        visible: root._soon || root.count === 0
-        icon: root._soon ? "hourglass_empty" : root.emptyIcon
-        text: root._soon ? (root.tabInfo[root.tabIndex]?.description ?? "") : root.emptyText
-        hint: root._soon ? "" : root.emptyHint
-        actionText: root._soon ? "" : root.emptyActionText
+        visible: root.count === 0
+        icon: root.emptyIcon
+        text: root.emptyText
+        hint: root.emptyHint
+        actionText: root.emptyActionText
         onTriggered: root.emptyTriggered()
       }
     }

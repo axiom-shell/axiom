@@ -800,8 +800,8 @@ TestCase {
     compare(dots.length, 7, "one per option and per group label");
     tryVerify(() => dots.filter(d => d.visible).length === 2);
     const options = optionsOf(bar);
-    const shown = dots.filter(d => d.visible).map(d => d.parent.role !== undefined ? d.parent.parent : d.parent);
-    verify(shown.includes(options[4].contentItem), "on option E");
+    const shown = dots.filter(d => d.visible).map(d => d.parent.parent);
+    verify(shown.includes(options[4]), "on option E");
     verify(shown.includes(cellOf(bar, "Two")), "on label Two");
     verify(!shown.includes(cellOf(bar, "One")), "not on label One");
   }
