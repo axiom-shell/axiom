@@ -25,7 +25,8 @@ import qs.services.ui
 //
 // Drops, moves and resizes are worked out first as a plan (planAdd,
 // planMove, planResize), which the canvas shows while dragging and
-// applyPlan() makes: a module put onto others pushes them along `pushDir`.
+// applyPlan() makes; a drop or move past an edge menu's own edge is refused
+// (`_withinEdge`): a module put onto others pushes them along `pushDir`.
 // Several modules selected together (`group`) move as one (planMoveGroup,
 // GridPlacement.pushGroup; the drag's `module-move` payload carries the
 // group), nudge with the arrows and go with removeSelection.
@@ -64,7 +65,8 @@ QtObject {
   property bool guidesOnBounds: root.area !== null
   // An edge menu's screen around its grid (GridPlacement.screenBox) and
   // its edge: the screen along the edge is what its modules are centred
-  // on (guideFrame). null for a page or a submenu
+  // on (guideFrame), and what a drop or move may not pass (`_withinEdge`).
+  // null for a page or a submenu
   property var screenBox: null
   property string edge: ""
   // How many of this grid's units make one of a card's quarters (2 on a
@@ -305,6 +307,15 @@ QtObject {
     return GridPlacement.coverWithin(others.concat(places), root.maxBounds.cols, root.maxBounds.rows);
   }
 
+  // Whether `places` keep off the far side of an edge menu's own `edge`
+  // (GridPlacement.withinEdge, against how far the modules reach now): a drop
+  // or move past it is refused (a menu always sits against its edge); a
+  // resize past it is not, and the canvas's screen follows the real menu
+  // across its edge (MenuTarget)
+  function _withinEdge(places) {
+    return GridPlacement.withinEdge(places, root.edge, GridPlacement.bounds(root._modules()));
+  }
+
   function _placesOf(modules) {
     return (modules ?? []).map(module => module?.place ?? null);
   }
@@ -316,7 +327,7 @@ QtObject {
   // one's), place (where it lands), places (every module's place after,
   // a new one last; null when invalid), valid, noop (nothing changes) }
   function _plan(kind, index, type, place, places) {
-    if (places && !root._withinMax(places))
+    if (places && (!root._withinMax(places) || (kind !== "resize" && !root._withinEdge(places))))
       places = null;
     return {
       "kind": kind,

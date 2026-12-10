@@ -355,6 +355,29 @@ TestCase {
     verify(GridPlacement.coverWithin([null, reach[0], null], 4, 4), "nulls skipped");
   }
 
+  function test_within_edge() {
+    const bounds = {
+      "cols": 8,
+      "rows": 4
+    };
+    verify(GridPlacement.withinEdge([at(0, 0, 1, 1).place], "top", bounds), "top: y 0");
+    verify(!GridPlacement.withinEdge([at(0, -1, 1, 1).place], "top", bounds), "top: y -1");
+    verify(GridPlacement.withinEdge([at(-3, 0, 1, 1).place], "top", bounds), "top: along the edge");
+    verify(!GridPlacement.withinEdge([at(-1, 0, 1, 1).place], "left", bounds), "left: x -1");
+    verify(GridPlacement.withinEdge([at(0, -2, 1, 1).place], "left", bounds), "left: along the edge");
+    verify(GridPlacement.withinEdge([at(0, 3, 1, 1).place], "bottom", bounds), "bottom: y + h = 4");
+    verify(!GridPlacement.withinEdge([at(0, 4, 1, 1).place], "bottom", bounds), "bottom: y + h = 5");
+    verify(GridPlacement.withinEdge([at(0, -1, 1, 1).place], "bottom", bounds), "bottom: the far side");
+    verify(GridPlacement.withinEdge([at(7, 0, 1, 1).place], "right", bounds), "right: x + w = 8");
+    verify(!GridPlacement.withinEdge([at(8, 0, 1, 1).place], "right", bounds), "right: x + w = 9");
+    verify(GridPlacement.withinEdge([at(20, -5, 1, 1).place], "", bounds), "no edge");
+    verify(GridPlacement.withinEdge([at(0, 9, 1, 1).place], "bottom", {
+      "cols": 0,
+      "rows": 0
+    }), "nothing placed yet");
+    verify(GridPlacement.withinEdge([null, at(0, 0, 1, 1).place], "top", bounds), "nulls skipped");
+  }
+
   function test_normalize_block_move() {
     // Two layers' elements moved together by (5, 3) and normalized as one list come back as they were
     const base = [at(0, 0, 4, 4), at(6, 2, 2, 2)];
@@ -1265,6 +1288,55 @@ TestCase {
       "w": 10,
       "h": 6
     }, "the modules' bounds past it");
+  }
+
+  function test_with_across() {
+    const held = {
+      "x": 2,
+      "y": 0.5,
+      "w": 6,
+      "h": 3.5
+    };
+    const live = {
+      "x": -1,
+      "y": -0.5,
+      "w": 6,
+      "h": 3.5
+    };
+    const down = {
+      "x": 2,
+      "y": -0.5,
+      "w": 6,
+      "h": 3.5
+    };
+    const side = {
+      "x": -1,
+      "y": 0.5,
+      "w": 6,
+      "h": 3.5
+    };
+    compare(GridPlacement.withAcross(held, "top", live), down, "top: held along, live across");
+    compare(GridPlacement.withAcross(held, "bottom", live), down, "bottom");
+    compare(GridPlacement.withAcross(held, "left", live), side, "left");
+    compare(GridPlacement.withAcross(held, "right", live), side, "right");
+    compare(GridPlacement.withAcross(held, "", live), held, "no edge");
+    compare(held, {
+      "x": 2,
+      "y": 0.5,
+      "w": 6,
+      "h": 3.5
+    }, "held is not changed");
+    const screen = GridPlacement.screenBox(1920, 1080, 300, {
+      "cols": 4,
+      "rows": 2
+    }, "bottom", 100, 8, 20);
+    const start = GridPlacement.screenBox(1920, 1080, 300, {
+      "cols": 4,
+      "rows": 1
+    }, "bottom", 100, 8, 20);
+    compare(GridPlacement.withAcross(start, "bottom", screen).y, screen.y);
+    compare(GridPlacement.withAcross(start, "bottom", screen).x, start.x);
+    verify(start.y !== screen.y, "the held one is a row off");
   }
 
   function test_layout_screen_box() {

@@ -118,10 +118,10 @@ EditTarget {
     ];
   }
   // The wallpaper, the bars (its own edge's band too) and the other menus hold
-  // where the history began (fitBox), free or edge; an edge menu's dashed
-  // screen edge and the tint past it (screenBox) follow the real menu: its
-  // "Opens here"
-  backdropBox: !root.menu ? null : root.free ? (root.screen ? root.fitBox : null) : root.editor.screenBox ? root.fitBox : null
+  // where the history began (fitBox), free or edge; an edge menu's follow the
+  // real menu across its edge (its live screenBox: GridPlacement.withAcross),
+  // and its dashed screen edge and the tint past it (screenBox) follow it both ways
+  backdropBox: !root.menu ? null : root.free ? (root.screen ? root.fitBox : null) : root.editor.screenBox ? GridPlacement.withAcross(root.fitBox, root.edge, root.editor.screenBox) : null
   backdrop: Component {
     ScreenBackground {
       anchors.fill: parent

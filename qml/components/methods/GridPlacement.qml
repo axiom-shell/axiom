@@ -566,6 +566,18 @@ QtObject {
     return !box || (box.w <= cols && box.h <= rows);
   }
 
+  // Whether `places` (nulls skipped) stay on an edge menu's side of its own
+  // `edge` ("top" | "bottom" | "left" | "right") for a grid reaching
+  // `bounds` (from bounds): nothing above row 0 (top), left of column 0
+  // (left), below `bounds.rows` (bottom) or right of `bounds.cols` (right),
+  // where the real menu would move across its edge. True with no edge ("")
+  // or nothing placed yet (`bounds` 0 × 0)
+  function withinEdge(places, edge, bounds) {
+    if (!edge || (bounds.cols === 0 && bounds.rows === 0))
+      return true;
+    return (places ?? []).every(p => !p || (edge === "top" ? p.y >= 0 : edge === "left" ? p.x >= 0 : edge === "bottom" ? p.y + p.h <= bounds.rows : p.x + p.w <= bounds.cols));
+  }
+
   // The first free w × h spot in reading order inside a `cols` × `rows`
   // grid (a lock screen's), else null
   function firstFreeIn(modules, w, h, cols, rows) {
@@ -1197,6 +1209,20 @@ QtObject {
     return Object.assign({}, box, {
       "x": box.x - shift.x,
       "y": box.y - shift.y
+    });
+  }
+
+  // A box ({ x, y, w, h } in units) moved across `edge` ("top" | "bottom" |
+  // "left" | "right") to where `live` sits across it, kept where it is
+  // along it: an edge menu's held screen put across its edge where the real
+  // menu's live one is (screenBox). With no edge, `box` as is
+  function withAcross(box, edge, live) {
+    if (!edge)
+      return box;
+    return Object.assign({}, box, edge === "left" || edge === "right" ? {
+      "x": live.x
+    } : {
+      "y": live.y
     });
   }
 
