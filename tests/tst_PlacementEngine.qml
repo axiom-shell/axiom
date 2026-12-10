@@ -74,6 +74,62 @@ TestCase {
     compare(free.rules.slide, "detachedOnce");
   }
 
+  // A free menu's request reaches FreeMenuPlace: its opener's edge is its slide edge, its spot, cursor and point put the box there; `frame` is answered for an edge popout and null for a free menu
+  function test_free_menu_request() {
+    const input = Fixtures.userBar4Solve();
+    const solveFree = extra => PlacementEngine.solve(Object.assign({}, input, {
+        "request": Object.assign({}, input.request, {
+          "surface": "freeMenu",
+          "edgeName": "",
+          "content": {
+            "length": 300,
+            "depth": 200
+          }
+        }, extra)
+      }));
+    const centred = solveFree({});
+    compare(centred.frame, null);
+    verify(PlacementEngine.solve(input).frame !== null, "an edge popout's frame");
+    const opened = solveFree({
+      "opener": {
+        "x": 600,
+        "y": 0,
+        "width": 40,
+        "height": 30,
+        "edgeName": "bottom"
+      }
+    });
+    compare(opened.slideEdge.edgeName, "bottom");
+    compare(opened.box.x, 470);
+    const spot = solveFree({
+      "spot": {
+        "x": 600,
+        "y": 400
+      }
+    });
+    compare(spot.box.x, 600);
+    compare(spot.box.y, 400);
+    const cursor = solveFree({
+      "anchor": {
+        "kind": "cursor"
+      },
+      "cursor": {
+        "x": 700,
+        "y": 500
+      }
+    });
+    compare(cursor.box.x, 550);
+    compare(cursor.box.y, 400);
+    const point = solveFree({
+      "anchor": {
+        "kind": "point",
+        "x": 100,
+        "y": 100
+      }
+    });
+    verify(point.box.x + point.box.width > centred.box.x + centred.box.width, "a point at the far corner moves the box");
+  }
+
   // A footprint is placed from the layer's own origin where it is known (its window's origin plus where the surface lies in it), else where the model puts the window, flagged
   function test_known_origin_places_the_footprint() {
     const input = Fixtures.userBar4Solve();

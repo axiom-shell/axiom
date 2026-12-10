@@ -1076,8 +1076,7 @@
   },
   "qml/components/methods/placement/FreeMenuPlace.qml": {
     "short-params": [
-      "place:p",
-      "spot:p"
+      "place:p"
     ],
     "unit-suffix": [
       "place:/ 100",

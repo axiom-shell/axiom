@@ -4,7 +4,6 @@ import Quickshell
 
 import qs.config
 import qs.components.methods
-import qs.components.methods.placement
 import qs.components.methods.menu
 import qs.services.core
 
@@ -31,7 +30,7 @@ Singleton {
   readonly property var openMenus: root._parse(_run.open)
   readonly property var pinnedMenus: root._parse(_run.pinned)
   // { id: { screen, x, y } } for each popped-out menu: its box's top-left
-  // on its screen as it popped out (FreeMenuPlace.spot's popOut)
+  // on its screen as it popped out (MenuHosting.spot's popOut)
   readonly property var poppedOut: root._parseObject(_run.poppedOut)
 
   // What opened each menu (a bar button), which keeps a floating menu open
@@ -146,9 +145,9 @@ Singleton {
 
   // Where each free menu was dragged to, for this login session: { id:
   // { screen, x, y (its box's top-left in px on that screen), anchor (the
-  // freeAnchor it was dragged from, FreeMenuPlace.anchorKey) } }. A bind,
+  // freeAnchor it was dragged from, MenuHosting.anchorKey) } }. A bind,
   // IPC or a pin reopening opens it there instead of at its freeAnchor
-  // (FreeMenuPlace.spot), until its freeAnchor changes, its screen goes,
+  // (MenuHosting.spot), until its freeAnchor changes, its screen goes,
   // or it's reset. Kept in $XDG_RUNTIME_DIR (StateManager's session
   // handler): through qs reloads and restarts, gone at logout; never in
   // config.
@@ -169,7 +168,7 @@ Singleton {
       "screen": spot.screen,
       "x": Math.round(spot.x),
       "y": Math.round(spot.y),
-      "anchor": FreeMenuPlace.anchorKey(menu.freeAnchor)
+      "anchor": MenuHosting.anchorKey(menu.freeAnchor)
     }));
   }
 

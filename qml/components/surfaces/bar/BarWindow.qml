@@ -180,7 +180,7 @@ PanelWindow {
 
   Component.onCompleted: {
     SurfaceManager.registerGrabPartner(root, root.screen?.name);
-    ScreenEdgeManager.registerBar(root);
+    ScreenEdgeManager.setBarWindow(root, root);
     BarRevealManager.register(root.barConfig.id);
     BarRevealManager.setCovered(root.barConfig.id, root.covered);
     BarRevealManager.hold(root.barConfig.id, "editor", root._editorHeld);
@@ -190,7 +190,7 @@ PanelWindow {
   onScreenChanged: SurfaceManager.registerGrabPartner(root, root.screen?.name)
   Component.onDestruction: {
     SurfaceManager.unregisterGrabPartner(root);
-    ScreenEdgeManager.unregisterBar(root);
+    ScreenEdgeManager.dropBarWindow(root);
     BarRevealManager.forget(root.barConfig.id);
   }
 

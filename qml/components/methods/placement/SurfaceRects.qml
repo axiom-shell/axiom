@@ -4,7 +4,7 @@ import qs.components.methods
 import qs.components.methods.chrome
 
 // The rects a surface takes on the screen (pure): its window's exclusion
-// rule (exclusionRuleOf), box (surfaceRectOf, a free menu's freeMenuBoxOf),
+// rule (exclusionRuleOf), box (surfaceRectOf, a free menu's freeMenuPlaceOf),
 // window (surfaceWindowOf) and footprint, and where a box sliding in draws
 // itself and where its window does (overBarsSplitOf, its line from
 // overBarsAtFrameLine and overBarsAtDock), PlacementEngine.overBarsOf's
@@ -106,13 +106,12 @@ QtObject {
     return edge.reserved + edge.menuZone + input.dockZone[edgeName] + edge.foreign;
   }
 
-  // A free menu's box `{ x, y, width, height }` (null without content):
-  // FreeMenuPlace's, centred in the work area, kept clear on each side of
-  // the work area's edge and of its edge's bars line plus the gap (the
-  // farther inner side of any shown bar, or the edge's frame line where that
-  // lies farther: a bar reserving nothing, or a solid one the border covers,
-  // is kept clear of too). `input`: request, model, env
-  function freeMenuBoxOf(input) {
+  // A free menu's place `{ box: { x, y, width, height }, slideEdge }` (null
+  // without content): FreeMenuPlace's for its request, kept clear of the work
+  // area's edge and of each edge's bars line plus the gap (the farther of a
+  // shown bar's inner side and the frame line, so a bar reserving nothing is
+  // kept clear of too). `input`: request, model, env
+  function freeMenuPlaceOf(input) {
     const {
       request,
       model,
@@ -146,17 +145,22 @@ QtObject {
         "right": inset("right")
       },
       "box": box,
-      "opener": null,
-      "anchor": {
-        "at": "centre"
-      },
-      "cursor": null,
-      "spot": null
+      "opener": request.opener ? Object.assign({}, request.opener, {
+        "edge": request.opener.edgeName
+      }) : null,
+      "anchor": Object.assign({}, request.anchor, {
+        "at": request.anchor?.kind
+      }),
+      "cursor": request.cursor,
+      "spot": request.spot
     });
-    return Object.assign({
-      "x": place.x,
-      "y": place.y
-    }, box);
+    return {
+      "box": Object.assign({
+        "x": place.x,
+        "y": place.y
+      }, box),
+      "slideEdge": place.slideEdge
+    };
   }
 
   /**

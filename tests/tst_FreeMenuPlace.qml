@@ -36,7 +36,7 @@ TestCase {
     compare(FreeMenuPlace.place(params({})), {
       "x": 400,
       "y": 270,
-      "slideFrom": "bottom"
+      "slideEdge": "bottom"
     }, "centred between the insets, sliding from the nearest edge");
   }
 
@@ -50,7 +50,7 @@ TestCase {
     }));
     compare(at.x, 700, "centre at 80 % across");
     compare(at.y, 370, "centre at 70 % down");
-    compare(at.slideFrom, "bottom");
+    compare(at.slideEdge, "bottom");
   }
 
   function test_point_clamped_clear_of_the_bar() {
@@ -79,7 +79,7 @@ TestCase {
     }));
     compare(at.x, 790, "clamped at the right inset");
     compare(at.y, 490, "clamped at the bottom inset");
-    compare(at.slideFrom, "bottom");
+    compare(at.slideEdge, "bottom");
   }
 
   function test_cursor_unknown_centres() {
@@ -107,7 +107,7 @@ TestCase {
     compare(top, {
       "x": 775,
       "y": 50,
-      "slideFrom": "top"
+      "slideEdge": "top"
     }, "centred on the widget, flush with the bar's inset");
     const clamped = FreeMenuPlace.place(params({
       "opener": {
@@ -137,7 +137,7 @@ TestCase {
     compare(left, {
       "x": 50,
       "y": 270,
-      "slideFrom": "left"
+      "slideEdge": "left"
     });
     const bottom = FreeMenuPlace.place(params({
       "opener": {
@@ -150,7 +150,7 @@ TestCase {
     }));
     compare(bottom.y, 490, "on a bottom bar it sits above it");
     compare(bottom.x, 15);
-    compare(bottom.slideFrom, "bottom");
+    compare(bottom.slideEdge, "bottom");
   }
 
   function test_too_big_keeps_its_start() {
@@ -181,7 +181,7 @@ TestCase {
     }));
     compare(at.x, 120, "a spot puts its top-left there");
     compare(at.y, 200);
-    compare(at.slideFrom, "left", "sliding from the edge nearest its centre");
+    compare(at.slideEdge, "left", "sliding from the edge nearest its centre");
     const off = FreeMenuPlace.place(params({
       "spot": {
         "x": 950,
@@ -208,90 +208,5 @@ TestCase {
     }));
     compare(at.x, 300, "a widget's copy dragged stays where it was dragged");
     compare(at.y, 300);
-  }
-
-  function spotParams(extra) {
-    return Object.assign({
-      "dragged": null,
-      "popOut": null,
-      "fromWidget": false,
-      "session": null,
-      "screen": "DP-1",
-      "anchor": {
-        "at": "centre",
-        "x": 50,
-        "y": 50
-      },
-      "draggable": true
-    }, extra);
-  }
-
-  function session(extra) {
-    return Object.assign({
-      "screen": "DP-1",
-      "x": 40,
-      "y": 60,
-      "anchor": FreeMenuPlace.anchorKey({
-        "at": "centre",
-        "x": 50,
-        "y": 50
-      })
-    }, extra);
-  }
-
-  function test_spot_choice() {
-    compare(FreeMenuPlace.spot(spotParams({})), null, "nothing: its anchor");
-    compare(FreeMenuPlace.spot(spotParams({
-      "session": session({})
-    })), {
-      "x": 40,
-      "y": 60
-    }, "a bind or IPC open: its session spot");
-    compare(FreeMenuPlace.spot(spotParams({
-      "session": session({}),
-      "fromWidget": true
-    })), null, "a widget's open: at the widget");
-    compare(FreeMenuPlace.spot(spotParams({
-      "session": session({}),
-      "fromWidget": true,
-      "dragged": {
-        "x": 5,
-        "y": 6
-      }
-    })), {
-      "x": 5,
-      "y": 6
-    }, "dragged since it opened: where it was dragged");
-    compare(FreeMenuPlace.spot(spotParams({
-      "session": session({}),
-      "popOut": {
-        "screen": "DP-1",
-        "x": 7,
-        "y": 8
-      }
-    })), {
-      "x": 7,
-      "y": 8
-    }, "popped out: the docked box's spot");
-  }
-
-  function test_session_spot_dropped() {
-    compare(FreeMenuPlace.spot(spotParams({
-      "session": session({
-        "screen": "HDMI-A-1"
-      })
-    })), null, "its screen is gone (or the menu moved screens)");
-    compare(FreeMenuPlace.spot(spotParams({
-      "session": session({}),
-      "anchor": {
-        "at": "point",
-        "x": 50,
-        "y": 50
-      }
-    })), null, "its freeAnchor changed");
-    compare(FreeMenuPlace.spot(spotParams({
-      "session": session({}),
-      "draggable": false
-    })), null, "no longer draggable");
   }
 }

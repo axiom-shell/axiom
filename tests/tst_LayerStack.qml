@@ -93,10 +93,13 @@ TestCase {
     const menu = order("menu");
     for (const ns of ["blur-backing", "shadows"])
       verify(order(ns) > menu, "over " + ns);
-    // Every popout on Top draws over it (one opening over it closes it,
-    // or it gives way, pinned: PopoutManager; meanwhile, as its box
-    // slides away, the popout is on top)
-    for (const ns of ["dock", "popout", "edge-popout", "dock-preview", "osd"])
+    // It is on the edge menus' own layer, over the dock because Overlay is
+    // over Top; -8 maps it before the -10 group, so every popout on Overlay
+    // still draws over it (one opening over it closes it, or it gives way,
+    // pinned: PopoutManager; meanwhile, as its box slides away, the popout
+    // is on top)
+    compare(LayerStack.layers.find(l => l.namespace === "menu").layer, LayerStack.layers.find(l => l.namespace === "edge-popout").layer);
+    for (const ns of ["popout", "edge-popout", "dock-preview", "osd"])
       verify(menu > order(ns), "under " + ns);
     verify(LayerStack.blurChrome.includes("menu"));
     verify(![].concat(LayerStack.blurSurfaces, LayerStack.blurBackdrops).includes("menu"), "never blurred whole");
@@ -133,7 +136,7 @@ TestCase {
   // Held windows opening and closing, and a window on the Overlay layer
   // mapping, never put a Top window out of place
   function test_runtime_keeps_top() {
-    const held = ["backdrop", "overlay", "blur-backing", "menu", "edge-menu"];
+    const held = ["backdrop", "overlay", "blur-backing", "edge-menu"];
     const entries = [];
     let seq = 1;
     for (const ns of held.concat(["bar", "border", "dock"]))

@@ -5,7 +5,8 @@ import QtQuick
 // screen: whether a drag is kept (keepsDrag), whether a header drag moves
 // the box (canDrag), how its claim ranks (ranksPinned), the screen it
 // opens on and shows on (openedOn, shownOn), the hosts it has loaded
-// (hosts) and what MenuManager.open does with a request (openAction).
+// (hosts), what MenuManager.open does with a request (openAction), the
+// spot a free menu takes (spot) and its anchor's key (anchorKey).
 // Pure: the host passes the menu's state.
 QtObject {
   id: root
@@ -15,6 +16,48 @@ QtObject {
   // opened, nor a popped-out edge menu (its drag is for the moment)
   function keepsDrag(p) {
     return !!p.free && !p.poppedOut && !p.fromWidget;
+  }
+
+  // The spot its box takes over its anchor (FreeMenuPlace.place's `spot`): { x, y },
+  // its top-left in px on its screen, or null (opener or anchor). `params`:
+  //   dragged      where it was dragged to since it opened, or null
+  //   popOut       the docked box's spot it popped out at
+  //                (MenuManager.poppedOut: { screen, x, y }), or null
+  //   fromWidget   opened by a bar widget (its popout, a Button)
+  //   session      its session spot (MenuManager.positions:
+  //                { screen, x, y, anchor }), or null
+  //   screen       its screen's name
+  //   anchor       its freeAnchor
+  //   draggable    its `draggable`
+  // A drag wins, then a pop-out. Opened by a widget it goes to the
+  // widget. Else its session spot, while it's draggable, on its screen
+  // (dropped once that screen is gone or the menu moved) and its anchor
+  // is still the one it was dragged from (a changed freeAnchor drops it).
+  function spot(params) {
+    if (params.dragged)
+      return {
+        "x": params.dragged.x,
+        "y": params.dragged.y
+      };
+    if (params.popOut && params.popOut.screen === params.screen)
+      return {
+        "x": params.popOut.x,
+        "y": params.popOut.y
+      };
+    if (params.fromWidget)
+      return null;
+    const session = params.session ?? null;
+    if (!session || !params.draggable || session.screen !== params.screen || session.anchor !== root.anchorKey(params.anchor))
+      return null;
+    return {
+      "x": session.x,
+      "y": session.y
+    };
+  }
+
+  // A freeAnchor as a session spot keeps it (spot's `anchor` check)
+  function anchorKey(anchor) {
+    return JSON.stringify(anchor ?? null);
   }
 
   // Whether an open menu's box moves when dragged by its header: a free
