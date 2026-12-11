@@ -1068,9 +1068,9 @@ if ((!packaged)); then
   # axiom's, whose Exec names the binary, goes; another program's stays
   retired_entry="$apps_dir/axiom-customwidgets.desktop"
   if [[ -f "$retired_entry" ]]; then
-    retired_exec=$(sed -n 's/^Exec=//p' "$retired_entry" | head -n1)
-    retired_exec=${retired_exec%% *}
-    if [[ "${retired_exec##*/}" == "axiom" ]]; then
+    exec_line=$(sed -n 's/^Exec=//p' "$retired_entry" | head -n1)
+    retired_exec=${exec_line%% *}
+    if [[ "${retired_exec##*/}" == axiom || "$exec_line" == "$AXIOM_BIN "* ]]; then
       run rm -f -- "$retired_entry"
       ((dry_run)) || ok "Removed the retired desktop entry $retired_entry"
     fi

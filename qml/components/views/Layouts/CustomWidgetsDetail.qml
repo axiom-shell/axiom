@@ -11,8 +11,9 @@ import qs.components.views.base
 // the grid its Bar and Module tabs draw on).
 EntryDetail {
   id: root
-  // The tab names, in the editor's tab order
+  // The page's grid, which the Bar and Module tabs draw on
   required property var grid
+  // The tab names, in the editor's tab order
   readonly property var tabNames: [I18n.tr("Data"), I18n.tr("Bar"), I18n.tr("Module"), I18n.tr("Help")]
 
   title: CustomWidgetsManager.editor.selected?.name || CustomWidgetsManager.editor.selected?.id || ""

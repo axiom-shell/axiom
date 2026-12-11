@@ -342,9 +342,10 @@ QtObject {
         root.layoutsPage.openInspector("bar");
     } else if (page === "Layouts" && target === "widgets") {
       root.layoutsPage.selectHomeTab(root._linkTargets.widgets.tab);
-      if (link.split(":")[2]) {
+      const id = link.split(":")[2] ?? "";
+      if (id !== "") {
         CustomWidgetsManager.editor.ensureLoaded();
-        CustomWidgetsManager.page.openDetail(link.split(":")[2], null);
+        CustomWidgetsManager.page.openDetail(id, null);
       }
     } else if (page === "Layouts" && target !== "") {
       root.loadLayouts();

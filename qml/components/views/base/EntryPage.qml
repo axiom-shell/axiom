@@ -13,10 +13,10 @@ import qs.components.reusable
 // `options` a group) and its sheets as children (over both), and sets the
 // frame's size; it reads the built home (`home`, for a sheet's anchor),
 // detail (null while unbuilt) and the shown leaf (`tabId`). One tab shows no
-// bar; with more the page draws its own StyledTabBar over the shown home's reserved first line (EntryHome's
-// `leadSize`, `leadTop`, `leadRect`), never reparented: it takes the home loader's
-// entrance (`opacity`, `riseOffset`), so it holds still across a switch of
-// tab. A coming-soon tab shows the bar and a ComingSoon, nothing else.
+// bar; with more the page draws its own StyledTabBar over the shown home's
+// reserved first line (EntryHome's `leadSize`, `leadTop`, `leadRect`), never
+// reparented: it takes the home loader's entrance (`opacity`, `riseOffset`),
+// so it holds still across a switch of tab. A coming-soon tab shows the bar and a ComingSoon, nothing else.
 // `page` holds the tab shown (`homeTab`, `lastTabs`); each leaf's own `page`
 // holds its home's and detail's state.
 Item {

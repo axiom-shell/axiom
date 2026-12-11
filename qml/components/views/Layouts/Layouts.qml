@@ -14,34 +14,33 @@ import qs.components.views.base
 // its flow to the detail are EntryPage's). Its tabs are Layouts {Mine, Other
 // configs} and Widgets {Mine, Other configs, Community}; the Other configs and
 // Community leaves are coming soon (OverlayManager.layoutsPage holds the tab
-// shown). Layouts > Mine is described below. Widgets > Mine is the custom
+// shown). Widgets › Mine is the custom
 // widgets (CustomWidgetsHome's tiles, CustomWidgetsDetail's Data, Bar, Module
 // and Help tabs; their state is CustomWidgetsManager.page, their draft
 // CustomWidgetsManager.editor): its New sheet (NewWidgetSheet, under + New) and
 // help sheet are this page's children and show only while that leaf does (the
 // sheet key outlives a leaf switch), and the widgets' previews and samples run
 // only while it shows (`editor.pageShown`).
-// Layouts > Mine's home is the layouts as tiles
-// in five sections that fold (EditsManager.layoutSectionOpen: Overlay pages,
-// Bars, Menus, Screens, Tool pages), an empty one saying so, each page, bar,
-// menu and screen tile previewing its layout as a schematic, a tool page a
-// short card, pages and menus dragged to reorder within their section, a
-// tile's menu to duplicate, remove or hide it and a + on Overlay pages, Bars and
-// Menus to add one. An entry's id is "page:<view id>", "bar:<bar id>", "menu:<menu id>", "desktop",
-// "lockscreen" or "greeter" (OverlayManager.editEntryId). The open entry is
-// the editor's selection; its detail is its canvas, unboxed under the
-// detail's header (which holds the count, ⓘ, undo/redo, the entry's settings,
-// Show on screen, Add module and the Desktop's Monitor button, whose choice
-// drops from it: DesktopMonitorForm), with its sheets over it (the module's
-// settings, the entry's own, TargetSettings, and the module library:
-// LayoutsEditorLayout; a bar's detail is its board over docked columns,
-// BarBoardLayout, with its settings in a sheet), and it closes when
+// Layouts › Mine's home is the layouts as tiles in five sections that fold
+// (EditsManager.layoutSectionOpen: Overlay pages, Bars, Menus, Screens, Tool
+// pages), an empty one saying so, each page, bar, menu and screen tile
+// previewing its layout as a schematic, a tool page a short card, pages and
+// menus dragged to reorder within their section, a tile's menu to duplicate,
+// remove or hide it and a + on Overlay pages, Bars and Menus to add one. An
+// entry's id is "page:<view id>", "bar:<bar id>", "menu:<menu id>",
+// "desktop", "lockscreen" or "greeter" (OverlayManager.editEntryId). The open
+// entry is the editor's selection; its detail is its canvas, unboxed under
+// the detail's header (which holds the count, ⓘ, undo/redo, the entry's
+// settings, Show on screen, Add module and the Desktop's Monitor button,
+// whose choice drops from it: DesktopMonitorForm), with its sheets over it
+// (the module's settings, the entry's own, TargetSettings, and the module
+// library: LayoutsEditorLayout; a bar's detail is its board over docked
+// columns, BarBoardLayout, with its settings in a sheet), and it closes when
 // the selection names nothing (a discarded new page, the last menu gone, a
 // lock or login screen no longer editable). Where the page was is
-// OverlayManager.layoutsPage.
-// Edits go through OverlayManager's (pages and menus), DesktopManager's,
-// LockManager's and GreeterManager's drafts until saved; a menu's and the
-// desktop's show live on screen.
+// OverlayManager.layoutsPage. Edits go through OverlayManager's (pages and
+// menus), DesktopManager's, LockManager's and GreeterManager's drafts until
+// saved; a menu's and the desktop's show live on screen.
 BaseView {
   id: root
 
