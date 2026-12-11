@@ -203,7 +203,7 @@ TestCase {
   }
 
   function box(sheet) {
-    return harness.findAll(sheet, it => it.scroll !== undefined && it.header !== undefined)[0];
+    return harness.cardOf(sheet);
   }
 
   function buttons(sheet) {

@@ -81,4 +81,10 @@ QtObject {
     }
     return problems;
   }
+
+  // The InspectorCard under `item`: the first item, itself included, with a
+  // `scroll` and a `header`, or null
+  function cardOf(item) {
+    return root.findAll(item, it => it.scroll !== undefined && it.header !== undefined)[0] ?? null;
+  }
 }
