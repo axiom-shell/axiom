@@ -1451,6 +1451,24 @@ TestCase {
     verify(area.implicitHeight > before, "and takes room");
   }
 
+  // A status line adds its height and one gap: with none showing, the gap the column puts after the status box is taken back
+  function test_work_area_status_line_adds_one_gap() {
+    harness.configure({});
+    const area = createTemporaryObject(workAreaComp, root, {
+      "width": 400,
+      "height": 300
+    });
+    waitForRendering(area);
+    const work = find(area, it => it.objectName === "work", [])[0];
+    const child = find(area, it => it.objectName === "statusChild", [])[0];
+    verify(work && child);
+    const top = () => work.mapToItem(area, 0, 0).y;
+    const before = top();
+    child.visible = true;
+    waitForRendering(area);
+    fuzzyCompare(top() - before, child.height + Widget.spacing, 0.5, "showing the status adds its line and one gap: with none, the gap was taken back");
+  }
+
   // `statusLines`: the status rows take that many caption lines, shown or not:
   // the well doesn't move as a row shows
   function test_work_area_status_lines_hold_the_well_still() {
@@ -1472,7 +1490,7 @@ TestCase {
     waitForRendering(area);
     compare(place(), hidden, "the well stays put as the row shows");
     verify(child.mapToItem(box, 0, 0).y + child.height <= box.height + 0.5, "the row sits whole in the room");
-    compare(box.height, metrics.lineSpacing, "one line of room");
+    compare(box.height, Math.ceil(metrics.lineSpacing), "one line of room");
   }
 
   // `statusRoom` set above the lines' default (one row of buttons): the room

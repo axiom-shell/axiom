@@ -38,9 +38,9 @@ Surface {
   // text), so the well never moves as they come and go (as
   // PreviewTile.captionLines). 0: they take what they need
   property int statusLines: 0
-  // That room's height, px: `statusLines` caption lines; a host whose rows
-  // aren't text lines sets it
-  property real statusRoom: root.statusLines * statusMetrics.lineSpacing + (root.statusLines - 1) * Widget.spacing / 2
+  // That room's height, px: `statusLines` caption lines (each line a whole
+  // pixel tall, as a Text lays it); a host whose rows aren't text lines sets it
+  property real statusRoom: root.statusLines * Math.ceil(statusMetrics.lineSpacing) + (root.statusLines - 1) * Widget.spacing / 2
   default property alias content: well.data
 
   signal save
@@ -104,12 +104,11 @@ Surface {
       ]
     }
 
-    // Never hidden (its status children would read hidden and it would stay so): with nothing showing, a negative margin takes back the gap the column puts after it
+    // Never hidden (its status children would read hidden and it would stay so)
     Item {
       id: statusBox
       Layout.fillWidth: true
       Layout.preferredHeight: root.statusLines > 0 ? root.statusRoom : statusColumn.implicitHeight
-      Layout.bottomMargin: root.statusLines > 0 || statusRow.visibleChildren.length > 0 ? 0 : -Widget.spacing
       clip: root.statusLines > 0
 
       ColumnLayout {
@@ -130,6 +129,8 @@ Surface {
     // The well: the work sits on it
     Surface {
       id: wellBox
+      // With no status showing, a negative margin here takes back the gap the column puts after the status box (on the 0-high box itself it would be clamped)
+      Layout.topMargin: root.statusLines > 0 || statusRow.visibleChildren.length > 0 ? 0 : -Widget.spacing
       Layout.fillWidth: true
       Layout.fillHeight: true
       tone: "sunken"
