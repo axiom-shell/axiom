@@ -90,12 +90,22 @@ QtObject {
     root.drafts.filter(d => d.isDirty).forEach(d => d.resetChanges());
   }
 
-  // Keeps the selected page where it still exists
+  // Keeps the selected page selected where it still exists, by id (a Discard can drop or move the pages before it); a page the reload dropped (an unsaved new or duplicated one) closes its detail
   function loadConfig() {
+    const id = root.localViews?.[root.selectedViewIndex]?.id ?? "";
     draft.load();
-    root.selectedViewIndex = Math.max(0, Math.min(root.selectedViewIndex, (root.localViews?.length ?? 1) - 1));
+    const kept = id === "" ? -1 : (root.localViews ?? []).findIndex(view => view.id === id);
+    if (id !== "" && kept < 0)
+      root.closeEditedDetail("page");
+    root.selectedViewIndex = kept >= 0 ? kept : Math.max(0, Math.min(root.selectedViewIndex, (root.localViews?.length ?? 1) - 1));
     root.layout.clearSelection();
     root.layout.clearHistory();
+  }
+
+  // Closes the Layouts detail while it shows an entry of `kind` ("page", "menu"): one a reload dropped
+  function closeEditedDetail(kind) {
+    if (root.editTarget === kind && root.layoutsPage.detailShown)
+      root.layoutsPage.closeDetail();
   }
 
   // Loads the draft unless it holds unsaved edits (the page is rebuilt

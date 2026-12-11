@@ -211,11 +211,15 @@ QtObject {
     return menu?.name || menu?.id || I18n.tr("Menu {0}", index + 1);
   }
 
-  // Keeps the selected menu where it still exists
+  // Keeps the selected menu selected where it still exists, by id (a Discard can drop or move the menus before it); a menu the reload dropped (an unsaved new or duplicated one) closes its detail
   function loadConfig() {
+    const id = root.localMenus?.[root.selectedMenuIndex]?.id ?? "";
     draft.load();
     ConfigManager.clearPreview("Menus");
-    root.selectedMenuIndex = Math.max(0, Math.min(root.selectedMenuIndex, (root.localMenus?.length ?? 1) - 1));
+    const kept = id === "" ? -1 : (root.localMenus ?? []).findIndex(menu => menu.id === id);
+    if (id !== "" && kept < 0)
+      OverlayManager.closeEditedDetail("menu");
+    root.selectedMenuIndex = kept >= 0 ? kept : Math.max(0, Math.min(root.selectedMenuIndex, (root.localMenus?.length ?? 1) - 1));
     root.layout.clearSelection();
     root.layout.clearHistory();
     root._followPreview();
