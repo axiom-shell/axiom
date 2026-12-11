@@ -180,6 +180,41 @@ TestCase {
     compare(sheetOf(s.host), null);
   }
 
+  function test_a_selection_switch_commits_typed_text_while_the_old_one_is_selected() {
+    const component = Qt.createComponent(Qt.resolvedUrl("../qml/services/ui/GridEditor.qml"));
+    compare(component.status, Component.Ready, component.errorString());
+    const modules = [
+      {
+        "type": "a"
+      },
+      {
+        "type": "b"
+      },
+      {
+        "type": "c"
+      }
+    ];
+    const editor = createTemporaryObject(component, root, {
+      "modulesOf": () => modules
+    });
+    editor.select(0);
+    const field = createTemporaryQmlObject("import QtQuick; QtObject { property var editor: null; property string at: \"none\"; function commitTyped() { at = editor.selection().join(\",\"); } }", root);
+    field.editor = editor;
+    try {
+      EditsManager.typingField = field;
+      editor.select(1);
+      compare(field.at, "0", "one → another: committed while the one typed in was selected");
+      compare(editor.selected, 1);
+      editor.selectGroup([1, 2]);
+      compare(field.at, "1", "one → group");
+      editor.toggleSelected(2);
+      compare(field.at, "1,2", "group → one by toggle");
+      compare(editor.selected, 1);
+    } finally {
+      EditsManager.typingField = null;
+    }
+  }
+
   function test_a_key_without_a_body_shows_nothing() {
     const s = make();
     s.page.openInspector("other");
