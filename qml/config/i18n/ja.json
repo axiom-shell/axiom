@@ -4710,7 +4710,6 @@
     "Sizing outside the bars. Each bar has its own, in Layouts.": "",
     "In Layouts, open a bar's or a page's library and look under Custom.": "",
     "Edit the bars": "",
-    "Edit the overlay pages, bars and menus": "",
     "How every bar draws its widgets. A bar can override any of these in its Bar settings, in Layouts.": "",
     "Select a widget": "",
     "Drag a widget onto a section, or click one to add it after the selected widget.": "",
@@ -4740,6 +4739,7 @@
     "Mine": "",
     "Other configs": "",
     "Widgets": "",
-    "Edited in Layouts › Widgets.": ""
+    "Edited in Layouts › Widgets.": "",
+    "Edit the overlay pages, bars, menus, screens and widgets": ""
   }
 }
