@@ -224,20 +224,6 @@ TestCase {
     });
   }
 
-  // A free menu's box meets nothing: detached, no joins
-  function test_free() {
-    const f = SurfaceContext.free();
-    verify(f.detached);
-    verify(!f.straight);
-    compare(f.backfill, 0);
-    compare(f.place, {
-      "startJoined": false,
-      "endJoined": false,
-      "startFlush": false,
-      "endFlush": false
-    });
-  }
-
   // -- sides() / layout(): one surface on an edge, any host --
 
   // A 1000 px edge, border on (2 px stroke, radius 12, gap 24), the

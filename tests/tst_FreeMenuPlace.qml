@@ -36,8 +36,27 @@ TestCase {
     compare(FreeMenuPlace.place(params({})), {
       "x": 400,
       "y": 270,
-      "slideEdge": "bottom"
+      "slideEdge": "bottom",
+      "room": {
+        "along": 980,
+        "across": 540
+      }
     }, "centred between the insets, sliding from the nearest edge");
+  }
+
+  // Its free area inside the insets reads no box, opener, cursor or spot
+  function test_room_is_the_free_area() {
+    const room = {
+      "along": 980,
+      "across": 540
+    };
+    compare(FreeMenuPlace.place(params({
+      "box": {
+        "width": 0,
+        "height": 0
+      }
+    })).room, room, "no box");
+    compare(FreeMenuPlace.place(params({})).room, room);
   }
 
   function test_point() {
@@ -107,7 +126,11 @@ TestCase {
     compare(top, {
       "x": 775,
       "y": 50,
-      "slideEdge": "top"
+      "slideEdge": "top",
+      "room": {
+        "along": 980,
+        "across": 540
+      }
     }, "centred on the widget, flush with the bar's inset");
     const clamped = FreeMenuPlace.place(params({
       "opener": {
@@ -137,7 +160,11 @@ TestCase {
     compare(left, {
       "x": 50,
       "y": 270,
-      "slideEdge": "left"
+      "slideEdge": "left",
+      "room": {
+        "along": 940,
+        "across": 580
+      }
     });
     const bottom = FreeMenuPlace.place(params({
       "opener": {

@@ -66,12 +66,32 @@ TestCase {
         "edgeName": ""
       })
     }));
-    for (const path of ["box", "room", "frameLine", "slideEdge", "slideDistance", "outline", "reach", "window", "footprint", "slots"])
+    for (const path of ["box", "frameLine", "slideEdge", "slideDistance", "outline", "reach", "window", "footprint", "slots"])
       compare(free[path], null, path);
     compare(free.ends.start.outcome, "free");
     compare(free.ends.start.face, null);
     compare(free.attach.detached, true);
     compare(free.rules.slide, "detachedOnce");
+  }
+
+  // A free menu's room is its free area, whatever its content: the same without content, under the work area's rule, and no box or slide edge
+  function test_free_menu_room_without_content() {
+    const input = Fixtures.userBar4Solve();
+    const solveFree = content => PlacementEngine.solve(Object.assign({}, input, {
+        "request": Object.assign({}, input.request, {
+          "surface": "freeMenu",
+          "edgeName": "",
+          "content": content
+        })
+      }));
+    const empty = solveFree(null);
+    compare(empty.room, solveFree({
+      "length": 300,
+      "depth": 200
+    }).room);
+    compare(empty.room.rule, "workAreaInsideWindowsLines");
+    compare(empty.box, null);
+    compare(empty.slideEdge, null);
   }
 
   // A free menu's request reaches FreeMenuPlace: its opener's edge is its slide edge, its spot, cursor and point put the box there; `frame` is answered for an edge popout and null for a free menu

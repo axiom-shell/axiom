@@ -12,7 +12,8 @@ import qs.components.hosts.chrome
 // Where a surface growing out of a screen edge goes along it, and
 // everything that follows from what it meets there, for every host alike:
 // bar popouts, edge popouts (OSDs, floating edge menus, the attached
-// launcher) and docks. It sends PlacementEngine.solve one request over the
+// launcher), docks and free menus (on no edge: its request's `edgeName` is
+// "", and none of its cuts reads `edge`). It sends PlacementEngine.solve one request over the
 // screen's scene and answers a host through the result, which holds every
 // rule, so one intersection behaves the same whoever draws it: solved at
 // four cuts, so that no member reads its own answer (`_frameResult`: the frame,
@@ -39,7 +40,7 @@ QtObject {
   id: root
 
   required property ShellScreen screen
-  // A ScreenEdge
+  // A ScreenEdge (a free menu's is the edge it slides in from)
   property int edge: ScreenEdge.Top
   // Held off the edge (a `detached` OSD, edge menu, dock, launcher or
   // window switcher, or a surface over a fullscreen window): the host's
@@ -61,7 +62,7 @@ QtObject {
   // sliding in from off it
   property bool bare: false
   // The request's `surface` (the lexicon's surface kind): a bar popout, an
-  // edge popout (OSDs, edge menus, the attached launcher) or a dock
+  // edge popout (OSDs, edge menus, the attached launcher), a dock or a free menu
   property string surfaceKind: "edgePopout"
   readonly property int connectorGap: Appearance.connectorGap
 
@@ -74,13 +75,33 @@ QtObject {
   // out what reads their answer: the frame's request asks for no box; the
   // room's for the box at its pill point alone (an endless one where the
   // host sets a probe); the box's for its depth; `slides` and the origin's
-  // size are the whole request's only
+  // size are the whole request's only. A free menu's fields ride the box's and
+  // the whole request, and its room cut is its frame cut
   property var followWindow: undefined
+  // A free menu's (`surfaceKind` "freeMenu"), each screen px or null: `opener`
+  // `{x, y, width, height, edgeName}` on its screen (the bar widget that opened
+  // it), `cursor` `{x, y}` on its screen, `spot` `{x, y}` (its box's top-left
+  // asked for), and `freeAnchor`, its config `{at, x, y}` (`x`, `y` % of the
+  // screen); unread for an edge surface
+  property var opener: null
+  property var cursor: null
+  property var spot: null
+  property var freeAnchor: null
+  readonly property var _freeRequest: root.surfaceKind === "freeMenu" ? {
+    "anchor": {
+      "kind": root.freeAnchor.at,
+      "x": root.freeAnchor.x,
+      "y": root.freeAnchor.y
+    },
+    "opener": root.opener,
+    "cursor": root.cursor,
+    "spot": root.spot
+  } : null
   readonly property var _frameRequest: ({
       "id": root.owner,
       "surface": root.surfaceKind,
       "screenName": root.screen?.name ?? "",
-      "edgeName": root.edgeName,
+      "edgeName": root.surfaceKind === "freeMenu" ? "" : root.edgeName,
       "anchor": {
         "kind": "start",
         "at": 0,
@@ -107,14 +128,15 @@ QtObject {
   // The whole request but its depth, which the box's mode (and so the host's
   // `contentDepth`) reads
   readonly property var _boxRequest: Object.assign({}, root._frameRequest, {
+    "content": {
+      "length": root.contentLength,
+      "depth": 0
+    }
+  }, root.surfaceKind === "freeMenu" ? root._freeRequest : {
     "anchor": {
       "kind": "centre",
       "at": root._toScreen(root.aligned + root.contentLength / 2),
       "barId": root.followWindow?.barConfig.id ?? ""
-    },
-    "content": {
-      "length": root.contentLength,
-      "depth": 0
     },
     "rest": root._rest
   })
@@ -151,7 +173,7 @@ QtObject {
     });
   }
   readonly property var _frameResult: root._solve(root._frameRequest)
-  readonly property var _roomResult: root._solve(Object.assign({}, root._frameRequest, {
+  readonly property var _roomResult: root.surfaceKind === "freeMenu" ? root._frameResult : root._solve(Object.assign({}, root._frameRequest, {
     "anchor": Object.assign({}, root._frameRequest.anchor, {
       "kind": "centre",
       "at": root._toScreen(root.centre)
@@ -180,7 +202,8 @@ QtObject {
   // reserved at its start
   property real alongStart: root._reservedOf(root.startSide)
 
-  // The box, in the host's coordinates: its centre (picks the pill), where
+  // The box, in the host's coordinates (a free menu's `contentLength` and
+  // `contentDepth`: its box's width and height): its centre (picks the pill), where
   // its content would start and its length, and where it would like to be
   // at rest, which decides its joins (`probeStart`, `probeLength`: a box
   // that changes size, magnified or capped, never joins or parts an end;
@@ -311,13 +334,20 @@ QtObject {
     const box = root._roomResult.box;
     return box ? box.end - box.start - box.grow : 0;
   }
-  // EdgeAttach.place's answer in the host's coordinates
+  // EdgeAttach.place's answer in the host's coordinates (a box without its
+  // fields, a free menu's, joins, runs flush and covers nothing)
   readonly property var place: {
     const l = root.result.box;
     const shift = r => r ? Object.assign({}, r, {
         "start": root._fromScreen(r.start)
       }) : r;
-    return Object.assign({}, l, {
+    return Object.assign({
+      "startJoined": false,
+      "endJoined": false,
+      "startFlush": false,
+      "endFlush": false,
+      "surfaceLength": 0
+    }, l, {
       "start": root._fromScreen(l.start),
       "end": root._fromScreen(l.end),
       "contentStart": root._fromScreen(l.contentStart),
@@ -651,8 +681,12 @@ QtObject {
     "end": root._toScreen(root.place.pill.start) + root.place.pill.length
   } : null
   // A stretch (host coordinates, with EdgeAttach.place's flags) in px from
-  // that pill's start, as the bar reads it (pill space)
+  // that pill's start, as the bar reads it (pill space). The stretch and its
+  // rest pill both follow `place`, and a binding may read one before the other
+  // has followed, so it waits for the pill (null)
   function _toPillStretch(stretch) {
+    if (!root._restPill)
+      return null;
     return {
       "barId": root.barConfig.id,
       "pillId": root._restPill.id,

@@ -465,25 +465,6 @@ QtObject {
     };
   }
 
-  // A box floating free of the edges (a free menu, surfaces/menu/
-  // FreeMenu): a box of its own that meets nothing, joins and runs flush
-  // to nothing and runs straight off no edge (with no bar, it casts
-  // BarStyle's shadow). Its `place` is the part of EdgeAttach.place's
-  // answer an AttachedSurface and a submenu read
-  function free() {
-    return {
-      "detached": true,
-      "straight": false,
-      "backfill": 0,
-      "place": {
-        "startJoined": false,
-        "endJoined": false,
-        "startFlush": false,
-        "endFlush": false
-      }
-    };
-  }
-
   // How a surface casts its shadow: { look ("style": BarStyle's, "bar":
   // its bar's) }. It takes it from what it grows out of, so joined shapes
   // cast one shadow (BlurBacking groups them by look) running unbroken

@@ -128,12 +128,6 @@
       "framePath:FrameOutline"
     ]
   },
-  "qml/components/surfaces/menu/FreeMenu.qml": {
-    "facade-only": [
-      "_free:SurfaceContext",
-      "place:FreeMenuPlace"
-    ]
-  },
   "qml/components/surfaces/menu/IntegratedEdgeMenu.qml": {
     "facade-only": [
       "IntegratedEdgeMenu:PaintOrder",

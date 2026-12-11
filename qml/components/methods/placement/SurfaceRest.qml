@@ -14,7 +14,7 @@ import qs.components.methods
 // `attach` the bar it follows, whether it is detached and `mode` (how the box
 // grows from its bar: null without a box), `ends` `{ start, end }` what each
 // end does, `room` `{ along, across, rule }` what the box may fill whatever its
-// content (`roomIgnoresContent`), `box` its box (null without `content`:
+// content (`roomIgnoresContent`; a free menu's free area), `box` its box (null without `content`:
 // `layout`'s answer in screen px, held and detached ones too, with `near`,
 // `far`, `x`, `y`, `width` and `height` its rect on the screen), `outline` what
 // chrome draws round it (`{ edgeName, box, ends, radius, detached }`),
@@ -84,7 +84,7 @@ QtObject {
     };
     s.ends = root._freeEndsOf(s);
     s.freePlace = SurfaceRects.freeMenuPlaceOf(s);
-    s.box = s.freePlace?.box ?? null;
+    s.box = s.freePlace.box;
   }
 
   // An edge surface's stages up to its box (a toast's: its slot)
@@ -162,7 +162,7 @@ QtObject {
         "mode": box?.mode ?? null
       }),
       "ends": s.ends,
-      "room": room ?? null,
+      "room": room ?? s.freePlace?.room ?? null,
       "box": box,
       "outline": s.outline,
       "reach": s.reach,
@@ -272,7 +272,7 @@ QtObject {
       return {
         "edgeName": request.edgeName
       };
-    return input.freePlace ? {
+    return box ? {
       "edgeName": input.freePlace.slideEdge
     } : null;
   }

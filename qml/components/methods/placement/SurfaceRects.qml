@@ -106,19 +106,16 @@ QtObject {
     return edge.reserved + edge.menuZone + (input.request.surface === "dock" && edgeName !== input.request.edgeName ? 0 : input.dockZone[edgeName]) + edge.foreign;
   }
 
-  // A free menu's place `{ box: { x, y, width, height }, slideEdge }` (null
-  // without content): FreeMenuPlace's for its request, kept clear of the work
-  // area's edge and of each edge's bars line plus the gap (the farther of a
-  // shown bar's inner side and the frame line, so a bar reserving nothing is
-  // kept clear of too). `input`: request, model, env
+  // A free menu's place `{ room, box, slideEdge }` (FreeMenuPlace's): `room` its
+  // free area, with the work area's rule; `box` null without content.
+  // The free area lies inside the work area and each edge's bars line plus the gap
+  // (a shown bar's inner side or the frame line). `input`: request, model, env
   function freeMenuPlaceOf(input) {
     const {
       request,
       model,
       env
     } = input;
-    if (!request.content)
-      return null;
     const area = model.workArea;
     const work = {
       "top": area.y,
@@ -132,8 +129,8 @@ QtObject {
       return Math.max(work[side], Math.max(edge.frameLine, ...shown.map(band => band.far)) + env.gapsOut[side]);
     };
     const box = {
-      "width": request.content.length,
-      "height": request.content.depth
+      "width": request.content?.length ?? 0,
+      "height": request.content?.depth ?? 0
     };
     const place = FreeMenuPlace.place({
       "width": env.screen.width,
@@ -155,10 +152,13 @@ QtObject {
       "spot": request.spot
     });
     return {
-      "box": Object.assign({
+      "room": Object.assign({
+        "rule": area.rule
+      }, place.room),
+      "box": request.content ? Object.assign({
         "x": place.x,
         "y": place.y
-      }, box),
+      }, box) : null,
       "slideEdge": place.slideEdge
     };
   }
