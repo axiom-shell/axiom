@@ -218,6 +218,52 @@ TestCase {
     }
   }
 
+  function test_a_paste_commits_typed_text_while_the_old_one_is_selected() {
+    const component = Qt.createComponent(Qt.resolvedUrl("../qml/services/ui/GridEditor.qml"));
+    compare(component.status, Component.Ready, component.errorString());
+    const modules = [
+      {
+        "type": "a",
+        "id": "a",
+        "place": {
+          "x": 0,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      },
+      {
+        "type": "b",
+        "id": "b",
+        "place": {
+          "x": 1,
+          "y": 0,
+          "w": 1,
+          "h": 1
+        }
+      }
+    ];
+    const editor = createTemporaryObject(component, root, {
+      "modulesOf": () => modules
+    });
+    editor.select(0);
+    const field = createTemporaryQmlObject("import QtQuick; QtObject { property var editor: null; property string at: \"none\"; function commitTyped() { at = editor.selection().join(\",\"); } }", root);
+    field.editor = editor;
+    try {
+      EditsManager.typingField = field;
+      editor.pasteModules([modules[0], modules[1]], 1, null);
+      compare(field.at, "0", "a group pasted: committed while the one typed in was selected");
+      compare(editor.selection().join(","), "2,3");
+      editor.select(0);
+      field.at = "none";
+      editor.pasteModules([modules[1]], 1, null);
+      compare(field.at, "0", "one pasted: committed first");
+      compare(editor.selected, 4);
+    } finally {
+      EditsManager.typingField = null;
+    }
+  }
+
   function test_a_key_without_a_body_shows_nothing() {
     const s = make();
     s.page.openInspector("other");

@@ -730,6 +730,8 @@ QtObject {
   // pastedCopies), selected: refused when none is left, there is no room
   // or they would reach past maxBounds
   function pasteModules(modules, scale, at) {
+    // The typed text first: the copies are selected (as duplicateModule)
+    EditsManager.commitTyping();
     let pasted = [];
     root._edit(items => {
       const made = root.pastedCopies(modules, scale, items, at, root.host, root.area, root.sizeScale);
@@ -740,7 +742,7 @@ QtObject {
       return made[0];
     });
     if (pasted.length > 1)
-      root.selectGroup(pasted.map(copy => root._modules().indexOf(copy)));
+      root._selectGroup(pasted.map(copy => root._modules().indexOf(copy)));
   }
 
   // The selection copied beside itself: one module by duplicateModule, a
