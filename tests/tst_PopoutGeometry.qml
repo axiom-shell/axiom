@@ -49,6 +49,21 @@ TestCase {
     compare(PopoutGeometry.rankAgainst(dock, null, toast), 1);
   }
 
+  // Only an open dock on the screen, not the asker's own, counts
+  function test_dock_footprints_of() {
+    const a = [rect(0, 0, 10, 10)];
+    const b = [rect(20, 0, 10, 10), rect(20, 20, 10, 10)];
+    const entries = [entry("dock:a", "dock", a), entry("dock:b", "dock", b), entry("dock:y", "dock", [rect(1, 1, 1, 1)], {
+        "phase": "yielded"
+      }), entry("dock:o", "dock", [rect(2, 2, 2, 2)], {
+        "screen": "DP-2"
+      }), entry("osd", "osd", [rect(3, 3, 3, 3)])];
+    compare(PopoutGeometry.dockFootprintsOf(entries, "DP-1", "toast:1"), [a, b]);
+    compare(PopoutGeometry.dockFootprintsOf(entries, "DP-1", "dock:a"), [b]);
+    compare(PopoutGeometry.dockFootprintsOf(entries, "DP-2", ""), [[rect(2, 2, 2, 2)]]);
+    compare(PopoutGeometry.dockFootprintsOf(undefined, "DP-1", ""), []);
+  }
+
   function test_intersects() {
     verify(PopoutGeometry.intersects([rect(0, 0, 10, 10)], [rect(5, 5, 10, 10)]));
     // Meeting along an edge isn't overlapping
@@ -102,6 +117,28 @@ TestCase {
     verify(r.allowed);
     compare(r.evict, []);
     compare(r.yield, ["dock", "pin"]);
+  }
+
+  // Two docks on one line: the one claiming over the other shows, the other yields
+  // and cannot come back over it
+  function test_overlapping_docks_one_gives_way() {
+    const first = entry("dock:main:DP-1", "dock", [rect(0, 0, 100, 50)], {
+      "resident": true
+    });
+    const r = PopoutGeometry.resolve([first], entry("dock:two:DP-1", "dock", [rect(50, 0, 100, 50)], {
+      "resident": true
+    }));
+    verify(r.allowed);
+    compare(r.yield, [first.id]);
+    const yielded = Object.assign({}, first, {
+      "phase": "yielded"
+    });
+    const second = entry("dock:two:DP-1", "dock", [rect(50, 0, 100, 50)], {
+      "resident": true
+    });
+    verify(!PopoutGeometry.resolve([yielded, second], Object.assign({}, first, {
+      "resuming": true
+    })).allowed);
   }
 
   function test_pinned_under_dock() {

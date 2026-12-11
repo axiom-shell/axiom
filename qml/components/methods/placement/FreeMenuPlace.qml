@@ -2,15 +2,16 @@ pragma Singleton
 import QtQuick
 
 // Where a free menu's box goes on its screen (surfaces/menu/FreeMenu),
-// and the side its slide comes in from. Pure: the host passes the screen,
+// the side its slide comes in from and its free area. Pure: the host passes the screen,
 // what's kept clear at each edge, the box, what opened it and its anchor.
 QtObject {
   id: root
 
   readonly property var _edges: ["top", "bottom", "left", "right"]
 
-  // Its box's top-left on the screen, and the screen edge it slides in
-  // from: { x, y, slideEdge } (slideEdge an edge name). `p`:
+  // Its box's top-left on the screen, the screen edge it slides in from and
+  // its free area (inside `insets`): { x, y, slideEdge, room: { along, across } }
+  // (slideEdge an edge name, `along` the width, `across` the height). `p`:
   //   width, height   the screen's size
   //   insets          { top, bottom, left, right }: px kept clear from
   //                   each screen edge (what's reserved there, the gap
@@ -67,7 +68,11 @@ QtObject {
     return {
       "x": x,
       "y": y,
-      "slideEdge": slideEdge !== "" ? slideEdge : root.nearestEdge(x + box.width / 2, y + box.height / 2, p.width, p.height)
+      "slideEdge": slideEdge !== "" ? slideEdge : root.nearestEdge(x + box.width / 2, y + box.height / 2, p.width, p.height),
+      "room": {
+        "along": right - left,
+        "across": bottom - top
+      }
     };
   }
 

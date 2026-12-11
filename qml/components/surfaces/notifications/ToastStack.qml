@@ -195,7 +195,7 @@ Scope {
       gap = root._gaps.start;
     else if (side === ScreenEdge.opposite(edge))
       gap = root._gaps.across;
-    return ScreenEdgeManager.heldInset(root.screen, side, gap, root.fullscreen) + (side === root.slideEdge ? root.slideReach : 0) - (root.attached && side !== ScreenEdge.opposite(NotificationsConfig.edge) ? box.dockZone(ScreenEdge.name(side)) : 0);
+    return ScreenEdgeManager.detachedInset(root.screen, side, gap, root.fullscreen) + (side === root.slideEdge ? root.slideReach : 0) - (root.attached && side !== ScreenEdge.opposite(NotificationsConfig.edge) ? box.dockZone(ScreenEdge.name(side)) : 0);
   }
   readonly property real insetTop: root._inset(ScreenEdge.Top)
   readonly property real insetBottom: root._inset(ScreenEdge.Bottom)

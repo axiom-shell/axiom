@@ -60,7 +60,7 @@ Item {
   property bool flushEndThrough: true
   property bool detached: false
   // A detached box's distance from its surface's start (its window edge, on
-  // the screen edge) past the connector gap (EdgePlacement.slideFrom): the
+  // the screen edge) past the connector gap (EdgePlacement.slideDistance): the
   // box slides in from there.
   property real detachedOffset: 0
   // A detached box fades in and out in place instead of sliding
@@ -162,7 +162,7 @@ Item {
   property real hiddenBehind: 0
   // How far it has slid behind that edge (none once out)
   readonly property real slid: Math.abs(slideContainer.slideX) + Math.abs(slideContainer.slideY)
-  // ...and in all: what context along its slide follows (PillBarJoin)
+  // ...and in all: what context along its slide follows (the adapter's pill-bar end, EdgePlacement)
   readonly property real hiddenNow: root.slid + root.hiddenBehind
   // How far in from the surface's end the fillet shows at the edge, with
   // `hidden` of the surface still behind it (see SurfaceOutline._outline: a line along
@@ -308,7 +308,7 @@ Item {
   // ...to the far wall alone, fillet or not (where a host decides whether
   // it curves in from)
   // (from the metrics without the joins' straightness, which a pill bar's
-  // join decides from where this wall is: PillBarJoin.filleted)
+  // join decides from where this wall is: `result.ends`' fillet)
   readonly property real joinSide: root._back + root.boxStart + root.boxDepth - root._natural.half
   // The fillet each joined end curves into that stroke with, at the far
   // end of its cover (0 for one running straight into it)

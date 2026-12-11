@@ -27,6 +27,7 @@ A popout-only panel needs no schema entry. If the same file should also be an ov
 
 ## Watch out for
 - **Read `extraData` through your own properties** (popout-only content), never the wrapper's `currentData`.
+- **Content room is the adapter's `room`.** The room a popout may fill is the adapter's `room` (`BarPopouts` clamps the panel to it); a panel declares `maxImplicitHeight`/`maxImplicitWidth` and never works the room out from the screen or the bar ([popouts](../dev/popouts.md)).
 - **Text fields and growth.** A text field inside needs `wantsKeyboardFocus: true`. A panel that grows needs `maxImplicitHeight` (and `maxImplicitWidth` if it widens), and should keep its controls still: it sizes to what it shows and sets `flips` so they stay beside the bar when it grows upwards ([popouts](../dev/popouts.md)).
 - **Submenus.** A popout opened from inside popout or menu content becomes that popout's submenu (one level deep). It is the same `PopoutAnchor`, with no extra code.
 - **Computed names are unchecked.** `check_structure` only checks literal `popoutName` values.

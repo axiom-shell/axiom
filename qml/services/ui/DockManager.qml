@@ -238,6 +238,20 @@ QtObject {
     root._previewHold.restart();
   }
 
+  // Whether a dock would reserve its strip on a screen, were nothing over
+  // it: set to reserve, not hidden by hand, an item to show there
+  function wouldReserve(dock, screen) {
+    return DockConfig.reservesSpace(dock) && !root.hidden[dock.id] && root.itemsFor(dock, screen).length > 0;
+  }
+
+  // The id of the dock that sets the exclusive zone on an edge of a screen:
+  // the first in the Dock list of those that would reserve there, so windows
+  // make room for one dock's depth and the others sit on its line; "" if none
+  function reservingDockOn(screen, edgeName) {
+    const dock = DockConfig.docks.find(d => d.enabled && ScreenEdge.name(ScreenEdge.fromConfig(d.edge)) === edgeName && ShellManager.showsOn(screen, d.screen) && root.wouldReserve(d, screen));
+    return dock?.id ?? "";
+  }
+
   // Whether the dock's own copy on the preview's screen hides behind it
   function previewing(id, screen) {
     return root.previewActive && root.previewDock?.id === id && root.previewScreen === (screen?.name ?? "");

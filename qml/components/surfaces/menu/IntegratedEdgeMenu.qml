@@ -123,7 +123,7 @@ PopoutWrapperBase {
     centre: root.edgeLength / 2
     // Not its own zone, and the strip spans the whole edge regardless of
     // the others
-    edgeInset: Math.max(0, ScreenEdgeManager.zoneOn(root.screen?.name ?? "", root._edgeName) - root.reserved)
+    zone: Math.max(0, ScreenEdgeManager.sceneOn(root.screen?.name ?? "").edges[root._edgeName].menuZone - root.reserved)
     startInset: 0
     endInset: 0
     triggerLength: sync.triggerLength(root.vertical, root.pad, root.edgeLength)

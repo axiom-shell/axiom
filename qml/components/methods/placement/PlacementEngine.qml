@@ -30,10 +30,10 @@ import QtQuick
 // an edge stays attached to it, past it detaches (EdgeAttach.attachSnap). A
 // shown bar is never covered; a hidden one is looked past.
 //
-// Known gaps: no host reads the scene yet (queries go through `sceneOn`);
-// EdgePlacement reads `solve` and `drawn`'s join contacts, not its box; hosts
-// still call SurfaceContext, EdgeAttach, FreeMenuPlace and ToastMotion directly
-// (engines-baseline.json), and SurfaceRest's gaps twin ScreenEdgeManager's.
+// Known gaps: owners read the scene through `sceneOn`, hosts the answer
+// through `EdgePlacement`; engines-baseline.json lists the files still
+// calling placement files directly (SubPopout and ToastStack also read
+// ScreenEdgeManager's gap queries, so `SurfaceRest.autoGaps` twins its own).
 // `prev` and the fullscreen latch stay the hosts' (`solve` reads neither); a
 // toast's gap and slide override and an end-anchored side box beside another
 // program's bar (off the screen) are not solved yet.

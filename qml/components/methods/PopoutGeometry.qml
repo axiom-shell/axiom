@@ -67,6 +67,13 @@ QtObject {
         }));
   }
 
+  // The footprints (one array of rects each, screen px) of the docks open on
+  // `screenName`, not the entry `id`'s and not one giving way: what a
+  // surface slides over (SurfaceRects.overBarsOf's `docks`)
+  function dockFootprintsOf(entries, screenName, id) {
+    return (entries ?? []).filter(e => e.kind === "dock" && e.phase === "open" && e.screen === screenName && e.id !== id).map(e => e.footprint);
+  }
+
   // What happens when `claim` (an entry) asks to show among `entries`:
   // { allowed, evict: [ids], yield: [ids], blockedBy: id | "" }
   // - entries on other screens, yielded ones, the claim itself,

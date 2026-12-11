@@ -224,20 +224,6 @@ TestCase {
     });
   }
 
-  // A free menu's box meets nothing: detached, no joins
-  function test_free() {
-    const f = SurfaceContext.free();
-    verify(f.detached);
-    verify(!f.straight);
-    compare(f.backfill, 0);
-    compare(f.place, {
-      "startJoined": false,
-      "endJoined": false,
-      "startFlush": false,
-      "endFlush": false
-    });
-  }
-
   // -- sides() / layout(): one surface on an edge, any host --
 
   // A 1000 px edge, border on (2 px stroke, radius 12, gap 24), the
@@ -485,7 +471,7 @@ TestCase {
     const past = at({
       "bar": clear,
       "detached": true,
-      "detachedPush": 6 - 12
+      "detachedGap": 6 - 12
     });
     verify(past.detached);
     compare(past.attachFromBar, 34);
@@ -498,7 +484,7 @@ TestCase {
       "detached": true,
       "frameLine": 110,
       "reserved": 100,
-      "detachedPush": 10 - 12
+      "detachedGap": 10 - 12
     });
     verify(inside.detached);
     compare(inside.barOuter, 70);
@@ -686,7 +672,7 @@ TestCase {
       "innerStroke": false
     });
     const past = at(clear, [], {
-      "detachedPush": 6 - 12
+      "detachedGap": 6 - 12
     });
     compare(SurfaceContext.contentFrom(past), SurfaceContext.layout(f, past).attachFromBar);
     compare(SurfaceContext.contentFrom(past), 34);
@@ -920,7 +906,7 @@ TestCase {
     // attach edge lies on the screen-edge side of the frame line, and the
     // box still slides in from off the screen
     const pushed = at({
-      "detachedPush": -base.gap / 2
+      "detachedGap": -base.gap / 2
     });
     compare(SurfaceContext.slideDistanceOf(pushed), pushed.attachAt);
     // A box not detached doesn't slide back at all

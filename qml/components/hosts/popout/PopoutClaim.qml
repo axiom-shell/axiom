@@ -56,7 +56,7 @@ QtObject {
 
   // Whether it has a footprint at all, followed by hand: a granted popout
   // can change its own footprint (a pill bar it joins stretching under
-  // it, PillBarJoin), which read in a binding here looped back into it
+  // it, EdgePlacement's pill-bar end), which read in a binding here looped back into it
   property bool _placed: false
   onFootprintChanged: root._placed = (root.footprint?.length ?? 0) > 0
   Component.onCompleted: root._placed = (root.footprint?.length ?? 0) > 0

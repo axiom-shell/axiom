@@ -940,7 +940,7 @@ TestCase {
       pop.y = pill.y + pill.boxRect.y + pill.boxRect.height - (pop.boxRect.y + pop.boxRect.height);
       compare(pop.y + pop.boxRect.y + pop.boxRect.height, pill.y + pill.boxRect.y + pill.boxRect.height);
       const wallOuter = pop.y + pop.boxRect.y + pop.boxRect.height;
-      // the far stroke's band as BarContainer's _farHole takes it, under the opening PillBarJoin gives
+      // the far stroke's band as BarContainer's _farHole takes it, under the opening EdgePlacement's pill-bar end gives
       const across = ChromeEngine.strokeHoleAcross({
         "near": pill.farV - pill.half,
         "strokeWidth": pill.strokeWidth

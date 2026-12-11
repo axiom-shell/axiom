@@ -7,7 +7,6 @@ import qs.config
 import qs.services.compositor
 import qs.services.ui
 import qs.components.methods
-import qs.components.methods.placement
 import qs.components.methods.menu
 import qs.components.reusable
 import qs.components.hosts.popout
@@ -15,14 +14,15 @@ import qs.components.hosts.window
 
 // A free menu (placement `free`): a box of its own on no edge, in a
 // full-screen Overlay-layer window (axiom-menu) that never resizes, its input
-// masked to the box. It opens where FreeMenuPlace puts it: at the bar
+// masked to the box. It opens where its EdgePlacement puts it: at the bar
 // widget that opened it (a Button's click; as a widget's popout it is the
 // edge host's, DetachedEdgeMenu), else at its `freeAnchor` (the
-// free area's centre, the cursor, or a point), clamped clear of the bars;
-// and comes in as its `animation` says (a fade, a scale, or a slide from
-// its widget's side or the nearest screen edge). The box is a detached
-// EdgeSurface (SurfaceContext.free), with a submenu (SubmenuHost) for its
-// Submenu rows. Like the edge hosts it follows MenuManager
+// free area's centre, the cursor, or a point), clamped clear of the bars
+// (PlacementEngine.solve's free menu, through its EdgePlacement); and comes
+// in as its `animation` says (a fade, a scale, or a slide from its widget's
+// side or the nearest screen edge). The box is that adapter's answer, drawn
+// as an EdgeSurface, with a submenu (SubmenuHost) that reads it too, for
+// its Submenu rows. Like the edge hosts it follows MenuManager
 // (MenuSync) and holds a PopoutClaim, ranked as it was opened. There
 // is one on every screen (MenuHosts); only the one on the screen the menu
 // opened on shows it (`shows`).
@@ -66,8 +66,6 @@ PopoutWrapperBase {
   // Its box drawn: a popped-out menu's edge host can go (MenuHosts)
   readonly property bool boxShown: surface.active
 
-  // Its box's frame: a box floating free of the edges
-  readonly property var _free: SurfaceContext.free()
   readonly property real contentPadding: Appearance.borderWidth + PopoutsConfig.padding
   readonly property var colors: MenusConfig.colorsOf(root.menu)
   // fade | scale | slide; popped out, it appears at once where its edge
@@ -75,18 +73,6 @@ PopoutWrapperBase {
   readonly property string animation: root.popped ? "fade" : root.menu.animation
   // Its window is on the Overlay layer now (SubPopout reads it)
   readonly property bool inOverlayLayer: menuSlot.inOverlayLayer
-
-  // What's kept clear at each screen edge: what's reserved there, and the
-  // gap windows keep from it
-  function _inset(side) {
-    return ScreenEdgeManager.reservedWithMenusOn(root.screen, side) + (CompositorManager.gapsOut[ScreenEdge.name(side)] ?? 0);
-  }
-  readonly property var insets: ({
-      "top": root._inset(ScreenEdge.Top),
-      "bottom": root._inset(ScreenEdge.Bottom),
-      "left": root._inset(ScreenEdge.Left),
-      "right": root._inset(ScreenEdge.Right)
-    })
 
   // The box at its content's size (a submenu's stretch drawn round it)
   readonly property Item contentItem: loader.item as Item
@@ -98,8 +84,9 @@ PopoutWrapperBase {
   readonly property real boxWidth: Math.ceil(root.contentItem?.implicitWidth ?? 0) + root.contentPadding * 2
   readonly property real boxHeight: Math.ceil(root.contentItem?.implicitHeight ?? 0) + root.contentPadding * 2
   // Room for the modules down the free area (across it, laid out as a
-  // top or bottom menu): past it they scroll
-  readonly property real maxLength: root.vertical ? (root.screen?.height ?? 0) - root.insets.top - root.insets.bottom - root.contentPadding * 2 : (root.screen?.width ?? 0) - root.insets.left - root.insets.right - root.contentPadding * 2
+  // top or bottom menu): past it they scroll. The room is its free area
+  // (EdgePlacement.room)
+  readonly property real maxLength: (root.vertical ? placement.room?.across ?? 0 : placement.room?.along ?? 0) - root.contentPadding * 2
 
   // What opened it, taken as it opens: a bar widget on its screen
   // (PopoutAnchor.screenRect, its bar's edge as a name). A close (no
@@ -128,7 +115,7 @@ PopoutWrapperBase {
       "y": rect.y,
       "width": rect.width,
       "height": rect.height,
-      "edge": ScreenEdge.name(rect.edge)
+      "edgeName": ScreenEdge.name(rect.edge)
     } : null;
   }
 
@@ -154,24 +141,11 @@ PopoutWrapperBase {
     }
   }
 
-  // Where its box goes on the screen, and the edge it slides in from
-  readonly property var place: FreeMenuPlace.place({
-    "width": root.screen?.width ?? 0,
-    "height": root.screen?.height ?? 0,
-    "insets": root.insets,
-    "box": {
-      "width": root.boxWidth,
-      "height": root.boxHeight
-    },
-    "opener": root._opener,
-    "anchor": root.menu.freeAnchor,
-    "cursor": root._cursor,
-    "spot": root.spot
-  })
-  // ...that edge, kept once shown: its box growing past its middle
+  // The edge it slides in from (where its box goes on the screen is
+  // placement.box), kept once shown: its box growing past its middle
   // mustn't turn its shape round
   property ClosedLatch _slideEdge: ClosedLatch {
-    source: ScreenEdge.fromName(root.place.slideEdge)
+    source: ScreenEdge.fromName(placement.slideEdge.edgeName)
     closed: !root._shown || jump.snapping
   }
   readonly property int slideEdge: root._slideEdge.value ?? ScreenEdge.Top
@@ -248,7 +222,7 @@ PopoutWrapperBase {
     occupied: root.occupied
     closing: root.isClosing
     wanted: root.isOpen && root.contentItem !== null && placeOnScreen.settled
-    footprint: PopoutGeometry.offset(surface.footprint, Qt.point(placeOnScreen.placed.x + surface.x, placeOnScreen.placed.y + surface.y))
+    footprint: placement.footprint
     onEvicted: root.hide()
     onRefused: root.hide()
   }
@@ -284,28 +258,26 @@ PopoutWrapperBase {
     warps: false
   }
 
-  // What its box meets (SurfaceContext.free), as an EdgeSurface and its
-  // SubmenuHost read a host's EdgePlacement: nothing, sliding in from
-  // `slideEdge`; its fill drawn by the blur window where that backs Overlay
-  // surfaces on its screen (not while it scales), its shadow BarStyle's
-  QtObject {
-    id: shape
-    readonly property int edge: root.slideEdge
-    readonly property int connectorGap: Appearance.connectorGap
-    readonly property bool detached: root._free.detached
-    readonly property bool straight: root._free.straight
-    readonly property var place: root._free.place
-    readonly property bool startStraightJoin: false
-    readonly property bool endStraightJoin: false
-    readonly property real startFillet: Appearance.borderRadius
-    readonly property real endFillet: Appearance.borderRadius
-    readonly property int backfill: root._free.backfill
-    readonly property bool inOverlayLayer: root.inOverlayLayer
-    readonly property var origin: placeOnScreen.origin
-    readonly property bool backed: BlurManager.backsOn(root.screen, root.inOverlayLayer) && placeOnScreen.origin !== null && !root.scaling
-    readonly property bool opaque: BlurManager.opaqueOn(root.screen)
-    readonly property var shadowLook: BarStyle.look
-    readonly property var submenuJoin: null
+  // What its box meets, and where it goes (PlacementEngine.solve's free
+  // menu): nothing, sliding in from `slideEdge`; its fill drawn by the blur
+  // window where that backs Overlay surfaces on its screen (the surface's
+  // `backed`, not while it scales), its shadow BarStyle's. An EdgeSurface and
+  // its SubmenuHost read it as a host's EdgePlacement
+  EdgePlacement {
+    id: placement
+    screen: root.screen
+    surfaceKind: "freeMenu"
+    edge: root.slideEdge
+    bare: jump.fullscreen
+    owner: "freeMenu:" + root
+    inOverlayLayer: root.inOverlayLayer
+    origin: placeOnScreen.layerRect
+    contentLength: root.boxWidth
+    contentDepth: root.boxHeight
+    opener: root._opener
+    cursor: root._cursor
+    spot: root.spot
+    freeAnchor: root.menu.freeAnchor
   }
 
   // -- Its submenu (SubPopout, through its SubmenuHost) --
@@ -322,7 +294,7 @@ PopoutWrapperBase {
     popupScreenOrigin: placeOnScreen.origin
     popupScreenPlaced: placeOnScreen.placed
     animate: root.settled
-    geometry: shape
+    geometry: placement
   }
   readonly property real _stretchTop: slot.shownStretchTop
   readonly property real _stretchBottom: slot.shownStretchBottom
@@ -346,7 +318,7 @@ PopoutWrapperBase {
     readonly property string layerNamespace: "axiom-menu"
     WlrLayershell.namespace: panel.layerNamespace
     WlrLayershell.keyboardFocus: focusGrab.exclusive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
-    // The whole screen, the bars' zones included: FreeMenuPlace keeps
+    // The whole screen, the bars' zones included: its EdgePlacement keeps
     // the box clear of them
     exclusionMode: ExclusionMode.Ignore
     exclusiveZone: 0
@@ -380,13 +352,13 @@ PopoutWrapperBase {
     // screen as drawn
     readonly property var origin: placeOnScreen.origin
     readonly property var tiles: ({
-        "backed": shape.backed,
-        "opaque": shape.opaque,
+        "backed": surface.backed,
+        "opaque": placement.opaque,
         "screen": root.screen?.name ?? "",
         "origin": panel.origin ? Qt.point(panel.origin.x + panel.contentAt.x + surface.slideX, panel.origin.y + panel.contentAt.y + surface.slideY) : null,
         "clip": panel.origin ? Qt.rect(panel.origin.x, panel.origin.y, panel.width, panel.height) : null,
         "opacity": surface.shownOpacity,
-        "look": shape.shadowLook
+        "look": placement.shadowLook
       })
 
     // The box, in the window (as drawn, a submenu's stretch included)
@@ -444,15 +416,16 @@ PopoutWrapperBase {
     EdgeSurface {
       id: surface
 
-      geometry: shape
+      geometry: placement
+      backed: placement.backed && !root.scaling
       submenu: slot
       screenName: root.screen?.name ?? ""
       windowShown: panel.visible
       animateShape: root.settled
 
-      // Its box where FreeMenuPlace puts it, a submenu's stretch round it
-      x: root.place.x - surface.boxRect.x
-      y: root.place.y - root._stretchTop - surface.boxRect.y
+      // Its box where its EdgePlacement puts it, a submenu's stretch round it
+      x: placement.box.x - surface.boxRect.x
+      y: placement.box.y - root._stretchTop - surface.boxRect.y
       width: implicitWidth
       height: implicitHeight
 
@@ -480,7 +453,7 @@ PopoutWrapperBase {
       // Its header, the box's top padding: dragged (`draggable`), it moves
       // the box; dropped, a free menu opened on its own keeps the spot for
       // the session (MenuManager.storePosition). Nothing is previewed
-      // meanwhile: the box just moves (clamped, FreeMenuPlace)
+      // meanwhile: the box just moves (clamped, EdgePlacement)
       DragArea {
         id: header
         // In the surface, so hovering it is hovering the box (keepAlive)
@@ -495,7 +468,7 @@ PopoutWrapperBase {
         property point _from
         property point _press
         onDragStarted: (x, y) => {
-          header._from = Qt.point(root.place.x, root.place.y);
+          header._from = Qt.point(placement.box.x, placement.box.y);
           header._press = header.mapToItem(null, x, y);
         }
         onDragMoved: (x, y) => {
@@ -513,8 +486,8 @@ PopoutWrapperBase {
           }))
             MenuManager.storePosition(root.menuId, {
               "screen": root.screen?.name ?? "",
-              "x": root.place.x,
-              "y": root.place.y
+              "x": placement.box.x,
+              "y": placement.box.y
             });
         }
       }

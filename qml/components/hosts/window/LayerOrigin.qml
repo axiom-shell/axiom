@@ -78,6 +78,10 @@ QtObject {
 
   readonly property var _rect: LayerManager.rectOf(root)
   readonly property var origin: root._rect ? Qt.point(root._rect.x, root._rect.y) : null
+  // Its rect on its screen `{ x, y, width, height }` as LayerManager arranges
+  // it, null while unknown: `origin` with the layer's size
+  // (EdgePlacement.origin)
+  readonly property var layerRect: root._rect
   // The window on screen: what of a surface in it shows, BlurShape.clipRect
   readonly property rect screenRect: Qt.rect(root.origin?.x ?? 0, root.origin?.y ?? 0, root.window?.width ?? 0, root.window?.height ?? 0)
 

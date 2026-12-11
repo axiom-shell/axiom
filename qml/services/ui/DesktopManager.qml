@@ -189,7 +189,7 @@ QtObject {
         "bottom": 0
       };
     const reserved = DockManager.reservedOf(screen);
-    const side = (location, index) => Math.max(ScreenEdgeManager.reservedWithMenusOn(screen, location), reserved[index]) + (CompositorManager.gapsOut[ScreenEdge.name(location)] ?? 0);
+    const side = (location, index) => Math.max(ScreenEdgeManager.edgeOn(screen, location).reserved + ScreenEdgeManager.sceneOn(screen.name).edges[ScreenEdge.name(location)].menuZone, reserved[index]) + (CompositorManager.gapsOut[ScreenEdge.name(location)] ?? 0);
     return {
       "left": side(ScreenEdge.Left, 0),
       "top": side(ScreenEdge.Top, 1),

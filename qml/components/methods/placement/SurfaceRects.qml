@@ -98,27 +98,24 @@ QtObject {
     return root.exclusionRuleOf(input) === "exclusionIgnoredOverBars" ? 0 : input.model.edges[edgeName].foreign;
   }
 
-  // What the compositor keeps a window that obeys it off on an edge, px:
-  // bars', menus', docks' (but the surface's own) and other programs' space.
-  // `input`: model, dockZone
+  // What the compositor keeps a window that obeys it off on an edge, px: bars', menus',
+  // other programs' and docks' space (not its own; a dock's window only its own edge's: reserving
+  // windows are arranged in turn, so another edge's dock may not push it). `input`: request, model, dockZone
   function _exclusiveOn(input, edgeName) {
     const edge = input.model.edges[edgeName];
-    return edge.reserved + edge.menuZone + input.dockZone[edgeName] + edge.foreign;
+    return edge.reserved + edge.menuZone + (input.request.surface === "dock" && edgeName !== input.request.edgeName ? 0 : input.dockZone[edgeName]) + edge.foreign;
   }
 
-  // A free menu's place `{ box: { x, y, width, height }, slideEdge }` (null
-  // without content): FreeMenuPlace's for its request, kept clear of the work
-  // area's edge and of each edge's bars line plus the gap (the farther of a
-  // shown bar's inner side and the frame line, so a bar reserving nothing is
-  // kept clear of too). `input`: request, model, env
+  // A free menu's place `{ room, box, slideEdge }` (FreeMenuPlace's): `room` its
+  // free area, with the work area's rule; `box` null without content.
+  // The free area lies inside the work area and each edge's bars line plus the gap
+  // (a shown bar's inner side or the frame line). `input`: request, model, env
   function freeMenuPlaceOf(input) {
     const {
       request,
       model,
       env
     } = input;
-    if (!request.content)
-      return null;
     const area = model.workArea;
     const work = {
       "top": area.y,
@@ -132,8 +129,8 @@ QtObject {
       return Math.max(work[side], Math.max(edge.frameLine, ...shown.map(band => band.far)) + env.gapsOut[side]);
     };
     const box = {
-      "width": request.content.length,
-      "height": request.content.depth
+      "width": request.content?.length ?? 0,
+      "height": request.content?.depth ?? 0
     };
     const place = FreeMenuPlace.place({
       "width": env.screen.width,
@@ -155,10 +152,13 @@ QtObject {
       "spot": request.spot
     });
     return {
-      "box": Object.assign({
+      "room": Object.assign({
+        "rule": area.rule
+      }, place.room),
+      "box": request.content ? Object.assign({
         "x": place.x,
         "y": place.y
-      }, box),
+      }, box) : null,
       "slideEdge": place.slideEdge
     };
   }
@@ -289,8 +289,8 @@ QtObject {
     const edge = ScreenEdge.fromName(name);
     const half = env.strokeWidth / 2;
     const fillets = root._filletsOf(input);
-    const startJoins = box.startJoined && !input.frame.startEnd.straight && !fillets.sharp;
-    const endJoins = box.endJoined && !input.frame.endEnd.straight && !fillets.sharp;
+    const startJoins = box.startJoined && !input.frame.startEnd.straight && !fillets.sharp && input.ends.start.fillet > 0;
+    const endJoins = box.endJoined && !input.frame.endEnd.straight && !fillets.sharp && input.ends.end.fillet > 0;
     const back = box.detached ? 0 : box.backfill;
     const slide = box.detached ? input.slideDistance : 0;
     const depth = request.content.depth;
@@ -359,16 +359,15 @@ QtObject {
     };
   }
 
-  // Where a window's top left lies on the screen from its anchors, margins
-  // and size (the compositor's zones added back for one that obeys them).
-  // `input`: window, env, model, dockZone
+  // Where a window's top left lies on the screen from its anchors, margins and size (the layer's own where the request's origin gives it;
+  // the compositor's zones added back for one that obeys them). `input`: request, window, env, model, dockZone
   function _windowOriginOf(input) {
-    const window = input.window;
-    const screen = input.env.screen;
+    const window = input.window, screen = input.env.screen, origin = input.request.origin;
+    const size = origin?.width > 0 && origin?.height > 0 ? origin : window.size;
     const at = side => window.margins[side] + (window.exclusion === "normal" ? root._exclusiveOn(input, side) : 0);
     return {
-      "x": window.anchors.left ? at("left") : screen.width - at("right") - window.size.width,
-      "y": window.anchors.top ? at("top") : screen.height - at("bottom") - window.size.height
+      "x": window.anchors.left ? at("left") : screen.width - at("right") - size.width,
+      "y": window.anchors.top ? at("top") : screen.height - at("bottom") - size.height
     };
   }
 

@@ -12,14 +12,14 @@ import qs.components.hosts.popout
 // bar popout does (EdgePlacement): out of a pill or a floating bar's
 // island, or a detached box past a transparent bar. One held off the edge
 // (`detached`) is an island, placed as every detached surface is
-// (ScreenEdgeManager.detachedGaps): `distance` across the free screen from its
+// (EdgePlacement.attachAt): `distance` across the free screen from its
 // edge, at 0 lined up with a floating bar's islands, or with the windows,
 // sliding or fading in (`animation`).
-// A free menu opened as a bar widget's popout (`openerRect`) is this
+// A free menu opened as a bar widget's popout (`anchorRect`) is this
 // host's too: out of that widget's bar edge, centred on the widget as a
 // bar popout is, always sliding, its own place settings ignored.
 // Its window sits inside what's reserved on each screen edge
-// (ScreenEdgeManager.reservedWithMenusOn: barReservedOn plus integrated
+// (EdgePlacement.innerStart and innerEnd: the bars' reserve plus integrated
 // menus' zones), not docks, which it reaches past.
 EdgePopout {
   id: root
@@ -29,15 +29,15 @@ EdgePopout {
   // The widget it opened at (PopoutAnchor.screenRect(): { x, y, width,
   // height } in screen px, its bar's edge (a ScreenEdge) and screen), taken
   // as it opened by MenuHosts, else null: it is where it is placed
-  property var openerRect: null
-  readonly property bool atWidget: root.openerRect !== null
+  property var anchorRect: null
+  readonly property bool atWidget: root.anchorRect !== null
   // This host shows the menu: false while it hands over to another
   // widget's (MenuHosts), then it hides with its slide
   property bool shows: true
 
   // Held off the edge, `distance` across the free screen from it
   // (EdgePlacement.gaps); at a widget it sits on its bar's edge
-  held: MenusConfig.detachedOf(root.menu)
+  detached: MenusConfig.detachedOf(root.menu)
   distance: root.atWidget ? 0 : root.menu.distance / 100
   fade: !root.atWidget && root.menu.animation !== "slide"
 
@@ -58,11 +58,10 @@ EdgePopout {
   // reserved on the perpendicular edge at its start (over a fullscreen
   // window, at the screen's edge: EdgePopout.bare)
   readonly property real screenLength: root.vertical ? root.screen?.height ?? 0 : root.screen?.width ?? 0
-  readonly property real alongOrigin: root.bare ? 0 : ScreenEdgeManager.reservedWithMenusOn(root.screen, root.startSide)
   // The least room from the modules to the screen's ends: what's reserved
   // there, the box's inset and its padding
-  readonly property real startPad: root.alongOrigin + root.startInset + root.contentPadding
-  readonly property real endPad: (root.bare ? 0 : ScreenEdgeManager.reservedWithMenusOn(root.screen, root.endSide)) + root.endInset + root.contentPadding
+  readonly property real startPad: root.alongStart + root.startInset + root.contentPadding
+  readonly property real endPad: (root.bare ? 0 : root.screenLength - root.alongStart - root.innerEnd) + root.endInset + root.contentPadding
   // From config, so the hover strip lines up before the body has loaded
   // Its grid on its screen (MenusConfig.layoutOf)
   readonly property var layout: MenusConfig.layoutOf(root.menu)
@@ -83,18 +82,18 @@ EdgePopout {
       "reserves": false
     })
 
-  edge: root.atWidget ? root.openerRect.edge : MenusConfig.edgeOf(root.menu)
+  edge: root.atWidget ? root.anchorRect.edge : MenusConfig.edgeOf(root.menu)
   // The box's centre, so it starts where the modules should, less its
   // padding. From its natural length (the joins at the ends depend on
   // where it is); one filling its edge joins both and needs none. At a
   // widget, centred on that widget instead, as a bar popout is (its ends
   // clamped and joined alike).
   position: 0
-  positionOffset: isNaN(root._widgetCentre) ? root.modulesStart - root.alongOrigin - root.contentPadding + (isFinite(root.naturalBox) ? root.naturalBox / 2 : 0) : root._widgetCentre - root.alongOrigin
+  positionOffset: isNaN(root._widgetCentre) ? root.modulesStart - root.alongStart - root.contentPadding + (isFinite(root.naturalBox) ? root.naturalBox / 2 : 0) : root._widgetCentre - root.alongStart
 
   // The centre along the edge, in screen px, of the widget it opened at,
   // else NaN
-  readonly property real _widgetCentre: root.atWidget ? (root.vertical ? root.openerRect.y + root.openerRect.height / 2 : root.openerRect.x + root.openerRect.width / 2) : NaN
+  readonly property real _widgetCentre: root.atWidget ? (root.vertical ? root.anchorRect.y + root.anchorRect.height / 2 : root.anchorRect.x + root.anchorRect.width / 2) : NaN
   // Laid out down a column at a widget (as a free menu's window), else
   // as its edge says
   readonly property bool _bodyVertical: root.atWidget || root.vertical
@@ -104,10 +103,10 @@ EdgePopout {
   reachLength: root._body ? (root._bodyVertical !== root.vertical ? root._body.implicitWidth : root._body.fillsEdge ? Infinity : root._body.naturalLength) : 0
   // Growing modules make a top or bottom menu deeper: room for the most
   maxContentDepth: !root.vertical && root._body ? root._body.maxGrownHeight : 0
-  // The body's length cap, as a free menu's (FreeMenu.maxLength): along
+  // The body's length cap, as a free menu's (FreeMenu.maxLength's): along
   // the edge its box's room less padding, a column under a top or bottom
-  // edge the screen's height from the edge to the far side's reserve
-  readonly property real maxLength: root._bodyVertical !== root.vertical ? (root.screen?.height ?? 0) - root.attachAt - (root.bare ? 0 : ScreenEdgeManager.reservedWithMenusOn(root.screen, ScreenEdge.opposite(root.edge))) - root.attachExtra - root.contentPadding * 2 : root.maxBoxLength - root.contentPadding * 2
+  // edge the room across from where it attaches to the far side's reserve
+  readonly property real maxLength: root._bodyVertical !== root.vertical ? root.room.across - root.attachExtra - root.contentPadding * 2 : root.maxBoxLength - root.contentPadding * 2
   // Room for its submenus' stretch from the start (EdgePopout.roomForSubmenus):
   // from config, as the body loads with the window
   roomForSubmenus: root.menu.layout.modules.some(module => module?.type === "Submenu")

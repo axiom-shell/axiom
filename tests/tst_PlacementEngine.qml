@@ -66,12 +66,32 @@ TestCase {
         "edgeName": ""
       })
     }));
-    for (const path of ["box", "room", "frameLine", "slideEdge", "slideDistance", "outline", "reach", "window", "footprint", "slots"])
+    for (const path of ["box", "frameLine", "slideEdge", "slideDistance", "outline", "reach", "window", "footprint", "slots"])
       compare(free[path], null, path);
     compare(free.ends.start.outcome, "free");
     compare(free.ends.start.face, null);
     compare(free.attach.detached, true);
     compare(free.rules.slide, "detachedOnce");
+  }
+
+  // A free menu's room is its free area, whatever its content: the same without content, under the work area's rule, and no box or slide edge
+  function test_free_menu_room_without_content() {
+    const input = Fixtures.userBar4Solve();
+    const solveFree = content => PlacementEngine.solve(Object.assign({}, input, {
+        "request": Object.assign({}, input.request, {
+          "surface": "freeMenu",
+          "edgeName": "",
+          "content": content
+        })
+      }));
+    const empty = solveFree(null);
+    compare(empty.room, solveFree({
+      "length": 300,
+      "depth": 200
+    }).room);
+    compare(empty.room.rule, "workAreaInsideWindowsLines");
+    compare(empty.box, null);
+    compare(empty.slideEdge, null);
   }
 
   // A free menu's request reaches FreeMenuPlace: its opener's edge is its slide edge, its spot, cursor and point put the box there; `frame` is answered for an edge popout and null for a free menu
@@ -233,6 +253,216 @@ TestCase {
     compare(joined.ends.start.rules.fillet, "pillJoinFilleted");
   }
 
+  // A detached box's gap across is pushed in by `distance` of the room less
+  // `detached.depth` when it is given, else `content.depth`: growing the
+  // content doesn't move a box the host holds at one depth
+  function test_detached_depth_places_the_box() {
+    const input = Fixtures.userBar4Solve();
+    const nearOf = (depth, detached) => PlacementEngine.solve(Object.assign({}, input, {
+        "request": Object.assign({}, input.request, {
+          "content": {
+            "length": 200,
+            "depth": depth
+          },
+          "detached": detached
+        })
+      })).box.near;
+    const held = nearOf(100, {
+      "distance": 0.5,
+      "depth": 100
+    });
+    compare(nearOf(300, {
+      "distance": 0.5,
+      "depth": 100
+    }), held);
+    verify(nearOf(300, {
+      "distance": 0.5
+    }) !== held, "without detached.depth the content's decides");
+  }
+
+  // `request.rest` decides which ends the box joins, not its content's span
+  function test_rest_span_decides_joins() {
+    const joinsAt = (input, edgeName, at, rest) => {
+      const box = PlacementEngine.solve(Object.assign({}, input, {
+        "request": Object.assign({}, input.request, {
+          "edgeName": edgeName,
+          "anchor": {
+            "kind": "start",
+            "at": at,
+            "barId": ""
+          },
+          "content": {
+            "length": 300,
+            "depth": 200
+          },
+          "rest": rest
+        })
+      })).box;
+      return [box.startJoined, box.endJoined];
+    };
+    const left = Fixtures.userBar4Solve();
+    const endLimit = 1374;
+    compare(joinsAt(left, "left", 600, undefined), [false, false]);
+    compare(joinsAt(left, "left", 600, {
+      "start": 600,
+      "end": endLimit - 1,
+      "centre": 750
+    }), [false, true]);
+    compare(joinsAt(left, "left", endLimit - 300, undefined), [false, true]);
+    compare(joinsAt(left, "left", endLimit - 300, {
+      "start": 100,
+      "end": 400,
+      "centre": 250
+    }), [false, false]);
+    const pills = Fixtures.pillTopSolve();
+    compare(joinsAt(pills, "right", 583, undefined), [false, false]);
+    compare(joinsAt(pills, "right", 583, {
+      "start": 0,
+      "end": 300,
+      "centre": 733
+    }), [true, false]);
+  }
+
+  // `request.rest.centre` is the point its pill is picked at
+  function test_rest_centre_picks_the_pill() {
+    const input = Fixtures.pillTopSolve();
+    const solveWith = rest => PlacementEngine.solve(Object.assign({}, input, {
+        "request": Object.assign({}, input.request, {
+          "surface": "barPopout",
+          "edgeName": "top",
+          "follow": "opener",
+          "anchor": {
+            "kind": "centre",
+            "at": 600,
+            "barId": "top"
+          },
+          "content": {
+            "length": 100,
+            "depth": 100
+          },
+          "rest": rest
+        })
+      }));
+    const off = solveWith(undefined);
+    compare(off.attach.pillId, "");
+    compare(off.box.mode, "between");
+    const on = solveWith({
+      "start": 550,
+      "end": 650,
+      "centre": 250
+    });
+    compare(on.attach.pillId, "p1");
+    compare(on.box.mode, "pill");
+  }
+
+  // An endless probe (start -Infinity, end NaN) joins both ends where they may
+  function test_rest_endless_joins_both_ends() {
+    const input = Fixtures.userBar4Solve();
+    const box = PlacementEngine.solve(Object.assign({}, input, {
+      "request": Object.assign({}, input.request, {
+        "anchor": {
+          "kind": "start",
+          "at": 600,
+          "barId": ""
+        },
+        "content": {
+          "length": 300,
+          "depth": 200
+        },
+        "rest": {
+          "start": -Infinity,
+          "end": NaN,
+          "centre": 750
+        }
+      })
+    })).box;
+    compare(box.startJoined, false, "the wall at the start doesn't join");
+    compare(box.endJoined, true);
+  }
+
+  // Content of any length (a host's probe) takes the room at the ends its
+  // rest joins: short of the end, up to its limit, not its join
+  function test_endless_content_takes_the_room_at_its_rest_joins() {
+    const input = Fixtures.userBar4Solve();
+    const boxWith = rest => PlacementEngine.solve(Object.assign({}, input, {
+        "request": Object.assign({}, input.request, {
+          "anchor": {
+            "kind": "start",
+            "at": 600,
+            "barId": ""
+          },
+          "content": {
+            "length": Infinity,
+            "depth": 200
+          },
+          "rest": rest
+        })
+      }));
+    const short = boxWith({
+      "start": 600,
+      "end": 900,
+      "centre": 750
+    });
+    compare(short.box.end - short.box.start - short.box.grow, short.frame.endLimit - short.frame.startLimit);
+    const open = boxWith(undefined);
+    compare(open.box.end - open.box.start - open.box.grow, open.frame.joinEnd - open.frame.startLimit);
+  }
+
+  // A following surface's pill-bar end is decided at the box's far wall: the
+  // curve only where a pill carries the join past it, and a squared join adds
+  // no join square to the footprint
+  function test_following_pill_join_decided_at_the_wall_data() {
+    return [
+      {
+        "tag": "start",
+        "fixture": "pillTopLeftSolve",
+        "side": "start",
+        "at": 0
+      },
+      {
+        "tag": "end",
+        "fixture": "pillTopRightSolve",
+        "side": "end",
+        "at": -1
+      }
+    ];
+  }
+  function test_following_pill_join_decided_at_the_wall(data) {
+    const input = JSON.parse(JSON.stringify(Fixtures[data.fixture]()));
+    const solveNow = () => PlacementEngine.solve(Object.assign({}, input, {
+        "request": Object.assign({}, input.request, {
+          "surface": "barPopout",
+          "edgeName": "top",
+          "follow": "opener",
+          "anchor": {
+            "kind": data.side,
+            "at": data.at < 0 ? input.env.screen.width : data.at,
+            "barId": "top"
+          },
+          "content": {
+            "length": 300,
+            "depth": 200
+          }
+        })
+      }));
+    const bare = solveNow();
+    compare(bare.box[data.side + "Joined"], true);
+    compare(bare.ends[data.side].fillet, 0);
+    compare(bare.footprint.filter(r => r.y >= bare.box.far - 1).length, 0);
+    const left = input.model.barsById.left;
+    left.restPills = [
+      {
+        "id": "l0",
+        "start": left.restSpan.start,
+        "end": left.restSpan.start + 300,
+        "island": false
+      }
+    ];
+    const carried = solveNow();
+    compare(carried.ends[data.side].fillet, 26);
+    compare(carried.footprint.filter(r => r.y >= carried.box.far - 1).length, 1);
+  }
+
   // The box keeps to the room at its anchor: where its content doesn't reach an end that may join, that end stays at its limit and the box is no longer than up to it, though the room (content-free) runs to the join; where its content reaches the join, the box joins there
   function test_box_keeps_to_the_room_at_its_anchor() {
     const input = Fixtures.userBar4Solve();
@@ -293,6 +523,80 @@ TestCase {
     const attached = solveAt(null);
     compare(attached.window.margins.right, 0);
     compare(attached.slideDistance, 0);
+  }
+
+  // A detached box its host doesn't slide in (request.slides false) keeps its window's edge on its attach edge: no slide distance, its window margin that much further in, the box resting in the same place
+  function test_window_on_the_attach_edge_when_it_doesnt_slide() {
+    const input = Fixtures.userBar4Solve();
+    const solveWith = extra => PlacementEngine.solve(Object.assign({}, input, {
+        "model": Object.assign({}, input.model, {
+          "edges": Object.assign({}, input.model.edges, {
+            "right": Object.assign({}, input.model.edges.right, {
+              "frame": 40,
+              "reserved": 40,
+              "frameLine": 40
+            })
+          })
+        }),
+        "env": Object.assign({}, input.env, {
+          "gapsOut": Object.assign({}, input.env.gapsOut, {
+            "right": 46
+          })
+        }),
+        "request": Object.assign({
+          "id": "m",
+          "surface": "edgeMenu",
+          "edgeName": "right",
+          "anchor": {
+            "at": 400
+          },
+          "detached": {
+            "distance": 0
+          },
+          "content": {
+            "length": 300,
+            "depth": 60
+          }
+        }, extra)
+      }));
+    const slid = solveWith({});
+    const still = solveWith({
+      "slides": false
+    });
+    verify(slid.slideDistance > 0);
+    compare(still.slideDistance, 0);
+    fuzzyCompare(still.window.margins.right - slid.window.margins.right, slid.slideDistance, 1);
+    compare(still.footprint, slid.footprint);
+  }
+
+  // A known origin gives the layer's own size: a deeper window on the bottom edge (two layers sharing their bottom edge) places the same footprint
+  function test_known_origin_of_a_deeper_window() {
+    const input = Fixtures.userBar4Solve();
+    const width = input.env.screen.width;
+    const solveAt = (y, height) => PlacementEngine.solve(Object.assign({}, input, {
+        "request": {
+          "id": "m",
+          "surface": "edgeMenu",
+          "edgeName": "bottom",
+          "anchor": {
+            "at": 400
+          },
+          "content": {
+            "length": 300,
+            "depth": 60
+          },
+          "origin": {
+            "x": 0,
+            "y": y,
+            "width": width,
+            "height": height,
+            "known": true
+          }
+        }
+      }));
+    const first = solveAt(1000, 200);
+    const second = solveAt(990, 210);
+    compare(first.footprint, second.footprint);
   }
 
   // Over a fullscreen window the scene is the bare one: the model over an empty screen with the island gaps (not the windows' gaps), off fullscreen, answers the same but the bare rule; an edge surface there is held at distance 0 unless it asks for a hold of its own

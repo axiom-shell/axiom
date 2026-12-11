@@ -251,7 +251,22 @@
       "output": "PlacementEngine.api",
       "consumer": "EdgePlacement",
       "tuning": "PlacementEngine.tuning"
-    }
+    },
+    "alone": [
+      {
+        "regex": "\\b(frameLineOn|reservedWithMenusOn|cornerLineOn|autoGaps|detachedGaps|detachedInset|surfaceEnd|zoneOn)\\b",
+        "only": [
+          "qml/services/ui/ScreenEdgeManager.qml",
+          "qml/components/methods/placement"
+        ],
+        "why": "where windows start is the scene's"
+      },
+      {
+        "regex": "\\bSurfaceOutline\\.footprint\\b|\\bPopoutGeometry\\.offset\\(surface\\.footprint",
+        "only": [],
+        "why": "a footprint is placement solve's"
+      }
+    ]
   },
   "$flat": {
     "ScreenTargeting": {

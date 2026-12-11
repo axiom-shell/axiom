@@ -19,10 +19,11 @@ import "placement/PlacementMatrix.js" as Matrix
 // edited by hand.
 //
 // `room`, `box`, `footprint` and `slideEdge` are what PlacementEngine.solve
-// answers for a request with content (`_addScene`), `ends` and `window` what
-// the hosts still gather, member by member (`_inputs`; each line cites its
-// member): EdgePlacement (the frame's inputs, from ScreenEdgeManager's
-// answers over the bar model), and what BarPopouts and EdgePopout add (the
+// answers for a request with content (`_addScene`), `ends` and `window`
+// SurfaceContext.sides over the frame inputs `_inputs` gathers, member by
+// member, as EdgePlacement did before it sent one request (each line cites
+// that member at 4521f942): the frame's inputs, from ScreenEdgeManager's
+// answers over the bar model, and what BarPopouts and EdgePopout added (the
 // popout's anchors). The env's connectorGap and islandGaps are derived as
 // ScreenEdgeManager.barEnv derives them; the golden holds every value as the helpers return it.
 TestCase {
@@ -83,8 +84,8 @@ TestCase {
   }
 
   // The gaps a surface held off edge `edgeName` keeps, automatic, not over a
-  // fullscreen window (ScreenEdgeManager.autoGaps, reached
-  // through detachedGaps at distance 0)
+  // fullscreen window (ScreenEdgeManager.autoGaps, as
+  // `SurfaceRest.detachedGaps` reaches it at distance 0)
   function _detachedGaps(s, away, edgeName) {
     const env = s.env;
     const edgeOn = e => root._edgeOn(s, away, e);
@@ -101,9 +102,9 @@ TestCase {
   }
 
   // The surfaces of a scene: a bar popout per bar on its own edge, an edge
-  // popout and an edge menu on every edge. `held`, `distance` and `heldDepth`
-  // are the hosts' (EdgePopout's edge menu is held, 0 across the free
-  // screen, its box `boxDepth` deep)
+  // popout and an edge menu on every edge. `held` is the hosts' `detached`
+  // (EdgePopout's edge menu is detached, 0 across the free screen, its box
+  // `boxDepth` deep)
   function _surfaces(s) {
     const list = [];
     s.bars.forEach(bar => list.push({
@@ -129,13 +130,13 @@ TestCase {
   }
 
   // The perpendicular side `location` (a name) of a surface's frame, as
-  // EdgePlacement._side gathers it; `barHeld`: the followed bar's end there
-  // is held clear of a bar
+  // EdgePlacement._side gathered it (4521f942); `barHeld`: the followed
+  // bar's end there is held clear of a bar
   function _side(s, away, location, barHeld) {
     const edgeOn = root._edgeOn(s, away, location);
     const zone = Fixtures.zoneOn(s.fixture, location);
     return {
-      // frameLineOn, reservedWithMenusOn
+      // frameLineOn, reservedWithMenusOn (EdgePlacement._side at 4521f942)
       "frame": edgeOn.frame + zone,
       "reserved": edgeOn.reserved + zone,
       "gapsOut": s.env.gapsOut[location] ?? 0,
@@ -144,8 +145,9 @@ TestCase {
   }
 
   // What the hosts hand the helpers for `surface` on edge `edgeName`: the
-  // frame's inputs (EdgePlacement._params, :187-204), its frame (:205), the
-  // anchors' span `[hs, he]` in screen px, and the `solveInput` a box is asked of
+  // frame's inputs (EdgePlacement._params at 4521f942, :187-204), its frame
+  // (:205), the anchors' span `[hs, he]` in screen px, and the `solveInput`
+  // a box is asked of
   function _inputs(s, surface, edgeName) {
     const env = s.env;
     const name = s.fixture.screenName;

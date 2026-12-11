@@ -42,7 +42,7 @@ Image {
     if (!root.showing)
       root._settled = false;
     else
-      Qt.callLater(root._settle);
+      Qt.callLater(root._settle); // allowed: settle a tick after it first shows
   }
   onOccupiedChanged: {
     if (!root.occupied)

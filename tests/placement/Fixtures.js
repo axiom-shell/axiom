@@ -143,6 +143,30 @@ function pillTop() {
   return f;
 }
 
+// pillTop plus a left pill bar whose one pill `l1` starts clear of the top
+// corner, past the far wall of a 200-deep box on the top bar: nothing there
+// carries a join into the left bar's end
+function pillTopLeft() {
+  const f = pillTop();
+  f.entries.push({
+    "id": "left",
+    "surface": "pills",
+    "edge": "left",
+    "thickness": 26,
+    "edgePadding": 6
+  });
+  f.pills.left = [
+    {
+      "id": "l1",
+      "start": 400,
+      "length": 300,
+      "startJoined": false,
+      "endJoined": false
+    }
+  ];
+  return f;
+}
+
 // pillTop with its pill shorter than a fillet's curve: 100-130 px along the bar
 function pillTopShort() {
   const f = pillTop();
@@ -406,6 +430,12 @@ function niri() {
   return f;
 }
 
+// pillTopLeft seen from the other side: the side pill bar, still id `left`,
+// on the right edge
+function pillTopRight() {
+  return mirroredFixture(pillTopLeft(), ["left", "right"]);
+}
+
 // `fixture` with the two edge names in `edgeNames` swapped (["top", "bottom"]
 // or ["left", "right"]) on every bar entry's edge, every zone and every
 // per-edge key (`reported`, `ownAtReport`, `over.gapsOut`, `over.islandGaps`):
@@ -651,6 +681,14 @@ function cornerSqueezeSolve() {
 
 function pillTopSolve() {
   return _solveOf(pillTop());
+}
+
+function pillTopLeftSolve() {
+  return _solveOf(pillTopLeft());
+}
+
+function pillTopRightSolve() {
+  return _solveOf(pillTopRight());
 }
 
 function pillTopShortSolve() {

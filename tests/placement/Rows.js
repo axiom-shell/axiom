@@ -1974,5 +1974,254 @@ var rows = [
         }
       }
     }
+  },
+  {
+    "id": "PL-89",
+    "why": "an end meeting another edge's reserving dock band is free, a corner's room past the band: a bottom popout's start beside the left dock's 50 px band starts at the frame line 14 + the band 50 + the end room 52, drawn with its own corner, not joined at the band's inner line where nothing is drawn",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "with": {
+      "request": {
+        "edgeName": "bottom",
+        "content": {
+          "length": 300,
+          "depth": 200
+        }
+      }
+    },
+    "expect": {
+      "ends": {
+        "start": {
+          "outcome": "free",
+          "rule": "ownZoneExcluded",
+          "sink": null
+        },
+        "end": {
+          "outcome": "join"
+        }
+      },
+      "box": {
+        "start": 116,
+        "startJoined": false
+      }
+    }
+  },
+  {
+    "id": "PL-90",
+    "why": "a surface's own dock zone never frees its end: the left dock's own bottom-edge request still joins, its start at the frame line 14 less the stroke, 13, with no band cleared",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "with": {
+      "request": {
+        "id": "dock:b",
+        "edgeName": "bottom",
+        "content": {
+          "length": 300,
+          "depth": 200
+        }
+      }
+    },
+    "expect": {
+      "ends": {
+        "start": {
+          "outcome": "join",
+          "rule": "borderJoins"
+        }
+      },
+      "box": {
+        "start": 13,
+        "startJoined": true
+      }
+    }
+  },
+  {
+    "id": "PL-91",
+    "why": "a join contact keeps where its cover runs to before whole pixels",
+    "call": "drawn",
+    "fixture": "userBar4Drawn",
+    "with": {
+      "state": {
+        "surface": {
+          "cover": {
+            "end": 30.5
+          }
+        }
+      }
+    },
+    "expect": {
+      "contacts": [
+        {
+          "outcome": "wall"
+        },
+        {
+          "edgeName": "bottom",
+          "outcome": "join",
+          "rule": "borderJoins",
+          "end": 70,
+          "coverTo": 70.5
+        }
+      ]
+    }
+  },
+  {
+    "id": "PL-92",
+    "why": "a detached box its host doesn't slide (it fades in, or keeps the window it opened with) keeps its window's edge on its attach edge: no slide distance",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "with": {
+      "request": {
+        "id": "m",
+        "surface": "edgeMenu",
+        "edgeName": "right",
+        "anchor": {
+          "at": 400
+        },
+        "detached": {
+          "distance": 0
+        },
+        "slides": false,
+        "content": {
+          "length": 300,
+          "depth": 60
+        }
+      },
+      "model": {
+        "edges": {
+          "right": {
+            "frame": 40,
+            "reserved": 40,
+            "frameLine": 40
+          }
+        }
+      },
+      "env": {
+        "gapsOut": {
+          "right": 46
+        }
+      }
+    },
+    "expect": {
+      "slideDistance": 0,
+      "box": {
+        "attachAt": 60
+      }
+    }
+  },
+  {
+    "id": "PL-93",
+    "why": "a dock's own zone never pushes its window: on its edge it keeps off what the others reserve there",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "with": {
+      "request": {
+        "id": "dock:a",
+        "surface": "dock",
+        "edgeName": "bottom",
+        "anchor": {
+          "at": 1100
+        },
+        "content": {
+          "length": 300,
+          "depth": 60
+        }
+      }
+    },
+    "expect": {
+      "window": {
+        "rule": "exclusionNormalWhileReserving",
+        "margins": {
+          "bottom": -1
+        }
+      },
+      "box": {
+        "attachAt": 13
+      }
+    }
+  },
+  {
+    "id": "PL-94",
+    "why": "a dock beside another that reserves on its edge sits on the same line: its box where the other's is, its window past that zone",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "with": {
+      "request": {
+        "id": "dock:c",
+        "surface": "dock",
+        "edgeName": "bottom",
+        "anchor": {
+          "at": 1100
+        },
+        "content": {
+          "length": 300,
+          "depth": 60
+        }
+      }
+    },
+    "expect": {
+      "window": {
+        "rule": "exclusionNormalWhileReserving",
+        "margins": {
+          "bottom": -61
+        }
+      },
+      "box": {
+        "attachAt": 13
+      }
+    }
+  },
+  {
+    "id": "PL-95",
+    "why": "a dock's window keeps off no other edge's dock: reserving windows are arranged one after another, so that dock may not have pushed it; its side margin is today's and the compositor places it",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "with": {
+      "request": {
+        "id": "dock:a",
+        "surface": "dock",
+        "edgeName": "bottom",
+        "anchor": {
+          "at": 1100
+        },
+        "content": {
+          "length": 300,
+          "depth": 60
+        }
+      }
+    },
+    "expect": {
+      "window": {
+        "margins": {
+          "left": 0,
+          "bottom": -1
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-96",
+    "why": "the same along a left dock: the bottom dock's zone stays off its bottom margin",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "with": {
+      "request": {
+        "id": "dock:b",
+        "surface": "dock",
+        "edgeName": "left",
+        "anchor": {
+          "at": 700
+        },
+        "content": {
+          "length": 300,
+          "depth": 50
+        }
+      }
+    },
+    "expect": {
+      "window": {
+        "margins": {
+          "bottom": 0
+        }
+      }
+    }
   }
 ];

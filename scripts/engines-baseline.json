@@ -4,11 +4,6 @@
       "paintRank:PaintOrder"
     ]
   },
-  "qml/components/hosts/chrome/PillBarJoin.qml": {
-    "facade-only": [
-      "filleted:EdgeAttach"
-    ]
-  },
   "qml/components/hosts/chrome/PillStretch.qml": {
     "facade-only": [
       "_drawn:EdgeAttach"
@@ -21,12 +16,6 @@
   },
   "qml/components/hosts/popout/EdgePlacement.qml": {
     "facade-only": [
-      "_joins:SurfaceContext",
-      "_layout:SurfaceContext",
-      "contentFromBar:SurfaceContext",
-      "frame:SurfaceContext",
-      "overBars:SurfaceContext",
-      "slideFrom:SurfaceContext",
       "submenuJoin:SurfaceContext"
     ]
   },
@@ -41,9 +30,6 @@
     ]
   },
   "qml/components/hosts/popout/SubPopout.qml": {
-    "apply": [
-      "SubPopout:Qt.callLater"
-    ],
     "facade-only": [
       "SubPopout:PaintOrder",
       "SubPopout:SurfaceContext"
@@ -52,11 +38,6 @@
   "qml/components/hosts/popout/SubmenuHost.qml": {
     "apply": [
       "SubmenuHost:onStretchChanged"
-    ]
-  },
-  "qml/components/hosts/popout/SwitchStill.qml": {
-    "apply": [
-      "SwitchStill:Qt.callLater"
     ]
   },
   "qml/components/methods/chrome/FrameOutline.qml": {
@@ -137,12 +118,6 @@
       "blurPieces:FrameOutline",
       "cornerSize:FrameOutline",
       "framePath:FrameOutline"
-    ]
-  },
-  "qml/components/surfaces/menu/FreeMenu.qml": {
-    "facade-only": [
-      "_free:SurfaceContext",
-      "place:FreeMenuPlace"
     ]
   },
   "qml/components/surfaces/menu/IntegratedEdgeMenu.qml": {

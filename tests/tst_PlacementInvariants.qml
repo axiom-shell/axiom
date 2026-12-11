@@ -255,7 +255,7 @@ TestCase {
   }
 
   // A bar popout, an edge popout and a dock asking the same place meet the
-  // same ends and follow the same bar (an edge with a solid bar inside, an
+  // same ends and follow the same bar (the dock owns no zone: a dock's zone lies on its own edge, and a surface's own zone on another edge frees no end, PL-90; an edge with a solid bar inside, an
   // edge popout held away from it, and a screen under a fullscreen window,
   // where an edge popout goes bare and a bar popout and a dock don't, are the
   // exceptions)
@@ -274,6 +274,7 @@ TestCase {
             }
           ]) {
             const results = ["barPopout", "edgePopout", "dock"].map(surface => root.solve(scene, Object.assign(root.requestOf(scene, surface, edgeName, kind, ""), {
+                "id": surface === "dock" ? "dock:main" : `${surface}:`,
                 "detached": detached,
                 "follow": "edge"
               })));
@@ -615,7 +616,7 @@ TestCase {
     if (!request.content && (toast || free))
       paths.push("slideEdge");
     if (free)
-      paths.push("room", "frameLine", "frame");
+      paths.push("frameLine", "frame");
     return paths;
   }
 

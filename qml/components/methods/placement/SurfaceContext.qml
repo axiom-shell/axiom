@@ -165,6 +165,25 @@ QtObject {
     return root.alignedAt(request, length) + length / 2;
   }
 
+  // Where the box would rest along its edge, `{ start, end }` screen px:
+  // `request.rest`'s, else its content's span at its anchor. It decides
+  // the joins (joinsOf)
+  function restSpanOf(request) {
+    if (request.rest)
+      return request.rest;
+    const start = root.alignedAt(request, request.content.length);
+    return {
+      "start": start,
+      "end": start + request.content.length
+    };
+  }
+
+  // The point along the edge the box picks its pill at, screen px:
+  // `request.rest.centre`, else the caller's own `center`
+  function restCenterOf(request, center) {
+    return request.rest?.centre ?? center;
+  }
+
   // What a surface follows and whether it is a box of its own, from its
   // `request` on `model`'s scene (`env`): `{ barId, detached, edgeAway,
   // pills, pillId, rule }`. `edgeAway`: its edge has bars, all out of place,
@@ -190,7 +209,7 @@ QtObject {
     });
     const bar = model.barsById[barId] ?? null;
     const pills = bar ? root._placePillsOf(bar) : [];
-    const centre = root._boxCenterOf(request);
+    const centre = root.restCenterOf(request, root._boxCenterOf(request));
     const modes = bar ? EdgeAttach.modesAt({
       "pills": pills,
       "pillBar": !!bar.pills,
@@ -261,33 +280,25 @@ QtObject {
 
   // The fillet of an end joined to the pill bar `bar` that `input`'s surface
   // meets at `atStart` of it, and its rule: where the surface's far wall
-  // (its attach edge plus the content's depth, less half a stroke) meets the
-  // bar, the pills as laid out (bar px) carry the join on, or not
-  // (EdgeAttach.pillJoinFilleted); a pill shorter than the fillet shrinks
-  // it (pillFitRadii). The wall is not known before the box when the surface
-  // follows a bar (its attach depends on the box) or has no content depth:
-  // the fillet is then the radius, as at an end the box stops short of
-  // (boxEndsOf). `input`: request, model, env, attach
-  function _pillJoinFillet(input, bar) {
+  // (`reach` px from its screen edge) meets the bar, the pills as laid out
+  // (bar px) carry the join on, or not (EdgeAttach.pillJoinFilleted); a pill
+  // shorter than the fillet shrinks it (pillFitRadii). Without a `reach`
+  // (null: the wall is not known before the box, when the surface follows a
+  // bar, its attach depends on the box, or has no content depth) the fillet
+  // is the radius, as at an end the box stops short of (boxEndsOf).
+  // `input`: request, env
+  function _pillJoinFilletAt(input, bar, reach) {
     const {
       request,
-      model,
-      env,
-      attach
+      env
     } = input;
-    if (attach.barId !== "" || request.content?.depth === undefined)
+    if (reach === null)
       return {
         "fillet": env.radius,
         "rule": "pillJoinFilleted"
       };
-    const edge = model.edges[request.edgeName];
     const vertical = request.edgeName === "left" || request.edgeName === "right";
     const atStart = request.edgeName === "left" || request.edgeName === "top";
-    const reach = root.attachBaseOf({
-      "reserved": edge.reserved + edge.menuZone,
-      "bareEdge": root._bareEdgeOf(model, env, request.edgeName),
-      "stroke": env.strokeWidth
-    }) + request.content.depth - env.strokeWidth / 2;
     const across = vertical ? env.screen.width : env.screen.height;
     const wall = (atStart ? reach : across - reach) - bar.restSpan.start;
     const carries = pill => EdgeAttach.pillJoinFilleted([pill], wall, atStart, env.radius, bar.mergeGap ?? 0, env.strokeWidth);
@@ -344,7 +355,20 @@ QtObject {
       "outcome": "join",
       "sink": "bar"
     };
-    const pillJoin = met.cell.then === "pillJoinFilleted" ? root._pillJoinFillet(input, input.model.barsById[met.band.owner]) : null;
+    const {
+      request,
+      model,
+      env,
+      attach
+    } = input;
+    const edge = model.edges[request.edgeName];
+    const walled = attach.barId === "" && request.content?.depth !== undefined;
+    const reach = walled ? root.attachBaseOf({
+      "reserved": edge.reserved + edge.menuZone,
+      "bareEdge": root._bareEdgeOf(model, env, request.edgeName),
+      "stroke": env.strokeWidth
+    }) + request.content.depth - env.strokeWidth / 2 : null;
+    const pillJoin = met.cell.then === "pillJoinFilleted" ? root._pillJoinFilletAt(input, model.barsById[met.band.owner], reach) : null;
     return {
       "outcome": join.outcome,
       "sink": join.sink,
@@ -359,10 +383,12 @@ QtObject {
   // meeting `perpName`'s band, over the followed bar's face (`own`:
   // _bandCell's). In order: a detached box is free; an end meeting a wall
   // stops at it unless its own bar holds that end clear already (an island
-  // bar's end, kept to the windows); an island's ends run flush; else the
+  // bar's end, kept to the windows); an island's ends run flush; an end
+  // meeting an edge whose dock band the box keeps clear of is free; else the
   // end joins what it meets
   function _surfaceEndOf(input, perpName, endName, own) {
     const {
+      request,
       model,
       env,
       attach
@@ -384,6 +410,12 @@ QtObject {
         "outcome": "flush",
         "fillet": env.radius,
         "rule": own.cell.rule
+      };
+    else if (root.ownZoneExcluded(model.edges[perpName], request.id) > 0)
+      decided = {
+        "outcome": "free",
+        "fillet": env.radius,
+        "rule": "ownZoneExcluded"
       };
     else
       decided = root._joiningEnd(input, met);
@@ -410,7 +442,8 @@ QtObject {
   // stroke of), face (what it meets), rule, rules: { fillet, own } }, from
   // the request on `model`'s scene (`env`, `tuning`) and what `attach`
   // decided. The end's `rule` is its cell's (EndOutcomes), wallFillet's for a
-  // wall, or faceOfInnermostShown where a hidden bar was looked past.
+  // wall, ownZoneExcluded's for a free end beside another edge's dock band,
+  // or faceOfInnermostShown where a hidden bar was looked past.
   function surfaceEndsOf(input) {
     const {
       request,
@@ -429,25 +462,6 @@ QtObject {
     return {
       "start": root._surfaceEndOf(input, startEdge, "start", own),
       "end": root._surfaceEndOf(input, endEdge, "end", own)
-    };
-  }
-
-  // A box floating free of the edges (a free menu, surfaces/menu/
-  // FreeMenu): a box of its own that meets nothing, joins and runs flush
-  // to nothing and runs straight off no edge (with no bar, it casts
-  // BarStyle's shadow). Its `place` is the part of EdgeAttach.place's
-  // answer an AttachedSurface and a submenu read
-  function free() {
-    return {
-      "detached": true,
-      "straight": false,
-      "backfill": 0,
-      "place": {
-        "startJoined": false,
-        "endJoined": false,
-        "startFlush": false,
-        "endFlush": false
-      }
     };
   }
 
@@ -484,7 +498,7 @@ QtObject {
   //   startOk/endOk), strokeInset (how far its window reaches onto the
   //   stroke there, for a joined end to sit on its outer edge), straight (a
   //   joined end runs straight off it rather than curving in with a
-  //   fillet; a pill bar's end decides that itself, PillBarJoin.filleted),
+  //   fillet; a pill bar's end decides that itself, `result.ends`' fillet),
   //   wall (its box stops in line with the windows there, its fillet past
   //   them), island (a wall that is a floating bar's), sink (where the
   //   stroke a joined end covers is left open: "border", "solid" or
@@ -622,21 +636,21 @@ QtObject {
     };
   }
 
-  // Which ends a box wanting `start` to `start + length` joins, given its
+  // Which ends a box resting over `span` ({ start, end }) joins, given its
   // frame (EdgeAttach.joins)
-  function joinsOf(f, start, length, gap) {
-    return EdgeAttach.joins(start, length, f.startLimit, f.endLimit, gap, f.startEnd.joins, f.endEnd.joins);
+  function joinsOf(f, span, gap) {
+    return EdgeAttach.joins(span.start, span.end - span.start, f.startLimit, f.endLimit, gap, f.startEnd.joins, f.endEnd.joins);
   }
 
   /**
    * How deep a box grown in `mode` (EdgeAttach.place's) attaches, from the
-   * followed bar's `bar` outer edge, across it. `p`: stroke, detachedPush.
+   * followed bar's `bar` outer edge, across it. `p`: stroke, detachedGap.
    * Returns { attachFromBar: where the attach edge goes (the border's
    * stroke, past the frame a pill bar on the border reaches back over: its
    * stripCover, for a box grown from the outer edge; a pill's or island's
    * far stroke; a solid bar's own inner stroke; or a transparent bar's
    * inner edge, moved so its box is in line with the windows,
-   * BarsConfig.detachedPush), attachClearance: the extra depth a merged
+   * the detachedGap, as SurfaceRest.detachedGap decides it), attachClearance: the extra depth a merged
    * box's content keeps clear of where the pills would be by }
    */
   function _attachFor(mode, bar, p) {
@@ -652,7 +666,7 @@ QtObject {
     const fromOuter = merged || mode === "between";
     const onPill = mode === "pill" || mode === "island";
     return {
-      "attachFromBar": fromOuter ? stripCover : onPill ? pillFoot : bar.depth - (bar.innerStroke ? p.stroke : 0) + (p.detachedPush ?? 0),
+      "attachFromBar": fromOuter ? stripCover : onPill ? pillFoot : bar.depth - (bar.innerStroke ? p.stroke : 0) + (p.detachedGap ?? 0),
       "attachClearance": merged ? pillFoot - stripCover : 0
     };
   }
@@ -663,9 +677,8 @@ QtObject {
    * attachFromBar + attachClearance over the modes it may land in
    * (EdgeAttach.modesAt), which a box between pills flips between as its
    * length crosses the clear-of threshold. For what must be fitted
-   * without the box's length (a popout's room), as `atIsland` is decided
-   * without it. `between` is always on, as `layout` passes it to
-   * EdgeAttach.place. `p`: layout's pills, centre, detachedPush, stroke, bar.
+   * without the box's length (a popout's room). `between` is always on, as `layout` passes it to
+   * EdgeAttach.place. `p`: layout's pills, centre, detachedGap, stroke, bar.
    */
   function contentFrom(p) {
     const bar = p.bar ?? null;
@@ -740,7 +753,7 @@ QtObject {
   // gathered once: the followed bar's rest span and islands, the
   // perpendicular edges' lines with the docks there but its own kept clear
   // of (ownZoneExcluded), `layout`'s lines across and its pills. `input`:
-  // request, model, env, attach, held, gaps, detachedPush. No `centre`,
+  // request, model, env, attach, held, gaps, detachedGap. No `centre`,
   // `aligned`, `length` or joins: those follow the box's length
   function boxParamsOf(input) {
     const {
@@ -750,7 +763,7 @@ QtObject {
       attach,
       held,
       gaps,
-      detachedPush
+      detachedGap
     } = input;
     const edge = model.edges[request.edgeName];
     const bar = model.barsById[attach.barId] ?? null;
@@ -795,7 +808,7 @@ QtObject {
       "reserved": edge.reserved + edge.menuZone,
       "menuZone": edge.menuZone,
       "ownBar": bar ?? model.barsById[edge.innerBarId] ?? null,
-      "detachedPush": detachedPush,
+      "detachedGap": detachedGap,
       "across": gaps?.across ?? 0
     };
   }
@@ -835,6 +848,42 @@ QtObject {
     };
   }
 
+  // The ends with each pill-bar end the box joins decided at the box's far
+  // wall (`box.far`, less half a stroke), as _pillJoinFilletAt decides it:
+  // the radius it curves with, shrunk to a short pill, or 0 where no pill
+  // carries the join past the wall. Every other end, and every end without a
+  // box, as it is. `input`: request, model, env, ends, box
+  function boxPillEndsOf(input) {
+    const {
+      request,
+      model,
+      env,
+      ends,
+      box
+    } = input;
+    if (!box)
+      return ends;
+    const reach = box.far - env.strokeWidth / 2;
+    const atBox = (end, joined) => {
+      if (!joined || end.outcome !== "join" || end.rules.fillet !== "pillJoinFilleted")
+        return end;
+      const decided = root._pillJoinFilletAt({
+        "request": request,
+        "env": env
+      }, model.barsById[end.sinkId], reach);
+      return Object.assign({}, end, {
+        "fillet": decided.fillet,
+        "rules": Object.assign({}, end.rules, {
+          "fillet": decided.rule
+        })
+      });
+    };
+    return {
+      "start": atBox(ends.start, box.startJoined),
+      "end": atBox(ends.end, box.endJoined)
+    };
+  }
+
   // The box of a request with content at rest, `layout`'s answer in screen
   // px for a box of `length` along its edge (`request.anchor` the point of
   // it at `at`) in its `frame` (surfaceFrameOf), over `params`
@@ -853,7 +902,7 @@ QtObject {
     const aligned = root.alignedAt(request, length);
     return root.layout(frame, Object.assign({}, params, {
       "aligned": aligned,
-      "centre": aligned + length / 2,
+      "centre": root.restCenterOf(request, aligned + length / 2),
       "length": length
     }, joins));
   }
@@ -866,8 +915,8 @@ QtObject {
    *     aligned, length (the content's), startJoined, endJoined (joinsOf)
    *   frameLine (across: the inner side of the followed bar, wherever it
    *     lies among bars stacked on the edge, else of what's on its own
-   *     edge), reserved (where windows start across it), detachedPush
-   *     (BarsConfig.detachedPush for the followed bar), ownBar (the
+   *     edge), reserved (where windows start across it), detachedGap
+   *     (for the followed bar), ownBar (the
    *     followed bar, else the innermost on its edge, for the shadow), across (held: the gap from the frame
    *     line across the edge), menuZone (what integrated edge
    *     menus reserve on its edge); over a fullscreen window (`bare`),
@@ -956,11 +1005,12 @@ QtObject {
    * How far back from its attach edge a detached box's window edge lies:
    * on the screen edge (attachAt is measured from it), so the box slides in
    * from off the screen, over the bars and border, and rests where it
-   * attaches. 0 for an attached box. Not gated on slidesFromEdge, which a
-   * host latches while open.
+   * attaches. 0 for an attached box, or one its host doesn't slide in
+   * (`request.slides` false: it fades in where it sits, or keeps the window
+   * it opened with while open).
    */
-  function slideDistanceOf(layout) {
-    return layout.detached ? layout.attachAt : 0;
+  function slideDistanceOf(layout, request) {
+    return layout.detached && request?.slides !== false ? layout.attachAt : 0;
   }
 
   /**
@@ -995,7 +1045,7 @@ QtObject {
           "height": p.height
         }
       },
-      "docks": (p.entries ?? []).filter(e => e.kind === "dock" && e.phase === "open" && e.screen === p.screen && e.id !== p.id).map(e => e.footprint)
+      "docks": PopoutGeometry.dockFootprintsOf(p.entries, p.screen, p.id)
     });
   }
 
