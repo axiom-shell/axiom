@@ -14,8 +14,9 @@ import qs.components.reusable
 // groups both work. It adopts its children in the frame it is built and
 // re-reads a unit's height or visibility at once, so a host sized by it (a
 // floating sheet) is drawn at its settled height in its first frame; a child
-// added later is adopted a tick later. A `Qt.callLater` queued for it can run after the Loader
-// holding it unloaded, so `_adopt` and `_collect` return once it is destroyed.
+// added later is adopted a tick later. A `Qt.callLater` queued for it can
+// run after the Loader holding it unloaded, so `_adopt` and `_collect`
+// return once it is destroyed.
 Item {
   id: root
 
