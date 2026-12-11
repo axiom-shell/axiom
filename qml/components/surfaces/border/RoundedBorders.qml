@@ -62,7 +62,7 @@ Item {
   // (arranged outside the border) to the stroke's inner side, round the
   // corner pieces' arcs, in screen coordinates
   function _menuZone(edge) {
-    return ScreenEdgeManager.zoneOn(root.screen?.name ?? "", edge);
+    return ScreenEdgeManager.sceneOn(root.screen?.name ?? "").edges[edge].menuZone;
   }
   readonly property real outerLeft: root._menuZone("left")
   readonly property real outerTop: root._menuZone("top")

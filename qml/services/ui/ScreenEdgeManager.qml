@@ -517,13 +517,6 @@ QtObject {
     return Math.max(root.barReservedOn(screen, edge) + gapsOut - frame, gapsOut - trim);
   }
 
-  // The same for one bar (a `bars` entry), wherever it lies in its edge's
-  // stack (BarStacks.placeStack's `frame`), integrated menus on its edge
-  // included: what its own popouts grow out of
-  function barFrameLineOn(screen, bar) {
-    return bar.frame + root.zoneOn(screen?.name ?? "", bar.edgeName);
-  }
-
   // The gaps a surface held off a screen edge (a ScreenEdge) keeps from
   // the frame lines (frameLine) across that edge and at its two ends (the
   // perpendicular edges at its start and end: top and bottom, or left and
@@ -549,29 +542,6 @@ QtObject {
       "across": windowGap(edge),
       "start": windowGap(vertical ? ScreenEdge.Top : ScreenEdge.Left),
       "end": windowGap(vertical ? ScreenEdge.Bottom : ScreenEdge.Right)
-    };
-  }
-
-  // The gaps a box `depth` px deep held off a screen edge (a ScreenEdge)
-  // keeps, `distance` (0-0.5) across the free screen from it: the
-  // automatic gaps (autoGaps), the one across that edge pushed in by
-  // `distance` of the room left between the automatic gaps on that edge
-  // and the opposite one, so 0 is where the automatic gap holds it and 0.5
-  // centres it. Every detached surface (an OSD, a dock, a floating edge
-  // menu, the launcher, the window switcher) is placed by it.
-  function detachedGaps(screen, edge, distance, depth, bare) {
-    const gaps = root.autoGaps(screen, edge, null, bare);
-    if (!(distance > 0))
-      return gaps;
-    const far = ScreenEdge.opposite(edge);
-    const line = side => bare ? 0 : root.frameLineOn(screen, side);
-    const vertical = edge === ScreenEdge.Left || edge === ScreenEdge.Right;
-    const span = (vertical ? screen?.width : screen?.height) ?? 0;
-    const room = span - line(edge) - gaps.across - line(far) - root.autoGaps(screen, far, null, bare).across;
-    return {
-      "across": gaps.across + Math.min(distance, 0.5) * Math.max(0, room - depth),
-      "start": gaps.start,
-      "end": gaps.end
     };
   }
 
@@ -627,11 +597,11 @@ QtObject {
   }
 
   // How far past where windows start on a screen edge (a ScreenEdge;
-  // reservedWithMenusOn) a surface held `gap` off its frame line (frameLineOn) is:
-  // where a held box goes, in from its window's edge there. `bare` (over a
+  // reservedWithMenusOn) a detached surface `gap` off its frame line (frameLineOn) is:
+  // where a detached box goes, in from its window's edge there. `bare` (over a
   // fullscreen window: its window spans the screen): `gap` from the
   // screen's edge
-  function heldInset(screen, edge, gap, bare) {
+  function detachedInset(screen, edge, gap, bare) {
     if (bare)
       return Math.max(0, gap);
     return Math.max(0, root.frameLineOn(screen, edge) + gap - root.reservedWithMenusOn(screen, edge));

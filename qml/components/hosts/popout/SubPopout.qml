@@ -198,7 +198,7 @@ Item {
       if (!root.occupied || !(root.contentReady || still.switching))
         root._settled = false;
       else
-        Qt.callLater(() => root._settled = root.occupied && (root.contentReady || still.switching));
+        Qt.callLater(() => root._settled = root.occupied && (root.contentReady || still.switching)); // allowed: settle the box glides once shown
     }
     Glide on shownBoxWidth {
       enabled: root._settled
