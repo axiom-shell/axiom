@@ -19,7 +19,9 @@ import qs.components.reusable
 // (`tabModel`, `tabIndex`, `tabMarked`) from here, and passes a tab's click up
 // (`tabClicked`); its body comes from `bodies` by key. z 1: above the work
 // surface's row, below the drag ghost (GridDragLayer, z 10), so a module
-// carried from a library shows over the sheet.
+// carried from a library shows over the sheet. The sheet stays built while any
+// key shows, so a switch of key or selection swaps its body where it is; it is
+// placed beside `anchorRect` again only once it has closed.
 Item {
   id: root
 

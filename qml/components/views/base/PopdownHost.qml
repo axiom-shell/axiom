@@ -6,8 +6,9 @@ import qs.components.reusable
 
 // What a canvas row's popdown needs to host its InspectorSheet (`popdown:
 // true`), over the work surface (declare it after it, a sibling filling the
-// same parent): the sheet built only while `open` and `available`, closed by
-// Close or Escape (`close()`: the work surface handed its keys back by
+// same parent): the sheet built only while `open` and `available`, placed under
+// `anchorRect` when it opens, then dragged by its header, closed by Close,
+// Escape or a click outside (the sheet's) (`close()`: the work surface handed its keys back by
 // `returnKeys`), closed too when its context goes (`available` false), and
 // the keys given to the sheet when a user opens it (`focusSheet()`). The sheet
 // takes its `title`, `anchorRect` and `maxWidth` from here, its form from
@@ -22,7 +23,7 @@ Item {
   // Its context exists; it closes when it goes and stays closed without
   property bool available: true
   property string title: ""
-  // The opener's place, in the host's coordinates
+  // The opener's place, read when it opens, in the host's coordinates
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
   property real maxWidth: Style.columnTarget
   // The loader's name in the log
