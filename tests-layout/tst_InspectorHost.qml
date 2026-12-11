@@ -140,6 +140,46 @@ TestCase {
     compare(sheetOf(s.host), null);
   }
 
+  function test_a_switch_between_a_group_and_one_keeps_the_selection_sheet() {
+    const component = Qt.createComponent(Qt.resolvedUrl("../qml/services/ui/GridEditor.qml"));
+    compare(component.status, Component.Ready, component.errorString());
+    const modules = [
+      {
+        "type": "a"
+      },
+      {
+        "type": "b"
+      },
+      {
+        "type": "c"
+      }
+    ];
+    const editor = createTemporaryObject(component, root, {
+      "modulesOf": () => modules
+    });
+    const s = make(null);
+    s.host.hasSelection = Qt.binding(() => editor.selected >= 0 || editor.group.length > 0);
+    editor.selectGroup([0, 1]);
+    s.page.openInspector("element");
+    const sheet = sheetOf(s.host);
+    verify(sheet !== null);
+    editor.select(2);
+    compare(s.page.inspector, "element", "group → one");
+    compare(sheetOf(s.host), sheet, "group → one");
+    editor.toggleSelected(0);
+    compare(s.page.inspector, "element", "one → group");
+    compare(sheetOf(s.host), sheet, "one → group");
+    editor.toggleSelected(0);
+    compare(s.page.inspector, "element", "group → one by toggle");
+    compare(sheetOf(s.host), sheet, "group → one by toggle");
+    editor.selectGroup([0, 1, 2]);
+    compare(s.page.inspector, "element", "one → all (box select)");
+    compare(sheetOf(s.host), sheet, "one → all (box select)");
+    editor.clearSelection();
+    compare(s.page.inspector, "");
+    compare(sheetOf(s.host), null);
+  }
+
   function test_a_key_without_a_body_shows_nothing() {
     const s = make();
     s.page.openInspector("other");

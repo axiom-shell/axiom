@@ -136,9 +136,10 @@ QtObject {
 
   // -- Selection --
 
+  // The non-empty part of a new selection is written first, so a switch between one module and a group never reads as nothing selected in between (InspectorHost closes the selection's sheet on that)
   function select(index) {
-    root._group = [];
     root._selected = index;
+    root._group = [];
   }
 
   function clearSelection() {
@@ -150,8 +151,8 @@ QtObject {
   function selectGroup(indices) {
     const unique = indices.filter((i, n) => indices.indexOf(i) === n && root.module(i));
     if (unique.length > 1) {
-      root._selected = -1;
       root._group = unique;
+      root._selected = -1;
     } else {
       root.select(unique.length === 1 ? unique[0] : -1);
     }
