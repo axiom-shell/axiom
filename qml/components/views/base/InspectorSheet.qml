@@ -10,7 +10,8 @@ import qs.components.methods
 // (title, close), its tabs (`tabModel`) under that while it has some, and the
 // body under them, as tall as its body up to `maxHeight` (then the body
 // scrolls). Placed beside its `anchorRect` (flipped to the other side where the
-// right lacks room; a popdown under it) once, when it is built, then left
+// right lacks room; a popdown under it) once, when it is built (in a parent not
+// yet sized, once it has a size), then left
 // there: the anchor moving (a canvas pan or zoom, the chips scrolling) doesn't
 // move it, a new body or tab inside it doesn't; dragged by its header row (not
 // its tabs, not its body) it moves, kept inside the parent, and the parent
@@ -77,8 +78,9 @@ Item {
   property point _spot
   property bool _alive: true
 
+  // Once, a tick after build, and not before the parent has a size (a spot read at 0 × 0 is clamped to the top left)
   function _place() {
-    if (root._alive && !root._placed) {
+    if (root._alive && !root._placed && root.width > 0 && root.height > 0) {
       root._spot = root._anchorSpot;
       root._placed = true;
     }
@@ -95,6 +97,16 @@ Item {
 
   Component.onCompleted: Qt.callLater(root._place)
   Component.onDestruction: root._alive = false
+
+  // A parent sized after the build places it then, a tick later as at build
+  onWidthChanged: {
+    if (!root._placed)
+      Qt.callLater(root._place);
+  }
+  onHeightChanged: {
+    if (!root._placed)
+      Qt.callLater(root._place);
+  }
 
   Keys.onEscapePressed: event => {
     if (root.docked)

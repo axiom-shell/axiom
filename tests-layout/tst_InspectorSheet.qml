@@ -14,7 +14,8 @@ import qs.services.core
 // as its body up to `maxHeight`; one box that takes presses while the sheet
 // outside it passes them on; Escape and close ask to close; a loader that
 // isn't wanted leaves none built.
-// It is placed beside its anchor once, when built, then stays (a new anchor
+// It is placed beside its anchor once, when built (built in a parent not yet
+// sized: once it has one), then stays (a new anchor
 // leaves it) until dragged by its header row; kept inside its parent, pushed
 // back in when the parent shrinks or the body grows, and back out when there
 // is room again; a docked sheet does not drag.
@@ -39,6 +40,8 @@ TestCase {
 
   function cleanup() {
     Appearance.compositorBlurs = false;
+    unsizedStage.width = 0;
+    unsizedStage.height = 0;
   }
 
   // -- Host --
@@ -61,6 +64,13 @@ TestCase {
     id: tallStage
     width: 600
     height: 1200
+  }
+
+  // Not laid out yet: a sheet built here is sized later
+  Item {
+    id: unsizedStage
+    width: 0
+    height: 0
   }
 
   Component {
@@ -367,6 +377,28 @@ TestCase {
     const b = root.box(sheet);
     compare(b.x, 240 + Widget.spacing);
     compare(b.y, 120);
+  }
+
+  function test_a_parent_sized_after_it_is_built_places_it_beside_its_anchor() {
+    harness.configure({});
+    const sheet = createTemporaryObject(sheetComp, unsizedStage, {
+      "anchorRect": Qt.rect(100, 50, 40, 40)
+    });
+    const pop = createTemporaryObject(sheetComp, unsizedStage, {
+      "anchorRect": Qt.rect(100, 50, 40, 40),
+      "popdown": true
+    });
+    wait(50);
+    unsizedStage.width = 600;
+    unsizedStage.height = 400;
+    wait(50);
+    compare(root.box(sheet).x, 140 + Widget.spacing);
+    compare(root.box(sheet).y, 50);
+    compare(root.box(pop).x, 100);
+    compare(root.box(pop).y, 90 + Widget.spacing);
+    sheet.anchorRect = Qt.rect(200, 120, 40, 40);
+    wait(50);
+    compare(root.box(sheet).x, 140 + Widget.spacing, "placed: a new anchor leaves it");
   }
 
   function test_dragging_the_header_moves_it() {
