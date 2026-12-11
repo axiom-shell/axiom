@@ -97,20 +97,6 @@ TestCase {
     return null;
   }
 
-  function cardOf(sheet) {
-    return harness.findAll(sheet, it => it.scroll !== undefined && it.header !== undefined)[0];
-  }
-
-  // Press the sheet's header grip, then move in the stage's own pixels
-  function dragHeader(stage, sheet, dx, dy) {
-    const grip = harness.findAll(sheet, it => it.objectName === "sheetHeaderDrag")[0];
-    const p = grip.mapToItem(stage, 150, 25);
-    mousePress(stage, p.x, p.y, Qt.LeftButton);
-    mouseMove(stage, p.x + dx / 2, p.y + dy / 2, 0, Qt.LeftButton);
-    mouseMove(stage, p.x + dx, p.y + dy, 0, Qt.LeftButton);
-    mouseRelease(stage, p.x + dx, p.y + dy, Qt.LeftButton);
-  }
-
   function escapeEvent() {
     return {
       "accepted": true
@@ -380,11 +366,16 @@ TestCase {
     const sheet = sheetOf(s.host);
     verify(sheet !== null);
     wait(50);
-    const b = cardOf(sheet);
-    const placed = Qt.point(b.x, b.y);
-    dragHeader(s, sheet, 30, 30);
-    compare(b.x, placed.x + 30);
-    compare(b.y, placed.y + 30);
+    const b = harness.cardOf(sheet);
+    // On the stage: the sheet may still be rising into place
+    // (StreamedLoader), which moves the box's own x/y but not where it is
+    // under the pointer
+    const before = b.mapToItem(s, 0, 0);
+    const p = harness.headerDragOf(sheet).mapToItem(s, 150, 25);
+    mouseDrag(s, p.x, p.y, 30, 30);
+    const after = b.mapToItem(s, 0, 0);
+    compare(after.x, before.x + 30);
+    compare(after.y, before.y + 30);
     const dragged = Qt.point(b.x, b.y);
     s.page.openInspector("library");
     compare(sheetOf(s.host), sheet);
@@ -402,7 +393,7 @@ TestCase {
     verify(again !== null);
     verify(again !== sheet);
     wait(50);
-    const spot = cardOf(again);
+    const spot = harness.cardOf(again);
     verify(spot.x !== dragged.x || spot.y !== dragged.y, "placed at the library's anchor, not where it was dragged");
     compare(spot.y, Math.max(Widget.spacing, 10));
   }

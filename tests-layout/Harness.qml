@@ -93,4 +93,10 @@ QtObject {
   function cardOf(item) {
     return root.findAll(item, it => it.scroll !== undefined && it.header !== undefined)[0] ?? null;
   }
+
+  // The sheet's header drag under `item`: the first item, itself included,
+  // named "sheetHeaderDrag" (InspectorSheet's `headerDrag`), or null
+  function headerDragOf(item) {
+    return root.findAll(item, it => it.objectName === "sheetHeaderDrag")[0] ?? null;
+  }
 }

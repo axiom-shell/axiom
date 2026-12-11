@@ -249,18 +249,11 @@ TestCase {
     return root.buttons(sheet).filter(b => b.iconText === icon)[0];
   }
 
-  function grip(sheet) {
-    return harness.findAll(sheet, it => it.objectName === "sheetHeaderDrag")[0];
-  }
-
   // Press at (x, y) in `item`, then move in the stage's own pixels (the box
   // moves under the pointer, so `item`'s pixels would drift)
   function drag(item, x, y, dx, dy) {
     const p = item.mapToItem(stage, x, y);
-    mousePress(stage, p.x, p.y, Qt.LeftButton);
-    mouseMove(stage, p.x + dx / 2, p.y + dy / 2, 0, Qt.LeftButton);
-    mouseMove(stage, p.x + dx, p.y + dy, 0, Qt.LeftButton);
-    mouseRelease(stage, p.x + dx, p.y + dy, Qt.LeftButton);
+    mouseDrag(stage, p.x, p.y, dx, dy);
   }
 
   function tabBar(sheet) {
@@ -381,7 +374,7 @@ TestCase {
       "anchorRect": Qt.rect(100, 50, 40, 40)
     });
     const b = root.box(sheet);
-    const g = root.grip(sheet);
+    const g = harness.headerDragOf(sheet);
     const x0 = b.x;
     const y0 = b.y;
     root.drag(g, 150, 25, 60, 40);
@@ -446,7 +439,7 @@ TestCase {
       "anchorRect": Qt.rect(100, 50, 40, 40)
     });
     const b = root.box(sheet);
-    const g = root.grip(sheet);
+    const g = harness.headerDragOf(sheet);
     const x0 = b.x;
     const y0 = b.y;
     root.drag(g, 150, 25, 60, 40);
@@ -462,7 +455,7 @@ TestCase {
       "popdown": true,
       "anchorRect": Qt.rect(100, 50, 40, 40)
     });
-    root.drag(root.grip(again), 150, 25, 60, 40);
+    root.drag(harness.headerDragOf(again), 150, 25, 60, 40);
     const close = root.buttonNamed(again, "close");
     const c = close.mapToItem(stage, close.width / 2, close.height / 2);
     mouseClick(stage, c.x, c.y);
@@ -473,7 +466,7 @@ TestCase {
     const sheet = makeSheet({
       "docked": true
     });
-    verify(!root.grip(sheet).visible);
+    verify(!harness.headerDragOf(sheet).visible);
     const b = root.box(sheet);
     compare(b.x, 0);
     compare(b.y, 0);

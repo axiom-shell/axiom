@@ -165,29 +165,26 @@ TestCase {
     s.host.open = true;
     let sheet = sheetOf(s.host);
     wait(50);
-    let b = box(sheet);
+    let b = harness.cardOf(sheet);
     const placed = Qt.point(b.x, b.y);
-    const grip = harness.findAll(sheet, it => it.objectName === "sheetHeaderDrag")[0];
-    const p = grip.mapToItem(s, 150, 25);
-    mousePress(s, p.x, p.y, Qt.LeftButton);
-    mouseMove(s, p.x + 20, p.y + 20, 0, Qt.LeftButton);
-    mouseMove(s, p.x + 40, p.y + 40, 0, Qt.LeftButton);
-    mouseRelease(s, p.x + 40, p.y + 40, Qt.LeftButton);
-    compare(b.x, placed.x + 40);
-    compare(b.y, placed.y + 40);
+    // On the stage: the sheet may still be rising into place
+    // (StreamedLoader), which moves the box's own x/y but not where it is
+    // under the pointer
+    const before = b.mapToItem(s, 0, 0);
+    const p = harness.headerDragOf(sheet).mapToItem(s, 150, 25);
+    mouseDrag(s, p.x, p.y, 40, 40);
+    const after = b.mapToItem(s, 0, 0);
+    compare(after.x, before.x + 40);
+    compare(after.y, before.y + 40);
     s.host.close();
     compare(sheetOf(s.host), null);
     s.host.anchorRect = Qt.rect(160, 120, 40, 20);
     s.host.open = true;
     sheet = sheetOf(s.host);
     wait(50);
-    b = box(sheet);
+    b = harness.cardOf(sheet);
     compare(b.x, placed.x + 60, "under the new anchor");
     compare(b.y, placed.y + 70, "under the new anchor");
-  }
-
-  function box(sheet) {
-    return harness.findAll(sheet, it => it.scroll !== undefined && it.header !== undefined)[0];
   }
 
   function test_close_without_return_keys_runs() {
