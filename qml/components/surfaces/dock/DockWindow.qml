@@ -258,11 +258,11 @@ Scope {
   readonly property bool pointerIn: root.engaged || trigger.containsMouse
   readonly property bool obscured: root.mode === "intellihide" && CompositorManager.windowsCover(root.screen, root._restRect())
   // The overlay on this screen puts it away, whatever its visibility, unless
-  // it reserves its strip (hiding that would retile the windows under it)
+  // it would reserve its strip (hiding that would retile the windows under it)
   readonly property bool overlayOpen: SurfaceManager.surfaceOpenOn("overlay", root.screen)
-  readonly property bool underOverlay: root.overlayOpen && !root.reserving
+  readonly property bool underOverlay: root.overlayOpen && !root.wouldReserve
   // Any popout over it puts it away too (PopoutManager: it ranks lowest
-  // but for pinned menus), a reserving one included: that keeps its zone,
+  // but for pinned menus), one that would reserve included: that keeps its zone,
   // so nothing retiles. So does a notification stack over it, whatever its
   // visibility (PopoutGeometry.rankAgainst). It comes back once that's gone.
   property PopoutClaim claim: PopoutClaim {
@@ -302,7 +302,9 @@ Scope {
       return !root.hiddenByHand;
     return root.latched || root.engaged || (root.mode === "intellihide" && !root.obscured);
   }
-  readonly property bool reserving: !root.preview && DockConfig.reservesSpace(root.dock) && !root.hiddenByHand && root.count > 0
+  // Whether it wants to reserve its strip (a preview never does); it sets the
+  // zone only as the first such dock on its edge (DockManager.reservingDockOn)
+  readonly property bool wouldReserve: !root.preview && DockManager.wouldReserve(root.dock, root.screen)
 
   // The shown box on the monitor (its work area's origin being the
   // reserved zones' corner), for intellihide
@@ -435,7 +437,7 @@ Scope {
     // Hyprland counts the edge margin into it and adds gaps_out past it, so
     // windows start gaps_out past the box, held off the edge or not, as
     // from a screen edge
-    exclusiveZone: root.reserving ? Math.max(0, root.boxOffset + root.thickness) : 0
+    exclusiveZone: root.wouldReserve && DockManager.reservingDockOn(root.screen, root._edgeName) === root.dock.id ? Math.max(0, root.boxOffset + root.thickness) : 0
     // Windows retile around it without an event saying so
     onExclusiveZoneChanged: DockManager.refreshSoon()
 

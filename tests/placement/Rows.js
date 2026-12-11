@@ -2106,5 +2106,67 @@ var rows = [
         "attachAt": 60
       }
     }
+  },
+  {
+    "id": "PL-93",
+    "why": "a dock's own zone never pushes its window: on its edge it keeps off what the others reserve there",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "with": {
+      "request": {
+        "id": "dock:a",
+        "surface": "dock",
+        "edgeName": "bottom",
+        "anchor": {
+          "at": 1100
+        },
+        "content": {
+          "length": 300,
+          "depth": 60
+        }
+      }
+    },
+    "expect": {
+      "window": {
+        "rule": "exclusionNormalWhileReserving",
+        "margins": {
+          "bottom": -1
+        }
+      },
+      "box": {
+        "attachAt": 13
+      }
+    }
+  },
+  {
+    "id": "PL-94",
+    "why": "a dock beside another that reserves on its edge sits on the same line: its box where the other's is, its window past that zone",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "with": {
+      "request": {
+        "id": "dock:c",
+        "surface": "dock",
+        "edgeName": "bottom",
+        "anchor": {
+          "at": 1100
+        },
+        "content": {
+          "length": 300,
+          "depth": 60
+        }
+      }
+    },
+    "expect": {
+      "window": {
+        "rule": "exclusionNormalWhileReserving",
+        "margins": {
+          "bottom": -61
+        }
+      },
+      "box": {
+        "attachAt": 13
+      }
+    }
   }
 ];

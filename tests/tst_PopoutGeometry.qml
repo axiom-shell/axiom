@@ -119,6 +119,28 @@ TestCase {
     compare(r.yield, ["dock", "pin"]);
   }
 
+  // Two docks on one line: the one claiming over the other shows, the other yields
+  // and cannot come back over it
+  function test_overlapping_docks_one_gives_way() {
+    const first = entry("dock:main:DP-1", "dock", [rect(0, 0, 100, 50)], {
+      "resident": true
+    });
+    const r = PopoutGeometry.resolve([first], entry("dock:two:DP-1", "dock", [rect(50, 0, 100, 50)], {
+      "resident": true
+    }));
+    verify(r.allowed);
+    compare(r.yield, [first.id]);
+    const yielded = Object.assign({}, first, {
+      "phase": "yielded"
+    });
+    const second = entry("dock:two:DP-1", "dock", [rect(50, 0, 100, 50)], {
+      "resident": true
+    });
+    verify(!PopoutGeometry.resolve([yielded, second], Object.assign({}, first, {
+      "resuming": true
+    })).allowed);
+  }
+
   function test_pinned_under_dock() {
     // A pinned menu ranks under the dock: it can't come back over it
     const entries = [entry("dock", "dock", [rect(0, 0, 100, 50)], {
