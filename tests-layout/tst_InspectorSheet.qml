@@ -14,6 +14,10 @@ import qs.services.core
 // as its body up to `maxHeight`; one box that takes presses while the sheet
 // outside it passes them on; Escape and close ask to close; a loader that
 // isn't wanted leaves none built.
+// It is placed beside its anchor once, when built, then stays (a new anchor
+// leaves it) until dragged by its header row; kept inside its parent, pushed
+// back in when the parent shrinks or the body grows, and back out when there
+// is room again; a docked sheet does not drag.
 // A `popdown`: under its anchor, a click outside closes it.
 // A `docked` sheet fills its place, with no Close, and passes Escape on.
 // A body that fits shows no scroll bar; one that overflows shows it.
@@ -245,6 +249,20 @@ TestCase {
     return root.buttons(sheet).filter(b => b.iconText === icon)[0];
   }
 
+  function grip(sheet) {
+    return harness.findAll(sheet, it => it.objectName === "sheetHeaderDrag")[0];
+  }
+
+  // Press at (x, y) in `item`, then move in the stage's own pixels (the box
+  // moves under the pointer, so `item`'s pixels would drift)
+  function drag(item, x, y, dx, dy) {
+    const p = item.mapToItem(stage, x, y);
+    mousePress(stage, p.x, p.y, Qt.LeftButton);
+    mouseMove(stage, p.x + dx / 2, p.y + dy / 2, 0, Qt.LeftButton);
+    mouseMove(stage, p.x + dx, p.y + dy, 0, Qt.LeftButton);
+    mouseRelease(stage, p.x + dx, p.y + dy, Qt.LeftButton);
+  }
+
   function tabBar(sheet) {
     return harness.findAll(sheet, it => it.objectName === "sheetTabs")[0];
   }
@@ -322,14 +340,143 @@ TestCase {
     compare(root.box(top).y, Widget.spacing, "pushed down");
   }
 
-  function test_retarget_moves_it() {
+  function test_a_new_anchor_after_it_is_placed_leaves_it_in_place() {
     const sheet = makeSheet({
       "anchorRect": Qt.rect(100, 50, 40, 40)
     });
+    const b = root.box(sheet);
+    compare(b.x, 140 + Widget.spacing);
+    compare(b.y, 50);
     sheet.anchorRect = Qt.rect(200, 120, 40, 40);
+    wait(50);
+    compare(b.x, 140 + Widget.spacing);
+    compare(b.y, 50);
+    const pop = makeSheet({
+      "popdown": true,
+      "anchorRect": Qt.rect(100, 50, 40, 40)
+    });
+    const p = root.box(pop);
+    const px = p.x;
+    const py = p.y;
+    pop.anchorRect = Qt.rect(200, 120, 40, 40);
+    wait(50);
+    compare(p.x, px);
+    compare(p.y, py);
+  }
+
+  function test_an_anchor_set_in_the_tick_it_is_built_places_it() {
+    harness.configure({});
+    const sheet = createTemporaryObject(sheetComp, stage, {
+      "anchorRect": Qt.rect(100, 50, 40, 40)
+    });
+    sheet.anchorRect = Qt.rect(200, 120, 40, 40);
+    wait(50);
     const b = root.box(sheet);
     compare(b.x, 240 + Widget.spacing);
     compare(b.y, 120);
+  }
+
+  function test_dragging_the_header_moves_it() {
+    const sheet = makeSheet({
+      "anchorRect": Qt.rect(100, 50, 40, 40)
+    });
+    const b = root.box(sheet);
+    const g = root.grip(sheet);
+    const x0 = b.x;
+    const y0 = b.y;
+    root.drag(g, 150, 25, 60, 40);
+    compare(b.x, x0 + 60);
+    compare(b.y, y0 + 40);
+    root.drag(g, 150, 25, 2000, 2000);
+    compare(b.x, 600 - Widget.spacing - b.width);
+    compare(b.y, 400 - Widget.spacing - b.height);
+  }
+
+  function test_dragging_the_body_or_tabs_does_not_move_it() {
+    const sheet = makeSheet({
+      "anchorRect": Qt.rect(100, 50, 40, 40),
+      "tabModel": ["A", "B"]
+    });
+    const b = root.box(sheet);
+    const x0 = b.x;
+    const y0 = b.y;
+    const bar = root.tabBar(sheet);
+    root.drag(bar, 5, bar.height / 2, 60, 40);
+    compare(b.x, x0);
+    compare(b.y, y0);
+    root.drag(b.scroll, 20, 10, 60, 40);
+    compare(b.x, x0);
+    compare(b.y, y0);
+  }
+
+  function test_a_shrinking_parent_pushes_it_in_and_it_returns() {
+    const sheet = makeSheet({
+      "anchorRect": Qt.rect(300, 200, 40, 40)
+    });
+    const b = root.box(sheet);
+    const x0 = b.x;
+    const y0 = b.y;
+    stage.width = 450;
+    stage.height = 250;
+    wait(50);
+    verify(b.x >= Widget.spacing && b.x + b.width <= 450 - Widget.spacing, "inside in x");
+    verify(b.y >= Widget.spacing && b.y + b.height <= 250 - Widget.spacing, "inside in y");
+    stage.width = 600;
+    stage.height = 400;
+    wait(50);
+    compare(b.x, x0);
+    compare(b.y, y0);
+  }
+
+  function test_a_growing_body_keeps_it_inside() {
+    const sheet = makeSheet({
+      "anchorRect": Qt.rect(100, 330, 40, 40),
+      "bodyHeight": 60
+    });
+    const b = root.box(sheet);
+    sheet.bodyHeight = 300;
+    wait(50);
+    verify(b.y + b.height <= 400 - Widget.spacing, "bottom inside");
+    verify(b.y >= Widget.spacing, "top inside");
+  }
+
+  function test_dragging_a_popdown_does_not_close_it() {
+    const sheet = makeSheet({
+      "popdown": true,
+      "anchorRect": Qt.rect(100, 50, 40, 40)
+    });
+    const b = root.box(sheet);
+    const g = root.grip(sheet);
+    const x0 = b.x;
+    const y0 = b.y;
+    root.drag(g, 150, 25, 60, 40);
+    compare(b.x, x0 + 60);
+    compare(b.y, y0 + 40);
+    compare(closeSpy.count, 0, "drag does not close");
+    const inside = b.mapToItem(stage, 20, 20);
+    mouseClick(stage, inside.x, inside.y);
+    compare(closeSpy.count, 0, "click in the new place");
+    mouseClick(stage, x0 + 3, y0 + 3);
+    compare(closeSpy.count, 1, "click where it was");
+    const again = makeSheet({
+      "popdown": true,
+      "anchorRect": Qt.rect(100, 50, 40, 40)
+    });
+    root.drag(root.grip(again), 150, 25, 60, 40);
+    const close = root.buttonNamed(again, "close");
+    const c = close.mapToItem(stage, close.width / 2, close.height / 2);
+    mouseClick(stage, c.x, c.y);
+    compare(closeSpy.count, 1, "Close after a drag");
+  }
+
+  function test_a_docked_sheet_does_not_drag() {
+    const sheet = makeSheet({
+      "docked": true
+    });
+    verify(!root.grip(sheet).visible);
+    const b = root.box(sheet);
+    compare(b.x, 0);
+    compare(b.y, 0);
   }
 
   function test_height_follows_a_short_body_and_stops_at_max() {
