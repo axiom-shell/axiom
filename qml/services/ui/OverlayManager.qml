@@ -105,7 +105,7 @@ QtObject {
     root.layout.clearHistory();
   }
 
-  // Closes the Layouts detail while it shows an entry of `kind` ("page", "menu"): one a reload dropped
+  // Closes the Layouts detail while it shows an entry of `kind` ("page", "menu", "bar"): one a reload dropped
   function closeEditedDetail(kind) {
     if (root.editTarget === kind && root.layoutsPage.detailShown)
       root.layoutsPage.closeDetail();

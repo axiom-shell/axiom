@@ -290,12 +290,16 @@ QtObject {
     applyChanges();
   }
 
-  // Keeps the selected bar and widget where they still exist
+  // Keeps the selected bar selected where it still exists, by id (a Discard can drop or move the bars before it), and the widget where it still exists; a bar the reload dropped (an unsaved new or duplicated one) closes its detail
   function loadConfig() {
+    const id = root.localConfig?.[selectedBarIndex]?.id ?? "";
     draft.load();
     root.history.clear();
     ConfigManager.clearPreview("Bars");
-    selectedBarIndex = Math.max(0, Math.min(selectedBarIndex, (root.localConfig?.length ?? 1) - 1));
+    const kept = id === "" ? -1 : (root.localConfig ?? []).findIndex(bar => bar.id === id);
+    if (id !== "" && kept < 0)
+      OverlayManager.closeEditedDetail("bar");
+    selectedBarIndex = kept >= 0 ? kept : Math.max(0, Math.min(selectedBarIndex, (root.localConfig?.length ?? 1) - 1));
     if (root.copiedStyle && root.copiedStyle.index >= (root.localConfig?.length ?? 0))
       root.copiedStyle = null;
     if (!selectedWidgetConfig())
