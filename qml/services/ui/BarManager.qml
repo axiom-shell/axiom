@@ -4,6 +4,7 @@ import qs.config
 import qs.components.methods
 import qs.components.methods.bar
 import qs.services.core
+import qs.services.ui
 
 // BarManager holds the bar editor's working copy of the Bars section (its
 // `style`, every bar's look unless a bar sets its own, and the bars,
@@ -494,7 +495,7 @@ QtObject {
       clearSelection();
     } else if (index < selected) {
       root.selectedBarIndex = selected - 1;
-      selectWidget(widget.zone, widget.index);
+      root._selectWidget(widget.zone, widget.index);
     }
     applyChanges();
   }
@@ -613,7 +614,14 @@ QtObject {
 
   // -- Widgets --
 
+  // A widget the user selected: the typed text in the selected widget's form commits first, while it is still selected, so it never lands on the next one (as GridEditor.select)
   function selectWidget(zone, index) {
+    EditsManager.commitTyping();
+    root._selectWidget(zone, index);
+  }
+
+  // selectWidget's write, without the commit: the re-selects that follow this service's own edits
+  function _selectWidget(zone, index) {
     root.selectedWidget = {
       "zone": zone,
       "index": index
@@ -631,7 +639,7 @@ QtObject {
   }
 
   function clearSelection() {
-    selectWidget("", -1);
+    root._selectWidget("", -1);
   }
 
   function selectedWidgetConfig() {
@@ -642,6 +650,8 @@ QtObject {
   // Inserts a new widget at `index` (the end by default) and selects it;
   // `widgetType` may be a library key (CustomWidgetsConfig.splitKey)
   function addWidget(zone, widgetType, index = -1) {
+    // The typed text in the selected widget's form first: the new widget is selected (as selectWidget)
+    EditsManager.commitTyping();
     const arr = _zone(zone);
     if (!arr)
       return;
@@ -656,7 +666,7 @@ QtObject {
       widget.properties = Object.assign({}, widget.properties, key.properties);
     _record();
     arr.splice(at, 0, widget);
-    selectWidget(zone, at);
+    root._selectWidget(zone, at);
     applyChanges();
   }
 
@@ -674,11 +684,13 @@ QtObject {
       "id": root._widgetId(widget.type, bar)
     }, widget), "BarWidget"));
     selectBar(barIndex);
-    selectWidget(zone, section.length - 1);
+    root._selectWidget(zone, section.length - 1);
     applyChanges();
   }
 
   function removeWidget(zone, index) {
+    // The typed text first, while the widgets are where it was typed (as selectWidget)
+    EditsManager.commitTyping();
     const arr = selectedBar()?.widgets?.[zone];
     if (!arr || index < 0 || index >= arr.length)
       return;
@@ -689,12 +701,14 @@ QtObject {
       if (sel.index === index)
         clearSelection();
       else if (sel.index > index)
-        selectWidget(sel.zone, sel.index - 1);
+        root._selectWidget(sel.zone, sel.index - 1);
     }
     applyChanges();
   }
 
   function duplicateWidget(zone, index) {
+    // The typed text first: the copy is selected and copies it (as selectWidget)
+    EditsManager.commitTyping();
     const arr = selectedBar()?.widgets?.[zone];
     if (!arr?.[index])
       return;
@@ -702,7 +716,7 @@ QtObject {
     const copy = Utils.clone(arr[index]);
     copy.id = root._widgetId(copy.type, selectedBar());
     arr.splice(index + 1, 0, copy);
-    selectWidget(zone, index + 1);
+    root._selectWidget(zone, index + 1);
     applyChanges();
   }
 
@@ -710,6 +724,8 @@ QtObject {
   // place (so dropping it just after itself leaves it where it is). The
   // selection follows whatever moved.
   function moveWidget(fromZone, fromIndex, toZone, toIndex) {
+    // The typed text first, while the widgets are where it was typed (as selectWidget)
+    EditsManager.commitTyping();
     const from = selectedBar()?.widgets?.[fromZone];
     const to = _zone(toZone);
     if (!from || !to || fromIndex < 0 || fromIndex >= from.length)
@@ -726,7 +742,7 @@ QtObject {
     to.splice(at, 0, item);
 
     if (sel.zone === fromZone && sel.index === fromIndex) {
-      selectWidget(toZone, at);
+      root._selectWidget(toZone, at);
     } else if (sel.zone !== "") {
       // Shift a selection the move went past
       let index = sel.index;
@@ -735,7 +751,7 @@ QtObject {
       if (sel.zone === toZone && index >= at)
         index++;
       if (index !== sel.index)
-        selectWidget(sel.zone, index);
+        root._selectWidget(sel.zone, index);
     }
     applyChanges();
   }
