@@ -212,9 +212,12 @@ QtObject {
   // (dockFootprints)
   property PopoutClaim claim: null
 
-  // Its pill stretch: a key unique per surface on a bar, and whether it
-  // shows (not while the content loads or unloads, the box a placeholder)
+  // Its id in the request: unique per surface, and its own among the zones
+  // the request reads past (a dock's is its zone's, so its own band is left
+  // out)
   required property string owner
+  // Whether it shows (not while the content loads or unloads, the box a
+  // placeholder)
   property bool showing: false
   // Whether the surface is to show (open, not closing), and whether the
   // pills have grown out to carry it, its own and any pill bar's it joins
@@ -279,6 +282,8 @@ QtObject {
   // reach
   readonly property real innerStart: root._fromScreen(root._reservedOf(root.startSide))
   readonly property real innerEnd: root._fromScreen(root._span - root._reservedOf(root.endSide))
+  // Where windows start past its own edge, across from the screen edge
+  readonly property real innerNear: root._reservedOf(root.edge)
   // Where windows start past the opposite edge, across from the screen edge
   readonly property real innerFar: root._spanAcross - root._reservedOf(ScreenEdge.opposite(root.edge))
   readonly property real lo: root._fromScreen(root._frameResult.frame?.startLimit ?? 0)

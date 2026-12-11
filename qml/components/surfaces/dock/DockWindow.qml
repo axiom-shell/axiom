@@ -58,9 +58,6 @@ Scope {
   readonly property bool detached: root.dock.detached || placement.attachEdgeAway
   // Held off the edge, it fades in and out where it sits instead of sliding
   readonly property bool fades: root.detached && root.dock.animation === "fade"
-  // Where the window starts across the edge (what's reserved there; not
-  // docks, its own included)
-  readonly property real reservedHere: ScreenEdgeManager.reservedWithMenusOn(root.screen, root.edge)
   readonly property bool attached: !placement.attachDetached
   // Where its attach edge goes, from the screen edge: following a bar, as
   // that meets it; else the stroke of what reserves the edge (the screen
@@ -70,16 +67,18 @@ Scope {
   readonly property real backfill: placement.backfill
   // Detached, it slides in from off the screen as an edge popout does
   // (EdgePopout.slideDistance), latched while nothing of it is out
+  // (`slides`)
   property ClosedLatch _fromEdge: ClosedLatch {
     source: placement.slidesFromEdge && !root.fades
     closed: !root._out
   }
-  readonly property real slideDistance: (root._fromEdge.value ?? false) ? placement.slideDistance : 0
-  // An attached window's edge sits on its attach edge (reaching back onto
-  // the stroke it joins, as EdgePopout's); a detached one's on the screen
-  // edge (slideDistance). A preview reserves nothing, so the docks' zones on
-  // its edge push it in: it reaches back past them to where a dock sits
-  readonly property real edgeMargin: root.attachAt - root.reservedHere - root.backfill - root.slideDistance - (root.preview ? ScreenEdgeManager.dockZoneOn(root.screen?.name ?? "", root._edgeName) : 0)
+  readonly property real slideDistance: placement.slideDistance
+  // The window's margin on its edge, from where the compositor puts it: an
+  // attached window's edge sits on its attach edge (reaching back onto the
+  // stroke it joins, as EdgePopout's); a detached one's on the screen edge
+  // (slideDistance). It keeps off the other docks' zones there, a preview's
+  // (no zone of its own) off every dock's (EdgePlacement.window)
+  readonly property real edgeMargin: placement.window?.margins[root._edgeName] ?? 0
   // From the window's edge to the box of icons
   readonly property real boxOffset: root.backfill + surface.boxStart + (root.attached ? placement.attachClearance : 0)
   // The window: the gap to the edge, the box, and room for icons to grow
@@ -139,13 +138,16 @@ Scope {
     contentLength: root.currentLength
     coverStart: surface.coverStart
     coverEnd: surface.coverEnd
-    owner: "dock:" + root.dock.id + ":" + (root.screen?.name ?? "") + (root.preview ? ":preview" : "")
+    // Its zone's id, so its own band is left out of what its window keeps
+    // off (a preview owns no zone)
+    owner: "dock:" + root.dock.id + (root.preview ? ":preview" : "")
     // Its pill stretches as it's wanted, and draws back once it's gone
     showing: (root.wantShown || root._out) && root.count > 0
     open: root.wantShown
     // A preview is on the Overlay layer (its row), but fills itself (no origin)
     inOverlayLayer: dockSlot.inOverlayLayer
-    origin: root.preview ? null : root._origin
+    origin: root.preview ? null : placeOnScreen.layerRect
+    slides: root._fromEdge.value ?? false
     claim: root.claim
     attachedSurface: surface
     opens: root._origin !== null && !root.preview && panelWindow.visible && root.attached
@@ -272,8 +274,8 @@ Scope {
     screen: root.screen?.name ?? ""
     edge: root._edgeName
     wanted: !root.preview && !root.underOverlay && root._wouldShow
-    // What it covers shown, in screen px (SurfaceOutline.footprint)
-    footprint: PopoutGeometry.offset(surface.footprint, Qt.point(placeOnScreen.placed.x + surface.x, placeOnScreen.placed.y + surface.y))
+    // What it covers shown, in screen px (EdgePlacement.footprint)
+    footprint: placement.footprint ?? []
   }
   readonly property bool away: !root.preview && (root.underOverlay || root.claim.yielded)
   // Its preview shows in its place, so it hides at once (keeping its zone)
@@ -433,7 +435,8 @@ Scope {
     WlrLayershell.namespace: panelWindow.layerNamespace
     // The full menu's keys come through it (as a grabbed popout's)
     WlrLayershell.keyboardFocus: menu.wantsKeyboard ? (menu.exclusiveKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand) : WlrKeyboardFocus.None
-    exclusionMode: ExclusionMode.Normal
+    // The answer's (EdgePlacement.window)
+    exclusionMode: placement.window?.exclusion === "ignore" ? ExclusionMode.Ignore : ExclusionMode.Normal
     // Hyprland counts the edge margin into it and adds gaps_out past it, so
     // windows start gaps_out past the box, held off the edge or not, as
     // from a screen edge
@@ -443,7 +446,7 @@ Scope {
 
     // What it takes off the work area (Hyprland counts the edge margin
     // in), for the EdgePopouts and border corners that reach past it
-    readonly property real reserved: panelWindow.visible && exclusiveZone > 0 ? exclusiveZone + root.edgeMargin : 0
+    readonly property real reserved: panelWindow.visible && exclusiveZone > 0 ? exclusiveZone + root.attachAt - placement.innerNear - root.backfill - root.slideDistance : 0
     // Where it's reported (ScreenEdgeManager.setZone, by this window: a dock
     // moved to another edge, or renamed, moves its zone instead of leaving
     // the old one behind). The compositor is asked to re-read once it has
@@ -462,7 +465,10 @@ Scope {
       else
         ScreenEdgeManager.dropZone(panelWindow);
     }
-    onReservedChanged: panelWindow._publishZone()
+    // A turn later: published inside its own change, the zone feeds the
+    // placement it is read from, which re-enters it (a binding loop that
+    // leaves it stale)
+    onReservedChanged: Qt.callLater(panelWindow._publishZone)
     onZoneKeyChanged: {
       panelWindow._publishZone();
       DockManager.refreshSoon();
@@ -477,11 +483,13 @@ Scope {
     }
     Component.onDestruction: ScreenEdgeManager.dropZone(panelWindow)
 
+    // The answer's: spanning its edge, onto the perpendicular strokes along it
+    // (EdgePlacement.window)
     anchors {
-      top: root.edge !== ScreenEdge.Bottom
-      bottom: root.edge !== ScreenEdge.Top
-      left: root.edge !== ScreenEdge.Right
-      right: root.edge !== ScreenEdge.Left
+      top: placement.window?.anchors.top ?? false
+      bottom: placement.window?.anchors.bottom ?? false
+      left: placement.window?.anchors.left ?? false
+      right: placement.window?.anchors.right ?? false
     }
     implicitWidth: root.vertical ? root.depth : 0
     implicitHeight: root.vertical ? 0 : root.depth
@@ -493,12 +501,11 @@ Scope {
       Keys.forwardTo: menu.wantsKeyboard ? [menu.menuList] : []
     }
 
-    // Along the edge it reaches onto the perpendicular strokes (startStrokeInset, endStrokeInset)
     margins {
-      top: root.edge === ScreenEdge.Top ? root.edgeMargin : root.vertical ? -root.startStrokeInset : 0
-      bottom: root.edge === ScreenEdge.Bottom ? root.edgeMargin : root.vertical ? -root.endStrokeInset : 0
-      left: root.edge === ScreenEdge.Left ? root.edgeMargin : root.vertical ? 0 : -root.startStrokeInset
-      right: root.edge === ScreenEdge.Right ? root.edgeMargin : root.vertical ? 0 : -root.endStrokeInset
+      top: placement.window?.margins.top ?? 0
+      bottom: placement.window?.margins.bottom ?? 0
+      left: placement.window?.margins.left ?? 0
+      right: placement.window?.margins.right ?? 0
     }
 
     // The box and the icons grown out of it, and the gap to the edge (so
