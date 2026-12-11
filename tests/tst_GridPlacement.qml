@@ -338,6 +338,15 @@ TestCase {
     compare(GridPlacement.scalePlace(at(1, 1, 1, 1).place, false), at(1, 1, 1, 1).place);
   }
 
+  function test_scale_offset() {
+    compare(GridPlacement.scaleOffset(3, true), 6);
+    compare(GridPlacement.scaleOffset(150, true), 200);
+    compare(GridPlacement.scaleOffset(-150, true), -200);
+    compare(GridPlacement.scaleOffset(7, false), 4);
+    compare(GridPlacement.scaleOffset(-7, false), -3);
+    compare(GridPlacement.scaleOffset(200, false), 100);
+  }
+
   function test_within() {
     verify(GridPlacement.within(at(0, 0, 4, 4).place, 4, 4));
     verify(GridPlacement.within(at(2, 3, 2, 1).place, 4, 4));

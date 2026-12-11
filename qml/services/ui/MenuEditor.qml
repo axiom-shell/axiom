@@ -513,19 +513,19 @@ QtObject {
     if (wasPreviewing && key === "id")
       root._showPreview("");
     // Doubling the grid rescales the modules' places and the offset and a
-    // free menu's placed cells (in cells), so they stay put; the grid offset
-    // (px) keeps within half a cell
+    // free menu's placed cells (in cells), so they stay put (kept within the
+    // schema's bounds, GridPlacement.scaleOffset); the grid offset (px) keeps
+    // within half a cell
     if (key === "layout.grid.fine") {
       (menu.layout.modules ?? []).forEach(module => {
         if (module?.place)
           module.place = GridPlacement.scalePlace(module.place, value);
       });
-      const scaled = n => value ? n * 2 : Math.round(n / 2);
-      menu.offset = scaled(menu.offset);
+      menu.offset = GridPlacement.scaleOffset(menu.offset, value);
       if (menu.freeAnchor)
         menu.freeAnchor = Object.assign({}, menu.freeAnchor, {
-          "x": scaled(menu.freeAnchor.x),
-          "y": scaled(menu.freeAnchor.y)
+          "x": GridPlacement.scaleOffset(menu.freeAnchor.x, value),
+          "y": GridPlacement.scaleOffset(menu.freeAnchor.y, value)
         });
       // Older snapshots are on the other grid
       root.layout.clearHistory();

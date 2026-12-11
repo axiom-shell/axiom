@@ -21,6 +21,9 @@ QtObject {
   readonly property int screenMargin: 80
   // The largest a module's w or h may be (the schema's GridPlace maximum)
   readonly property int maxSpan: 32
+  // The most cells a menu's offset or free place lies from centred (the
+  // schema's Menu `offset` and `freeAnchor` maximum)
+  readonly property int maxOffset: 200
 
   // A span of n grid units is n units plus the n - 1 gaps between them,
   // so span(4) is one card, span(2) half a card and span(8) two cards plus
@@ -552,6 +555,13 @@ QtObject {
       "w": Math.max(1, Math.round((place.x + place.w) / 2) - x),
       "h": Math.max(1, Math.round((place.y + place.h) / 2) - y)
     };
+  }
+
+  // Cells from centred (a menu's offset or free place) on a grid split in
+  // two (`finer`) or merged back: doubled, or halved and rounded, kept
+  // within ±maxOffset
+  function scaleOffset(cells, finer) {
+    return Math.max(-root.maxOffset, Math.min(root.maxOffset, finer ? cells * 2 : Math.round(cells / 2)));
   }
 
   // Where `copies` (places) go among `places`, their arrangement kept: their
