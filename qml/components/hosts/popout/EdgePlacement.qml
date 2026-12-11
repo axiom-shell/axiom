@@ -13,12 +13,13 @@ import qs.components.hosts.chrome
 // everything that follows from what it meets there, for every host alike:
 // bar popouts, edge popouts (OSDs, floating edge menus, the attached
 // launcher), docks and free menus (on no edge: its request's `edgeName` is
-// "", and none of its cuts reads `edge`). It sends PlacementEngine.solve one request over the
-// screen's scene and answers a host through the result, which holds every
-// rule, so one intersection behaves the same whoever draws it: solved at
-// four cuts, so that no member reads its own answer (`_frameResult`: the frame,
-// without the box; `_roomResult`: the room at its pill point; `_boxResult`:
-// the box's mode, without its depth; `result`: the whole request).
+// "", and none of its cuts reads `edge`). It sends PlacementEngine.solve one
+// request over the screen's scene and answers a host through the result,
+// which holds every rule, so one intersection behaves the same whoever draws
+// it: solved at four cuts, so that no member reads its own answer
+// (`_frameResult`: the frame, without the box; `_roomResult`: the room at its
+// pill point; `_boxResult`: the box's mode, without its depth; `result`: the
+// whole request).
 // PlacementEngine.drawn says what its ends touch; it owns the side effects
 // that follow: the pill stretched to carry it (PillStretch), pill bars it
 // joins at an end (a PillStretch each, from its join contact) and the
@@ -196,7 +197,6 @@ QtObject {
   readonly property var barConfig: root.barWindow?.barConfig ?? null
   // The bar's BarContainer
   readonly property var container: root.barWindow?.container ?? null
-  readonly property bool island: root.barConfig?.island ?? false
 
   // Where the host's coordinates start along the screen edge: past what's
   // reserved at its start
@@ -262,14 +262,12 @@ QtObject {
   readonly property int endSide: root.vertical ? ScreenEdge.Bottom : ScreenEdge.Right
   readonly property real _span: (root.vertical ? root.screen?.height : root.screen?.width) ?? 0
   readonly property real _spanAcross: (root.vertical ? root.screen?.width : root.screen?.height) ?? 0
-  readonly property bool bareEdge: root.bare || ScreenEdgeManager.screenEdgeOpen(root.screen, root.edge)
   // The bar it grows out of, whatever it is (an enriched bar entry): the
   // followed bar, else the innermost in place on the edge, or null
   readonly property var ownBar: root.barConfig ?? ScreenEdgeManager.edgeOn(root.screen, root.edge).inner
 
   // Where the followed bar's window lies along the screen edge
   readonly property real barStart: root.barWindow ? (root.vertical ? root.barWindow.screenPlaced.y : root.barWindow.screenPlaced.x) : 0
-  readonly property real _barLength: root.container?.length ?? root._span
   // Host coordinates to the bar window's and the screen's, and back
   readonly property real _toBar: root.alongStart - root.barStart
   function _toScreen(x) {
@@ -300,8 +298,7 @@ QtObject {
   readonly property real startFillet: root.result.ends.start.fillet
   readonly property real endFillet: root.result.ends.end.fillet
   // In the host's coordinates: where windows start past the perpendicular
-  // edges (what an edge popout's window spans), where an unjoined box may
-  // reach, where joined ends sit, and where a floating bar's islands may
+  // edges (what an edge popout's window spans), and where an unjoined box may
   // reach
   readonly property real innerStart: root._fromScreen(root._reservedOf(root.startSide))
   readonly property real innerEnd: root._fromScreen(root._span - root._reservedOf(root.endSide))
@@ -311,20 +308,13 @@ QtObject {
   readonly property real innerFar: root._spanAcross - root._reservedOf(ScreenEdge.opposite(root.edge))
   readonly property real lo: root._fromScreen(root._frameResult.frame?.startLimit ?? 0)
   readonly property real hi: root._fromScreen(root._frameResult.frame?.endLimit ?? 0)
-  readonly property real joinStart: root._fromScreen(root._frameResult.frame?.joinStart ?? 0)
-  readonly property real joinEnd: root._fromScreen(root._frameResult.frame?.joinEnd ?? 0)
   // The perpendicular strokes' outer edges (a floating bar's island
   // reach): what a stroke the box grows from reaches to without it
   readonly property real strokeFrom: root._fromScreen(root._frameResult.frame?.strokeFrom ?? 0)
   readonly property real strokeTo: root._fromScreen(root._frameResult.frame?.strokeTo ?? 0)
-  readonly property real islandStart: root._fromScreen(root._frameResult.frame?.islandStart ?? 0)
-  readonly property real islandEnd: root._fromScreen(root._frameResult.frame?.islandEnd ?? 0)
   // ...and as distances in from the inner sides
   readonly property real startInset: root.lo - root.innerStart
   readonly property real endInset: root.innerEnd - root.hi
-  // Standing on an island, decided without the box's length, which may be
-  // capped by what it decides
-  readonly property bool atIsland: root.island && root._frameResult.attach.pills.length > 0
   // The longest content box that fits along the edge at its rest joins: from
   // stroke to stroke where both ends join, else keeping its inset from each
   // end that doesn't, and on a floating bar's island no further than islands
@@ -611,7 +601,9 @@ QtObject {
       };
     const radius = Appearance.borderRadius;
     const half = Appearance.borderWidth / 2;
-    const sign = atStart ? 1 : -1;
+    // Along that bar, this surface's edge is its start (left, top) or its end
+    const atBarStart = root.edge === ScreenEdge.Left || root.edge === ScreenEdge.Top;
+    const sign = atBarStart ? 1 : -1;
     const along = root.vertical ? origin.x : origin.y;
     const tip = contact.coverTo - along;
     const filleted = end.fillet > 0;
@@ -619,15 +611,15 @@ QtObject {
     if (!root._hollow) {
       if (filleted) {
         opening = ChromeEngine.opening({
-          "start": atStart ? 0 : tip,
-          "end": atStart ? tip : container.length,
+          "start": atBarStart ? 0 : tip,
+          "end": atBarStart ? tip : container.length,
           "startFillet": contact.startFillet,
           "endFillet": contact.endFillet
         });
       } else {
         opening = ChromeEngine.opening({
-          "start": atStart ? 0 : tip + half,
-          "end": atStart ? tip - half : container.length
+          "start": atBarStart ? 0 : tip + half,
+          "end": atBarStart ? tip - half : container.length
         });
         if (opening !== null && drawnStart !== null)
           opening = Object.assign(opening, {
@@ -638,10 +630,10 @@ QtObject {
     return {
       "container": container,
       "endReach": filleted ? {
-        "atStart": atStart,
+        "atStart": atBarStart,
         "to": tip + sign * radius
       } : {
-        "atStart": atStart,
+        "atStart": atBarStart,
         "to": tip + sign * half,
         "square": true
       },

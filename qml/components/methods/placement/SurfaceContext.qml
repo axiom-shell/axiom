@@ -677,8 +677,7 @@ QtObject {
    * attachFromBar + attachClearance over the modes it may land in
    * (EdgeAttach.modesAt), which a box between pills flips between as its
    * length crosses the clear-of threshold. For what must be fitted
-   * without the box's length (a popout's room), as `atIsland` is decided
-   * without it. `between` is always on, as `layout` passes it to
+   * without the box's length (a popout's room). `between` is always on, as `layout` passes it to
    * EdgeAttach.place. `p`: layout's pills, centre, detachedGap, stroke, bar.
    */
   function contentFrom(p) {

@@ -452,7 +452,12 @@ Scope {
     // the old one behind). The compositor is asked to re-read once it has
     // one, as the exclusive zone's change does
     readonly property var zoneKey: root.dock && !root.preview ? [root.screen?.name ?? "", root._edgeName, root.dock.id] : null
+    // Set first on destruction: a publish queued before it (onReservedChanged)
+    // still runs after it, and would set the zone of an owner that never drops
+    property bool _gone: false
     function _publishZone() {
+      if (panelWindow._gone)
+        return;
       const key = panelWindow.zoneKey;
       if (key)
         ScreenEdgeManager.setZone(panelWindow, {
@@ -481,7 +486,10 @@ Scope {
       if (CompositorManager.supports.blurRegion === true)
         BackgroundEffect.blurRegion = Qt.binding(() => root.preview && BlurManager.regionsOn(root.screen) ? previewBlur : null);
     }
-    Component.onDestruction: ScreenEdgeManager.dropZone(panelWindow)
+    Component.onDestruction: {
+      panelWindow._gone = true;
+      ScreenEdgeManager.dropZone(panelWindow);
+    }
 
     // The answer's: spanning its edge, onto the perpendicular strokes along it
     // (EdgePlacement.window)
