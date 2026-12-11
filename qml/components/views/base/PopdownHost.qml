@@ -8,8 +8,9 @@ import qs.components.reusable
 // true`), over the work surface (declare it after it, a sibling filling the
 // same parent): the sheet built only while `open` and `available`, placed under
 // `anchorRect` when it opens, then dragged by its header, closed by Close,
-// Escape or a click outside (the sheet's) (`close()`: the work surface handed its keys back by
-// `returnKeys`), closed too when its context goes (`available` false), and
+// Escape or a click outside the sheet (`close()`: the work surface
+// handed its keys back by `returnKeys`), closed too when its context goes
+// (`available` false), and
 // the keys given to the sheet when a user opens it (`focusSheet()`). The sheet
 // takes its `title`, `anchorRect` and `maxWidth` from here, its form from
 // `content`, which a Loader sizes to the sheet's width. z 2: above an

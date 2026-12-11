@@ -15,11 +15,11 @@ import qs.components.methods
 // move it, a new body or tab inside it doesn't; dragged by its header row (not
 // its tabs, not its body) it moves, kept inside the parent, and the parent
 // shrinking or the box growing pushes it back in (the spot is kept, so it
-// returns when there is room again); a docked sheet doesn't drag.
-// A plain Item filling its parent, never a
-// window: it takes no input outside its box and no focus itself (the host gives
-// it focus), and asks to close (`closeRequested`) on Escape, its close button
-// and, a popdown, a click outside;
+// returns when there is room again); a docked sheet doesn't drag. A plain
+// Item filling its parent, never a window: it takes no input outside its
+// box and no focus itself (the host gives it focus), and asks to close
+// (`closeRequested`) on Escape, its close button and, a popdown, a click
+// outside;
 // the page owns whether it is shown and builds the sheet only while it is
 // (a StreamedLoader with `wanted`), so nothing hangs about hidden.
 // A `popdown`: the box under the anchor (Utils.spotUnder, as PageSheet) and a
@@ -88,6 +88,9 @@ Item {
     return Qt.point(Math.max(Widget.spacing, Math.min(root.width - Widget.spacing - box.width, spot.x)), Math.max(Widget.spacing, Math.min(root.height - Widget.spacing - box.height, spot.y)));
   }
 
+  // Where the box shows: its spot, kept inside
+  readonly property point _keptSpot: root._keptInside(root._placed ? root._spot : root._anchorSpot)
+
   anchors.fill: parent
 
   Component.onCompleted: Qt.callLater(root._place)
@@ -120,8 +123,8 @@ Item {
     scrollKey: root.scrollKey
     width: root.docked ? root.width : Math.min(root.maxWidth, root.width - Widget.spacing * 2)
     height: root.docked ? root.height : Math.min(root.maxHeight, box.fullHeight)
-    x: root.docked ? 0 : root._keptInside(root._placed ? root._spot : root._anchorSpot).x
-    y: root.docked ? 0 : root._keptInside(root._placed ? root._spot : root._anchorSpot).y
+    x: root.docked ? 0 : root._keptSpot.x
+    y: root.docked ? 0 : root._keptSpot.y
 
     header: [
       Item {
