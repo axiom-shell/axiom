@@ -21,7 +21,7 @@ import qs.components.hosts.popout
 // cursor's for `at: cursor`, else its `screen`), so an open menu never
 // moves to another screen. A free menu opened as a bar widget's popout
 // shows in the edge host instead, out of that widget's bar edge on its
-// screen (`_openerRect`); the free host's box goes first when it was open
+// screen (`_anchorRect`); the free host's box goes first when it was open
 // there, and it moves to another widget the same way (the box out at the
 // first, in at the next).
 //
@@ -31,7 +31,7 @@ import qs.components.hosts.popout
 // edge host stays loaded until the pill has drawn back (`_edgeOccupied`).
 // `_openerAnchor` follows the widget that asks only while the box is
 // closed; a widget gone while the menu is open there (`_openerGone`)
-// closes it, and one whose position is unknown (`openerRect` null) opens
+// closes it, and one whose position is unknown (`_anchorRect` null) opens
 // it in its own window instead.
 Scope {
   id: root
@@ -100,25 +100,25 @@ Scope {
     // edge and screen with it), taken here, not bound: cleared first, so a
     // new screen gets a new window; null once the widget is gone
     onValueChanged: {
-      root._openerRect = null;
+      root._anchorRect = null;
       root._openerGone = false;
       const anchor = value;
       if (anchor)
         Qt.callLater(() => {
           if (anchor !== root._openerAnchor.value)
             return;
-          root._openerRect = anchor.screenRect?.() ?? null;
-          root._openerGone = root._openerRect === null;
+          root._anchorRect = anchor.screenRect?.() ?? null;
+          root._openerGone = root._anchorRect === null;
         });
     }
   }
-  property var _openerRect: null
+  property var _anchorRect: null
   // The widget's place came back null: the menu shows in its own window
   property bool _openerGone: false
-  readonly property bool _atWidget: root._openerRect !== null || (root._wantedAnchor !== null && !root._openerGone)
+  readonly property bool _atWidget: root._anchorRect !== null || (root._wantedAnchor !== null && !root._openerGone)
   // The edge host shows it while it is still the widget wanted
-  readonly property bool _edgeShows: root._openerRect === null || root._wantedAnchor === root._openerAnchor.value
-  readonly property var hosts: MenuHosting.hosts(root.menu?.placement ?? "", root.poppedOut, root.poppedOut ? root._handedOver : root._freeKept, root._atWidget, root._openerRect !== null, MenusConfig.canPopOut(root.menu))
+  readonly property bool _edgeShows: root._anchorRect === null || root._wantedAnchor === root._openerAnchor.value
+  readonly property var hosts: MenuHosting.hosts(root.menu?.placement ?? "", root.poppedOut, root.poppedOut ? root._handedOver : root._freeKept, root._atWidget, root._anchorRect !== null, MenusConfig.canPopOut(root.menu))
 
   // -- The free host's screen --
   // Where a free menu opened (MenuHosting.openedOn), "" while closed or
@@ -182,8 +182,10 @@ Scope {
 
     DetachedEdgeMenu {
       menu: root.menu
-      screen: root._openerRect?.screen ?? root.screen
-      openerRect: root._openerRect
+      screen: root._anchorRect?.screen ?? root.screen
+      anchorRect: root._anchorRect
+      // A widget's menu follows that widget's bar (PopoutAnchor.window)
+      followWindow: root._anchorRect !== null ? (root._openerAnchor.value?.window ?? undefined) : undefined
       shows: root._edgeShows
     }
   }

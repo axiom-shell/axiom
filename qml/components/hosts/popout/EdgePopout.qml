@@ -193,6 +193,9 @@ PopoutWrapperBase {
   // before they follow.
   property bool detached: false
   property real distance: 0
+  // The bar window it follows, as a widget's popout does (PopoutAnchor.window):
+  // its edge's bar, not the innermost one; undefined, it follows its edge
+  property var followWindow: undefined
   // A detached box fades in where it sits instead of sliding in
   property bool fade: false
   readonly property bool fades: root.fade && placement.attachDetached
@@ -271,6 +274,11 @@ PopoutWrapperBase {
   readonly property real endStrokeInset: placement.endStrokeInset
   // Length of the edge between the perpendicular edges' inner sides
   readonly property real edgeLength: placement.innerEnd - placement.innerStart
+  // Where this window's edge coordinates start along the screen edge, and
+  // where windows end past the perpendicular edge at its end, in them
+  // (EdgePlacement.alongStart, innerEnd)
+  readonly property real alongStart: placement.alongStart
+  readonly property real innerEnd: placement.innerEnd
   // The least room the box keeps from each end that isn't joined: detached,
   // its gaps from the frame lines there; at a wall (another bar, a menu's
   // strip), up to where windows start; else its fillet's past the corner
@@ -308,6 +316,7 @@ PopoutWrapperBase {
     // sent, not chasing it with an ease of its own
     stretchGlides: false
     edge: root.edge
+    followWindow: root.followWindow
     detached: root.detached || root._overFullscreen
     bare: root.bare
     distance: root.detached ? root.distance : 0

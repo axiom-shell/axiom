@@ -37,9 +37,9 @@ PanelWindow {
   // triggers inwards, so the trigger follows: past a zone on its own edge,
   // and along it as the edge's free length shrinks from either end
   readonly property bool _vertical: root.edge === ScreenEdge.Left || root.edge === ScreenEdge.Right
-  property real edgeInset: ScreenEdgeManager.zoneOn(root.screen?.name ?? "", ScreenEdge.name(root.edge))
-  property real startInset: ScreenEdgeManager.zoneOn(root.screen?.name ?? "", root._vertical ? "top" : "left")
-  property real endInset: ScreenEdgeManager.zoneOn(root.screen?.name ?? "", root._vertical ? "bottom" : "right")
+  property real zone: ScreenEdgeManager.sceneOn(root.screen?.name ?? "").edges[ScreenEdge.name(root.edge)].menuZone
+  property real startInset: ScreenEdgeManager.sceneOn(root.screen?.name ?? "").edges[root._vertical ? "top" : "left"].menuZone
+  property real endInset: ScreenEdgeManager.sceneOn(root.screen?.name ?? "").edges[root._vertical ? "bottom" : "right"].menuZone
   // Its centre along the edge in screen px, overriding the above (NaN:
   // from `position`)
   property real centre: NaN
@@ -82,10 +82,10 @@ PanelWindow {
   implicitHeight: root._vertical ? root.triggerLength : ScreenEdge.triggerSize
 
   margins {
-    left: root.edge === ScreenEdge.Left ? root.edgeInset : root._vertical ? 0 : Math.max(0, root._centre - root.triggerLength / 2)
-    right: root.edge === ScreenEdge.Right ? root.edgeInset : root._vertical ? 0 : Math.max(0, (root.screen?.width ?? 0) - root._centre - root.triggerLength / 2)
-    top: root.edge === ScreenEdge.Top ? root.edgeInset : !root._vertical ? 0 : Math.max(0, root._centre - root.triggerLength / 2)
-    bottom: root.edge === ScreenEdge.Bottom ? root.edgeInset : !root._vertical ? 0 : Math.max(0, (root.screen?.height ?? 0) - root._centre - root.triggerLength / 2)
+    left: root.edge === ScreenEdge.Left ? root.zone : root._vertical ? 0 : Math.max(0, root._centre - root.triggerLength / 2)
+    right: root.edge === ScreenEdge.Right ? root.zone : root._vertical ? 0 : Math.max(0, (root.screen?.width ?? 0) - root._centre - root.triggerLength / 2)
+    top: root.edge === ScreenEdge.Top ? root.zone : !root._vertical ? 0 : Math.max(0, root._centre - root.triggerLength / 2)
+    bottom: root.edge === ScreenEdge.Bottom ? root.zone : !root._vertical ? 0 : Math.max(0, (root.screen?.height ?? 0) - root._centre - root.triggerLength / 2)
   }
 
   MouseArea {
