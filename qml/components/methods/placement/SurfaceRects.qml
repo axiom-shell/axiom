@@ -98,12 +98,12 @@ QtObject {
     return root.exclusionRuleOf(input) === "exclusionIgnoredOverBars" ? 0 : input.model.edges[edgeName].foreign;
   }
 
-  // What the compositor keeps a window that obeys it off on an edge, px:
-  // bars', menus', docks' (but the surface's own) and other programs' space.
-  // `input`: model, dockZone
+  // What the compositor keeps a window that obeys it off on an edge, px: bars', menus',
+  // other programs' and docks' space (not its own; a dock's window only its own edge's: reserving
+  // windows are arranged in turn, so another edge's dock may not push it). `input`: request, model, dockZone
   function _exclusiveOn(input, edgeName) {
     const edge = input.model.edges[edgeName];
-    return edge.reserved + edge.menuZone + input.dockZone[edgeName] + edge.foreign;
+    return edge.reserved + edge.menuZone + (input.request.surface === "dock" && edgeName !== input.request.edgeName ? 0 : input.dockZone[edgeName]) + edge.foreign;
   }
 
   // A free menu's place `{ box: { x, y, width, height }, slideEdge }` (null

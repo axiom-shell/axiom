@@ -2168,5 +2168,60 @@ var rows = [
         "attachAt": 13
       }
     }
+  },
+  {
+    "id": "PL-95",
+    "why": "a dock's window keeps off no other edge's dock: reserving windows are arranged one after another, so that dock may not have pushed it; its side margin is today's and the compositor places it",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "with": {
+      "request": {
+        "id": "dock:a",
+        "surface": "dock",
+        "edgeName": "bottom",
+        "anchor": {
+          "at": 1100
+        },
+        "content": {
+          "length": 300,
+          "depth": 60
+        }
+      }
+    },
+    "expect": {
+      "window": {
+        "margins": {
+          "left": 0,
+          "bottom": -1
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-96",
+    "why": "the same along a left dock: the bottom dock's zone stays off its bottom margin",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "with": {
+      "request": {
+        "id": "dock:b",
+        "surface": "dock",
+        "edgeName": "left",
+        "anchor": {
+          "at": 700
+        },
+        "content": {
+          "length": 300,
+          "depth": 50
+        }
+      }
+    },
+    "expect": {
+      "window": {
+        "margins": {
+          "bottom": 0
+        }
+      }
+    }
   }
 ];
