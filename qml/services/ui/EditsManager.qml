@@ -4,6 +4,7 @@ import qs.services.core
 import qs.services.compositor
 import qs.services.apps
 import qs.components.methods
+import qs.config
 
 // The editors' unsaved edits, by overlay page: which pages hold a dirty
 // draft (the navigator's dots and the unsaved-changes strip), and saving
@@ -21,7 +22,8 @@ import qs.components.methods
 // sections (open or closed), whether the Module tab's previews are folded to
 // a button and which size chip they last picked, and when each entry of an
 // entry page (the custom widgets) was last saved (editTimesOf). And, in
-// memory, where each panel was scrolled to (ScrollMemory).
+// memory, where each panel was scrolled to (ScrollMemory). And how they
+// label them (libraryLabelOf, libraryHeadingOf).
 QtObject {
   id: root
 
@@ -85,6 +87,16 @@ QtObject {
   function setLibraryGrouped(value) {
     root._libraryGrouped = value;
     root._saveState();
+  }
+
+  // A library type's shown label and a group's heading: schema keys, through
+  // I18n.tr; "Other" for the types in no group
+  function libraryLabelOf(type) {
+    return I18n.tr(type.label);
+  }
+
+  function libraryHeadingOf(name) {
+    return name ? I18n.tr(name) : I18n.tr("Other");
   }
 
   function setPreviewsFolded(value) {

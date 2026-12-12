@@ -22,8 +22,24 @@ TestCase {
       naturalHeight: 200
 
       Rectangle {
+        id: inner
         objectName: "content"
         anchors.fill: parent
+        property int clicks: 0
+        property int wheels: 0
+        property alias containsMouse: area.containsMouse
+
+        MouseArea {
+          id: area
+          anchors.fill: parent
+          hoverEnabled: true
+          acceptedButtons: Qt.AllButtons
+          onClicked: inner.clicks++
+          onWheel: wheel => {
+            inner.wheels++;
+            wheel.accepted = true;
+          }
+        }
       }
     }
   }
@@ -75,5 +91,29 @@ TestCase {
       "minZoom": 0.2
     });
     fuzzyCompare(frame.zoom, 0.2, 0.001);
+  }
+
+  function test_takes_input() {
+    const frame = make(400, 200);
+    const inner = frame.children[0].children[0];
+    mouseClick(frame, 200, 100, Qt.LeftButton);
+    compare(inner.clicks, 1, "reaches the content by default");
+    mouseWheel(frame, 200, 100, 0, 120);
+    compare(inner.wheels, 1, "the wheel reaches the content by default");
+    mouseMove(frame, 150, 80);
+    mouseMove(frame, 200, 100);
+    verify(inner.containsMouse, "hover reaches the content by default");
+    frame.takesInput = true;
+    mouseClick(frame, 200, 100, Qt.LeftButton);
+    mouseClick(frame, 200, 100, Qt.RightButton);
+    compare(inner.clicks, 1, "clicks stopped");
+    mouseWheel(frame, 200, 100, 0, 120);
+    compare(inner.wheels, 1, "wheel stopped");
+    const covered = make(400, 200, {
+      "takesInput": true
+    });
+    mouseMove(covered, 150, 80);
+    mouseMove(covered, 200, 100);
+    verify(!covered.children[0].children[0].containsMouse, "hover stopped");
   }
 }

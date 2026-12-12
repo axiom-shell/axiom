@@ -38,6 +38,23 @@ GridDragLayer {
     canvas.takeFocus();
   }
 
+  // The selected module's settings, in the sheet (the canvas's ⚙ and the
+  // module menu's Settings)
+  function openModuleSettings() {
+    OverlayManager.layoutsPage.openInspector("module");
+    inspectorHost.focusSheet();
+  }
+
+  // The selection copied to the layouts clipboard, and it pasted (at the
+  // unit `at`, or the first free spot)
+  function copySelection() {
+    OverlayManager.copyModules(root.editor.selection().map(i => root.editor.module(i)), root.editor.sizeScale);
+  }
+
+  function paste(at) {
+    root.editor.pasteModules(OverlayManager.copiedModules, OverlayManager.copiedScale, at);
+  }
+
   // Escape closes an open sheet; with none open it goes on to the detail
   Keys.onEscapePressed: event => inspectorHost.takeEscape(event)
 
@@ -57,9 +74,18 @@ GridDragLayer {
       statusLines: 1
       showUndo: false
       showSettings: true
-      onSettingsRequested: index => {
-        OverlayManager.layoutsPage.openInspector("module");
-        inspectorHost.focusSheet();
+      contextKeepsGroup: true
+      onSettingsRequested: index => root.openModuleSettings()
+      onCopyRequested: root.copySelection()
+      onPasteRequested: root.paste(null)
+      onTileContext: (index, tile, x, y) => {
+        moduleMenu.source = index;
+        moduleMenu.others = root.editor.group.filter(i => i !== index);
+        moduleMenu.openAt(tile, x, y);
+      }
+      onBackgroundContext: (area, x, y, at) => {
+        canvasMenu.at = at;
+        canvasMenu.openAt(area, x, y);
       }
       modules: root.target.modules
       icon: root.target.icon
@@ -90,13 +116,50 @@ GridDragLayer {
         anchors.fill: parent
         z: 2
         active: root.target.modules !== null && root.target.realGrid !== null
-        sourceComponent: SelectedModulePreview {
+        sourceComponent: (root.target as MenuTarget) !== null ? menuPreview : modulePreview
+      }
+
+      Component {
+        id: modulePreview
+        SelectedModulePreview {
           target: root.target
           dragLayer: root
           realSizeOf: canvas.realSizeOf
         }
       }
+
+      Component {
+        id: menuPreview
+        MenuPreview {
+          target: root.target as MenuTarget
+          dragLayer: root
+        }
+      }
     }
+  }
+
+  // A module's (or group's) menu, and the background's
+  ModuleContextMenu {
+    id: moduleMenu
+    parent: root
+    dragLayer: root
+    target: root.target
+    canPaste: OverlayManager.copiedModules.length > 0
+    replaceTypes: OverlayConfig.modulesFor(root.editor.host)
+    replaceGroups: OverlayConfig.libraryGroups
+    onSettingsRequested: root.openModuleSettings()
+    onCopyRequested: root.copySelection()
+    onPasteRequested: root.paste(null)
+  }
+
+  CanvasContextMenu {
+    id: canvasMenu
+    parent: root
+    dragLayer: root
+    target: root.target
+    gridCanvas: canvas
+    canPaste: OverlayManager.copiedModules.length > 0
+    onPasteRequested: root.paste(canvasMenu.at)
   }
 
   // The selected module's settings

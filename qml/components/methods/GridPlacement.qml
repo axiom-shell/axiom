@@ -21,6 +21,9 @@ QtObject {
   readonly property int screenMargin: 80
   // The largest a module's w or h may be (the schema's GridPlace maximum)
   readonly property int maxSpan: 32
+  // The most cells a menu's offset or free place lies from centred (the
+  // schema's Menu `offset` and `freeAnchor` maximum)
+  readonly property int maxOffset: 200
 
   // A span of n grid units is n units plus the n - 1 gaps between them,
   // so span(4) is one card, span(2) half a card and span(8) two cards plus
@@ -554,6 +557,43 @@ QtObject {
     };
   }
 
+  // Cells from centred (a menu's offset or free place) on a grid split in
+  // two (`finer`) or merged back: doubled, or halved and rounded, kept
+  // within ±maxOffset
+  function scaleOffset(cells, finer) {
+    return Math.max(-root.maxOffset, Math.min(root.maxOffset, finer ? cells * 2 : Math.round(cells / 2)));
+  }
+
+  // Where `copies` (places) go among `places`, their arrangement kept: their
+  // cover's top left at `at` ({ x, y } or null) when every copy is clear
+  // there (and inside `area` ({ cols, rows }), when given), else at the
+  // first free spot of the cover's size. The copies' new places in order,
+  // or null when there is no room.
+  function pastedPlaces(places, copies, at, area) {
+    const box = root.cover(copies);
+    if (!box)
+      return null;
+    const moved = spot => copies.map(c => {
+        const q = root._copy(c);
+        q.x += spot.x - box.x;
+        q.y += spot.y - box.y;
+        return q;
+      });
+    if (at && moved(at).every(c => root.clearOf(places, c, -1, area)))
+      return moved(at);
+    const taken = (places ?? []).map(p => ({
+          "place": p
+        }));
+    const free = area ? root.firstFreeIn(taken, box.w, box.h, area.cols, area.rows) : root.firstFree(taken, box.w, box.h);
+    return free ? moved(free) : null;
+  }
+
+  // `places` on a grid of scale `to` (1 | 2) from one of scale `from`:
+  // each through scalePlace, finer when `to` > `from`; nulls kept
+  function scaledPlaces(places, from, to) {
+    return (places ?? []).map(p => p && from !== to ? root.scalePlace(p, to > from) : p);
+  }
+
   // Whether `place` lies wholly inside a `cols` × `rows` grid
   function within(place, cols, rows) {
     return !!place && place.x >= 0 && place.y >= 0 && place.x + place.w <= cols && place.y + place.h <= rows;
@@ -984,6 +1024,20 @@ QtObject {
       "frame": frame,
       "screenWidth": screenWidth,
       "screenHeight": screenHeight
+    };
+  }
+
+  // A free menu's grid as FreeMenuPlace reads it (PlacementEngine.freePlace's
+  // `grid`): `layout`'s card unit and gap (MenusConfig.layoutOf), `pad` px
+  // from its box's edge to its modules, and `bounds` (from bounds) as
+  // cols x rows
+  function menuGrid(layout, bounds, pad) {
+    return {
+      "unit": layout.unit,
+      "gap": layout.gap,
+      "pad": pad,
+      "cols": bounds.cols,
+      "rows": bounds.rows
     };
   }
 

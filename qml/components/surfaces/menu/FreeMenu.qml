@@ -145,7 +145,9 @@ PopoutWrapperBase {
     }
   }
 
-  // Where its box goes on the screen, and the edge it slides in from
+  // Where its box goes on the screen, and the edge it slides in from; `grid`
+  // is the grid its body draws at (null until the body loads, when the box
+  // is empty anyway)
   readonly property var place: PlacementEngine.freePlace({
     "width": root.screen?.width ?? 0,
     "height": root.screen?.height ?? 0,
@@ -157,7 +159,8 @@ PopoutWrapperBase {
     "opener": root._opener,
     "anchor": root.menu.freeAnchor,
     "cursor": root._cursor,
-    "spot": root.spot
+    "spot": root.spot,
+    "grid": root._body?.layout ? GridPlacement.menuGrid(root._body.layout, GridPlacement.bounds(root.menu.layout.modules), root.contentPadding) : null
   })
   // ...that edge, kept once shown: its box growing past its middle
   // mustn't turn its shape round

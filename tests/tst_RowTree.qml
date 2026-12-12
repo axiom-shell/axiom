@@ -28,24 +28,6 @@ TestCase {
           },
           "path": []
         }
-      ]), row(["freeAnchor", "x"], {
-        "at": "point"
-      }, [
-        {
-          "condition": {
-            "placement": "free"
-          },
-          "path": []
-        }
-      ]), row(["freeAnchor", "y"], {
-        "at": "point"
-      }, [
-        {
-          "condition": {
-            "placement": "free"
-          },
-          "path": []
-        }
       ]), row(["length"], {
         "placement": "edge"
       }), row(["background"], {
@@ -69,11 +51,11 @@ TestCase {
 
   function test_menu_placement() {
     const plan = RowTree.plan(menu());
-    compare(plan.levels, [0, 1, 1, 2, 2, 1, 1, 2, 1]);
+    compare(plan.levels, [0, 1, 1, 1, 1, 2, 1]);
   }
 
   function test_and_takes_the_latest() {
-    compare(RowTree.plan(menu()).parents[7], 6, "detached {placement, background} sits under background");
+    compare(RowTree.plan(menu()).parents[5], 4, "detached {placement, background} sits under background");
   }
 
   function test_any_of_roots() {

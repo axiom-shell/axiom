@@ -205,12 +205,12 @@ TestCase {
     })), "HDMI-A-1", "opened by a widget: the widget's screen");
     compare(MenuHosting.openedOn(Object.assign({}, base, {
       "opener": "HDMI-A-1",
-      "at": "point"
+      "at": "placed"
     })), "HDMI-A-1", "a widget wins over the anchor's screen");
     compare(MenuHosting.openedOn(base), "DP-1", "centre: its configured screen, wherever the cursor is");
     compare(MenuHosting.openedOn(Object.assign({}, base, {
-      "at": "point"
-    })), "DP-1", "point: its configured screen");
+      "at": "placed"
+    })), "DP-1", "placed: its configured screen");
     compare(MenuHosting.openedOn(Object.assign({}, base, {
       "at": "cursor"
     })), "HDMI-A-1", "cursor: the screen under it");

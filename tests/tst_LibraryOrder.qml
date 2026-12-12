@@ -178,4 +178,20 @@ TestCase {
     compare(names(LibraryOrder.ranked(types, () => 0, label)), names(LibraryOrder.sorted(types, label)), "all ranks 0 is sorted");
     compare(LibraryOrder.ranked(null, () => 0, label), []);
   }
+
+  function test_menu_items_one_section() {
+    const rows = LibraryOrder.menuItems(LibraryOrder.sections(types, [], label, false), "add:", label, heading);
+    compare(rows.map(r => r.id), ["add:Agenda", "add:Clock", "add:Media", "add:Mystery", "add:Volume"]);
+    compare(rows[2].text, "Media Player", "labelled by labelOf");
+    compare(rows[0].submenu, undefined, "flat rows");
+  }
+
+  function test_menu_items_sections() {
+    const rows = LibraryOrder.menuItems(LibraryOrder.sections(types, ["Time", "Media"], label, true), "replace:", label, heading);
+    compare(rows.map(r => r.id), ["replace:group:Time", "replace:group:Media", "replace:group:"]);
+    compare(rows[2].text, "Other", "headed by headingOf");
+    compare(rows[0].submenu.map(r => r.id), ["replace:Agenda", "replace:Clock"]);
+    compare(rows[1].submenu[1].text, "Volume");
+    compare(LibraryOrder.menuItems([], "add:", label, heading), [], "no sections, no rows");
+  }
 }

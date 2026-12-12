@@ -1,9 +1,11 @@
 import QtQuick
+import qs.config
 
 // Stand-in for the shell's GridEditor in the layout harness: the selection a
 // CanvasModule reads and sets, and the resize it plans and applies; here a
 // resize plans nothing and applying changes nothing. A test sets `viewShift`,
-// `scopeKey` and `nextPlan` (what a carried module's planMove returns).
+// `scopeKey` and `nextPlan` (what a carried module's planMove returns);
+// `modulesOf` stands for the modules.
 QtObject {
   // Index of the selected module, -1 for none (or for a group)
   property int selected: -1
@@ -22,6 +24,49 @@ QtObject {
     })
   property string scopeKey: ""
   property var nextPlan: null
+  // What the canvas asked of it: [name, ...args]
+  property var calls: []
+
+  property string host: "overlay"
+  property var factory: null
+  property int sizeScale: 1
+  property var modulesOf: () => null
+
+  function selectAll() {
+    calls = calls.concat([["selectAll"]]);
+  }
+
+  function duplicateSelection() {
+    calls = calls.concat([["duplicateSelection"]]);
+  }
+
+  function replaceModule(index, type) {
+    calls = calls.concat([["replaceModule", index, type]]);
+  }
+
+  function removeSelection() {
+    calls = calls.concat([["removeSelection"]]);
+  }
+
+  function resizeModule(index, place) {
+    calls = calls.concat([["resizeModule", index, place]]);
+  }
+
+  function addModule(type, place) {
+    calls = calls.concat([["addModule", type, place]]);
+  }
+
+  function pasteModules(modules, scale, at) {
+    calls = calls.concat([["pasteModules", modules, scale, at]]);
+  }
+
+  function defaultSize(type) {
+    return [4, 4];
+  }
+
+  function canResize(index, w, h) {
+    return true;
+  }
 
   function placeView(pan, zoom) {
     viewPan = pan;
@@ -67,11 +112,11 @@ QtObject {
   }
 
   function canRemove(index) {
-    return true;
+    return !OverlayConfig.isRequired(module(index)?.type ?? "");
   }
 
   function module(index) {
-    return null;
+    return modulesOf()?.[index] ?? null;
   }
 
   function planMove(index, x, y) {

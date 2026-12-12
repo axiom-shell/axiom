@@ -384,6 +384,117 @@ TestCase {
     compare(layer.editor.viewPan.y, 0);
   }
 
+  // A left click on the empty background gives the canvas its keys back from
+  // an item holding the focus: Space then reads as held
+  function test_background_click_gives_the_canvas_its_keys() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    const o = root.areaOrigin(layer);
+    layer.outside.forceActiveFocus();
+    verify(layer.outside.activeFocus);
+    mouseClick(layer, Math.round(o.x) + 150, Math.round(o.y) + 100, Qt.LeftButton);
+    keyPress(Qt.Key_Space);
+    verify(layer.canvas.spaceHeld);
+    keyRelease(Qt.Key_Space);
+  }
+
+  // Ctrl+A and Ctrl+D go to the editor; Ctrl+C and Ctrl+V are the owner's
+  // (Ctrl+C only with a selection)
+  function test_keys_select_duplicate_copy_paste() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    const copy = createTemporaryObject(spyComp, root, {
+      "target": layer.canvas,
+      "signalName": "copyRequested"
+    });
+    const paste = createTemporaryObject(spyComp, root, {
+      "target": layer.canvas,
+      "signalName": "pasteRequested"
+    });
+    layer.canvas.takeFocus();
+    keyClick(Qt.Key_A, Qt.ControlModifier);
+    keyClick(Qt.Key_D, Qt.ControlModifier);
+    compare(layer.editor.calls, [["selectAll"], ["duplicateSelection"]]);
+    compare(layer.editor.selection(), []);
+    keyClick(Qt.Key_C, Qt.ControlModifier);
+    compare(copy.count, 0);
+    layer.editor.selected = 0;
+    keyClick(Qt.Key_C, Qt.ControlModifier);
+    compare(copy.count, 1);
+    compare(paste.count, 0);
+    keyClick(Qt.Key_V, Qt.ControlModifier);
+    compare(paste.count, 1);
+  }
+
+  Component {
+    id: spyComp
+
+    SignalSpy {}
+  }
+
+  // A right press on the background asks for its menu over the unit under it,
+  // with no selection change and no box; on a tile it is the tile's alone
+  function test_right_press_on_background_emits_background_context() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    const o = root.areaOrigin(layer);
+    const background = createTemporaryObject(spyComp, root, {
+      "target": layer.canvas,
+      "signalName": "backgroundContext"
+    });
+    const tile = createTemporaryObject(spyComp, root, {
+      "target": layer.canvas,
+      "signalName": "tileContext"
+    });
+    layer.editor.select(5);
+    const at = layer.canvas.rectFor(root.p(2, 1, 1, 1));
+    const x = Math.round(o.x + at.x + at.width / 2);
+    const y = Math.round(o.y + at.y + at.height / 2);
+    mousePress(layer, x, y, Qt.RightButton);
+    mouseMove(layer, x + 40, y + 40, 0, Qt.RightButton);
+    compare(harness.findAll(layer, it => it.visible && it.z === 6 && it.color === Style.accentWash).length, 0);
+    mouseRelease(layer, x + 40, y + 40, Qt.RightButton);
+    compare(background.count, 1);
+    compare(tile.count, 0);
+    compare(background.signalArguments[0][3].x, 2);
+    compare(background.signalArguments[0][3].y, 1);
+    compare(layer.editor.selected, 5);
+    layer.canvas.modules = [root.at(0, 0, 2, 2)];
+    wait(Appearance.animFast + 50);
+    const r = layer.canvas.tileRect(0);
+    const c = layer.canvas.mapToItem(layer, r.x + r.width / 2, r.y + r.height / 2);
+    mouseClick(layer, Math.round(c.x), Math.round(c.y), Qt.RightButton);
+    compare(tile.count, 1);
+    compare(background.count, 1);
+  }
+
+  // The corner's Fit does Ctrl+0's work; with a real grid Real size reads 100%
+  function test_zoom_corner_fit_and_real_size() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    layer.editor.placeView({
+      "x": 3,
+      "y": 2
+    }, 1.5);
+    const fit = harness.findAll(layer, it => it.iconText === "fit_screen")[0];
+    verify(fit);
+    mouseClick(fit);
+    compare(layer.editor.viewZoom, 1);
+    compare(layer.editor.viewPan.x, 0);
+    compare(layer.editor.viewPan.y, 0);
+    layer.canvas.realGrid = {
+      "unit": 100,
+      "gap": 10,
+      "zoom": 1
+    };
+    const real = harness.findAll(layer, it => it.iconText === "fullscreen")[0];
+    verify(real);
+    mouseClick(real);
+    const readout = harness.findAll(layer, it => it.text === "100%")[0];
+    verify(readout);
+    verify(readout.visible);
+  }
+
   // The tile item of module `index` (its x, y, width and height are what's drawn)
   function tileOf(layer, index) {
     return harness.findAll(layer, it => it.label === "layouts canvas tile")[index];

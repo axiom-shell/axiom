@@ -67,8 +67,10 @@ This doc holds what spans them: how each end meets what is there, where a box go
 
 ### Menus
 - A menu is hosted by its placement: `edge` (`DetachedEdgeMenu`, an `EdgePopout` over the windows), `strip` (`IntegratedEdgeMenu`, a strip along the whole edge whose zone is arranged before everything else's) or `free` (`FreeMenu`, a box on no edge in a full-screen window). `MenuHosting.hosts` names which are loaded.
+- Every host draws a `MenuBody`; `showButtons: false` draws one without its buttons, Escape or focus (the layouts editor's Previews card).
 - A free menu opened as a widget's popout is the edge host's: it slides out of that widget's bar edge, and closes with its widget and on reload.
 - `BarWidgetHost` holds the one menu anchor, so the widgets' own anchors stand down (`opensOwnPopout`); a menu that is gone or disabled leaves the widget its own popout.
+- A free menu whose Opens at is "Placed" opens on its grid: `freeAnchor.x` / `.y` are whole cells from centred on its lattice over the screen (the edge menu's `offset` on two axes), kept inside the free area (`FreeMenuPlace.gridPlacesIt`).
 - A dragged free menu's session spot is kept in `$XDG_RUNTIME_DIR` through `StateManager`, never written to config.
 - A popped-out edge menu is lifted into the free host and held as pinned. Closed = docked: the next open is on its edge, and nothing is kept across a reload.
 - A menu's card size is the screen's overlay cards', so an overlay page's own sizing doesn't reach it; it is fitted and zoomed as on the overlay.

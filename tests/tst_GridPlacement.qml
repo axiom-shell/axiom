@@ -338,6 +338,15 @@ TestCase {
     compare(GridPlacement.scalePlace(at(1, 1, 1, 1).place, false), at(1, 1, 1, 1).place);
   }
 
+  function test_scale_offset() {
+    compare(GridPlacement.scaleOffset(3, true), 6);
+    compare(GridPlacement.scaleOffset(150, true), 200);
+    compare(GridPlacement.scaleOffset(-150, true), -200);
+    compare(GridPlacement.scaleOffset(7, false), 4);
+    compare(GridPlacement.scaleOffset(-7, false), -3);
+    compare(GridPlacement.scaleOffset(200, false), 100);
+  }
+
   function test_within() {
     verify(GridPlacement.within(at(0, 0, 4, 4).place, 4, 4));
     verify(GridPlacement.within(at(2, 3, 2, 1).place, 4, 4));
@@ -944,6 +953,7 @@ TestCase {
     menu.length = "edge";
     const whole = GridPlacement.menuOnScreen(menu, GridPlacement.menuPlacement(menu, GridPlacement.bounds(menu.layout.modules), 500, frame, 1920, 1080), 500);
     compare(r4(whole.modules[0].rect), [1660, 10, 240, 1060], "taking the whole edge: stretched along it");
+    compare(r4(whole.rect), [1652, 2, 256, 1076], "taking the whole edge: its box runs the room plus after");
     // An integrated menu always takes its whole edge, its modules from its
     // start: a lone module two units down still spans it
     const integrated = {
@@ -959,6 +969,35 @@ TestCase {
     compare([strip.along, strip.cell], [10, null], "at its edge's start, off the lattice");
     compare(GridPlacement.menuAlong(integrated, 1080, 500, 10, 10), 10);
     compare(r4(GridPlacement.menuOnScreen(integrated, strip, 500).modules[0].rect), [1660, 10, 240, 1060], "stretched end to end");
+    compare(r4(GridPlacement.menuOnScreen(integrated, strip, 500).rect), [1652, 2, 256, 1076], "a strip's box runs its whole edge");
+  }
+
+  function test_menu_grid() {
+    const layout = {
+      "unit": 120,
+      "gap": 8,
+      "zoom": 1
+    };
+    compare(GridPlacement.menuGrid(layout, {
+      "cols": 4,
+      "rows": 2
+    }, 14), {
+      "unit": 120,
+      "gap": 8,
+      "pad": 14,
+      "cols": 4,
+      "rows": 2
+    });
+    compare(GridPlacement.menuGrid(layout, {
+      "cols": 0,
+      "rows": 0
+    }, 14), {
+      "unit": 120,
+      "gap": 8,
+      "pad": 14,
+      "cols": 0,
+      "rows": 0
+    }, "an empty menu");
   }
 
   function test_menu_fills_edge_and_modules() {
@@ -1992,5 +2031,38 @@ TestCase {
     compare(GridPlacement.moveTo(arr, 2, 0), 0);
     compare(arr, ["c", "b", "a"]);
     compare(GridPlacement.moveTo(arr, 7, 0), -1);
+  }
+
+  function test_pasted_places() {
+    const group = [p(3, 3, 2, 1), p(3, 4, 1, 1)];
+    compare(GridPlacement.pastedPlaces([p(0, 0, 2, 2)], group, {
+      "x": 5,
+      "y": 6
+    }, null), [p(5, 6, 2, 1), p(5, 7, 1, 1)], "at `at`, the arrangement kept");
+    compare(GridPlacement.pastedPlaces([p(0, 0, 2, 2)], group, {
+      "x": 1,
+      "y": 1
+    }, null), [p(2, 0, 2, 1), p(2, 1, 1, 1)], "overlapping: the first free spot of the cover's size");
+    compare(GridPlacement.pastedPlaces([p(0, 0, 2, 2)], group, null, null), [p(2, 0, 2, 1), p(2, 1, 1, 1)], "no spot asked for");
+    compare(GridPlacement.pastedPlaces([p(0, 0, 4, 4)], group, {
+      "x": 0,
+      "y": 0
+    }, {
+      "cols": 4,
+      "rows": 4
+    }), null, "a full bounded area");
+    compare(GridPlacement.pastedPlaces([p(0, 0, 2, 2)], group, {
+      "x": 3,
+      "y": 0
+    }, {
+      "cols": 4,
+      "rows": 4
+    }), [p(2, 0, 2, 1), p(2, 1, 1, 1)], "past the area: the first free spot inside");
+  }
+
+  function test_scaled_places() {
+    compare(GridPlacement.scaledPlaces([p(1, 1, 4, 4), null], 1, 2), [p(2, 2, 8, 8), null], "finer: spot doubled, nulls kept");
+    compare(GridPlacement.scaledPlaces([p(2, 2, 8, 8)], 2, 1), [p(1, 1, 4, 4)], "and back");
+    compare(GridPlacement.scaledPlaces([p(1, 1, 4, 4)], 1, 1), [p(1, 1, 4, 4)], "equal scales as given");
   }
 }

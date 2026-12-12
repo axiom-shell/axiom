@@ -63,19 +63,19 @@ QtObject {
     return GridPlacement.screenBox(place.screenWidth, place.screenHeight, layout.unit, bounds ?? GridPlacement.bounds(menu.layout.modules), menu.edge, place.along, place.across, layout.gap);
   }
 
-  // A free menu's screen around its grid, in grid units from its origin
-  // (GridPlacement.screenBox, "top" as the frame of reference), as its box
-  // opens on it at its freeAnchor (PlacementEngine.freePlace); null without
-  // a screen. `bounds`: the modules' reach; `withMenus`: the insets count
-  // integrated menus' zones (MenuManager.freeInsetsOf)
-  function freeScreenBoxOf(menu, bounds, withMenus) {
+  // The input of PlacementEngine.freePlace / freeCells for a free menu's
+  // box at its freeAnchor on its screen, round modules reaching `bounds`:
+  // null without a menu, a screen or a free menu. `withMenus`: the insets
+  // count integrated menus' zones (MenuManager.freeInsetsOf); `anchor`
+  // (null: the menu's own freeAnchor): the Opens at to place it at
+  function _freeInputOf(menu, bounds, withMenus, anchor) {
     const screen = MenusConfig.screenFor(menu);
     if (!menu || !screen || !MenusConfig.isFree(menu))
       return null;
     const layout = MenusConfig.layoutOf(menu);
     const tracks = GridPlacement.trackSizes(bounds, layout.unit, null, layout.gap);
     const after = MenuManager.frameOf(menu).after;
-    const place = PlacementEngine.freePlace({
+    return {
       "width": screen.width,
       "height": screen.height,
       "insets": MenuManager.freeInsetsOf(screen, withMenus),
@@ -84,11 +84,24 @@ QtObject {
         "height": tracks.height + after * 2
       },
       "opener": null,
-      "anchor": menu.freeAnchor,
+      "anchor": anchor ?? menu.freeAnchor,
       "cursor": null,
-      "spot": null
-    });
-    return GridPlacement.screenBox(screen.width, screen.height, layout.unit, bounds, "top", place.x + after, place.y + after, layout.gap);
+      "spot": null,
+      "grid": GridPlacement.menuGrid(layout, bounds, after)
+    };
+  }
+
+  // A free menu's screen around its grid, in grid units from its origin
+  // (GridPlacement.screenBox, "top" as the frame of reference), as its box
+  // opens on it at its freeAnchor (PlacementEngine.freePlace); null without
+  // a screen. `bounds`: the modules' reach; `withMenus`, `anchor`: see
+  // _freeInputOf
+  function freeScreenBoxOf(menu, bounds, withMenus, anchor) {
+    const input = root._freeInputOf(menu, bounds, withMenus, anchor);
+    if (!input)
+      return null;
+    const place = PlacementEngine.freePlace(input);
+    return GridPlacement.screenBox(input.width, input.height, input.grid.unit, bounds, "top", place.x + input.grid.pad, place.y + input.grid.pad, input.grid.gap);
   }
 
   // The draft's other enabled menus on the screen of the one at `index`,
@@ -146,6 +159,54 @@ QtObject {
     menu.offset = Math.max(range.min, Math.min(offset, range.max));
   }
 
+  // After an edit to a free menu opening where placed, which then shifted by
+  // `shift` grid units from modules reaching `boundsBefore`: moves its cells
+  // so it keeps opening where its modules sit, as _keepPlace does an edge
+  // menu's offset
+  function _keepCells(menu, shift, boundsBefore) {
+    if (!menu || !MenusConfig.isFree(menu) || menu.freeAnchor?.at !== "placed")
+      return;
+    const before = root._freeInputOf(menu, boundsBefore, false);
+    if (!before)
+      return;
+    const was = PlacementEngine.freePlace(before);
+    const step = GridPlacement.stepOf(before.grid.unit, before.grid.gap);
+    root._setCells(menu, {
+      "x": was.x + shift.x * step,
+      "y": was.y + shift.y * step
+    });
+  }
+
+  // Switched to Placed: it opens where its block shows now, on the nearest
+  // whole cells inside the free area
+  function _keepShownPlace(menu) {
+    const start = root._freeInputOf(menu, root.layout.startBounds, false, root.layout.startExtra?.anchor ?? null);
+    if (!start)
+      return;
+    const was = PlacementEngine.freePlace(start);
+    const step = GridPlacement.stepOf(start.grid.unit, start.grid.gap);
+    root._setCells(menu, {
+      "x": was.x + root.layout.viewShift.x * step,
+      "y": was.y + root.layout.viewShift.y * step
+    });
+  }
+
+  // Sets a placed menu's cells to the ones nearest `spot` ({ x, y } px, its
+  // box's top-left on its screen), into the draft, when they differ
+  function _setCells(menu, spot) {
+    const input = root._freeInputOf(menu, GridPlacement.bounds(menu.layout.modules), false);
+    if (!input)
+      return;
+    const cells = PlacementEngine.freeCells(Object.assign(input, {
+      "spot": spot
+    }));
+    if (cells.x !== menu.freeAnchor.x || cells.y !== menu.freeAnchor.y)
+      menu.freeAnchor = Object.assign({}, menu.freeAnchor, {
+        "x": cells.x,
+        "y": cells.y
+      });
+  }
+
   // The editor draws the other menus on the selected one's screen
   readonly property bool showingOthers: root._showingOthers
   property bool _showingOthers: false
@@ -173,7 +234,10 @@ QtObject {
     readonly property var _onEdge: MenusConfig.isFree(root.selectedMenu()) ? null : root.selectedMenu()
     edge: _onEdge?.edge ?? ""
     screenBox: _onEdge ? root.screenBoxOf(_onEdge) : null
-    shifted: (shift, boundsBefore) => root._keepPlace(root.selectedMenu(), shift, boundsBefore)
+    shifted: (shift, boundsBefore) => {
+      root._keepPlace(root.selectedMenu(), shift, boundsBefore);
+      root._keepCells(root.selectedMenu(), shift, boundsBefore);
+    }
     // Along the menu's edge: down a side menu, right along a top or
     // bottom one, so a drop at its start makes room in its run
     pushDir: {
@@ -197,12 +261,28 @@ QtObject {
         "y": side
       } : {};
     }
-    // Its offset moves with edits (_keepPlace), so undo puts it back too
-    snapshotExtra: () => root.selectedMenu()?.offset ?? null
-    restoreExtra: offset => {
+    // Its offset and placed cells move with edits (_keepPlace, _keepCells),
+    // so undo puts them back too; the Opens at it began with holds the
+    // canvas's frame (MenuTarget.fitBox), and is never put back (a setting
+    // outside the history)
+    snapshotExtra: () => {
       const menu = root.selectedMenu();
-      if (menu && offset !== null && offset !== undefined)
-        menu.offset = offset;
+      return {
+        "offset": menu?.offset ?? null,
+        "anchor": menu?.freeAnchor ? Object.assign({}, menu.freeAnchor) : null
+      };
+    }
+    restoreExtra: extra => {
+      const menu = root.selectedMenu();
+      if (!menu)
+        return;
+      if (extra.offset !== null && extra.offset !== undefined)
+        menu.offset = extra.offset;
+      if (extra.anchor?.at === "placed")
+        menu.freeAnchor = Object.assign({}, menu.freeAnchor, {
+          "x": extra.anchor.x,
+          "y": extra.anchor.y
+        });
     }
     scopeKey: String(root.selectedMenuIndex)
     onEdited: root.applyChanges()
@@ -429,17 +509,24 @@ QtObject {
     if (key === "layout")
       value = Sizing.editedIn(root._fieldOf(menu, key), value, ["sizing"]);
     const wasPreviewing = root.previewing !== "" && root.previewing === menu.id;
+    const wasPlaced = menu.freeAnchor?.at === "placed";
     if (wasPreviewing && key === "id")
       root._showPreview("");
-    // Doubling the grid rescales the modules' places and the offset (in
-    // cells), so they stay put; the grid offset (px) keeps within half a
-    // cell
+    // Doubling the grid rescales the modules' places and the offset and a
+    // free menu's placed cells (in cells), so they stay put (kept within the
+    // schema's bounds, GridPlacement.scaleOffset); the grid offset (px) keeps
+    // within half a cell
     if (key === "layout.grid.fine") {
       (menu.layout.modules ?? []).forEach(module => {
         if (module?.place)
           module.place = GridPlacement.scalePlace(module.place, value);
       });
-      menu.offset = value ? menu.offset * 2 : Math.round(menu.offset / 2);
+      menu.offset = GridPlacement.scaleOffset(menu.offset, value);
+      if (menu.freeAnchor)
+        menu.freeAnchor = Object.assign({}, menu.freeAnchor, {
+          "x": GridPlacement.scaleOffset(menu.freeAnchor.x, value),
+          "y": GridPlacement.scaleOffset(menu.freeAnchor.y, value)
+        });
       // Older snapshots are on the other grid
       root.layout.clearHistory();
     }
@@ -450,6 +537,8 @@ QtObject {
       return value[part];
     }, menu);
     holder[parts[parts.length - 1]] = value;
+    if (!wasPlaced && menu.freeAnchor?.at === "placed")
+      root._keepShownPlace(menu);
     if (key === "layout.grid.fine") {
       const limit = root.gridOffsetLimit(menu);
       menu.gridOffset = Math.max(-limit, Math.min(menu.gridOffset, limit));

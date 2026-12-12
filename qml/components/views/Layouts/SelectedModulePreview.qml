@@ -13,7 +13,8 @@ import qs.components.views.base
 // fit 40 % of the canvas each way, in a PreviewCorner floating over the
 // canvas's top-right corner (fill the canvas with this item). With nothing
 // selected, or a group, the card stays and says so; its fold is EditsManager's
-// `layoutPreviewsFolded`, kept across restarts.
+// `layoutPreviewsFolded`, kept across restarts. Its module takes no input
+// (clicks, hover or the wheel): it is a picture, and a button there would run.
 Item {
   id: root
 
@@ -30,11 +31,12 @@ Item {
   // Its real px, { width, height } (null: none selected)
   readonly property var realSize: root.module ? root.realSizeOf(root.module.place) : null
   // The zoom the module's real size fits 40 % of the canvas each way, never past it
-  readonly property real zoom: root.realSize ? CustomWidgetData.fitZoom(root.realSize, root.width * 0.4, root.height * 0.4) : 1
+  readonly property real zoom: root.realSize ? previewCorner.fitZoom(root.realSize) : 1
 
   anchors.fill: parent
 
   PreviewCorner {
+    id: previewCorner
     title: I18n.tr("Previews")
     folded: EditsManager.layoutPreviewsFolded
     setFolded: EditsManager.setLayoutPreviewsFolded
@@ -59,6 +61,7 @@ Item {
         naturalWidth: root.realSize?.width ?? 0
         naturalHeight: root.realSize?.height ?? 0
         minZoom: 0.05
+        takesInput: true
 
         Surface {
           anchors.fill: parent

@@ -817,6 +817,17 @@ QtObject {
     return root.viewIndex >= 0 ? ["module", "views", root.viewIndex, "elements"] : ["module", "elements"];
   }
 
+  // -- Clipboard --
+
+  // The copied elements (clones), for the shell's session: kept across
+  // definitions and screens, never touching a page's modules
+  readonly property var copiedElements: root._copiedElements
+  property var _copiedElements: []
+
+  function copyElements(elements) {
+    root._copiedElements = Utils.clone(elements);
+  }
+
   // -- Private --
 
   // Each new output of the selected definition is the last one seen for the

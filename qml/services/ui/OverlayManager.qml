@@ -450,6 +450,50 @@ QtObject {
     };
   }
 
+  // -- Clipboard --
+
+  // The layouts editor's copied modules (clones) and the sizeScale of the
+  // grid they came from (the paste rescales), for the shell's session
+  readonly property var copiedModules: root._copiedModules
+  readonly property int copiedScale: root._copiedScale
+  property var _copiedModules: []
+  property int _copiedScale: 1
+
+  function copyModules(modules, scale) {
+    root._copiedModules = Utils.clone(modules);
+    root._copiedScale = scale;
+  }
+
+  // Copies of `modules` (from a grid of `scale`) added to the draft of
+  // page or menu `entryId` (an editEntryId's form; a Custom page only),
+  // as that grid's own paste makes them (GridEditor.pastedCopies): false
+  // when the entry isn't one of those or they don't fit. The editor
+  // showing that entry starts its history over, as a reload does: an
+  // Undo there would otherwise drop the modules.
+  function addModulesTo(entryId, modules, scale) {
+    const [kind, key] = entryId.split(/:(.*)/);
+    const items = kind === "page" ? root.localViews : kind === "menu" ? root.menus.localMenus : null;
+    const index = items?.findIndex(item => item.id === key) ?? -1;
+    const item = items?.[index];
+    if (!item || (kind === "page" && item.type !== "Custom"))
+      return false;
+    const into = item.layout.modules;
+    const copies = root.layout.pastedCopies(modules, scale, into, null, kind === "page" ? "overlay" : "menu", null, item.layout?.grid?.fine ? 2 : 1);
+    if (!copies)
+      return false;
+    into.push(...copies);
+    if (kind === "page") {
+      root.applyChanges();
+      if (index === root.selectedViewIndex)
+        root.layout.clearHistory();
+    } else {
+      root.menus.applyChanges();
+      if (index === root.menus.selectedMenuIndex)
+        root.menus.layout.clearHistory();
+    }
+    return true;
+  }
+
   // -- Pages --
 
   function selectedView() {

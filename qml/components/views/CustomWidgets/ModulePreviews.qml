@@ -60,14 +60,15 @@ Item {
   // The shown size: the picked chip, else the start one (the first)
   readonly property var picked: root.previews.find(p => p.key === EditsManager.previewPick) ?? root.previews[0]
   // The shown size fits 40 % of the canvas each way, never past its real size
-  readonly property real zoom: CustomWidgetData.fitZoom({
+  readonly property real zoom: previewCorner.fitZoom({
     "width": GridPlacement.span(root.picked.size[0], root.card),
     "height": GridPlacement.span(root.picked.size[1], root.card)
-  }, root.width * 0.4, root.height * 0.4)
+  })
 
   anchors.fill: parent
 
   PreviewCorner {
+    id: previewCorner
     title: I18n.tr("Previews")
     folded: EditsManager.previewsFolded
     setFolded: EditsManager.setPreviewsFolded

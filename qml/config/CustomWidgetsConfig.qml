@@ -121,6 +121,13 @@ QtObject {
     };
   }
 
+  // A module's library key: a custom widget's by its definition
+  // ("CustomWidget:<id>"), so it's named, drawn and checked as that one;
+  // any other module's is its type (splitKey's inverse)
+  function libraryKey(module) {
+    return module?.type === "CustomWidget" && module.properties?.definition ? "CustomWidget:" + module.properties.definition : (module?.type ?? "");
+  }
+
   // The library entries for the custom widgets, built over `base` (the
   // CustomWidget type's own entry, null: none): its info with each
   // definition's key, name, icon and the Custom group

@@ -25,8 +25,8 @@ TestCase {
       "opener": null,
       "anchor": {
         "at": "centre",
-        "x": 50,
-        "y": 50
+        "x": 0,
+        "y": 0
       },
       "cursor": null
     }, extra);
@@ -39,31 +39,6 @@ TestCase {
       "slideFrom": "bottom",
       "rule": "freeAreaCentersIt"
     }, "centred between the insets, sliding from the nearest edge");
-  }
-
-  function test_point() {
-    const at = FreeMenuPlace.place(params({
-      "anchor": {
-        "at": "point",
-        "x": 80,
-        "y": 70
-      }
-    }));
-    compare(at.x, 700, "centre at 80 % across");
-    compare(at.y, 370, "centre at 70 % down");
-    compare(at.slideFrom, "bottom");
-  }
-
-  function test_point_clamped_clear_of_the_bar() {
-    const at = FreeMenuPlace.place(params({
-      "anchor": {
-        "at": "point",
-        "x": 0,
-        "y": 0
-      }
-    }));
-    compare(at.x, 10);
-    compare(at.y, 50, "kept below the bar's inset");
   }
 
   function test_cursor() {
@@ -287,9 +262,9 @@ TestCase {
     compare(FreeMenuPlace.spot(spotParams({
       "session": session({}),
       "anchor": {
-        "at": "point",
-        "x": 50,
-        "y": 50
+        "at": "placed",
+        "x": 0,
+        "y": 0
       }
     })), null, "its freeAnchor changed");
     compare(FreeMenuPlace.spot(spotParams({

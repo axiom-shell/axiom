@@ -702,6 +702,78 @@ QtObject {
     });
   }
 
+  // Copies of `modules` (from a grid of `scale`) for the modules `into` (a
+  // grid of `intoScale` on `host`, bounded by `area` when given), their
+  // arrangement kept: at `at` ({ x, y } or null) when there is room, else
+  // the first free spot (GridPlacement.pastedPlaces). Types `host` doesn't
+  // take (by library key) and required ones are left out; each copy's id
+  // is new among `into` and the copies before it. The copies in order,
+  // or null when none is left or there is no room. Changes nothing and
+  // reads no editor state: any grid's owner may call it.
+  function pastedCopies(modules, scale, into, at, host, area, intoScale) {
+    const copies = [];
+    (modules ?? []).forEach(module => {
+      if (!module || !OverlayConfig.allowedIn(CustomWidgetsConfig.libraryKey(module), host) || OverlayConfig.isRequired(module.type))
+        return;
+      const copy = Utils.clone(module);
+      copy.id = Utils.newId(copy.type, (into ?? []).concat(copies));
+      copies.push(copy);
+    });
+    const places = GridPlacement.pastedPlaces(root._placesOf(into), GridPlacement.scaledPlaces(copies.map(c => c.place), scale, intoScale), at, area);
+    if (!places)
+      return null;
+    copies.forEach((copy, i) => copy.place = places[i]);
+    return copies;
+  }
+
+  // Copies of `modules` (from a grid of `scale`) added to this grid (see
+  // pastedCopies), selected: refused when none is left, there is no room
+  // or they would reach past maxBounds
+  function pasteModules(modules, scale, at) {
+    // The typed text first: the copies are selected (as duplicateModule)
+    EditsManager.commitTyping();
+    let pasted = [];
+    root._edit(items => {
+      const made = root.pastedCopies(modules, scale, items, at, root.host, root.area, root.sizeScale);
+      if (!made || !root._withinMax(root._placesOf(items).concat(made.map(c => c.place))))
+        return false;
+      items.push(...made);
+      pasted = made;
+      return made[0];
+    });
+    if (pasted.length > 1)
+      root._selectGroup(pasted.map(copy => root._modules().indexOf(copy)));
+  }
+
+  // The selection copied beside itself: one module by duplicateModule, a
+  // group pasted with its arrangement kept
+  function duplicateSelection() {
+    const members = root.selection();
+    if (members.length === 1)
+      root.duplicateModule(members[0]);
+    else if (members.length > 1)
+      root.pasteModules(members.map(i => root.module(i)), root.sizeScale, null);
+  }
+
+  // Every module selected (a group, or the one)
+  function selectAll() {
+    root.selectGroup((root._modules() ?? []).map((m, i) => i));
+  }
+
+  // Module `index` replaced by a new `type` module (a type or library key)
+  // in the same place: refused for a required module and a type the host
+  // doesn't take. Its options aren't carried over.
+  function replaceModule(index, type) {
+    const place = root.module(index)?.place;
+    if (!place || !root.canRemove(index) || !OverlayConfig.allowedIn(type, root.host) || OverlayConfig.isRequired(type))
+      return;
+    root._edit(modules => {
+      const module = root._newModule(type, Object.assign({}, place));
+      modules[index] = module;
+      return module;
+    });
+  }
+
   // Every module selected (the group, or the one) but required ones
   function removeSelection() {
     const doomed = root.selection().filter(i => root.canRemove(i)).sort((a, b) => b - a);

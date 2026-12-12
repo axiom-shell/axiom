@@ -408,6 +408,12 @@
     ],
     "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
   },
+  "ElementEditorLayout.ModuleContextMenu": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the custom widgets editor draws its canvas with views/Layouts pieces (GridCanvas, GridDragLayer, ModuleChip), a views/CustomWidgets <-> views/Layouts module cycle the patterns baseline already holds; its element menu is the layouts editor's ModuleContextMenu, so it sits on that cycle too and goes with it (an entry that waives nothing fails)"
+  },
   "ElementEditorLayout.InspectorHost": {
     "rules": [
       "layering"
@@ -443,6 +449,18 @@
       "layering"
     ],
     "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
+  },
+  "MenuPreview.PreviewCorner": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
+  },
+  "MenuPreview.MenuBody": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the overlay host imports each page's folder so qs scans it, and MenuBody (surfaces/menu) holds an OverlayGrid (hosts/overlay): a views <-> hosts/overlay module cycle through surfaces/menu the patterns baseline already holds (MenuBody: cycle:OverlayGrid); the Previews card's MenuBody sits on it and goes with it (an entry that waives nothing fails)"
   },
   "ModuleTab.PopdownHost": {
     "rules": [

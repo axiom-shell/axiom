@@ -99,6 +99,24 @@ GridDragLayer {
     return targets;
   }
 
+  // The selected element's settings, in the sheet (the canvas's ⚙ and the
+  // element menu's Settings)
+  function openElementSettings() {
+    CustomWidgetsManager.page.openInspector("element");
+    inspectorHost.focusSheet();
+  }
+
+  // The selected elements copied to the element clipboard, and it pasted at
+  // the first free spot
+  function copySelection() {
+    const layer = CustomWidgetsManager.editor.layerElements;
+    CustomWidgetsManager.editor.copyElements(root.editor.selection().map(i => layer[i]));
+  }
+
+  function paste() {
+    root.editor.pasteModules(CustomWidgetsManager.editor.copiedElements, 1, null);
+  }
+
   // Escape closes an open inspector; with none open it goes on to the detail
   Keys.onEscapePressed: event => inspectorHost.takeEscape(event)
 
@@ -203,52 +221,40 @@ GridDragLayer {
 
   // An element's menu (a right click selects it, or keeps its group):
   // `source` the element it was opened on, `others` the rest of its group
-  StyledContextMenu {
+  ModuleContextMenu {
     id: elementMenu
     parent: root
-    property int source: -1
-    property var others: []
-    items: (elementMenu.others.length > 0 ? [
-        {
-          "id": "look",
-          "icon": "format_paint",
-          "text": I18n.tr("Copy look to the selected")
-        }
-      ] : []).concat([
+    dragLayer: root
+    canPaste: CustomWidgetsManager.editor.copiedElements.length > 0
+    replaceTypes: CustomWidgetsConfig.elementKinds
+    leadItems: elementMenu.others.length > 0 ? [
       {
-        "id": "duplicate",
-        "icon": "content_copy",
-        "text": I18n.tr("Duplicate")
-      },
+        "id": "look",
+        "icon": "format_paint",
+        "text": I18n.tr("Copy look to the selected")
+      }
+    ] : []
+    extraItems: [
       {
-        "id": "copy",
+        "id": "copyTo",
         "icon": "move_item",
         "text": I18n.tr("Copy to screen"),
         "enabled": root.copyTargets.length > 0,
         "submenu": root.copyTargets
-      },
-      {
-        "id": "remove",
-        "icon": "delete",
-        "text": I18n.tr("Remove"),
-        "danger": true
       }
-    ])
+    ]
+    onSettingsRequested: root.openElementSettings()
+    onCopyRequested: root.copySelection()
+    onPasteRequested: root.paste()
     onTriggered: id => {
       const editor = CustomWidgetsManager.editor;
-      const grid = editor.elements;
       if (id === "look") {
         editor.copyLook(elementMenu.source, elementMenu.others);
-        return;
+      } else if (id.startsWith("to:")) {
+        // The others of a group are left: the element acts alone
+        editor.elements.select(elementMenu.source);
+        editor.copyElementToView(Number(id.slice(3)));
       }
-      // The others of a group are left: the element acts alone
-      grid.select(elementMenu.source);
-      if (id === "duplicate")
-        grid.duplicateModule(grid.selected);
-      else if (id === "remove")
-        grid.removeModule(grid.selected);
-      else if (id.startsWith("to:"))
-        CustomWidgetsManager.editor.copyElementToView(Number(id.slice(3)));
     }
   }
 
@@ -305,7 +311,7 @@ GridDragLayer {
           "gap": GridPlacement.cardSpacing,
           "zoom": 1
         })
-      // The sizes a page may give the widget, and the one it is placed at
+      // The sizes a page may give the widget, and the one it is placed at, centred on the held frame (as fitBox)
       // I18n.tr("Placed") I18n.tr("Square") I18n.tr("Wide") I18n.tr("Large") I18n.tr("Strip")
       outlines: {
         const placed = CustomWidgetsManager.editor.placedSize(CustomWidgetsManager.editor.selectedIndex);
@@ -318,12 +324,7 @@ GridDragLayer {
           ] : []).concat(CustomWidgetData.pageSizes).map(o => ({
               "key": o.key,
               "label": I18n.tr(o.label),
-              "box": {
-                "x": 0,
-                "y": 0,
-                "w": o.size[0] * CustomWidgetData.subCells,
-                "h": o.size[1] * CustomWidgetData.subCells
-              }
+              "box": GridPlacement.shiftedBox(GridPlacement.centeredBox(root.editor.startBounds, o.size[0] * CustomWidgetData.subCells, o.size[1] * CustomWidgetData.subCells), root.editor.viewShift)
             }));
       }
       underlay: root.underlay
@@ -333,10 +334,9 @@ GridDragLayer {
       showUndo: false
       showMargins: false
       showSettings: true
-      onSettingsRequested: index => {
-        CustomWidgetsManager.page.openInspector("element");
-        inspectorHost.focusSheet();
-      }
+      onSettingsRequested: index => root.openElementSettings()
+      onCopyRequested: root.copySelection()
+      onPasteRequested: root.paste()
       onTileContext: (index, tile, x, y) => {
         elementMenu.source = index;
         elementMenu.others = CustomWidgetsManager.editor.elements.group.filter(i => i !== index);
