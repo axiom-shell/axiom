@@ -822,7 +822,8 @@ QtObject {
   // [{ name, icon, summary: [path], cards: [{ card, title, first }],
   // sections: [key], links: [page type] }]: the root's `x-categories` in
   // order (`icon`, `summary`, the paths whose values its Settings tile
-  // shows, and `cards`, the category's own hand-built cards:
+  // shows, `detail`, a hand-built body shown in place of the generated
+  // cards ("" for none), and `cards`, the category's own hand-built cards:
   // settings/<card>Card.qml, wide, titled `title` on the card, ahead of
   // the sections' with `first`), then any
   // other `x-category` in schema order. A section without `x-category` is
@@ -836,6 +837,7 @@ QtObject {
           "name": name,
           "icon": declared?.icon ?? "settings",
           "summary": declared?.summary ?? [],
+          "detail": declared?.detail ?? "",
           "cards": Array.prototype.map.call(declared?.cards ?? [], own => Object.assign({
               "card": own.card,
               "title": own.title ?? ""

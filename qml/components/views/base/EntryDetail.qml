@@ -38,6 +38,7 @@ ExpandFrame {
   property alias dirty: pane.dirty
   property alias canSave: pane.canSave
   property alias canReset: pane.canReset
+  property alias saveLabel: pane.saveLabel
   property alias headerTools: pane.headerTools
   property alias count: pane.count
   property alias help: pane.help

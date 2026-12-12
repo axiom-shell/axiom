@@ -1533,7 +1533,8 @@ TestCase {
         {
           "name": "B",
           "icon": "star",
-          "summary": ["Two.f"]
+          "summary": ["Two.f"],
+          "detail": "Own"
         },
         {
           "name": "Empty"
@@ -1578,6 +1579,9 @@ TestCase {
     compare(categories[0].icon, "star");
     compare(categories[0].summary, ["Two.f"]);
     compare(categories[1].summary, [], "none declared");
+    compare(categories[0].detail, "Own", "a declared detail is carried");
+    compare(categories[1].detail, "", "none declared");
+    compare(categories[2].detail, "", "a category no x-categories entry declares");
     compare(categories[0].sections, ["Two"]);
     compare(categories[0].links, ["Themes"]);
     compare(categories[1].cards, [
@@ -1643,6 +1647,41 @@ TestCase {
     compare(SchemaLayout.categoryGroups(schema, on[0]).map(group => [group.kind, group.title]), [["rows", "Extra"], ["card", "Dev tree"], ["card", "Dev"]]);
     compare(SchemaLayout.categories(schema, key => false), []);
     compare(SchemaLayout.categories(schema).map(c => c.name), ["Dev"]);
+  }
+
+  // A category with a `showIf` on a `$supports` key and its section are left
+  // out while the capability is false and kept while true: the one gate
+  function test_categories_show_if_supports() {
+    const schema = {
+      "x-categories": [
+        {
+          "name": "Own",
+          "icon": "monitor",
+          "detail": "Own",
+          "showIf": {
+            "/$supports.x": true
+          }
+        }
+      ],
+      "properties": {
+        "Own": {
+          "type": "object",
+          "x-category": "Own",
+          "properties": {
+            "f": {
+              "type": "string",
+              "default": ""
+            }
+          }
+        }
+      }
+    };
+    const withSupport = on => key => key === "/$supports.x" ? on : undefined;
+    compare(SchemaLayout.categories(schema, withSupport(false)), []);
+    const on = SchemaLayout.categories(schema, withSupport(true));
+    compare(on.map(c => c.name), ["Own"]);
+    compare(on[0].sections, ["Own"]);
+    compare(on[0].detail, "Own");
   }
 
   // A marking translator, as I18n.tr fills `{n}` from its arguments
