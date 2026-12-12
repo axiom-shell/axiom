@@ -47,7 +47,6 @@ Panel {
   fullMinWidth: Appearance.fontSize * 10
   fullMinHeight: Appearance.fontSize * 3.5
   spacing: Widget.spacing
-  wantedHeight: root.compact || root.strip ? 0 : root.height > 0 && root.showList ? root.height + list.contentHeight - list.height : 0
 
   function start(mode) {
     if (mode === "screen")

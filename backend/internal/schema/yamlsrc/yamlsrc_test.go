@@ -371,10 +371,6 @@ properties:
 `)},
 		DefinitionsDir + "/MBase.yaml": {Data: []byte(`type: object
 x-settingsAt: /properties/properties/properties
-x-parts:
-  grow:
-    standard:
-      grow: {type: integer, default: 0}
 properties:
   properties:
     type: object
@@ -403,11 +399,11 @@ func popoutField(t *testing.T, fsys fstest.MapFS) (*jsonx.Object, error) {
 }
 
 // A widget's popoutModule fills popout.properties with the module's
-// settings in the module's order, less `grow` and the `fromWidget` keys;
+// settings in the module's order, less the `fromWidget` keys;
 // with nothing left, or no popoutModule, there is no field.
 func TestFillPopoutModules(t *testing.T) {
 	t.Parallel()
-	mixer := map[string]string{"Mixer": "grow: standard\norder: [mode, ignore, level, grow]\nsettings:\n  mode: {type: string, default: output}\n  level: {type: integer, default: 100}\n  ignore: {type: array, items: {type: string}, default: []}\n"}
+	mixer := map[string]string{"Mixer": "order: [mode, ignore, level]\nsettings:\n  mode: {type: string, default: output}\n  level: {type: integer, default: 100}\n  ignore: {type: array, items: {type: string}, default: []}\n"}
 	field, err := popoutField(t, popoutFixture("popoutModule: {type: Mixer, fromWidget: [mode]}\nsettings:\n  x: {type: boolean, default: false}\n", mixer))
 	if err != nil {
 		t.Fatal(err)
@@ -417,7 +413,7 @@ func TestFillPopoutModules(t *testing.T) {
 	}
 	inner := field.Value("properties").(*jsonx.Object)
 	if got, want := inner.Keys(), []string{"ignore", "level"}; !slices.Equal(got, want) {
-		t.Errorf("popout.properties = %v, want %v (module order, no grow, no fromWidget)", got, want)
+		t.Errorf("popout.properties = %v, want %v (module order, no fromWidget)", got, want)
 	}
 	for name, widget := range map[string]string{
 		"all supplied":  "popoutModule: {type: Mixer, fromWidget: [mode, ignore, level]}\n",
@@ -426,11 +422,6 @@ func TestFillPopoutModules(t *testing.T) {
 		if got, err := popoutField(t, popoutFixture(widget, mixer)); err != nil || got != nil {
 			t.Errorf("%s: field %v, error %v, want no field", name, got, err)
 		}
-	}
-	// grow alone is nothing to show
-	only := map[string]string{"Grower": "grow: standard\n"}
-	if got, err := popoutField(t, popoutFixture("popoutModule: {type: Grower}\n", only)); err != nil || got != nil {
-		t.Errorf("grow only: field %v, error %v, want no field", got, err)
 	}
 	// a module with no settings slot has no field, and nothing to supply
 	bare := map[string]string{"Bare": ""}

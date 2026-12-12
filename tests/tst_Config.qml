@@ -77,7 +77,7 @@ TestCase {
       }, moduleSchema, schema).properties;
     const mixer = fill("AudioMixer", {});
     compare(mixer.mode, "output", "AudioMixer opens on output");
-    compare(mixer.grow, 0, "AudioMixer grow");
+    verify(!("grow" in mixer), "AudioMixer has no grow");
     compare(fill("AudioMixer", {
       "mode": "input"
     }).mode, "input", "the caller's mode wins");

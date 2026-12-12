@@ -80,9 +80,6 @@ Panel {
     visible: root.properties.showPublicIp && ip.available
   }
 
-  // Grows to list every row (from compact, to the full layout)
-  wantedHeight: root.compact ? 1 : root.height > 0 ? root.height + list.overflow : 0
-
   DeviceList {
     id: list
     embedded: root.embedded

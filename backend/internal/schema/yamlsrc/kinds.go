@@ -31,7 +31,7 @@ import (
 //
 // fillPopoutModules then gives each bar widget whose `popoutModule` names
 // an overlay module the module's settings as its popout's `properties`
-// (less `grow` and the `fromWidget` keys the widget supplies itself).
+// (less the `fromWidget` keys the widget supplies itself).
 
 // Keys of a type's schema.yaml the builder reads itself (the rest become
 // annotations)
@@ -653,7 +653,7 @@ var annotationNames = map[string]string{
 
 // fillPopoutModules fills each bar widget's popout.properties (the field
 // the base's popout part has) from its `popoutModule: {type, fromWidget}`:
-// the settings of that overlay module, in its order, less `grow` and the
+// the settings of that overlay module, in its order, less the
 // `fromWidget` keys, which the widget supplies itself. A widget without a
 // popoutModule, or with nothing left, has no field. It runs before
 // inlineExtensions, so the copied `$ref`s inline like any other.
@@ -744,7 +744,7 @@ func (a *assembler) fillPopoutModules(kinds []Kind, defs *jsonx.Object) {
 		}
 		kept := jsonx.NewObject()
 		for _, key := range settings.Keys() {
-			if key == "grow" || slices.Contains(from, key) {
+			if slices.Contains(from, key) {
 				continue
 			}
 			setting := jsonx.Clone(settings.Value(key)).(*jsonx.Object)

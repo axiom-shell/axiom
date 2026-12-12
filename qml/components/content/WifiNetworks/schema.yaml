@@ -2,8 +2,7 @@ label: Wi-Fi networks
 keyboard: true
 icon: wifi
 group: Network & devices
-grow: standard
-order: [showConnection, showVpn, grow]
+order: [showConnection, showVpn]
 settings:
   showConnection:
     type: boolean

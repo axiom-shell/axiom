@@ -28,10 +28,6 @@ Surface {
   // layout needs; a smaller slot is compact (see SlotContext)
   property real fullMinWidth: 0
   property real fullMinHeight: 0
-  // The height (px) its content wants, and what the grid grows it to (see
-  // SlotContext)
-  property alias wantedHeight: slot.wantedHeight
-  readonly property alias growHeight: slot.growHeight
   // The grid showing this module (a ModuleGrid), which can grow a module's
   // detail over it (see ExpandedModule); null where nothing can
   property var expander: null

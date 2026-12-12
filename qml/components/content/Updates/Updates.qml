@@ -41,14 +41,6 @@ Panel {
     return Math.max(1, Math.floor(room / stacked / root.rowLine));
   }
 
-  // Grows to list every package: the height the rows each section hides want (stacked summed, side by side the larger)
-  readonly property real overflow: {
-    const repo = Math.max(0, root.repoPackages.length - root.maxRows);
-    const aur = Math.max(0, root.aurPackages.length - root.maxRows);
-    return root.rowLine * (root.sideBySide ? Math.max(repo, aur) : repo + aur);
-  }
-  wantedHeight: root.compact ? 1 : root.height > 0 ? root.height + root.overflow : 0
-
   fullMinWidth: Appearance.fontSize * 10
   fullMinHeight: Appearance.fontSize * 6
 

@@ -214,12 +214,17 @@ func eachTyped(v any, typ string, fn func(props *jsonx.Object) bool) int {
 
 // eachProps is eachTyped for every type.
 func eachProps(v any, fn func(props *jsonx.Object) bool) int {
+	return eachItemProps(v, func(_, props *jsonx.Object) bool { return fn(props) })
+}
+
+// eachItemProps is eachProps with the typed item itself: fn gets the item and its `properties`, and may change either.
+func eachItemProps(v any, fn func(item, props *jsonx.Object) bool) int {
 	n := 0
 	var walk func(v any)
 	walk = func(v any) {
 		switch t := v.(type) {
 		case *jsonx.Object:
-			if props, _ := t.Value("properties").(*jsonx.Object); props != nil && jsonx.ToString(t.Value("type")) != "" && fn(props) {
+			if props, _ := t.Value("properties").(*jsonx.Object); props != nil && jsonx.ToString(t.Value("type")) != "" && fn(t, props) {
 				n++
 			}
 			for _, k := range t.Keys() {

@@ -178,14 +178,6 @@ WorkArea {
     area.forceActiveFocus();
   }
 
-  // How a growing module (`properties.grow`) grows alone: { up, down } rows
-  // (GridPlacement.growthAround; a bottom menu grows towards its bottom
-  // first), for its dashed outline
-  function growthOf(index) {
-    const grow = root.list[index]?.properties?.grow ?? 0;
-    return GridPlacement.growthAround(root.list.map(module => module?.place ?? null), index, grow, root.edge === "bottom" ? 1 : -1);
-  }
-
   // The axis the menu's edge runs along (a side menu's rows, else columns)
   readonly property bool alongRows: root.edge === "left" || root.edge === "right"
   readonly property bool hasScreen: root.screenBox !== null && root.screenBox !== undefined
@@ -938,7 +930,6 @@ WorkArea {
           module: tile.module
           step: root.step
           gap: root.gap
-          growth: root.growthOf(tile.index)
           tileContent: root.tileContent
           realSizeOf: root.realSizeOf
           contextKeepsGroup: root.contextKeepsGroup

@@ -26,7 +26,7 @@ Translation files need nothing: the pre-commit hook adds new strings to every la
 - `lockscreen` in `hosts` is only for a module that shows nothing private. What it may do there is its `lockActions`, and `check_structure` fails any other service call in it or its parts except a read (or one marked `// lock-inert: <reason>`). Greeter modules do nothing unless `host.kind === "greeter" && !host.preview && Paths.greeter`.
 - An inline `component` can't use another inline component of the same file; the file is loaded by URL and fails with "is not a type".
 - Look in `qml/components/content/parts/` (`ModuleHeader`, `CompactFigure`, `StatFigure`, `Sparkline`, `EmptyState`, `TileGrid`, …) and in shared UI pieces before drawing your own.
-- A module that wants more rows (`properties.grow`) or a detail view (`expand()`) follows [overlay](../dev/overlay.md).
+- A module that wants a detail view (`expand()`) follows [overlay](../dev/overlay.md).
 
 ## Check it
 - `scripts/dev/verify.sh`, and `scripts/run_tests.sh Config` for the schema defaults.
