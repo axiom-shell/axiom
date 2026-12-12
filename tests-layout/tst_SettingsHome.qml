@@ -19,7 +19,8 @@ import qs.components.views.Settings
 // `settingsLinks`, its save model in the header, the toolbar's search and
 // chip kept and its strip, More in and Fold all hidden; a search or the
 // changed list shows SettingsContent and clearing it builds the body again,
-// and a pending jump is handed to the body. A Tools tile shows only while its page link is available, marks
+// and a pending jump is handed to the body; the tile carries its dot while
+// the body's draft is unsaved, and a listed group of it is a card of links. A Tools tile shows only while its page link is available, marks
 // that it leaves the page, and a click follows the link without opening a detail.
 TestCase {
   id: root
@@ -127,6 +128,8 @@ TestCase {
     SettingsManager.nonDefaultPaths = [];
     SettingsManager.dirty = false;
     SettingsManager.pendingJump = null;
+    SettingsManager.located = ({});
+    EditsManager.unsaved = [];
     SettingsManager.calls = [];
     SettingsManager.tools = ["Layouts", "Keybinds", "Themes"];
     OverlayManager.availableLinks = [];
@@ -458,5 +461,35 @@ TestCase {
     SettingsManager.jumpRequested("x", false);
     compare(body.jumps.length, 1);
     compare(SettingsManager.pendingJump, null);
+  }
+
+  function test_a_hand_built_tile_is_marked_while_its_draft_is_unsaved() {
+    SettingsManager.categories = root.fixtureCategories.concat([root.ownCategory]);
+    const page = make();
+    compare(page.home.entryAt("Own").marked, false);
+    EditsManager.unsaved = ["DetailBody"];
+    compare(page.home.entryAt("Own").marked, true);
+    compare(page.home.entryAt("Demo").marked, false);
+  }
+
+  function test_a_listed_group_of_a_hand_built_category_is_a_card_of_links() {
+    SettingsManager.categories = root.fixtureCategories.concat([root.ownCategory]);
+    SettingsManager.located = {
+      "Own.x": {
+        "title": "X",
+        "category": "Own"
+      }
+    };
+    const page = make();
+    root.openOwn(page);
+    SettingsManager.query = "x";
+    tryVerify(() => root.contentCount(page) === 1);
+    const cards = () => harness.findAll(page.detail, it => it.foldable === false && it.bodySpacing !== undefined && it.title === "Own");
+    tryVerify(() => cards().length === 1);
+    const links = harness.findAll(cards()[0], it => it.links !== undefined && it.shows !== undefined)[0];
+    verify(links !== undefined, "the card holds a FieldLinks");
+    tryCompare(links, "shows", true);
+    compare(harness.findAll(links, it => it.setting === "Own.x").length, 1);
+    compare(harness.findAll(page.detail, it => it.group !== undefined && it.showSection !== undefined && it.group.category === "Own").length, 0);
   }
 }

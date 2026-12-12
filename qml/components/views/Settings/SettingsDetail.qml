@@ -35,7 +35,7 @@ EntryDetail {
   // What is loaded: the generated cards, or the hand-built body (untyped: its
   // members are by convention)
   readonly property SettingsContent _content: contentLoader.item as SettingsContent
-  readonly property var _body: handBuilt.item
+  readonly property var _body: bodyLoader.item
 
   title: root.shownDetail !== "" ? I18n.tr(root.category.name) : root._content?.title ?? ""
   icon: root.category?.icon ?? ""
@@ -156,7 +156,7 @@ EntryDetail {
   // Built again whenever it shows (a search cleared drops it: the loader
   // goes inactive), so its source is set on every change to a name
   StreamedLoader {
-    id: handBuilt
+    id: bodyLoader
     Layout.fillWidth: true
     Layout.preferredHeight: root.bodyHeight
     always: true
@@ -166,19 +166,19 @@ EntryDetail {
 
     function _setBody() {
       if (root.shownDetail !== "")
-        handBuilt.setSource(Paths.viewUrl(root.shownDetail), {
+        bodyLoader.setSource(Paths.viewUrl(root.shownDetail), {
           "settingsLinks": true,
           "grid": root.grid
         });
     }
 
-    Component.onCompleted: handBuilt._setBody()
+    Component.onCompleted: bodyLoader._setBody()
     onLoaded: root._takeJump()
 
     Connections {
       target: root
       function onShownDetailChanged() {
-        handBuilt._setBody();
+        bodyLoader._setBody();
       }
     }
   }
