@@ -240,7 +240,12 @@ PopoutWrapperBase {
     centre: root.anchorCenter
     aligned: mainPopup.alignedBoxStart
     contentLength: mainPopup.boxLength
-    contentDepth: root._boxDepth
+    contentDepth: root.barConfig.vertical ? root.targetBoxWidth : root.targetBoxHeight
+    // Along a top or bottom bar the box reaches away from it for a submenu
+    submenuStretch: root.barConfig.vertical ? null : ({
+        "top": slot.stretchTop,
+        "bottom": slot.stretchBottom
+      })
     coverStart: surface.coverStart
     coverEnd: surface.coverEnd
     drawnSurfaceStart: mainPopup.shownAlongPos
@@ -300,7 +305,7 @@ PopoutWrapperBase {
   }
 
   // (a submenu's stretch included, so the window keeps room for it too)
-  readonly property real _boxDepth: root.barConfig.vertical ? root.targetBoxWidth : root.targetBoxHeight + slot.stretchAcross
+  readonly property real _boxDepth: placement.contentDepth + slot.stretchAcross
   readonly property real _shownBoxDepth: root.barConfig.vertical ? root.shownBoxWidth : root.shownBoxHeight + slot.shownStretchAcross
   // Read through a var: content declares it on Panel, not Item
   readonly property var _content: root.currentItem

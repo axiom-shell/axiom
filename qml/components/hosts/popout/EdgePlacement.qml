@@ -126,39 +126,55 @@ QtObject {
       "centre": root._toScreen(root.centre)
     };
   }
+  // The request for a box `length` along and `depth` across, starting at
+  // `aligned` (host px): the frame's with its content, a free menu's fields
+  // or the anchor at its centre and the rest
+  function _boxRequestOf(aligned, length, depth) {
+    return Object.assign({}, root._frameRequest, {
+      "content": {
+        "length": length,
+        "depth": depth
+      }
+    }, root.surfaceKind === "freeMenu" ? root._freeRequest : {
+      "anchor": {
+        "kind": "centre",
+        "at": root._toScreen(aligned + length / 2),
+        "barId": root.followWindow?.barConfig.id ?? ""
+      },
+      "rest": root._rest
+    });
+  }
+  // How it is held off its edge and whether it slides: the whole request's
+  // fields beyond the box's
+  readonly property var _heldRequest: ({
+      "detached": root.detached ? {
+        "distance": root.distance,
+        "depth": root.detachedDepth
+      } : null,
+      "slides": root.slides
+    })
   // The whole request but its depth, which the box's mode (and so the host's
-  // `contentDepth`) reads
-  readonly property var _boxRequest: Object.assign({}, root._frameRequest, {
-    "content": {
-      "length": root.contentLength,
-      "depth": 0
-    }
-  }, root.surfaceKind === "freeMenu" ? root._freeRequest : {
-    "anchor": {
-      "kind": "centre",
-      "at": root._toScreen(root.aligned + root.contentLength / 2),
-      "barId": root.followWindow?.barConfig.id ?? ""
-    },
-    "rest": root._rest
-  })
-  readonly property var request: Object.assign({}, root._boxRequest, {
-    "content": {
-      "length": root.contentLength,
-      "depth": root.contentDepth
-    },
-    "detached": root.detached ? {
-      "distance": root.distance,
-      "depth": root.detachedDepth
-    } : null,
-    "slides": root.slides,
-    "origin": {
-      "x": root.origin?.x ?? 0,
-      "y": root.origin?.y ?? 0,
-      "width": root.origin?.width ?? 0,
-      "height": root.origin?.height ?? 0,
-      "known": root.origin !== null
-    }
-  })
+  // `contentDepth`) reads: the inputs alone, without the submenu's stretch
+  readonly property var _boxRequest: root._boxRequestOf(root.aligned, root.contentLength, 0)
+  // The whole request: the box grown by the submenu's stretch, along the
+  // edge on a side one and across it on a top or bottom one. `vertical` is
+  // read only with a stretch: a free menu's edge follows its own answer
+  readonly property var request: {
+    const stretch = root.submenuStretch;
+    const top = stretch?.top ?? 0;
+    const bottom = stretch?.bottom ?? 0;
+    const along = stretch !== null && root.vertical;
+    const across = stretch !== null && !root.vertical;
+    return Object.assign({}, root._boxRequestOf(root.aligned - (along ? top : 0), root.contentLength + (along ? top + bottom : 0), root.contentDepth + (across ? top + bottom : 0)), root._heldRequest, {
+      "origin": {
+        "x": root.origin?.x ?? 0,
+        "y": root.origin?.y ?? 0,
+        "width": root.origin?.width ?? 0,
+        "height": root.origin?.height ?? 0,
+        "known": root.origin !== null
+      }
+    });
+  }
   readonly property var model: Object.assign({}, ScreenEdgeManager.sceneOn(root.screen?.name ?? ""), {
     "fullscreen": root.bare
   })
@@ -187,6 +203,18 @@ QtObject {
     "rest": root._rest
   }))
   readonly property var _boxResult: root._solve(root._boxRequest)
+  // The box a submenu reads as its parent, without the stretch it asked
+  // for: solved only where the host has a submenu
+  readonly property var _asParentResult: root.submenu ? root._solve(Object.assign({}, root._boxRequestOf(root.aligned, root.contentLength, root.contentDepth), root._heldRequest)) : root.result
+  // What a submenu's request carries of its parent (the box and its ends,
+  // what it attaches to, and the side its submenu opens on)
+  readonly property var asParent: ({
+      "box": root._asParentResult.box,
+      "edgeName": root.edgeName,
+      "ends": root._asParentResult.ends,
+      "attach": root._asParentResult.attach,
+      "side": root._asParentResult.side
+    })
   readonly property var result: root._solve(root.request)
   readonly property var barWindow: root._frameResult.attach.barId === "" ? null : ScreenEdgeManager.barOn(root.screen, root.edge, root._frameResult.attach.barId)
   // How much further from the screen edge the followed bar's outer edge
@@ -213,6 +241,9 @@ QtObject {
   property real aligned: 0
   property real contentLength: 0
   property real contentDepth: 0
+  // What the box reaches past its content for its submenu, `{top, bottom}`
+  // px along y, or null: left out of the content inputs, added by `request`
+  property var submenuStretch: null
   property real probeStart: NaN
   property real probeLength: NaN
   // The part of the surface (from its start) over the stroke it stands on,

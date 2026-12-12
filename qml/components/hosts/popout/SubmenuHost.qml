@@ -110,7 +110,9 @@ Item {
   readonly property bool contextReady: !root.stretch || (root.stretch.top <= 0 && root.stretch.bottom <= 0) || root._progress >= 1
   // Across a top or bottom edge's box (along a side edge's, the box
   // reaches past its content's ends instead): as asked, and as drawn
-  readonly property real stretchAcross: root.vertical ? 0 : (root.stretch?.top ?? 0) + (root.stretch?.bottom ?? 0)
+  readonly property real stretchTop: root.stretch?.top ?? 0
+  readonly property real stretchBottom: root.stretch?.bottom ?? 0
+  readonly property real stretchAcross: root.vertical ? 0 : root.stretchTop + root.stretchBottom
   readonly property real shownStretchAcross: root.vertical ? 0 : root.shownStretchTop + root.shownStretchBottom
   // The box at rest, without the stretch: what the submenu attaches to
   readonly property rect attachBox: Qt.rect(root.boxRect.x, root.boxRect.y + root.shownStretchTop, root.boxRect.width, root.boxRect.height - root.shownStretchTop - root.shownStretchBottom)

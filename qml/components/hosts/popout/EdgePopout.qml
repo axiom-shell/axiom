@@ -323,18 +323,23 @@ PopoutWrapperBase {
     slides: root._fromEdge.value ?? false
     // Its box across the edge as it draws it (the surface's boxWidth or
     // boxHeight)
-    contentDepth: root._contentAcross + root.attachExtra + (root.vertical ? 0 : slot.shownStretchAcross)
+    contentDepth: root._contentAcross + root.attachExtra
     // ...as deep as its content gets (maxContentDepth), so a box held off the
     // edge doesn't move as it grows
     detachedDepth: Math.max(root._contentAcross, root.maxContentDepth > 0 ? Math.ceil(root.maxContentDepth + root.contentPadding * 2) : 0)
     centre: root.edgeLength * root.position + root.positionOffset
     probeStart: placement.centre - root.naturalBox / 2
     probeLength: root.naturalBox
-    // Along a side edge the box reaches past its content's ends for a
-    // submenu (shownStretchTop/Bottom). On a whole pixel: content easing
-    // its length (an OSD's) flipped a half pixel every other frame
-    aligned: Math.round(placement.centre - root._contentAlong / 2) - root._stretchAlongTop
-    contentLength: root._contentAlong + root._stretchAlongTop + root._stretchAlongBottom
+    // On a whole pixel: content easing its length (an OSD's) flipped a half
+    // pixel every other frame
+    aligned: Math.round(placement.centre - root._contentAlong / 2)
+    contentLength: root._contentAlong
+    // The box reaches past its content for a submenu: along a side edge,
+    // across a top or bottom one
+    submenuStretch: ({
+        "top": slot.shownStretchTop,
+        "bottom": slot.shownStretchBottom
+      })
     submenu: slot
     coverStart: surface.coverStart
     coverEnd: surface.coverEnd
@@ -386,10 +391,6 @@ PopoutWrapperBase {
     geometry: placement
     windowShift: root._windowStart
   }
-  // Along a side edge the box reaches past its content's ends for a
-  // submenu (across a top or bottom one, away from its edge)
-  readonly property real _stretchAlongTop: root.vertical ? slot.shownStretchTop : 0
-  readonly property real _stretchAlongBottom: root.vertical ? slot.shownStretchBottom : 0
   // -- end submenu --
   keepAlive: surface.hovered || trigger.containsMouse || (focusGrab.active && wantsKeyboardFocus)
 
