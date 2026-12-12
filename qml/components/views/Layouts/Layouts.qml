@@ -11,10 +11,10 @@ import qs.components.views.base
 
 // The layouts editor: always the last page (pinned by OverlayPages; not
 // part of config), an entry page (docs/recipes/tool-page.md; the home and
-// its flow to the detail are EntryPage's). Its tabs are Layouts {Mine, Other
-// configs} and Widgets {Mine, Other configs, Community}; the Other configs and
-// Community leaves are coming soon (OverlayManager.layoutsPage holds the tab
-// shown). Widgets › Mine is the custom
+// its flow to the detail are EntryPage's). Its tabs are Layouts {Mine,
+// Files} and Widgets {Mine, Files, Community}; the Files and Community leaves
+// are coming soon (OverlayManager.layoutsPage holds the tab shown). Widgets ›
+// Mine is the custom
 // widgets (CustomWidgetsHome's tiles, CustomWidgetsDetail's Data, Bar, Module
 // and Help tabs; their state is CustomWidgetsManager.page, their draft
 // CustomWidgetsManager.editor): its New sheet (NewWidgetSheet, under + New) and
@@ -347,7 +347,7 @@ BaseView {
           },
           {
             "id": "other",
-            "label": I18n.tr("Other configs"),
+            "label": I18n.tr("Files"),
             "comingSoon": true
           }
         ]
@@ -368,7 +368,7 @@ BaseView {
           },
           {
             "id": "other",
-            "label": I18n.tr("Other configs"),
+            "label": I18n.tr("Files"),
             "comingSoon": true
           },
           {

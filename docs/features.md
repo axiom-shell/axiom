@@ -110,7 +110,7 @@ Set a style once under **Settings → Look & Feel → Bar style**, and give any 
 
 ## The Layouts editor
 
-One editor, one grid, for everything made of modules: your **overlay pages**, your **menus**, the **desktop**, the **lock screen** and the **login screen**. Your **bars** are in it too, each with its sections laid out the way the bar draws them (see [Bar](#bar) above). A bar across the top switches between **Layouts** and **Widgets**, each with its **Mine** tab, and **Other configs** (and, for widgets, **Community**) tabs that are coming soon. **Widgets › Mine** is where you make your own widgets from scripts (`/widgets`).
+One editor, one grid, for everything made of modules: your **overlay pages**, your **menus**, the **desktop**, the **lock screen** and the **login screen**. Your **bars** are in it too, each with its sections laid out the way the bar draws them (see [Bar](#bar) above). A bar across the top switches between **Layouts** and **Widgets**, each with its **Mine** tab, and **Files** (and, for widgets, **Community**) tabs that are coming soon. **Widgets › Mine** is where you make your own widgets from scripts (`/widgets`).
 
 | A page | A menu |
 | :---: | :---: |
