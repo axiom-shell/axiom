@@ -47,9 +47,9 @@ Surface {
   readonly property real labelSpacing: Widget.spacing / 2
   readonly property real tabSpacing: Widget.spacing
   readonly property string currentType: root.pages[root.currentIndex]?.type ?? ""
-  // Save all / Discard all: while a page other than this one has edits
+  // Save all / Discard all: while a draft shown on another page has edits
   // they'd act on (the current page has its own buttons)
-  readonly property bool showEditActions: EditsManager.canActOnAll && EditsManager.unsaved.some(type => type !== root.currentType && !EditsManager.separate.includes(type))
+  readonly property bool showEditActions: EditsManager.canActOnAll && EditsManager.unsaved.some(type => EditsManager.pageOf(type) !== root.currentType && !EditsManager.separate.includes(type))
   // The page a link was followed from, while it isn't the current one: an
   // overlay page, or a page window ("window:<type>")
   readonly property string _windowOrigin: ShellManager.linkOrigin.startsWith("window:") ? ShellManager.linkOrigin.slice("window:".length) : ""

@@ -1684,6 +1684,35 @@ TestCase {
     compare(on[0].detail, "Own");
   }
 
+  function test_categories_detail_without_sections() {
+    const schema = {
+      "x-categories": [
+        {
+          "name": "Own",
+          "icon": "monitor",
+          "detail": "Own"
+        },
+        {
+          "name": "Bare",
+          "icon": "monitor"
+        },
+        {
+          "name": "Hidden",
+          "icon": "monitor",
+          "detail": "Hidden",
+          "showIf": {
+            "/$supports.x": true
+          }
+        }
+      ],
+      "properties": {}
+    };
+    const result = SchemaLayout.categories(schema, key => key === "/$supports.x" ? false : undefined);
+    compare(result.map(c => c.name), ["Own"]);
+    compare(result[0].sections, []);
+    compare(result[0].detail, "Own");
+  }
+
   // A marking translator, as I18n.tr fills `{n}` from its arguments
   function mark(text, ...args) {
     return "«" + text.replace(/\{(\d+)\}/g, (m, i) => args[i]) + "»";

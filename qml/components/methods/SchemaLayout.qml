@@ -827,8 +827,8 @@ QtObject {
   // settings/<card>Card.qml, wide, titled `title` on the card, ahead of
   // the sections' with `first`), then any
   // other `x-category` in schema order. A section without `x-category` is
-  // a category of its own. A declared category with no sections and no
-  // card is left out, as is one whose `showIf` fails and a section whose
+  // a category of its own. A declared category with no sections, no
+  // card and no `detail` is left out, as is one whose `showIf` fails and a section whose
   // own `x-showIf` does (`/`-rooted keys, read by `valueOf`; e.g. the
   // compositor's, as SettingsManager.configValueAt reads them; without
   // `valueOf`, both are kept).
@@ -869,6 +869,6 @@ QtObject {
         if (!category.links.includes(link))
           category.links.push(link);
     }
-    return result.filter(c => c.sections.length > 0 || c.cards.length > 0);
+    return result.filter(c => c.sections.length > 0 || c.cards.length > 0 || c.detail !== "");
   }
 }
