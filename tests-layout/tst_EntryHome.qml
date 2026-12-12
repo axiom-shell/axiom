@@ -736,6 +736,22 @@ TestCase {
     compare(tiles(home).find(t => t.modelData === "a2").tag, "");
   }
 
+  function test_an_entry_outward_gives_its_tile_outward() {
+    const home = sectionedHome({
+      "ids": ["a1", "a2"]
+    });
+    root.entryKeys = Object.assign({}, root.entryKeys, {
+      "a1": {
+        "section": "a",
+        "outward": true
+      }
+    });
+    waitForRendering(home);
+    tryVerify(() => tiles(home).length === 2);
+    compare(tiles(home).find(t => t.modelData === "a1").outward, true);
+    compare(tiles(home).find(t => t.modelData === "a2").outward, false);
+  }
+
   function test_a_card_section_draws_short_card_tiles() {
     const home = sectionedHome({
       "ids": ["a1", "b1"]

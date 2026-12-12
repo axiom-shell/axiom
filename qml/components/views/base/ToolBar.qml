@@ -19,6 +19,8 @@ ColumnLayout {
   // A search field, always present while set (so its width never jumps)
   property bool searchable: false
   property alias searchText: search.text
+  // The search's text input, for a host to give the keys to
+  readonly property Item searchInput: search.input
   property string searchPlaceholder: ""
   // The search's width in px (0: it fills the row); above 0 it and the tail
   // sit at the row's right, and a wrapped tail at the second line's right

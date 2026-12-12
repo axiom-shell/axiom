@@ -273,4 +273,21 @@ TestCase {
     tryVerify(() => slot.mapToItem(tile, 0, 0).y === 12 + Widget.smallPadding / 2, 1000, "the slot's place at inset 12");
     verify(slot.mapToItem(tile, 0, slot.height).y <= label.mapToItem(tile, 0, 0).y);
   }
+
+  function test_outward_draws_an_arrow_on_a_card_only() {
+    const card = createTemporaryObject(tileComp, root, {
+      "icon": "star",
+      "description": "Text"
+    });
+    const arrows = tile => findAll(tile, it => it.objectName === "outwardIcon" && it.visible);
+    compare(arrows(card).length, 0, "false draws none");
+    card.outward = true;
+    compare(arrows(card).length, 1, "a card draws it");
+    compare(arrows(card)[0].text, "arrow_outward");
+    const preview = createTemporaryObject(tileComp, root, {
+      "outward": true
+    });
+    verify(!preview.card);
+    compare(arrows(preview).length, 0, "the preview look draws none");
+  }
 }

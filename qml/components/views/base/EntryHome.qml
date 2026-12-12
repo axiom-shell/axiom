@@ -22,7 +22,7 @@ import qs.components.content.base
 // of at least `minTileWidth` as fit: `preview`
 // is made in every tile's box (a page-tone frame) with its `entryId`, and
 // `entryAt(id)` gives what the tile shows ({ id, title, description, section,
-// origin, hidden, marked, dimmed, icon, tag, menuItems }; null for one being removed: its
+// origin, hidden, marked, dimmed, icon, tag, outward, menuItems }; null for one being removed: its
 // tile keeps what it showed until `ids` drops it; in sections such an id has
 // none, so its tile goes at once): an entry changing in place
 // updates its tile, never rebuilds it. `ids` are the shown entries in order.
@@ -124,8 +124,8 @@ Item {
   // icon, tooltip, menuItems }], optional) the buttons at the row's right end
   property var sections: []
   // id -> { id, title, description, section, origin ("mine" or "builtin"),
-  // hidden, marked, dimmed, icon, menuItems }: description is the tile's muted line,
-  // section an id of `sections`, `icon` (optional) a card tile's icon, `tag` (optional) a badge on the tile, `menuItems` optional; null for an id the data
+  // hidden, marked, dimmed, icon, outward, menuItems }: description is the tile's muted line,
+  // section an id of `sections`, `icon` (optional) a card tile's icon, `tag` (optional) a badge on the tile, `outward` (optional) an arrow_outward icon after a card's title (it leaves the page), `menuItems` optional; null for an id the data
   // no longer has
   property var entryAt: id => null
   // StyledContextMenu items for a tile's right click, for an entry with no
@@ -379,6 +379,7 @@ Item {
           description: tile._card ? tile._caption : ""
           caption: tile._card ? "" : tile._caption
           tag: tile.entry.tag ?? ""
+          outward: tile.entry.outward ?? false
           captionLines: 1
           inset: Style.space3
           previewTone: "page"
