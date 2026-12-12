@@ -5,8 +5,8 @@ import qs.components.views.base
 
 // EntryHome (the layout harness): rows from the ids at the width's column
 // count, square tiles with their focus rings whole, an entry changed in place
-// updating its tile, its toolbar (tabs, search, sort, add, help, chips and
-// count), the coming-soon tab, the preview made in each tile, a tile's rect
+// updating its tile, its toolbar (lead slot, search, sort, add, help, chips and
+// count), the preview made in each tile, a tile's rect
 // and focus read for an id scrolled out of view, sections (rows, folds, actions),
 // the caption's origin and hidden marks, each entry's own right-click menu,
 // a tile dragged to reorder within its section, keyed rows kept through a
@@ -193,56 +193,13 @@ TestCase {
     compare(tiles(home)[0], before, "same delegate object");
   }
 
-  function test_a_coming_soon_tab_shows_its_tabs_and_description_only() {
-    const home = createTemporaryObject(homeComp, root, {
-      "width": 1100,
-      "tabModel": ["Mine", "Community"],
-      "tabInfo": [
-        {
-          "comingSoon": false,
-          "description": ""
-        },
-        {
-          "comingSoon": true,
-          "description": "Soon here"
-        }
-      ]
-    });
-    waitForRendering(home);
-    const search = () => harness.findAll(home, it => it.placeholderText === "Find" && it.visible)[0];
-    verify(search(), "search on a normal tab");
-    verify(byText(home, "New"), "add on a normal tab");
-    compare(tiles(home).length > 0, true);
-    home.tabIndex = 1;
-    tryVerify(() => !search(), 1000, "no search on a coming-soon tab");
-    compare(byText(home, "New"), null);
-    compare(harness.findAll(home, it => it.tooltipText === "Help" && it.visible).length, 0, "no help");
-    compare(harness.findAll(home, it => it.options !== undefined && it.picked !== undefined && it.visible).length, 0, "no sort");
-    compare(harness.findAll(home, it => it.iconText !== undefined && it.toggled !== undefined && it.visible).length, 0, "no chips");
-    verify(byText(home, "Mine") && byText(home, "Community"), "the tabs show");
-    verify(byText(home, "Soon"), "the coming-soon tab's tag");
-    verify(byText(home, "Soon here"), "its description shows");
-    compare(tiles(home).filter(tile => tile.visible).length, 0);
-  }
-
   function test_empty_shows_while_count_is_zero() {
     const home = createTemporaryObject(homeComp, root, {
       "ids": [],
       "emptyIcon": "widgets",
       "emptyText": "Nothing yet",
       "emptyHint": "Add one",
-      "emptyActionText": "Learn",
-      "tabModel": ["Mine", "Community"],
-      "tabInfo": [
-        {
-          "comingSoon": false,
-          "description": ""
-        },
-        {
-          "comingSoon": true,
-          "description": "Soon here"
-        }
-      ]
+      "emptyActionText": "Learn"
     });
     const spy = createTemporaryObject(emptySpyComp, root, {
       "target": home
@@ -255,10 +212,6 @@ TestCase {
     verify(Math.abs(state.x + state.width / 2 - state.parent.width / 2) <= 1, "centred");
     mouseClick(byText(home, "Learn"));
     compare(spy.count, 1);
-    home.tabIndex = 1;
-    tryVerify(() => byText(home, "Soon here"), 1000, "the tab's description shows");
-    compare(byText(home, "Learn"), null);
-    home.tabIndex = 0;
     home.ids = ["w0"];
     tryVerify(() => !byText(home, "Nothing yet") && !byText(home, "Add one"));
   }
@@ -357,26 +310,15 @@ TestCase {
   function test_the_toolbar_is_one_line_over_the_chips_row() {
     const home = createTemporaryObject(homeComp, root, {
       "width": 1100,
-      "tabModel": ["Mine", "Community"],
-      "tabInfo": [
-        {
-          "comingSoon": false,
-          "description": ""
-        },
-        {
-          "comingSoon": true,
-          "description": "Soon here"
-        }
-      ]
+      "leadSize": Qt.size(Widget.px(100), Widget.height)
     });
     waitForRendering(home);
-    const tabs = harness.findAll(home, it => it.tabs !== undefined && it.currentIndex !== undefined)[0];
     const search = harness.findAll(home, it => it.placeholderText === "Find")[0];
     const add = harness.findAll(home, it => it.text === "New" && it.kind === "primary")[0];
     const help = harness.findAll(home, it => it.tooltipText === "Help")[0];
     const chip = harness.findAll(home, it => it.text === "Bar" && it.toggled !== undefined)[0];
     const count = harness.findAll(home, it => it.text === "20" && it.visible)[0];
-    verify(Math.abs(centreY(tabs, home) - centreY(search, home)) <= 1, "tabs and search share a line");
+    verify(Math.abs(home.leadRect.y + home.leadRect.height / 2 - centreY(search, home)) <= 1, "the lead slot and search share a line");
     compare(search.width, Widget.textPx(240));
     const addAt = add.mapToItem(home, 0, 0);
     const helpAt = help.mapToItem(home, 0, 0);
@@ -386,9 +328,27 @@ TestCase {
     const countAt = count.mapToItem(home, 0, 0);
     verify(Math.abs(countAt.x + count.width - home.width) <= 1, "the count ends the chips row");
     verify(Math.abs(centreY(count, home) - centreY(chip, home)) <= 2, "on the chips' line");
-    // The tag of the coming-soon tab
-    verify(byText(home, "Soon"), "the coming-soon tab is tagged");
-    compare(byText(home, "Mine") !== null, true);
+  }
+
+  // The page's bar is drawn over the lead slot: the toolbar drops by the label row's height
+  function test_the_lead_slot_reserves_the_first_lines_start() {
+    const home = createTemporaryObject(homeComp, root, {
+      "width": 1100
+    });
+    waitForRendering(home);
+    const search = harness.findAll(home, it => it.placeholderText === "Find")[0];
+    const bar = harness.findAll(home, it => it.wrapAt !== undefined)[0];
+    compare(home.leadRect, Qt.rect(0, 0, 0, 0), "no lead: an empty rect");
+    const searchY = search.mapToItem(home, 0, 0).y;
+    const wrapAt = bar.wrapAt;
+    const tall = Math.round(Widget.height * 1.5);
+    home.leadSize = Qt.size(Widget.px(100), tall);
+    waitForRendering(home);
+    compare(search.mapToItem(home, 0, 0).y, searchY + tall - Widget.height, "the toolbar moves down by the room");
+    compare(bar.wrapAt, wrapAt + Widget.px(100), "wrapAt counts the slot");
+    compare(home.leadRect, Qt.rect(0, tall - Widget.height, Widget.px(100), Widget.height), "the slot's rect");
+    home.leadSize = Qt.size(0, 0);
+    tryCompare(home, "leadRect", Qt.rect(0, 0, 0, 0));
   }
 
   function test_the_toolbar_emits() {
@@ -536,18 +496,7 @@ TestCase {
   // Save and Discard end the first line while the page has unsaved changes
   function test_unsaved_changes_show_save_and_discard() {
     const home = createTemporaryObject(homeComp, root, {
-      "width": 1100,
-      "tabModel": ["Mine", "Community"],
-      "tabInfo": [
-        {
-          "comingSoon": false,
-          "description": ""
-        },
-        {
-          "comingSoon": true,
-          "description": "Soon here"
-        }
-      ]
+      "width": 1100
     });
     waitForRendering(home);
     saveSpy.target = home;
@@ -575,41 +524,9 @@ TestCase {
     compare(resetSpy.count, 0);
     mouseClick(discard);
     compare(resetSpy.count, 1);
-    home.tabIndex = 1;
-    tryVerify(() => !harness.findAll(home, it => it.placeholderText === "Find" && it.visible)[0], 1000, "no search on a coming-soon tab");
-    verify(byText(home, "Save"), "Save still shows");
     home.dirty = false;
-    home.tabIndex = 0;
     tryVerify(() => !byText(home, "Save") && !byText(home, "Discard"), 1000, "hidden once clean");
     tryVerify(() => Math.abs(rightOf(help) - home.width) <= 1, 1000, "help is last again");
-  }
-
-  // On a coming-soon tab the hidden search and tail take no first-line room:
-  // Save and Discard stay beside the tabs
-  function test_save_stays_on_the_first_line_of_a_coming_soon_tab() {
-    const home = createTemporaryObject(homeComp, root, {
-      "tabModel": ["Mine", "Community"],
-      "tabIndex": 1,
-      "dirty": true,
-      "tabInfo": [
-        {
-          "comingSoon": false,
-          "description": ""
-        },
-        {
-          "comingSoon": true,
-          "description": "Soon here"
-        }
-      ]
-    });
-    waitForRendering(home);
-    const save = harness.findAll(home, it => it.text === "Save" && it.kind === "primary" && it.visible)[0];
-    const discard = byText(home, "Discard");
-    const mine = byText(home, "Mine");
-    verify(save && discard && mine, "Save, Discard and the tabs show");
-    verify(Math.abs(centreY(save, home) - centreY(mine, home)) <= 1, `Save at ${centreY(save, home)}, the tabs at ${centreY(mine, home)}`);
-    verify(Math.abs(centreY(discard, home) - centreY(mine, home)) <= 1, "Discard on the first line");
-    verify(Math.abs(discard.mapToItem(home, 0, 0).x + discard.width - home.width) <= 1, "Discard is the line's last");
   }
 
   function sectionRows(home) {
@@ -1298,13 +1215,13 @@ TestCase {
     compare(toggles, []);
   }
 
-  function test_the_jump_strip_shows_with_sections_and_no_tabs() {
+  function test_the_jump_strip_shows_with_sections_and_no_lead() {
     const home = sectionedHome();
     waitForRendering(home);
-    verify(jumpButton(home, "Alpha") && jumpButton(home, "Beta"), "sections and no tabs: shown");
-    home.tabModel = ["One", "Two"];
+    verify(jumpButton(home, "Alpha") && jumpButton(home, "Beta"), "sections and no lead: shown");
+    home.leadSize = Qt.size(Widget.px(100), Widget.height);
     tryVerify(() => jumpButton(home, "Alpha") === null);
-    home.tabModel = [];
+    home.leadSize = Qt.size(0, 0);
     home.sections = [];
     tryVerify(() => jumpButton(home, "Alpha") === null);
   }

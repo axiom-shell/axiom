@@ -43,7 +43,7 @@ QtObject {
     },
     {
       "type": "CustomWidgets",
-      "dirty": CustomWidgetsManager.editor.isDirty
+      "dirty": CustomWidgetsManager.editor.dirty
     },
     {
       "type": "WindowRules",
@@ -246,7 +246,7 @@ QtObject {
       SettingsManager.saveChanges();
     if (KeybindManager.editor.isDirty)
       KeybindManager.editor.save();
-    if (CustomWidgetsManager.editor.isDirty)
+    if (CustomWidgetsManager.editor.dirty)
       CustomWidgetsManager.editor.save();
     if (WindowRulesManager.editor.isDirty)
       WindowRulesManager.editor.save();
@@ -259,7 +259,7 @@ QtObject {
       SettingsManager.resetChanges();
     if (KeybindManager.editor.isDirty)
       KeybindManager.editor.reset();
-    if (CustomWidgetsManager.editor.isDirty)
+    if (CustomWidgetsManager.editor.dirty)
       CustomWidgetsManager.editor.reset();
     if (WindowRulesManager.editor.isDirty)
       WindowRulesManager.editor.reset();

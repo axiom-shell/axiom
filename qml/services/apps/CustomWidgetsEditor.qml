@@ -20,7 +20,7 @@ QtObject {
 
   // -- The draft --
   readonly property var items: _draft.local?.items ?? []
-  readonly property bool isDirty: _draft.isDirty
+  readonly property bool dirty: _draft.isDirty
 
   property int selectedIndex: 0
   readonly property var selected: items[selectedIndex] ?? null

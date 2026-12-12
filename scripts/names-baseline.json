@@ -1353,12 +1353,6 @@
       "WindowPreview:iconDelay"
     ]
   },
-  "qml/components/views/CustomWidgets/CustomWidgets.qml": {
-    "retired": [
-      "CustomWidgets:isDirty",
-      "CustomWidgets:isDirty#2"
-    ]
-  },
   "qml/components/views/Keybinds/Keybinds.qml": {
     "retired": [
       "Keybinds:isDirty",
@@ -1618,17 +1612,12 @@
     ]
   },
   "qml/services/apps/CustomWidgetsEditor.qml": {
-    "bool-is-prefix": [
-      "isDirty:isDirty"
-    ],
     "getter-pairs": [
       "_valueAt:_valueAt"
     ],
     "retired": [
       "_apply:isDirty",
-      "ensureLoaded:isDirty",
-      "isDirty:isDirty",
-      "isDirty:isDirty#2"
+      "ensureLoaded:isDirty"
     ]
   },
   "qml/services/apps/CustomWidgetsManager.qml": {
@@ -2226,17 +2215,14 @@
       "discardAll:isDirty",
       "discardAll:isDirty#2",
       "discardAll:isDirty#3",
-      "discardAll:isDirty#4",
       "layoutSectionOpen:SectionFolds.isOpen",
       "saveAll:isDirty",
       "saveAll:isDirty#2",
       "saveAll:isDirty#3",
-      "saveAll:isDirty#4",
       "unsaved:isDirty",
       "unsaved:isDirty#2",
       "unsaved:isDirty#3",
-      "unsaved:isDirty#4",
-      "unsaved:isDirty#5"
+      "unsaved:isDirty#4"
     ]
   },
   "qml/services/ui/GridEditor.qml": {

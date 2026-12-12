@@ -308,321 +308,338 @@ BaseView {
   EntryPage {
     id: entryPage
     page: root.page
-    homeLabel: "layouts home"
-    detailLabel: "layout"
+    tabs: [
+      {
+        "id": "mine",
+        "label": "",
+        "page": root.page,
+        "homeComponent": homeComp,
+        "detailComponent": detailComp,
+        "homeLabel": "layouts home",
+        "detailLabel": "layout"
+      }
+    ]
     implicitWidth: root.windowedWidth(root.pageWidth, 0, root.pageWidth, root.grid.roomWidth)
     implicitHeight: root.pageHeight
 
-    homeComponent: EntryHome {
-      id: home
+    Component {
+      id: homeComp
 
-      sections: [
-        {
-          "id": "pages",
-          "title": I18n.tr("Overlay pages"),
-          "open": EditsManager.layoutSectionOpen("pages"),
-          "actions": [
-            {
-              "id": "page",
-              "icon": "add",
-              "tooltip": I18n.tr("New page")
-            }
-          ],
-          "emptyText": I18n.tr("No overlay pages yet"),
-          "hideable": true,
-          "reorderable": true
-        },
-        {
-          "id": "bars",
-          "title": I18n.tr("Bars"),
-          "open": EditsManager.layoutSectionOpen("bars"),
-          "actions": [
-            {
-              "id": "bar",
-              "icon": "add",
-              "tooltip": I18n.tr("New bar")
-            }
-          ],
-          "emptyText": I18n.tr("No bars yet"),
-          "reorderable": false
-        },
-        {
-          "id": "menus",
-          "title": I18n.tr("Menus"),
-          "open": EditsManager.layoutSectionOpen("menus"),
-          "actions": [
-            {
-              "id": "menu",
-              "icon": "add",
-              "tooltip": I18n.tr("New menu"),
-              "menuItems": [
-                {
-                  "id": "edge",
-                  "icon": "border_outer",
-                  "text": I18n.tr("On a screen edge")
-                },
-                {
-                  "id": "popout",
-                  "icon": "web_asset",
-                  "text": I18n.tr("A bar widget's popout")
-                },
-                {
-                  "id": "submenu",
-                  "icon": "menu_open",
-                  "text": I18n.tr("A submenu")
-                },
-                {
-                  "id": "free",
-                  "icon": "picture_in_picture",
-                  "text": I18n.tr("Free")
-                }
-              ]
-            }
-          ],
-          "emptyText": I18n.tr("No menus yet"),
-          "reorderable": true
-        },
-        {
-          "id": "screens",
-          "title": I18n.tr("Screens"),
-          "open": EditsManager.layoutSectionOpen("screens"),
-          "reorderable": false
-        },
-        {
-          "id": "tools",
-          "title": I18n.tr("Tool pages"),
-          "open": EditsManager.layoutSectionOpen("tools"),
-          "look": "card",
-          "hideable": true,
-          "reorderable": true
+      EntryHome {
+        id: home
+
+        sections: [
+          {
+            "id": "pages",
+            "title": I18n.tr("Overlay pages"),
+            "open": EditsManager.layoutSectionOpen("pages"),
+            "actions": [
+              {
+                "id": "page",
+                "icon": "add",
+                "tooltip": I18n.tr("New page")
+              }
+            ],
+            "emptyText": I18n.tr("No overlay pages yet"),
+            "hideable": true,
+            "reorderable": true
+          },
+          {
+            "id": "bars",
+            "title": I18n.tr("Bars"),
+            "open": EditsManager.layoutSectionOpen("bars"),
+            "actions": [
+              {
+                "id": "bar",
+                "icon": "add",
+                "tooltip": I18n.tr("New bar")
+              }
+            ],
+            "emptyText": I18n.tr("No bars yet"),
+            "reorderable": false
+          },
+          {
+            "id": "menus",
+            "title": I18n.tr("Menus"),
+            "open": EditsManager.layoutSectionOpen("menus"),
+            "actions": [
+              {
+                "id": "menu",
+                "icon": "add",
+                "tooltip": I18n.tr("New menu"),
+                "menuItems": [
+                  {
+                    "id": "edge",
+                    "icon": "border_outer",
+                    "text": I18n.tr("On a screen edge")
+                  },
+                  {
+                    "id": "popout",
+                    "icon": "web_asset",
+                    "text": I18n.tr("A bar widget's popout")
+                  },
+                  {
+                    "id": "submenu",
+                    "icon": "menu_open",
+                    "text": I18n.tr("A submenu")
+                  },
+                  {
+                    "id": "free",
+                    "icon": "picture_in_picture",
+                    "text": I18n.tr("Free")
+                  }
+                ]
+              }
+            ],
+            "emptyText": I18n.tr("No menus yet"),
+            "reorderable": true
+          },
+          {
+            "id": "screens",
+            "title": I18n.tr("Screens"),
+            "open": EditsManager.layoutSectionOpen("screens"),
+            "reorderable": false
+          },
+          {
+            "id": "tools",
+            "title": I18n.tr("Tool pages"),
+            "open": EditsManager.layoutSectionOpen("tools"),
+            "look": "card",
+            "hideable": true,
+            "reorderable": true
+          }
+        ]
+        hideTooltip: I18n.tr("Hide from the navigator")
+        showTooltip: I18n.tr("Show in the navigator")
+        onHiddenToggled: (id, hidden) => OverlayManager.setViewVisible(root._viewIndex(id), !hidden)
+        onSectionToggled: (id, open) => EditsManager.setLayoutSectionOpen(id, open)
+        // A + on Overlay pages adds a page; on Bars a bar; on Menus a pick of what the menu is for
+        // (MenuSeeds.purposes: how it starts out) adds one; the new entry opens
+        onSectionTriggered: (sectionId, itemId) => {
+          if (sectionId === "pages") {
+            OverlayManager.addView();
+          } else if (sectionId === "bars") {
+            BarManager.addBar();
+            OverlayManager.editBar(BarManager.selectedBarIndex);
+          } else {
+            OverlayManager.menus.addMenu(itemId);
+            OverlayManager.editMenu(OverlayManager.menus.selectedMenuIndex);
+          }
+          root.page.openDetail(OverlayManager.editEntryId, null);
         }
-      ]
-      hideTooltip: I18n.tr("Hide from the navigator")
-      showTooltip: I18n.tr("Show in the navigator")
-      onHiddenToggled: (id, hidden) => OverlayManager.setViewVisible(root._viewIndex(id), !hidden)
-      onSectionToggled: (id, open) => EditsManager.setLayoutSectionOpen(id, open)
-      // A + on Overlay pages adds a page; on Bars a bar; on Menus a pick of what the menu is for
-      // (MenuSeeds.purposes: how it starts out) adds one; the new entry opens
-      onSectionTriggered: (sectionId, itemId) => {
-        if (sectionId === "pages") {
-          OverlayManager.addView();
-        } else if (sectionId === "bars") {
-          BarManager.addBar();
-          OverlayManager.editBar(BarManager.selectedBarIndex);
-        } else {
-          OverlayManager.menus.addMenu(itemId);
-          OverlayManager.editMenu(OverlayManager.menus.selectedMenuIndex);
+
+        ids: LibraryOrder.filtered(root._entries, root.page.query, entry => entry.title, () => "").map(entry => entry.id)
+        total: root._entries.length
+        entryAt: id => {
+          const entry = root._entry(id);
+          return entry?.section === "screens" ? Object.assign({}, entry, {
+            "marked": root._editors[id].isDirty
+          }) : entry;
         }
-        root.page.openDetail(OverlayManager.editEntryId, null);
-      }
+        preview: Component {
+          Item {
+            id: preview
 
-      ids: LibraryOrder.filtered(root._entries, root.page.query, entry => entry.title, () => "").map(entry => entry.id)
-      total: root._entries.length
-      entryAt: id => {
-        const entry = root._entry(id);
-        return entry?.section === "screens" ? Object.assign({}, entry, {
-          "marked": root._editors[id].isDirty
-        }) : entry;
-      }
-      preview: Component {
-        Item {
-          id: preview
+            required property string entryId
+            readonly property var shown: root._previewOf(preview.entryId)
 
-          required property string entryId
-          readonly property var shown: root._previewOf(preview.entryId)
+            // Never reaches the layout: the tile takes the click
+            enabled: false
 
-          // Never reaches the layout: the tile takes the click
-          enabled: false
-
-          LayoutSchematic {
-            anchors.fill: parent
-            modules: preview.shown.modules
-            edge: preview.shown.edge
-            screenBox: preview.shown.screenBox
+            LayoutSchematic {
+              anchors.fill: parent
+              modules: preview.shown.modules
+              edge: preview.shown.edge
+              screenBox: preview.shown.screenBox
+            }
           }
         }
-      }
-      scrollKey: "Layouts/home"
+        scrollKey: "Layouts/home"
 
-      reorderable: root.page.query === ""
-      onMoveRequested: (id, toIndex) => {
-        if (id.startsWith("menu:")) {
-          OverlayManager.menus.moveMenu(root._menuIndex(id), toIndex);
-          return;
+        reorderable: root.page.query === ""
+        onMoveRequested: (id, toIndex) => {
+          if (id.startsWith("menu:")) {
+            OverlayManager.menus.moveMenu(root._menuIndex(id), toIndex);
+            return;
+          }
+          const tool = root._entry(id)?.section === "tools";
+          const group = (OverlayManager.localViews ?? []).map((view, i) => i).filter(i => OverlayConfig.isTool(OverlayManager.localViews[i].type) === tool);
+          root.moveWithin(group, root._viewIndex(id), toIndex);
         }
-        const tool = root._entry(id)?.section === "tools";
-        const group = (OverlayManager.localViews ?? []).map((view, i) => i).filter(i => OverlayConfig.isTool(OverlayManager.localViews[i].type) === tool);
-        root.moveWithin(group, root._viewIndex(id), toIndex);
-      }
 
-      onMenuTriggered: (id, item) => {
-        const {
-          viewIndex: index,
-          menuIndex,
-          barIndex
-        } = root._resolve(id);
-        if (barIndex >= 0) {
-          if (item === "duplicate")
-            BarManager.duplicateBar(barIndex);
+        onMenuTriggered: (id, item) => {
+          const {
+            viewIndex: index,
+            menuIndex,
+            barIndex
+          } = root._resolve(id);
+          if (barIndex >= 0) {
+            if (item === "duplicate")
+              BarManager.duplicateBar(barIndex);
+            else
+              BarManager.removeBar(barIndex);
+          } else if (item === "visibility")
+            OverlayManager.setViewVisible(index, OverlayManager.localViews[index].visible === false);
+          else if (item === "duplicate" && index >= 0)
+            OverlayManager.duplicateView(index);
+          else if (item === "duplicate")
+            OverlayManager.menus.duplicateMenu(menuIndex);
+          else if (index >= 0)
+            OverlayManager.removeView(index);
           else
-            BarManager.removeBar(barIndex);
-        } else if (item === "visibility")
-          OverlayManager.setViewVisible(index, OverlayManager.localViews[index].visible === false);
-        else if (item === "duplicate" && index >= 0)
-          OverlayManager.duplicateView(index);
-        else if (item === "duplicate")
-          OverlayManager.menus.duplicateMenu(menuIndex);
-        else if (index >= 0)
-          OverlayManager.removeView(index);
-        else
-          OverlayManager.menus.removeMenu(menuIndex);
-      }
+            OverlayManager.menus.removeMenu(menuIndex);
+        }
 
-      searchPlaceholder: I18n.tr("Search layouts")
-      searchText: root.page.query
-      onSearchEdited: root.page.query = home.searchText
-      dirty: OverlayManager.layoutsDirty
-      onSave: OverlayManager.saveLayouts()
-      onReset: OverlayManager.resetLayouts()
+        searchPlaceholder: I18n.tr("Search layouts")
+        searchText: root.page.query
+        onSearchEdited: root.page.query = home.searchText
+        dirty: OverlayManager.layoutsDirty
+        onSave: OverlayManager.saveLayouts()
+        onReset: OverlayManager.resetLayouts()
 
-      emptyIcon: "search_off"
-      emptyText: I18n.tr("No matches")
-      emptyActionText: I18n.tr("Clear")
-      onEmptyTriggered: {
-        root.page.query = "";
-        home.searchText = "";
+        emptyIcon: "search_off"
+        emptyText: I18n.tr("No matches")
+        emptyActionText: I18n.tr("Clear")
+        onEmptyTriggered: {
+          root.page.query = "";
+          home.searchText = "";
+        }
       }
     }
 
-    detailComponent: EntryDetail {
-      id: detail
+    Component {
+      id: detailComp
 
-      title: root._entry(root.page.detailId)?.title ?? ""
-      icon: root._entryIcon(root.page.detailId)
-      entryId: root.page.detailId
-      siblings: root._entriesOf(root._entry(root.page.detailId)?.section ?? "").map(entry => ({
-            "id": entry.id,
-            "title": entry.title,
-            "icon": root._entryIcon(entry.id)
-          }))
-      switcherTooltip: I18n.tr("Switch layout")
-      // The body is the editor, sized to the pane (bodyHeight): it never
-      // scrolls, so no scroll lane beside it
-      showScrollBar: false
-      dirty: OverlayManager.layoutsDirty
-      canSave: OverlayManager.layoutsProblems.length === 0
-      onSave: OverlayManager.saveLayouts()
-      onReset: OverlayManager.resetLayouts()
-      count: body.editorLayout?.canvasCount ?? -1
-      help: body.barBoard?.boardHelp ?? body.editorLayout?.canvasHelp ?? ""
+      EntryDetail {
+        id: detail
 
-      // The desktop's monitor, in the room the header leaves
-      titleExtras: StyledTextButton {
-        id: monitorButton
-        visible: OverlayManager.editTarget === "desktop"
-        Layout.maximumWidth: detail.titleExtrasRoom
-        implicitHeight: Widget.height
-        text: desktopTarget.target?.label ?? ""
-        iconText: "arrow_drop_down"
-        iconAfter: true
-        tooltipText: I18n.tr("Monitor")
-        onClicked: {
-          monitorPopdown.open = true;
-          monitorPopdown.focusSheet();
-        }
-      }
+        title: root._entry(root.page.detailId)?.title ?? ""
+        icon: root._entryIcon(root.page.detailId)
+        entryId: root.page.detailId
+        siblings: root._entriesOf(root._entry(root.page.detailId)?.section ?? "").map(entry => ({
+              "id": entry.id,
+              "title": entry.title,
+              "icon": root._entryIcon(entry.id)
+            }))
+        switcherTooltip: I18n.tr("Switch layout")
+        // The body is the editor, sized to the pane (bodyHeight): it never
+        // scrolls, so no scroll lane beside it
+        showScrollBar: false
+        dirty: OverlayManager.layoutsDirty
+        canSave: OverlayManager.layoutsProblems.length === 0
+        onSave: OverlayManager.saveLayouts()
+        onReset: OverlayManager.resetLayouts()
+        count: body.editorLayout?.canvasCount ?? -1
+        help: body.barBoard?.boardHelp ?? body.editorLayout?.canvasHelp ?? ""
 
-      // Undo and redo, then (a bar's) the drop order, the entry's settings,
-      // Show on screen and Add module (not a bar's: its library is docked)
-      headerTools: [
-        UndoRedoButtons {
-          visible: OverlayManager.editTarget === "bar" || root.target.editable
-          canUndo: OverlayManager.editTarget === "bar" ? BarManager.history.canUndo : root.target.editor.canUndo
-          canRedo: OverlayManager.editTarget === "bar" ? BarManager.history.canRedo : root.target.editor.canRedo
-          onUndo: OverlayManager.editTarget === "bar" ? BarManager.history.undo() : root.target.editor.undo()
-          onRedo: OverlayManager.editTarget === "bar" ? BarManager.history.redo() : root.target.editor.redo()
-        },
-        StyledIconButton {
-          visible: OverlayManager.editTarget === "bar"
-          kind: body.barBoard?.showDropOrder ? "primary" : "text"
-          iconText: "format_list_numbered"
-          size: Widget.height
-          tooltipText: body.barBoard?.showDropOrder ? I18n.tr("Hide the drop order") : I18n.tr("Show the order widgets drop in when the bar is crowded")
-          onClicked: body.barBoard.showDropOrder = !body.barBoard.showDropOrder
-        },
-        FlatIconButton {
-          id: settingsButton
-          iconText: "settings"
-          size: Widget.height
-          enabled: OverlayManager.editTarget === "bar" ? BarManager.selectedBar() !== null : root.target.settingsHint === ""
-          tooltipText: OverlayManager.editTarget === "bar" ? I18n.tr("Bar settings") : root.target.settingsHint !== "" ? root.target.settingsHint : root.target.settingsTitle
-          Layout.minimumWidth: settingsButton.implicitWidth
-          onClicked: OverlayManager.layoutsPage.openInspector(OverlayManager.editTarget === "bar" ? "bar" : "target")
-        },
-        StyledIconButton {
-          visible: OverlayManager.editTarget !== "bar" && root.target.canPreview
-          enabled: root.target.previewHint === ""
-          kind: root.target.previewing ? "primary" : "text"
-          iconText: root.target.previewing ? "visibility_off" : "visibility"
-          size: Widget.height
-          tooltipText: root.target.previewHint !== "" ? root.target.previewHint : root.target.previewing ? I18n.tr("Hide from screen") : root.target.previewTooltip
-          onClicked: root.target.togglePreviewing()
-        },
-        StyledTextButton {
-          visible: OverlayManager.editTarget !== "bar" && root.target.editable
-          iconText: "add"
-          text: I18n.tr("Add module")
+        // The desktop's monitor, in the room the header leaves
+        titleExtras: StyledTextButton {
+          id: monitorButton
+          visible: OverlayManager.editTarget === "desktop"
+          Layout.maximumWidth: detail.titleExtrasRoom
           implicitHeight: Widget.height
-          onClicked: OverlayManager.layoutsPage.openInspector("library")
-        }
-      ]
-
-      Item {
-        id: body
-
-        Layout.fillWidth: true
-        Layout.preferredHeight: detail.bodyHeight
-
-        readonly property LayoutsEditorLayout editorLayout: bodyLoader.item as LayoutsEditorLayout
-        readonly property BarBoardLayout barBoard: bodyLoader.item as BarBoardLayout
-
-        // The layouts editor, or for a bar its board
-        Loader {
-          id: bodyLoader
-          anchors.fill: parent
-          sourceComponent: OverlayManager.editTarget === "bar" ? boardComponent : editorComponent
-        }
-
-        Component {
-          id: editorComponent
-
-          LayoutsEditorLayout {
-            grid: root.grid
-            target: root.target
+          text: desktopTarget.target?.label ?? ""
+          iconText: "arrow_drop_down"
+          iconAfter: true
+          tooltipText: I18n.tr("Monitor")
+          onClicked: {
+            monitorPopdown.open = true;
+            monitorPopdown.focusSheet();
           }
         }
 
-        Component {
-          id: boardComponent
-
-          BarBoardLayout {}
-        }
-
-        // The Monitor popdown, under its button
-        PopdownHost {
-          id: monitorPopdown
-          available: OverlayManager.editTarget === "desktop"
-          title: I18n.tr("Monitor")
-          label: "monitor popdown"
-          // The button's place; the width and the room are read so a resize re-reads it
-          anchorRect: {
-            void (body.width + detail.titleExtrasRoom);
-            return monitorButton.mapToItem(body, 0, 0, monitorButton.width, monitorButton.height);
+        // Undo and redo, then (a bar's) the drop order, the entry's settings,
+        // Show on screen and Add module (not a bar's: its library is docked)
+        headerTools: [
+          UndoRedoButtons {
+            visible: OverlayManager.editTarget === "bar" || root.target.editable
+            canUndo: OverlayManager.editTarget === "bar" ? BarManager.history.canUndo : root.target.editor.canUndo
+            canRedo: OverlayManager.editTarget === "bar" ? BarManager.history.canRedo : root.target.editor.canRedo
+            onUndo: OverlayManager.editTarget === "bar" ? BarManager.history.undo() : root.target.editor.undo()
+            onRedo: OverlayManager.editTarget === "bar" ? BarManager.history.redo() : root.target.editor.redo()
+          },
+          StyledIconButton {
+            visible: OverlayManager.editTarget === "bar"
+            kind: body.barBoard?.showDropOrder ? "primary" : "text"
+            iconText: "format_list_numbered"
+            size: Widget.height
+            tooltipText: body.barBoard?.showDropOrder ? I18n.tr("Hide the drop order") : I18n.tr("Show the order widgets drop in when the bar is crowded")
+            onClicked: body.barBoard.showDropOrder = !body.barBoard.showDropOrder
+          },
+          FlatIconButton {
+            id: settingsButton
+            iconText: "settings"
+            size: Widget.height
+            enabled: OverlayManager.editTarget === "bar" ? BarManager.selectedBar() !== null : root.target.settingsHint === ""
+            tooltipText: OverlayManager.editTarget === "bar" ? I18n.tr("Bar settings") : root.target.settingsHint !== "" ? root.target.settingsHint : root.target.settingsTitle
+            Layout.minimumWidth: settingsButton.implicitWidth
+            onClicked: OverlayManager.layoutsPage.openInspector(OverlayManager.editTarget === "bar" ? "bar" : "target")
+          },
+          StyledIconButton {
+            visible: OverlayManager.editTarget !== "bar" && root.target.canPreview
+            enabled: root.target.previewHint === ""
+            kind: root.target.previewing ? "primary" : "text"
+            iconText: root.target.previewing ? "visibility_off" : "visibility"
+            size: Widget.height
+            tooltipText: root.target.previewHint !== "" ? root.target.previewHint : root.target.previewing ? I18n.tr("Hide from screen") : root.target.previewTooltip
+            onClicked: root.target.togglePreviewing()
+          },
+          StyledTextButton {
+            visible: OverlayManager.editTarget !== "bar" && root.target.editable
+            iconText: "add"
+            text: I18n.tr("Add module")
+            implicitHeight: Widget.height
+            onClicked: OverlayManager.layoutsPage.openInspector("library")
           }
-          returnKeys: () => body.editorLayout?.focusCanvas()
+        ]
 
-          DesktopMonitorForm {
-            screenTarget: desktopTarget
+        Item {
+          id: body
+
+          Layout.fillWidth: true
+          Layout.preferredHeight: detail.bodyHeight
+
+          readonly property LayoutsEditorLayout editorLayout: bodyLoader.item as LayoutsEditorLayout
+          readonly property BarBoardLayout barBoard: bodyLoader.item as BarBoardLayout
+
+          // The layouts editor, or for a bar its board
+          Loader {
+            id: bodyLoader
+            anchors.fill: parent
+            sourceComponent: OverlayManager.editTarget === "bar" ? boardComponent : editorComponent
+          }
+
+          Component {
+            id: editorComponent
+
+            LayoutsEditorLayout {
+              grid: root.grid
+              target: root.target
+            }
+          }
+
+          Component {
+            id: boardComponent
+
+            BarBoardLayout {}
+          }
+
+          // The Monitor popdown, under its button
+          PopdownHost {
+            id: monitorPopdown
+            available: OverlayManager.editTarget === "desktop"
+            title: I18n.tr("Monitor")
+            label: "monitor popdown"
+            // The button's place; the width and the room are read so a resize re-reads it
+            anchorRect: {
+              void (body.width + detail.titleExtrasRoom);
+              return monitorButton.mapToItem(body, 0, 0, monitorButton.width, monitorButton.height);
+            }
+            returnKeys: () => body.editorLayout?.focusCanvas()
+
+            DesktopMonitorForm {
+              screenTarget: desktopTarget
+            }
           }
         }
       }

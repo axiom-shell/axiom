@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import qs.config
 import qs.services.ui
 import qs.components.content.base
 import qs.components.views.base
@@ -9,7 +10,11 @@ import qs.components.views.base
 // settled, Back builds the home again and the detail shrinks into its tile
 // (the tile then has the keys), a switcher pick opens another entry, a page
 // reopened with a detail open shows the detail with no home under it, and the
-// detail closed from outside brings the home back.
+// detail closed from outside brings the home back. With `tabs` the page draws
+// its own tab bar over the shown home's first line: one tab per body with
+// its own state, a group's label going to its last option, a coming-soon tab
+// showing only the bar and the note, the bar never reparented and entering
+// with the home.
 TestCase {
   id: root
 
@@ -35,33 +40,160 @@ TestCase {
     EntryPage {
       width: 700
       height: 500
-      homeComponent: EntryHome {
-        ids: ["a", "b"]
-        total: 2
-        entryAt: id => ({
-              "id": id,
-              "title": "Title " + id,
-              "description": "",
-              "marked": false,
-              "dimmed": false
-            })
-      }
-      detailComponent: EntryDetail {
-        title: "Detail"
-        entryId: "a"
-        siblings: [
-          {
-            "id": "a",
-            "title": "A",
-            "icon": "widgets"
-          },
-          {
-            "id": "b",
-            "title": "B",
-            "icon": "widgets"
-          }
-        ]
-      }
+    }
+  }
+
+  Component {
+    id: homeComp
+
+    EntryHome {
+      objectName: "home"
+      ids: ["a", "b"]
+      total: 2
+      entryAt: id => ({
+            "id": id,
+            "title": "Title " + id,
+            "description": "",
+            "marked": false,
+            "dimmed": false
+          })
+    }
+  }
+
+  Component {
+    id: tabDetailComp
+
+    EntryDetail {
+      title: "Detail"
+      entryId: "a"
+      siblings: [
+        {
+          "id": "a",
+          "title": "A",
+          "icon": "widgets"
+        },
+        {
+          "id": "b",
+          "title": "B",
+          "icon": "widgets"
+        }
+      ]
+    }
+  }
+
+  // Four more homes, so a switch of tab changes the Component (named by their
+  // object names)
+  Component {
+    id: homeA2Comp
+
+    EntryHome {
+      objectName: "homeA2"
+      searchPlaceholder: "Search A2"
+      ids: ["a", "b"]
+      total: 2
+      entryAt: id => ({
+            "id": id,
+            "title": "Title " + id,
+            "description": "",
+            "marked": false,
+            "dimmed": false
+          })
+    }
+  }
+
+  Component {
+    id: homeB1Comp
+
+    EntryHome {
+      objectName: "homeB1"
+      searchPlaceholder: "Search B1"
+      ids: ["a"]
+      total: 1
+      dirty: true
+      entryAt: id => ({
+            "id": id,
+            "title": "Title " + id,
+            "description": "",
+            "marked": false,
+            "dimmed": false
+          })
+    }
+  }
+
+  Component {
+    id: sectionsHomeComp
+
+    EntryHome {
+      ids: ["a", "b"]
+      total: 2
+      sections: [
+        {
+          "id": "s1",
+          "title": "One"
+        },
+        {
+          "id": "s2",
+          "title": "Two"
+        }
+      ]
+      entryAt: id => ({
+            "id": id,
+            "title": "Title " + id,
+            "description": "",
+            "section": id === "a" ? "s1" : "s2",
+            "marked": false,
+            "dimmed": false
+          })
+    }
+  }
+
+  // A home with all of the toolbar: search, sort, a filter chip, New and help
+  Component {
+    id: toolsHomeComp
+
+    EntryHome {
+      objectName: "home"
+      searchPlaceholder: "Find"
+      ids: ["a", "b"]
+      total: 2
+      filterChips: [
+        {
+          "group": "use",
+          "value": "bar",
+          "label": "Bar"
+        }
+      ]
+      sortOptions: [
+        {
+          "value": "edited",
+          "label": "Recently edited",
+          "icon": "history"
+        },
+        {
+          "value": "name",
+          "label": "Name",
+          "icon": "sort_by_alpha"
+        }
+      ]
+      sortBy: "edited"
+      addText: "New"
+      helpTooltip: "Help"
+      entryAt: id => ({
+            "id": id,
+            "title": "Title " + id,
+            "description": "",
+            "marked": false,
+            "dimmed": false
+          })
+    }
+  }
+
+  Component {
+    id: tabbedComp
+
+    EntryPage {
+      width: 700
+      height: 500
     }
   }
 
@@ -108,9 +240,88 @@ TestCase {
     wait(0);
   }
 
+  // A tab: `page` its own state (null: a coming-soon tab)
+  function tab(id, label, page, home, detail, marked) {
+    return page === null ? {
+      "id": id,
+      "label": label,
+      "comingSoon": true
+    } : {
+      "id": id,
+      "label": label,
+      "page": page,
+      "homeComponent": home,
+      "detailComponent": detail,
+      "homeLabel": id + " home",
+      "detailLabel": id + " detail",
+      "marked": marked === true
+    };
+  }
+
+  // Two groups of two tabs and a coming-soon tab, each real tab its own state
+  function makeTabbed(marked, entering) {
+    const states = {
+      "page": createTemporaryObject(stateComp, root),
+      "a1": createTemporaryObject(stateComp, root),
+      "a2": createTemporaryObject(stateComp, root),
+      "b1": createTemporaryObject(stateComp, root)
+    };
+    const page = createTemporaryObject(tabbedComp, root, {
+      "page": states.page,
+      "tabs": [
+        {
+          "id": "a",
+          "label": "Group A",
+          "options": [tab("1", "A1", states.a1, homeComp, tabDetailComp, marked === "a1"), tab("2", "A2", states.a2, homeA2Comp, tabDetailComp)]
+        },
+        {
+          "id": "b",
+          "label": "Group B",
+          "options": [tab("1", "B1", states.b1, homeB1Comp, tabDetailComp), tab("2", "B2", null)]
+        },
+        tab("soon", "Soon", null)]
+    });
+    root.made.push(page);
+    if (entering !== true) {
+      tryVerify(() => tabBarOf(page).visible);
+      tryCompare(homeLoaderOf(page), "riseOffset", 0);
+    }
+    return {
+      "page": page,
+      "states": states
+    };
+  }
+
+  // One real tab, its leaf's `page` the page's own state, and a coming-soon one
+  function makeTwoTabs(state, marked) {
+    const page = createTemporaryObject(tabbedComp, root, {
+      "page": state,
+      "tabs": [tab("mine", "My widgets", state, toolsHomeComp, tabDetailComp, marked === true), tab("community", "Community", null)]
+    });
+    root.made.push(page);
+    return page;
+  }
+
+  function toolbarItems(home) {
+    return [harness.findAll(home, it => it.placeholderText === "Find")[0], harness.findAll(home, it => it.options !== undefined && it.picked !== undefined)[0], harness.findAll(home, it => it.text === "Bar" && it.toggled !== undefined)[0], harness.findAll(home, it => it.text === "New" && it.kind === "primary")[0], harness.findAll(home, it => it.tooltipText === "Help")[0]];
+  }
+
+  function tabBarOf(page) {
+    return harness.findAll(page, it => it.tabOptions !== undefined)[0];
+  }
+
+  function homeLoaderOf(page) {
+    return harness.findAll(page, it => it.riseOffset !== undefined && it.rise === true)[0];
+  }
+
+  function optionNamed(bar, text) {
+    return harness.findAll(bar, it => it.checked !== undefined && it.marked !== undefined && it.text === text)[0];
+  }
+
   function make(state) {
     const page = createTemporaryObject(pageComp, root, {
-      "page": state
+      "page": state,
+      "tabs": [tab("mine", "", state, homeComp, tabDetailComp)]
     });
     root.made.push(page);
     return page;
@@ -189,5 +400,325 @@ TestCase {
     compare(harness.findAll(detail, it => it.objectName === "headerRule")[0].visible, false);
     const card = createTemporaryObject(cardComp, root);
     compare(harness.findAll(card, it => it.objectName === "headerRule")[0].visible, true);
+  }
+
+  function test_only_the_shown_tabs_home_is_built_and_the_bar_stays() {
+    const made = makeTabbed();
+    const page = made.page;
+    const bar = tabBarOf(page);
+    verify(bar !== undefined);
+    compare(page.home.objectName, "home");
+    compare(harness.findAll(page, it => it.objectName === "homeA2").length, 0);
+    const at = bar.mapToItem(null, 0, 0);
+    // The frame a switch draws first: the bar is there, in its place
+    const drawn = id => {
+      made.states.page.selectHomeTab(id);
+      verify(waitForPolish(page.Window.window));
+      verify(bar.visible, "the bar shows after the switch to " + id);
+      compare(bar.mapToItem(null, 0, 0).x, at.x);
+      compare(bar.mapToItem(null, 0, 0).y, at.y);
+    };
+    drawn("a/2");
+    drawn("b/2");
+    drawn("a/1");
+    tryVerify(() => page.home?.objectName === "home");
+    mouseClick(optionNamed(bar, "A2"));
+    tryVerify(() => page.home?.objectName === "homeA2");
+    waitForRendering(page);
+    compare(tabBarOf(page), bar);
+    compare(bar.parent, page);
+    compare(bar.mapToItem(null, 0, 0).x, at.x);
+    compare(bar.mapToItem(null, 0, 0).y, at.y);
+    wait(Appearance.animNormal + 50);
+    compare(bar.mapToItem(null, 0, 0).x, at.x);
+    compare(bar.mapToItem(null, 0, 0).y, at.y);
+    compare(homeLoaderOf(page).opacity, 1);
+    compare(homeLoaderOf(page).riseOffset, 0);
+    // To the coming-soon tab and back: the same
+    mouseClick(optionNamed(bar, "B2"));
+    tryCompare(page, "home", null);
+    verify(harness.findAll(page, it => it.objectName === "home" || it.objectName === "homeA2").length === 0);
+    compare(bar.mapToItem(null, 0, 0).x, at.x);
+    compare(bar.mapToItem(null, 0, 0).y, at.y);
+    compare(homeLoaderOf(page).opacity, 1);
+    compare(homeLoaderOf(page).riseOffset, 0);
+    made.states.page.selectHomeTab("a/1");
+    tryVerify(() => page.home !== null && bar.visible && bar.mapToItem(null, 0, 0).y === at.y);
+  }
+
+  function test_a_group_label_goes_to_the_last_option_shown_in_it() {
+    const made = makeTabbed();
+    const page = made.page;
+    const state = made.states.page;
+    state.selectHomeTab("b/1");
+    state.selectHomeTab("a/2");
+    tryVerify(() => page.home?.objectName === "homeA2");
+    const label = harness.findAll(tabBarOf(page), it => it.text === "Group B" && it.truncated !== undefined)[0];
+    verify(label !== undefined);
+    tryVerify(() => tabBarOf(page).visible);
+    const cell = label.parent.parent;
+    mouseClick(cell, cell.width / 2, cell.height / 2);
+    compare(state.homeTab, "b");
+    tryVerify(() => page.home?.objectName === "homeB1");
+    state.selectHomeTab("a/1");
+    state.selectHomeTab("b");
+    tryVerify(() => page.home?.objectName === "homeB1");
+  }
+
+  function test_a_group_never_shown_goes_to_its_first_option() {
+    const made = makeTabbed();
+    made.states.page.selectHomeTab("b");
+    tryVerify(() => made.page.home?.objectName === "homeB1");
+  }
+
+  function test_a_coming_soon_tab_shows_the_bar_and_the_note_only() {
+    const made = makeTabbed("a1");
+    const page = made.page;
+    made.states.page.selectHomeTab("soon");
+    tryCompare(page, "home", null);
+    tryVerify(() => harness.texts(page).map(it => it.text).includes("Coming soon"));
+    const texts = harness.texts(page, true).map(it => it.text);
+    verify(texts.includes("Soon") && texts.includes("A1"));
+    verify(harness.findAll(page, it => it.objectName === "home" || (it.save !== undefined && it.reset !== undefined && it.visible)).length === 0, "no Save and Discard");
+    for (const text of texts)
+      verify(["Coming soon", "Soon", "Group A", "Group B", "A1", "A2", "B1", "B2"].includes(text), "unexpected text: " + text);
+    verify(tabBarOf(page).visible);
+    const note = harness.findAll(page, it => it.visible && it.anchors?.centerIn !== undefined && it.anchors.centerIn !== null && harness.texts(it).some(t => t.text === "Coming soon"))[0];
+    verify(note !== undefined, "the note is found");
+    const centre = note.mapToItem(null, note.width / 2, note.height / 2);
+    const bar = tabBarOf(page);
+    const bodyTop = bar.mapToItem(null, 0, bar.height).y + Style.cardGap;
+    const bodyBottom = page.mapToItem(null, 0, page.height).y;
+    verify(Math.abs(centre.x - page.mapToItem(null, page.width / 2, 0).x) <= 1, "centred across");
+    verify(Math.abs(centre.y - (bodyTop + bodyBottom) / 2) <= 1, "centred down");
+    verify(note.mapToItem(null, 0, 0).y >= bar.mapToItem(null, 0, bar.height).y, "below the bar");
+  }
+
+  function test_back_on_a_tab_its_toolbar_is_where_it_was() {
+    const state = createTemporaryObject(stateComp, root);
+    const page = makeTwoTabs(state);
+    tryVerify(() => tabBarOf(page).visible);
+    tryCompare(homeLoaderOf(page), "riseOffset", 0);
+    const bar = tabBarOf(page);
+    const items = toolbarItems(page.home);
+    for (const item of items)
+      verify(item !== undefined);
+    const at = items.map(item => item.mapToItem(null, 0, 0));
+    state.selectHomeTab("community");
+    tryCompare(page, "home", null);
+    state.selectHomeTab("mine");
+    tryVerify(() => page.home !== null && bar.visible);
+    tryCompare(homeLoaderOf(page), "riseOffset", 0);
+    waitForRendering(page);
+    const back = toolbarItems(page.home).map(item => item.mapToItem(null, 0, 0));
+    for (let i = 0; i < at.length; i++) {
+      compare(back[i].x, at[i].x);
+      compare(back[i].y, at[i].y);
+    }
+    compare(page.home.leadSize, Qt.size(bar.implicitWidth, bar.implicitHeight));
+  }
+
+  function test_a_page_made_on_a_state_showing_a_tab_shows_that_tab() {
+    const state = createTemporaryObject(stateComp, root);
+    state.selectHomeTab("community");
+    const first = makeTwoTabs(state);
+    tryVerify(() => harness.texts(first).map(it => it.text).includes("Coming soon"));
+    tryVerify(() => tabBarOf(first).visible);
+    compare(first.home, null);
+    compare(tabBarOf(first).currentIndex, 1);
+    first.destroy();
+    root.made = root.made.filter(it => it !== first);
+    wait(0);
+    state.selectHomeTab("mine");
+    const second = makeTwoTabs(state);
+    tryVerify(() => second.home !== null);
+    tryVerify(() => tabBarOf(second).visible);
+    compare(tabBarOf(second).currentIndex, 0);
+  }
+
+  function test_a_tab_picked_and_opened_from_the_coming_soon_tab_shows_the_detail() {
+    const state = createTemporaryObject(stateComp, root);
+    const page = makeTwoTabs(state);
+    tryVerify(() => tabBarOf(page).visible);
+    state.selectHomeTab("community");
+    tryCompare(page, "home", null);
+    tryVerify(() => harness.texts(page).map(it => it.text).includes("Coming soon"));
+    state.selectHomeTab("mine");
+    state.openDetail("a", null);
+    tryVerify(() => page.detail !== null);
+    tryCompare(page.detail, "shown", true);
+    tryCompare(page, "home", null);
+    compare(tabBarOf(page).visible, false);
+    tryVerify(() => !harness.texts(page).map(it => it.text).includes("Coming soon"));
+  }
+
+  function test_a_marked_tab_shows_its_dot_while_another_shows() {
+    const state = createTemporaryObject(stateComp, root);
+    const page = makeTwoTabs(state, true);
+    state.selectHomeTab("community");
+    tryCompare(page, "home", null);
+    tryVerify(() => tabBarOf(page).visible);
+    const bar = tabBarOf(page);
+    compare(optionNamed(bar, "My widgets").marked, true);
+    compare(optionNamed(bar, "Community").marked, false);
+    page.tabs = [tab("mine", "My widgets", state, toolsHomeComp, tabDetailComp, false), tab("community", "Community", null)];
+    tryCompare(optionNamed(bar, "My widgets"), "marked", false);
+  }
+
+  function test_a_tile_to_detail_and_back_in_one_tab_leaves_the_other_alone() {
+    const made = makeTabbed();
+    const page = made.page;
+    made.states.page.selectHomeTab("a/2");
+    tryVerify(() => page.home?.objectName === "homeA2");
+    made.states.a2.openDetail("a", page.home.rectOf("a"));
+    tryCompare(page, "home", null);
+    compare(made.states.a1.detailShown, false);
+    page.detail.backRequested();
+    tryVerify(() => page.home !== null);
+    tryCompare(made.states.a2, "detailShown", false);
+    compare(made.states.a1.detailShown, false);
+  }
+
+  function test_a_tab_selected_with_its_detail_open_shows_it_with_no_home() {
+    const made = makeTabbed();
+    const page = made.page;
+    made.states.a2.openDetail("a", null);
+    made.states.page.selectHomeTab("a/2");
+    tryCompare(page, "home", null);
+    tryVerify(() => page.detail !== null);
+    tryCompare(page.detail, "shown", true);
+    compare(tabBarOf(page).visible, false);
+  }
+
+  function test_a_marked_flip_during_back_keeps_the_detail_shrinking() {
+    const made = makeTabbed();
+    const page = made.page;
+    made.states.a1.openDetail("a", page.home.rectOf("a"));
+    tryCompare(page, "home", null);
+    page.detail.backRequested();
+    tryVerify(() => page.home !== null);
+    page.tabs = page.tabs.map(tab => tab.id === "a" ? Object.assign({}, tab, {
+        "options": tab.options.map((option, i) => i === 0 ? Object.assign({}, option, {
+            "marked": true
+          }) : option)
+      }) : tab);
+    verify(page.home !== null, "the flip leaves Back's home built");
+    verify(page.detail !== null);
+    tryCompare(made.states.a1, "detailShown", false);
+    tryCompare(page, "detail", null);
+  }
+
+  function test_the_bar_enters_with_the_home_on_first_build_and_after_back() {
+    const made = makeTabbed(undefined, true);
+    const page = made.page;
+    const bar = tabBarOf(page);
+    const loader = homeLoaderOf(page);
+    const samples = [];
+    const sample = () => bar.visible && samples.push({
+        "opacity": loader.opacity,
+        "rise": loader.riseOffset,
+        "barOpacity": bar.opacity,
+        "offset": bar.mapToItem(null, 0, 0).y - loader.item.mapToItem(null, loader.item.leadRect.x, loader.item.leadRect.y).y
+      });
+    // Right after the build: the first build is rising
+    sample();
+    for (let i = 0; i < 40 && loader.riseOffset !== 0; i++) {
+      wait(16);
+      sample();
+    }
+    sample();
+    verify(samples.filter(s => s.rise > 0).length >= 2);
+    compare(loader.riseOffset, 0);
+    for (const s of samples) {
+      compare(s.barOpacity, s.opacity);
+      compare(s.offset, samples[0].offset);
+    }
+    // After a tile -> detail -> Back
+    made.states.a1.openDetail("a", page.home.rectOf("a"));
+    tryCompare(page, "home", null);
+    page.detail.backRequested();
+    tryVerify(() => page.home !== null);
+    const again = [];
+    const resample = () => bar.visible && again.push({
+        "opacity": loader.opacity,
+        "rise": loader.riseOffset,
+        "barOpacity": bar.opacity,
+        "offset": bar.mapToItem(null, 0, 0).y - loader.item.mapToItem(null, loader.item.leadRect.x, loader.item.leadRect.y).y
+      });
+    resample();
+    for (let i = 0; i < 40 && loader.riseOffset !== 0; i++) {
+      wait(16);
+      resample();
+    }
+    resample();
+    compare(loader.riseOffset, 0);
+    verify(again.filter(s => s.rise > 0).length >= 2);
+    for (const s of again) {
+      compare(s.barOpacity, s.opacity);
+      compare(s.offset, samples[0].offset);
+    }
+  }
+
+  function test_the_bars_bottom_row_shares_the_searchs_centre() {
+    const made = makeTabbed();
+    const page = made.page;
+    const bar = tabBarOf(page);
+    const option = optionNamed(bar, "A1");
+    const search = harness.findAll(page.home, it => it.activeFocusOnTab === true && it.placeholderText !== undefined)[0];
+    verify(search !== undefined);
+    const optionMid = option.mapToItem(null, 0, option.height / 2).y;
+    const searchMid = search.mapToItem(null, 0, search.height / 2).y;
+    verify(Math.abs(optionMid - searchMid) <= 1, optionMid + " vs " + searchMid);
+  }
+
+  function test_a_click_on_an_option_selects_it_and_no_home_item_takes_it() {
+    const made = makeTabbed();
+    const bar = tabBarOf(made.page);
+    wait(Appearance.animNormal + 50);
+    mouseClick(optionNamed(bar, "A2"));
+    compare(made.states.page.homeTab, "a/2");
+  }
+
+  function test_one_tab_shows_no_bar_and_no_lead() {
+    const state = createTemporaryObject(stateComp, root);
+    const page = make(state);
+    compare(tabBarOf(page).visible, false);
+    compare(page.home.leadSize, Qt.size(0, 0));
+    compare(page.home.leadRect, Qt.rect(0, 0, 0, 0));
+  }
+
+  function test_tab_reaches_the_bars_current_option_before_the_search() {
+    const made = makeTabbed();
+    const page = made.page;
+    const option = optionNamed(tabBarOf(page), "A1");
+    const search = harness.findAll(page.home, it => it.activeFocusOnTab === true && it.placeholderText !== undefined)[0];
+    verify(option !== undefined && search !== undefined);
+    let optionAt = -1;
+    let searchAt = -1;
+    let it = page;
+    for (let i = 0; i < 100 && (optionAt < 0 || searchAt < 0); i++) {
+      it = it.nextItemInFocusChain(true);
+      if (it === option && optionAt < 0)
+        optionAt = i;
+      if (it === search && searchAt < 0)
+        searchAt = i;
+    }
+    verify(optionAt >= 0 && searchAt >= 0, "both are in the chain: " + optionAt + ", " + searchAt);
+    verify(optionAt < searchAt, "the option " + optionAt + " before the search " + searchAt);
+  }
+
+  function test_one_tab_with_sections_shows_the_jump_strip_and_no_bar() {
+    const state = createTemporaryObject(stateComp, root);
+    const page = createTemporaryObject(pageComp, root, {
+      "page": state,
+      "tabs": [tab("mine", "", state, sectionsHomeComp, tabDetailComp)]
+    });
+    root.made.push(page);
+    tryVerify(() => page.home !== null);
+    const strip = harness.findAll(page.home, it => it.items !== undefined && it.jumpRequested !== undefined)[0];
+    verify(strip !== undefined);
+    tryVerify(() => strip.visible);
+    compare(tabBarOf(page).visible, false);
+    compare(page.home.leadSize, Qt.size(0, 0));
   }
 }
