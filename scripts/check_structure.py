@@ -1046,6 +1046,14 @@ def main():
         if not (ROOT / target).exists():
             errors.append(f"schema {key} {name!r} has no {target}")
 
+    # A hand-built category's detail is a body view: x-categories `detail`
+    # names views/<detail>/<detail>.qml (loaded by URL, so a typo only shows
+    # in the log)
+    for category in schema.get("x-categories", []):
+        detail = category.get("detail")
+        if detail and not (ROOT / f"qml/components/views/{detail}/{detail}.qml").exists():
+            errors.append(f"schema x-categories detail {detail!r} has no qml/components/views/{detail}/{detail}.qml")
+
     # Every capability the schema gates on (`/$supports.<key>`, x-needs) is
     # one a compositor backend or the facade declares (its `supports`
     # keys, SwayManager's _fxCapabilities): one no backend declares greys

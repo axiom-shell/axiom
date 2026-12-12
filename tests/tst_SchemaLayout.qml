@@ -1533,7 +1533,8 @@ TestCase {
         {
           "name": "B",
           "icon": "star",
-          "summary": ["Two.f"]
+          "summary": ["Two.f"],
+          "detail": "Own"
         },
         {
           "name": "Empty"
@@ -1578,6 +1579,9 @@ TestCase {
     compare(categories[0].icon, "star");
     compare(categories[0].summary, ["Two.f"]);
     compare(categories[1].summary, [], "none declared");
+    compare(categories[0].detail, "Own", "a declared detail is carried");
+    compare(categories[1].detail, "", "none declared");
+    compare(categories[2].detail, "", "a category no x-categories entry declares");
     compare(categories[0].sections, ["Two"]);
     compare(categories[0].links, ["Themes"]);
     compare(categories[1].cards, [
@@ -1643,6 +1647,41 @@ TestCase {
     compare(SchemaLayout.categoryGroups(schema, on[0]).map(group => [group.kind, group.title]), [["rows", "Extra"], ["card", "Dev tree"], ["card", "Dev"]]);
     compare(SchemaLayout.categories(schema, key => false), []);
     compare(SchemaLayout.categories(schema).map(c => c.name), ["Dev"]);
+  }
+
+  // A category with a `showIf` on a `$supports` key and its section are left
+  // out while the capability is false and kept while true: the one gate
+  function test_categories_show_if_supports() {
+    const schema = {
+      "x-categories": [
+        {
+          "name": "Own",
+          "icon": "monitor",
+          "detail": "Own",
+          "showIf": {
+            "/$supports.x": true
+          }
+        }
+      ],
+      "properties": {
+        "Own": {
+          "type": "object",
+          "x-category": "Own",
+          "properties": {
+            "f": {
+              "type": "string",
+              "default": ""
+            }
+          }
+        }
+      }
+    };
+    const withSupport = on => key => key === "/$supports.x" ? on : undefined;
+    compare(SchemaLayout.categories(schema, withSupport(false)), []);
+    const on = SchemaLayout.categories(schema, withSupport(true));
+    compare(on.map(c => c.name), ["Own"]);
+    compare(on[0].sections, ["Own"]);
+    compare(on[0].detail, "Own");
   }
 
   // A marking translator, as I18n.tr fills `{n}` from its arguments
@@ -2069,6 +2108,9 @@ TestCase {
       const parts = link.split(":");
       // Layouts:<what it edits>, Layouts:bar:<a bar's own setting>, Layouts:widgets[:{value}]
       const inside = parts[0] === "Layouts" ? ["lockscreen", "greeter", "desktop", "bar", "widgets"].includes(parts[1]) && (parts[1] !== "bar" || parts[2] === undefined || schema.definitions.Bar.properties[parts[2]] !== undefined) && (parts[1] !== "widgets" || parts[2] === undefined || parts[2] === "{value}") : false;
+      // Settings:<detail> (Settings at a hand-built category)
+      if (parts[0] === "Settings")
+        return parts.length === 2 && schema["x-categories"].some(c => c.detail === parts[1]);
       return (parts[0] === "Layouts" || views.includes(parts[0])) && (parts.length === 1 || inside);
     };
     const bad = [];
@@ -2091,6 +2133,21 @@ TestCase {
       if (!pageOk(link))
         bad.push(`x-tools ${link}`);
     compare(bad, []);
+  }
+
+  // Monitors is a Settings category for a compositor that can arrange
+  // monitors: its hand-built body in place of the cards, the notification
+  // switch locating there, its row the key path Monitors.takeJump joins
+  function test_real_schema_monitors_category() {
+    const supported = on => key => key === "/$supports.monitors" ? on : false;
+    const category = SchemaLayout.categories(schema, supported(true)).find(c => c.name === "Monitors");
+    compare(category?.detail, "Monitors");
+    compare(category?.sections, ["Monitors"]);
+    const found = SchemaLayout.locate(schema, "Monitors.notify", supported(true));
+    compare(found?.category, "Monitors");
+    compare(found?.row, ["Monitors", "notify"]);
+    compare(SchemaLayout.categories(schema, supported(false)).find(c => c.name === "Monitors"), undefined);
+    compare(SchemaLayout.locate(schema, "Monitors.notify", supported(false)), null);
   }
 
   // A surface's sizing (a menu's, the desktop's, the lock and login screens')

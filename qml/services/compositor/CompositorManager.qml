@@ -90,7 +90,7 @@ Singleton {
   //     Input and Session settings, CompositorConfigManager, the onboarding's
   //     setup page
   //   `keybinds`: the Keybinds page (`x-needs`), KeybindManager
-  //   `monitors`: the Monitors page, MonitorManager
+  //   `monitors`: Settings › Monitors, MonitorManager
   //   `switcher`: Alt+Tab driven by compositor keys (WindowSwitcherManager)
   //   `switcherRelease`: the compositor reports letting go of the switcher's
   //     modifier itself (Hyprland's submap), and leaveSwitcher() lets the keys
@@ -618,7 +618,7 @@ Singleton {
     root.backend?.exitSession();
   }
 
-  // -- Outputs (the Monitors page) --
+  // -- Outputs (Settings › Monitors) --
 
   // Calls back with every output in detail, disabled ones too ({ name,
   // description, width, height, refreshRate, x, y, scale, transform,

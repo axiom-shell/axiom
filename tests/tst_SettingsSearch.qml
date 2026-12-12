@@ -136,6 +136,17 @@ TestCase {
     compare(keys(SettingsSearch.filter(index, "", {}, true)), []);
   }
 
+  function test_listed_section() {
+    compare(SettingsSearch.listedSection({
+      "section": "Clock",
+      "title": "Clock"
+    }), "");
+    compare(SettingsSearch.listedSection({
+      "section": "Bar",
+      "title": "Clock"
+    }), "Bar");
+  }
+
   function test_empty() {
     const index = SettingsSearch.index(groups, tr);
     compare(SettingsSearch.filter(index, "zzz", {}, false), []);

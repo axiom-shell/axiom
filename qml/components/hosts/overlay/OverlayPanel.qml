@@ -118,8 +118,14 @@ ReservedAreaWindow {
   }
 
   // Opens on a page by view type (e.g. "Themes"); a page
-  // that's in a window of its own is gone to there instead
+  // that's in a window of its own is gone to there instead. A key that names
+  // no page but holds ":" is a page link ("Settings:Monitors"), opened as a
+  // stored reference opens it
   function openPage(type) {
+    if (OverlayConfig.typeOfPage(type) === "" && type.includes(":")) {
+      OverlayManager.openPageLink(type);
+      return;
+    }
     if (PageWindowManager.opened(type))
       return;
     root.open();
@@ -178,6 +184,13 @@ ReservedAreaWindow {
       if (type === "CustomWidgets" && OverlayConfig.typeOfPage(type) === "") {
         OverlayManager.layoutsPage.selectHomeTab("widgets/mine");
         root.openPage(OverlayConfig.layoutsPage.type);
+        return;
+      }
+      // The retired Monitors overlay page's entry point, kept for scripts: it
+      // opens Settings › Monitors (a Custom page named "Monitors" still opens
+      // as itself)
+      if (type === "Monitors" && OverlayConfig.typeOfPage(type) === "") {
+        OverlayManager.openPageLink("Settings:Monitors");
         return;
       }
       root.openPage(type);

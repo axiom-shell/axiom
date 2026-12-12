@@ -300,6 +300,14 @@ QtObject {
         "icon": "tune"
       } : null;
     }
+    if (parts[0] === "Settings") {
+      const category = SettingsManager.categories.find(c => c.detail !== "" && c.detail === parts[1]);
+      return category ? {
+        "label": category.name,
+        "icon": category.icon,
+        "category": category.name
+      } : null;
+    }
     return parts[0] === "Layouts" ? root._linkTargets[parts[1] ?? ""] ?? null : null;
   }
 
@@ -313,8 +321,16 @@ QtObject {
       if (target === "greeter" && !root.greeterEditable)
         return false;
     }
+    if (link.includes(":") && link.split(":")[0] === "Settings" && !root._linkTarget(link))
+      return false;
     return OverlayConfig.hasPage(link.split(":")[0]);
   }
+
+  // The label of each shown hand-built category's page link, by link
+  readonly property var detailLinkLabels: SettingsManager.detailLinks.reduce((labels, link) => {
+    labels[link] = root.pageLinkLabel(link);
+    return labels;
+  }, {})
 
   function pageLinkLabel(link) {
     const target = root._linkTarget(link);
@@ -344,8 +360,23 @@ QtObject {
   // Follows a page link from the current page (the navigator offers the
   // way back), showing what it edits first
   function followPageLink(link) {
+    root._openPageLink(link, true);
+  }
+
+  // Opens a page link as a stored reference opens it (a bind, a hot corner,
+  // a bar Button): no way back
+  function openPageLink(link) {
+    root._openPageLink(link, false);
+  }
+
+  function _openPageLink(link, follow) {
     const page = link.split(":")[0];
     const target = link.split(":")[1] ?? "";
+    const settings = page === "Settings" ? root._linkTarget(link) : null;
+    if (settings) {
+      SettingsManager.openCategory(settings.category, follow);
+      return;
+    }
     if (page === "Layouts" && target === "bar") {
       root.loadLayouts();
       BarManager.showBarField(link.split(":")[2] ?? "");
@@ -365,7 +396,10 @@ QtObject {
       root.layoutsPage.selectHomeTab(root._linkTargets[target]?.tab ?? "layouts/mine");
       root.layoutsPage.openDetail(target, null);
     }
-    ShellManager.followLink(link.split(":")[0]);
+    if (follow)
+      ShellManager.followLink(page);
+    else
+      ShellManager.openOverlayPage(page);
   }
 
   // The menus, keeping the one selected before

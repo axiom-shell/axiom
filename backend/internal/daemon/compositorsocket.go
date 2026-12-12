@@ -33,7 +33,7 @@ func (d *Daemon) compositorSocketMethods(reg *rpc.Registry) {
 }
 
 // outputHandlers is outputs.apply: monitor rules (MonitorRule) set now on
-// the compositor running (ipc.Detect), as the Monitors page's Apply and
+// the compositor running (ipc.Detect), as Settings › Monitors' Apply and
 // the greeter's saved profile do. details are the outputs connected
 // (CompositorManager.withOutputDetails), which a rule naming its output or
 // mirror by description is resolved in. revert marks rules that picture

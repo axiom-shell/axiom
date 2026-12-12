@@ -406,7 +406,7 @@ Singleton {
     SwayIpcManager.dispatch("exit");
   }
 
-  // -- Outputs (the Monitors page) --
+  // -- Outputs (Settings › Monitors) --
 
   // Calls back with every output in detail, disabled ones too
   // (SwayState.outputDetails), or null

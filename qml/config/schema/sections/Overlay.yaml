@@ -131,6 +131,5 @@ properties:
       - {id: keybinds, type: Keybinds}
       - {id: windowRules, type: WindowRules}
       - {id: themes, type: Themes}
-      - {id: monitors, type: Monitors}
       - {id: calendarPage, type: CalendarPage}
     items: {$ref: '#/definitions/OverlayView'}

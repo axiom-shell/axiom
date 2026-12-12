@@ -395,6 +395,8 @@ var all = []Step{
 	{Version: 121, Run: v121},
 	// v122: the Custom widgets page went (custom widgets are edited in Layouts › Widgets): its item is dropped, references to it open Layouts (v122.go)
 	{Version: 122, Run: v122},
+	// v123: the Monitors page went (monitors are arranged in Settings › Monitors): its item is dropped, references to it open Settings › Monitors (v123.go)
+	{Version: 123, Run: v123},
 }
 
 // object is the object at path in cfg, nil when any part isn't one.

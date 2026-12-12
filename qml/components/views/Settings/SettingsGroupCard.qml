@@ -49,7 +49,7 @@ FoldingCard {
 
   title: I18n.tr(root.group.title)
   description: root.group.description === "" ? "" : I18n.tr(root.group.description)
-  section: root.showSection && root.group.section !== root.group.title ? I18n.tr(root.group.section) : ""
+  section: root.showSection ? I18n.tr(SettingsSearch.listedSection(root.group)) : ""
   foldable: !root.showSection
   collapsed: !root.showSection && SettingsManager.isCollapsed(root.group.key)
   // The `x-intro`'s own status, when it has one (read, not worked out here)

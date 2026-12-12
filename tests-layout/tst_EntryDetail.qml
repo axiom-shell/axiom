@@ -138,6 +138,18 @@ TestCase {
     verify(find(detail, it => it.text === "widgets" && it.tone === "accent"), "the icon");
   }
 
+  // Save shows only while dirty; its label is `saveLabel`, "Save" unset
+  function test_save_label_reaches_the_header_button() {
+    const detail = make({
+      "dirty": true,
+      "canSave": true
+    });
+    verify(find(detail, it => it.text === "Save"), "the default label");
+    detail.saveLabel = "Apply";
+    verify(find(detail, it => it.text === "Apply"), "the set label");
+    verify(!find(detail, it => it.text === "Save"), "no Save left");
+  }
+
   function test_the_switcher_lists_siblings_and_a_pick_asks_to_open() {
     const detail = make();
     const switcher = find(detail, it => it.iconText === "arrow_drop_down");

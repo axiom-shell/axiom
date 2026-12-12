@@ -7,6 +7,7 @@ import qs.services.compositor
 import qs.services.ui
 import qs.components.methods
 import qs.components.reusable
+import qs.components.forms
 import qs.components.views.base
 
 // The body of Settings' detail (SettingsDetail hosts it, which gives the
@@ -27,9 +28,11 @@ import qs.components.views.base
 // old ones stay up meanwhile. What each card and row is found by (title,
 // description, section and key, in English and translated) is lowercased once
 // on entering search (`_searchIndex`, SettingsSearch.index), and each query
-// only filters it. Each category keeps where it was scrolled to (ScrollMemory,
-// `scrollKey` "Settings/<category>"), across category switches and the
-// overlay closing; search and the changed list start at the top.
+// only filters it. A hit of a hand-built category shows as a card of links
+// to its rows (`linksCard`), saved in its body. Each category keeps where it
+// was scrolled to (ScrollMemory, `scrollKey` "Settings/<category>"), across
+// category switches and the overlay closing; search and the changed list
+// start at the top.
 // A card link's jump (SettingsManager.jumpTo) is made by `_takeJump` once the
 // card is laid out: at once, after the unfold animation, or when its block
 // settles and its card and rows are built (SettingsGroupCard.rowsPending;
@@ -385,13 +388,17 @@ ColumnLayout {
                     "foldKey": card.modelData.key
                   } : {}));
                 else
-                  card.sourceComponent = rowsCard;
+                  card.sourceComponent = card.showsLinks ? linksCard : rowsCard;
                 columns.setHeight(card.index, card.implicitHeight);
               }
               Component.onDestruction: {
                 if (root._cards[card.modelData.key] === card)
                   delete root._cards[card.modelData.key];
               }
+
+              // A search hit of a hand-built category (its rows save in its
+              // body): links to the rows, not rows to edit
+              readonly property bool showsLinks: root.listing && (SettingsManager.categories.find(c => c.name === card.modelData.category)?.detail ?? "") !== ""
 
               // Its block's columns are still settling, or it or its rows
               // aren't built yet: a jump to it waits, or it would scroll to
@@ -416,6 +423,22 @@ ColumnLayout {
               FlashOutline {
                 id: outline
                 anchors.fill: parent
+              }
+
+              Component {
+                id: linksCard
+                PageCard {
+                  title: I18n.tr(card.modelData.title)
+                  description: card.modelData.description === "" ? "" : I18n.tr(card.modelData.description)
+                  section: I18n.tr(SettingsSearch.listedSection(card.modelData))
+
+                  FieldLinks {
+                    Layout.fillWidth: true
+                    links: card.modelData.rows.filter(row => row.kind !== "group").map(row => ({
+                          "setting": row.path.join(".")
+                        }))
+                  }
+                }
               }
 
               Component {
