@@ -186,11 +186,11 @@ ReservedAreaWindow {
         root.openPage(OverlayConfig.layoutsPage.type);
         return;
       }
-      // The retired Monitors overlay page's entry point, kept for scripts: it
-      // opens Settings › Monitors (a Custom page named "Monitors" still opens
-      // as itself)
-      if (type === "Monitors" && OverlayConfig.typeOfPage(type) === "") {
-        OverlayManager.openPageLink("Settings:Monitors");
+      // The retired Monitors and Window rules overlay pages' entry point, kept
+      // for scripts: it opens Settings › Monitors or Settings › Window rules (a
+      // Custom page named so still opens as itself)
+      if (["Monitors", "WindowRules"].includes(type) && OverlayConfig.typeOfPage(type) === "") {
+        OverlayManager.openPageLink("Settings:" + type);
         return;
       }
       root.openPage(type);
