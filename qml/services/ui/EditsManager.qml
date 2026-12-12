@@ -6,8 +6,8 @@ import qs.services.apps
 import qs.components.methods
 import qs.config
 
-// The editors' unsaved edits, by overlay page: which pages hold a dirty
-// draft (the navigator's dots and the unsaved-changes strip), and saving
+// The editors' unsaved edits, by draft, shown on the page that holds it
+// (pageOf): which pages hold a dirty draft (the navigator's dots and the unsaved-changes strip), and saving
 // or discarding them all at once. Drafts survive leaving a page or closing
 // the overlay, so this reminds rather than blocks.
 //
@@ -27,7 +27,8 @@ import qs.config
 QtObject {
   id: root
 
-  // View types with unsaved edits
+  // Drafts with unsaved edits, by name (a page's type; a hand-built Settings
+  // category's draft is named as its `detail`, which shows on Settings, pageOf)
   readonly property var unsaved: [
     {
       "type": "Settings",
@@ -230,8 +231,14 @@ QtObject {
       }
   }
 
+  // The page a draft's dot shows on: a hand-built Settings category's draft
+  // (named as its `detail`) shows on Settings, any other on its own page
+  function pageOf(draft) {
+    return SettingsManager.categories.some(c => c.detail === draft) ? "Settings" : draft;
+  }
+
   function isUnsaved(type) {
-    return root.unsaved.includes(type);
+    return root.unsaved.some(draft => root.pageOf(draft) === type);
   }
 
   // Each save merges onto the latest config, so they don't undo each other.
