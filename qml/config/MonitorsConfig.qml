@@ -3,7 +3,7 @@ import QtQuick
 import qs.services.core
 
 // Reader for the Monitors section: the monitor profiles ({ id, name,
-// outputs: [MonitorRule] }), edited on the Monitors page (MonitorManager) and
+// outputs: [MonitorRule] }), edited in Settings › Monitors (MonitorManager) and
 // applied on each hotplug by the daemon
 QtObject {
   id: root

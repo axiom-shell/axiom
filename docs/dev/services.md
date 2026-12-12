@@ -16,7 +16,7 @@ This doc holds what spans services: the one catalogue of actions, which monitor 
 
 ### Targeting
 - Every surface placed on monitors has a `screen`: a `ScreenTarget`, `{ mode, names }`. `General.screen` is the default the others inherit, and `ShellManager.modeFor(target)` resolves `inherit`. Surfaces are built on `General.screensFor(target)`.
-- `General.primaryMonitor` is the configured monitor while it is connected, else (unset or unplugged) the first screen: surfaces, targets, the lock screen's wallpaper and a strip on the primary monitor use it, and the daemon falls back the same way. `General.configuredPrimary` is the configured one even while unplugged (unset: the first screen): what the Monitors page marks, what orders the workspace blocks (so an unplug doesn't move a block) and what decides whether a wallpaper set is also the fallback one.
+- `General.primaryMonitor` is the configured monitor while it is connected, else (unset or unplugged) the first screen: surfaces, targets, the lock screen's wallpaper and a strip on the primary monitor use it, and the daemon falls back the same way. `General.configuredPrimary` is the configured one even while unplugged (unset: the first screen): what Settings › Monitors marks, what orders the workspace blocks (so an unplug doesn't move a block) and what decides whether a wallpaper set is also the fallback one.
 
 ### Notifications
 - A notification's `key` is held by one entry at a time: a newer one with it replaces the entry (and closes its toast) instead of piling up.

@@ -346,11 +346,11 @@ QtObject {
     return raw.filter(w => w.workspace_id === win.workspace_id && w.layout?.pos_in_scrolling_layout?.[0] === place[0] && w.layout.pos_in_scrolling_layout[1] < place[1]).reduce((top, w) => top + (w.layout.tile_size?.[1] ?? 0) + gap, gap);
   }
 
-  // niri's transforms, in Wayland's order (0-7, the Monitors page's)
+  // niri's transforms, in Wayland's order (0-7, as Settings › Monitors shows them)
   readonly property var transforms: ["Normal", "_90", "_180", "_270", "Flipped", "Flipped90", "Flipped180", "Flipped270"]
 
   // Every output of an Outputs reply in detail, disabled ones too (the
-  // Monitors page's shape: CompositorManager.withOutputDetails)
+  // shape Settings › Monitors uses: CompositorManager.withOutputDetails)
   function outputDetails(reply) {
     const list = [];
     for (const name in reply ?? {}) {
