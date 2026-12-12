@@ -8,8 +8,10 @@ import qs.components.reusable
 // Custom widgets page, Module tab: the layers being edited. SegmentTabs of
 // "Base" and a tab per screen (the first whose condition holds is drawn over
 // the base; a bookmark marks one with a sample kept; right-click for its
-// menu), then "+", which adds a blank screen and selects it at once.
-RowLayout {
+// menu), then "+", which adds a blank screen and selects it at once. One
+// line that scrolls sideways in its own space: in its host's row it is the
+// only part that shrinks.
+Flickable {
   id: root
 
   // The selected definition's screens
@@ -20,13 +22,20 @@ RowLayout {
 
   readonly property var editor: CustomWidgetsManager.editor
 
+  implicitHeight: tabs.implicitHeight
+  contentWidth: tabs.implicitWidth
+  contentHeight: tabs.implicitHeight
+  flickableDirection: Flickable.HorizontalFlick
+  boundsBehavior: Flickable.StopAtBounds
+  clip: true
   Layout.fillWidth: true
-  spacing: Widget.spacing
+  Layout.minimumWidth: 0
+  Layout.preferredWidth: root.contentWidth
+  Layout.maximumWidth: root.contentWidth
 
   // Tab 0 is the base, tab n + 1 is screen n; the "+" follows the last tab
   SegmentTabs {
-    Layout.fillWidth: true
-    Layout.alignment: Qt.AlignTop
+    id: tabs
     menus: true
     count: root.views.length + 1
     current: root.editor.viewIndex + 1

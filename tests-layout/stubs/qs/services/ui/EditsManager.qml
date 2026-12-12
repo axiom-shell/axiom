@@ -3,10 +3,15 @@ import QtQuick
 
 // Stand-in for the shell's EditsManager in the layout harness: the number
 // field tells it about typing and ScrollMemory asks where a list was left;
-// here that does nothing (every list starts at the top).
+// here that does nothing (every list starts at the top); a case sets
+// `typingField`/`typingWindow` to stand for typed text.
 QtObject {
   // The editor libraries' A-Z / By category choice
   property bool libraryGrouped: true
+
+  // The box holding typed text and its window
+  property var typingField: null
+  property var typingWindow: null
 
   function setLibraryGrouped(value) {
     libraryGrouped = value;

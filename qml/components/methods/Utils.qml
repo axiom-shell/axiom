@@ -2,8 +2,8 @@ pragma Singleton
 import QtQuick
 
 // Pure helpers: deep copies, comparison and lookup by path, free ids, usage counts, text width
-// and truncation, colors, calendar grids, byte sizes and rates. No file access, processes or
-// services (those live in services/).
+// and truncation, colors, calendar grids, byte sizes and rates, a box's spot under an anchor.
+// No file access, processes or services (those live in services/).
 // `valueAt` is the one by-path read of config data (forms,
 // SettingsManager.configValueAt, ConfigDraft); a schema property's default by
 // path is SchemaLayout.defaultAt.
@@ -432,5 +432,17 @@ QtObject {
       });
     }
     return out;
+  }
+
+  // The { x, y } of a box of `size` ({ width, height }) under `anchorRect`
+  // inside `room` ({ width, height }, from 0, 0), `inset` clear of every
+  // edge: left edges aligned, or right edges where it would run past the
+  // room's right.
+  function spotUnder(anchorRect, size, room, inset) {
+    const x = anchorRect.x + size.width > room.width ? anchorRect.x + anchorRect.width - size.width : anchorRect.x;
+    return {
+      "x": Math.max(inset, Math.min(room.width - inset - size.width, x)),
+      "y": Math.max(inset, Math.min(room.height - inset - size.height, anchorRect.y + anchorRect.height + inset))
+    };
   }
 }

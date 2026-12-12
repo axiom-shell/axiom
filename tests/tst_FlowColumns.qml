@@ -75,6 +75,57 @@ TestCase {
     }
   }
 
+  // The least width holding n columns: the round-to-n edge or n columns of
+  // `min` plus their gaps, whichever is wider
+  function test_width_for() {
+    compare(FlowColumns.widthFor(2, 560, 400, 8), 840);
+    compare(FlowColumns.count(840, 560, 400, 4, 8), 2);
+    compare(FlowColumns.count(839, 560, 400, 4, 8), 1);
+    compare(FlowColumns.widthFor(2, 560, 500, 10), 1010, "the minimum binds");
+    compare(FlowColumns.count(1010, 560, 500, 4, 10), 2);
+    compare(FlowColumns.count(1009, 560, 500, 4, 10), 1);
+    compare(FlowColumns.widthFor(3, 560, 400, 8), 1400);
+  }
+
+  // Restates ElementEditorLayout's inspectorSlot width (padding 10 either side, the
+  // CardScroll lane Widget.px(12), 0.6 of the host) at the default density. It pins only
+  // FlowColumns' arithmetic at those widths, not the real slot width, so a change to the
+  // slot is mirrored here. The element sheet on the overlay's
+  // screens, 1920x1080, 2560x1440 and 3440x1440: the page's width (BaseView:
+  // 1640, 2288, 2288) less the detail's chrome 40 is the host; the sheet is two
+  // columns' width plus its padding either side (10) and its scroll lane (12),
+  // up to 0.6 of the host. The same 872 and two columns on all three; the
+  // narrowest page window on 1080p (host 1150) is capped and has one.
+  function test_element_sheet_at_the_editor_widths() {
+    for (const row of [
+      {
+        "page": 1640,
+        "sheet": 872,
+        "n": 2
+      },
+      {
+        "page": 2288,
+        "sheet": 872,
+        "n": 2
+      },
+      {
+        "page": 2288,
+        "sheet": 872,
+        "n": 2
+      },
+      {
+        "page": 1190,
+        "sheet": 690,
+        "n": 1
+      }
+    ]) {
+      const host = row.page - 40;
+      const sheet = Math.min(FlowColumns.widthFor(2, 560, 400, 8) + 2 * 10 + 12, Math.round(host * 0.6));
+      compare(sheet, row.sheet, `${row.page}: sheet`);
+      compare(FlowColumns.count(sheet - 32, 560, 400, 4, 8), row.n, `${row.page}: columns`);
+    }
+  }
+
   function test_count_raised_scale() {
     // The real widths at a raised Content size (min = px(400) there)
     compare(FlowColumns.count(848, 560, 500, 4, 10, 2), 2);

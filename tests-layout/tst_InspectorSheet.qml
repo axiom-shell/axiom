@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtTest
 import qs.config
+import qs.components.methods
 import qs.components.reusable
 import qs.components.views.base
 
@@ -11,6 +12,7 @@ import qs.components.views.base
 // outside it passes them on; Escape and close ask to close (unless
 // `closable` is off, then Escape passes on), the pin asks to flip; docked it
 // is the host's right column; a loader that isn't wanted leaves none built.
+// Not `pinnable` (a popdown): no pin, under its anchor, a click outside closes it.
 TestCase {
   id: root
 
@@ -32,6 +34,13 @@ TestCase {
     height: 400
   }
 
+  // Wide enough for the element sheet's box (the stage is narrower)
+  Item {
+    id: wideStage
+    width: 1000
+    height: 400
+  }
+
   Component {
     id: sheetComp
 
@@ -43,6 +52,34 @@ TestCase {
       Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: sheet.bodyHeight
+      }
+    }
+  }
+
+  // The element sheet's body: two FieldGroups in a GroupColumns as wide as the box's body
+  Component {
+    id: columnsComp
+
+    InspectorSheet {
+      id: sheet
+      title: "Title"
+      maxWidth: FlowColumns.widthFor(2, Style.columnTarget, Style.columnMin, Style.cardGap) + Widget.padding * 2 + Widget.px(12)
+
+      property alias cols: cols
+
+      GroupColumns {
+        id: cols
+        Layout.fillWidth: true
+
+        FieldGroup {
+          Layout.fillWidth: true
+          title: "One"
+        }
+
+        FieldGroup {
+          Layout.fillWidth: true
+          title: "Two"
+        }
       }
     }
   }
@@ -166,7 +203,7 @@ TestCase {
   }
 
   function box(sheet) {
-    return harness.findAll(sheet, it => it.scroll !== undefined && it.header !== undefined)[0];
+    return harness.cardOf(sheet);
   }
 
   function buttons(sheet) {
@@ -282,6 +319,18 @@ TestCase {
     compare(host.area.containsMouse, true, "outside the box");
   }
 
+  function test_two_columns_fit_the_sheet_width() {
+    harness.configure({});
+    const sheet = createTemporaryObject(columnsComp, wideStage);
+    verify(sheet);
+    const b = root.box(sheet);
+    tryCompare(b, "width", sheet.maxWidth);
+    tryCompare(sheet.cols, "count", 2, 1000, "at maxWidth");
+    sheet.maxWidth -= 1;
+    tryCompare(b, "width", sheet.maxWidth);
+    tryCompare(sheet.cols, "count", 1, 1000, "a pixel less");
+  }
+
   function test_escape_and_close_ask_to_close() {
     const sheet = makeSheet();
     sheet.forceActiveFocus();
@@ -306,6 +355,79 @@ TestCase {
     compare(pin.kind, "primary");
     pin.clicked();
     compare(pinSpy.signalArguments[1][0], false);
+  }
+
+  function test_unpinnable_has_no_pin() {
+    const sheet = makeSheet({
+      "pinnable": false
+    });
+    compare(root.buttonNamed(sheet, "push_pin").visible, false, "no pin");
+    compare(root.buttons(sheet).filter(b => b.visible).length, 1, "close only");
+  }
+
+  function test_unpinnable_sits_under_its_anchor() {
+    const sheet = makeSheet({
+      "pinnable": false,
+      "anchorRect": Qt.rect(100, 50, 40, 40)
+    });
+    const b = root.box(sheet);
+    compare(b.x, 100, "x is the anchor's left");
+    compare(b.y, 50 + 40 + Widget.spacing, "y is the anchor's bottom and a gap");
+  }
+
+  function test_unpinnable_keeps_to_the_right_edge() {
+    const sheet = makeSheet({
+      "pinnable": false,
+      "anchorRect": Qt.rect(500, 50, 40, 40)
+    });
+    const b = root.box(sheet);
+    compare(b.x + b.width, 540, "right edges aligned");
+    const edge = makeSheet({
+      "pinnable": false,
+      "anchorRect": Qt.rect(590, 50, 40, 40)
+    });
+    const e = root.box(edge);
+    compare(e.x + e.width, 600 - Widget.spacing, "kept inside");
+  }
+
+  function test_click_outside_an_unpinnable_closes_it() {
+    harness.configure({});
+    const host = createTemporaryObject(behindComp, stage);
+    const sheet = harness.findAll(host, it => it.objectName === "inner")[0];
+    sheet.pinnable = false;
+    closeSpy.clear();
+    closeSpy.target = sheet;
+    const b = root.box(sheet);
+    const inside = b.mapToItem(root, b.width - 3, 3);
+    mouseClick(root, inside.x, inside.y);
+    compare(closeSpy.count, 0, "click on the box");
+    const out = host.mapToItem(root, 5, 5);
+    mouseClick(root, out.x, out.y);
+    compare(closeSpy.count, 1, "click outside");
+    compare(host.area.presses, 0, "taken");
+  }
+
+  function test_click_outside_an_unclosable_popdown_passes() {
+    harness.configure({});
+    const host = createTemporaryObject(behindComp, stage);
+    const sheet = harness.findAll(host, it => it.objectName === "inner")[0];
+    sheet.pinnable = false;
+    sheet.closable = false;
+    closeSpy.clear();
+    closeSpy.target = sheet;
+    const out = host.mapToItem(root, 5, 5);
+    mouseClick(root, out.x, out.y);
+    compare(closeSpy.count, 0, "no closeRequested");
+    compare(host.area.presses, 1, "reaches what lies under the sheet");
+  }
+
+  function test_escape_closes_an_unpinnable() {
+    const sheet = makeSheet({
+      "pinnable": false
+    });
+    sheet.forceActiveFocus();
+    keyClick(Qt.Key_Escape);
+    compare(closeSpy.count, 1);
   }
 
   function test_built_and_shown_takes_no_focus() {

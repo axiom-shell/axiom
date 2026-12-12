@@ -169,19 +169,22 @@ TestCase {
         "id": "magic",
         "usedBy": "Used by keybind {0}",
         "name": "SUPER + V",
-        "translate": false
+        "translate": false,
+        "place": null
       },
       {
         "id": "notes",
         "usedBy": "Used by keybind {0}",
         "name": "SUPER + M",
-        "translate": false
+        "translate": false,
+        "place": null
       },
       {
         "id": "magic",
         "usedBy": "Used by hot corner {0}",
         "name": "Top left",
-        "translate": true
+        "translate": true,
+        "place": null
       }
     ], "a hot corner by its title; only the actions `when` names, with a non-empty id");
     compare(SchemaRefs.references({}, sites), [], "no sections");

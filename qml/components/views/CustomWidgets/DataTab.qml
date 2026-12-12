@@ -10,7 +10,8 @@ import qs.components.forms
 import qs.components.content.parts
 import qs.components.views.base
 
-// Custom widgets page, Data tab: the run state, the script (what runs and
+// Custom widgets page, Data tab: where the widget is used and where to put
+// it, the run state, the script (what runs and
 // how: name, icon, command, run mode, output, and folded the conditions and
 // the head of the script), the widget's actions (ActionsEditor), the
 // script's last output as it came (with its exit code and last stderr line
@@ -20,6 +21,10 @@ import qs.components.views.base
 // its own JSON.
 ColumnLayout {
   id: root
+
+  // Whether the widget has unsaved edits (the detail's `dirty`): the
+  // Put it on links hide while it does.
+  required property bool dirty
 
   readonly property var editor: CustomWidgetsManager.editor
   readonly property var definition: root.editor.selected
@@ -67,6 +72,35 @@ ColumnLayout {
 
   width: parent?.width ?? 0
   spacing: Style.cardGap
+
+  // Where it is used (the tile's line says only how many)
+  StyledText {
+    Layout.fillWidth: true
+    visible: text !== ""
+    role: "caption"
+    tone: "muted"
+    overflow: "wrap"
+    text: root.editor.usedBy(root.editor.selectedIndex)
+  }
+
+  // Where to put it: hints only (nothing here writes a bar or a page);
+  // hidden while unsaved, so no bar or page names an unsaved id
+  RowLayout {
+    Layout.fillWidth: true
+    spacing: Widget.spacing
+    visible: !root.dirty
+
+    SettingsLink {
+      page: "BarEditor"
+      text: I18n.tr("Put it on a bar")
+      icon: "toolbar"
+    }
+    SettingsLink {
+      page: "Layouts"
+      text: I18n.tr("Put it on a page")
+      icon: "dashboard"
+    }
+  }
 
   // Run state, and Run now
   StatusLine {

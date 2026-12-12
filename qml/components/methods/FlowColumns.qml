@@ -8,8 +8,9 @@ import QtQuick
 // (SettingsGroupCard); the page's cards take two to four, by the page's
 // width, never fewer than 2: 3 from 1400 px and 4 from 1960 px at defaults,
 // `Style.columnTarget` being a fixed 560 px. The width counted is the page
-// area's, never a card's, so no card's content changes the count. No file
-// access, processes or services.
+// area's, never a card's, so no card's content changes the count; `widthFor`
+// is the least width that holds a given count. No file access, processes or
+// services.
 QtObject {
   id: root
 
@@ -23,6 +24,12 @@ QtObject {
     while (n > 1 && (width - (n - 1) * gap) / n < min)
       n--;
     return Math.max(n, least);
+  }
+
+  // The least width at which `count` gives `n` columns (n >= 2): where
+  // round(width / target) reaches n, and n columns of `min` fit `gap` apart
+  function widthFor(n, target, min, gap) {
+    return Math.max(Math.ceil((n - 0.5) * target), n * min + (n - 1) * gap);
   }
 
   // A heading row: an `x-fold` header, the intro's `Settings` fold, a

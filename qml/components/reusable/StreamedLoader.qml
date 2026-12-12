@@ -31,7 +31,8 @@ import qs.components.methods
 // into it as `(loader.item as Type)?.fn()`. Ids inside it are out of reach
 // from outside: something the page calls by id or reads through an alias
 // stays outside; stream its insides instead (MonthGrid streams its day
-// cells, GridCanvas its tiles).
+// cells, GridCanvas its tiles). `focusItem()` gives the item the keys, once
+// built when called before.
 Loader {
   id: root
 
@@ -60,6 +61,8 @@ Loader {
   readonly property var inkHostAbove: InkHost.find(root.parent)
   readonly property real drawnZoom: TextRender.zoomAt(root.parent)
 
+  // focusItem() came before the item was built: it takes the keys once built
+  property bool _focusOnLoad: false
   property bool _granted: false
   property bool _streamed: false
   // The item has been shown (after its stagger)
@@ -72,6 +75,25 @@ Loader {
 
   Glide on opacity {
     enabled: root._streamed
+  }
+
+  onLoaded: {
+    if (root._focusOnLoad) {
+      root._focusOnLoad = false;
+      (root.item as Item)?.forceActiveFocus();
+    }
+  }
+  onWantedChanged: {
+    if (!root.wanted)
+      root._focusOnLoad = false;
+  }
+
+  // The item (an Item) takes the keys: at once if built, else once built; dropped if `wanted` goes off first
+  function focusItem() {
+    if (root.item)
+      (root.item as Item)?.forceActiveFocus();
+    else
+      root._focusOnLoad = true;
   }
 
   onItemChanged: {

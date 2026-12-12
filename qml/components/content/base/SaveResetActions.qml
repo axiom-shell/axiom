@@ -12,6 +12,7 @@ import qs.services.ui
 // `reset` drops the edits back to what's saved. `compact` drops the labels
 // to icons with tooltips, for headers too narrow for both. Save is a
 // primary StyledTextButton, Discard a text one.
+// `shown` tells whether they show.
 // `canReset: false` hides Discard while `dirty` means something else (the
 // Monitors page's draft differing from the monitors).
 RowLayout {
@@ -27,6 +28,8 @@ RowLayout {
   property bool compact: false
   // Width with labels, whatever `compact` is (for callers deciding it)
   readonly property real fullWidth: saveButton.fullWidth + resetButton.fullWidth + root.spacing
+  // Save shows (Discard never without it): for callers laying the row out, as `fullWidth`
+  readonly property bool shown: root.dirty || root._typing
 
   signal save
   signal reset
@@ -37,7 +40,7 @@ RowLayout {
 
   ActionButton {
     id: saveButton
-    visible: root.dirty || root._typing
+    visible: root.shown
     enabled: root.canSave
     kind: "primary"
     iconText: "check"

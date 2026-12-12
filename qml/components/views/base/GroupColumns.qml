@@ -11,8 +11,12 @@ import qs.components.reusable
 // are visible `Item`s, each one unit: a hidden one takes no column, none
 // spans the area (a full-width row goes above it, in the host's own
 // column). It reads only `implicitHeight` and `visible`, so boxed and flat
-// groups both work. A `Qt.callLater` queued for it can run after the Loader
-// holding it unloaded, so `_adopt` and `_collect` return once it is destroyed.
+// groups both work. It adopts its children in the frame it is built and
+// re-reads a unit's height or visibility at once, so a host sized by it (a
+// floating sheet) is drawn at its settled height in its first frame; a child
+// added later is adopted a tick later. A `Qt.callLater` queued for it can
+// run after the Loader holding it unloaded, so `_adopt` and `_collect`
+// return once it is destroyed.
 Item {
   id: root
 
@@ -51,7 +55,7 @@ Item {
   }
 
   onWidthChanged: columns.relayout()
-  Component.onCompleted: Qt.callLater(root._adopt)
+  Component.onCompleted: root._adopt()
   Connections {
     target: holder
     function onChildrenChanged() {
@@ -89,10 +93,10 @@ Item {
       Connections {
         target: slot.unit
         function onImplicitHeightChanged() {
-          Qt.callLater(root._collect);
+          root._collect();
         }
         function onVisibleChanged() {
-          Qt.callLater(root._collect);
+          root._collect();
         }
       }
 

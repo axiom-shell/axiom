@@ -1211,7 +1211,7 @@
       "cycle:ModuleChip"
     ]
   },
-  "qml/components/views/CustomWidgets/ScreenForm.qml": {
+  "qml/components/views/CustomWidgets/ElementInspector.qml": {
     "layering": [
       "cycle:GroupColumns"
     ]

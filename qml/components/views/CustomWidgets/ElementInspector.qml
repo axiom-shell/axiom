@@ -7,13 +7,16 @@ import qs.services.apps
 import qs.components.methods
 import qs.components.reusable
 import qs.components.forms
+import qs.components.views.base
 
 // Custom widgets page, Module tab (in the inspector sheet): the selected
 // element's settings: its name and when it is shown (Visible,
 // one row), its text fields (Shows: a ValueField per slot of its kind), the
 // actions it runs and when they can (Enabled), its colours (a ColorField
 // each) and its look (the rest of its kind's options,
-// CustomWidgetsConfig.elementKinds).
+// CustomWidgetsConfig.elementKinds). The cards are in two columns at the
+// sheet's width (GroupColumns); the header above and "More in Help" under
+// them are full width.
 ColumnLayout {
   id: root
 
@@ -155,156 +158,161 @@ ColumnLayout {
         }
       }
 
-      FieldGroup {
+      // The cards flow into newspaper columns, as the tool pages' groups do
+      GroupColumns {
         Layout.fillWidth: true
-        title: I18n.tr("General")
 
-        FormColumn {
+        FieldGroup {
           Layout.fillWidth: true
+          title: I18n.tr("General")
 
-          // Shown on the canvas: empty, the kind
-          FieldRow {
-            label: I18n.tr("Name")
+          FormColumn {
+            Layout.fillWidth: true
 
-            CommitEntry {
-              Layout.fillWidth: true
-              placeholderText: I18n.tr(root.kind?.label ?? "")
-              value: root.element?.name ?? ""
-              live: true
-              onEdited: text => root.editor.setElement(["name"], text)
+            // Shown on the canvas: empty, the kind
+            FieldRow {
+              label: I18n.tr("Name")
+
+              CommitEntry {
+                Layout.fillWidth: true
+                placeholderText: I18n.tr(root.kind?.label ?? "")
+                value: root.element?.name ?? ""
+                live: true
+                onEdited: text => root.editor.setElement(["name"], text)
+              }
             }
-          }
 
-          // One row: Always, or When a value in the output holds
-          ConditionRows {
-            label: I18n.tr("Visible")
-            description: I18n.tr("Show it only while a value in the output holds.")
-            value: root.element?.showWhen ?? ({})
-            keys: root.colorKeys
-            tests: root.conditionTests
-            write: (field, value) => root.editor.setElement(["showWhen", field], value)
-          }
-        }
-      }
-
-      FieldGroup {
-        visible: (root.kind?.slots ?? []).length > 0
-        Layout.fillWidth: true
-        title: I18n.tr("Shows")
-        headerExtras: TipIcon {
-          text: "help"
-          tip: I18n.tr("Type text, or insert {a value}.")
-        }
-
-        FormColumn {
-          Layout.fillWidth: true
-
-          // By count over the kind's slots
-          Repeater {
-            model: (root.kind?.slots ?? [])
-
-            ValueField {
-              id: field
-              required property string modelData
-              required property int index
-              Layout.fillWidth: true
-              slot: field.modelData
-              label: root.slotTitle(field.modelData)
-              placeholder: root.slotPlaceholder(field.modelData)
-            }
-          }
-        }
-      }
-
-      FieldGroup {
-        visible: (root.kind?.actions.length ?? 0) > 0
-        Layout.fillWidth: true
-        title: I18n.tr("Runs")
-        headerExtras: TipIcon {
-          text: "help"
-          tip: I18n.tr("Never on the lock screen.")
-        }
-
-        FormColumn {
-          Layout.fillWidth: true
-
-          Repeater {
-            model: root.kind?.actions ?? []
-
-            TriggerField {
-              id: trigger
-              required property string modelData
-              required property int index
-              label: root.triggerTitles[trigger.modelData].title
-              current: root.element?.run?.[trigger.modelData] ?? ""
-              newName: root.actionName
-              valueText: root.valueText
-              ownValue: root.element?.type !== "Button"
-              writeRun: value => root.editor.setElement(["run", trigger.modelData], value)
-              arg: root.element?.args?.[trigger.modelData] ?? ""
-              writeArg: value => root.editor.setElement(["args", trigger.modelData], value)
-            }
-          }
-
-          ConditionRows {
-            label: I18n.tr("Enabled")
-            value: root.element?.enabledWhen ?? ({})
-            keys: root.colorKeys
-            tests: root.conditionTests
-            whenTest: "on"
-            write: (field, value) => root.editor.setElement(["enabledWhen", field], value)
-          }
-        }
-      }
-
-      FieldGroup {
-        visible: (root.kind?.colors.length ?? 0) > 0
-        Layout.fillWidth: true
-        title: I18n.tr("Colors")
-        headerExtras: TipIcon {
-          text: "help"
-          tip: I18n.tr("Pick a color, or By state… to pick it from a value.")
-        }
-
-        FormColumn {
-          Layout.fillWidth: true
-
-          // By count over the kind's colours (the schema's)
-          Repeater {
-            model: root.kind?.colors ?? []
-
-            ColorField {
-              id: color
-              required property var modelData
-              required property int index
-              readonly property var schema: root.kind?.options?.[color.modelData.key] ?? ({})
-              key: color.modelData.key
-              statesKey: color.modelData.statesKey
-              label: I18n.tr(color.schema.title ?? "")
-              description: color.schema.description ? I18n.tr(color.schema.description) : ""
-              emptyLabel: color.schema["x-emptyLabel"] ?? "Auto"
-              value: root.element?.options?.[color.key] ?? ""
-              statesValue: root.element?.options?.[color.statesKey] ?? ({})
+            // One row: Always, or When a value in the output holds
+            ConditionRows {
+              label: I18n.tr("Visible")
+              description: I18n.tr("Show it only while a value in the output holds.")
+              value: root.element?.showWhen ?? ({})
               keys: root.colorKeys
-              write: (path, value) => root.editor.setElement(["options"].concat(path), value)
+              tests: root.conditionTests
+              write: (field, value) => root.editor.setElement(["showWhen", field], value)
             }
           }
         }
-      }
 
-      FieldGroup {
-        visible: (root.kind?.lookOrder.length ?? 0) > 0
-        Layout.fillWidth: true
-        title: I18n.tr("Look")
-
-        SchemaPropertiesForm {
+        FieldGroup {
+          visible: (root.kind?.slots ?? []).length > 0
           Layout.fillWidth: true
-          propertiesSchema: Utils.pick(root.kind?.options ?? ({}), order)
-          order: root.kind?.lookOrder ?? []
-          values: root.element?.options ?? ({})
-          onEdited: (path, value) => root.editor.setElement(["options"].concat(path), value)
-          changedAt: path => root.editor.elementChangedAt(["options"].concat(path))
-          onDiscardAt: path => root.editor.discardElementAt(["options"].concat(path))
+          title: I18n.tr("Shows")
+          headerExtras: TipIcon {
+            text: "help"
+            tip: I18n.tr("Type text, or insert {a value}.")
+          }
+
+          FormColumn {
+            Layout.fillWidth: true
+
+            // By count over the kind's slots
+            Repeater {
+              model: (root.kind?.slots ?? [])
+
+              ValueField {
+                id: field
+                required property string modelData
+                required property int index
+                Layout.fillWidth: true
+                slot: field.modelData
+                label: root.slotTitle(field.modelData)
+                placeholder: root.slotPlaceholder(field.modelData)
+              }
+            }
+          }
+        }
+
+        FieldGroup {
+          visible: (root.kind?.actions.length ?? 0) > 0
+          Layout.fillWidth: true
+          title: I18n.tr("Runs")
+          headerExtras: TipIcon {
+            text: "help"
+            tip: I18n.tr("Never on the lock screen.")
+          }
+
+          FormColumn {
+            Layout.fillWidth: true
+
+            Repeater {
+              model: root.kind?.actions ?? []
+
+              TriggerField {
+                id: trigger
+                required property string modelData
+                required property int index
+                label: root.triggerTitles[trigger.modelData].title
+                current: root.element?.run?.[trigger.modelData] ?? ""
+                newName: root.actionName
+                valueText: root.valueText
+                ownValue: root.element?.type !== "Button"
+                writeRun: value => root.editor.setElement(["run", trigger.modelData], value)
+                arg: root.element?.args?.[trigger.modelData] ?? ""
+                writeArg: value => root.editor.setElement(["args", trigger.modelData], value)
+              }
+            }
+
+            ConditionRows {
+              label: I18n.tr("Enabled")
+              value: root.element?.enabledWhen ?? ({})
+              keys: root.colorKeys
+              tests: root.conditionTests
+              whenTest: "on"
+              write: (field, value) => root.editor.setElement(["enabledWhen", field], value)
+            }
+          }
+        }
+
+        FieldGroup {
+          visible: (root.kind?.colors.length ?? 0) > 0
+          Layout.fillWidth: true
+          title: I18n.tr("Colors")
+          headerExtras: TipIcon {
+            text: "help"
+            tip: I18n.tr("Pick a color, or By state… to pick it from a value.")
+          }
+
+          FormColumn {
+            Layout.fillWidth: true
+
+            // By count over the kind's colours (the schema's)
+            Repeater {
+              model: root.kind?.colors ?? []
+
+              ColorField {
+                id: color
+                required property var modelData
+                required property int index
+                readonly property var schema: root.kind?.options?.[color.modelData.key] ?? ({})
+                key: color.modelData.key
+                statesKey: color.modelData.statesKey
+                label: I18n.tr(color.schema.title ?? "")
+                description: color.schema.description ? I18n.tr(color.schema.description) : ""
+                emptyLabel: color.schema["x-emptyLabel"] ?? "Auto"
+                value: root.element?.options?.[color.key] ?? ""
+                statesValue: root.element?.options?.[color.statesKey] ?? ({})
+                keys: root.colorKeys
+                write: (path, value) => root.editor.setElement(["options"].concat(path), value)
+              }
+            }
+          }
+        }
+
+        FieldGroup {
+          visible: (root.kind?.lookOrder.length ?? 0) > 0
+          Layout.fillWidth: true
+          title: I18n.tr("Look")
+
+          SchemaPropertiesForm {
+            Layout.fillWidth: true
+            propertiesSchema: Utils.pick(root.kind?.options ?? ({}), order)
+            order: root.kind?.lookOrder ?? []
+            values: root.element?.options ?? ({})
+            onEdited: (path, value) => root.editor.setElement(["options"].concat(path), value)
+            changedAt: path => root.editor.elementChangedAt(["options"].concat(path))
+            onDiscardAt: path => root.editor.discardElementAt(["options"].concat(path))
+          }
         }
       }
 

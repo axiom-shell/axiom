@@ -12,7 +12,8 @@ import qs.components.content.base
 // Save and Discard (`showActions`, `dirty`, `canSave`; signals `save` and `reset`).
 // An embedded work area with no `title` draws no header at all.
 // The header is a CardHeader (`icon`, `title`, `count`, `help`), the tools its
-// `trailingTools`.
+// `trailingTools`. `extras` sit just after the title (`extrasRoom` the width
+// they have before the title elides); `tools` at the right.
 Surface {
   id: root
 
@@ -26,6 +27,9 @@ Surface {
   property bool canSave: true
   property alias undoRedo: undoRow.data
   property alias tools: toolsRow.data
+  // Controls just after the title, within `extrasRoom`
+  property alias extras: header.extras
+  readonly property alias extrasRoom: header.extrasRoom
   // One caption line under the header (fit, nudge, crowded widgets)
   property alias status: statusRow.data
   // Shown above the status while `idle`
@@ -56,6 +60,7 @@ Surface {
     spacing: Widget.spacing
 
     CardHeader {
+      id: header
       visible: !root.embedded || root.title !== ""
       icon: root.icon
       title: root.title

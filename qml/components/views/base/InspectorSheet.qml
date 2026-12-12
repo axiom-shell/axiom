@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import qs.config
 import qs.components.reusable
 import qs.components.content.base
+import qs.components.methods
 
 // An editor's settings box inside the page, beside the selection (an
 // `anchorRect` in the parent's pixels): one InspectorCard with a header (title,
@@ -13,9 +14,13 @@ import qs.components.content.base
 // column of `dockedWidth` instead, at full height (the host reserves that
 // column). A plain Item filling its parent, never a window: it takes no input
 // outside its box and no focus itself (the host gives it focus), and asks to
-// close (`closeRequested`) on Escape and its close button while `closable`;
+// close (`closeRequested`) on Escape, its close button and, a popdown, a click
+// outside, while `closable`;
 // the page owns whether it is shown and builds the sheet only while it is
 // (a StreamedLoader with `wanted`), so nothing hangs about hidden.
+// Not `pinnable`, it is a popdown: no pin, the box under the anchor
+// (Utils.spotUnder, as PageSheet) and a left click outside it closes it
+// (`closeRequested`) while `closable`, and is taken.
 // Children go in the body, under the header.
 Item {
   id: root
@@ -23,6 +28,8 @@ Item {
   // -- Public API --
   property bool shown: true
   property bool pinned: false
+  // False for a popdown (see above)
+  property bool pinnable: true
   property string title: ""
   property string icon: ""
   // The body's scroll position is kept under this key
@@ -41,7 +48,10 @@ Item {
   signal closeRequested
 
   // -- Implementation --
+  readonly property var _under: Utils.spotUnder(root.anchorRect, Qt.size(box.width, box.height), Qt.size(root.width, root.height), Widget.spacing)
   readonly property real _floatX: {
+    if (!root.pinnable)
+      return root._under.x;
     const right = root.anchorRect.x + root.anchorRect.width + Widget.spacing;
     const left = root.anchorRect.x - Widget.spacing - box.width;
     const x = right + box.width > root.width - Widget.spacing ? left : right;
@@ -57,23 +67,24 @@ Item {
       event.accepted = false;
   }
 
-  // Takes presses and hover on the box, so none reach what lies under it
-  MouseArea {
-    visible: box.visible
-    hoverEnabled: true
-    anchors.fill: box
-    cursorShape: Qt.ArrowCursor
+  // A popdown, while closable: a click outside the box closes it and reaches nothing else
+  Pressable {
+    tabStop: false
+    tinted: false
+    visible: !root.pinnable && root.closable && box.visible
+    onClicked: root.closeRequested()
   }
 
   InspectorCard {
     id: box
 
     visible: root.shown
+    takesInput: true
     scrollKey: root.scrollKey
     width: root.pinned ? root.dockedWidth : Math.min(root.maxWidth, root.width - Widget.spacing * 2)
-    height: root.pinned ? root.height : Math.min(root.maxHeight, Widget.padding * 2 + headerRow.implicitHeight + Widget.spacing + (box.scroll?.contentHeight ?? 0))
+    height: root.pinned ? root.height : Math.min(root.maxHeight, box.fullHeight)
     x: root.pinned ? root.width - root.dockedWidth : root._floatX
-    y: root.pinned ? 0 : Math.max(Widget.spacing, Math.min(root.height - Widget.spacing - box.height, root.anchorRect.y))
+    y: root.pinned ? 0 : root.pinnable ? Math.max(Widget.spacing, Math.min(root.height - Widget.spacing - box.height, root.anchorRect.y)) : root._under.y
 
     header: RowLayout {
       id: headerRow
@@ -86,6 +97,7 @@ Item {
       }
 
       SquareIconButton {
+        visible: root.pinnable
         iconText: "push_pin"
         kind: root.pinned ? "primary" : "tonal"
         tooltipText: root.pinned ? I18n.tr("Unpin") : I18n.tr("Pin")
