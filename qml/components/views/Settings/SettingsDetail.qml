@@ -66,7 +66,7 @@ EntryDetail {
 
       // The cards, one per title, a click scrolls to one
       leading: JumpStrip {
-        visible: body.cardLinks.length > 1 && !body.listing
+        visible: body.cardLinks.length > 1
         items: body.cardLinks.map(card => ({
               "id": card.key,
               "label": I18n.tr(card.title)
