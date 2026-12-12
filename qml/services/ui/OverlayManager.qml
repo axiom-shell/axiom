@@ -324,6 +324,19 @@ QtObject {
     return target ? I18n.tr("{0} in {1}", I18n.tr(target.label), page) : page;
   }
 
+  // What a tool page link's tile says about it ("" for none); read when
+  // the home draws, never polled
+  function pageLinkSummary(link) {
+    const page = link.split(":")[0];
+    if (page === "Layouts")
+      return I18n.tr("{0} pages · {1} bars", OverlayConfig.views.filter(view => !OverlayConfig.isTool(view.type)).length, BarsConfig.liveBars.length);
+    if (page === "Keybinds")
+      return I18n.tr("{0} binds", KeybindManager.bindCount);
+    if (page === "Themes")
+      return ThemeManager.activeThemeLabel;
+    return "";
+  }
+
   function pageLinkIcon(link) {
     return root._linkTarget(link)?.icon ?? OverlayConfig.viewIcon(link.split(":")[0]);
   }

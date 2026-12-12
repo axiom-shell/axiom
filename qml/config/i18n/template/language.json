@@ -4649,6 +4649,7 @@
     "{0} options": "",
     "{0} or its config is a symlink (dotfiles?), so axiom won't replace it.": "",
     "{0} package updates": "",
+    "{0} pages · {1} bars": "",
     "{0} plugged in": "",
     "{0} popout on {1}": "",
     "{0} problems": "",

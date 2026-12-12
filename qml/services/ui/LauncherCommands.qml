@@ -70,7 +70,7 @@ QtObject {
       usage: "<theme>",
       needsArg: true,
       description: () => I18n.tr("Switch the color theme"),
-      status: () => ThemeManager.currentFamily?.label ?? ThemeManager.activeTheme,
+      status: () => ThemeManager.activeThemeLabel,
       options: () => ThemeManager.themeFamilies.map(family => ({
               title: family.label,
               subtitle: family === ThemeManager.currentFamily ? I18n.tr("Current") : family.generated ? I18n.tr("Generated") : family.community ? I18n.tr("From a community setup") : family.dark && family.light ? I18n.tr("Dark and light") : family.dark ? I18n.tr("Dark") : I18n.tr("Light"),
