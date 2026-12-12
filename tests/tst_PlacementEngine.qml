@@ -709,7 +709,7 @@ TestCase {
   // A submenu's claim is the rects its surface covers (SurfaceOutline.footprint, at rest): joined at a top parent's bar side, beside a right-edge parent, and switching in place to a sibling's (its claim is already where it comes to rest, the user's D26).
   // The `side` and `footprint` literals were recorded at c6b6b106 (SubmenuSide, SurfaceContext.submenuPlace/submenuJoin, AttachedSurface.footprint as SubPopout fed them), spec-6 A9: the host's path run in the parent's window px, its window origin added back to give screen px
   function test_submenu_footprint_is_the_outline() {
-    const top = Fixtures.submenuRight();
+    const top = Fixtures.submenuRightSolve();
     const edge = Fixtures.userBar4Solve();
     edge.request = Object.assign({}, edge.request, {
       "edgeName": "right",
@@ -800,7 +800,7 @@ TestCase {
   // The submenu's place is today's, for a parent on a pill, a merged parent on a pill bar (off the pill: no own extent, the border's stroke) and a left edge's parent.
   // The literals were recorded at c6b6b106 (SubmenuSide, SurfaceContext.submenuPlace/submenuJoin, AttachedSurface.footprint as SubPopout and EdgePlacement fed them), spec-6 A9: the host's path run in the parent's window px, the window's origin added back to its y numbers (its join numbers were fed in screen px along the edge)
   function test_submenu_place_is_today() {
-    const input = Fixtures.submenuRight();
+    const input = Fixtures.submenuRightSolve();
     const merged = JSON.parse(JSON.stringify(input));
     merged.request.parent.box.onPill = false;
     merged.request.parent.box.pill = null;
@@ -964,7 +964,7 @@ TestCase {
     const result = drawn.result;
     const own = result.join.own;
     const pill = result.join.pill;
-    const parentBox = Fixtures.submenuRight().request.parent.box;
+    const parentBox = Fixtures.submenuRightSolve().request.parent.box;
     const stretched = parentBox.stretch ?? parentBox.pill;
     compare(pill.id, parentBox.pill.id);
     compare(own, {
@@ -1112,7 +1112,7 @@ TestCase {
 
   // Opened from an item below the parent's bar side, the box doesn't reach it: nothing joins (no join, no stretch drawn), though the end still reads the bar side
   function test_submenu_below_the_bar_side() {
-    const input = Fixtures.submenuRight();
+    const input = Fixtures.submenuRightSolve();
     const parent = input.request.parent.box;
     const asked = Object.assign({}, input, {
       "request": Object.assign({}, input.request, {
@@ -1144,7 +1144,7 @@ TestCase {
 
   // `room` is the room beside the parent on the preferred side, the same whatever the content: PL-46's content runs past it and the box opens on the other side, the room stays the right one's
   function test_submenu_room_beside_the_preferred_side() {
-    const input = Fixtures.submenuRight();
+    const input = Fixtures.submenuRightSolve();
     const deep = Object.assign({}, input, {
       "request": Object.assign({}, input.request, {
         "content": {
@@ -1164,5 +1164,74 @@ TestCase {
     const edges = input.model.edges;
     const parent = input.request.parent.box;
     compare(result.room.across, input.env.screen.width - edges.right.reserved - edges.right.menuZone - parent.x - parent.width);
+  }
+
+  // A nested submenu's fixture (D32): its parent's submenu opens right, joined at its start, its box centre past 0.55 of the x span; its right has room for 200 deep and not for 1000, its left for 1000; its child, 120 long beside the parent's top, starts at 118, flush with the parent's end, read as a side-edge parent: the parent is joined at its start only, so the child's start is not free and its end is; 90 where neither is, D36's unknown-edge branch)
+  function test_nested_submenu_fixture() {
+    const input = Fixtures.nestedSubmenuSolve();
+    const parent = input.request.parent;
+    const edges = input.model.edges;
+    const start = edges.left.reserved + edges.left.menuZone;
+    const end = input.env.screen.width - edges.right.reserved - edges.right.menuZone;
+    compare(parent.side, "right");
+    verify(parent.box.startJoined);
+    verify(!parent.box.endJoined);
+    verify(parent.box.x + parent.box.width / 2 > start + 0.55 * (end - start));
+    verify(parent.box.x + parent.box.width + 200 <= end);
+    verify(parent.box.x + parent.box.width + 1000 > end);
+    verify(parent.box.x - 1000 >= start);
+    compare(PlacementEngine.solve(input).box.start, 118);
+  }
+
+  // A submenu's parent that is a submenu is read as a side-edge parent: on a chain whose first submenu opens right with its box centre below 0.55 of the x span (both preferences agree), the whole answer is the one for the same request under a parent on the left edge
+  function test_submenu_parent_is_a_side_edge_parent() {
+    const input = Fixtures.nestedSubmenuSolve();
+    const parent = input.request.parent;
+    const shifted = Object.assign({}, parent.box, {
+      "x": parent.box.x - 300
+    });
+    const asSubmenu = Object.assign({}, input, {
+      "request": Object.assign({}, input.request, {
+        "parent": Object.assign({}, parent, {
+          "box": shifted
+        })
+      })
+    });
+    const asSideEdge = Object.assign({}, input, {
+      "request": Object.assign({}, input.request, {
+        "parent": Object.assign({}, parent, {
+          "box": shifted,
+          "edgeName": "left",
+          "side": null
+        })
+      })
+    });
+    const answer = PlacementEngine.solve(asSubmenu);
+    compare(answer.side, "right");
+    compare(answer, PlacementEngine.solve(asSideEdge));
+  }
+
+  // Each level continues its parent's side: a third level opens right where it fits, left once its content is too deep there
+  function test_submenu_levels_continue() {
+    const input = Fixtures.nestedSubmenuSolve();
+    const second = PlacementEngine.solve(input);
+    const third = depth => Object.assign({}, input, {
+        "request": Object.assign({}, input.request, {
+          "content": {
+            "length": 120,
+            "depth": depth
+          },
+          "parent": {
+            "box": second.box,
+            "edgeName": "",
+            "ends": second.ends,
+            "attach": second.attach,
+            "side": second.side
+          }
+        })
+      });
+    compare(second.side, "right");
+    compare(PlacementEngine.solve(third(200)).side, "right");
+    compare(PlacementEngine.solve(third(1000)).side, "left");
   }
 }

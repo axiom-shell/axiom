@@ -623,6 +623,8 @@ TestCase {
       paths.push("attach.mode", "window", "frameLine", "frame");
     if (request.surface === "submenu" && !request.content)
       paths.push("join", "parentStretch");
+    else if (request.surface === "submenu" && request.parent.side)
+      paths.push("join");
     return paths;
   }
 
@@ -660,18 +662,20 @@ TestCase {
     root.verifyNone(bad);
   }
 
-  // The same for a submenu of a bar popout on a pill bar (`submenuRight`), with content and without
+  // The same for a submenu of a bar popout on a pill bar (`submenuRightSolve`) and a submenu of that submenu (`nestedSubmenuSolve`), with content and without
   function test_submenu_paths_answered() {
-    const input = Fixtures.submenuRight();
-    const scene = {
-      "model": input.model,
-      "input": input
-    };
     let bad = [];
-    for (const content of [input.request.content, null])
-      bad = bad.concat(root.pathMisses(scene, Object.assign({}, input.request, {
-        "content": content
-      }), "submenuRight" + (content ? "" : "/no content")));
+    for (const name of ["submenuRightSolve", "nestedSubmenuSolve"]) {
+      const input = Fixtures[name]();
+      const scene = {
+        "model": input.model,
+        "input": input
+      };
+      for (const content of [input.request.content, null])
+        bad = bad.concat(root.pathMisses(scene, Object.assign({}, input.request, {
+          "content": content
+        }), name + (content ? "" : "/no content")));
+    }
     root.verifyNone(bad);
   }
 

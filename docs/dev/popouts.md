@@ -55,6 +55,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 - It closes with the parent, and keeps the parent open while it is open (`PopoutWrapperBase.childOpen`).
 - A submenu longer than the parent's side stretches the parent's box past its end. The stretch grows out first and the submenu slides out only once it has; closing mirrors it.
 - Along the parent's side it is placed like a bar popout along a pill (`SurfaceContext.submenuPlace`, with the parent's box at rest and the `SubmenuHost`'s `attachBox` as the pill). At the bar side it joins the stroke the parent grows from.
+- The engine places a submenu of a submenu (`SubmenuPlace`): it continues its parent's side, switching only where its box has no room there, and reads its parent as a side-edge parent. No host opens one yet.
 
 ### The backing window
 - While a surface is backed, one window per screen behind the chrome draws the shapes, so a surface blurring alone never frosts its neighbours' fills and joined surfaces match.

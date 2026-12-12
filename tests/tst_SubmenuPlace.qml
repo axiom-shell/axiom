@@ -330,7 +330,7 @@ TestCase {
           "depth": 150
         },
         null]) {
-        const input = Fixtures.submenuRight();
+        const input = Fixtures.submenuRightSolve();
         input.request = Object.assign({}, input.request, {
           "parent": parent,
           "content": content

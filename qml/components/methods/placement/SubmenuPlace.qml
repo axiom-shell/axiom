@@ -15,7 +15,8 @@ import qs.components.methods.chrome
 QtObject {
   id: root
 
-  // The side a submenu opens on: left where its parent's box centre lies past
+  // The side a submenu opens on: its parent's own where that is a submenu's
+  // (menus cascade one way), else left where its parent's box centre lies past
   // 0.55 of the screen's room across (inside what bars and menu zones
   // reserve), else right; the other side when its box on that one runs past
   // that room and on the other does not. `input`: request, parent, spans,
@@ -26,7 +27,7 @@ QtObject {
       return "right";
     const x = input.spans.x;
     const centre = parent.box.x + parent.box.width / 2;
-    const preferred = centre > x.start + 0.55 * (x.end - x.start) ? "left" : "right";
+    const preferred = parent.side ?? (centre > x.start + 0.55 * (x.end - x.start) ? "left" : "right");
     if (!input.request.content)
       return preferred;
     const past = side => {
@@ -37,6 +38,17 @@ QtObject {
     return past(preferred) && !past(other) ? other : preferred;
   }
 
+  // A submenu's parent as a side-edge parent: a submenu parent stands on the
+  // side it grows from (its `side`'s opposite) as a box on a left or right edge
+  // does, so one path serves both; any other parent unchanged
+  function _sideEdgeParentOf(parent) {
+    if (!parent?.side)
+      return parent;
+    return Object.assign({}, parent, {
+      "edgeName": ScreenEdge.oppositeName(parent.side)
+    });
+  }
+
   // A submenu's stages up to its box, on the record `input` (request, model,
   // env): `parent`, `spans` (the room inside what's reserved at each edge,
   // `{ x, y }` of `{ start, end }`), `sideParams` (what its ends meet on the
@@ -45,7 +57,7 @@ QtObject {
   // is a `start` one: `at` is where its box would start, level with its item.
   // Without a parent or content nothing is placed: the preferred side, free ends.
   function submenuStagesOf(input) {
-    const parent = input.request.parent ?? null;
+    const parent = root._sideEdgeParentOf(input.request.parent ?? null);
     const screen = input.env.screen;
     const room = name => input.model.edges[name].reserved + input.model.edges[name].menuZone;
     input.parent = parent;

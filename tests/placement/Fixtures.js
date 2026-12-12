@@ -823,7 +823,7 @@ function pillTopDrawn() {
 // deep (d) runs past the right of the screen (1460 + 1130) and fits on its left
 // (1173 - 1130). Its request is built from the parent's answer as the
 // adapter's `asParent` builds it (no submenu stretch), without an `origin`
-function submenuRight() {
+function submenuRightSolve() {
   const fixture = pillTop();
   fixture.pills.top = [
     Object.assign(_pill(), {
@@ -877,11 +877,63 @@ function submenuRight() {
   return input;
 }
 
-// submenuRight's child drawn, fully out under a parent half out. A submenu's
+// submenuRightSolve's child drawn, fully out under a parent half out. A submenu's
 // drawn `state` is on the edge it grows from (its request has no edge), the
 // screen's width its depth across it
 function submenuRightDrawn() {
-  const input = submenuRight();
+  const input = submenuRightSolve();
+  const drawn = _drawnOf(input);
+  drawn.state.edgeName = drawn.result.slideEdge.edgeName;
+  drawn.state.screenDepth = input.env.screen.width;
+  drawn.motion = {
+    "progress": 1,
+    "parent": {
+      "progress": 0.5
+    },
+    "gliding": {}
+  };
+  return drawn;
+}
+
+// submenuRightSolve's submenu as the parent of a submenu: its answer is the
+// parent's, so it (i) opens right, (ii) is joined at its start, (iii) has its
+// box centre past 0.55 of the x span (D3 alone would open its child left), (iv)
+// leaves room on its right for a content 200 deep and not for 1000, and on its
+// left for 1000, and (v) its child, 120 long, level with its top, starts at
+// 118 (90 where a submenu parent is not read as a side-edge parent: its ends
+// then count as free at neither side). Built as the parent's adapter builds a
+// parent (`side` its answer's, `edgeName` empty); no `origin`
+function nestedSubmenuSolve() {
+  const input = submenuRightSolve();
+  const parent = PlacementEngine.solve(input);
+  input.request = {
+    "id": input.request.id + "/submenu",
+    "surface": "submenu",
+    "screenName": input.request.screenName,
+    "edgeName": "",
+    "anchor": {
+      "kind": "start",
+      "at": parent.box.y,
+      "barId": ""
+    },
+    "content": {
+      "length": 120,
+      "depth": 200
+    },
+    "parent": {
+      "box": parent.box,
+      "edgeName": "",
+      "ends": parent.ends,
+      "attach": parent.attach,
+      "side": parent.side
+    }
+  };
+  return input;
+}
+
+// nestedSubmenu's child drawn, fully out under a parent half out
+function nestedSubmenuDrawn() {
+  const input = nestedSubmenuSolve();
   const drawn = _drawnOf(input);
   drawn.state.edgeName = drawn.result.slideEdge.edgeName;
   drawn.state.screenDepth = input.env.screen.width;
