@@ -1271,19 +1271,12 @@
       "cycle:GroupColumns"
     ]
   },
-  "qml/components/views/WindowRules/RulesPanel.qml": {
+  "qml/components/views/WindowRules/WindowRules.qml": {
     "layering": [
       "cycle:EntryListRow",
       "cycle:EntryListTarget",
       "cycle:Layouts",
-      "cycle:ListSection",
-      "cycle:ToolPane"
-    ]
-  },
-  "qml/components/views/WindowRules/WindowRules.qml": {
-    "layering": [
-      "cycle:BaseView",
-      "cycle:ToolPane"
+      "cycle:ListSection"
     ]
   },
   "qml/components/views/base/BaseView.qml": {

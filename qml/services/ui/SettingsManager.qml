@@ -77,6 +77,10 @@ QtObject {
   // The page lists results (a search or the changed list), in SettingsContent,
   // whatever the category
   readonly property bool listing: root.query !== "" || root.changedOnly
+  // The hand-built body the open category's detail shows: the category's
+  // `detail`, "" while listing results or for a generated category
+  // (SettingsDetail loads it)
+  readonly property string shownDetail: root.listing ? "" : root.categories.find(c => c.name === root.category)?.detail ?? ""
   // The settings that differed from their defaults when the list was last
   // asked for (`showChanged`), as a set of dotted paths: taken then, not
   // followed, so a setting put back to its default stays listed (and new

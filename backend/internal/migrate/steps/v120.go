@@ -11,7 +11,7 @@ func v120(cfg *jsonx.Object) []string {
 	return retirePage(cfg, "BarEditor", "Bar editor", "bars", "Layouts", "Layouts")
 }
 
-// retirePage drops a page type that Layouts took over: every `Overlay.items`
+// retirePage drops a page type that another page took over: every `Overlay.items`
 // object of type pageType goes (whatever its id), and every stored reference
 // to that page opens `to` instead: a bar Button (`properties.action`
 // overlayPage, `properties.page`), a keybind, a saved preset's bind and a hot

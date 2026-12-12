@@ -31,7 +31,7 @@ EntryDetail {
   property var grid
   // The hand-built body showing: the category's `detail`, "" while listing
   // results or for a generated category
-  readonly property string shownDetail: SettingsManager.listing ? "" : root.category?.detail ?? ""
+  readonly property string shownDetail: SettingsManager.shownDetail
   // What is loaded: the generated cards, or the hand-built body (untyped: its
   // members are by convention)
   readonly property SettingsContent _content: contentLoader.item as SettingsContent
