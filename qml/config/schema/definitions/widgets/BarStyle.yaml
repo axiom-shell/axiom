@@ -1,8 +1,8 @@
 # The BarStyle definition (#/definitions/BarStyle).
 
 type: object
-x-links: [BarEditor]
-description: How every bar draws its widgets. A bar can override any of these in the bar editor.
+x-links: [Layouts:bar]
+description: How every bar draws its widgets. A bar can override any of these in its Bar settings, in Layouts.
 additionalProperties: false
 properties:
   textScale:
@@ -198,7 +198,7 @@ properties:
         - {splitIcon: joined}
         - {widgetGrouping: merged}
     description: 'Flared: curves out into the edge.'
-    x-link: {page: 'BarEditor:widgetGap'}
+    x-link: {page: 'Layouts:bar:widgetGap'}
   widgetEnds:
     x-group: Look
     x-placeUnder: widgetShape

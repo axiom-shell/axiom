@@ -13,8 +13,7 @@ import qs.services.core
 // drops them. The preview is never part of ConfigManager.config, so other
 // saves (a theme, the settings page) don't persist unsaved bar edits.
 //
-// Also keeps the page's own state (selected bar and widget, and its open
-// sheet, `page`, which a link into the bar's settings opens on), since the
+// Also keeps the page's own state (selected bar and widget), since the
 // page is unloaded `keptFor` after the overlay closes, and, while the page is
 // on screen, what the running bars report back about the selected bar.
 // The running bars themselves are ScreenEdgeManager's.
@@ -42,6 +41,9 @@ QtObject {
   // The style every bar inherits (Bars.style) in the draft
   readonly property var localStyle: draft.local?.style ?? null
   readonly property alias isDirty: draft.isDirty
+  // The layouts editor's drafts' interface (OverlayManager.drafts): a bar has
+  // no save blockers
+  readonly property var problems: []
   property int selectedBarIndex: 0
   // The widget open in the inspector: { zone, index }, zone "" for none
   property var selectedWidget: ({
@@ -51,20 +53,16 @@ QtObject {
   // The section last selected or added to, where the library adds
   property string lastZone: "center"
 
-  // The left panel's tab (Layout, Surface, Widgets, Behaviour), kept as
+  // Bar settings' tab (Layout, Surface, Style, Behaviour), kept as
   // the page is rebuilt
   property int panelTab: 0
-
-  // The Bar editor page's sheet state (its open sheet by key), kept past the
-  // page as the selection is
-  readonly property EntryPageState page: EntryPageState {}
 
   function selectPanelTab(index) {
     root.panelTab = index;
   }
 
   // Shows the bar's settings at a Bar field (`key`, a Bar definition key:
-  // a page link's "BarEditor:<key>", OverlayManager.followPageLink; ""
+  // a page link's "Layouts:bar:<key>", OverlayManager.followPageLink; ""
   // keeps the tab), on a bar: the first while none is selected
   function showBarField(key) {
     if (root.selectedBar() === null && (root.localConfig?.length ?? 0) > 0)
@@ -179,7 +177,7 @@ QtObject {
   // bars are added, moved and removed. Never saved.
   property var copiedStyle: null
 
-  // The bar editor pages on screen (`watch`/`unwatch`). While there are
+  // The bar editor's boards on screen (`watch`/`unwatch`). While there are
   // any, the running bars outline the selected widget and report to `live`
   property OwnerRegistry _watchers: OwnerRegistry {}
   readonly property bool editing: root._watchers.active
@@ -292,12 +290,16 @@ QtObject {
     applyChanges();
   }
 
-  // Keeps the selected bar and widget where they still exist
+  // Keeps the selected bar selected where it still exists, by id (a Discard can drop or move the bars before it), and the widget where it still exists; a bar the reload dropped (an unsaved new or duplicated one) closes its detail
   function loadConfig() {
+    const id = root.localConfig?.[selectedBarIndex]?.id ?? "";
     draft.load();
     root.history.clear();
     ConfigManager.clearPreview("Bars");
-    selectedBarIndex = Math.max(0, Math.min(selectedBarIndex, (root.localConfig?.length ?? 1) - 1));
+    const kept = id === "" ? -1 : (root.localConfig ?? []).findIndex(bar => bar.id === id);
+    if (id !== "" && kept < 0)
+      OverlayManager.closeEditedDetail("bar");
+    selectedBarIndex = kept >= 0 ? kept : Math.max(0, Math.min(selectedBarIndex, (root.localConfig?.length ?? 1) - 1));
     if (root.copiedStyle && root.copiedStyle.index >= (root.localConfig?.length ?? 0))
       root.copiedStyle = null;
     if (!selectedWidgetConfig())

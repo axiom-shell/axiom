@@ -1870,8 +1870,8 @@ TestCase {
     const views = schema.definitions.OverlayView.oneOf.map(option => schema.definitions[option.$ref.replace("#/definitions/", "")].properties.type.const);
     const pageOk = link => {
       const parts = link.split(":");
-      // Layouts:<what it edits>, BarEditor:<a bar's own setting>
-      const inside = parts[0] === "Layouts" ? ["lockscreen", "greeter", "desktop"].includes(parts[1]) : parts[0] === "CustomWidgets" ? parts[1] === "{value}" : parts[0] === "BarEditor" && schema.definitions.Bar.properties[parts[1]] !== undefined;
+      // Layouts:<what it edits>, Layouts:bar:<a bar's own setting>
+      const inside = parts[0] === "Layouts" ? ["lockscreen", "greeter", "desktop", "bar"].includes(parts[1]) && (parts[1] !== "bar" || parts[2] === undefined || schema.definitions.Bar.properties[parts[2]] !== undefined) : parts[0] === "CustomWidgets" ? parts[1] === "{value}" : false;
       return (parts[0] === "Layouts" || views.includes(parts[0])) && (parts.length === 1 || inside);
     };
     const bad = [];
@@ -1907,7 +1907,7 @@ TestCase {
       verify(SchemaLayout.locate(schema, link) !== null, link);
   }
 
-  // The bar editor's links to the shared bar style (BarsPanel's style
+  // The bar editor's links to the shared bar style (BarSettings' style
   // groups, WidgetInspector) find their cards
   function test_bar_style_links_resolve() {
     const targets = ["Bars.style"].concat(SchemaLayout.objectGroups(schema.definitions.BarStyle, []).map(group => "Bars.style." + group.keys[0]));

@@ -32,10 +32,6 @@ QtObject {
       "dirty": SettingsManager.isDirty
     },
     {
-      "type": "BarEditor",
-      "dirty": BarManager.isDirty
-    },
-    {
       "type": "Keybinds",
       "dirty": KeybindManager.editor.isDirty
     },
@@ -66,8 +62,8 @@ QtObject {
   // schema's `x-libraryGroups`), else by name
   readonly property bool libraryGrouped: root._libraryGrouped
   // The editors' foldable list sections, open or closed by id (SectionFolds:
-  // the Layouts home's Overlay pages, Tool pages, Menus and Screens, Tool
-  // pages starting shut; the Keybinds editor's sections as "bind:<section name>")
+  // the Layouts home's Overlay pages, Bars, Menus, Screens and Tool pages,
+  // Tool pages starting shut; the Keybinds editor's sections as "bind:<section name>")
   readonly property var sectionFolds: root._sectionFolds
   // The Module tab's previews are folded to a small button
   readonly property bool previewsFolded: root._previewsFolded
@@ -226,8 +222,6 @@ QtObject {
     root.commitTyping();
     if (SettingsManager.isDirty)
       SettingsManager.saveChanges();
-    if (BarManager.isDirty)
-      BarManager.saveChanges();
     if (KeybindManager.editor.isDirty)
       KeybindManager.editor.save();
     if (CustomWidgetsManager.editor.isDirty)
@@ -241,8 +235,6 @@ QtObject {
     root.discardTyping();
     if (SettingsManager.isDirty)
       SettingsManager.resetChanges();
-    if (BarManager.isDirty)
-      BarManager.resetChanges();
     if (KeybindManager.editor.isDirty)
       KeybindManager.editor.reset();
     if (CustomWidgetsManager.editor.isDirty)

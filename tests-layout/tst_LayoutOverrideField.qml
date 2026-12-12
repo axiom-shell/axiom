@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtTest
 import qs.config
-import qs.components.views.BarEditor
+import qs.components.views.Layouts
 
 // LayoutOverrideField: the schema's automatic-number shape: a switch for
 // setting the override by hand, the stepper only while it is set; a null value

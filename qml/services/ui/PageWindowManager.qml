@@ -175,7 +175,7 @@ Singleton {
     target: "pages"
     enabled: !Paths.greeter
 
-    // Opens a page (its type, any case: "settings", "BarEditor") in a
+    // Opens a page (its type, any case: "settings", "Keybinds") in a
     // window, or goes to its window when it's already in one: the desktop
     // entries' command
     function window(page: string): bool {

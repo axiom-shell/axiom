@@ -469,16 +469,18 @@ QtObject {
     return out;
   }
 
-  // Goes to where a reference is: the bar editor on its widget, its bar's settings open, the
-  // keybind editor on its bind (as links: the navigator offers the way
-  // back), or the menu holding the Submenu module
+  // Goes to where a reference is: the bar editor on its widget with its
+  // bar's settings open (Layouts' bar detail, in place of the menu's: Back
+  // goes to the home), the keybind editor on its bind (a link: the
+  // navigator offers the way back), or the menu holding the Submenu module
   function goToReference(ref) {
     if (ref.kind === "bar") {
       BarManager.ensureLoaded();
-      BarManager.selectBar(ref.bar);
+      OverlayManager.editBar(ref.bar);
       BarManager.selectWidget(ref.zone, ref.index);
-      BarManager.page.openInspector("bar");
-      ShellManager.followLink("BarEditor");
+      OverlayManager.openEditedDetail();
+      OverlayManager.layoutsPage.openInspector("bar");
+      ShellManager.followLink("Layouts");
     } else if (ref.kind === "bind") {
       KeybindManager.editor.ensureLoaded();
       KeybindManager.editor.selectBind(ref.index);
@@ -510,7 +512,9 @@ QtObject {
         "tooltip": menu.name || menu.id
       }
     });
-    ShellManager.openOverlayPage("BarEditor");
+    OverlayManager.editBar(barIndex);
+    OverlayManager.openEditedDetail();
+    ShellManager.openOverlayPage("Layouts");
   }
 
   // Adds a keybind that toggles the selected menu, then opens the keybinds

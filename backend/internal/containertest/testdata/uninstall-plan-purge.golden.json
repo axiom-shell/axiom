@@ -766,12 +766,6 @@
       },
       {
         "kind": "installed",
-        "path": "$HOME/.local/share/applications/axiom-bareditor.desktop",
-        "step": "files",
-        "what": "Delete"
-      },
-      {
-        "kind": "installed",
         "path": "$HOME/.local/share/applications/axiom-calendarpage.desktop",
         "step": "files",
         "what": "Delete"

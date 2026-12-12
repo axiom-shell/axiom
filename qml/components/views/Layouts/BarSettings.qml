@@ -8,13 +8,13 @@ import qs.components.reusable
 import qs.components.forms
 import qs.components.views.Settings
 
-// Bar editor, the "bar" sheet (opened from the board's gear): the selected
+// Bar editor, the "bar" sheet (opened from the detail header's gear): the selected
 // bar's settings under four tabs (Layout, Surface, Style, Behaviour; the
 // tabs, with a dot on one holding unsaved fields, are the sheet's): its own
 // groups, generated from the schema's Bar definition, and its style (the Bar
 // style block, BarStyle's groups, each shared or its own). Only the shown
-// tab's groups are built. Save and Discard are the board's (they
-// cover the bar's settings and its widgets). The tab is BarManager.panelTab,
+// tab's groups are built. Save and Discard are the detail's (Layouts'
+// one pair covers every draft). The tab is BarManager.panelTab,
 // kept while the page is rebuilt. The form reads lookOf so x-showIf sees what
 // the bar draws (BarsConfig.lookOf), even from a group it doesn't override.
 ColumnLayout {

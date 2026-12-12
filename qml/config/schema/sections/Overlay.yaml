@@ -130,7 +130,6 @@ properties:
       - {id: settings, type: Settings}
       - {id: keybinds, type: Keybinds}
       - {id: windowRules, type: WindowRules}
-      - {id: barEditor, type: BarEditor}
       - {id: themes, type: Themes}
       - {id: monitors, type: Monitors}
       - {id: calendarPage, type: CalendarPage}

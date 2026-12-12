@@ -770,7 +770,6 @@
   },
   "qml/components/hosts/overlay/OverlayPanel.qml": {
     "layering": [
-      "cycle:BarEditor",
       "cycle:ClosedLatch",
       "cycle:CustomWidgets",
       "cycle:Keybinds",
@@ -1149,37 +1148,6 @@
       "OverviewInput:MouseArea"
     ]
   },
-  "qml/components/views/BarEditor/BarBoardLayout.qml": {
-    "layering": [
-      "cycle:EditorLibrary"
-    ]
-  },
-  "qml/components/views/BarEditor/BarEditor.qml": {
-    "layering": [
-      "cycle:BaseView"
-    ]
-  },
-  "qml/components/views/BarEditor/BarSettings.qml": {
-    "layering": [
-      "cycle:BarStyleBlock",
-      "cycle:Settings"
-    ]
-  },
-  "qml/components/views/BarEditor/BarsPanel.qml": {
-    "layering": [
-      "cycle:ToolPane"
-    ]
-  },
-  "qml/components/views/BarEditor/SectionsBoard.qml": {
-    "layering": [
-      "cycle:WorkArea"
-    ]
-  },
-  "qml/components/views/BarEditor/WidgetChip.qml": {
-    "layering": [
-      "cycle:WidgetGroup"
-    ]
-  },
   "qml/components/views/CustomWidgets/BarTab.qml": {
     "layering": [
       "cycle:GroupColumns"
@@ -1221,6 +1189,17 @@
       "cycle:ToolPane"
     ]
   },
+  "qml/components/views/Layouts/BarBoardLayout.qml": {
+    "layering": [
+      "cycle:EditorLibrary"
+    ]
+  },
+  "qml/components/views/Layouts/BarSettings.qml": {
+    "layering": [
+      "cycle:BarStyleBlock",
+      "cycle:Settings"
+    ]
+  },
   "qml/components/views/Layouts/CanvasModule.qml": {
     "pressable": [
       "CanvasModule:MouseArea"
@@ -1250,6 +1229,16 @@
   "qml/components/views/Layouts/ModuleLibrary.qml": {
     "layering": [
       "cycle:EditorLibrary"
+    ]
+  },
+  "qml/components/views/Layouts/SectionsBoard.qml": {
+    "layering": [
+      "cycle:WorkArea"
+    ]
+  },
+  "qml/components/views/Layouts/WidgetChip.qml": {
+    "layering": [
+      "cycle:WidgetGroup"
     ]
   },
   "qml/components/views/Monitors/MonitorCanvas.qml": {

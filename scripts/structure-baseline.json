@@ -330,21 +330,6 @@
       "stem:WorkspaceCell"
     ]
   },
-  "qml/components/views/BarEditor/BarDragLayer.qml": {
-    "suffix-rules": [
-      "BarDragLayer:Layer"
-    ]
-  },
-  "qml/components/views/BarEditor/BarsPanel.qml": {
-    "suffix-rules": [
-      "BarsPanel:Panel"
-    ]
-  },
-  "qml/components/views/BarEditor/SectionLane.qml": {
-    "quickshell-use": [
-      "instances"
-    ]
-  },
   "qml/components/views/CustomWidgets/ActionsEditor.qml": {
     "suffix-rules": [
       "ActionsEditor:Editor"
@@ -365,9 +350,19 @@
       "KeyMapPanel:Panel"
     ]
   },
+  "qml/components/views/Layouts/BarDragLayer.qml": {
+    "suffix-rules": [
+      "BarDragLayer:Layer"
+    ]
+  },
   "qml/components/views/Layouts/GridDragLayer.qml": {
     "suffix-rules": [
       "GridDragLayer:Layer"
+    ]
+  },
+  "qml/components/views/Layouts/SectionLane.qml": {
+    "quickshell-use": [
+      "instances"
     ]
   },
   "qml/components/views/Settings/AccountCard.qml": {

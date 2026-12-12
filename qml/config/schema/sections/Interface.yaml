@@ -4,7 +4,7 @@ x-scope: look
 type: object
 x-category: Look & Feel
 title: Panels & controls
-description: Sizing outside the bars. Each bar has its own, in the bar editor.
+description: Sizing outside the bars. Each bar has its own, in Layouts.
 additionalProperties: false
 properties:
   contentSize:

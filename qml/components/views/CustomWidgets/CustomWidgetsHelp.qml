@@ -120,7 +120,7 @@ ColumnLayout {
     description: I18n.tr("Where the widget shows.")
 
     Steps {
-      lines: [I18n.tr("Save, then use the links on the Data tab: Put it on a bar and Put it on a page."), I18n.tr("In the Bars editor or the Layouts editor, open the library and look under Custom."), I18n.tr("Drag your widget in, then save.")]
+      lines: [I18n.tr("Save, then use the links on the Data tab: Put it on a bar and Put it on a page."), I18n.tr("In Layouts, open a bar's or a page's library and look under Custom."), I18n.tr("Drag your widget in, then save.")]
     }
   }
 

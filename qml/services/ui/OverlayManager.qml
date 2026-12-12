@@ -14,9 +14,9 @@ import qs.services.apps
 // untouched until saveChanges(). Mirrors BarManager.
 //
 // Also keeps the page's own state, since the page is unloaded `keptFor`
-// after the overlay closes: whether it's editing a page, an edge menu or the lock
-// screen (`editTarget`; the menus are `menus`' (MenuEditor) and the lock
-// screen LockManager's), the selected
+// after the overlay closes: whether it's editing a page, an edge menu, a bar or the lock
+// screen (`editTarget`; the menus are `menus`' (MenuEditor), the bars
+// BarManager's and the lock screen LockManager's), the selected
 // page, and each overlay's room (for the canvas's "fits" line). The
 // selected page's modules are edited through `layout` (GridEditor, which
 // also holds the selected module). The Layouts page's view state is
@@ -33,7 +33,7 @@ QtObject {
   readonly property alias isDirty: draft.isDirty
   property int selectedViewIndex: 0
   // What the layouts editor shows: "page" (selectedViewIndex), "menu"
-  // (menus.selectedMenuIndex), "desktop" (DesktopManager's
+  // (menus.selectedMenuIndex), "bar" (BarManager.selectedBarIndex), "desktop" (DesktopManager's
   // draft), "lockscreen" (LockManager's) or "greeter" (GreeterManager's).
   // The lock screen only while the built-in locker is in use, the login
   // screen only while it's set up (their rows hide otherwise): back on the
@@ -66,13 +66,16 @@ QtObject {
     return out;
   }
 
-  // The layouts editor's drafts: the pages, the menus and the
+  // The layouts editor's drafts: the pages, the menus, the bars and the
   // desktop's, lock screen's and login screen's layouts. Each has
   // isDirty, problems, ensureLoaded(), saveChanges() and resetChanges();
   // the page's Save and Reset and EditsManager's Save all and Discard all
   // go over them
-  readonly property var drafts: [root, root.menus, DesktopManager.editor, LockManager.editor, GreeterManager.editor]
+  readonly property var drafts: [root, root.menus, BarManager, DesktopManager.editor, LockManager.editor, GreeterManager.editor]
   readonly property bool layoutsDirty: root.drafts.some(d => d.isDirty)
+  // A draft holding modules is dirty: the bars hold none, so an unsaved bar
+  // never blocks a module's own-option save
+  readonly property bool _moduleDraftsDirty: root.drafts.some(d => d !== BarManager && d.isDirty)
   // Only the dirty drafts', since only they are saved: a saved layout
   // nobody touched never blocks saving the others
   readonly property var layoutsProblems: [].concat(...root.drafts.filter(d => d.isDirty).map(d => d.problems))
@@ -102,7 +105,7 @@ QtObject {
     root.layout.clearHistory();
   }
 
-  // Closes the Layouts detail while it shows an entry of `kind` ("page", "menu"): one a reload dropped
+  // Closes the Layouts detail while it shows an entry of `kind` ("page", "menu", "bar"): one a reload dropped
   function closeEditedDetail(kind) {
     if (root.editTarget === kind && root.layoutsPage.detailShown)
       root.layoutsPage.closeDetail();
@@ -131,11 +134,11 @@ QtObject {
   // SettingsManager.commitValues, finding the module in its host's layout
   // (an overlay page or menu by `host.id`, the desktop layout the screen
   // matches). Nothing is written in a preview, with no module id, while
-  // the layouts have unsaved edits (their save would overwrite it), for a
+  // the layouts' modules have unsaved edits (their save would overwrite it), for a
   // host with no layout to write to, or when the module isn't there or
   // saves can't be made: false then.
   function saveModuleProperty(host, moduleId, key, value) {
-    if (host?.preview || !moduleId || root.layoutsDirty)
+    if (host?.preview || !moduleId || root._moduleDraftsDirty)
       return false;
     const config = ConfigManager.config;
     let prefix = "";
@@ -169,6 +172,11 @@ QtObject {
     root.menus.selectMenu(index);
   }
 
+  function editBar(index) {
+    root._editTarget = "bar";
+    BarManager.selectBar(index);
+  }
+
   function editDesktop() {
     root._editTarget = "desktop";
     DesktopManager.editor.ensureLoaded();
@@ -185,7 +193,7 @@ QtObject {
   }
 
   // The entry the editor shows, by id: "page:<view id>", "menu:<menu id>",
-  // or "desktop", "lockscreen", "greeter"; "" when the selection names
+  // "bar:<bar id>", or "desktop", "lockscreen", "greeter"; "" when the selection names
   // nothing (drafts not loaded, no menus, a lock or login screen no longer
   // editable)
   readonly property string editEntryId: {
@@ -196,6 +204,8 @@ QtObject {
       return root.localViews?.[root.selectedViewIndex] ? "page:" + root.localViews[root.selectedViewIndex].id : "";
     if (target === "menu")
       return root.menus.localMenus?.[root.menus.selectedMenuIndex] ? "menu:" + root.menus.localMenus[root.menus.selectedMenuIndex].id : "";
+    if (target === "bar")
+      return BarManager.localConfig?.[BarManager.selectedBarIndex] ? "bar:" + BarManager.localConfig[BarManager.selectedBarIndex].id : "";
     return target;
   }
 
@@ -205,10 +215,13 @@ QtObject {
     const [kind, key] = id.split(/:(.*)/);
     const page = kind === "page" ? (root.localViews?.findIndex(view => view.id === key) ?? -1) : -1;
     const menu = kind === "menu" ? (root.menus.localMenus?.findIndex(item => item.id === key) ?? -1) : -1;
+    const bar = kind === "bar" ? (BarManager.localConfig?.findIndex(item => item.id === key) ?? -1) : -1;
     if (page >= 0)
       root.editPage(page);
     else if (menu >= 0)
       root.editMenu(menu);
+    else if (bar >= 0)
+      root.editBar(bar);
     else if (kind === "desktop")
       root.editDesktop();
     else if (kind === "lockscreen")
@@ -242,8 +255,9 @@ QtObject {
   // -- Links to a page (`x-link`'s and `x-links`' `page`) --
 
   // A page link is a view type ("Themes"), or the layouts editor on what it
-  // edits ("Layouts:lockscreen", "Layouts:greeter", "Layouts:desktop").
-  // I18n.tr("Lock screen") I18n.tr("Login screen") I18n.tr("Desktop")
+  // edits ("Layouts:lockscreen", "Layouts:greeter", "Layouts:desktop",
+  // "Layouts:bar").
+  // I18n.tr("Lock screen") I18n.tr("Login screen") I18n.tr("Desktop") I18n.tr("Bars")
   readonly property var _linkTargets: ({
       "lockscreen": {
         "label": "Lock screen",
@@ -256,17 +270,21 @@ QtObject {
       "desktop": {
         "label": "Desktop",
         "icon": "desktop_windows"
+      },
+      "bar": {
+        "label": "Bars",
+        "icon": "toolbar"
       }
     })
 
   // What a page link leads to inside its page: one the layouts editor
-  // edits ("Layouts:lockscreen"), a bar's own setting in the bar editor
-  // ("BarEditor:<Bar key>", its schema title: Bar settings open on the tab holding it),
+  // edits ("Layouts:lockscreen"), a bar's own setting in Layouts
+  // ("Layouts:bar:<Bar key>", its schema title: Bar settings open on the tab holding it),
   // or one custom widget ("CustomWidgets:<id>", followed in followPageLink)
   function _linkTarget(link) {
     const parts = link.split(":");
-    if (parts[0] === "BarEditor" && parts[1]) {
-      const field = ConfigManager.configSchema?.definitions?.Bar?.properties?.[parts[1]];
+    if (parts[0] === "Layouts" && parts[1] === "bar" && parts[2]) {
+      const field = ConfigManager.configSchema?.definitions?.Bar?.properties?.[parts[2]];
       return field ? {
         "label": field.title,
         "icon": "tune"
@@ -305,15 +323,19 @@ QtObject {
   function followPageLink(link) {
     const page = link.split(":")[0];
     const target = link.split(":")[1] ?? "";
-    if (page === "CustomWidgets" && target !== "") {
+    if (page === "Layouts" && target === "bar") {
+      root.loadLayouts();
+      BarManager.showBarField(link.split(":")[2] ?? "");
+      root.editBar(BarManager.selectedBarIndex);
+      root.openEditedDetail();
+      if (root.layoutsPage.detailShown)
+        root.layoutsPage.openInspector("bar");
+    } else if (page === "CustomWidgets" && target !== "") {
       CustomWidgetsManager.editor.ensureLoaded();
       CustomWidgetsManager.page.openDetail(target, null);
     } else if (page === "Layouts" && target !== "") {
       root.loadLayouts();
       root.layoutsPage.openDetail(target, null);
-    } else if (page === "BarEditor") {
-      BarManager.showBarField(target);
-      BarManager.page.openInspector("bar");
     }
     ShellManager.followLink(link.split(":")[0]);
   }
@@ -531,7 +553,9 @@ QtObject {
         "tooltip": OverlayConfig.viewLabel(view, root.selectedViewIndex)
       }
     });
-    ShellManager.openOverlayPage("BarEditor");
+    root.editBar(barIndex);
+    root.openEditedDetail();
+    ShellManager.openOverlayPage("Layouts");
   }
 
   // Adds a keybind that opens the selected page, then opens the keybinds

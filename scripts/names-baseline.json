@@ -1365,24 +1365,6 @@
       "WindowPreview:iconDelay"
     ]
   },
-  "qml/components/views/BarEditor/LayoutOverrideField.qml": {
-    "bool-is-prefix": [
-      "isSet:isSet"
-    ],
-    "collection-suffix": [
-      "isSet:isSet"
-    ]
-  },
-  "qml/components/views/BarEditor/SectionsBoard.qml": {
-    "bool-is-prefix": [
-      "SectionsBoard:isSelected"
-    ],
-    "retired": [
-      "SectionsBoard:isDirty",
-      "SectionsBoard:isDirty#2",
-      "SectionsBoard:isDirty#3"
-    ]
-  },
   "qml/components/views/CustomWidgets/CustomWidgets.qml": {
     "retired": [
       "CustomWidgets:isDirty",
@@ -1421,6 +1403,14 @@
       "screenPx:screenPx"
     ]
   },
+  "qml/components/views/Layouts/LayoutOverrideField.qml": {
+    "bool-is-prefix": [
+      "isSet:isSet"
+    ],
+    "collection-suffix": [
+      "isSet:isSet"
+    ]
+  },
   "qml/components/views/Layouts/Layouts.qml": {
     "retired": [
       "Layouts:isDirty"
@@ -1429,6 +1419,11 @@
   "qml/components/views/Layouts/MenuTarget.qml": {
     "handler-shaped-property": [
       "onLattice:onLattice"
+    ]
+  },
+  "qml/components/views/Layouts/SectionsBoard.qml": {
+    "bool-is-prefix": [
+      "SectionsBoard:isSelected"
     ]
   },
   "qml/components/views/Monitors/MonitorInspector.qml": {
@@ -2244,19 +2239,16 @@
       "discardAll:isDirty#2",
       "discardAll:isDirty#3",
       "discardAll:isDirty#4",
-      "discardAll:isDirty#5",
       "layoutSectionOpen:SectionFolds.isOpen",
       "saveAll:isDirty",
       "saveAll:isDirty#2",
       "saveAll:isDirty#3",
       "saveAll:isDirty#4",
-      "saveAll:isDirty#5",
       "unsaved:isDirty",
       "unsaved:isDirty#2",
       "unsaved:isDirty#3",
       "unsaved:isDirty#4",
-      "unsaved:isDirty#5",
-      "unsaved:isDirty#6"
+      "unsaved:isDirty#5"
     ]
   },
   "qml/services/ui/GridEditor.qml": {

@@ -4,7 +4,7 @@ import qs.config
 import qs.services.ui
 import qs.components.reusable
 
-// The bar editor's widget area (sections board and inspector): a
+// The bar editor's widget area (the board and the inspector sheet over it): a
 // DragLayer whose ghost is drawn above both, so a widget can be carried
 // out of the library or from one section to another. Its targets are the
 // section lanes (SectionLane: `zone`, `indexAt`), and the board's
