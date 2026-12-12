@@ -300,6 +300,24 @@ QtObject {
     return root.edgeOn(screen, location).reserved;
   }
 
+  // barReservedOn on each side of a screen ({ top, bottom, left, right }
+  // px); all 0 without a screen
+  function barInsetsOn(screen) {
+    if (!screen)
+      return {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      };
+    return {
+      "top": root.barReservedOn(screen, ScreenEdge.Top),
+      "bottom": root.barReservedOn(screen, ScreenEdge.Bottom),
+      "left": root.barReservedOn(screen, ScreenEdge.Left),
+      "right": root.barReservedOn(screen, ScreenEdge.Right)
+    };
+  }
+
   // The inner side of what's on a screen edge, in px from it: the
   // border's stroke, or the innermost bar there (a solid bar's inner
   // stroke, a floating bar's islands, a pill bar's far side, a transparent

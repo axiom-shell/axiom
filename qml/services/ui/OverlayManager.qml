@@ -401,10 +401,7 @@ QtObject {
     const bounds = GridPlacement.bounds(view.layout?.modules);
     return Object.keys(root.areas).sort().map(screenName => {
       const area = root.areas[screenName];
-      const layout = OverlayConfig.layoutFor({
-        "width": area.screenWidth,
-        "height": area.screenHeight
-      }, area.width, area.height, view.sizing);
+      const layout = root._layoutOn(screenName, view);
       return {
         "screen": screenName,
         "scale": view.type === "Custom" ? GridPlacement.fitScale(bounds, area.width / layout.zoom, area.height / layout.zoom, OverlayConfig.pageUnit(view, layout.unit)) : (root.fits[screenName]?.[view.id] ?? 1),
@@ -412,6 +409,45 @@ QtObject {
         "card": layout.drawn
       };
     });
+  }
+
+  // `view`'s cards and zoom on a screen (OverlayConfig.layoutFor on that
+  // screen's overlay room), from its own sizing
+  function _layoutOn(screenName, view) {
+    const area = root.areas[screenName];
+    return OverlayConfig.layoutFor({
+      "width": area.screenWidth,
+      "height": area.screenHeight
+    }, area.width, area.height, view.sizing);
+  }
+
+  // Where `view`'s grid really shows, on the primary monitor's overlay: the
+  // card and gap px as drawn, and the content zoom ({ unit, gap, zoom }), or
+  // null without that overlay
+  function pageGridOf(view) {
+    if (!(General.primaryMonitor in root.areas))
+      return null;
+    const layout = root._layoutOn(General.primaryMonitor, view);
+    return {
+      "unit": OverlayConfig.pageUnit(view, layout.unit) * layout.zoom,
+      "gap": GridPlacement.cardSpacing * layout.zoom,
+      "zoom": layout.zoom
+    };
+  }
+
+  // How many page units (fractional) `view` has room for on a screen's
+  // overlay, before it is shrunk to fit: { cols, rows }, or null without
+  // that overlay
+  function pageRoomOf(view, screenName) {
+    const area = root.areas[screenName];
+    if (!area)
+      return null;
+    const layout = root._layoutOn(screenName, view);
+    const step = GridPlacement.stepOf(OverlayConfig.pageUnit(view, layout.unit));
+    return {
+      "cols": (area.width / layout.zoom + GridPlacement.cardSpacing) / step,
+      "rows": (area.height / layout.zoom + GridPlacement.cardSpacing) / step
+    };
   }
 
   // -- Pages --

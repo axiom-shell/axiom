@@ -7,7 +7,7 @@ import qs.config
 import qs.components.methods
 import qs.components.hosts.overlay
 import qs.components.reusable
-import qs.components.surfaces.wallpaper
+import qs.components.surfaces.wallpaper.design
 
 // One screen of a screen layout (a ScreenLayout: the lock screen's, the
 // greeter's; or a DesktopLayout): the background (wallpaper or a color,
@@ -40,10 +40,13 @@ Item {
   readonly property bool wantsKeyboard: root.shownModules.some(module => OverlayConfig.moduleInfo(module.type)?.keyboard === true)
   // Its wallpaper, when the background is "wallpaper"
   property string wallpaper: ""
+  // The layout's background (OverlayConfig.screenBackground: its source,
+  // colour, blur and Dim, in fractions)
+  readonly property var layoutBackground: OverlayConfig.screenBackground(root.layout)
   // The layout's, unless the host says otherwise (the desktop never blurs)
-  property bool blurWallpaper: root.layout?.backdrop?.blur ?? true
+  property bool blurWallpaper: root.layoutBackground.blur
   // "wallpaper" | "color" (the layout's, else the wallpaper)
-  readonly property string background: root.layout?.backdrop?.source ?? "wallpaper"
+  readonly property string background: root.layoutBackground.source
   // Whether the background is drawn (else it's only what modules frost)
   property bool showBackdrop: true
   // Whether modules may frost the background (see `frosted`)
@@ -73,8 +76,8 @@ Item {
   // The shade's backs follow what is drawn behind the modules: a colour
   // backdrop is flat grey levels (no daemon, never unknown), else the
   // wallpaper's, as on the desktop, where no backdrop (and no dim) is drawn
-  readonly property var flatRegion: root.showBackdrop && root.background === "color" ? Backdrop.flat(Style.resolve(root.layout.backdrop.color)) : null
-  readonly property real shadeDim: root.showBackdrop ? (root.layout?.backdrop?.dim ?? 0) / 100 : 0
+  readonly property var flatRegion: root.showBackdrop && root.background === "color" ? Backdrop.flat(root.layoutBackground.color) : null
+  readonly property real shadeDim: root.showBackdrop ? root.layoutBackground.dim : 0
   readonly property real roomWidth: Math.max(0, root.width - root.insets.left - root.insets.right)
   readonly property real roomHeight: Math.max(0, root.height - root.insets.top - root.insets.bottom)
 
@@ -117,37 +120,21 @@ Item {
     anchors.fill: parent
     visible: root.showBackdrop || root.frosted
 
-    Rectangle {
+    ScreenBackground {
       anchors.fill: parent
-      color: root.background === "color" ? Style.resolve(root.layout.backdrop.color) : Style.surfacePage
-    }
-
-    // With the same transitions as the wallpaper window, when the
-    // wallpaper changes while it shows (a light/dark switch while locked)
-    WallpaperView {
-      anchors.fill: parent
-      visible: root.background === "wallpaper"
-      source: visible ? root.wallpaper : ""
-      layer.enabled: root.blurWallpaper // style-exempt: no text
-      layer.effect: MultiEffect { // style-exempt: no text
-        blurEnabled: true
-        blur: root.blurAmount
-        blurMax: 64
-        autoPaddingEnabled: false
-      }
-    }
-
-    Rectangle {
-      anchors.fill: parent
-      color: "black" // style-exempt: the layout's backdrop dim, a black veil at its Dim %
-      opacity: (root.layout?.backdrop?.dim ?? 0) / 100
+      source: root.background
+      color: root.layoutBackground.color
+      wallpaper: root.wallpaper
+      blur: root.blurWallpaper
+      blurAmount: root.blurAmount
+      dim: root.layoutBackground.dim
     }
   }
 
   // The layout's shade preset (Backdrop.shade), and how much the wallpaper is
   // blurred (0-1; the desktop never blurs it)
   readonly property var shadeLook: Backdrop.shade(root.layout?.shade)
-  readonly property real blurAmount: root.blurWallpaper && root.layout ? root.layout.backdrop.blurStrength / 100 : 0
+  readonly property real blurAmount: root.blurWallpaper ? root.layoutBackground.blurAmount : 0
 
   // No compositor blur reaches a lock surface (or the greeter's), so while
   // the shell's surfaces blur, the modules frost the background here

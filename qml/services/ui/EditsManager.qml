@@ -67,11 +67,14 @@ QtObject {
   readonly property var sectionFolds: root._sectionFolds
   // The Module tab's previews are folded to a small button
   readonly property bool previewsFolded: root._previewsFolded
+  // The Layouts editor's Previews card is folded to a small button
+  readonly property bool layoutPreviewsFolded: root._layoutPreviewsFolded
   // The size chip picked on the previews, one for every widget: a preview's
   // key, "" = each widget's start size
   readonly property string previewPick: root._previewPick
   property bool _libraryGrouped: false
   property bool _previewsFolded: false
+  property bool _layoutPreviewsFolded: false
   property string _previewPick: ""
   property var _sectionFolds: ({})
   // When each entry was last saved, by page type then entry id, in ms since
@@ -86,6 +89,11 @@ QtObject {
 
   function setPreviewsFolded(value) {
     root._previewsFolded = value;
+    root._saveState();
+  }
+
+  function setLayoutPreviewsFolded(value) {
+    root._layoutPreviewsFolded = value;
     root._saveState();
   }
 
@@ -158,6 +166,7 @@ QtObject {
     root._state.save({
       "libraryGrouped": root._libraryGrouped,
       "previewsFolded": root._previewsFolded,
+      "layoutPreviewsFolded": root._layoutPreviewsFolded,
       "previewPick": root._previewPick,
       "sectionFolds": root._sectionFolds,
       "editTimes": root._editTimes
@@ -168,6 +177,7 @@ QtObject {
     const saved = root._state.load({});
     root._libraryGrouped = saved.libraryGrouped === true;
     root._previewsFolded = saved.previewsFolded === true;
+    root._layoutPreviewsFolded = saved.layoutPreviewsFolded === true;
     root._previewPick = saved.previewPick ?? "";
     root._sectionFolds = SectionFolds.fromSaved(saved);
     root._editTimes = saved.editTimes ?? {};

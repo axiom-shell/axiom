@@ -56,6 +56,8 @@ Rectangle {
 
   // What it draws instead of its icon and label (GridCanvas.tileContent)
   property Component tileContent: null
+  // A place's real px ({ width, height }) or null (GridCanvas.realSizeOf)
+  property var realSizeOf: null
 
   // A right click on it, at (x, y) in the tile
   signal contextRequested(real x, real y)
@@ -90,28 +92,16 @@ Rectangle {
       "up": 0,
       "down": 0
     })
-  Canvas {
+  DashedOutline {
     id: growOutline
     visible: root.growth.up + root.growth.down > 0 && !root.carried
     z: -1
     y: -root.growth.up * root.step
     width: root.width
     height: root.height + (root.growth.up + root.growth.down) * root.step
-    readonly property color ink: Style.accent
-    onWidthChanged: requestPaint()
-    onHeightChanged: requestPaint()
-    onInkChanged: requestPaint()
-    onPaint: {
-      const ctx = getContext("2d");
-      ctx.reset();
-      ctx.globalAlpha = 0.7;
-      ctx.strokeStyle = growOutline.ink;
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      ctx.roundedRect(1, 1, width - 2, height - 2, root.radius, root.radius);
-      ctx.stroke();
-    }
+    ink: Style.accent
+    radius: root.radius
+    alpha: 0.7
   }
 
   Loader {
@@ -196,10 +186,11 @@ Rectangle {
     }
   }
 
-  // Its size while it's resized: inside it at the bottom, or under a
-  // small one
+  // Its size while it's resized, and while it is the one selected and
+  // nothing is carried (then only where its px are known): inside it at the
+  // bottom, or under a small one
   Rectangle {
-    visible: root.resizing !== ""
+    visible: root.resizing !== "" || (root.editor?.selected === root.index && root.dragLayer?.dragging === null && sizeText.realSize !== null)
     z: 4
     x: (root.width - width) / 2
     y: root.small ? root.height + 4 : root.height - height - 6
@@ -212,7 +203,8 @@ Rectangle {
       id: sizeText
       anchors.centerIn: parent
       readonly property var place: root.dragLayer?.landingPlace ?? root.place
-      text: root.dragLayer?.sizeLabel(sizeText.place.w, sizeText.place.h) ?? ""
+      readonly property var realSize: root.realSizeOf ? root.realSizeOf(sizeText.place) : null
+      text: root.dragLayer?.sizeLabel(sizeText.place.w, sizeText.place.h, sizeText.realSize) ?? ""
       textColor: Style.inkAccent.text
       role: "micro"
     }
@@ -285,6 +277,8 @@ Rectangle {
       }
       onReleased: {
         const plan = root.dragLayer.resizePlan;
+        // Kept shown until the resize lands
+        root.dragLayer.keepShown(plan);
         zone.finish();
         root.editor.applyPlan(plan);
       }

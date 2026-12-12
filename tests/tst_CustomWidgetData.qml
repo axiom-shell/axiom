@@ -1070,6 +1070,45 @@ TestCase {
     }, "none");
   }
 
+  function test_all_elements_one_frame() {
+    const def = {
+      "module": {
+        "elements": [at(0, 0, 4, 4)],
+        "views": [
+          {
+            "elements": [at(6, 2, 4, 4)]
+          }
+        ]
+      }
+    };
+    def.module.elements[0].place.x = -3;
+    const all = CustomWidgetData.allElements(def.module);
+    compare(GridPlacement.normalize(all), {
+      "x": -3,
+      "y": 0
+    });
+    compare(def.module.elements[0].place.x, 0);
+    compare(def.module.views[0].elements[0].place.x, 9, "the screen shifted with Base");
+    compare(CustomWidgetData.lattice(all), {
+      "cols": 13,
+      "rows": 6
+    }, "the card covers every layer");
+    all[0].place.y = 7;
+    compare(def.module.elements[0].place.y, 7, "the layers' own objects");
+  }
+
+  function at(x, y, w, h) {
+    return {
+      "type": "Test",
+      "place": {
+        "x": x,
+        "y": y,
+        "w": w,
+        "h": h
+      }
+    };
+  }
+
   function test_lattice() {
     compare(CustomWidgetData.lattice([], [4, 2]), {
       "cols": 16,
@@ -2428,12 +2467,43 @@ TestCase {
     compare(CustomWidgetData.freeName("cpu", ["cpu 2"]), "cpu", "a gap elsewhere is no clash");
   }
 
+  function test_page_sizes() {
+    compare(CustomWidgetData.pageSizes.map(p => p.key), ["square", "wide", "large", "strip"], "the order the previews show");
+    compare(CustomWidgetData.pageSizes.map(p => p.size), [[4, 4], [8, 2], [8, 4], [4, 1]], "a page's sizes, in grid units");
+  }
+
   function test_fit_zoom() {
-    compare(CustomWidgetData.fitZoom([4, 4], 100, 10000, 10000), 1, "never past full size");
-    verify(CustomWidgetData.fitZoom([4, 4], 100, 50, 10000) < 1, "narrow: smaller");
-    verify(CustomWidgetData.fitZoom([4, 4], 100, 10000, 50) < 1, "short: smaller");
-    compare(CustomWidgetData.fitZoom([4, 4], 100, 0, 0), 0.05, "at least 0.05");
-    verify(CustomWidgetData.fitZoom([8, 2], 100, 150, 400) < CustomWidgetData.fitZoom([2, 2], 100, 150, 400), "a wider module is drawn smaller");
+    compare(CustomWidgetData.fitZoom({
+      "width": 400,
+      "height": 400
+    }, 10000, 10000), 1, "never past full size");
+    verify(CustomWidgetData.fitZoom({
+      "width": 400,
+      "height": 400
+    }, 50, 10000) < 1, "narrow: smaller");
+    verify(CustomWidgetData.fitZoom({
+      "width": 400,
+      "height": 400
+    }, 10000, 50) < 1, "short: smaller");
+    compare(CustomWidgetData.fitZoom({
+      "width": 400,
+      "height": 400
+    }, 0, 0), 0.05, "at least 0.05");
+    compare(CustomWidgetData.fitZoom({
+      "width": 800,
+      "height": 200
+    }, 200, 400), 0.25, "the tighter axis");
+    compare(CustomWidgetData.fitZoom({
+      "width": 0,
+      "height": 0
+    }, 50, 50), 1, "an empty size counts as 1 px");
+    verify(CustomWidgetData.fitZoom({
+      "width": 800,
+      "height": 200
+    }, 150, 400) < CustomWidgetData.fitZoom({
+      "width": 200,
+      "height": 200
+    }, 150, 400), "a wider module is drawn smaller");
   }
 
   function test_cards_of() {

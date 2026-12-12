@@ -167,7 +167,6 @@
   "qml/components/surfaces/menu/FreeMenu.qml": {
     "facade-only": [
       "_free:SurfaceContext",
-      "place:FreeMenuPlace",
       "spot:FreeMenuPlace"
     ]
   },

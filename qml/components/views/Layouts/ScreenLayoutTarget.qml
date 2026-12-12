@@ -1,6 +1,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.config
+import qs.services.core
+import qs.components.methods
+import qs.components.surfaces.wallpaper.design
 
 // The layouts editor on a screen layout (a ScreenLayoutEditor's draft:
 // the desktop's, the lock screen's, the greeter's): its modules on the
@@ -35,6 +38,46 @@ EditTarget {
       "card": null
     }) : null
   modules: root.layout ? root.layout.modules : null
+  // The whole screen it's edited on, round the grid at its card size
+  // (ScreenLayoutEditor.lattice)
+  fitBox: root.screenEditor.lattice && root.screenEditor.screen ? GridPlacement.layoutScreenBox(root.screenEditor.lattice, root.screenEditor.insets, root.screenEditor.screen.width, root.screenEditor.screen.height) : ({
+      "x": 0,
+      "y": 0,
+      "w": root.grid.cols,
+      "h": root.grid.rows
+    })
+  // The screen as it really shows: at the shrunk step while the modules
+  // don't fit it at their Card size (the units they are drawn in), else the
+  // frame itself. The frame and the modules never follow it
+  backdropBox: root.screenEditor.shrunk && root.screenEditor.screen ? GridPlacement.layoutScreenBox(root.screenEditor.arrangement, root.screenEditor.insets, root.screenEditor.screen.width, root.screenEditor.screen.height) : root.fitBox
+  // The arranged grid, unstretched: the card, gap and content zoom the
+  // screen really shows
+  realGrid: root.screenEditor.arrangement ? ({
+      "unit": root.screenEditor.arrangement.unit,
+      "gap": root.screenEditor.arrangement.gap,
+      "zoom": root.screenEditor.arrangement.zoom
+    }) : null
+  // The layout's background (OverlayConfig.screenBackground: its source,
+  // colour, blur and Dim, in fractions)
+  readonly property var layoutBackground: OverlayConfig.screenBackground(root.layout)
+  // It, on the wallpaper the screen shows (the login screen shows the one
+  // exported from it: GreeterManager)
+  backdrop: Component {
+    ScreenBackground {
+      anchors.fill: parent
+      source: root.layoutBackground.source
+      color: root.layoutBackground.color
+      wallpaper: root.screenEditor.screen ? ThemeManager.wallpaperFor(root.screenEditor.screen.name) : ""
+      blur: root.layoutBackground.blur
+      blurAmount: root.layoutBackground.blurAmount
+      dim: root.layoutBackground.dim
+    }
+  }
+  screenSize: root.screenEditor.screen ? ({
+      "width": root.screenEditor.screen.width,
+      "height": root.screenEditor.screen.height
+    }) : null
+  barInsets: root.screenEditor.insets
   screenBox: root.layout ? ({
       "x": 0,
       "y": 0,

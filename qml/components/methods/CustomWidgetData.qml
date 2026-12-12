@@ -12,6 +12,32 @@ QtObject {
   // so 16 sub-cells a card)
   readonly property int subCells: 4
 
+  // The sizes a page may give a widget, in grid units [w, h]: what the
+  // previews offer and the canvas outlines (labels are runtime keys: the
+  // previews' comment lists them)
+  readonly property var pageSizes: [
+    {
+      "key": "square",
+      "label": "Square",
+      "size": [4, 4]
+    },
+    {
+      "key": "wide",
+      "label": "Wide",
+      "size": [8, 2]
+    },
+    {
+      "key": "large",
+      "label": "Large",
+      "size": [8, 4]
+    },
+    {
+      "key": "strip",
+      "label": "Strip",
+      "size": [4, 1]
+    }
+  ]
+
   // The fields a definition can bind: Waybar's five, then axiom's
   readonly property var fieldNames: ["text", "alt", "tooltip", "class", "percentage", "icon", "value", "min", "max", "unit", "subtext", "state", "badge", "urgent", "image", "items", "hidden", "rev", "actions", "error"]
 
@@ -1800,13 +1826,11 @@ QtObject {
     return out;
   }
 
-  // The zoom (at most 1, at least 0.05) a module of `size` ([w, h] in grid
-  // units, `card` px a unit) is drawn at to fit `width` by `height`: the
-  // Module tab's one preview
-  function fitZoom(size, card, width, height) {
-    const w = Math.max(1, GridPlacement.span(size[0], card));
-    const h = Math.max(1, GridPlacement.span(size[1], card));
-    return Math.max(0.05, Math.min(1, width / w, height / h));
+  // The zoom (at most 1, at least 0.05) a module of `size` ({ width, height }
+  // px, its real size) is drawn at to fit `width` by `height`: the Module
+  // tab's preview and the Layouts editor's
+  function fitZoom(size, width, height) {
+    return Math.max(0.05, Math.min(1, width / Math.max(1, size.width), height / Math.max(1, size.height)));
   }
 
   // -- Screens (module.views) --

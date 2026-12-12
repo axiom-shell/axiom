@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.config
 import qs.components.forms
+import qs.components.methods
 
 // What the layouts editor edits (OverlayManager.editTarget), as its canvas
 // and its sheets show it: PageTarget, MenuTarget and the screen layouts'
@@ -20,7 +21,28 @@ QtObject {
   // px, a band along the edge, other menus
   property string edge: ""
   property var screenBox: null
+  // The frame the canvas fits (GridCanvas.fitBox: a box in grid units), set
+  // by each target from what its history began with
+  property var fitBox: GridPlacement.flooredBox({
+    "cols": 0,
+    "rows": 0
+  })
+  // The surface of the menu box the grid is edited for (GridCanvas.box), or null
+  property var box: null
+  // The card, gap and content zoom in px where the grid really shows
+  // (GridCanvas.realGrid: { unit, gap, zoom }), or null
+  property var realGrid: null
+  // Reference sizes the canvas outlines (GridCanvas.outlines)
+  property var outlines: []
+  // The fill `box` is drawn in
+  property color boxColor: "transparent"
+  // Where the screen is drawn (GridCanvas.backdropBox: a box in grid units),
+  // what fills it (a Component) and whether a veil dims it
+  property var backdropBox: null
+  property Component backdrop: null
+  property bool backdropDimmed: true
   property var screenSize: null
+  property var barInsets: null
   property real reservedDepth: 0
   property string reservedLabel: ""
   property var ghosts: []
@@ -29,6 +51,11 @@ QtObject {
   // the lines under its Size rows (sizingNote, moduleSizingNote)
   property var sizing: null
   property var sizingFit: null
+  // The host its surface hands its modules (OverlaySlot.host), for the
+  // Previews card: the module drawn there as on that surface
+  property var moduleHost: ({
+      "kind": "overlay"
+    })
   // How it fits, under the canvas title
   property string fitText: ""
   property bool fitWarning: false

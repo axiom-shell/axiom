@@ -76,17 +76,8 @@ PopoutWrapperBase {
   // Its window is on the Overlay layer now (SubPopout reads it)
   readonly property bool inOverlayLayer: menuSlot.inOverlayLayer
 
-  // What's kept clear at each screen edge: what's reserved there, and the
-  // gap windows keep from it
-  function _inset(side) {
-    return ScreenEdgeManager.reservedWithMenusOn(root.screen, side) + (CompositorManager.gapsOut[ScreenEdge.name(side)] ?? 0);
-  }
-  readonly property var insets: ({
-      "top": root._inset(ScreenEdge.Top),
-      "bottom": root._inset(ScreenEdge.Bottom),
-      "left": root._inset(ScreenEdge.Left),
-      "right": root._inset(ScreenEdge.Right)
-    })
+  // What's kept clear at each screen edge (MenuManager.freeInsetsOf)
+  readonly property var insets: MenuManager.freeInsetsOf(root.screen, true)
 
   // The box at its content's size (a submenu's stretch drawn round it)
   readonly property Item contentItem: loader.item as Item
@@ -155,7 +146,7 @@ PopoutWrapperBase {
   }
 
   // Where its box goes on the screen, and the edge it slides in from
-  readonly property var place: FreeMenuPlace.place({
+  readonly property var place: PlacementEngine.freePlace({
     "width": root.screen?.width ?? 0,
     "height": root.screen?.height ?? 0,
     "insets": root.insets,

@@ -25,8 +25,9 @@ DragLayer {
   // For a grid of something other than overlay modules (a custom widget's
   // elements): type => { icon, label } (label translated), else null
   property var describe: null
-  // A tile's size while it's resized, from its w × h grid units
-  property var sizeLabel: (w, h) => I18n.tr("{0} × {1} cards", GridPlacement.cards(w), GridPlacement.cards(h))
+  // A tile's size while it's resized (or selected), from its w × h grid
+  // units, and its real size (`realSize`: { width, height } px) or null
+  property var sizeLabel: (w, h, realSize) => realSize ? I18n.tr("{0} × {1} cards · {2} × {3} px", GridPlacement.cards(w), GridPlacement.cards(h), Math.round(realSize.width), Math.round(realSize.height)) : I18n.tr("{0} × {1} cards", GridPlacement.cards(w), GridPlacement.cards(h))
   // How many there are, named (the canvas's count, a carried group)
   property var countLabel: n => I18n.tr("{0} modules", n)
 
@@ -51,17 +52,26 @@ DragLayer {
   // drop makes: the hover plan, or while that can't be made (no room
   // there: pushes only go down, so a bounded grid often runs out of rows),
   // the last one this drag could make, so the tiles hold still instead of
-  // gliding back and forth. Null off the grid
+  // gliding back and forth. Null off the grid. It stays after the drag
+  // until _clearKept, when the drop's edit has reached the canvas
   property var shownPlan: null
   // Whether dropping on the target under the pointer would do anything
   readonly property bool hoverValid: root.hoverTarget !== null && root.dragging !== null && (root.hoverTarget.targetKind !== "grid" || (root.shownPlan?.valid ?? false))
   // A module's resize being dragged (CanvasModule sets it), else null
   property var resizePlan: null
-  // The plan shown: a carried module's, else a resize's
+  // A resize's plan, still shown after the release until what it does has
+  // reached the canvas
+  property var _keptPlan: null
+  // The plan shown while dragging: a carried module's, else a resize's
   readonly property var _plan: root.dragging !== null ? root.shownPlan : root.resizePlan
   // Every module's place while a drop or resize is shown before it's made
-  // (others pushed out of the way), else null
-  readonly property var previewPlaces: root._plan?.valid && !root._plan.noop ? root._plan.places : null
+  // (others pushed out of the way), else null. A drop's or resize's plan
+  // is shown a turn past the release: the owner's draft hands the modules
+  // back a turn late, and the editor's viewShift comes with them
+  readonly property var previewPlaces: {
+    const plan = root.shownPlan ?? root.resizePlan ?? root._keptPlan;
+    return plan?.valid && !plan.noop ? plan.places : null;
+  }
   // Where the module carried or resized would land, else null
   readonly property var landingPlace: root._plan?.place ?? null
   readonly property bool landingValid: root._plan?.valid ?? false
@@ -87,6 +97,7 @@ DragLayer {
   // A valid plan (a no-op too: back over its own place) or leaving the
   // grid replaces the one shown; one that can't be made only shows when
   // nothing valid came before it. Kept once the drag ends, for its drop
+  // and until _clearKept
   onHoverPlanChanged: {
     if (root.dragging === null)
       return;
@@ -95,7 +106,24 @@ DragLayer {
       root.shownPlan = plan;
   }
   onHoverTargetChanged: root._updatePlace()
-  onDraggingChanged: root._updatePlace()
+  onDraggingChanged: {
+    root._updatePlace();
+    if (root.dragging === null)
+      Qt.callLater(root._clearKept);
+  }
+
+  // Keeps a resize's plan shown until the edit it makes has reached the
+  // canvas (the owner's draft hands the modules back a turn late)
+  function keepShown(plan) {
+    root._keptPlan = plan;
+    Qt.callLater(root._clearKept);
+  }
+
+  // Ends the held plans: a drop's and a resize's
+  function _clearKept() {
+    root.shownPlan = null;
+    root._keptPlan = null;
+  }
 
   function _planFor(drag, place) {
     if (!drag || !place)
@@ -160,7 +188,6 @@ DragLayer {
     }
     // What the canvas showed (a plan that can't be made does nothing)
     root.editor.applyPlan(root.shownPlan);
-    root.shownPlan = null;
   }
 
   // What's being carried, as a pill under the pointer (the canvas draws

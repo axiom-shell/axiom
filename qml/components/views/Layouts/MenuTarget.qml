@@ -1,8 +1,10 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.config
+import qs.services.core
 import qs.services.ui
 import qs.components.methods
+import qs.components.surfaces.wallpaper.design
 
 // The layouts editor on a menu (OverlayManager.menus' selected menu):
 // its modules against its screen, where the menu really sits on it, with
@@ -34,6 +36,13 @@ EditTarget {
 
   editor: OverlayManager.menus.layout
   sizing: root.menu?.layout.sizing ?? null
+  // As MenuBody hosts its modules
+  moduleHost: ({
+      "kind": "menu",
+      "id": root.menu?.id ?? "",
+      "bare": !(root.menu?.layout.moduleBorders ?? false),
+      "submenu": false
+    })
   // Across its edge (MenusConfig.layoutOf)
   sizingFit: root.menu && root.screen ? ({
       "screen": root.screen.name,
@@ -45,11 +54,86 @@ EditTarget {
   icon: root.free ? "menu_open" : root.menu ? Utils.edgeArrow(root.menu.edge) : "side_navigation"
   emptyText: I18n.tr("No menus yet: add one with the + beside Menus.")
   edge: root.menu && !root.free ? root.menu.edge : ""
+  // A menu's screen as it was when the history began (an edge menu's
+  // offset then included; a free menu's where it opens, without integrated
+  // menus' zones), moved as edits shift the grid, so the modules hold still
+  // as the menu grows. The backdrop of a free or edge menu is this
+  fitBox: {
+    const start = root.editor.startBounds;
+    const screen = !root.menu ? null : root.free ? OverlayManager.menus.freeScreenBoxOf(root.menu, start, false) : OverlayManager.menus.screenBoxOf(root.menu, start, root.editor.startExtra);
+    return GridPlacement.shiftedBox(screen ?? GridPlacement.flooredBox(start), root.editor.viewShift);
+  }
+  // Where the grid really shows: its card, gap and content zoom on its screen
+  realGrid: {
+    if (!root.menu)
+      return null;
+    const layout = MenusConfig.layoutOf(root.menu, root.screen);
+    return {
+      "unit": layout.unit,
+      "gap": layout.gap,
+      "zoom": layout.zoom
+    };
+  }
+  // A free menu's own box round its modules as they are now, in units (the
+  // real one's padding past them): a flat surface, none while tiled
+  box: {
+    if (!root.free || !root.menu || MenusConfig.tiledOf(root.menu))
+      return null;
+    const bounds = GridPlacement.bounds(root.menu.layout.modules);
+    const pad = MenuManager.frameOf(root.menu).after / GridPlacement.stepOf(root.realGrid.unit, root.realGrid.gap);
+    return {
+      "x": -pad,
+      "y": -pad,
+      "w": bounds.cols + pad * 2,
+      "h": bounds.rows + pad * 2
+    };
+  }
+  boxColor: Style.surfacePage
   screenBox: root.editor.screenBox
-  screenSize: root.screen && !root.free ? ({
+  // A free menu's "Opens here": its box where the real one opens round its
+  // modules as they are (integrated menus' zones counted). None for an edge
+  // menu: its dashed screen edge (screenBox) is where it opens
+  outlines: {
+    if (!root.free)
+      return [];
+    const bounds = GridPlacement.bounds(root.menu?.layout.modules);
+    const live = root.menu ? OverlayManager.menus.freeScreenBoxOf(root.menu, bounds, true) : null;
+    const inner = root.box ?? {
+      "x": 0,
+      "y": 0,
+      "w": bounds.cols,
+      "h": bounds.rows
+    };
+    const hidden = !live || !root.screen || root.besideParent || root.menu.freeAnchor?.at === "cursor";
+    return [
+      {
+        "key": "opens",
+        "label": I18n.tr("Opens here"),
+        // The menu's box as it sits on its live screen, put at the same spot on the held one
+        "box": hidden ? null : GridPlacement.shiftedBox(inner, {
+          "x": live.x - root.fitBox.x,
+          "y": live.y - root.fitBox.y
+        })
+      }
+    ];
+  }
+  // The wallpaper, the bars (its own edge's band too) and the other menus hold
+  // where the history began (fitBox), free or edge; an edge menu's follow the
+  // real menu across its edge (its live screenBox: GridPlacement.withAcross),
+  // and its dashed screen edge and the tint past it (screenBox) follow it both ways
+  backdropBox: !root.menu ? null : root.free ? (root.screen ? root.fitBox : null) : root.editor.screenBox ? GridPlacement.withAcross(root.fitBox, root.edge, root.editor.screenBox) : null
+  backdrop: Component {
+    ScreenBackground {
+      anchors.fill: parent
+      wallpaper: root.screen ? ThemeManager.wallpaperFor(root.screen.name) : ""
+    }
+  }
+  screenSize: root.screen ? ({
       "width": root.screen.width,
       "height": root.screen.height
     }) : null
+  // What the bars and border keep clear on its screen
+  barInsets: ScreenEdgeManager.barInsetsOn(root.screen)
   reservedDepth: root.place ? GridPlacement.menuReservedDepth(root.place) : 0
   reservedLabel: root.place?.frame.reserves ? I18n.tr("Reserved while open") : I18n.tr("Bars and border")
   // The other enabled menus on its screen, in screen px

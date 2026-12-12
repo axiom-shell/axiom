@@ -997,11 +997,6 @@
       "ZoomFrame:views"
     ]
   },
-  "qml/components/reusable/ZoomLoader.qml": {
-    "piece-home": [
-      "ZoomLoader:hosts"
-    ]
-  },
   "qml/components/surfaces/backdrop/ScreenBackdrop.qml": {
     "pressable": [
       "ScreenBackdrop:MouseArea"

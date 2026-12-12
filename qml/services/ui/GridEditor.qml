@@ -16,18 +16,32 @@ import qs.services.ui
 // after the overlay closes. Every edit keeps the selection on its module and shifts
 // the grid so its top left module sits at 0, 0: a place left of or above
 // the grid (negative x or y) makes room there. A grid with an `area` (the
-// lock screen's) is bounded instead: places are absolute, inside it,
-// unless it still `shiftsBack` (a custom widget's elements).
+// lock screen's) is bounded instead: places are absolute, inside it, and
+// it never shifts. `allModulesOf` (every module that shifts together: a
+// custom widget's layers), `maxBounds` (the most the modules may reach
+// across and down, wherever they sit) and `guidesOnBounds` (guides judged
+// against `boundsOf` rather than the other modules) are an owner's hooks.
 // Required module types (`x-required`) are never removed or duplicated.
 //
 // Drops, moves and resizes are worked out first as a plan (planAdd,
 // planMove, planResize), which the canvas shows while dragging and
-// applyPlan() makes: a module put onto others pushes them along `pushDir`.
+// applyPlan() makes; a drop or move past an edge menu's own edge is refused
+// (`_withinEdge`): a module put onto others pushes them along `pushDir`.
 // Several modules selected together (`group`) move as one (planMoveGroup,
 // GridPlacement.pushGroup; the drag's `module-move` payload carries the
 // group), nudge with the arrows and go with removeSelection.
 // Every edit can be undone (undo/redo; the owner calls clearHistory()
 // when it reloads the modules).
+//
+// The canvas never fits the modules: it fits a frame (GridCanvas.fitBox)
+// fixed to what the history began with (`startBounds`, `startExtra`), and
+// the view follows the grid. `viewShift` sums what edits shifted the grid
+// by (it goes with each undo step), so the frame moves with the modules
+// and nothing the user didn't touch moves on the canvas. The canvas gets
+// it a turn after the edit, with the owner's draft handing back the
+// modules (at once on a reload or a tab switch); `viewPan` and
+// `viewZoom` are the user's own pan and zoom of it, outside the history
+// (placeView). clearHistory() starts all three over.
 QtObject {
   id: root
 
@@ -40,13 +54,19 @@ QtObject {
   // are put, and the grid never shifts. null: it grows and shifts back
   // to 0, 0 after every edit
   property var area: null
-  // Whether edits shift the grid back to 0, 0 (an unbounded grid's
-  // way); a bounded one that does keeps its modules from the top left
-  // inside its `area`, which is then no frame to centre on
-  property bool shiftsBack: root.area === null
+  // Returns every module that shifts with the edited ones: the modules
+  // above, and for a custom widget every layer's elements
+  property var allModulesOf: () => root._modules()
+  // The most the modules may reach ({ cols, rows } grid units across and
+  // down), wherever they sit. null: no limit
+  property var maxBounds: null
+  // Whether guides and centring are judged against `boundsOf` rather than
+  // the other modules (a bounded grid's way)
+  property bool guidesOnBounds: root.area !== null
   // An edge menu's screen around its grid (GridPlacement.screenBox) and
   // its edge: the screen along the edge is what its modules are centred
-  // on (guideFrame). null for a page or a submenu
+  // on (guideFrame), and what a drop or move may not pass (`_withinEdge`).
+  // null for a page or a submenu
   property var screenBox: null
   property string edge: ""
   // How many of this grid's units make one of a card's quarters (2 on a
@@ -74,6 +94,10 @@ QtObject {
   // schema
   property var factory: null
 
+  // The box the grid is designed in ({ cols, rows } grid units): the
+  // `area`, else how far the modules reach (a custom widget's: its lattice)
+  property var boundsOf: () => root.area ?? GridPlacement.bounds(root._modules())
+
   // Called in every edit, as the grid shifts back to 0, 0: with the shift
   // taken off ({ x, y } grid units, a place left of or above the grid
   // being negative) and how far the modules reached before the edit
@@ -91,6 +115,44 @@ QtObject {
   // and removed together
   readonly property var group: root._group
   property var _group: []
+
+  // How the history began: boundsOf() and snapshotExtra() when it was
+  // cleared (what the canvas's frame is made from)
+  readonly property var startBounds: root._startBounds
+  property var _startBounds: ({
+      "cols": 0,
+      "rows": 0
+    })
+  readonly property var startExtra: root._startExtra
+  property var _startExtra: null
+  // What edits shifted the grid by since then ({ x, y } grid units, summed
+  // from normalize's): kept in each snapshot. `viewShift` is what the
+  // canvas is given: `_viewShift` a turn after the edit, when the owner's
+  // draft re-assigns its modules (at once from clearHistory and from an
+  // undo that switched the tab)
+  readonly property var viewShift: root._shownShift
+  property var _shownShift: ({
+      "x": 0,
+      "y": 0
+    })
+  property var _viewShift: ({
+      "x": 0,
+      "y": 0
+    })
+  // The user's pan ({ x, y } grid units from the frame's centre) and zoom
+  // (1 = the fit) of the canvas
+  readonly property var viewPan: root._viewPan
+  property var _viewPan: ({
+      "x": 0,
+      "y": 0
+    })
+  readonly property real viewZoom: root._viewZoom
+  property real _viewZoom: 1
+
+  function placeView(pan, zoom) {
+    root._viewPan = pan;
+    root._viewZoom = zoom;
+  }
 
   // Why these modules can't be saved as is, each prefixed with `name`, on
   // a bounded grid of `area` ({ cols, rows }; this one's when left out)
@@ -235,6 +297,25 @@ QtObject {
     return root._place(Math.max(0, Math.min(place.x, root.area.cols - place.w)), Math.max(0, Math.min(place.y, root.area.rows - place.h)), place.w, place.h);
   }
 
+  // Whether `places` and the places of the other modules that shift with
+  // them (allModulesOf's) reach no more than maxBounds
+  function _withinMax(places) {
+    if (!root.maxBounds)
+      return true;
+    const own = root._modules();
+    const others = root._placesOf(root.allModulesOf().filter(m => !own.includes(m)));
+    return GridPlacement.coverWithin(others.concat(places), root.maxBounds.cols, root.maxBounds.rows);
+  }
+
+  // Whether `places` keep off the far side of an edge menu's own `edge`
+  // (GridPlacement.withinEdge, against how far the modules reach now): a drop
+  // or move past it is refused (a menu always sits against its edge); a
+  // resize past it is not, and the canvas's screen follows the real menu
+  // across its edge (MenuTarget)
+  function _withinEdge(places) {
+    return GridPlacement.withinEdge(places, root.edge, GridPlacement.bounds(root._modules()));
+  }
+
   function _placesOf(modules) {
     return (modules ?? []).map(module => module?.place ?? null);
   }
@@ -246,6 +327,8 @@ QtObject {
   // one's), place (where it lands), places (every module's place after,
   // a new one last; null when invalid), valid, noop (nothing changes) }
   function _plan(kind, index, type, place, places) {
+    if (places && (!root._withinMax(places) || (kind !== "resize" && !root._withinEdge(places))))
+      places = null;
     return {
       "kind": kind,
       "index": index,
@@ -364,7 +447,7 @@ QtObject {
   // `places` (GridPlacement.guideFrame): the `area`, else the other
   // modules, an edge menu's screen along its edge
   function guideFrame(places, exclude) {
-    return GridPlacement.guideFrame(root.shiftsBack ? null : root.area, places, exclude, root.screenBox, root.edge);
+    return GridPlacement.guideFrame(root.guidesOnBounds ? root.boundsOf() : null, places, exclude, root.screenBox, root.edge);
   }
 
   // The selection centred across (`axis` "x") or down ("y") in its frame
@@ -415,24 +498,37 @@ QtObject {
   readonly property EditHistory _history: EditHistory {
     snapshot: () => ({
           "modules": root._modules() ?? [],
-          "extra": root.snapshotExtra()
+          "extra": root.snapshotExtra(),
+          "viewShift": root._viewShift
         })
     restore: snap => root._restore(snap)
   }
 
   onHistoryKeyChanged: root.clearHistory()
 
+  function _showShift() {
+    root._shownShift = root._viewShift;
+  }
+
   function _restore(snap) {
     const modules = root._modules();
     if (!modules)
       return;
+    const key = root.scopeKey;
     modules.splice(0, modules.length, ...Utils.clone(snap.modules));
     root.restoreExtra(snap.extra);
+    root._viewShift = snap.viewShift;
     root._group = [];
     // restoreExtra may replace the array behind _modules(): ask again
     if (root._selected >= (root._modules()?.length ?? 0))
       root._selected = -1;
     root.edited();
+    // A tab switched by the undo hands the canvas the other layer at once,
+    // so its shift goes at once too
+    if (root.scopeKey !== key)
+      root._showShift();
+    else
+      Qt.callLater(root._showShift);
   }
 
   function undo() {
@@ -445,9 +541,21 @@ QtObject {
       root._history.redo();
   }
 
-  // When the edited modules are reloaded (the draft loaded or reset)
+  // When the edited modules are reloaded (the draft loaded or reset): the
+  // canvas starts over on them, its frame, shift, pan and zoom
   function clearHistory() {
     root._history.clear();
+    root._startBounds = root.boundsOf();
+    root._startExtra = root.snapshotExtra();
+    root._viewShift = {
+      "x": 0,
+      "y": 0
+    };
+    root._showShift();
+    root.placeView({
+      "x": 0,
+      "y": 0
+    }, 1);
   }
 
   // -- Editing --
@@ -455,7 +563,7 @@ QtObject {
   // Runs an edit. `edit` returns the module to select, false for no
   // change, or undefined to keep the selection on its module. Then
   // shifts the grid so nothing sits at a negative place, or past 0, 0
-  // (unless it's bounded by an `area` and doesn't `shiftsBack`).
+  // (unless it's bounded by an `area`).
   function _edit(edit) {
     const modules = root._modules();
     if (!modules)
@@ -468,8 +576,14 @@ QtObject {
     if (focus === false)
       return;
     root._history.push(snap);
-    if (root.shiftsBack)
-      root.shifted(GridPlacement.normalize(modules, root.hold), boundsBefore);
+    if (!root.area) {
+      const shift = GridPlacement.normalize(root.allModulesOf(), root.hold);
+      root.shifted(shift, boundsBefore);
+      root._viewShift = {
+        "x": root._viewShift.x + shift.x,
+        "y": root._viewShift.y + shift.y
+      };
+    }
     // Re-selected as the edit left it, with no commit: the edit may be a form's own commit (a typed Size runs resizeModule), which a commit here would re-enter
     if (groupBefore.length > 0 && focus === undefined) {
       root._selectGroup(groupBefore.map(m => modules.indexOf(m)).filter(i => i >= 0));
@@ -478,6 +592,7 @@ QtObject {
       root._select(target ? modules.indexOf(target) : -1);
     }
     root.edited();
+    Qt.callLater(root._showShift);
   }
 
   // A new module of `type` at `place`, its id new in the modules
@@ -519,7 +634,7 @@ QtObject {
 
   // A new module at its schema defaults: dropped at `place` when given
   // (planAdd), else at its default size in the first free spot (refused
-  // when a bounded grid has none)
+  // when a bounded grid has none, or past maxBounds)
   function addModule(type, place) {
     // The typed text in the selected module's form first: the new module is selected (as select)
     EditsManager.commitTyping();
@@ -532,7 +647,7 @@ QtObject {
     root._edit(modules => {
       const size = root.defaultSize(type);
       const at = root._freeSpot(modules, size[0], size[1]);
-      if (!at)
+      if (!at || !root._withinMax(root._placesOf(modules).concat([at])))
         return false;
       const module = root._newModule(type, Object.assign({}, at));
       modules.push(module);
@@ -577,7 +692,7 @@ QtObject {
     root._edit(modules => {
       const module = modules[index];
       const place = root._freeSpot(modules, module.place.w, module.place.h);
-      if (!place)
+      if (!place || !root._withinMax(root._placesOf(modules).concat([place])))
         return false;
       const copy = Utils.clone(module);
       copy.place = place;

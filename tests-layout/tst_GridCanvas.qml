@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtTest
 import qs.config
+import qs.components.methods
 import qs.services.ui
 import qs.components.reusable
 import qs.components.views.Layouts
@@ -301,5 +302,312 @@ TestCase {
     layer.editor.clearSelection();
     waitForRendering(layer);
     holds("idle again");
+  }
+
+  // The unit under the area point (x, y), as the canvas draws it now
+  function unitAt(canvas, x, y) {
+    return Qt.point((x - canvas.fit.originX) / canvas.fit.step, (y - canvas.fit.originY) / canvas.fit.step);
+  }
+
+  // The canvas's area origin in the layer (it sits under the header): the
+  // canvas's own coordinates of a place's rect, less the rect in the area
+  function areaOrigin(layer) {
+    const place = root.p(0, 0, 1, 1);
+    layer.canvas.modules = [root.at(0, 0, 1, 1)];
+    const r = layer.canvas.tileRect(0);
+    const at = layer.canvas.rectFor(place);
+    layer.canvas.modules = [];
+    return layer.canvas.mapToItem(layer, r.x - at.x, r.y - at.y);
+  }
+
+  // One wheel notch zooms by 1.1 and keeps the unit under the pointer there
+  function test_wheel_zooms_at_the_pointer() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    const o = root.areaOrigin(layer);
+    const x = Math.round(o.x) + 150;
+    const y = Math.round(o.y) + 100;
+    const before = root.unitAt(layer.canvas, 150, 100);
+    mouseWheel(layer, x, y, 0, 120);
+    fuzzyCompare(layer.editor.viewZoom, 1.1, 0.0001);
+    const after = root.unitAt(layer.canvas, 150, 100);
+    fuzzyCompare(after.x, before.x, 0.0001);
+    fuzzyCompare(after.y, before.y, 0.0001);
+  }
+
+  // The middle button drags the view: the content follows the pointer
+  function test_middle_drag_pans() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    const step = layer.canvas.fit.step;
+    mousePress(layer, 200, 100, Qt.MiddleButton);
+    mouseMove(layer, 260, 130, 10, Qt.MiddleButton);
+    mouseRelease(layer, 260, 130, Qt.MiddleButton);
+    fuzzyCompare(layer.editor.viewPan.x, -60 / step, 0.0001);
+    fuzzyCompare(layer.editor.viewPan.y, -30 / step, 0.0001);
+  }
+
+  // Space held, a left drag pans, and neither the selection nor the marquee moves
+  function test_space_left_drag_pans_and_selects_nothing() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    layer.editor.select(3);
+    layer.canvas.takeFocus();
+    const step = layer.canvas.fit.step;
+    keyPress(Qt.Key_Space);
+    verify(layer.canvas.spaceHeld);
+    mousePress(layer, 200, 100, Qt.LeftButton);
+    mouseMove(layer, 250, 100, 10, Qt.LeftButton);
+    mouseRelease(layer, 250, 100, Qt.LeftButton);
+    keyRelease(Qt.Key_Space);
+    verify(!layer.canvas.spaceHeld);
+    fuzzyCompare(layer.editor.viewPan.x, -50 / step, 0.0001);
+    compare(layer.editor.selected, 3);
+    compare(layer.editor.group.length, 0);
+  }
+
+  // Ctrl+0 puts the view back on the frame; Ctrl+1 without a real grid changes nothing
+  function test_ctrl_0_fits_and_ctrl_1_needs_a_real_grid() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    layer.editor.placeView({
+      "x": 3,
+      "y": 2
+    }, 1.5);
+    layer.canvas.takeFocus();
+    keyClick(Qt.Key_1, Qt.ControlModifier);
+    compare(layer.editor.viewZoom, 1.5);
+    compare(layer.editor.viewPan.x, 3);
+    keyClick(Qt.Key_0, Qt.ControlModifier);
+    compare(layer.editor.viewZoom, 1);
+    compare(layer.editor.viewPan.x, 0);
+    compare(layer.editor.viewPan.y, 0);
+  }
+
+  // The tile item of module `index` (its x, y, width and height are what's drawn)
+  function tileOf(layer, index) {
+    return harness.findAll(layer, it => it.label === "layouts canvas tile")[index];
+  }
+
+  function at(x, y, w, h) {
+    return {
+      "type": "Clock",
+      "place": {
+        "x": x,
+        "y": y,
+        "w": w,
+        "h": h
+      }
+    };
+  }
+
+  function p(x, y, w, h) {
+    return root.at(x, y, w, h).place;
+  }
+
+  // Every tile is where `canvas.rectFor` puts its place
+  function compareTile(layer, index, place) {
+    root.compareRect(layer, index, layer.canvas.rectFor(place));
+  }
+
+  // The tile as drawn now, mid-glide included
+  function drawnRect(layer, index) {
+    const tile = root.tileOf(layer, index);
+    return Qt.rect(tile.x, tile.y, tile.width, tile.height);
+  }
+
+  function compareRect(layer, index, rect) {
+    const tile = root.drawnRect(layer, index);
+    fuzzyCompare(tile.x, rect.x, 0.5);
+    fuzzyCompare(tile.y, rect.y, 0.5);
+    fuzzyCompare(tile.width, rect.width, 0.5);
+    fuzzyCompare(tile.height, rect.height, 0.5);
+  }
+
+  function oneModule(layer) {
+    layer.canvas.modules = [root.at(0, 0, 2, 2)];
+    wait(Appearance.animFast + 50);
+    verify(root.tileOf(layer, 0));
+  }
+
+  // A pan moves every tile at once: no glide behind the wallpaper
+  function test_pan_moves_tiles_at_once() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    root.oneModule(layer);
+    layer.editor.placeView({
+      "x": 2,
+      "y": 1
+    }, 1);
+    root.compareTile(layer, 0, root.p(0, 0, 2, 2));
+  }
+
+  // So does a zoom
+  function test_zoom_moves_tiles_at_once() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    const o = root.areaOrigin(layer);
+    root.oneModule(layer);
+    mouseWheel(layer, Math.round(o.x) + 150, Math.round(o.y) + 100, 0, 120);
+    verify(layer.editor.viewZoom > 1);
+    root.compareTile(layer, 0, root.p(0, 0, 2, 2));
+  }
+
+  // A drop that normalizes and pushes lands with no glide after the release
+  function test_drop_lands_without_a_glide() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    const o = root.areaOrigin(layer);
+    layer.canvas.modules = [root.at(0, 0, 2, 2), root.at(2, 0, 2, 2)];
+    wait(Appearance.animFast + 50);
+    verify(root.tileOf(layer, 1));
+    const plan = {
+      "kind": "move",
+      "index": 0,
+      "type": "",
+      "place": root.p(1, -1, 2, 2),
+      "places": [root.p(1, -1, 2, 2), root.p(2, 1, 2, 2)],
+      "valid": true,
+      "noop": false
+    };
+    layer.editor.nextPlan = plan;
+    const fitBefore = layer.canvas.fitBox;
+    layer.begin({
+      "kind": "module-move",
+      "index": 0,
+      "icon": "",
+      "label": ""
+    }, layer.canvas, Math.round(o.x) + 150, Math.round(o.y) + 100);
+    layer.move(layer.canvas, Math.round(o.x) + 160, Math.round(o.y) + 100);
+    wait(Appearance.animFast + 50);
+    const a = root.drawnRect(layer, 0);
+    const b = root.drawnRect(layer, 1);
+    layer.end();
+    layer.canvas.fitBox = Qt.binding(() => GridPlacement.shiftedBox(fitBefore, layer.editor.viewShift));
+    // As an edit lands (GridEditor._edit): the owner's draft re-assigns its modules (ConfigDraft.changed), then the editor shows the shift (_showShift), each queued
+    Qt.callLater(() => {
+      layer.canvas.modules = [root.at(0, 0, 2, 2), root.at(1, 2, 2, 2)];
+    });
+    Qt.callLater(() => {
+      layer.editor.viewShift = {
+        "x": 1,
+        "y": -1
+      };
+    });
+    root.compareRect(layer, 0, a);
+    root.compareRect(layer, 1, b);
+    compare(layer.previewPlaces, plan.places);
+    wait(0);
+    root.compareRect(layer, 0, a);
+    root.compareRect(layer, 1, b);
+    root.compareTile(layer, 0, root.p(0, 0, 2, 2));
+    root.compareTile(layer, 1, root.p(1, 2, 2, 2));
+    compare(layer.shownPlan, null);
+    wait(Appearance.animFast / 2);
+    root.compareRect(layer, 0, a);
+    root.compareRect(layer, 1, b);
+  }
+
+  // A resize released lands with no shrink back first
+  function test_resize_lands_without_a_glide() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    layer.canvas.modules = [root.at(0, 0, 2, 2), root.at(0, 2, 2, 2)];
+    wait(0);
+    const plan = {
+      "kind": "resize",
+      "index": 0,
+      "type": "",
+      "place": root.p(0, 0, 2, 3),
+      "places": [root.p(0, 0, 2, 3), root.p(0, 3, 2, 2)],
+      "valid": true,
+      "noop": false
+    };
+    layer.resizePlan = plan;
+    wait(Appearance.animFast + 50);
+    const a = root.drawnRect(layer, 0);
+    const b = root.drawnRect(layer, 1);
+    layer.keepShown(plan);
+    layer.resizePlan = null;
+    layer.editor.applyPlan(plan);
+    Qt.callLater(() => {
+      layer.canvas.modules = [root.at(0, 0, 2, 3), root.at(0, 3, 2, 2)];
+    });
+    root.compareRect(layer, 0, a);
+    root.compareRect(layer, 1, b);
+    wait(0);
+    root.compareRect(layer, 0, a);
+    root.compareRect(layer, 1, b);
+    wait(Appearance.animFast / 2);
+    root.compareRect(layer, 0, a);
+    root.compareRect(layer, 1, b);
+  }
+
+  // The band on an edge menu's own edge holds with the wallpaper while the live screen moves
+  function test_own_edge_band_holds_with_the_wallpaper() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    const canvas = layer.canvas;
+    canvas.edge = "top";
+    canvas.screenSize = {
+      "width": 1600,
+      "height": 900
+    };
+    canvas.backdropBox = {
+      "x": -6,
+      "y": -1,
+      "w": 16,
+      "h": 9
+    };
+    canvas.screenBox = {
+      "x": -5.5,
+      "y": -1,
+      "w": 16,
+      "h": 9
+    };
+    canvas.reservedDepth = 40;
+    verify(canvas.pxScale > 0);
+    const r = GridPlacement.canvasScreenRect(canvas.fit, canvas.backdropBox);
+    const b = canvas.reservedRect;
+    verify(Math.abs(b.x - r.x) < 0.5);
+    verify(Math.abs(b.width - r.width) < 0.5);
+    verify(Math.abs(b.y - r.y) < 0.5);
+    verify(Math.abs(b.height - 40 * canvas.pxScale) < 0.5);
+  }
+
+  // A place change with no drag still glides
+  function test_place_change_glides() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    root.oneModule(layer);
+    const before = root.tileOf(layer, 0).x;
+    layer.canvas.modules = [root.at(2, 0, 2, 2)];
+    const target = layer.canvas.rectFor(root.p(2, 0, 2, 2)).x;
+    verify(Math.abs(root.tileOf(layer, 0).x - target) > 0.5);
+    compare(root.tileOf(layer, 0).x, before);
+    wait(Appearance.animFast + 50);
+    root.compareTile(layer, 0, root.p(2, 0, 2, 2));
+  }
+
+  // A switch of target doesn't glide, whichever lands first (the modules or the key)
+  function test_switch_does_not_glide() {
+    const layer = createTemporaryObject(canvasComp, root);
+    verify(layer);
+    layer.canvas.modules = [root.at(0, 0, 2, 2)];
+    wait(0);
+    layer.canvas.modules = [root.at(3, 0, 2, 2)];
+    layer.editor.scopeKey = "b";
+    root.compareTile(layer, 0, root.p(3, 0, 2, 2));
+    wait(Appearance.animFast / 2);
+    root.compareTile(layer, 0, root.p(3, 0, 2, 2));
+    wait(0);
+    layer.editor.scopeKey = "c";
+    layer.canvas.modules = [root.at(6, 0, 2, 2)];
+    root.compareTile(layer, 0, root.p(6, 0, 2, 2));
+    wait(Appearance.animFast / 2);
+    root.compareTile(layer, 0, root.p(6, 0, 2, 2));
+    wait(0);
+    layer.canvas.modules = [root.at(8, 0, 2, 2)];
+    verify(Math.abs(root.tileOf(layer, 0).x - layer.canvas.rectFor(root.p(8, 0, 2, 2)).x) > 0.5);
   }
 }

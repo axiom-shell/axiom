@@ -4,12 +4,14 @@ import QtQuick.Layouts
 import qs.config
 import qs.services.core
 import qs.services.apps
+import qs.services.ui
 import qs.components.methods
 import qs.components.reusable
 import qs.components.forms
 import qs.components.content.parts.custom
 import qs.components.views.Layouts
 import qs.components.views.base
+import qs.components.surfaces.wallpaper.design
 
 // Custom widgets page, Module tab: the layouts editor's canvas filling the tab, unboxed,
 // in one GridDragLayer (as LayoutsEditorLayout holds the layouts editor's), so
@@ -40,6 +42,9 @@ GridDragLayer {
   // What floats over the canvas's well (the previews): a Component whose root
   // fills it and takes no input outside what it draws; null for none
   property Component cornerContent: null
+  // The primary monitor (a ShellScreen, or null): the screen the canvas
+  // frames, its size, bars and wallpaper
+  readonly property var screen: General.screensNamed(General.primaryMonitor)[0] ?? null
 
   // The sheet's width by what it holds: two columns of the cards
   // (Style.twoColumnSheetMin), up to 0.6 of the page (tests/tst_FlowColumns.qml
@@ -107,7 +112,7 @@ GridDragLayer {
     } : null;
   }
   // In grid units (4 sub-cells each)
-  sizeLabel: (w, h) => I18n.tr("{0} × {1}", w / CustomWidgetData.subCells, h / CustomWidgetData.subCells)
+  sizeLabel: (w, h, realSize) => realSize ? I18n.tr("{0} × {1} · {2} × {3} px", w / CustomWidgetData.subCells, h / CustomWidgetData.subCells, Math.round(realSize.width), Math.round(realSize.height)) : I18n.tr("{0} × {1}", w / CustomWidgetData.subCells, h / CustomWidgetData.subCells)
   countLabel: n => I18n.tr("{0} elements", n)
 
   // Offered while the module has no elements and no screens (the library's
@@ -257,6 +262,70 @@ GridDragLayer {
       embedded: true
       dragLayer: root
       modules: root.editable ? root.elements : null
+      // The frame every tab fits: the primary monitor, in places, centred on
+      // the lattice the history began with (so Base and each screen share
+      // it; the lattice itself with no monitor), as every layer's elements have moved together since (GridEditor.viewShift)
+      fitBox: {
+        const size = canvas.screenSize && canvas.realStep > 0 ? {
+          "w": canvas.screenSize.width / canvas.realStep,
+          "h": canvas.screenSize.height / canvas.realStep
+        } : {
+          "w": root.editor.startBounds.cols,
+          "h": root.editor.startBounds.rows
+        };
+        return GridPlacement.shiftedBox(GridPlacement.centeredBox(root.editor.startBounds, size.w, size.h), root.editor.viewShift);
+      }
+      // The primary monitor's size, and its wallpaper (dimmed) behind the frame
+      screenSize: root.screen ? ({
+          "width": root.screen.width,
+          "height": root.screen.height
+        }) : null
+      backdropBox: canvas.fitBox
+      barInsets: ScreenEdgeManager.barInsetsOn(root.screen)
+      backdrop: Component {
+        ScreenBackground {
+          anchors.fill: parent
+          wallpaper: root.screen ? ThemeManager.wallpaperFor(root.screen.name) : ""
+        }
+      }
+      subCells: CustomWidgetData.subCells
+      // The card: the cover of every layer's elements, which sits at 0, 0 (the lattice its box fits)
+      box: {
+        const lattice = CustomWidgetsManager.editor.lattice;
+        return {
+          "x": 0,
+          "y": 0,
+          "w": lattice.cols,
+          "h": lattice.rows
+        };
+      }
+      boxColor: Style.surface
+      realGrid: ({
+          "unit": root.card,
+          "gap": GridPlacement.cardSpacing,
+          "zoom": 1
+        })
+      // The sizes a page may give the widget, and the one it is placed at
+      // I18n.tr("Placed") I18n.tr("Square") I18n.tr("Wide") I18n.tr("Large") I18n.tr("Strip")
+      outlines: {
+        const placed = CustomWidgetsManager.editor.placedSize(CustomWidgetsManager.editor.selectedIndex);
+        return (placed ? [
+            {
+              "key": "placed",
+              "label": "Placed",
+              "size": placed
+            }
+          ] : []).concat(CustomWidgetData.pageSizes).map(o => ({
+              "key": o.key,
+              "label": I18n.tr(o.label),
+              "box": {
+                "x": 0,
+                "y": 0,
+                "w": o.size[0] * CustomWidgetData.subCells,
+                "h": o.size[1] * CustomWidgetData.subCells
+              }
+            }));
+      }
       underlay: root.underlay
       tileContent: elementTile
       showActions: false

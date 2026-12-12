@@ -57,4 +57,12 @@ TestCase {
     compare(Appearance.surfaceAlpha, 0.8, "the setting is translucent");
     compare(card.color.a, 1, "the previews card is opaque");
   }
+
+  function test_the_card_uses_the_in_window_radius() {
+    const item = createTemporaryObject(previewsComp, stage);
+    verify(item);
+    const card = harness.findAll(item, it => it.takesInput === true && it.scrolls === false)[0];
+    verify(card, "the card is built");
+    compare(card.radius, Style.radius);
+  }
 }

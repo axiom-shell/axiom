@@ -8,7 +8,8 @@ import qs.components.views.base
 // with the host's title and maxWidth; its form is built at the sheet body's
 // width; `focusSheet` gives the sheet the keys; Close and `close()` shut it and
 // call `returnKeys` once; the context going (`available` false) closes an open
-// one the same way and a closed one quietly, and keeps it from opening.
+// one the same way and a closed one quietly, and keeps it from opening;
+// reopening places it under its anchor again, wherever it was dragged.
 TestCase {
   id: root
 
@@ -155,6 +156,35 @@ TestCase {
     });
     s.host.open = true;
     compare(sheetOf(s.host), null);
+  }
+
+  function test_reopening_places_it_under_its_anchor_again() {
+    const s = make({
+      "anchorRect": Qt.rect(100, 50, 40, 20)
+    });
+    s.host.open = true;
+    let sheet = sheetOf(s.host);
+    wait(50);
+    let b = harness.cardOf(sheet);
+    const placed = Qt.point(b.x, b.y);
+    // On the stage: the sheet may still be rising into place
+    // (StreamedLoader), which moves the box's own x/y but not where it is
+    // under the pointer
+    const before = b.mapToItem(s, 0, 0);
+    const p = harness.headerDragOf(sheet).mapToItem(s, 150, 25);
+    mouseDrag(s, p.x, p.y, 40, 40);
+    const after = b.mapToItem(s, 0, 0);
+    compare(after.x, before.x + 40);
+    compare(after.y, before.y + 40);
+    s.host.close();
+    compare(sheetOf(s.host), null);
+    s.host.anchorRect = Qt.rect(160, 120, 40, 20);
+    s.host.open = true;
+    sheet = sheetOf(s.host);
+    wait(50);
+    b = harness.cardOf(sheet);
+    compare(b.x, placed.x + 60, "under the new anchor");
+    compare(b.y, placed.y + 70, "under the new anchor");
   }
 
   function test_close_without_return_keys_runs() {

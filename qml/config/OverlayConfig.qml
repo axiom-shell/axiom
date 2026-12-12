@@ -300,6 +300,31 @@ QtObject {
     return arranged;
   }
 
+  // A screen layout's background (the lock screen's, the greeter's; a
+  // desktop item has none: the plain wallpaper), as ScreenBackground draws
+  // it: { source ("wallpaper" | "color"), color (resolved; transparent
+  // unless the source is "color"), blur (whether the wallpaper is blurred),
+  // blurAmount (its strength, 0-1), dim (the veil, 0-1) }
+  // reads: Lockscreen.layout.backdrop, Greeter.layout.backdrop
+  function screenBackground(layout) {
+    if (!layout?.backdrop)
+      return {
+        "source": "wallpaper",
+        "color": "transparent",
+        "blur": true,
+        "blurAmount": 0,
+        "dim": 0
+      };
+    const backdrop = layout.backdrop;
+    return {
+      "source": backdrop.source,
+      "color": backdrop.source === "color" ? Style.resolve(backdrop.color) : "transparent",
+      "blur": backdrop.blur,
+      "blurAmount": backdrop.blurStrength / 100,
+      "dim": backdrop.dim / 100
+    };
+  }
+
   // The card size a Custom page's modules are laid out at on an overlay
   // whose cards are `unit` px: a double grid's (layout.grid.fine) has twice
   // the units across (GridPlacement.fineUnit)

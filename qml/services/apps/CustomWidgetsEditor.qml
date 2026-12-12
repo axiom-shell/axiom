@@ -33,21 +33,29 @@ QtObject {
   // The selected element, or null
   readonly property var element: root.elements.selected >= 0 ? (root.layerElements[root.elements.selected] ?? null) : null
 
+  // The selected definition's module lattice ({ cols, rows } grid units),
+  // every screen's elements on it (CustomWidgetData.lattice): the box Base
+  // and every screen are designed in
+  readonly property var lattice: CustomWidgetData.lattice(CustomWidgetData.allElements(root.selected?.module), root.selected?.module?.size)
+
   // The selected definition's module elements on their lattice, edited as
   // the layouts editor edits a submenu's modules: moves, resizes, pushes,
-  // the selection and undo (GridEditor; kept from the top left while the
-  // definition has no screens, so the module's box fits its elements; with
-  // screens every layer is placed absolutely, as they share one lattice;
-  // and inside a module's largest, module.size's maximum of 8 units, so the
-  // definition can be saved)
+  // the selection and undo (GridEditor). Every layer (Base and each
+  // screen, which share one lattice) is placed from the cover of all of
+  // them and shifted together, so the elements grow in every direction;
+  // the most they can reach is module.size's maximum (GridPlacement.maxSpan
+  // units), so the definition can be saved. Its `boundsOf` is `lattice`,
+  // the one frame Base and every screen share
   readonly property GridEditor elements: GridEditor {
     modulesOf: () => root._elements()
     host: "overlay"
-    area: ({
-        "cols": 8 * CustomWidgetData.subCells,
-        "rows": 8 * CustomWidgetData.subCells
+    allModulesOf: () => CustomWidgetData.allElements(root._local()?.items[root.selectedIndex]?.module)
+    maxBounds: ({
+        "cols": GridPlacement.maxSpan * CustomWidgetData.subCells,
+        "rows": GridPlacement.maxSpan * CustomWidgetData.subCells
       })
-    shiftsBack: (root.selected?.module?.views?.length ?? 0) === 0
+    boundsOf: () => root.lattice
+    guidesOnBounds: (root.selected?.module?.views?.length ?? 0) > 0
     scopeKey: root.selectedId + "/" + root.viewIndex
     // One undo history for the whole definition, its screens included
     historyKey: root.selectedId

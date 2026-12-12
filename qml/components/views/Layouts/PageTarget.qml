@@ -23,6 +23,52 @@ EditTarget {
     }, Sizing.shrinkOf(fit.scale))).filter(fit => fit.shrunk)
 
   editor: OverlayManager.layout
+  // The page's size when its history began (GridPlacement.flooredBox), moved
+  // as edits shift the grid
+  fitBox: GridPlacement.shiftedBox(GridPlacement.flooredBox(root.editor.startBounds), root.editor.viewShift)
+  // Where it really shows: the primary monitor's overlay
+  realGrid: root.view ? OverlayManager.pageGridOf(root.view) : null
+  // One per monitor: the room its overlay has, centred on the modules as they
+  // were when the history began, so a room holds still as the page grows
+  // (none until that overlay reports), then "Opens here": the modules as
+  // the real overlay centres them now, in every room
+  outlines: {
+    const start = root.editor.startBounds;
+    const shift = root.editor.viewShift;
+    const rooms = General.outputs.map(screen => {
+      const room = root.view ? OverlayManager.pageRoomOf(root.view, screen.name) : null;
+      return {
+        "key": screen.name,
+        "label": screen.name,
+        "box": room ? GridPlacement.shiftedBox(GridPlacement.centeredBox(start, room.cols, room.rows), shift) : null
+      };
+    });
+    const bounds = GridPlacement.bounds(root.modules);
+    return rooms.concat([
+      {
+        "key": "opens",
+        "label": I18n.tr("Opens here"),
+        "box": root.modules?.length ? GridPlacement.shiftedBox(GridPlacement.centeredBox(start, bounds.cols, bounds.rows), shift) : null
+      }
+    ]);
+  }
+  // The page colour, as drawn, behind it (not dimmed)
+  backdropBox: root.fitBox
+  backdrop: Component {
+    Rectangle {
+      anchors.fill: parent
+      color: Style.surfacePage
+    }
+  }
+  backdropDimmed: false
+  // As Custom hosts its modules
+  moduleHost: ({
+      "kind": "overlay",
+      "id": root.view?.id ?? "",
+      "page": root.view?.name ?? "",
+      "bare": !OverlayConfig.moduleBorders,
+      "padded": true
+    })
   sizing: root.view?.sizing ?? null
   // The monitor that shrinks it most
   sizingFit: Sizing.tightest(root._fits)

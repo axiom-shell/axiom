@@ -6,15 +6,21 @@ import qs.components.reusable
 import qs.components.content.base
 import qs.components.methods
 
-// An editor's settings box inside the page, beside the selection (an
-// `anchorRect` in the parent's pixels): one InspectorCard with a header (title,
-// close), its tabs (`tabModel`) under that while it has some, and the body under
-// them, flipped to the anchor's other side and kept
-// inside the parent when it would pass an edge, as tall as its body up to
-// `maxHeight` (then the body scrolls). A plain Item filling its parent, never a
-// window: it takes no input outside its box and no focus itself (the host gives
-// it focus), and asks to close (`closeRequested`) on Escape, its close button
-// and, a popdown, a click outside;
+// An editor's settings box inside the page: one InspectorCard with a header
+// (title, close), its tabs (`tabModel`) under that while it has some, and the
+// body under them, as tall as its body up to `maxHeight` (then the body
+// scrolls). Placed beside its `anchorRect` (flipped to the other side where the
+// right lacks room; a popdown under it) once, when it is built (in a parent not
+// yet sized, once it has a size), then left
+// there: the anchor moving (a canvas pan or zoom, the chips scrolling) doesn't
+// move it, a new body or tab inside it doesn't; dragged by its header row (not
+// its tabs, not its body) it moves, kept inside the parent, and the parent
+// shrinking or the box growing pushes it back in (the spot is kept, so it
+// returns when there is room again); a docked sheet doesn't drag. A plain
+// Item filling its parent, never a window: it takes no input outside its
+// box and no focus itself (the host gives it focus), and asks to close
+// (`closeRequested`) on Escape, its close button and, a popdown, a click
+// outside;
 // the page owns whether it is shown and builds the sheet only while it is
 // (a StreamedLoader with `wanted`), so nothing hangs about hidden.
 // A `popdown`: the box under the anchor (Utils.spotUnder, as PageSheet) and a
@@ -43,7 +49,7 @@ Item {
   property int tabIndex: 0
   // Tab indices with unsaved edits (a dot after their label)
   property var tabMarked: []
-  // A rect in the parent's pixels to sit beside; empty, it sits at the top left
+  // A rect in the parent's pixels it opens beside; empty, it opens at the top left
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
   property real maxWidth: Widget.textPx(340)
   property real maxHeight: root.height - Widget.spacing * 2
@@ -65,7 +71,42 @@ Item {
     return Math.max(Widget.spacing, Math.min(root.width - Widget.spacing - box.width, x));
   }
 
+  // The spot its anchor gives, read when it opens
+  readonly property point _anchorSpot: root.popdown ? Qt.point(root._under.x, root._under.y) : Qt.point(root._floatX, root.anchorRect.y)
+  // Where it was placed when it opened, then where it was dragged to
+  property bool _placed: false
+  property point _spot
+  property bool _alive: true
+
+  // Once, a tick after build, and not before the parent has a size (a spot read at 0 × 0 is clamped to the top left)
+  function _place() {
+    if (root._alive && !root._placed && root.width > 0 && root.height > 0) {
+      root._spot = root._anchorSpot;
+      root._placed = true;
+    }
+  }
+
+  function _keptInside(spot) {
+    return Qt.point(Math.max(Widget.spacing, Math.min(root.width - Widget.spacing - box.width, spot.x)), Math.max(Widget.spacing, Math.min(root.height - Widget.spacing - box.height, spot.y)));
+  }
+
+  // Where the box shows: its spot, kept inside
+  readonly property point _keptSpot: root._keptInside(root._placed ? root._spot : root._anchorSpot)
+
   anchors.fill: parent
+
+  Component.onCompleted: Qt.callLater(root._place)
+  Component.onDestruction: root._alive = false
+
+  // A parent sized after the build places it then, a tick later as at build
+  onWidthChanged: {
+    if (!root._placed)
+      Qt.callLater(root._place);
+  }
+  onHeightChanged: {
+    if (!root._placed)
+      Qt.callLater(root._place);
+  }
 
   Keys.onEscapePressed: event => {
     if (root.docked)
@@ -90,31 +131,57 @@ Item {
     takesInput: !root.docked
     shadowed: !root.docked
     outlined: true
-    radius: root.docked ? Style.radius : Style.radiusOuter
+    radius: Style.radius
     scrollKey: root.scrollKey
     width: root.docked ? root.width : Math.min(root.maxWidth, root.width - Widget.spacing * 2)
     height: root.docked ? root.height : Math.min(root.maxHeight, box.fullHeight)
-    x: root.docked ? 0 : root._floatX
-    y: root.docked ? 0 : root.popdown ? root._under.y : Math.max(Widget.spacing, Math.min(root.height - Widget.spacing - box.height, root.anchorRect.y))
+    x: root.docked ? 0 : root._keptSpot.x
+    y: root.docked ? 0 : root._keptSpot.y
 
     header: [
-      RowLayout {
-        id: headerRow
+      Item {
         Layout.fillWidth: true
-        spacing: Style.space1
+        implicitHeight: headerRow.implicitHeight
 
-        CardHeader {
-          id: header
-          title: root.title
-          icon: root.icon
-          showActions: false
+        DragArea {
+          id: headerDrag
+          objectName: "sheetHeaderDrag"
+          anchors.fill: parent
+          visible: !root.docked
+          threshold: 2
+
+          property point _from
+          property point _press
+
+          onDragStarted: (x, y) => {
+            headerDrag._from = Qt.point(box.x, box.y);
+            headerDrag._press = headerDrag.mapToItem(root, x, y);
+          }
+          onDragMoved: (x, y) => {
+            const at = headerDrag.mapToItem(root, x, y);
+            root._spot = root._keptInside(Qt.point(headerDrag._from.x + at.x - headerDrag._press.x, headerDrag._from.y + at.y - headerDrag._press.y));
+            root._placed = true;
+          }
         }
 
-        SquareIconButton {
-          iconText: "close"
-          visible: !root.docked
-          tooltipText: I18n.tr("Close")
-          onClicked: root.closeRequested()
+        RowLayout {
+          id: headerRow
+          anchors.fill: parent
+          spacing: Style.space1
+
+          CardHeader {
+            id: header
+            title: root.title
+            icon: root.icon
+            showActions: false
+          }
+
+          SquareIconButton {
+            iconText: "close"
+            visible: !root.docked
+            tooltipText: I18n.tr("Close")
+            onClicked: root.closeRequested()
+          }
         }
       },
       StyledTabBar {

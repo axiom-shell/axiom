@@ -73,10 +73,11 @@ QtObject {
   // places onto it (rebase). Modules being moved don't change it, so the
   // grid never jumps under an edit
   readonly property var lattice: root.localLayout && root.screen ? OverlayConfig.screenArrangement(root.localLayout, [], root.screen, root.room.width, root.room.height) : null
-  // Whether its modules had to shrink below the layout's Card size to
-  // fit this screen, and to how much of it (%)
-  readonly property var _shown: root.localLayout && root.screen ? OverlayConfig.screenArrangement(root.localLayout, root.localLayout.modules, root.screen, root.room.width, root.room.height) : null
-  readonly property real fitScale: root._shown && root.lattice ? root._shown.unit / root.lattice.unit : 1
+  // Its modules arranged on this screen's room (OverlayConfig.screenArrangement):
+  // the grid, card and gap they really show at, shrunk when they don't fit
+  // at the layout's Card size, and how much of it that is (%)
+  readonly property var arrangement: root.localLayout && root.screen ? OverlayConfig.screenArrangement(root.localLayout, root.localLayout.modules, root.screen, root.room.width, root.room.height) : null
+  readonly property real fitScale: root.arrangement && root.lattice ? root.arrangement.unit / root.lattice.unit : 1
   readonly property var shrunk: Sizing.shrinkOf(root.fitScale).shrunk
   readonly property var shrunkTo: Sizing.shrinkOf(root.fitScale).shrunkTo
   readonly property var _latticeKey: root.lattice ? [root.scope, root.lattice.cols, root.lattice.rows, root.grid.cols, root.grid.rows].join(":") : ""

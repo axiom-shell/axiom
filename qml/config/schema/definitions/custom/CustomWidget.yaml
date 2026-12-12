@@ -116,7 +116,7 @@ properties:
         default: [4, 2]
         minItems: 2
         maxItems: 2
-        items: {type: integer, minimum: 1, maximum: 8}
+        items: {type: integer, minimum: 1, maximum: 32}
       lockscreen:
         type: boolean
         title: Lock screen

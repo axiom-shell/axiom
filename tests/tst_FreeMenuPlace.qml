@@ -36,7 +36,8 @@ TestCase {
     compare(FreeMenuPlace.place(params({})), {
       "x": 400,
       "y": 270,
-      "slideFrom": "bottom"
+      "slideFrom": "bottom",
+      "rule": "freeAreaCentersIt"
     }, "centred between the insets, sliding from the nearest edge");
   }
 
@@ -107,7 +108,8 @@ TestCase {
     compare(top, {
       "x": 775,
       "y": 50,
-      "slideFrom": "top"
+      "slideFrom": "top",
+      "rule": "openerPlacesIt"
     }, "centred on the widget, flush with the bar's inset");
     const clamped = FreeMenuPlace.place(params({
       "opener": {
@@ -137,7 +139,8 @@ TestCase {
     compare(left, {
       "x": 50,
       "y": 270,
-      "slideFrom": "left"
+      "slideFrom": "left",
+      "rule": "openerPlacesIt"
     });
     const bottom = FreeMenuPlace.place(params({
       "opener": {

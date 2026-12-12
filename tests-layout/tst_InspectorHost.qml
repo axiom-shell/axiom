@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import qs.config
 import qs.services.ui
 import qs.components.views.base
 
@@ -12,7 +13,8 @@ import qs.components.views.base
 // binding loop), a key it never held or no longer shows is kept; Escape and the
 // sheet's Close clear the page's inspector and call `returnKeys` once;
 // `maxWidth` reaches the sheet; closing a body that sizes to its parent warns
-// nothing.
+// nothing; a switch of key or tab keeps the sheet and its place, and only
+// closing and reopening places it beside its anchor again.
 TestCase {
   id: root
 
@@ -68,6 +70,7 @@ TestCase {
             "element": bodyComp,
             "library": bodyComp
           })
+        anchorRect: host.key === "element" ? Qt.rect(100, 50, 40, 40) : Qt.rect(400, 10, 0, 0)
         returnKeys: () => stage.returned++
         maxWidth: 333
       }
@@ -353,6 +356,46 @@ TestCase {
           })
       }
     }
+  }
+
+  function test_a_key_switch_keeps_the_sheet_and_its_place_and_reopening_places_it_again() {
+    const s = make({
+      "hasSelection": true,
+      "tabModel": ["A", "B"]
+    }, "element");
+    const sheet = sheetOf(s.host);
+    verify(sheet !== null);
+    wait(50);
+    const b = harness.cardOf(sheet);
+    // On the stage: the sheet may still be rising into place
+    // (StreamedLoader), which moves the box's own x/y but not where it is
+    // under the pointer
+    const before = b.mapToItem(s, 0, 0);
+    const p = harness.headerDragOf(sheet).mapToItem(s, 150, 25);
+    mouseDrag(s, p.x, p.y, 30, 30);
+    const after = b.mapToItem(s, 0, 0);
+    compare(after.x, before.x + 30);
+    compare(after.y, before.y + 30);
+    const dragged = Qt.point(b.x, b.y);
+    s.page.openInspector("library");
+    compare(sheetOf(s.host), sheet);
+    wait(50);
+    compare(b.x, dragged.x);
+    compare(b.y, dragged.y);
+    s.host.tabIndex = 1;
+    wait(50);
+    compare(b.x, dragged.x);
+    compare(b.y, dragged.y);
+    s.page.closeInspector();
+    compare(sheetOf(s.host), null);
+    s.page.openInspector("library");
+    const again = sheetOf(s.host);
+    verify(again !== null);
+    verify(again !== sheet);
+    wait(50);
+    const spot = harness.cardOf(again);
+    verify(spot.x !== dragged.x || spot.y !== dragged.y, "placed at the library's anchor, not where it was dragged");
+    compare(spot.y, Math.max(Widget.spacing, 10));
   }
 
   function test_tabs_reach_the_sheet() {

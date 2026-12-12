@@ -1066,12 +1066,7 @@
   },
   "qml/components/methods/placement/FreeMenuPlace.qml": {
     "short-params": [
-      "place:p",
       "spot:p"
-    ],
-    "unit-suffix": [
-      "place:/ 100",
-      "place:/ 100#2"
     ]
   },
   "qml/components/methods/placement/SurfaceContext.qml": {
@@ -1327,13 +1322,6 @@
   "qml/components/surfaces/osd/systems/Recording/Recording.qml": {
     "getter-pairs": [
       "actionOf:actionOf"
-    ]
-  },
-  "qml/components/surfaces/screenlayout/ScreenLayoutView.qml": {
-    "unit-suffix": [
-      "ScreenLayoutView:/ 100",
-      "blurAmount:/ 100",
-      "shadeDim:/ 100"
     ]
   },
   "qml/components/surfaces/wallpaper/WallpaperWindow.qml": {

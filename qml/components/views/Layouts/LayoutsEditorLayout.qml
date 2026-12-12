@@ -65,8 +65,17 @@ GridDragLayer {
       icon: root.target.icon
       emptyText: root.target.emptyText
       edge: root.target.edge
+      fitBox: root.target.fitBox
       screenBox: root.target.screenBox
+      box: root.target.box
+      realGrid: root.target.realGrid
+      outlines: root.target.outlines
+      boxColor: root.target.boxColor
+      backdropBox: root.target.backdropBox
+      backdrop: root.target.backdrop
+      backdropDimmed: root.target.backdropDimmed
       screenSize: root.target.screenSize
+      barInsets: root.target.barInsets
       reservedDepth: root.target.reservedDepth
       reservedLabel: root.target.reservedLabel
       ghosts: root.target.ghosts
@@ -75,6 +84,18 @@ GridDragLayer {
       fitLink: root.target.fitLink
       latticeSpan: root.target.latticeSpan
       issues: root._issues
+
+      // The selected module live, floating over the well
+      Loader {
+        anchors.fill: parent
+        z: 2
+        active: root.target.modules !== null && root.target.realGrid !== null
+        sourceComponent: SelectedModulePreview {
+          target: root.target
+          dragLayer: root
+          realSizeOf: canvas.realSizeOf
+        }
+      }
     }
   }
 

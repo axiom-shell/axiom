@@ -9,19 +9,26 @@ import qs.components.content.parts
 import qs.components.views.base
 
 // The edited page (or edge menu) as it will look: its modules on their
-// grid of quarter cards, drawn at the scale that fits, with room around them
-// to drop into (left of or above the grid shifts it to make room). Drag a
+// grid of quarter cards, drawn at the scale that fits a fixed frame
+// (`fitBox`, never the modules) with room around it to drop into, so an
+// edit never rescales or moves the view (the editor's `viewShift` follows
+// the grid when an edit shifts it; its `viewPan` and `viewZoom` are the
+// user's own), over the screen it is drawn on (`backdrop` in `backdropBox`,
+// dimmed). Drag a
 // module to move it, an edge or corner to resize it; a library module
 // dropped into a gap shrinks to fit it, one dropped onto modules pushes
 // them aside, and a module moved onto a module of the same size to swap
-// with it (GridEditor's plans, shown live while dragging).
+// with it (GridEditor's plans, shown live while dragging). Only a place
+// change glides; a pan, a zoom or a switch of target doesn't.
 // Drag a box on the background (Shift: adding) or Shift/Ctrl+click
 // modules to select several, then drag one to move them all.
 // A WorkArea: the icon, title and count in its header, then at its
 // right undo / redo before Save and Discard; under it the first thing
 // blocking saving (`issues`), else how it fits. Keys while it has focus
-// (a host gives it with takeFocus()): Ctrl+Z, Ctrl+Shift+Z (Ctrl+Y); with a
-// selection,
+// (a host gives it with takeFocus()): Ctrl+Z, Ctrl+Shift+Z (Ctrl+Y), Ctrl+0
+// (fit the frame), Ctrl+1 (real size, where the grid really shows:
+// `realGrid`), Space held with a left drag pans (as the middle button does;
+// never while a module is carried or resized); with a selection,
 // arrows move it, Shift+arrows resize a single module, Delete removes it,
 // Escape deselects it. Geometry is scaled by hand (not Item.scale) so text
 // and controls stay crisp.
@@ -37,16 +44,55 @@ WorkArea {
   property string emptyHint: I18n.tr("Empty: drag modules here from the library below, or click one to add it.")
   // An edge menu's edge ("left", …), drawn along that side; "" for a page
   property string edge: ""
+  // The frame the canvas fits ({ x, y, w, h } in grid units from the grid's
+  // origin): fixed to something that is not the modules (the target says
+  // what), with `fitMargin` round it
+  property var fitBox: GridPlacement.flooredBox({
+    "cols": 0,
+    "rows": 0
+  })
+  // Places in a grid unit (a custom widget's modules are in sub-cells)
+  property int subCells: 1
+  // The card, gap and content zoom, in px, where the grid really shows
+  // ({ unit, gap, zoom }), or null; a place unit's real px follows
+  property var realGrid: null
+  readonly property real realStep: root.realGrid ? GridPlacement.stepOf(root.realGrid.unit, root.realGrid.gap) / root.subCells : 0
+  // A place's real px ({ width, height }) where the grid really shows, or null
+  function realSizeOf(place) {
+    return root.realGrid ? GridPlacement.realSize(place, root.realGrid, root.subCells) : null;
+  }
+  // Reference sizes drawn faintly, dashed and labelled (page-size outlines):
+  // [{ key, label, box }], box in grid units from the grid's origin, or null
+  // (not drawn): a custom widget's page sizes, a page's monitors
+  property var outlines: []
+  // The surface of the menu box or widget card the grid is edited for ({ x,
+  // y, w, h }: grid units from the grid's origin, fractional), or
+  // null: drawn under the lattice, its sides midway in the gaps
+  property var box: null
+  // The fill `box` is drawn in
+  property color boxColor: "transparent"
+  // Where the screen is drawn ({ x, y, w, h } in grid units from the grid's
+  // origin), or null: `backdrop` fills it under the lattice, drawn at the
+  // screen's own px (`screenSize`) and scaled into it, else sized to it
+  property var backdropBox: null
+  // What fills `backdropBox` (a Component: the screen's wallpaper, the page
+  // colour), or null: loaded only while there is a box to fill
+  property Component backdrop: null
+  // Whether a veil dims it, so the lattice reads over a bright wallpaper
+  property bool backdropDimmed: true
   // An edge menu's screen around it ({ x, y, w, h } in grid units from
   // the grid's origin, GridPlacement.screenBox), else null: drawn as a
   // dashed outline, with the units outside it tinted (they'd scroll)
   property var screenBox: null
   // That screen's size in px ({ width, height }), for what's drawn on it in
-  // px: the band along its edge taken by the bars and border, or reserved
-  // by an integrated menu (`reservedDepth` px deep, labelled
-  // `reservedLabel`), and the other menus (`ghosts`: [{ name, rect, modules:
+  // px: the band along the menu's edge reserved by an integrated menu
+  // (`reservedDepth` px deep, labelled `reservedLabel`; drawn on
+  // `backdropBox`'s screen), and the other menus (`ghosts`: [{ name, rect, modules:
   // [{ type, rect }] }], rects { x, y, width, height } in screen px)
   property var screenSize: null
+  // What the bars and border keep clear on each side of it ({ top, bottom,
+  // left, right } px, or null), drawn as bands on `backdropBox`'s screen
+  property var barInsets: null
   property real reservedDepth: 0
   property string reservedLabel: ""
   property var ghosts: []
@@ -94,6 +140,9 @@ WorkArea {
   readonly property var list: root.editable ? root.modules : []
   readonly property var bounds: GridPlacement.bounds(root.underlay.length > 0 ? root.list.concat(root.underlay) : root.list)
 
+  // Whether Space is held with the canvas focused: a left drag then pans
+  property bool spaceHeld: false
+
   // Gives the canvas its keys (its `area` holds them): for a host handing focus back
   function takeFocus() {
     area.forceActiveFocus();
@@ -110,13 +159,23 @@ WorkArea {
   // The axis the menu's edge runs along (a side menu's rows, else columns)
   readonly property bool alongRows: root.edge === "left" || root.edge === "right"
   readonly property bool hasScreen: root.screenBox !== null && root.screenBox !== undefined
-  // The grid drawn: a unit of room before the modules and three after
-  // (to make space left of / above them, and to grow them right / down),
-  // or one unit past the screen all round (GridPlacement.canvasExtent)
-  readonly property var extent: GridPlacement.canvasExtent(root.bounds, root.hasScreen ? root.screenBox : null, 1, 3)
-  // Its scale to fit the area, from the default card size; geometry is
-  // scaled by hand (GridPlacement.canvasFit)
-  readonly property var fit: GridPlacement.canvasFit(root.extent, area.width, area.height, 0.6)
+  // One grid unit of room round the frame
+  readonly property int fitMargin: root.subCells
+  // The grid drawn, scaled to fit the frame in the area from the default
+  // card size, at the editor's pan and zoom (geometry is scaled by hand:
+  // GridPlacement.canvasView)
+  readonly property var viewInput: ({
+      "fitBox": root.fitBox,
+      "pan": root.dragLayer.editor.viewPan,
+      "zoom": root.dragLayer.editor.viewZoom,
+      "margin": root.fitMargin,
+      "width": area.width,
+      "height": area.height,
+      "maxScale": 0.6
+    })
+  readonly property var fit: GridPlacement.canvasView(root.viewInput)
+  // The units the area shows, and how many a lattice square spans
+  readonly property var extent: GridPlacement.canvasExtent(root.fit, area.width, area.height)
   readonly property real step: root.fit.step
   readonly property real gap: root.fit.gap
   readonly property real unitSize: root.fit.unitSize
@@ -132,13 +191,15 @@ WorkArea {
       "height": 0
     })
 
-  // Screen px in the area, through the screen's outline
-  readonly property real pxScale: root.hasScreen && root.screenSize && root.screenSize.width > 0 ? root.screenRect.width / root.screenSize.width : 0
+  // Screen px in the area, through the screen as drawn (`backdropBox`)
+  readonly property real pxScale: root.backdropBox && root.screenSize && root.screenSize.width > 0 ? backdropView.r.width / root.screenSize.width : 0
   function screenPx(r) {
-    return Qt.rect(root.screenRect.x + r.x * root.pxScale, root.screenRect.y + r.y * root.pxScale, r.width * root.pxScale, r.height * root.pxScale);
+    return Qt.rect(backdropView.r.x + r.x * root.pxScale, backdropView.r.y + r.y * root.pxScale, r.width * root.pxScale, r.height * root.pxScale);
   }
-  // The band along the menu's edge, in the area
-  readonly property var reservedRect: GridPlacement.edgeBand(root.screenRect, root.edge, root.reservedDepth * root.pxScale)
+  // The band along the menu's edge (bars and border, or an integrated menu's
+  // reserve), on the screen as drawn (backdropBox) like the bars' bands; only
+  // its depth is the menu's
+  readonly property var reservedRect: GridPlacement.edgeBand(backdropView.r, root.edge, root.reservedDepth * root.pxScale)
 
   // Alignment guides. Every module's place (null without one)
   readonly property var places: root.list.map(module => module?.place ?? null)
@@ -162,10 +223,19 @@ WorkArea {
   // while nothing's carried or resized (GridPlacement.canvasMargins)
   readonly property var margins: {
     const editor = root.dragLayer.editor;
-    const place = root.places[editor.selected] ?? null;
+    const place = root.guidePlaces[editor.selected] ?? null;
     if (!root.showMargins || !place || root.dragLayer.landingPlace)
       return [];
-    return GridPlacement.canvasMargins(root.fit, place, editor.guideFrame(root.places, [editor.selected]));
+    return GridPlacement.canvasMargins(root.fit, place, editor.guideFrame(root.guidePlaces, [editor.selected]));
+  }
+
+  // While a switch to another target or tab lands: the tiles kept by count
+  // jump to the new places instead of gliding there
+  property bool _switching: false
+  property int _switchRevision: 0
+
+  function _settle() {
+    root._switching = false;
   }
 
   function rectFor(place) {
@@ -181,7 +251,7 @@ WorkArea {
 
   anchors.fill: parent
   count: root.editable ? root.list.length : -1
-  help: I18n.tr("Drag a module to move it, an edge or corner to resize it, a box on the background to select several (Shift adds). Arrows move the selection, Shift+arrows resize a single module, Delete removes it, Escape deselects, Ctrl+Z undoes.")
+  help: I18n.tr("Drag a module to move it, an edge or corner to resize it, a box on the background to select several (Shift adds). Arrows move the selection, Shift+arrows resize a single module, Delete removes it, Escape deselects, Ctrl+Z undoes. Scroll to zoom, drag with the middle button or Space to pan, Ctrl+0 fits, Ctrl+1 shows real size.")
 
   undoRedo: UndoRedoButtons {
     visible: root.editable && root.showUndo
@@ -240,6 +310,30 @@ WorkArea {
       const shift = (event.modifiers & Qt.ShiftModifier) !== 0;
       if (!root.editable)
         return;
+      if (event.key === Qt.Key_Space && !ctrl && root.dragLayer.dragging === null && !root.dragLayer.landingPlace) {
+        root.spaceHeld = true;
+        event.accepted = true;
+        return;
+      }
+      if (ctrl && event.key === Qt.Key_0) {
+        editor.placeView({
+          "x": 0,
+          "y": 0
+        }, 1);
+        event.accepted = true;
+        return;
+      }
+      if (ctrl && event.key === Qt.Key_1) {
+        if (root.realGrid) {
+          const whole = GridPlacement.canvasView(Object.assign({}, root.viewInput, {
+            "zoom": 1
+          }));
+          const view = GridPlacement.canvasZoomAt(root.viewInput, area.width / 2, area.height / 2, GridPlacement.canvasRealZoom(whole, root.realStep));
+          editor.placeView(view.pan, view.zoom);
+        }
+        event.accepted = true;
+        return;
+      }
       if (ctrl && event.key === Qt.Key_Z) {
         if (shift)
           editor.redo();
@@ -277,6 +371,17 @@ WorkArea {
       event.accepted = true;
     }
 
+    Keys.onReleased: event => {
+      if (event.key === Qt.Key_Space && !event.isAutoRepeat) {
+        root.spaceHeld = false;
+        event.accepted = true;
+      }
+    }
+    onActiveFocusChanged: {
+      if (!area.activeFocus)
+        root.spaceHeld = false;
+    }
+
     Connections {
       target: root.dragLayer.editor
       function onSelectedChanged() {
@@ -286,6 +391,11 @@ WorkArea {
       function onGroupChanged() {
         if (root.dragLayer.editor.group.length > 0)
           area.forceActiveFocus();
+      }
+      function onScopeKeyChanged() {
+        root._switching = true;
+        root._switchRevision++;
+        Qt.callLater(root._settle);
       }
     }
 
@@ -368,13 +478,52 @@ WorkArea {
       Component.onDestruction: root.dragLayer.unregisterTarget(gridTarget)
     }
 
-    // The unit lattice, one square per grid unit: stronger inside the
-    // modules' bounds. One Canvas, as there can be hundreds of squares.
+    // The screen behind the grid: `backdrop` laid out at the screen's px
+    // and zoomed into its box (the box has the screen's aspect: both sides
+    // are the screen's px over one step), else laid out at the box's size
+    Item {
+      id: backdropView
+      readonly property var r: root.backdropBox ? GridPlacement.canvasScreenRect(root.fit, root.backdropBox) : root.noRect
+      visible: root.editable && root.backdrop !== null && root.backdropBox !== null
+      x: backdropView.r.x
+      y: backdropView.r.y
+      width: backdropView.r.width
+      height: backdropView.r.height
+
+      ZoomLoader {
+        active: backdropView.visible
+        sourceComponent: root.backdrop
+        width: root.screenSize ? root.screenSize.width : backdropView.width
+        height: root.screenSize ? root.screenSize.height : backdropView.height
+        zoom: root.screenSize && root.screenSize.width > 0 ? backdropView.width / root.screenSize.width : 1
+      }
+
+      Rectangle {
+        anchors.fill: parent
+        visible: root.backdropDimmed
+        color: Style.veil
+      }
+    }
+
+    // The menu box or widget card
+    Rectangle {
+      readonly property var r: root.box ? GridPlacement.canvasScreenRect(root.fit, root.box) : root.noRect
+      visible: root.editable && root.box !== null
+      x: r.x
+      y: r.y
+      width: r.width
+      height: r.height
+      radius: root.cellRadius
+      color: root.boxColor
+    }
+
+    // The unit lattice, one square per grid unit (per `latticeStride` units when
+    // they'd draw too small): stronger inside the modules' bounds. One Canvas, as there can be hundreds of squares.
     Canvas {
       id: lattice
       anchors.fill: parent
       visible: root.editable
-      readonly property string paintKey: [root.extent.cols, root.extent.rows, root.step, root.fit.originX, root.fit.originY, root.bounds.cols, root.bounds.rows, root.screenRect.x, root.screenRect.y, root.screenRect.width, root.screenRect.height, root.cellRadius, JSON.stringify(root.latticeSpan), width, height, Style.revision].join(",")
+      readonly property string paintKey: [root.extent.leadCols, root.extent.leadRows, root.extent.cols, root.extent.rows, root.step, root.fit.originX, root.fit.originY, JSON.stringify(root.fitBox), root.bounds.cols, root.bounds.rows, root.screenRect.x, root.screenRect.y, root.screenRect.width, root.screenRect.height, root.cellRadius, JSON.stringify(root.latticeSpan), width, height, Style.revision].join(",")
       onPaintKeyChanged: lattice.requestPaint()
       onPaint: {
         const ctx = lattice.getContext("2d");
@@ -384,17 +533,25 @@ WorkArea {
         ctx.fillStyle = Style.warning;
         const radius = root.cellRadius;
         const extent = root.extent;
-        for (let row = -extent.leadRows; row < extent.rows - extent.leadRows; row++) {
-          for (let col = -extent.leadCols; col < extent.cols - extent.leadCols; col++) {
-            const inside = col >= 0 && row >= 0 && col < root.bounds.cols && row < root.bounds.rows;
+        const n = GridPlacement.latticeStride(root.step);
+        // A square spans n units, from a multiple of n, so they stay put on a pan
+        const firstCol = Math.floor(-extent.leadCols / n) * n;
+        const firstRow = Math.floor(-extent.leadRows / n) * n;
+        const size = n * root.step - root.gap;
+        for (let row = firstRow; row < extent.rows - extent.leadRows; row += n) {
+          for (let col = firstCol; col < extent.cols - extent.leadCols; col += n) {
+            // The square's centre, in units
+            const midCol = col + n / 2;
+            const midRow = row + n / 2;
+            const inside = midCol >= 0 && midRow >= 0 && midCol < root.bounds.cols && midRow < root.bounds.rows;
             const box = root.screenBox;
-            const along = root.alongRows ? row : col;
+            const along = Math.floor(root.alongRows ? midRow : midCol);
             const span = root.latticeSpan;
-            const past = root.hasScreen && (col + 0.5 < box.x || col + 0.5 > box.x + box.w || row + 0.5 < box.y || row + 0.5 > box.y + box.h) || (span !== null && (along < span.from || along > span.to));
+            const past = root.hasScreen && (midCol < box.x || midCol > box.x + box.w || midRow < box.y || midRow > box.y + box.h) || (span !== null && (along < span.from || along > span.to));
             const x = Math.round(root.fit.originX + col * root.step) + 0.5;
             const y = Math.round(root.fit.originY + row * root.step) + 0.5;
             ctx.beginPath();
-            ctx.roundedRect(x, y, root.unitSize - 1, root.unitSize - 1, radius, radius);
+            ctx.roundedRect(x, y, size - 1, size - 1, radius, radius);
             if (past) {
               ctx.globalAlpha = 0.08;
               ctx.fill();
@@ -443,6 +600,68 @@ WorkArea {
         text: root.reservedLabel
         textColor: Style.textAccent
         role: "micro"
+      }
+    }
+
+    // The bars' and border's bands along the screen as drawn, except the
+    // edge menu's own edge (its band above); one per ScreenEdge
+    Repeater {
+      model: root.editable ? 4 : 0
+
+      Rectangle {
+        id: barBand
+        required property int index
+        readonly property string edge: ScreenEdge.name(barBand.index)
+        readonly property real depth: (root.barInsets ? root.barInsets[barBand.edge] : 0) * root.pxScale
+        readonly property var r: GridPlacement.edgeBand(backdropView.r, barBand.edge, barBand.depth)
+        visible: barBand.depth > 0 && barBand.edge !== root.edge
+        x: barBand.r.x
+        y: barBand.r.y
+        width: barBand.r.width
+        height: barBand.r.height
+        color: Style.accentWash
+
+        StyledLabel {
+          visible: parent.width > width && parent.height > height
+          anchors.centerIn: parent
+          rotation: parent.width < width + Widget.padding && parent.height > parent.width ? -90 : 0
+          text: I18n.tr("Bar")
+          textColor: Style.textAccent
+          role: "micro"
+        }
+      }
+    }
+
+    // The page-size outlines, as faint as the other menus; the count is from
+    // config (the page sizes, the monitors), the boxes may be null
+    Repeater {
+      model: root.editable ? root.outlines.length : 0
+
+      Item {
+        id: outline
+        required property int index
+        readonly property var info: root.outlines[outline.index] ?? null
+        readonly property var r: outline.info?.box ? GridPlacement.canvasScreenRect(root.fit, outline.info.box) : root.noRect
+        visible: (outline.info?.box ?? null) !== null
+        x: outline.r.x
+        y: outline.r.y
+        width: outline.r.width
+        height: outline.r.height
+        opacity: Style.opacityDisabled
+
+        DashedOutline {
+          anchors.fill: parent
+          ink: Style.borderStrong
+          radius: root.cellRadius
+        }
+
+        StyledText {
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.margins: 2
+          text: outline.info?.label ?? ""
+          role: "micro"
+        }
       }
     }
 
@@ -609,32 +828,48 @@ WorkArea {
         readonly property var module: root.list[tile.index] ?? null
         // Where a drop or resize being dragged would put it, else its
         // place
-        readonly property rect r: root.rectFor(root.dragLayer.previewPlaces?.[tile.index] ?? tile.module?.place ?? {
+        readonly property var place: root.dragLayer.previewPlaces?.[tile.index] ?? tile.module?.place ?? {
           "x": 0,
           "y": 0,
           "w": 1,
           "h": 1
+        }
+        readonly property var shift: root.dragLayer.editor.viewShift
+        // The place in the frame's units (grid units + viewShift), which
+        // is what glides: pan, zoom and normalize never animate, because
+        // places and viewShift reach the tile in the same turn. The
+        // _switchRevision term re-writes every frame value on a switch,
+        // through the disabled Glide, which stops a glide already running
+        property real frameX: tile.place.x + tile.shift.x + 0 * root._switchRevision
+        property real frameY: tile.place.y + tile.shift.y + 0 * root._switchRevision
+        property real frameW: tile.place.w + 0 * root._switchRevision
+        property real frameH: tile.place.h + 0 * root._switchRevision
+        readonly property rect r: root.rectFor({
+          "x": tile.frameX - tile.shift.x,
+          "y": tile.frameY - tile.shift.y,
+          "w": tile.frameW,
+          "h": tile.frameH
         })
         // Carried (faded, its landing drawn over it): it jumps with the
         // landing instead of gliding after it
-        readonly property bool carried: root.dragLayer.draggingKind === "module-move" && (root.dragLayer.dragging.index === tile.index || (root.dragLayer.dragging.group ?? []).includes(tile.index))
+        readonly property bool carried: root.dragLayer.draggingKind === "module-move" && (root.dragLayer.dragging?.index === tile.index || (root.dragLayer.dragging?.group ?? []).includes(tile.index))
         x: tile.r.x
         y: tile.r.y
         width: tile.r.width
         height: tile.r.height
         label: "layouts canvas tile"
 
-        Glide on x {
-          enabled: !tile.carried
+        Glide on frameX {
+          enabled: !tile.carried && !root._switching
         }
-        Glide on y {
-          enabled: !tile.carried
+        Glide on frameY {
+          enabled: !tile.carried && !root._switching
         }
-        Glide on width {
-          enabled: !tile.carried
+        Glide on frameW {
+          enabled: !tile.carried && !root._switching
         }
-        Glide on height {
-          enabled: !tile.carried
+        Glide on frameH {
+          enabled: !tile.carried && !root._switching
         }
 
         sourceComponent: CanvasModule {
@@ -646,6 +881,7 @@ WorkArea {
           gap: root.gap
           growth: root.growthOf(tile.index)
           tileContent: root.tileContent
+          realSizeOf: root.realSizeOf
           contextKeepsGroup: root.contextKeepsGroup
           showSettings: root.showSettings
           onContextRequested: (x, y) => root.tileContext(tile.index, tile, x, y)
@@ -742,6 +978,47 @@ WorkArea {
       anchors.bottomMargin: Widget.padding
       dragLayer: root.dragLayer
       active: root.dragLayer.carryingRemovable
+    }
+
+    // The wheel zooms at the pointer; the middle button, or the left with
+    // Space held, drags the canvas (over everything, so no module starts a drag)
+    // not Pressable: a drag and the wheel, not a click; a left press without Space passes to what is under it
+    MouseArea {
+      id: panArea
+      anchors.fill: parent
+      z: 7
+      enabled: root.editable
+      acceptedButtons: Qt.MiddleButton | Qt.LeftButton
+      preventStealing: true
+      property point lastPoint: Qt.point(0, 0)
+
+      onPressed: mouse => {
+        if (mouse.button === Qt.LeftButton && !root.spaceHeld) {
+          mouse.accepted = false;
+          return;
+        }
+        area.forceActiveFocus();
+        panArea.lastPoint = Qt.point(mouse.x, mouse.y);
+      }
+      onPositionChanged: mouse => {
+        const editor = root.dragLayer.editor;
+        editor.placeView(GridPlacement.canvasPanned(editor.viewPan, root.fit, mouse.x - panArea.lastPoint.x, mouse.y - panArea.lastPoint.y), editor.viewZoom);
+        panArea.lastPoint = Qt.point(mouse.x, mouse.y);
+      }
+      onWheel: wheel => {
+        const editor = root.dragLayer.editor;
+        const view = GridPlacement.canvasZoomAt(root.viewInput, wheel.x, wheel.y, editor.viewZoom * Math.pow(1.1, wheel.angleDelta.y / 120));
+        editor.placeView(view.pan, view.zoom);
+      }
+    }
+
+    // The hand while panning or while Space makes a drag pan
+    MouseArea {
+      anchors.fill: parent
+      z: 7
+      enabled: root.spaceHeld || panArea.pressed
+      acceptedButtons: Qt.NoButton
+      cursorShape: panArea.pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
     }
 
     // The box being dragged to select modules

@@ -5,15 +5,18 @@ import QtQuick
 // ScreenEdgeManager; adapter: EdgePlacement (hosts/popout).
 //
 // Inputs: `attachedAt` takes the edge a spot picker shows, the spot dragged
-// to (0-1 from the top left) and whether the surface floats.
+// to (0-1 from the top left) and whether the surface floats; `freePlace`
+// takes a free menu's screen size, kept-clear insets, box, opener, anchor,
+// cursor and spot (FreeMenuPlace.place's own).
 //
-// Stages: none yet, extras only (`attachedAt`).
+// Stages: none yet, extras only (`attachedAt`, `freePlace`: where a free
+// menu's box goes).
 //
 // Invariants: a floating surface within `tuning.attachSnap` of an edge stays
 // attached to it; past it, it detaches at that distance (EdgeAttach.attachSnap).
 //
-// Known gaps: SurfaceContext, EdgeAttach, FreeMenuPlace and ToastMotion are
-// still called directly by hosts (engines-baseline.json lists each call);
+// Known gaps: SurfaceContext, EdgeAttach, FreeMenuPlace (`spot`) and ToastMotion
+// are still called directly by hosts (engines-baseline.json lists each call);
 // `$flat.SurfaceContext` keeps its rows (engines.json); the wall
 // fillet's floor is still SurfaceContext.wallFilletFloorBorders, not `tuning`,
 // as no stage reaches `wallFillet` yet.
@@ -26,6 +29,13 @@ QtObject {
         "in": ["edgeName", "spot", "floats"],
         "out": {
           "": "EdgeAttach.attachSnap"
+        },
+        "extra": true
+      },
+      "freePlace": {
+        "in": ["width", "height", "insets", "box", "opener", "anchor", "cursor", "spot"],
+        "out": {
+          "": "FreeMenuPlace.place"
         },
         "extra": true
       }
@@ -43,5 +53,20 @@ QtObject {
       floats
     } = input;
     return EdgeAttach.attachSnap(input, root.tuning);
+  }
+
+  // Where a free menu's box goes: `{ x, y, slideFrom, rule }`
+  function freePlace(input) {
+    const {
+      width,
+      height,
+      insets,
+      box,
+      opener,
+      anchor,
+      cursor,
+      spot
+    } = input;
+    return FreeMenuPlace.place(input);
   }
 }

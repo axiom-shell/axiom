@@ -1,7 +1,9 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.config
+import qs.services.core
 import qs.services.ui
+import qs.components.surfaces.wallpaper.design
 
 // The layouts editor on the desktop (DesktopManager's draft of the Desktop
 // section): the layout of the target picked in the detail's Monitor popdown
@@ -16,7 +18,21 @@ ScreenLayoutTarget {
 
   screenEditor: DesktopManager.editor
   fieldGroups: DesktopConfig.fieldGroups
+  // The wallpaper the desktop shows: its layout has no background of its own
+  backdrop: Component {
+    ScreenBackground {
+      anchors.fill: parent
+      wallpaper: root.screenEditor.screen ? ThemeManager.wallpaperFor(root.screenEditor.screen.name) : ""
+    }
+  }
   icon: "desktop_windows"
+  // As DesktopWindow hosts its modules
+  moduleHost: ({
+      "kind": "desktop",
+      "preview": false,
+      "screen": root.screenEditor.screen?.name ?? "",
+      "bare": !(root.layout?.moduleBorders ?? false)
+    })
   description: I18n.tr("Modules on the desktop, under your windows. They take clicks but not typing. A monitor shows its own layout if it has one, else the primary monitor's, else the one for all monitors.")
   emptyText: root.target ? I18n.tr("{0}: give it a layout of its own to edit it here.", root.target.status) : ""
   // Nothing to set until it has a layout: the canvas's reason
