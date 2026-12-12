@@ -6,7 +6,7 @@ import qs.services.apps
 import qs.components.methods
 import qs.components.reusable
 
-// Custom widgets page, the inspector pane while importing: paste what
+// Custom widgets page, the New sheet's Import tab: paste what
 // another person copied (a custom widget, or a few) or a Waybar `custom/*`
 // module (a block, or a whole config), Check it, and read every command it
 // would run before anything is added: nothing is added or run until
@@ -80,7 +80,7 @@ ColumnLayout {
         implicitHeight: Widget.height
         iconText: "close"
         text: I18n.tr("Cancel")
-        onClicked: root.editor.importing = false
+        onClicked: CustomWidgetsManager.page.closeSheet()
       }
     }
 

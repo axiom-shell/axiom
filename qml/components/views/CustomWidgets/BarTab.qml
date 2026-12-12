@@ -6,11 +6,9 @@ import qs.services.core
 import qs.services.ui
 import qs.services.apps
 import qs.components.methods
-import qs.components.methods.bar
 import qs.components.reusable
 import qs.components.forms
 import qs.components.views.base
-import qs.components.surfaces.bar.look
 
 // Custom widgets page, Bar tab: one banner across the page holding the
 // widget as it's drawn on a bar across and on one down the side (the real
@@ -28,18 +26,6 @@ ColumnLayout {
   readonly property var verticalBar: root.barConfig ? Object.assign({}, root.barConfig, {
     "vertical": true
   }) : null
-  // The widget's own settings in a bar, with this definition, its Auto
-  // colours picked as that bar picks a lone widget's
-  readonly property var widgetProperties: BarManager.previewWidgetOf(ConfigManager.withDefaults({
-    "id": "preview",
-    "type": "CustomWidget",
-    "properties": {
-      "definition": root.editor.selectedId,
-      "popout": {
-        "enabled": false
-      }
-    }
-  }, "BarWidget"))
 
   width: parent?.width ?? 0
   spacing: Style.cardGap
@@ -65,10 +51,12 @@ ColumnLayout {
         BarPreview {
           Layout.alignment: Qt.AlignVCenter
           barConfig: root.barConfig
+          widgetId: root.editor.selectedId
         }
         BarPreview {
           Layout.alignment: Qt.AlignVCenter
           barConfig: root.verticalBar
+          widgetId: root.editor.selectedId
         }
         StyledText {
           Layout.fillWidth: true
@@ -174,58 +162,6 @@ ColumnLayout {
           }
         }
       }
-    }
-  }
-
-  // The bar widget itself, standing on the banner, over the
-  // background its WidgetGroup would draw (a lone widget's caps: the
-  // bar's widget style and shape, the pill's fill)
-  component BarPreview: Item {
-    id: preview
-    property var barConfig: null
-    readonly property bool vertical: preview.barConfig?.vertical ?? false
-    readonly property var item: widget.item
-    readonly property var segment: preview.barConfig ? BarShapes.segment({
-      "shape": preview.barConfig.look.shape,
-      "grouping": "separate",
-      "opaque": true,
-      "index": 0,
-      "count": 1,
-      "thickness": preview.barConfig.thickness,
-      "content": preview.item?.contentDepth
-    }) : null
-    // The room its caps keep clear of its content (BarWidget's
-    // contentDepth), as its BarWidgetHost adds
-    readonly property real ends: preview.segment ? preview.segment.lead + preview.segment.trail : 0
-    implicitWidth: preview.vertical ? (preview.barConfig?.thickness ?? 0) + Widget.padding * 2 : Math.max(Appearance.fontSize * 10, (preview.item?.implicitWidth ?? 0) + preview.ends + Widget.padding * 2)
-    implicitHeight: preview.vertical ? Math.max(Appearance.fontSize * 8, (preview.item?.implicitHeight ?? 0) + preview.ends + Widget.padding * 2) : (preview.barConfig?.thickness ?? 0) + Widget.padding * 2
-
-    Loader {
-      anchors.centerIn: parent
-      active: preview.item !== null && preview.segment !== null
-      sourceComponent: WidgetBackground {
-        width: preview.item.width + (preview.vertical ? 0 : preview.ends)
-        height: preview.item.height + (preview.vertical ? preview.ends : 0)
-        barConfig: preview.barConfig
-        colors: preview.item.hasBackground ? preview.item.colors : null
-        startCap: preview.segment.startCap
-        endCap: preview.segment.endCap
-        shownStart: preview.segment.shownStart
-        backgroundLevel: preview.item.backgroundLevel
-        backgroundLevelColor: preview.item.backgroundLevelColor
-      }
-    }
-
-    Loader {
-      id: widget
-      anchors.centerIn: parent
-      active: preview.barConfig !== null && root.editor.selectedId !== ""
-      Component.onCompleted: widget.setSource(Paths.widgetUrl("CustomWidget"), {
-        "barConfig": Qt.binding(() => preview.barConfig),
-        "properties": Qt.binding(() => root.widgetProperties),
-        "window": null,
-        "screen": null
-      })
     }
   }
 }

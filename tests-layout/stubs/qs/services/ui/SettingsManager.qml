@@ -71,6 +71,19 @@ QtObject {
     return [];
   }
 
+  // What a field that refers to something (`x-ref`) can pick from
+  function refOptions(kind) {
+    return [];
+  }
+
+  function refLabels(kind) {
+    return ({});
+  }
+
+  function refIcons(kind) {
+    return ({});
+  }
+
   function suggestionsFor(schema) {
     return [];
   }

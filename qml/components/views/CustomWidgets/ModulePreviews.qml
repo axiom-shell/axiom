@@ -207,7 +207,7 @@ ColumnLayout {
             actionsEnabled: true
             keysHost: true
             // The screen a Go to action chose, as the live module draws it
-            viewIndex: root.liveFields ? CustomWidgetData.pickView(root.definition?.module, root.liveFields, CustomWidgetsManager.pages[root.editor.selectedId] ?? null).index : root.editor.viewIndex
+            viewIndex: root.liveFields ? CustomWidgetData.pickView(root.definition?.module, root.liveFields, CustomWidgetsManager.viewChoices[root.editor.selectedId] ?? null).index : root.editor.viewIndex
           }
         }
       }

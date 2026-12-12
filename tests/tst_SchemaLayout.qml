@@ -1871,7 +1871,7 @@ TestCase {
     const pageOk = link => {
       const parts = link.split(":");
       // Layouts:<what it edits>, BarEditor:<a bar's own setting>
-      const inside = parts[0] === "Layouts" ? ["lockscreen", "greeter", "desktop"].includes(parts[1]) : parts[0] === "BarEditor" && schema.definitions.Bar.properties[parts[1]] !== undefined;
+      const inside = parts[0] === "Layouts" ? ["lockscreen", "greeter", "desktop"].includes(parts[1]) : parts[0] === "CustomWidgets" ? parts[1] === "{value}" : parts[0] === "BarEditor" && schema.definitions.Bar.properties[parts[1]] !== undefined;
       return (parts[0] === "Layouts" || views.includes(parts[0])) && (parts.length === 1 || inside);
     };
     const bad = [];

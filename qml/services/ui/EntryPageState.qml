@@ -1,0 +1,80 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+
+// An entry page's view state (a home of tiles that open into a full-page
+// editor), in memory for the session like ScrollMemory: a restart starts at
+// home. Not a singleton, and imports only QtQuick: the page's owner holds
+// one as `page` (CustomWidgetsManager, and later the owners of the other
+// entry pages), kept past the page, which is rebuilt each time the overlay
+// opens.
+QtObject {
+  id: root
+
+  // The home's tab
+  property int homeTab: 0
+
+  // The home's search, its chips as `{group: [values]}` and its chosen sort
+  // key
+  property string query: ""
+  property var filters: ({})
+  property string sortBy: ""
+  readonly property bool filtering: Object.values(root.filters).some(values => values.length > 0)
+
+  // The open entry's id (an owner binds it to its own selection), and the
+  // rect [x, y, w, h] its detail grows out of (null: from the whole page)
+  property string detailId: ""
+  property var detailFrom: null
+  readonly property bool detailShown: root._detailShown
+  property bool _detailShown: false
+
+  // How an open selects the owner's entry; an owner that binds `detailId`
+  // sets it to select by id (ignoring an unknown one)
+  property var selectEntry: id => root.detailId = id
+
+  // The open sheet over the home or the detail, by key, and the entry it's
+  // about
+  property string sheet: ""
+  property string sheetId: ""
+
+  function selectHomeTab(index) {
+    root.homeTab = index;
+  }
+
+  // group: the chip row's name
+  function toggleFilter(group, value) {
+    const current = root.filters[group] ?? [];
+    const next = Object.assign({}, root.filters);
+    next[group] = current.includes(value) ? current.filter(v => v !== value) : current.concat([value]);
+    root.filters = next;
+  }
+
+  function clearFilters() {
+    root.filters = {};
+  }
+
+  // Shows `id`'s detail if the owner selected it. `from` is kept only when
+  // the detail wasn't shown (a hop between entries keeps where it grew from)
+  function openDetail(id, from) {
+    root.selectEntry(id);
+    if (root.detailId !== id)
+      return;
+    if (!root._detailShown)
+      root.detailFrom = from;
+    root._detailShown = true;
+  }
+
+  // `detailFrom` stays: the detail shrinks into it as it closes
+  function closeDetail() {
+    root._detailShown = false;
+  }
+
+  function openSheet(key, id) {
+    root.sheet = key;
+    root.sheetId = id ?? "";
+  }
+
+  function closeSheet() {
+    root.sheet = "";
+    root.sheetId = "";
+  }
+}

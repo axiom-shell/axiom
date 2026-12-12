@@ -40,18 +40,29 @@ QtObject {
     ThemeManager.currentTheme = root.json("qml/config/themes/" + (row.theme ?? "catppuccin-mocha") + ".json");
   }
 
-  // Every visible text-like item under `item` (a Text: advanceWidth-bearing, with painted sizes);
-  // `skipIcons` leaves out the icons (the harness has no icon font: a glyph's name draws as text)
-  function texts(item, skipIcons) {
+  // Every item under `item`, itself included, that `pred` accepts, in tree order
+  function findAll(item, pred) {
     const out = [];
     const walk = it => {
-      if (it.visible && it.paintedWidth !== undefined && it.lineCount !== undefined && !(skipIcons === true && it.font.family === Appearance.iconFamily))
+      if (pred(it))
         out.push(it);
       for (const child of it.children)
         walk(child);
     };
     walk(item);
     return out;
+  }
+
+  // The frame's box under `item`: the first item, itself included, that is a
+  // solid, outlined, toned Surface (ExpandFrame's), or null
+  function boxOf(item) {
+    return root.findAll(item, it => it.solid === true && it.outlined === true && it.tone !== undefined)[0] ?? null;
+  }
+
+  // Every visible text-like item under `item` (a Text: advanceWidth-bearing, with painted sizes);
+  // `skipIcons` leaves out the icons (the harness has no icon font: a glyph's name draws as text)
+  function texts(item, skipIcons) {
+    return root.findAll(item, it => it.visible && it.paintedWidth !== undefined && it.lineCount !== undefined && !(skipIcons === true && it.font.family === Appearance.iconFamily));
   }
 
   // A piece holds its texts: every visible one's painted rect inside the

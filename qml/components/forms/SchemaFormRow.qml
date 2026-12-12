@@ -132,6 +132,7 @@ FoldFormRow {
         id: links
         Layout.fillWidth: true
         links: root.row.schema?.["x-link"]
+        value: root.current
       }
 
       // Made only for a field with an action, not under every field

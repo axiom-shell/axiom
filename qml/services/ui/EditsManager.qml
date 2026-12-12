@@ -18,7 +18,8 @@ import qs.components.methods
 // Also how the editors are laid out, which outlives their pages (saved in
 // state/editors.json): whether the libraries group their types, and the
 // Keybinds editor's folded sections and the layouts editor's list
-// sections (open or closed). And, in memory, where each panel was
+// sections (open or closed), and when each entry of an entry page (the
+// custom widgets) was last saved (editTimesOf). And, in memory, where each panel was
 // scrolled to (ScrollMemory).
 QtObject {
   id: root
@@ -69,6 +70,9 @@ QtObject {
   readonly property var sectionFolds: root._sectionFolds
   property bool _libraryGrouped: false
   property var _sectionFolds: ({})
+  // When each entry was last saved, by page type then entry id, in ms since
+  // the epoch; in `state/editors.json` as `editTimes`
+  property var _editTimes: ({})
   readonly property var _state: StateManager.createStateHandler("editors")
 
   function setLibraryGrouped(value) {
@@ -115,10 +119,32 @@ QtObject {
     root._scroll[key] = y;
   }
 
+  // Stamps the `edited` entries of a page type now and drops the ids not in
+  // `kept` (removed entries), so the saved times don't grow
+  function rememberEdits(pageType, edited, kept) {
+    const now = Date.now();
+    const times = {};
+    for (const id of kept)
+      if (root._editTimes[pageType]?.[id] !== undefined)
+        times[id] = root._editTimes[pageType][id];
+    for (const id of edited)
+      times[id] = now;
+    root._editTimes = Object.assign({}, root._editTimes, {
+      [pageType]: times
+    });
+    root._saveState();
+  }
+
+  // Entry id to the ms it was last saved, of the entries saved at least once
+  function editTimesOf(pageType) {
+    return root._editTimes[pageType] ?? {};
+  }
+
   function _saveState() {
     root._state.save({
       "libraryGrouped": root._libraryGrouped,
-      "sectionFolds": root._sectionFolds
+      "sectionFolds": root._sectionFolds,
+      "editTimes": root._editTimes
     });
   }
 
@@ -126,6 +152,7 @@ QtObject {
     const saved = root._state.load({});
     root._libraryGrouped = saved.libraryGrouped === true;
     root._sectionFolds = SectionFolds.fromSaved(saved);
+    root._editTimes = saved.editTimes ?? {};
   }
 
   // The box holding typed text (var: callers use commitTyped() and
