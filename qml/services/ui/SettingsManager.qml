@@ -297,7 +297,7 @@ QtObject {
   // the setting asked for, which may be inside that row (one row drawing
   // many, as the Bar style block, opens the fold holding it). The detail's jump
   // strip calls it; the content makes the jump once the card is laid
-  // out (SettingsContent._takeJump), scrolls to it (TitledCard.scrollTo) and
+  // out (SettingsContent._takeJump), scrolls to it (EntryDetail.scrollTo) and
   // outlines it in the accent for a moment (FlashOutline); a jump to a
   // setting centres and outlines that row instead
   signal jumpRequested(string key, bool unfolded)

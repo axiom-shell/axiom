@@ -4,7 +4,8 @@ import qs.config
 import qs.components.views.base
 
 // JumpStrip: one button per item reading its label, a click asks for that item's jump;
-// Tab walks the buttons in order and Space on one asks for its jump.
+// Tab walks the buttons in order and Space on one asks for its jump; a strip narrower
+// than its buttons scrolls to keep the Tab-focused one in view.
 TestCase {
   id: root
 
@@ -79,5 +80,41 @@ TestCase {
     keyClick(Qt.Key_Space);
     compare(spy.count, 1);
     compare(spy.signalArguments[0][0], "b");
+  }
+
+  // A strip narrower than its content scrolls the Tab-focused button into its clip
+  function test_tab_keeps_the_focused_button_in_view() {
+    harness.configure({});
+    const strip = createTemporaryObject(stripComp, root, {
+      "items": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        },
+        {
+          "id": "c",
+          "label": "Gamma"
+        },
+        {
+          "id": "d",
+          "label": "Delta"
+        }
+      ]
+    });
+    waitForRendering(strip);
+    const found = buttons(strip);
+    compare(found.length, 4);
+    strip.width = found[0].width;
+    const stops = found.map(button => harness.findAll(button, it => it.activeFocusOnTab)[0]);
+    for (let i = 0; i < 4; i++)
+      keyClick(Qt.Key_Tab);
+    verify(stops[3].activeFocus, "the fourth Tab stop is the last button");
+    tryVerify(() => strip.contentX > 0);
+    const left = found[3].mapToItem(strip.contentItem, 0, 0).x;
+    tryVerify(() => left >= strip.contentX && left + found[3].width <= strip.contentX + strip.width);
   }
 }
