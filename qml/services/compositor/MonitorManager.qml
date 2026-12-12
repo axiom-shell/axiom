@@ -9,7 +9,7 @@ import qs.services.core
 import qs.services.system
 import qs.services.ui
 
-// The Monitors page: the connected outputs (CompositorManager.
+// Settings › Monitors' data: the connected outputs (CompositorManager.
 // withOutputDetails, read at startup and when monitors come, go or the
 // config reloads; never polled) and the editor for Monitors.items, a
 // draft of profiles (each a layout for one set of monitors). The saved
@@ -595,7 +595,7 @@ Singleton {
     target: "monitors"
 
     function open(): void {
-      ShellManager.openOverlayPage("Monitors");
+      OverlayManager.openPageLink("Settings:Monitors");
     }
 
     function keep(): void {
