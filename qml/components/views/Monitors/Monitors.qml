@@ -51,7 +51,7 @@ Item {
   // Outlines the notification switch when a jump names it (a search hit, a
   // Settings link); `jump.row` is a key path array or null
   function takeJump(jump) {
-    if (jump?.row && notifyRows.paths.includes(jump.row.join(".")))
+    if (jump?.row && notifyRow.paths.includes(jump.row.join(".")))
       notifyOutline.flash();
   }
 
@@ -216,14 +216,19 @@ Item {
 
     // Saved when flipped, like the inspector's Primary switch
     Item {
+      id: notifyRow
+      readonly property var paths: ["Monitors.notify"]
       Layout.fillWidth: true
       implicitHeight: notifyRows.implicitHeight
       visible: root.settingsLinks
 
-      SettingRows {
+      Loader {
         id: notifyRows
+        active: root.settingsLinks
         width: parent.width
-        paths: ["Monitors.notify"]
+        sourceComponent: SettingRows {
+          paths: notifyRow.paths
+        }
       }
 
       FlashOutline {

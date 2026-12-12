@@ -1,9 +1,11 @@
 import QtQuick
+import qs.services.ui
 import qs.components.hosts.overlay
 
 // A hand-built Settings detail body for the layout tests (a category's
 // `detail: DetailBody`, loaded by SettingsDetail): the inputs and save model
-// a body has, counting what it is asked to do, and the jumps it is given.
+// a body has, counting what it is asked to do, and the jumps it is given;
+// each build is logged in SettingsManager.calls as ["bodyBuilt"].
 Item {
   id: root
 
@@ -16,6 +18,8 @@ Item {
   property int saves: 0
   property int resets: 0
   property var jumps: []
+
+  Component.onCompleted: SettingsManager.calls = SettingsManager.calls.concat([["bodyBuilt"]])
 
   function save() {
     root.saves++;

@@ -104,7 +104,7 @@ Set a style once under **Settings → Look & Feel → Bar style**, and give any 
 | :---: | :---: |
 | <img src="screenshots/settings.webp" alt="Settings page, General category"> | <img src="screenshots/keybinds.webp" alt="Keybinds page with filter chips"> |
 | **Look & Feel** | **Monitors** |
-| <img src="screenshots/settings-look.webp" alt="Settings page, Look & Feel category"> | <img src="screenshots/monitors.webp" alt="Settings, Monitors category"> |
+| <img src="screenshots/settings-look.webp" alt="Settings page, Look & Feel category"> | <img src="screenshots/monitors.webp" alt="The Monitors page"> |
 
 </details>
 

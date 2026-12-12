@@ -321,10 +321,16 @@ QtObject {
       if (target === "greeter" && !root.greeterEditable)
         return false;
     }
-    if (link.split(":")[0] === "Settings" && !root._linkTarget(link))
+    if (link.includes(":") && link.split(":")[0] === "Settings" && !root._linkTarget(link))
       return false;
     return OverlayConfig.hasPage(link.split(":")[0]);
   }
+
+  // The label of each shown hand-built category's page link, by link
+  readonly property var detailLinkLabels: SettingsManager.detailLinks.reduce((labels, link) => {
+    labels[link] = root.pageLinkLabel(link);
+    return labels;
+  }, {})
 
   function pageLinkLabel(link) {
     const target = root._linkTarget(link);

@@ -182,10 +182,7 @@ QtObject {
   function argumentLabels(action) {
     const kind = BindActions.argumentKind(root.actionTable, action);
     if (kind === "view")
-      return SettingsManager.detailLinks.reduce((labels, link) => {
-        labels[link] = OverlayManager.pageLinkLabel(link);
-        return labels;
-      }, {});
+      return OverlayManager.detailLinkLabels;
     if (kind !== "theme")
       return null;
     return ThemeManager.themeFamilies.reduce((labels, family) => {
