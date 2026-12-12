@@ -14,7 +14,8 @@ import qs.components.views.Settings
 // or closing the detail clears the search, and Save and Discard show while
 // the draft is dirty. The detail is built only once a tile opens it, and its
 // jump strip lists the cards of a one-category fixture schema, while no search
-// is set.
+// is set. A Tools tile shows only while its page link is available, marks
+// that it leaves the page, and a click follows the link without opening a detail.
 TestCase {
   id: root
 
@@ -96,6 +97,9 @@ TestCase {
     SettingsManager.nonDefaultPaths = [];
     SettingsManager.dirty = false;
     SettingsManager.calls = [];
+    SettingsManager.tools = ["Layouts", "Keybinds", "Themes"];
+    OverlayManager.availableLinks = [];
+    OverlayManager.calls = [];
   }
 
   function cleanup() {
@@ -251,5 +255,29 @@ TestCase {
     compare(SettingsManager.calls.find(call => call[0] === "jumpTo")[1], strip.items[0].id);
     SettingsManager.query = "first";
     tryVerify(() => !strip.visible);
+  }
+
+  function toolTiles(page) {
+    return harness.findAll(page.home, it => it.outward === true && it.title !== undefined && it.visible);
+  }
+
+  function test_a_tools_tile_shows_only_while_its_link_is_available() {
+    const page = make();
+    compare(root.toolTiles(page).length, 0);
+    OverlayManager.availableLinks = ["Keybinds"];
+    tryVerify(() => root.toolTiles(page).length === 1);
+    verify(page.home.rectOf("tool:Keybinds") !== null);
+    OverlayManager.availableLinks = [];
+    tryVerify(() => root.toolTiles(page).length === 0);
+  }
+
+  function test_a_tools_tile_leaves_the_page_and_a_click_follows_its_link() {
+    OverlayManager.availableLinks = ["Themes"];
+    const page = make();
+    tryVerify(() => root.toolTiles(page).length === 1);
+    verify(root.toolTiles(page)[0].outward, "the tile marks that it leaves");
+    clickTile(page, "tool:Themes");
+    compare(OverlayManager.calls.filter(call => call[0] === "followPageLink").map(call => call[1]).join(), "Themes");
+    compare(SettingsManager.page.detailShown, false);
   }
 }
