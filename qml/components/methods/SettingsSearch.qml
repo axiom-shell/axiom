@@ -10,6 +10,11 @@ import QtQuick
 QtObject {
   id: root
 
+  // The section a listed card names: its section, or "" when that is the card's title (untranslated)
+  function listedSection(group) {
+    return group.section !== group.title ? group.section : "";
+  }
+
   // `groups`: SchemaLayout.categoryGroups() entries (hand-built cards
   // left out by the caller). `tr`: text -> its translation. Returns
   // [{ group, hay, rows: [{ row, hay }] }]: a card's hay its title and
