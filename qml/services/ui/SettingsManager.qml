@@ -73,6 +73,10 @@ QtObject {
   property string query: ""
   // The page lists results (a search), in SettingsContent, whatever the category
   readonly property bool listing: root.query !== ""
+  // The hand-built body the open category's detail shows: the category's
+  // `detail`, "" while listing results or for a generated category
+  // (SettingsDetail loads it)
+  readonly property string shownDetail: root.listing ? "" : root.categories.find(c => c.name === root.category)?.detail ?? ""
 
   // Leaves the search: no text
   function clearSearch() {

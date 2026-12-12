@@ -8,9 +8,10 @@ import qs.components.methods
 import qs.components.reusable
 import qs.components.forms
 
-// The built-in switches' sheet in Settings › Window rules (the on/off ones, then Send
-// games to a special workspace; its heading is the sheet's title), each with Copy as rule, which
-// turns it into a rule to edit; the games switch's problems show under it.
+// The built-in switches' sheet in Settings › Window rules (the on/off ones,
+// then Send games to a special workspace; its heading is the sheet's title),
+// each with Copy as rule, which turns it into a rule to edit; the games
+// switch's problems show under it.
 FieldGroup {
   id: root
 
