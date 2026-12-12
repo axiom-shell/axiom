@@ -15,7 +15,7 @@ QtObject {
   // Language for the shell's text, dates and clock (see I18n): "en" | "ja"
   readonly property string language: _c.language
   // The primary monitor as configured (the first screen when unset), even
-  // while it's unplugged: what the Monitors page marks, and what keeps a
+  // while it's unplugged: what Settings › Monitors marks, and what keeps a
   // monitor's workspace block and the fallback wallpaper where they are
   readonly property string configuredPrimary: _c.primaryMonitor || (root.outputs[0]?.name ?? "")
   // The primary monitor connected: the configured one, else (unset or

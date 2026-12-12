@@ -7,7 +7,7 @@ import qs.components.methods
 // (given `modelData` and `index`), placed over its rect in `rects` (layout
 // pixels, by index: x, y, width and height are set here), the whole layout
 // fitted in the item and centred, `margin` inside each side.
-// MonitorLayout.fit and place do the fitting, as for the Monitors page's
+// MonitorLayout.fit and place do the fitting, as for the Monitors body's
 // draggable MonitorCanvas.
 Item {
   id: root

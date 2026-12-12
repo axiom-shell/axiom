@@ -2,7 +2,7 @@ pragma Singleton
 
 import QtQuick
 
-// Pure helpers for the Monitors page (MonitorManager): modes, scales,
+// Pure helpers for Settings › Monitors (MonitorManager): modes, scales,
 // rotation, the layout's rects and snapping, and picking the profile for
 // the connected outputs. A monitor is an entry of `hyprctl monitors all -j`;
 // a rule is a Monitors.items profile output (the MonitorRule schema);

@@ -133,7 +133,7 @@ if ok then axiom.setup() end
 ```
 
 > [!TIP]
-> On Hyprland, `setup()` applies everything switched on in the settings. To pick parts yourself, call `axiom.required()`, `axiom.binds()`, `axiom.look()` (the settings' Window look: themed borders, the shape, gaps), `axiom.input()` (the settings' Input), `axiom.blur()`, `axiom.layers()` (the stacking order of axiom's surfaces) and `axiom.monitors()` (the Monitors page's profiles) instead. `hl.unbind("KEY")` after it frees one of axiom's keys.
+> On Hyprland, `setup()` applies everything switched on in the settings. To pick parts yourself, call `axiom.required()`, `axiom.binds()`, `axiom.look()` (the settings' Window look: themed borders, the shape, gaps), `axiom.input()` (the settings' Input), `axiom.blur()`, `axiom.layers()` (the stacking order of axiom's surfaces) and `axiom.monitors()` (the profiles of Settings › Monitors) instead. `hl.unbind("KEY")` after it frees one of axiom's keys.
 
 ### Managed mode
 

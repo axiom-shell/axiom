@@ -34,7 +34,7 @@ How axiom runs under Hyprland, niri or sway, or under none: the contract `Compos
 - Workspace strips: a monitor on Hyprland's scrolling layout (`render.StripsLua`), every output on niri (`supports.stripsAlways`), read through `CompositorManager.stripDirection`; `Workspaces.layout: scrolling` gives Hyprland niri's workspaces (`HyprlandManager.dynamicByLayout`). Their comments say how.
 
 ### Monitors
-- Monitor profiles (`Monitors.items`): how one is matched under any compositor (`MonitorLayout.matches`, the daemon's `render.MatchProfile`), how the daemon applies it on every hotplug, in every mode (`profileSwitch`, `manager/outputs.go`), and how the Monitors page tries one and takes it back (`MonitorManager`): those members' comments.
+- Monitor profiles (`Monitors.items`): how one is matched under any compositor (`MonitorLayout.matches`, the daemon's `render.MatchProfile`), how the daemon applies it on every hotplug, in every mode (`profileSwitch`, `manager/outputs.go`), and how Settings › Monitors tries one and takes it back (`MonitorManager`): those members' comments.
 
 ### Window look
 - The window look is compositor-neutral (`WindowLook`); `render.Look` decides the parts once and each backend's config writer turns them into its own text, in every mode.

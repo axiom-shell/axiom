@@ -89,7 +89,7 @@ Set a style once under **Settings → Look & Feel → Bar style**, and give any 
 - **Built-in pages:**
   - **Settings**, generated from the config schema
   - **Layouts**, with your bars in its Bars section (see [the Layouts editor](#the-layouts-editor))
-  - **Themes**, **Keybinds**, **Window rules**, **Monitors** and **Calendar**
+  - **Themes**, **Keybinds**, **Window rules** and **Calendar**
 
   Tool pages sit after your own in the navigator, as icons, and any of them can be hidden.
 - **Page windows:** Settings, Themes, Keybinds, Window rules and Calendar open in a window of their own from the navigator's pop-out button (or their app launcher entries, e.g. *Axiom Settings*), to keep them beside what they change. The window's own button puts the page back in the overlay, as does closing it. While a page is in a window, the overlay shows a box in its place (**Bring here**, **Go to window**), and anything that opens the page by name (its `/` command, a keybind, a link) goes to the window. A link in a window to another page opens the overlay, whose back chip returns to the window. Unsaved edits carry over both ways.
@@ -104,7 +104,7 @@ Set a style once under **Settings → Look & Feel → Bar style**, and give any 
 | :---: | :---: |
 | <img src="screenshots/settings.webp" alt="Settings page, General category"> | <img src="screenshots/keybinds.webp" alt="Keybinds page with filter chips"> |
 | **Look & Feel** | **Monitors** |
-| <img src="screenshots/settings-look.webp" alt="Settings page, Look & Feel category"> | <img src="screenshots/monitors.webp" alt="The Monitors page"> |
+| <img src="screenshots/settings-look.webp" alt="Settings page, Look & Feel category"> | <img src="screenshots/monitors.webp" alt="Settings, Monitors category"> |
 
 </details>
 
@@ -341,7 +341,7 @@ Every prefix and command is listed in [Keybinds, IPC and launcher](usage.md#laun
 - **Timer and stopwatch:** a one-off timer (`/timer 10m tea`, or a preset) and a stopwatch with laps, both able to run at once, on the bar, in a popout or as a module.
 - **Hot corners:** rest the pointer in a screen corner to run any axiom action (the overlay or a page, the launcher, the workspace overview, lock, do not disturb, media, …) or your own command, per corner and monitor, with an optional delay; a corner can also toggle a special workspace where the compositor has named ones. They work on every compositor and stay quiet over fullscreen windows.
 - **Power menu:** your choice of session actions, in your order, driven by mouse or keyboard. Log out, restart and shut down ask you to confirm.
-- **Monitors:** a page to arrange monitors by dragging (they snap edge to edge).
+- **Monitors:** a Settings category to arrange monitors by dragging (they snap edge to edge).
   - Set each one's mode, scale, rotation and VRR, and on Hyprland mirroring, bit depth and color management.
   - One layout is kept per set of connected monitors, and switches on its own when you plug one in.
   - **Apply** asks you to keep the change, and puts the old layout back after 15 seconds if you don't.
