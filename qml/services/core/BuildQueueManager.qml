@@ -7,9 +7,7 @@ import qs.components.methods
 // run a few per 16 ms step, within a 12 ms budget (at least one a step,
 // however long it takes), so showing a page never waits on all of it.
 // Jobs run in the order queued, those whose owner is visible first (the
-// page shown before its neighbours); a `first` job (the settings sidebar)
-// goes ahead of all of them, in the order the first ones were queued. A job
-// that alone takes over a frame is logged (`--debug`), naming its label.
+// page shown before its neighbours). A job that alone takes over a frame is logged (`--debug`), naming its label.
 // Jobs of an owner on an overlay page that isn't current, or while the
 // overlay is closed, wait (BuildOrder.holderOf: the page's `buildHeld`).
 QtObject {
@@ -20,17 +18,15 @@ QtObject {
   readonly property int pending: BuildOrder.runnable(root._queue)
 
   // Queues `job` (a function building something) for `owner` (an Item;
-  // its jobs are dropped when it cancels). `first` puts it ahead of every
-  // job that isn't, behind the `first` ones already waiting.
-  function request(owner, job, label, first) {
+  // its jobs are dropped when it cancels)
+  function request(owner, job, label) {
     const entry = {
       "owner": owner,
       "job": job,
       "label": label ?? "",
-      "first": first === true,
       "holder": BuildOrder.holderOf(owner)
     };
-    root._queue = BuildOrder.enqueue(root._queue, entry);
+    root._queue = root._queue.concat([entry]);
   }
 
   // Drops `owner`'s jobs not run yet: call it from onDestruction

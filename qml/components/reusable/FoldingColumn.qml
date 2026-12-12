@@ -7,7 +7,7 @@ import qs.components.forms
 // content's and nothing, clipped on the way, its content fading with it,
 // and it hides once shut. It
 // animates only when `open` changes, not when built. The paddings fold
-// with it (FoldingCard's body, the settings sidebar's card links). Its inner
+// with it (FoldingCard's body). Its inner
 // column is a FormColumn, so the form rows in a card know their top row.
 Item {
   id: root

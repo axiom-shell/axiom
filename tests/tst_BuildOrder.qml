@@ -21,38 +21,10 @@ TestCase {
   }
 
   function queued(entries) {
-    let queue = [];
-    for (const entry of entries)
-      queue = BuildOrder.enqueue(queue, entry);
-    return queue;
+    return entries.slice();
   }
 
-  // A `first` job goes ahead of the others, and the `first` ones keep their request order
-  function test_first_goes_ahead_in_request_order() {
-    const queue = queued([
-      {
-        "label": "a"
-      },
-      {
-        "label": "b"
-      },
-      {
-        "label": "side 1",
-        "first": true
-      },
-      {
-        "label": "c"
-      },
-      {
-        "label": "side 2",
-        "first": true
-      }
-    ]);
-    compare(labels(queue), ["side 1", "side 2", "a", "b", "c"]);
-    compare(BuildOrder.next(queue).label, "side 1");
-  }
-
-  // With none `first`, the visible owner's job goes first, else the head
+  // The visible owner's job goes first, else the head
   function test_next_prefers_visible() {
     const queue = queued([
       {
@@ -109,8 +81,7 @@ TestCase {
       },
       {
         "label": "b",
-        "holder": held,
-        "first": true
+        "holder": held
       }
     ]);
     compare(BuildOrder.next(queue), null);
@@ -141,27 +112,6 @@ TestCase {
     compare(BuildOrder.runnable([]), 0);
     held.buildHeld = false;
     compare(BuildOrder.runnable(queue), 3);
-  }
-
-  // A held `first` entry is skipped but keeps its place: the others go first, and it is next once released
-  function test_held_first_keeps_its_place() {
-    const held = {
-      "buildHeld": true
-    };
-    const queue = queued([
-      {
-        "label": "a"
-      },
-      {
-        "label": "side",
-        "first": true,
-        "holder": held
-      }
-    ]);
-    compare(labels(queue), ["side", "a"]);
-    compare(BuildOrder.next(queue).label, "a");
-    held.buildHeld = false;
-    compare(BuildOrder.next(queue).label, "side");
   }
 
   // The holder is the nearest ancestor (from the item itself) with a `buildHeld`
