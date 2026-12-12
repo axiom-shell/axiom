@@ -59,7 +59,7 @@ QtObject {
   property string notEditableHint: ""
 
   // The line under the Size row at `path` of a form
-  // (SchemaPropertiesForm.fieldNote; LayoutsPanel takes this target for
+  // (SchemaPropertiesForm.fieldNote; TargetSettings takes this target for
   // it), "" for any other row: under every Size row (a page's, a menu's, a
   // screen layout's) a muted line saying what it comes to, the page's
   // being the monitor that shrinks it most

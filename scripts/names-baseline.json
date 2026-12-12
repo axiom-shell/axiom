@@ -1427,17 +1427,9 @@
       "screenPx:screenPx"
     ]
   },
-  "qml/components/views/Layouts/LayoutsEditorLayout.qml": {
-    "signal-shape": [
-      "reset:reset",
-      "save:save"
-    ]
-  },
-  "qml/components/views/Layouts/LayoutsPanel.qml": {
+  "qml/components/views/Layouts/Layouts.qml": {
     "retired": [
-      "LayoutsPanel:isDirty",
-      "LayoutsPanel:isDirty#2",
-      "LayoutsPanel:isDirty#3"
+      "Layouts:isDirty"
     ]
   },
   "qml/components/views/Layouts/MenuTarget.qml": {

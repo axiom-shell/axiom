@@ -5,9 +5,10 @@ import qs.config
 import qs.components.reusable
 
 // A list of rows (EntryListRows as children, each at `y: index * rowStep`)
-// that takes drops of its own rows to reorder them: a "list" target of the
-// layouts editor's drag layer. A drop is `dropRequested(drag, index)`,
-// index counted as if the carried row were still in place.
+// that takes drops of its own rows to reorder them: a "list" target
+// (`targetKind`) of a drag layer: its host's `onDropped` calls
+// `dropRequested`. A drop is `dropRequested(drag, index)`, index counted as
+// if the carried row were still in place.
 Item {
   id: root
 

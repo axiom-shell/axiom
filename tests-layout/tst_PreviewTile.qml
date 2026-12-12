@@ -155,16 +155,12 @@ TestCase {
     }
   }
 
-  function stateLayerOf(tile) {
-    return findAll(tile, it => it.dragged !== undefined && it.hovered !== undefined && it.visible)[0];
-  }
-
   function test_hover_over_the_preview_keeps_the_tile_hovered() {
     const tile = createTemporaryObject(tileComp, root, {
       "preview": hoverComp
     });
     waitForRendering(tile);
-    const layer = stateLayerOf(tile);
+    const layer = harness.stateLayerOf(tile);
     const area = findAll(tile, it => it.objectName === "previewArea")[0];
     mouseMove(tile, 4, tile.height - Widget.height / 2);
     tryVerify(() => layer.hovered, 1000, "hovered at the rim");

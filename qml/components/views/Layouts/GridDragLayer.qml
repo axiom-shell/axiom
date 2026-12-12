@@ -8,21 +8,16 @@ import qs.components.reusable
 
 // The layouts editor's whole area: a DragLayer whose ghost is drawn above
 // every panel, so a module can be carried from the library onto the
-// canvas, a page or menu up or down its list.
+// canvas or moved on it.
 //
 // Payloads: { kind, icon, label, ... }, kind one of
 //   "module-add" { type, w, h }   from the library
 //   "module-move" { index, group } a module on the canvas, with the
 //                                 group selected with it (indices), if any
-//   "page-move" { index }         a page row
-//   "tool-move" { index }         a tool page row
-//   "menu-move" { index }         an edge menu row
 // Targets: items with `targetKind` "grid" (placeAt(point, drag, grab)
-// → { x, y, w, h }), "list" (EntryListTarget: takes(drag), indexAt,
-// dropRequested(drag, index)) or "trash" (TrashTarget: a module, or the
+// → { x, y, w, h }) or "trash" (TrashTarget: a module, or the
 // group carried with it, dropped there is removed). Module edits go to `editor` (a GridEditor),
-// planned while carried (shownPlan) so the canvas shows them first; a
-// list handles its own drops.
+// planned while carried (shownPlan) so the canvas shows them first.
 DragLayer {
   id: root
 
@@ -130,8 +125,6 @@ DragLayer {
     switch (target.targetKind) {
     case "grid":
       return drag.kind === "module-add" || drag.kind === "module-move";
-    case "list":
-      return target.takes(drag);
     case "trash":
       return drag.kind === "module-move" && root._removable(drag);
     }
@@ -160,10 +153,6 @@ DragLayer {
 
   // Does whatever the target takes
   onDropped: (drag, target, index) => {
-    if (target.targetKind === "list") {
-      target.dropRequested(drag, index);
-      return;
-    }
     if (target.targetKind === "trash") {
       root.editor.selectGroup(root._members(drag));
       root.editor.removeSelection();

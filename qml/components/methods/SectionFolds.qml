@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 
 // The open or closed state of an editor's foldable list sections (the layouts
-// editor's Overlay pages, Tools, Menus and Screens), kept as an object of
+// editor's Overlay pages, Tool pages, Menus and Screens), kept as an object of
 // stable section id to a boolean the user chose. A section nobody has
 // toggled is open, except the ids in `closedByDefault`. `clean` makes the
 // object read back from a saved file safe to use. No files, processes or
@@ -10,7 +10,7 @@ import QtQuick
 QtObject {
   id: root
 
-  // Sections that start closed (Tools: a fixed set of pages most never touch)
+  // Sections that start closed (Tool pages: a fixed set of pages most never touch)
   readonly property var closedByDefault: ["tools"]
 
   // Whether section `id` is open, given the choices made so far

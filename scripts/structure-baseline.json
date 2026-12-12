@@ -370,11 +370,6 @@
       "GridDragLayer:Layer"
     ]
   },
-  "qml/components/views/Layouts/LayoutsPanel.qml": {
-    "suffix-rules": [
-      "LayoutsPanel:Panel"
-    ]
-  },
   "qml/components/views/Settings/AccountCard.qml": {
     "quickshell-use": [
       "instances"

@@ -2,30 +2,18 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services.session
 import qs.services.ui
 import qs.components.reusable
-import qs.components.content.base
 import qs.components.forms
-import qs.components.views.base
 
-// Layouts editor, left: the overlay pages, the tools, the menus and the
-// screens (desktop, lock screen, login screen) pinned above (scrolling
-// inside past PinnedList's share of the pane), each a section that folds
-// (open or closed kept across restarts, EditsManager.layoutSectionOpen), then
-// what's selected: a page's name and icon and what opens it, a menu's
-// settings in groups (from the schema's Menu definition, led by how to try
-// and open it), the desktop's (led by which monitor's layout is edited), or
-// the lock screen's (led by its preview); anything that blocks saving is the
-// pane's footer. The lists are the pages (PagesSection: your pages, then
-// the tools), the menus (MenusSection), then a "Screens" ListSection after
-// Menus holding the Desktop, Lock screen and Login screen rows (not pages,
-// not dragged); selecting a tool page from outside opens the Tools section
-// (revealTool; that open is kept like any other).
+// The edited entry's own settings, the layouts detail's left column: a
+// page's name and icon and what opens it, a tool page's, a menu's settings
+// in groups (from the schema's Menu definition, led by how to try and open
+// it), the desktop's (led by which monitor's layout is edited) or the screen
+// layouts' (the lock screen's led by its preview); anything that blocks
+// saving is the footer.
 Item {
   id: root
-
-  required property var dragLayer
 
   // What's being edited (Layouts): a page (`view`), a `menu` or a screen
   // layout (`screenTarget`: the desktop's, the lock screen's or the login
@@ -42,131 +30,20 @@ Item {
   readonly property bool isCustom: root.view?.type === "Custom"
   readonly property var problems: OverlayManager.layoutsProblems
 
-  // A tool page selected from outside opens the Tools section (closing it
-  // by hand still works: it only opens on a new selection), and that open is
-  // kept like any other
-  function revealTool() {
-    if (OverlayManager.editTarget === "page" && OverlayConfig.isTool(OverlayManager.selectedView()?.type ?? ""))
-      EditsManager.setLayoutSectionOpen("tools", true);
-  }
-  Connections {
-    target: OverlayManager
-    function onSelectedViewIndexChanged() {
-      root.revealTool();
-    }
-    function onEditTargetChanged() {
-      root.revealTool();
-    }
-  }
-  Component.onCompleted: root.revealTool()
-
   // Group titles (the Menu definition's `x-group`s and the screen layouts'):
   // I18n.tr("General") I18n.tr("Placement") I18n.tr("Size") I18n.tr("Look")
   // I18n.tr("Style") I18n.tr("Behaviour") I18n.tr("Motion") I18n.tr("Closing")
   // I18n.tr("Other") I18n.tr("Grid") I18n.tr("Background")
-  // Two boxes a card gap apart, as the bar editor's inspector and library:
-  // the lists with the page's title above, and the selection's cards below
+  // The settings in one box, what blocks saving at its foot
   ColumnLayout {
     anchors.fill: parent
     spacing: OverlayConfig.cardSpacing
-
-    // The two boxes are a job each (the lists and the selection's cards)
-    StreamedLoader {
-      Layout.fillWidth: true
-      rise: false
-      buildFirst: true
-      label: "layouts panel list"
-
-      sourceComponent: Surface {
-        implicitHeight: listsColumn.implicitHeight + Widget.padding * 2
-        tone: "surface"
-        clip: true
-
-        ColumnLayout {
-          id: listsColumn
-          anchors.left: parent.left
-          anchors.right: parent.right
-          anchors.top: parent.top
-          anchors.margins: Widget.padding
-          spacing: 0
-
-          CardHeader {
-            title: I18n.tr("Layouts")
-            icon: "dashboard_customize"
-            showActions: false
-          }
-
-          StyledSeparator {
-            Layout.fillWidth: true
-            Layout.topMargin: Widget.spacing / 2
-            Layout.bottomMargin: Widget.spacing / 2
-          }
-
-          PinnedList {
-            Layout.fillWidth: true
-            shareOf: root
-
-            PagesSection {
-              Layout.fillWidth: true
-              dragLayer: root.dragLayer
-            }
-
-            MenusSection {
-              Layout.fillWidth: true
-              dragLayer: root.dragLayer
-            }
-
-            ListSection {
-              Layout.fillWidth: true
-              Layout.topMargin: Widget.spacing
-              title: I18n.tr("Screens")
-              count: 1 + (OverlayManager.lockscreenEditable ? 1 : 0) + (OverlayManager.greeterEditable ? 1 : 0)
-              hint: I18n.tr("The desktop, lock screen and login screen.")
-              collapsible: true
-              open: EditsManager.layoutSectionOpen("screens")
-              onToggled: EditsManager.setLayoutSectionOpen("screens", !open)
-
-              // Not dragged: these aren't the navigator's pages
-              ListEntryRow {
-                Layout.fillWidth: true
-                icon: "desktop_windows"
-                label: I18n.tr("Desktop")
-                selected: OverlayManager.editTarget === "desktop"
-                changed: DesktopManager.editor.isDirty
-                onClicked: OverlayManager.editDesktop()
-              }
-
-              ListEntryRow {
-                visible: OverlayManager.lockscreenEditable
-                Layout.fillWidth: true
-                icon: "lock"
-                label: I18n.tr("Lock screen")
-                selected: OverlayManager.editTarget === "lockscreen"
-                changed: LockManager.editor.isDirty
-                onClicked: OverlayManager.editLockscreen()
-              }
-
-              // Once it's set up (Settings → Login screen)
-              ListEntryRow {
-                visible: OverlayManager.greeterEditable
-                Layout.fillWidth: true
-                icon: "login"
-                label: I18n.tr("Login screen")
-                selected: OverlayManager.editTarget === "greeter"
-                changed: GreeterManager.editor.isDirty
-                onClicked: OverlayManager.editGreeter()
-              }
-            }
-          }
-        }
-      }
-    }
 
     StreamedLoader {
       Layout.fillWidth: true
       Layout.fillHeight: true
       rise: false
-      label: "layouts panel side"
+      label: "layout settings"
 
       sourceComponent: Surface {
         tone: "surface"
