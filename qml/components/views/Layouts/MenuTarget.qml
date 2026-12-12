@@ -16,6 +16,8 @@ EditTarget {
   readonly property var menu: OverlayManager.menus.selectedMenu()
   // A free menu has no edge: just its grid
   readonly property bool free: MenusConfig.isFree(root.menu)
+  // A free menu opened from a Submenu module: shown beside that menu (MenuEditor.canPreview)
+  readonly property bool besideParent: root.free && OverlayManager.menus.submenuParentOf(root.menu?.id ?? "") !== null
   readonly property bool vertical: root.menu?.edge === "left" || root.menu?.edge === "right"
   readonly property var screen: root.menu ? MenusConfig.screenFor(root.menu) : null
   // Where the menu's modules sit on its screen (OverlayManager.menus.placementOf)
@@ -41,8 +43,7 @@ EditTarget {
     }) : null
   modules: root.menu ? root.menu.layout.modules : null
   icon: root.free ? "menu_open" : root.menu ? Utils.edgeArrow(root.menu.edge) : "side_navigation"
-  title: root.menu ? OverlayManager.menus.menuLabel(root.menu, OverlayManager.menus.selectedMenuIndex) : I18n.tr("No menus")
-  emptyText: I18n.tr("No menus yet: add one with New menu.")
+  emptyText: I18n.tr("No menus yet: add one with the + beside Menus.")
   edge: root.menu && !root.free ? root.menu.edge : ""
   screenBox: root.editor.screenBox
   screenSize: root.screen && !root.free ? ({
@@ -95,5 +96,13 @@ EditTarget {
       "to": root.place.lattice.last - root.place.cell
     }) : null
   editable: root.menu !== null
-  notEditableHint: I18n.tr("Add a menu to put modules in it")
+  canPreview: root.menu !== null
+  previewHint: OverlayManager.menus.canPreview(root.menu) ? "" : I18n.tr("Enable the menu to show it.")
+  settingsTitle: I18n.tr("Menu settings")
+  previewTooltip: root.besideParent ? I18n.tr("Show on screen: holds it open beside the menu it opens from while you edit it, showing unsaved changes.") : root.free ? I18n.tr("Show on screen: holds it open where a keybind opens it while you edit it, showing unsaved changes.") : I18n.tr("Show on screen: holds the menu open on its screen while you edit it, showing unsaved changes.")
+  previewing: !!root.menu && OverlayManager.menus.previewing !== "" && OverlayManager.menus.previewing === root.menu.id
+
+  function togglePreviewing() {
+    OverlayManager.menus.togglePreviewing();
+  }
 }

@@ -196,7 +196,7 @@ TestCase {
     });
     waitForRendering(tiles);
     const tile = tiles.children.find(child => child.width === tiles.tileWidth);
-    verify(tile.card, "icon, description or tag make a card");
+    verify(tile.card, "an icon or a description makes a card");
     verify(tile.height >= Widget.padding * 2, "has its content's height");
     compare(harness.containedProblems(tiles, true), []);
   }

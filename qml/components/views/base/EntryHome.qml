@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
+import Quickshell
 import qs.config
 import qs.components.reusable
 import qs.components.content.base
@@ -17,24 +18,35 @@ import qs.components.content.base
 // which are on, `filterToggled`) and the count. A tab marked coming soon shows
 // its tabs and an EmptyState with its `description`, nothing else of the
 // toolbar but Save and Discard. The entries are square tiles, a PreviewTile
-// each, in rows of as many columns of at least `minTileWidth` as fit: `preview`
+// each (a section with `look` "card": short card tiles, the entry's `icon`,
+// title and caption, no preview), in rows of as many columns of at least `minTileWidth` as fit: `preview`
 // is made in every tile's box (a page-tone frame) with its `entryId`, and
 // `entryAt(id)` gives what the tile shows ({ id, title, description, section,
-// origin, hidden, marked, dimmed, menuItems }; null for one being removed: its
+// origin, hidden, marked, dimmed, icon, tag, menuItems }; null for one being removed: its
 // tile keeps what it showed until `ids` drops it; in sections such an id has
 // none, so its tile goes at once): an entry changing in place
 // updates its tile, never rebuilds it. `ids` are the shown entries in order.
-// `sections` ([{ id, title, hint, open, reorderable }]; [] is one unnamed
+// `sections` ([{ id, title, open, reorderable, hideable, look, emptyText, actions }]; [] is one unnamed
 // section) groups them: each entry's `section` names its section, which has a
-// ListSection row (title, hint, count) folding by click (`sectionToggled(id,
-// open)` asks for the state, the page keeps it) and, while open, its tiles; a
-// section with no shown ids has no row. A tile's caption joins "Built-in" (an
+// ListSection row (title, count) folding by click (`sectionToggled(id,
+// open)` asks for the state, the page keeps it) and, while open, its tiles;
+// its `actions` ([{ id, icon, tooltip, menuItems }]) are buttons at the row's
+// right end, a click `sectionTriggered(sectionId, actionId)` (with `menuItems`,
+// the home's menu opens under the button and its pick is
+// `sectionTriggered(sectionId, itemId)`). Under the pointer a tile shows a grip
+// (a card tile that drags: a hint, the whole tile drags) and, in a `hideable`
+// section, an eye (`hiddenToggled(id, hidden)` asks for the wanted state;
+// `hideTooltip`/`showTooltip` are its words). A section with no shown ids keeps
+// its row while nothing is narrowed (`count` equals `total`), its `emptyText`
+// under its title, none while a search or chip narrows. A tile's caption joins "Built-in" (an
 // `origin` of "builtin"), the description and "Hidden" (`hidden`, which also
-// dims the tile), empty parts dropped. One ListView of rows builds only the
-// rows in view; the rows come from the ids, their sections, the column count
-// and the sections through a string, so equal ones never rebuild them, and it
-// keeps a focus ring's width free on every side so an edge tile's ring is
-// whole. `count` is the shown count and `total` the count before search and
+// dims the tile), empty parts dropped. One ListView builds only the
+// sections in view (a section's tiles all at once, one wrapping block); the rows
+// come from the ids, their sections and the sections through a string, each
+// keyed by its place (a
+// ScriptModel, which updates a kept row in place), so a fold, a search or a drop keeps every row it leaves and
+// the rows around a change glide (MotionListView); a tile keeps its delegate while its id stays in its section and glides to its new place, across rows too (a drop, a search); it keeps a focus ring's
+// width free on every side so an edge tile's ring is whole. `count` is the shown count and `total` the count before search and
 // chips narrow them (-1 unknown);
 // while `count` is 0 an EmptyState shows instead of the tiles (`emptyIcon`,
 // `emptyText`, `emptyHint`, `emptyActionText`, `emptyTriggered`, as
@@ -92,12 +104,15 @@ Item {
   property var ids: []
   readonly property int count: root.ids.length
   property int total: -1
-  // [{ id, title, hint, open, reorderable }]: the sections in order ([] one
-  // unnamed section); `open` is the fold, `hint` one faint line under the title
+  // [{ id, title, open, reorderable, hideable, look, emptyText, actions }]: the sections in
+  // order ([] one unnamed section); `open` is the fold, `hideable` shows an eye on its tiles, `look` ("preview", the
+  // default, or "card": short card tiles) the look of its tiles, `emptyText` (optional)
+  // the line under the title while the section is empty, `actions` ([{ id,
+  // icon, tooltip, menuItems }], optional) the buttons at the row's right end
   property var sections: []
   // id -> { id, title, description, section, origin ("mine" or "builtin"),
-  // hidden, marked, dimmed, menuItems }: description is the tile's muted line,
-  // section an id of `sections`, `menuItems` optional; null for an id the data
+  // hidden, marked, dimmed, icon, menuItems }: description is the tile's muted line,
+  // section an id of `sections`, `icon` (optional) a card tile's icon, `tag` (optional) a badge on the tile, `menuItems` optional; null for an id the data
   // no longer has
   property var entryAt: id => null
   // StyledContextMenu items for a tile's right click, for an entry with no
@@ -106,6 +121,9 @@ Item {
   property string scrollKey: ""
   // Tiles drag to reorder within their section (the section's `reorderable` too)
   property bool reorderable: false
+  // The eye's tooltips: hide the entry, show it again
+  property string hideTooltip: ""
+  property string showTooltip: ""
   // Holds the longest meta line ("Bar and module · used on 99") whole in
   // the narrowest tile less its two insets
   property real minTileWidth: Widget.textPx(228)
@@ -128,6 +146,10 @@ Item {
   signal menuTriggered(string entryId, string itemId)
   // The section row's fold clicked: its id and the wanted state
   signal sectionToggled(string id, bool open)
+  // A tile's eye clicked: its id and the wanted state
+  signal hiddenToggled(string id, bool hidden)
+  // A section's action ran: its id and the action's, or the picked item's, id
+  signal sectionTriggered(string sectionId, string itemId)
   // A tile dropped within its section: its id and the place among the
   // section's shown ids it goes before (the count: last)
   signal moveRequested(string id, int toIndex)
@@ -153,13 +175,15 @@ Item {
   // The rows' width: the list keeps a focus ring's width free on each side
   readonly property real _rowWidth: root.width - 2 * Style.focusWidth
   readonly property bool _soon: root.tabInfo[root.tabIndex]?.comingSoon === true
-  // The rows' ids, their sections, the column count and the sections, through a string
-  readonly property string _rowsKey: JSON.stringify([root.ids, root.ids.map(id => root.entryAt(id)?.section ?? ""), root.columns, root.sections])
-  // Per section in order: its row ({ kind: "section", section, count }; none
-  // for no sections) then, while it is open, its tile rows ({ kind: "tiles",
-  // section, ids, start }: `start` the first tile's place among the section's ids)
+  // A search or chip narrows the entries (`count` differs from `total`; -1 total: unknown, narrowed)
+  readonly property bool _narrowed: root.count !== root.total
+  // The rows' ids, their sections and the sections, through a string
+  readonly property string _rowsKey: JSON.stringify([root.ids, root.ids.map(id => root.entryAt(id)?.section ?? ""), root.sections, root.total])
+  // Per section in order: its row ({ kind: "section", section, count }:
+  // the section's id; none for no sections) then, while it is open, its tiles
+  // ({ kind: "tiles", section, look, ids }, all the section's tiles in one row); each row's `key` is its place (kind, section): a row whose tiles or count change keeps its delegate and updates in place
   readonly property var _rows: {
-    const [ids, owners, columns, sections] = JSON.parse(root._rowsKey);
+    const [ids, owners, sections] = JSON.parse(root._rowsKey);
     const rows = [];
     for (const section of sections.length > 0 ? sections : [
       {
@@ -168,43 +192,73 @@ Item {
       }
     ]) {
       const mine = sections.length > 0 ? ids.filter((id, i) => owners[i] === section.id) : ids;
-      if (mine.length === 0)
+      if (mine.length === 0 && root._narrowed)
         continue;
       if (sections.length > 0)
         rows.push({
           "kind": "section",
-          "section": section,
+          "section": section.id,
           "count": mine.length
         });
-      for (let i = 0; section.open && i < mine.length; i += columns)
+      if (section.open && mine.length > 0)
         rows.push({
           "kind": "tiles",
           "section": section.id,
-          "ids": mine.slice(i, i + columns),
-          "start": i
+          "look": section.look ?? "preview",
+          "ids": mine
         });
     }
+    for (const row of rows)
+      row.key = JSON.stringify([row.kind, row.section]);
     return rows;
   }
 
-  // The built tile of `id`, its row scrolled into view first (null in a folded section)
+  // The built tile of `id`, scrolled into view first (the tile, not its whole block) (null in a folded section)
   function _tileOf(id) {
     const row = root._rows.findIndex(r => r.kind === "tiles" && r.ids.includes(id));
     if (row < 0)
       return null;
-    list.positionViewAtIndex(row, ListView.Contain);
-    list.forceLayout();
-    return (list.itemAtIndex(row) as RowDelegate)?.tileRow?.repeater.itemAt(root._rows[row].ids.indexOf(id)) ?? null;
+    // An unbuilt block is built first; a built one keeps the scroll (Contain
+    // puts a block taller than the view at its top)
+    if (!list.itemAtIndex(row)) {
+      list.positionViewAtIndex(row, ListView.Contain);
+      list.forceLayout();
+    }
+    const delegate = list.itemAtIndex(row) as RowDelegate;
+    const tile = delegate?.tileBlock?.repeater.itemAt(root._rows[row].ids.indexOf(id)) ?? null;
+    if (tile) {
+      // As NoteEditor._scrollToVisible: the tile, not its whole block, in view
+      const top = tile.mapToItem(list.contentItem, 0, 0).y;
+      const bottom = top + tile.height;
+      if (top < list.contentY)
+        list.contentY = top;
+      else if (bottom > list.contentY + list.height)
+        list.contentY = bottom - list.height;
+    }
+    return tile;
   }
 
-  // A row of the list: a section's row or a row of its tiles
+  // Unfolds a shut section (the page keeps the state) and scrolls its row to the top; nothing for a section without a row (a search emptied it)
+  function _jumpTo(id) {
+    const section = root.sections.find(s => s.id === id);
+    const at = root._rows.findIndex(r => r.kind === "section" && r.section === id);
+    if (!section || at < 0)
+      return;
+    if (!section.open)
+      root.sectionToggled(id, true);
+    list.positionViewAtIndex(at, ListView.Beginning);
+  }
+
+  // A row of the list: a section's row or the block of its tiles
   component RowDelegate: Item {
     id: row
 
     required property var modelData
     readonly property bool isSection: row.modelData.kind === "section"
-    // The row of tiles, once built (null on a section row)
-    readonly property TileRow tileRow: row.isSection ? null : body.item as TileRow
+    // The section the row is of (read live: a fold changes it, not the row's key)
+    readonly property var section: root.sections.find(s => s.id === row.modelData.section) ?? ({})
+    // The block of tiles, once built (null on a section row)
+    readonly property TileBlock tileBlock: row.isSection ? null : body.item as TileBlock
 
     width: ListView.view.width
     height: ((body.item as Item)?.implicitHeight ?? 0) + 2 * Style.focusWidth
@@ -215,55 +269,91 @@ Item {
       x: Style.focusWidth
       y: Style.focusWidth
       width: root._rowWidth
-      sourceComponent: row.isSection ? sectionRowComponent : tileRowComponent
+      sourceComponent: row.isSection ? sectionRowComponent : tileBlockComponent
     }
 
     Component {
       id: sectionRowComponent
 
       ListSection {
-        title: row.modelData.section.title
-        hint: row.modelData.section.hint
+        title: row.section.title
         count: row.modelData.count
+        hint: row.modelData.count === 0 ? (row.section.emptyText ?? "") : ""
         collapsible: true
-        open: row.modelData.section.open
-        onToggled: root.sectionToggled(row.modelData.section.id, !row.modelData.section.open)
+        open: row.section.open
+        onToggled: root.sectionToggled(row.section.id, !row.section.open)
+        trailing: Repeater {
+          model: row.section.actions ?? []
+
+          FlatIconButton {
+            id: sectionAction
+
+            required property var modelData
+
+            size: Widget.height
+            iconText: sectionAction.modelData.icon
+            tooltipText: sectionAction.modelData.tooltip ?? ""
+            onClicked: {
+              if (!sectionAction.modelData.menuItems) {
+                root.sectionTriggered(row.section.id, sectionAction.modelData.id);
+                return;
+              }
+              menu.entryId = "";
+              menu.sectionId = row.section.id;
+              menu.items = sectionAction.modelData.menuItems;
+              menu.openAt(sectionAction, 0, sectionAction.height);
+            }
+          }
+        }
       }
     }
 
     Component {
-      id: tileRowComponent
+      id: tileBlockComponent
 
-      TileRow {
+      TileBlock {
         ids: row.modelData.ids
         targetKind: row.modelData.section
-        start: row.modelData.start
+        look: row.modelData.look
       }
     }
   }
 
-  // A row of tiles, `ids` in order
-  component TileRow: FlowDropTarget {
+  // A wrapping block of tiles, `ids` in order
+  component TileBlock: FlowDropTarget {
     id: tiles
 
     required property var ids
-    // The row's first tile's place among its section's shown ids
-    required property int start
+    // The tiles' look: "preview" or "card" (its section's)
+    required property string look
 
     dragLayer: carrier
     repeater: tileRepeater
     implicitHeight: tileLayout.implicitHeight
 
-    RowLayout {
+    // A tile whose place changes (a drop, a search) glides there, across rows too, as the rows do
+    Flow {
       id: tileLayout
 
       width: tiles.width
       spacing: Style.cardGap
+      move: Transition {
+        enabled: Appearance.animations
+
+        NumberAnimation {
+          properties: "x,y"
+          duration: Appearance.animNormal
+          easing.type: Appearance.easing
+        }
+      }
 
       Repeater {
         id: tileRepeater
 
-        model: tiles.ids
+        // Keyed by id: a tile whose id stays in the section keeps its delegate
+        model: ScriptModel {
+          values: tiles.ids
+        }
 
         PreviewTile {
           id: tile
@@ -277,18 +367,23 @@ Item {
           readonly property var entry: tile._held.value
           readonly property var _menuItems: tile.entry.menuItems ?? root.menuItems
           readonly property bool _hidden: tile.entry.hidden === true
-
-          // Square: the preview box is what the width leaves over
-          Layout.preferredWidth: root.tileWidth
-          Layout.preferredHeight: root.tileWidth
-          title: tile.entry.title
+          readonly property bool _card: tiles.look === "card"
           // Built-in, description and Hidden, empty parts dropped
-          caption: [tile.entry.origin === "builtin" ? I18n.tr("Built-in") : "", tile.entry.description, tile._hidden ? I18n.tr("Hidden") : ""].filter(part => part !== "").reduce((joined, part) => joined === "" ? part : I18n.tr("{0} · {1}", joined, part), "")
+          readonly property string _caption: [tile.entry.origin === "builtin" ? I18n.tr("Built-in") : "", tile.entry.description, tile._hidden ? I18n.tr("Hidden") : ""].filter(part => part !== "").reduce((joined, part) => joined === "" ? part : I18n.tr("{0} · {1}", joined, part), "")
+
+          // A preview tile is square (the preview box is what the width leaves over), a card as tall as its content
+          width: root.tileWidth
+          height: tile._card ? tile.implicitHeight : root.tileWidth
+          title: tile.entry.title
+          icon: tile._card ? (tile.entry.icon ?? "") : ""
+          description: tile._card ? tile._caption : ""
+          caption: tile._card ? "" : tile._caption
+          tag: tile.entry.tag ?? ""
           captionLines: 1
           inset: Style.space3
           previewTone: "page"
-          previewHeight: root.tileWidth - 2 * tile.inset - Widget.height - tile.captionRoom
-          preview: root.preview
+          previewHeight: tile._card ? 0 : root.tileWidth - 2 * tile.inset - Widget.height - tile.captionRoom
+          preview: tile._card ? null : root.preview
           previewProperties: ({
               "entryId": tile.modelData
             })
@@ -301,6 +396,7 @@ Item {
           onClicked: root.openRequested(tile.modelData, root.rectOf(tile.modelData))
           onMenuRequested: (x, y) => {
             menu.entryId = tile.modelData;
+            menu.sectionId = "";
             menu.items = tile._menuItems;
             menu.openAt(tile, x, y);
           }
@@ -320,11 +416,40 @@ Item {
               })
             onTapped: root.openRequested(tile.modelData, root.rectOf(tile.modelData))
           }
-        }
-      }
 
-      Item {
-        Layout.fillWidth: true
+          readonly property bool _hideable: root.sections.find(s => s.id === tile.entry.section)?.hideable === true
+
+          HoverHandler {
+            id: tileHover
+          }
+
+          // Shown under the pointer: the grip (a hint, the whole tile drags) and the eye
+          RowLayout {
+            anchors.top: parent.top
+            anchors.right: parent.right
+            anchors.margins: Style.space1
+            spacing: Widget.spacing / 2
+            visible: tileHover.hovered || eye.activeFocus
+
+            StyledIcon {
+              id: grip
+
+              visible: tile._card && area.enabled
+              text: "drag_indicator"
+              tone: "muted"
+            }
+
+            FlatIconButton {
+              id: eye
+
+              visible: tile._hideable
+              size: Widget.smallHeight
+              iconText: tile._hidden ? "visibility_off" : "visibility"
+              tooltipText: tile._hidden ? root.showTooltip : root.hideTooltip
+              onClicked: root.hiddenToggled(tile.modelData, !tile._hidden)
+            }
+          }
+        }
       }
     }
   }
@@ -341,11 +466,11 @@ Item {
       searchable: !root._soon
       searchPlaceholder: root.searchPlaceholder
       searchWidth: Widget.textPx(240)
-      count: root._soon ? -1 : root.count
+      count: root._soon || (root.sections.length > 0 && !root._narrowed) ? -1 : root.count
       total: root.total
       countWithFilters: true
       // The first line's width: tabs, search, tail, Save and Discard while dirty, and the gaps between (on a coming-soon tab the tabs, Save and Discard)
-      wrapAt: (root.tabModel.length > 0 ? tabs.implicitWidth : 0) + (root._soon ? Widget.spacing * 2 : bar.searchWidth + trailingRow.implicitWidth + Widget.spacing * 3) + (root.dirty ? actions.implicitWidth + (root._soon ? 0 : Widget.spacing) : 0)
+      wrapAt: (root.tabModel.length > 0 ? tabs.implicitWidth : jumps.visible ? jumps.implicitWidth : 0) + (root._soon ? Widget.spacing * 2 : bar.searchWidth + trailingRow.implicitWidth + Widget.spacing * 3) + (root.dirty ? actions.implicitWidth + (root._soon ? 0 : Widget.spacing) : 0)
       onSearchEdited: {
         root.searchText = bar.searchText;
         root.searchEdited();
@@ -368,6 +493,15 @@ Item {
           tags: root.tabInfo.map(info => info.comingSoon ? I18n.tr("Soon") : "")
           currentIndex: root.tabIndex
           onTabClicked: index => root.tabClicked(index)
+        },
+        JumpStrip {
+          id: jumps
+          visible: root.tabModel.length === 0 && root.sections.length > 0
+          items: root.sections.map(section => ({
+                "id": section.id,
+                "label": section.title
+              }))
+          onJumpRequested: id => root._jumpTo(id)
         }
       ]
 
@@ -432,18 +566,15 @@ Item {
       Layout.fillWidth: true
       Layout.fillHeight: true
 
-      // Carries a tile within its section's rows: only a row of the carried
-      // tile's section in view takes it (the ListView keeps built rows outside the view)
+      // Carries a tile within its section's block: only the carried tile's section
+      // takes it, and only with the pointer inside the list (a block runs past the view's edges)
       InlineDragLayer {
         id: carrier
-        accepts: (target, drag) => {
-          const y = target.mapToItem(list, 0, 0).y;
-          return target.targetKind === drag.section && y + target.height > 0 && y < list.height;
-        }
-        onDropped: (drag, target, index) => root.moveRequested(drag.id, target.start + index)
+        accepts: (target, drag, point) => target.targetKind === drag.section && list.contains(carrier.mapToItem(list, point))
+        onDropped: (drag, target, index) => root.moveRequested(drag.id, index)
       }
 
-      ListView {
+      MotionListView {
         id: list
         anchors.fill: parent
         visible: !root._soon && root.count > 0
@@ -451,7 +582,10 @@ Item {
         // Each row keeps a focus ring's width free around its tiles
         spacing: Style.cardGap - 2 * Style.focusWidth
         boundsBehavior: Flickable.StopAtBounds
-        model: root._rows
+        model: ScriptModel {
+          values: root._rows
+          objectProp: "key"
+        }
         Controls.ScrollIndicator.vertical: StyledScrollIndicator {}
 
         delegate: RowDelegate {}
@@ -478,8 +612,9 @@ Item {
     objectName: "tileMenu"
 
     property string entryId: ""
+    property string sectionId: ""
 
     parent: root
-    onTriggered: itemId => root.menuTriggered(menu.entryId, itemId)
+    onTriggered: itemId => menu.sectionId !== "" ? root.sectionTriggered(menu.sectionId, itemId) : root.menuTriggered(menu.entryId, itemId)
   }
 }

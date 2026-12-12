@@ -4,7 +4,7 @@ import QtQuick
 // Stand-in for the shell's EditsManager in the layout harness: the number
 // field tells it about typing and ScrollMemory asks where a list was left;
 // here that does nothing (every list starts at the top); a case sets
-// `typingField`/`typingWindow` to stand for typed text.
+// `typingField`/`typingWindow` to stand for typed text, which commitTyping() commits.
 QtObject {
   // The editor libraries' A-Z / By category choice
   property bool libraryGrouped: true
@@ -43,6 +43,7 @@ QtObject {
   }
 
   function commitTyping() {
+    typingField?.commitTyped();
   }
 
   function discardTyping(item) {

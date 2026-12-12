@@ -1650,9 +1650,9 @@ TestCase {
     }
   }
 
-  // A section's count follows its title, not the far edge; a long title
-  // elides and the count stays in
-  function test_list_section_count_follows_title() {
+  // A section's count sits at the far right edge (the line runs between it
+  // and the title); a long title elides and the count stays in
+  function test_list_section_count_sits_at_the_right() {
     harness.configure({});
     const section = createTemporaryObject(listSectionComp, root, {
       "width": Widget.textPx(500),
@@ -1665,8 +1665,8 @@ TestCase {
     verify(title && count);
     const titleAt = title.mapToItem(section, 0, 0);
     const countAt = count.mapToItem(section, 0, 0);
-    verify(Math.abs(countAt.x - (titleAt.x + title.width + Widget.spacing)) <= 1, `count at ${countAt.x}, title ends ${titleAt.x + title.width}`);
-    verify(countAt.x + count.width < section.width / 2, `count's right edge ${countAt.x + count.width}`);
+    verify(countAt.x > titleAt.x + title.width + Widget.spacing, `count at ${countAt.x}, title ends ${titleAt.x + title.width}`);
+    verify(Math.abs(countAt.x + count.width - section.width) <= 1, `count's right edge ${countAt.x + count.width}`);
 
     const narrow = createTemporaryObject(listSectionComp, root, {
       "width": Widget.textPx(200),

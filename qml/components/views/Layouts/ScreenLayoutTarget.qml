@@ -13,13 +13,10 @@ EditTarget {
 
   // The ScreenLayoutEditor being edited
   required property var screenEditor
-  // What it is, over its fields in TargetSettings
+  // What it is: over its fields in TargetSettings, the desktop's in its monitor popdown (DesktopMonitorForm)
   property string description: ""
   // Its layout's own fields in groups (`x-group`), for TargetSettings
   required property var fieldGroups
-  // Whether Show on screen is offered (the editor's startPreview): not for
-  // a draft that already shows live (`previewSection`)
-  readonly property bool canPreview: root.screenEditor.previewSection === ""
   readonly property var layout: root.screenEditor.localLayout
   readonly property var grid: root.screenEditor.grid
   // The fit line for a layout fitted to each monitor, "" without one
@@ -27,6 +24,7 @@ EditTarget {
   // When its modules don't fit the screen at their Card size
   readonly property string shrinkText: root.shrinkClause(root.screenEditor.shrunkTo, root.screenEditor.screen?.name ?? "") + " · " + I18n.tr("Move modules closer together or lower Card size")
 
+  settingsTitle: I18n.tr("Screen settings")
   editor: root.screenEditor.layout
   sizing: root.layout?.sizing ?? null
   // To its screen (the editor's fitScale)
@@ -45,4 +43,12 @@ EditTarget {
     }) : null
   fitText: root.stretchText
   editable: root.layout !== null
+  // Show on screen (the editor's startPreview): not for a draft that already
+  // shows live (`previewSection`)
+  canPreview: root.screenEditor.previewSection === ""
+  previewing: root.screenEditor.previewing
+
+  function togglePreviewing() {
+    root.screenEditor.startPreview();
+  }
 }

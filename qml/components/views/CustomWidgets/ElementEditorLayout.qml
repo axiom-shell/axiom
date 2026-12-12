@@ -11,7 +11,7 @@ import qs.components.content.parts.custom
 import qs.components.views.Layouts
 import qs.components.views.base
 
-// Custom widgets page, Module tab: the layouts editor's canvas filling the tab,
+// Custom widgets page, Module tab: the layouts editor's canvas filling the tab, unboxed,
 // in one GridDragLayer (as LayoutsEditorLayout holds the layouts editor's), so
 // elements are carried from the library onto the module. The canvas's own
 // header row holds what the host puts after "Module" (`canvasExtras`, within
@@ -19,7 +19,8 @@ import qs.components.views.base
 // what the host floats over its top-right corner is `cornerContent`. The
 // selected element's settings, the module's own and the element library open
 // in an InspectorSheet over it (one target at a time,
-// CustomWidgetsManager.page.inspector), the canvas live under it.
+// CustomWidgetsManager.page.inspector; InspectorHost holds the plumbing), the
+// canvas live under it.
 GridDragLayer {
   id: root
 
@@ -40,17 +41,13 @@ GridDragLayer {
   // fills it and takes no input outside what it draws; null for none
   property Component cornerContent: null
 
-  // What the inspector sheet shows ("" none): the open target, unless it is
-  // an element's with nothing selected
-  readonly property string _inspectorTarget: CustomWidgetsManager.page.inspector === "element" && root.editor.selected < 0 ? "" : CustomWidgetsManager.page.inspector
-
   // The sheet's width by what it holds: two columns of the cards
   // (FlowColumns.widthFor), the sheet's padding either side and its body's
   // scroll lane, up to 0.6 of the page (tests/tst_FlowColumns.qml restates
   // this at the overlay's widths), for an element with more than one card
   // (CustomWidgetData.cardsOf, which ElementInspector's cards read too); else
   // one column
-  readonly property real _sheetWidth: root._inspectorTarget === "element" && CustomWidgetData.cardsOf(CustomWidgetsConfig.elementKind(CustomWidgetsManager.editor.element?.type ?? "")).length > 1 ? Math.min(FlowColumns.widthFor(2, Style.columnTarget, Style.columnMin, Style.cardGap) + Widget.padding * 2 + Widget.px(12), Math.round(root.width * 0.6)) : Style.columnTarget
+  readonly property real _sheetWidth: inspectorHost.key === "element" && CustomWidgetData.cardsOf(CustomWidgetsConfig.elementKind(CustomWidgetsManager.editor.element?.type ?? "")).length > 1 ? Math.min(FlowColumns.widthFor(2, Style.columnTarget, Style.columnMin, Style.cardGap) + Widget.padding * 2 + Widget.px(12), Math.round(root.width * 0.6)) : Style.columnTarget
 
   // What the lock screen does to the selected definition, while it is offered
   // there ("" when it holds nothing affected): CustomWidgetData.lockIssues
@@ -65,26 +62,9 @@ GridDragLayer {
     return parts.join(" ");
   }
 
-  // An element's inspector key has no element once the selection is gone (a tab hop clears it as the tab rebuilds)
-  function _dropStaleInspector() {
-    if (root.editor.selected < 0 && CustomWidgetsManager.page.inspector === "element")
-      CustomWidgetsManager.page.closeInspector();
-  }
-
   // The canvas takes the keys: for a host handing them back
   function focusCanvas() {
     canvas.takeFocus();
-  }
-
-  // Closes the open inspector and hands the canvas its keys back (Close, Escape)
-  function _closeInspector() {
-    CustomWidgetsManager.page.closeInspector();
-    root.focusCanvas();
-  }
-
-  // The inspector takes the keys (a user opened it): at once, or once built
-  function focusInspector() {
-    inspectorLoader.focusItem();
   }
 
   // Base is empty and the sample picks no screen: nothing to draw (the module
@@ -115,14 +95,7 @@ GridDragLayer {
   }
 
   // Escape closes an open inspector; with none open it goes on to the detail
-  Keys.onEscapePressed: event => {
-    if (CustomWidgetsManager.page.inspector !== "") {
-      root._closeInspector();
-    } else {
-      event.accepted = false;
-    }
-  }
-  Component.onCompleted: root._dropStaleInspector()
+  Keys.onEscapePressed: event => inspectorHost.takeEscape(event)
 
   editor: CustomWidgetsManager.editor.elements
   // Element kinds, not module types (schema labels)
@@ -223,27 +196,6 @@ GridDragLayer {
     }
   }
 
-  // A selection: nothing selected drops an element's key. It never gives
-  // the sheet the keys (the canvas keeps its arrows, Delete and Escape)
-  Connections {
-    target: root.editor
-
-    function onSelectedChanged() {
-      root._dropStaleInspector();
-    }
-  }
-
-  // Add element and Module settings (the canvas's tools) give the sheet the keys
-  Connections {
-    target: CustomWidgetsManager.page
-
-    function onInspectorChanged() {
-      const key = CustomWidgetsManager.page.inspector;
-      if (key === "module" || key === "library")
-        root.focusInspector();
-    }
-  }
-
   // An element's menu (a right click selects it, or keeps its group):
   // `source` the element it was opened on, `others` the rest of its group
   StyledContextMenu {
@@ -302,6 +254,7 @@ GridDragLayer {
 
     GridCanvas {
       id: canvas
+      embedded: true
       dragLayer: root
       modules: root.editable ? root.elements : null
       underlay: root.underlay
@@ -314,7 +267,7 @@ GridDragLayer {
       statusLines: 2
       onSettingsRequested: index => {
         CustomWidgetsManager.page.openInspector("element");
-        root.focusInspector();
+        inspectorHost.focusSheet();
       }
       onTileContext: (index, tile, x, y) => {
         elementMenu.source = index;
@@ -356,103 +309,95 @@ GridDragLayer {
     }
   }
 
-  // The inspector sheet, built only while it shows. z 1: above the row, below
-  // the drag ghost (GridDragLayer, z 10), so an element carried from the
-  // library shows over the sheet
-  StreamedLoader {
-    id: inspectorLoader
-    anchors.fill: parent
-    z: 1
-    wanted: root._inspectorTarget !== ""
-    label: "module inspector"
+  // The selected element's cards
+  Component {
+    id: elementBody
 
-    sourceComponent: InspectorSheet {
-      maxWidth: root._sheetWidth
-      title: root._inspectorTarget === "element" ? I18n.tr("Element settings") : root._inspectorTarget === "module" ? I18n.tr("Module settings") : I18n.tr("Add element")
-      icon: root._inspectorTarget === "element" ? (CustomWidgetsConfig.elementKind(CustomWidgetsManager.editor.element?.type ?? "")?.icon ?? "widgets") : root._inspectorTarget === "module" ? "settings" : "add"
-      scrollKey: "CustomWidgets/inspector/" + root._inspectorTarget
-      // Add element and Module settings: flush right, just under the row's tools
-      anchorRect: root._inspectorTarget === "element" ? canvas.mapToItem(root, canvas.tileRect(root.editor.selected)) : Qt.rect(root.width, addElementButton.mapToItem(root, 0, addElementButton.height).y + Widget.spacing, 0, 0)
-      onCloseRequested: root._closeInspector()
-
-      KeyedLoader {
-        id: inspectorBody
-        Layout.fillWidth: true
-        Layout.preferredHeight: inspectorBody.childrenRect.height
-        key: root._inspectorTarget
-        sourceComponent: root._inspectorTarget === "element" ? elementBody : root._inspectorTarget === "module" ? moduleBody : libraryBody
-      }
-
-      // The selected element's cards
-      Component {
-        id: elementBody
-
-        ElementInspector {
-          width: inspectorBody.width
-          dragLayer: root
-        }
-      }
-
-      // The module's own settings
-      Component {
-        id: moduleBody
-
-        FieldGroup {
-          width: inspectorBody.width
-          title: I18n.tr("Module")
-
-          SchemaPropertiesForm {
-            Layout.fillWidth: true
-            propertiesSchema: Utils.pick(ConfigManager.configSchema.definitions.CustomWidget.properties.module.properties, ["lockscreen", "font"])
-            order: ["lockscreen", "font"]
-            values: CustomWidgetsManager.editor.selected?.module ?? ({})
-            onEdited: (path, value) => CustomWidgetsManager.editor.set(["module"].concat(path), value)
-            changedAt: path => CustomWidgetsManager.editor.changedAt(["module"].concat(path))
-            onDiscardAt: path => CustomWidgetsManager.editor.discardAt(["module"].concat(path))
-          }
-          // Offered on the lock screen: what doesn't work there
-          Notice {
-            visible: root.lockWarning !== ""
-            Layout.fillWidth: true
-            Layout.topMargin: Style.space2
-            status: "warning"
-            title: I18n.tr("On the lock screen")
-            text: root.lockWarning
-          }
-          DefaultLayoutButton {}
-        }
-      }
-
-      // The element library: carried onto the canvas, or clicked to add
-      Component {
-        id: libraryBody
-
-        ColumnLayout {
-          width: inspectorBody.width
-          spacing: Widget.spacing
-
-          // Kind labels are the schema's; kinds have no groups
-          EditorLibrary {
-            id: library
-            icon: "category"
-            title: I18n.tr("Elements")
-            caption: I18n.tr("Drag one onto the module, or click it to add it where there's room.")
-            types: CustomWidgetsConfig.elementKinds
-            groupable: false
-            fitsContent: true
-
-            delegate: ModuleChip {
-              required property var modelData
-              implicitWidth: library.tileWidth
-              dragLayer: root
-              typeInfo: modelData
-              onClicked: root.editor.addModule(modelData.type)
-            }
-          }
-
-          DefaultLayoutButton {}
-        }
-      }
+    ElementInspector {
+      width: parent?.width ?? 0
+      dragLayer: root
     }
+  }
+
+  // The module's own settings
+  Component {
+    id: moduleBody
+
+    FieldGroup {
+      width: parent?.width ?? 0
+      title: I18n.tr("Module")
+
+      SchemaPropertiesForm {
+        Layout.fillWidth: true
+        propertiesSchema: Utils.pick(ConfigManager.configSchema.definitions.CustomWidget.properties.module.properties, ["lockscreen", "font"])
+        order: ["lockscreen", "font"]
+        values: CustomWidgetsManager.editor.selected?.module ?? ({})
+        onEdited: (path, value) => CustomWidgetsManager.editor.set(["module"].concat(path), value)
+        changedAt: path => CustomWidgetsManager.editor.changedAt(["module"].concat(path))
+        onDiscardAt: path => CustomWidgetsManager.editor.discardAt(["module"].concat(path))
+      }
+      // Offered on the lock screen: what doesn't work there
+      Notice {
+        visible: root.lockWarning !== ""
+        Layout.fillWidth: true
+        Layout.topMargin: Style.space2
+        status: "warning"
+        title: I18n.tr("On the lock screen")
+        text: root.lockWarning
+      }
+      DefaultLayoutButton {}
+    }
+  }
+
+  // The element library: carried onto the canvas, or clicked to add
+  Component {
+    id: libraryBody
+
+    ColumnLayout {
+      width: parent?.width ?? 0
+      spacing: Widget.spacing
+
+      // Kind labels are the schema's; kinds have no groups
+      EditorLibrary {
+        id: library
+        icon: "category"
+        title: I18n.tr("Elements")
+        caption: I18n.tr("Drag one onto the module, or click it to add it where there's room.")
+        types: CustomWidgetsConfig.elementKinds
+        groupable: false
+        fitsContent: true
+
+        delegate: ModuleChip {
+          required property var modelData
+          implicitWidth: library.tileWidth
+          dragLayer: root
+          typeInfo: modelData
+          onClicked: root.editor.addModule(modelData.type)
+        }
+      }
+
+      DefaultLayoutButton {}
+    }
+  }
+
+  // The inspector sheet over the canvas (InspectorHost: key, Close, focus,
+  // Escape); the bodies above are its
+  InspectorHost {
+    id: inspectorHost
+    page: CustomWidgetsManager.page
+    selectionTarget: "element"
+    hasSelection: root.editor.selected >= 0
+    returnKeys: () => root.focusCanvas()
+    maxWidth: root._sheetWidth
+    bodies: ({
+        "element": elementBody,
+        "module": moduleBody,
+        "library": libraryBody
+      })
+    title: inspectorHost.key === "element" ? I18n.tr("Element settings") : inspectorHost.key === "module" ? I18n.tr("Module settings") : I18n.tr("Add element")
+    icon: inspectorHost.key === "element" ? (CustomWidgetsConfig.elementKind(CustomWidgetsManager.editor.element?.type ?? "")?.icon ?? "widgets") : inspectorHost.key === "module" ? "settings" : "add"
+    scrollKey: "CustomWidgets/inspector/" + inspectorHost.key
+    // Add element and Module settings: flush right, just under the row's tools
+    anchorRect: inspectorHost.key === "element" ? canvas.mapToItem(root, canvas.tileRect(root.editor.selected)) : Qt.rect(root.width, addElementButton.mapToItem(root, 0, addElementButton.height).y + Widget.spacing, 0, 0)
   }
 }

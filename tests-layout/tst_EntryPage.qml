@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import qs.services.ui
+import qs.components.content.base
 import qs.components.views.base
 
 // EntryPage (the layout harness), an entry page's home↔detail flow: a tile
@@ -61,6 +62,36 @@ TestCase {
           }
         ]
       }
+    }
+  }
+
+  Component {
+    id: detailComp
+
+    EntryDetail {
+      width: 600
+      height: 400
+      title: "Detail"
+    }
+  }
+
+  Component {
+    id: cardComp
+
+    TitledCard {
+      width: 300
+      height: 200
+      title: "Card"
+    }
+  }
+
+  Component {
+    id: extraComp
+
+    Item {
+      objectName: "extra"
+      implicitWidth: 10
+      implicitHeight: 10
     }
   }
 
@@ -142,5 +173,21 @@ TestCase {
     tryCompare(page, "home", null);
     state.closeDetail();
     tryVerify(() => page.home !== null);
+  }
+
+  function test_a_detail_header_has_no_rule_and_holds_the_canvas_row() {
+    const detail = createTemporaryObject(detailComp, root, {
+      "count": 2,
+      "help": "h",
+      "titleExtras": [extraComp.createObject(null)]
+    });
+    verify(detail !== null);
+    const header = harness.findAll(detail, it => it.extrasRoom !== undefined && it.leadingTools !== undefined)[0];
+    verify(header !== undefined);
+    verify(harness.findAll(header, it => it.text === "2" && it.truncated !== undefined).length > 0, "the count shows");
+    verify(harness.findAll(header, it => it.objectName === "extra").length > 0, "the extra is in the header");
+    compare(harness.findAll(detail, it => it.objectName === "headerRule")[0].visible, false);
+    const card = createTemporaryObject(cardComp, root);
+    compare(harness.findAll(card, it => it.objectName === "headerRule")[0].visible, true);
   }
 }

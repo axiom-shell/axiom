@@ -6,7 +6,7 @@ import qs.components.methods
 // A single choice as a wrapping row of equal tiles (a TileFlow) in an even
 // grid (ChoiceGrid: one line when all fit, never one per line while two
 // fit), each a PreviewTile: a preview over its label, or a card with an
-// icon, description and tag (`layout: "list"` stacks cards one per line). The
+// icon and description (`layout: "list"` stacks cards one per line). The
 // chosen one is filled with the accent container and ringed in the accent,
 // one that can't be picked says why (a card under its description, a preview
 // tile greyed with a tooltip on hover). One Tab stop: arrow keys move between the tiles,
@@ -23,8 +23,8 @@ TileFlow {
   // [{ value, label, preview, icon, description, tag, tagTone,
   // disabledReason }]: `preview` (optional) a Component drawn over the
   // label, its root declaring `required property var value` (handed the
-  // option's) and any previewProperties; `icon`, `description` or `tag` make
-  // the tile a card instead; a non-empty `disabledReason` is why it can't be
+  // option's) and any previewProperties; `icon` or `description` make
+  // the tile a card instead (a `tag` shows by a card's title or on a preview's corner, so a tagged option needs one of them); a non-empty `disabledReason` is why it can't be
   // picked (see PreviewTile)
   property var options: []
   // "grid": the even grid; "rows": two to a line (one option, one), every

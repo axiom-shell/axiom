@@ -69,7 +69,8 @@ QtObject {
 
   // What can be edited, [{ key, label, status }]: all monitors, the
   // primary monitor, then each monitor (plugged in, then those with a
-  // layout of their own that aren't), with what each shows
+  // layout of their own that aren't, then the selected one while it is
+  // neither), with what each shows
   readonly property var targets: {
     const desktop = root._desktop;
     if (!desktop)
@@ -80,6 +81,9 @@ QtObject {
         if (!names.includes(name))
           names.push(name);
       }));
+    // The selected monitor stays listed while selected, plugged in or not
+    if (root.isMonitorTarget(root._selectedTarget) && !names.includes(root._selectedTarget))
+      names.push(root._selectedTarget);
     const onOff = layout => layout?.enabled ? I18n.tr("On") : I18n.tr("Off");
     const out = [
       {

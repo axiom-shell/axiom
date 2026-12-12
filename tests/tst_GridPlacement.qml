@@ -959,9 +959,42 @@ TestCase {
     compare(r4({
       "x": onScreen.view.x,
       "y": onScreen.view.y,
-      "width": onScreen.view.w,
-      "height": onScreen.view.h
+      "width": onScreen.view.width,
+      "height": onScreen.view.height
     }), [-1.5, -3, 12, 10], "the view: the screen (and the grid below it) and a unit round, in fractions");
+  }
+
+  function test_schematic_extent() {
+    const free = GridPlacement.schematicExtent({
+      "cols": 13,
+      "rows": 4
+    }, null);
+    compare(free.view, {
+      "x": -1,
+      "y": -1,
+      "width": 15,
+      "height": 6
+    }, "a unit round the modules, no 8 × 4 floor");
+    compare(GridPlacement.schematicExtent({
+      "cols": 0,
+      "rows": 0
+    }, null).view, {
+      "x": -1,
+      "y": -1,
+      "width": 3,
+      "height": 3
+    }, "no modules: one unit of grid");
+    const box = {
+      "x": -0.5,
+      "y": -2,
+      "w": 10,
+      "h": 4
+    };
+    const bounds = {
+      "cols": 2,
+      "rows": 6
+    };
+    compare(GridPlacement.schematicExtent(bounds, box).view, GridPlacement.canvasExtent(bounds, box, 1, 3).view, "a screen: the canvas's view of it");
   }
 
   function test_canvas_geometry() {
@@ -973,8 +1006,8 @@ TestCase {
       "view": {
         "x": -1,
         "y": -1,
-        "w": 10,
-        "h": 6
+        "width": 10,
+        "height": 6
       }
     };
     // A step is 130 px at the reference size: 1300 × 780 fits at 0.5

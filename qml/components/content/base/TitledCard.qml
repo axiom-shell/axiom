@@ -5,9 +5,9 @@ import qs.config
 import qs.components.reusable
 
 // A titled, scrolling panel card (settings, theme, bar editor panels):
-// header with optional Save/Discard, divider, optional fixed extras (e.g. a
-// tab strip), then the scrolling body that children go into, then an
-// optional `footer`: a fixed row under the body.
+// header with optional Save/Discard, divider (unless `rule` is off), optional
+// fixed extras (e.g. a tab strip), then the scrolling body that children go
+// into, then an optional `footer`: a fixed row under the body.
 Card {
   id: root
 
@@ -18,6 +18,13 @@ Card {
   property alias showActions: header.showActions
   property alias canSave: header.canSave
   property alias canReset: header.canReset
+  // The header's count (-1 hides it) and its ⓘ tooltip
+  property alias count: header.count
+  property alias help: header.help
+  // Controls just after the title, within `titleExtrasRoom` (`headerExtras`
+  // is the row under the line)
+  property alias titleExtras: header.extras
+  readonly property alias titleExtrasRoom: header.extrasRoom
   property alias saveLabel: header.saveLabel
   // Controls at the header's left, before the icon (a Back button)
   property alias headerLeadingTools: header.leadingTools
@@ -35,6 +42,9 @@ Card {
   // Hides the extras with their space (hiding only what's inside can
   // leave the column its old height)
   property bool showExtras: true
+  // The line under the header; off, the extras or the body follow the header
+  // directly
+  property bool rule: true
   property alias contentSpacing: scroll.spacing
   // The body's scroll bar and its lane; off for a body that never scrolls
   property alias showScrollBar: scroll.showScrollBar
@@ -88,6 +98,8 @@ Card {
     }
 
     StyledSeparator {
+      objectName: "headerRule"
+      visible: root.rule
       Layout.fillWidth: true
       Layout.topMargin: Widget.spacing / 2
       Layout.bottomMargin: Widget.spacing / 2

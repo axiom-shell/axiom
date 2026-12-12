@@ -227,7 +227,10 @@ TestCase {
 
   function test_a_pane_with_nothing_over_its_body_spaces_it_like_a_card() {
     const detail = make();
-    const card = createTemporaryObject(cardComp, root);
+    // EntryDetail has no line under its header (rule: false): neither has the card it's held to
+    const card = createTemporaryObject(cardComp, root, {
+      "rule": false
+    });
     compare(probeIn(detail).mapToItem(detail, 0, 0).y, probeIn(card).mapToItem(card, 0, 0).y);
   }
 
@@ -235,7 +238,10 @@ TestCase {
     const detail = make({
       "tabModel": ["A", "B"]
     });
-    const card = createTemporaryObject(cardComp, root);
+    // EntryDetail has no line under its header (rule: false): neither has the card it's held to
+    const card = createTemporaryObject(cardComp, root, {
+      "rule": false
+    });
     waitForRendering(detail);
     const tabs = find(detail, it => it.tabs !== undefined && it.marked !== undefined);
     verify(tabs, "the tab strip");

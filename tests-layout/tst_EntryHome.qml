@@ -7,9 +7,12 @@ import qs.components.views.base
 // count, square tiles with their focus rings whole, an entry changed in place
 // updating its tile, its toolbar (tabs, search, sort, add, help, chips and
 // count), the coming-soon tab, the preview made in each tile, a tile's rect
-// and focus read for an id scrolled out of view, sections (rows, folds, hint),
-// the caption's origin and hidden marks, each entry's own right-click menu and
-// a tile dragged to reorder within its section.
+// and focus read for an id scrolled out of view, sections (rows, folds, actions),
+// the caption's origin and hidden marks, each entry's own right-click menu,
+// a tile dragged to reorder within its section, keyed rows kept through a
+// fold, a search and a drop, and keyed tiles sliding within their row, a card section's short tiles, the eye and grip shown
+// under the pointer, the jump strip and the count while narrowed, a row an
+// unfold adds landing under its header.
 TestCase {
   id: root
 
@@ -56,6 +59,8 @@ TestCase {
       property var opened: []
       property var picked: []
       property var moves: []
+      property var triggers: []
+      property var toggles: []
 
       width: 700
       height: 300
@@ -148,9 +153,12 @@ TestCase {
       compare(home.columns, columns);
       compare(home.count, 20);
       compare(home.total, 20);
-      compare(home._rows.length, Math.ceil(20 / columns));
-      compare(home._rows[0].ids.length, columns);
+      compare(home._rows.length, 1);
+      compare(home._rows[0].ids.length, 20);
       const first = home.rectOf("w0");
+      const at = n => tiles(home).find(it => it.title === "Title w" + n);
+      compare(at(columns - 1).y, at(0).y);
+      verify(at(columns).y > at(0).y, "the next tile wraps to a second row");
       compare(first[2], home.tileWidth);
       verify(first[0] + first[2] <= width - Style.focusWidth, "no tile past the right edge, and room for its ring");
     }
@@ -630,14 +638,12 @@ TestCase {
         {
           "id": "a",
           "title": "Alpha",
-          "hint": "",
           "open": true,
           "reorderable": true
         },
         {
           "id": "b",
           "title": "Beta",
-          "hint": "",
           "open": true,
           "reorderable": true
         }
@@ -679,30 +685,221 @@ TestCase {
     compare(sectionRows(home)[1].open, false, "the page keeps the state");
   }
 
-  function test_a_section_shows_its_hint_and_an_empty_one_has_no_row() {
+  function test_unfolding_a_section_lands_its_rows_under_its_header() {
+    const home = sectionedHome();
+    waitForRendering(home);
+    tryCompare(sectionRows(home), "length", 2);
+    const list = harness.findAll(home, it => it.displaced !== undefined && it.contentItem !== undefined)[0];
+    const fold = open => {
+      home.sections = home.sections.map(section => Object.assign({}, section, {
+          "open": section.id === "a" ? open : section.open
+        }));
+    };
+    fold(false);
+    wait(Appearance.animNormal + Appearance.animFast);
+    fold(true);
+    wait(Appearance.animNormal + Appearance.animFast);
+    compare(list.count, 4, "Alpha, its tiles, Beta, its tiles");
+    for (let i = 1; i < list.count; i++) {
+      const above = list.itemAtIndex(i - 1);
+      const row = list.itemAtIndex(i);
+      verify(row.y >= above.y + above.height + list.spacing - 0.5, "row " + i + " at " + row.y + ", under row " + (i - 1) + " ending at " + (above.y + above.height));
+    }
+  }
+
+  function test_a_drop_keeps_the_rows_it_changes() {
+    const home = reorderHome(["p1", "p2", "p3", "p4", "p5"], 3);
+    waitForRendering(home);
+    const list = harness.findAll(home, it => it.displaced !== undefined && it.contentItem !== undefined)[0];
+    wait(50);
+    const first = list.itemAtIndex(1);
+    home.ids = ["p4", "p1", "p2", "p3", "p5"];
+    let minOpacity = 1;
+    for (let n = 0; n < 30; n++) {
+      for (const child of list.contentItem.children)
+        if (child.modelData !== undefined)
+          minOpacity = Math.min(minOpacity, child.opacity);
+      wait(15);
+    }
+    wait(Appearance.animNormal);
+    compare(list.itemAtIndex(1), first);
+    compare(minOpacity, 1, "no row faded");
+    compare(list.itemAtIndex(1).modelData.ids, ["p4", "p1", "p2", "p3", "p5"]);
+  }
+
+  function test_a_count_change_keeps_the_section_row() {
+    const home = sectionedHome();
+    waitForRendering(home);
+    tryCompare(sectionRows(home), "length", 2);
+    const held = sectionRows(home)[0];
+    home.ids = ["a1", "b1", "b2"];
+    wait(Appearance.animNormal + 50);
+    compare(sectionRows(home)[0], held);
+    compare(held.count, 1);
+  }
+
+  function test_folding_a_section_keeps_the_tiles_below() {
+    const home = sectionedHome();
+    waitForRendering(home);
+    tryCompare(sectionRows(home), "length", 2);
+    const b1 = tiles(home).find(t => t.modelData === "b1");
+    const betaRow = sectionRows(home)[1];
+    verify(b1, "b1's tile is built");
+    home.sections = home.sections.map(section => Object.assign({}, section, {
+        "open": section.id !== "a"
+      }));
+    tryVerify(() => tiles(home).length === 2);
+    verify(tiles(home).find(t => t.modelData === "b1") === b1, "b1's tile is the same object");
+    verify(sectionRows(home)[1] === betaRow, "Beta's row is the same object");
+  }
+
+  function test_a_search_keeps_the_tiles_it_still_shows() {
+    const home = sectionedHome();
+    waitForRendering(home);
+    tryCompare(tiles(home), "length", 4);
+    const b1 = tiles(home).find(t => t.modelData === "b1");
+    const b2 = tiles(home).find(t => t.modelData === "b2");
+    home.ids = ["b1", "b2"];
+    tryVerify(() => tiles(home).length === 2);
+    verify(tiles(home).find(t => t.modelData === "b1") === b1, "b1's tile is the same object");
+    verify(tiles(home).find(t => t.modelData === "b2") === b2, "b2's tile is the same object");
+  }
+
+  function test_an_empty_section_has_no_row() {
     const home = sectionedHome({
-      "ids": ["a1", "a2"],
-      "sections": [
-        {
-          "id": "a",
-          "title": "Alpha",
-          "hint": "h",
-          "open": true,
-          "reorderable": true
-        },
-        {
-          "id": "b",
-          "title": "Beta",
-          "hint": "",
-          "open": true,
-          "reorderable": true
-        }
-      ]
+      "ids": ["a1", "a2"]
     });
     waitForRendering(home);
     tryCompare(sectionRows(home), "length", 1);
     compare(sectionRows(home)[0].title, "Alpha");
-    verify(byText(home, "h"), "the hint shows");
+  }
+
+  function test_an_empty_section_keeps_its_row_while_nothing_is_narrowed() {
+    const home = sectionedHome({
+      "ids": ["a1", "a2"],
+      "total": 2
+    });
+    waitForRendering(home);
+    tryCompare(sectionRows(home), "length", 2);
+    compare(sectionRows(home)[1].title, "Beta");
+    compare(sectionRows(home)[1].count, 0);
+    home.total = 4;
+    tryVerify(() => sectionRows(home).length === 1);
+  }
+
+  function test_an_empty_section_says_so_under_its_title() {
+    const home = sectionedHome({
+      "ids": ["a1", "a2"],
+      "total": 2
+    });
+    home.sections = home.sections.map(section => section.id !== "b" ? section : Object.assign({}, section, {
+        "emptyText": "None yet"
+      }));
+    waitForRendering(home);
+    tryVerify(() => harness.findAll(home, it => it.text === "None yet" && it.visible).length === 1);
+    home.ids = ["a1", "a2", "b1"];
+    tryVerify(() => harness.findAll(home, it => it.text === "None yet" && it.visible).length === 0);
+  }
+
+  function test_an_entry_tag_shows_on_its_tile() {
+    const home = sectionedHome({
+      "ids": ["a1", "a2"]
+    });
+    root.entryKeys = Object.assign({}, root.entryKeys, {
+      "a1": {
+        "section": "a",
+        "tag": "T"
+      }
+    });
+    waitForRendering(home);
+    tryVerify(() => tiles(home).length === 2);
+    const tagged = tiles(home).find(t => t.modelData === "a1");
+    compare(tagged.tag, "T");
+    verify(!tagged.card, "a tag makes no card");
+    compare(tiles(home).find(t => t.modelData === "a2").tag, "");
+  }
+
+  function test_a_card_section_draws_short_card_tiles() {
+    const home = sectionedHome({
+      "ids": ["a1", "b1"]
+    });
+    root.entryKeys = Object.assign({}, root.entryKeys, {
+      "b1": {
+        "section": "b",
+        "icon": "build",
+        "origin": "builtin",
+        "hidden": true
+      }
+    });
+    home.sections = home.sections.map(section => section.id !== "b" ? section : Object.assign({}, section, {
+        "look": "card"
+      }));
+    waitForRendering(home);
+    tryVerify(() => tiles(home).length === 2);
+    const square = tiles(home).find(t => t.modelData === "a1");
+    const card = tiles(home).find(t => t.modelData === "b1");
+    verify(!square.card, "a preview section's tile is no card");
+    compare(square.height, home.tileWidth);
+    verify(card.card, "a card section's tile is a card");
+    compare(card.icon, "build");
+    compare(card.description, "Built-in \u00b7 Text \u00b7 Hidden");
+    compare(card.caption, "");
+    compare(card.previewHeight, 0);
+    compare(card.preview, null);
+    compare(card.height, card.implicitHeight);
+    verify(card.height < home.tileWidth, "shorter than a square");
+  }
+
+  function actionHome(items) {
+    const home = sectionedHome();
+    home.triggers = [];
+    home.toggles = [];
+    home.sectionTriggered.connect((id, item) => home.triggers.push([id, item]));
+    home.sectionToggled.connect((id, open) => home.toggles.push([id, open]));
+    home.sections = home.sections.map(section => section.id !== "b" ? section : Object.assign({}, section, {
+        "actions": [Object.assign({
+            "id": "add",
+            "icon": "add",
+            "tooltip": "Add"
+          }, items ?? {})]
+      }));
+    waitForRendering(home);
+    return home;
+  }
+
+  function actionButton(home) {
+    tryVerify(() => harness.findAll(home, it => it.tooltipText === "Add" && it.visible).length === 1);
+    return harness.findAll(home, it => it.tooltipText === "Add" && it.visible)[0];
+  }
+
+  function test_a_section_action_emits_section_triggered_without_folding() {
+    const home = actionHome();
+    const button = actionButton(home);
+    const at = button.mapToItem(home, button.width / 2, button.height / 2);
+    mouseClick(home, at.x, at.y);
+    compare(home.triggers, [["b", "add"]]);
+    compare(home.toggles, []);
+  }
+
+  function test_a_section_action_with_items_opens_the_menu() {
+    const home = actionHome({
+      "menuItems": [
+        {
+          "id": "edge",
+          "text": "Edge"
+        }
+      ]
+    });
+    const button = actionButton(home);
+    const at = button.mapToItem(home, button.width / 2, button.height / 2);
+    mouseClick(home, at.x, at.y);
+    const menu = home.data.find(it => it.objectName === "tileMenu");
+    tryVerify(() => menu.visible);
+    compare(menu.items.map(it => it.id), ["edge"]);
+    menu.triggered("edge");
+    compare(home.triggers, [["b", "edge"]]);
+    compare(home.toggles, []);
+    compare(home.picked, []);
   }
 
   function test_no_sections_keeps_the_tile_rows_only() {
@@ -810,7 +1007,6 @@ TestCase {
         {
           "id": "a",
           "title": "A",
-          "hint": "",
           "open": true,
           "reorderable": true
         }
@@ -896,7 +1092,6 @@ TestCase {
           {
             "id": "a",
             "title": "A",
-            "hint": "",
             "open": true,
             "reorderable": false
           }
@@ -915,7 +1110,7 @@ TestCase {
     }
   }
 
-  function test_a_drop_on_a_cached_row_outside_the_list_does_nothing() {
+  function test_a_drop_on_a_block_part_scrolled_out_of_view_does_nothing() {
     const home = reorderHome(["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8"], 2, {
       "width": 400,
       "minTileWidth": 180
@@ -931,6 +1126,263 @@ TestCase {
     waitForRendering(home);
     const top = list.mapToItem(home, 0, 0).y;
     dragTile(home, "p5", first[0] + first[2] / 2, top - 20);
-    compare(home.moves, [], "the cached first row takes no drop");
+    compare(home.moves, [], "the block's part above the list takes no drop");
+    const scrolled = list.contentY;
+    const third = home.rectOf("p3");
+    compare(list.contentY, scrolled, "a tile in view keeps the scroll");
+    dragTile(home, "p5", third[0] + third[2] / 4, third[1] + third[3] / 2);
+    compare(home.moves, [["p5", 2]], "its part in view does");
+  }
+
+  function eyeOf(home, id) {
+    return harness.findAll(tiles(home).find(t => t.modelData === id), it => it.iconText === "visibility" || it.iconText === "visibility_off")[0];
+  }
+
+  function gripOf(home, id) {
+    return harness.findAll(tiles(home).find(t => t.modelData === id), it => it.text === "drag_indicator")[0];
+  }
+
+  function overTile(home, id) {
+    const rect = home.rectOf(id);
+    mouseMove(home, rect[0] + rect[2] / 2, rect[1] + rect[3] / 2);
+  }
+
+  function test_a_hideable_tile_shows_its_eye_under_the_pointer() {
+    const home = sectionedHome({
+      "hideTooltip": "Hide",
+      "showTooltip": "Show"
+    });
+    home.sections = home.sections.map(section => section.id !== "a" ? section : Object.assign({}, section, {
+        "hideable": true
+      }));
+    const hides = [];
+    home.hiddenToggled.connect((id, hidden) => hides.push([id, hidden]));
+    waitForRendering(home);
+    tryVerify(() => tiles(home).length === 4);
+    verify(!eyeOf(home, "a1").visible, "no eye before the pointer");
+    overTile(home, "a1");
+    tryVerify(() => eyeOf(home, "a1").visible);
+    compare(eyeOf(home, "a1").iconText, "visibility");
+    compare(eyeOf(home, "a1").tooltipText, "Hide");
+    const at = eyeOf(home, "a1").mapToItem(home, eyeOf(home, "a1").width / 2, eyeOf(home, "a1").height / 2);
+    mouseClick(home, at.x, at.y);
+    compare(hides, [["a1", true]]);
+    compare(home.opened, []);
+    compare(home.moves, []);
+    root.entryKeys = Object.assign({}, root.entryKeys, {
+      "a1": {
+        "section": "a",
+        "hidden": true
+      }
+    });
+    tryCompare(eyeOf(home, "a1"), "iconText", "visibility_off");
+    compare(eyeOf(home, "a1").tooltipText, "Show");
+    const again = eyeOf(home, "a1").mapToItem(home, eyeOf(home, "a1").width / 2, eyeOf(home, "a1").height / 2);
+    mouseClick(home, again.x, again.y);
+    compare(hides, [["a1", true], ["a1", false]]);
+    overTile(home, "b1");
+    tryVerify(() => !eyeOf(home, "a1").visible);
+    verify(!eyeOf(home, "b1").visible, "a tile of a section that is not hideable has no eye");
+  }
+
+  function test_a_card_tile_that_drags_shows_its_grip_under_the_pointer() {
+    const home = sectionedHome();
+    home.reorderable = true;
+    home.sections = home.sections.map(section => section.id !== "a" ? section : Object.assign({}, section, {
+        "look": "card"
+      }));
+    waitForRendering(home);
+    tryVerify(() => tiles(home).length === 4);
+    verify(!gripOf(home, "a1").visible, "no grip before the pointer");
+    overTile(home, "a1");
+    tryVerify(() => gripOf(home, "a1").visible);
+    verify(!gripOf(home, "b1").visible, "a preview section's tile has none");
+    overTile(home, "b1");
+    tryVerify(() => !gripOf(home, "a1").visible);
+    verify(!gripOf(home, "b1").visible, "a preview tile under the pointer shows none");
+    const rect = home.rectOf("a2");
+    dragTile(home, "a1", rect[0] + rect[2] * 0.75, rect[1] + rect[3] / 2);
+    compare(home.moves, [["a1", 2]]);
+    home.reorderable = false;
+    overTile(home, "a2");
+    wait(50);
+    verify(!gripOf(home, "a2").visible, "a section that cannot drag shows none");
+  }
+
+  function jumpButton(home, text) {
+    return harness.findAll(home, it => it.kind === "outlined" && it.text === text && it.visible)[0] ?? null;
+  }
+
+  function test_a_jump_unfolds_and_scrolls_to_its_section() {
+    const ids = Array.from({
+      "length": 12
+    }, (_, i) => "a" + i).concat(Array.from({
+      "length": 6
+    }, (_, i) => "b" + i), Array.from({
+      "length": 6
+    }, (_, i) => "c" + i));
+    const keys = {};
+    for (const id of ids)
+      keys[id] = {
+        "section": id[0]
+      };
+    root.entryKeys = keys;
+    const home = createTemporaryObject(homeComp, root, {
+      "height": 300,
+      "ids": ids,
+      "total": ids.length,
+      "sections": [
+        {
+          "id": "a",
+          "title": "Alpha",
+          "open": true
+        },
+        {
+          "id": "b",
+          "title": "Beta",
+          "open": false
+        },
+        {
+          "id": "c",
+          "title": "Gamma",
+          "open": true
+        }
+      ]
+    });
+    const toggles = [];
+    home.sectionToggled.connect((id, open) => toggles.push([id, open]));
+    waitForRendering(home);
+    const list = harness.findAll(home, it => it.contentY !== undefined && it.model !== undefined && it.cacheBuffer !== undefined)[0];
+    const beta = jumpButton(home, "Beta");
+    verify(beta, "the strip has Beta");
+    const at = beta.mapToItem(home, beta.width / 2, beta.height / 2);
+    mouseClick(home, at.x, at.y);
+    compare(toggles, [["b", true]]);
+    home.sections = home.sections.map(section => Object.assign({}, section, {
+        "open": true
+      }));
+    tryVerify(() => sectionRows(home).length === 3);
+    const betaRow = sectionRows(home).find(row => row.title === "Beta");
+    // the row's own focus-ring margin sits above its header
+    tryVerify(() => Math.abs(betaRow.mapToItem(list, 0, 0).y - Style.focusWidth) <= 1);
+    const gamma = jumpButton(home, "Gamma");
+    const gammaAt = gamma.mapToItem(home, gamma.width / 2, gamma.height / 2);
+    mouseClick(home, gammaAt.x, gammaAt.y);
+    compare(toggles, [["b", true]], "a jump to an open section asks for no fold");
+  }
+
+  function test_a_jump_to_a_section_a_search_emptied_does_nothing() {
+    const home = sectionedHome({
+      "ids": ["a1", "a2"],
+      "total": 4,
+      "sections": [
+        {
+          "id": "a",
+          "title": "Alpha",
+          "open": true
+        },
+        {
+          "id": "b",
+          "title": "Beta",
+          "open": false
+        }
+      ]
+    });
+    const toggles = [];
+    home.sectionToggled.connect((id, open) => toggles.push([id, open]));
+    waitForRendering(home);
+    const beta = jumpButton(home, "Beta");
+    verify(beta, "the strip has Beta");
+    const at = beta.mapToItem(home, beta.width / 2, beta.height / 2);
+    mouseClick(home, at.x, at.y);
+    compare(toggles, []);
+  }
+
+  function test_the_jump_strip_shows_with_sections_and_no_tabs() {
+    const home = sectionedHome();
+    waitForRendering(home);
+    verify(jumpButton(home, "Alpha") && jumpButton(home, "Beta"), "sections and no tabs: shown");
+    home.tabModel = ["One", "Two"];
+    tryVerify(() => jumpButton(home, "Alpha") === null);
+    home.tabModel = [];
+    home.sections = [];
+    tryVerify(() => jumpButton(home, "Alpha") === null);
+  }
+
+  function test_with_sections_the_count_shows_only_while_narrowed() {
+    const home = sectionedHome({
+      "total": 4
+    });
+    waitForRendering(home);
+    tryCompare(sectionRows(home), "length", 2);
+    verify(harness.findAll(home, it => it.text === "4" && it.visible).length === 0, "no count at rest");
+    home.total = 8;
+    tryVerify(() => harness.findAll(home, it => it.text === "4 of 8" && it.visible).length === 1);
+    home.sections = [];
+    home.total = 4;
+    tryVerify(() => harness.findAll(home, it => it.text === "4" && it.visible).length === 1);
+  }
+
+  // The place of a tile in its home, sampled while it settles: the held tile, its first and last places, and whether one sample lay strictly between
+  function slideOf(home, id, change) {
+    const tile = home._tileOf(id);
+    const from = tile.mapToItem(home, 0, 0);
+    change();
+    const seen = [];
+    for (let n = 0; n < 30; n++) {
+      seen.push(tile.mapToItem(home, 0, 0));
+      wait(15);
+    }
+    wait(Appearance.animNormal);
+    const to = home._tileOf(id).mapToItem(home, 0, 0);
+    return {
+      "tile": tile,
+      "to": to,
+      "between": seen.some(p => p.x !== from.x && p.x !== to.x),
+      "last": seen[seen.length - 1]
+    };
+  }
+
+  function test_a_reorder_in_a_row_keeps_and_slides_its_tiles() {
+    const home = reorderHome(["p1", "p2", "p3"], 3);
+    waitForRendering(home);
+    wait(50);
+    const slide = slideOf(home, "p3", () => home.ids = ["p3", "p1", "p2"]);
+    compare(home._tileOf("p3"), slide.tile);
+    verify(slide.between, "p3 passes between its places");
+    compare(slide.last.x, slide.to.x);
+  }
+
+  function test_a_search_slides_the_tiles_after_the_one_it_takes() {
+    const home = reorderHome(["p1", "p2", "p3"], 3);
+    waitForRendering(home);
+    wait(50);
+    const slide = slideOf(home, "p3", () => home.ids = ["p1", "p3"]);
+    compare(home._tileOf("p3"), slide.tile);
+    verify(slide.between, "p3 passes between its places");
+    compare(slide.last.x, slide.to.x);
+  }
+
+  function test_a_tile_moving_rows_keeps_its_delegate_and_slides() {
+    const home = reorderHome(["p1", "p2", "p3", "p4", "p5"], 3);
+    waitForRendering(home);
+    wait(50);
+    const slide = slideOf(home, "p3", () => home.ids = ["p4", "p1", "p2", "p3", "p5"]);
+    compare(home._tileOf("p3"), slide.tile);
+    verify(slide.between, "p3 passes between its places");
+    compare(slide.last.x, slide.to.x);
+  }
+
+  function test_tiles_land_in_place_when_built() {
+    const home = reorderHome(["p1", "p2", "p3"], 3, {
+      "width": 0
+    });
+    home.width = 700;
+    const tile = home._tileOf("p3");
+    const first = tile.mapToItem(home, 0, 0).x;
+    for (let n = 0; n < 20; n++) {
+      wait(15);
+      compare(tile.mapToItem(home, 0, 0).x, first);
+    }
   }
 }

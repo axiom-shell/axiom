@@ -4,6 +4,7 @@ import QtQuick
 import qs.config
 import qs.components.methods
 import qs.services.core
+import qs.services.ui
 
 // Editing of one grid of modules (each with a `place` { x, y, w, h } in
 // quarter cards), shared by the layouts editor's overlay pages and edge
@@ -136,9 +137,10 @@ QtObject {
 
   // -- Selection --
 
+  // A selection the user switched: the typed text in the selected module's form commits first, while it is still selected, so it never lands on the next one (as KeybindEditor.selectBind)
   function select(index) {
-    root._group = [];
-    root._selected = index;
+    EditsManager.commitTyping();
+    root._select(index);
   }
 
   function clearSelection() {
@@ -146,14 +148,26 @@ QtObject {
     root._selected = -1;
   }
 
-  // Selects `indices` together: one is a plain selection
+  // Selects `indices` together: one is a plain selection (the typed text first, as select)
   function selectGroup(indices) {
+    EditsManager.commitTyping();
+    root._selectGroup(indices);
+  }
+
+  // The non-empty part of a new selection is written first, so a switch between one module and a group never reads as nothing selected in between (InspectorHost closes the selection's sheet on that)
+  function _select(index) {
+    root._selected = index;
+    root._group = [];
+  }
+
+  // selectGroup's writes, without the commit
+  function _selectGroup(indices) {
     const unique = indices.filter((i, n) => indices.indexOf(i) === n && root.module(i));
     if (unique.length > 1) {
-      root._selected = -1;
       root._group = unique;
+      root._selected = -1;
     } else {
-      root.select(unique.length === 1 ? unique[0] : -1);
+      root._select(unique.length === 1 ? unique[0] : -1);
     }
   }
 
@@ -456,11 +470,12 @@ QtObject {
     root._history.push(snap);
     if (root.shiftsBack)
       root.shifted(GridPlacement.normalize(modules, root.hold), boundsBefore);
+    // Re-selected as the edit left it, with no commit: the edit may be a form's own commit (a typed Size runs resizeModule), which a commit here would re-enter
     if (groupBefore.length > 0 && focus === undefined) {
-      root.selectGroup(groupBefore.map(m => modules.indexOf(m)).filter(i => i >= 0));
+      root._selectGroup(groupBefore.map(m => modules.indexOf(m)).filter(i => i >= 0));
     } else {
       const target = focus ?? before;
-      root.select(target ? modules.indexOf(target) : -1);
+      root._select(target ? modules.indexOf(target) : -1);
     }
     root.edited();
   }
@@ -506,6 +521,8 @@ QtObject {
   // (planAdd), else at its default size in the first free spot (refused
   // when a bounded grid has none)
   function addModule(type, place) {
+    // The typed text in the selected module's form first: the new module is selected (as select)
+    EditsManager.commitTyping();
     if (place) {
       root.applyPlan(root.planAdd(type, place));
       return;
@@ -555,6 +572,8 @@ QtObject {
   function duplicateModule(index) {
     if (!root.canRemove(index))
       return;
+    // The typed text first: the copy is selected and copies it (as select)
+    EditsManager.commitTyping();
     root._edit(modules => {
       const module = modules[index];
       const place = root._freeSpot(modules, module.place.w, module.place.h);

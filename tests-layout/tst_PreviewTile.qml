@@ -7,7 +7,7 @@ import qs.components.methods
 // PreviewTile's preview look (the layout harness): titles are plain text, a
 // caption reserves its lines so tiles in a row stay even, and a click on the
 // caption is a click on the tile; `marked` shows the unsaved dot and `dimmed`
-// greys the content while clicks still count.
+// greys the content while clicks still count; a preview fades in without rising.
 TestCase {
   id: root
 
@@ -104,6 +104,27 @@ TestCase {
     }
   }
 
+  function test_a_tag_shows_in_either_look() {
+    const preview = createTemporaryObject(tileComp, root, {
+      "tag": "On screen"
+    });
+    verify(!preview.card, "a tag alone makes no card");
+    const chip = findAll(preview, it => it.objectName === "previewTag")[0];
+    verify(chip.visible, "the badge shows");
+    compare(chip.text, "On screen");
+    const frame = findAll(preview, it => it.objectName === "previewFrame")[0];
+    const at = chip.mapToItem(preview, 0, 0);
+    const box = frame.mapToItem(preview, 0, 0);
+    verify(at.x >= box.x && at.y >= box.y && at.x + chip.width <= box.x + frame.width && at.y + chip.height <= box.y + frame.height, "inside the preview box");
+    const card = createTemporaryObject(tileComp, root, {
+      "tag": "On screen",
+      "icon": "star"
+    });
+    verify(card.card);
+    verify(!findAll(card, it => it.objectName === "previewTag")[0].visible, "no corner badge on a card");
+    verify(findAll(card, it => it.text === "On screen" && it.visible && it.objectName !== "previewTag").length > 0, "the tag is by the title");
+  }
+
   function test_dimmed_greys_the_content_and_still_clicks() {
     const tile = createTemporaryObject(tileComp, root, {
       "icon": "star",
@@ -153,6 +174,19 @@ TestCase {
         hoverEnabled: true
       }
     }
+  }
+
+  function test_a_preview_fades_in_without_rising() {
+    const tile = createTemporaryObject(tileComp, root, {
+      "preview": hoverComp
+    });
+    const slot = findAll(tile, it => it.label === "preview tile")[0];
+    let rose = 0;
+    slot._enterChanged.connect(() => rose = Math.max(rose, slot._enter));
+    tryVerify(() => slot.item !== null, 2000);
+    wait(Appearance.animNormal + 50);
+    compare(rose, 0, "the preview never slides");
+    compare(slot.transform.length, 0, "no slide built");
   }
 
   function test_hover_over_the_preview_keeps_the_tile_hovered() {

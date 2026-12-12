@@ -926,11 +926,6 @@
       "MonitorMap:surfaces"
     ]
   },
-  "qml/components/reusable/MotionListView.qml": {
-    "piece-home": [
-      "MotionListView:content"
-    ]
-  },
   "qml/components/reusable/PinnedList.qml": {
     "piece-home": [
       "PinnedList:views"
@@ -1226,11 +1221,6 @@
   "qml/components/views/Layouts/CanvasModule.qml": {
     "pressable": [
       "CanvasModule:MouseArea"
-    ]
-  },
-  "qml/components/views/Layouts/EditorInspector.qml": {
-    "layering": [
-      "cycle:InspectorCard"
     ]
   },
   "qml/components/views/Layouts/GridCanvas.qml": {

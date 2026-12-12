@@ -4,8 +4,8 @@ import QtQuick.Layouts
 import qs.config
 import qs.components.reusable
 
-// A titled section of a tool page's list: a header (the title, a count and,
-// at the end, `trailing` controls), one faint `hint` line, then its rows
+// A titled section of a tool page's list: a header (the title, a line across to the
+// count and, at the end, `trailing` controls), one faint `hint` line, then its rows
 // (children). `collapsible` makes the header a toggle: a click emits
 // `toggled` (also on Space, Return or Enter: it is a Tab stop) and never
 // writes `open`, so the page keeps its own state (and a binding on `open`
@@ -62,6 +62,11 @@ ColumnLayout {
         Layout.maximumWidth: Math.ceil(implicitWidth)
       }
 
+      StyledSeparator {
+        Layout.fillWidth: true
+        Layout.alignment: Qt.AlignVCenter
+      }
+
       StyledText {
         visible: root.count >= 0
         role: "caption"
@@ -69,13 +74,12 @@ ColumnLayout {
         text: String(root.count)
       }
 
-      Item {
-        Layout.fillWidth: true
-      }
-
+      // Only as wide as what's in it (a layout fills by default, which took
+      // half the header from the line)
       RowLayout {
         id: trailingRow
         visible: children.length > 0
+        Layout.fillWidth: false
         spacing: Widget.spacing
       }
     }

@@ -1,10 +1,12 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import qs.config
 import qs.components.forms
 
 // What the layouts editor edits (OverlayManager.editTarget), as its canvas
-// and inspector show it: PageTarget, MenuTarget, LockscreenTarget, GreeterTarget. See
-// GridCanvas for what each field draws.
+// and its sheets show it: PageTarget, MenuTarget and the screen layouts'
+// ScreenLayoutTarget (DesktopTarget, LockscreenTarget, GreeterTarget). See
+// GridCanvas and TargetSettings for what each field draws.
 QtObject {
   id: root
 
@@ -13,7 +15,6 @@ QtObject {
   // Its modules, or null when there's nothing to edit (a tool page)
   property var modules: null
   property string icon: "dashboard"
-  property string title: ""
   property string emptyText: ""
   // Drawn around the grid: an edge, a screen box in units and its size in
   // px, a band along the edge, other menus
@@ -36,9 +37,10 @@ QtObject {
   // fit line (GridCanvas), an outdated login screen's to its settings card,
   // the lock screen's under another locker to `Lockscreen.mode`
   property var fitLink: null
-  // Arrows under the canvas title moving it along its edge (an edge
-  // menu's): what they say ("" for no arrows), whether they run up and
-  // down, which way they can go, and what they and recentring do
+  // Arrows in the menu's settings under Placement (TargetSettings) moving it
+  // along its edge (an edge menu's): what they say ("" for no arrows),
+  // whether they run up and down, which way they can go, and what they and
+  // recentring do
   property string nudgeText: ""
   property bool nudgeVertical: false
   property bool canNudgeBack: false
@@ -54,9 +56,23 @@ QtObject {
   // The cells of a menu's lattice along its edge ({ from, to } in units
   // from the grid's origin; null for none): the canvas tints the rest
   property var latticeSpan: null
-  // Whether modules can be added (else `notEditableHint` in the inspector)
+  // Whether modules can be added (Add module; else the canvas's `emptyText` says why)
   property bool editable: false
-  property string notEditableHint: ""
+  // Show on screen: whether it is offered, why it can't run now ("" when it
+  // can), what it does and whether it shows now
+  property bool canPreview: false
+  property string previewHint: ""
+  // The Show on screen tool's tooltip while it can run and is off
+  property string previewTooltip: I18n.tr("Show on screen")
+  property bool previewing: false
+  // Why its settings (the ⚙) can't open now, "" when they can
+  property string settingsHint: ""
+  // The ⚙'s tooltip and its sheet's title
+  property string settingsTitle: I18n.tr("Page settings")
+
+  // Shows it on screen or hides it (a target that can: canPreview)
+  function togglePreviewing() {
+  }
 
   // The line under the Size row at `path` of a form
   // (SchemaPropertiesForm.fieldNote; TargetSettings takes this target for

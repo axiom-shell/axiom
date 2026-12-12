@@ -1,46 +1,140 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.config
+import qs.services.ui
 import qs.components.hosts.overlay
+import qs.components.views.base
 
 // The layouts editor's canvas layout: the modules being edited drawn on a
-// GridCanvas above the EditorInspector, filling this item (the layouts
-// detail's right column, beside TargetSettings); the drag layer covers all
-// of it. The two are `OverlayConfig.cardSpacing` apart.
+// GridCanvas filling this item (the layouts detail), unboxed (embedded): its
+// count, ⓘ and the entry's tools are the detail header's (Layouts.qml); two
+// fixed lines under it: the hint or the first thing blocking saving, then how
+// it fits (an edge menu's nudge and Grid offset are in its settings). The
+// selected module's settings, the entry's own settings and the module library
+// open in an InspectorSheet over it (one at a time,
+// OverlayManager.layoutsPage.inspector; InspectorHost holds the plumbing), the
+// canvas live under it, in one GridDragLayer so modules are carried from the
+// library onto it.
 GridDragLayer {
   id: root
 
   // The overlay page's card grid (BaseView.grid)
   required property OverlayGrid grid
+  // What's edited, how it's headed and what its sheets hold (EditTarget)
+  required property EditTarget target
 
-  // The canvas and the inspector, for the caller to fill in (what's
-  // edited and how it's headed: see GridCanvas, EditorInspector)
-  readonly property alias canvas: canvas
-  readonly property alias inspector: inspector
+  // The canvas's count and ⓘ, for the detail's header
+  readonly property alias canvasCount: canvas.count
+  readonly property alias canvasHelp: canvas.help
 
-  // The canvas and inspector's width (BaseView.editorWidth)
-  required property real mainWidth
-  readonly property real canvasHeight: Math.round((root.height - OverlayConfig.cardSpacing) * 0.6)
+  // What blocks saving, as IssueList's items: the canvas's status line and
+  // the settings sheet's "Can't save yet"
+  readonly property var _issues: OverlayManager.layoutsProblems.map(text => ({
+        "level": "error",
+        "text": text
+      }))
+  // The canvas takes the keys: for a host handing them back
+  function focusCanvas() {
+    canvas.takeFocus();
+  }
 
-  implicitWidth: root.mainWidth
+  // Escape closes an open sheet; with none open it goes on to the detail
+  Keys.onEscapePressed: event => inspectorHost.takeEscape(event)
+
+  editor: root.target.editor
 
   Item {
-    width: root.width
-    height: root.canvasHeight
+    anchors.fill: parent
 
     GridCanvas {
       id: canvas
       dragLayer: root
-      // Save and Discard are the detail's
+      embedded: true
+      // Save and Discard, undo and redo are the detail's
       showActions: false
+      // Two caption lines under the header, shown or not: the hint or the
+      // first issue, then the fit line; the canvas never moves
+      statusLines: 2
+      showUndo: false
+      showSettings: true
+      onSettingsRequested: index => {
+        OverlayManager.layoutsPage.openInspector("module");
+        inspectorHost.focusSheet();
+      }
+      modules: root.target.modules
+      icon: root.target.icon
+      emptyText: root.target.emptyText
+      edge: root.target.edge
+      screenBox: root.target.screenBox
+      screenSize: root.target.screenSize
+      reservedDepth: root.target.reservedDepth
+      reservedLabel: root.target.reservedLabel
+      ghosts: root.target.ghosts
+      fitText: root.target.fitText
+      fitWarning: root.target.fitWarning
+      fitLink: root.target.fitLink
+      latticeSpan: root.target.latticeSpan
+      issues: root._issues
     }
   }
 
-  EditorInspector {
-    id: inspector
-    y: root.canvasHeight + OverlayConfig.cardSpacing
-    width: root.width
-    height: root.height - root.canvasHeight - OverlayConfig.cardSpacing
-    dragLayer: root
+  // The selected module's settings
+  Component {
+    id: moduleBody
+
+    EditorInspector {
+      width: parent?.width ?? 0
+      dragLayer: root
+      moduleNote: root.target.moduleSizingNote
+    }
+  }
+
+  // The edited entry's own settings
+  Component {
+    id: targetBody
+
+    TargetSettings {
+      width: parent?.width ?? 0
+      view: (root.target as PageTarget)?.view ?? null
+      menu: (root.target as MenuTarget)?.menu ?? null
+      screenTarget: root.target as ScreenLayoutTarget
+      target: root.target
+      issues: root._issues
+    }
+  }
+
+  // The modules to add: carried onto the canvas, or clicked to add
+  Component {
+    id: libraryBody
+
+    ModuleLibrary {
+      width: parent?.width ?? 0
+      dragLayer: root
+      fitsContent: true
+    }
+  }
+
+  // The inspector sheet over the canvas (InspectorHost: key, Close, focus,
+  // Escape); the bodies above are its
+  InspectorHost {
+    id: inspectorHost
+    page: OverlayManager.layoutsPage
+    selectionTarget: "module"
+    hasSelection: root.editor.selected >= 0 || root.editor.group.length > 0
+    returnKeys: () => root.focusCanvas()
+    maxWidth: Style.columnTarget
+    bodies: Object.assign({
+      "module": moduleBody
+    }, root.target.settingsHint === "" ? {
+      "target": targetBody
+    } : {}, root.target.editable ? {
+      "library": libraryBody
+    } : {})
+    title: inspectorHost.key === "module" ? I18n.tr("Module settings") : inspectorHost.key === "target" ? root.target.settingsTitle : I18n.tr("Add module")
+    icon: inspectorHost.key === "library" ? "add" : "settings"
+    scrollKey: "Layouts/inspector/" + inspectorHost.key
+    // A module's: beside its tile (a group's: its primary one); the entry's settings and
+    // Add module: flush right at the top of the body, just under the detail's header
+    anchorRect: inspectorHost.key === "module" && root.editor.selected >= 0 ? canvas.mapToItem(root, canvas.tileRect(root.editor.selected)) : Qt.rect(root.width, 0, 0, 0)
   }
 }

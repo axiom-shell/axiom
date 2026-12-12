@@ -23,6 +23,8 @@ ListView {
   Component.onCompleted: Qt.callLater(root._settle)
 
   add: Transition {
+    id: addTrans
+
     enabled: root._animate
 
     ParallelAnimation {
@@ -36,8 +38,8 @@ ListView {
       // relative to where the row lands
       NumberAnimation {
         property: "y"
-        from: ViewTransition.destination.y + Style.enterOffset
-        to: ViewTransition.destination.y
+        from: addTrans.ViewTransition.destination.y + Style.enterOffset
+        to: addTrans.ViewTransition.destination.y
         duration: Appearance.animNormal
         easing.type: Appearance.easing
       }
