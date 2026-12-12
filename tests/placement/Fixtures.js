@@ -818,7 +818,7 @@ function pillTopDrawn() {
 // 0.55 of the screen's width (it prefers right, and has more room on its
 // left); the submenu (120 along, 150 deep, level with the parent's item 40 px
 // below its top) (b) opens right, joined at its start (the parent's bar
-// side), (c) its outer wall (about 1610) lies short of `p2` (2013) by more
+// side), (c) its outer wall (1622) lies short of `p2` (2013) by more
 // than the pill bar's merge, so its join runs straight; and a content 1130
 // deep (d) runs past the right of the screen (1460 + 1130) and fits on its left
 // (1173 - 1130). Its request is built from the parent's answer as the

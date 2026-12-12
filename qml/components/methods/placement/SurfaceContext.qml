@@ -5,10 +5,12 @@ import qs.components.methods.chrome
 
 // What a surface growing out of a screen edge touches, and every rule that
 // follows from it, for each kind of surface alike: bar popouts, edge popouts
-// (OSDs, floating edge menus, the attached launcher), docks and submenus.
+// (OSDs, floating edge menus, the attached launcher) and docks.
 // One answer per intersection, so if a corner fillets (or doesn't) for one
 // of them it does for all (tests/tst_SurfaceContext.qml). Pure: callers pass
 // the bars (BarEngine.model entries) and the shape metrics.
+// A submenu's rules are SubmenuPlace's; it takes its parent's shadow and
+// stretch bounds from here.
 //
 // EdgeAttach places the box along its edge; this decides what it's given:
 // which ends may join, which are walls, the room kept at each, whether it's

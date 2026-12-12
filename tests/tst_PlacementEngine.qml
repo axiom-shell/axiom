@@ -797,7 +797,7 @@ TestCase {
     }
   }
 
-  // The submenu's place is today's, for a parent on a pill, a merged parent on a pill bar (off the pill: no own extent, the border's stroke) and a left edge's parent.
+  // The submenu's place is today's, for a parent on a pill, one longer than the side (it stretches the parent's: bottom 100), a merged parent on a pill bar (off the pill: no own extent, the border's stroke) and a left edge's parent.
   // The literals were recorded at c6b6b106 (the submenu side, place and join code and AttachedSurface.footprint as SubPopout and EdgePlacement fed them), spec-6 A9: the host's path run in the parent's window px, the window's origin added back to its y numbers (its join numbers were fed in screen px along the edge)
   function test_submenu_place_is_today() {
     const input = Fixtures.submenuRightSolve();
@@ -805,9 +805,22 @@ TestCase {
     merged.request.parent.box.onPill = false;
     merged.request.parent.box.pill = null;
     merged.request.parent.box.stretch = null;
+    const longer = JSON.parse(JSON.stringify(input));
+    longer.request.content.length = 300;
     const edge = Fixtures.userBar4Solve();
     const left = root.submenuOf(edge, PlacementEngine.solve(edge), 40, {});
     const cases = {
+      "longer than the side": {
+        "input": longer,
+        "start": 38,
+        "end": 338,
+        "startFlush": false,
+        "endFlush": true,
+        "fillet": false,
+        "at": 1622,
+        "top": 0,
+        "bottom": 100
+      },
       "on a pill": {
         "input": input,
         "start": 38,
@@ -1166,7 +1179,7 @@ TestCase {
     compare(result.room.across, input.env.screen.width - edges.right.reserved - edges.right.menuZone - parent.x - parent.width);
   }
 
-  // A nested submenu's fixture (D32): its parent's submenu opens right, joined at its start, its box centre past 0.55 of the x span; its right has room for 200 deep and not for 1000, its left for 1000; its child, 120 long beside the parent's top, starts at 118, flush with the parent's end, read as a side-edge parent: the parent is joined at its start only, so the child's start is not free and its end is; 90 where neither is, D36's unknown-edge branch)
+  // A nested submenu's fixture (D32): its parent's submenu opens right, joined at its start, its box centre past 0.55 of the x span; its right has room for 200 deep and not for 1000, its left for 1000; its child, 120 long beside the parent's top, starts at 118, flush with the parent's end, read as a side-edge parent: the parent is joined at its start only, so the child's start is not free and its end is; 90 where neither is (D36's unknown-edge branch)
   function test_nested_submenu_fixture() {
     const input = Fixtures.nestedSubmenuSolve();
     const parent = input.request.parent;

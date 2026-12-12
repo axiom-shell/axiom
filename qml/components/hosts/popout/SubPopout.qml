@@ -14,8 +14,9 @@ import qs.components.reusable
 // content/<name>.qml as a bar popout does (the tray's submenus:
 // "parts/TraySubmenu"). A PopoutAnchor inside a submenu opens its content
 // in this same one, in place: there's no second level.
-// Attaches to the side of the parent popout's box (the one its placement
-// answers: right, or left where room is short) with the same
+// Attaches to the side of the parent popout's box its placement answers
+// (`placement.side`: by where the parent sits on the screen, the other side
+// where that one has no room) with the same
 // AttachedSurface shape as bar/edge popouts,
 // level with the item that opened it and slid out of the parent. Another
 // submenu of the same popout switches in place (SwitchStill).
@@ -260,7 +261,7 @@ Item {
       // Overlap the parent's side stroke with our attach-edge stroke, the
       // same way bar/edge popouts overlap the bar or border stroke
       // (backfill grows the window towards the parent, past the attach edge)
-      readonly property real attachX: outer.placement.side === "left" ? root.attachRect.x + Appearance.borderWidth + surface.backfill - implicitWidth : root.attachRect.x + root.attachRect.width - Appearance.borderWidth - surface.backfill
+      readonly property real attachX: outer.openToLeft ? root.attachRect.x + Appearance.borderWidth + surface.backfill - implicitWidth : root.attachRect.x + root.attachRect.width - Appearance.borderWidth - surface.backfill
 
       anchor {
         window: root.currentAnchor
@@ -283,12 +284,12 @@ Item {
 
       AttachedSurface {
         id: surface
-        x: outer.placement.side === "left" ? submenuPopup.width - width : 0
+        x: outer.openToLeft ? submenuPopup.width - width : 0
         y: root.shownBoxStart - surface.startMargin - root.attachRect.y - submenuPopup.windowFrom + submenuPopup.roomTop
         width: implicitWidth
         height: implicitHeight
 
-        edge: outer.placement.side === "left" ? ScreenEdge.Right : ScreenEdge.Left
+        edge: outer.openToLeft ? ScreenEdge.Right : ScreenEdge.Left
         castShadow: true
         // The blur window draws its fill (BlurManager), from
         // where the parent's window is on screen
@@ -321,7 +322,7 @@ Item {
             return null;
           const sw = Appearance.borderWidth;
           const band = ChromeEngine.strokeHoleAcross({
-            "near": outer.placement.side === "left" ? root.attachRect.x : root.attachRect.x + root.attachRect.width - sw,
+            "near": outer.openToLeft ? root.attachRect.x : root.attachRect.x + root.attachRect.width - sw,
             "strokeWidth": sw
           });
           return Qt.rect(band.near, surface.inParentY + surface.coverStart, band.far - band.near, surface.coverEnd - surface.coverStart);
@@ -334,7 +335,7 @@ Item {
         // joins that its end covers there (x in the parent's window): its
         // fill runs along it to the join's fillet (joinCover), from the
         // parent's side stroke
-        readonly property var joinSpan: submenuPopup.visible && (surface.startJoined || surface.endJoined) ? (outer.placement.side === "left" ? {
+        readonly property var joinSpan: submenuPopup.visible && (surface.startJoined || surface.endJoined) ? (outer.openToLeft ? {
             "start": surface.inParentX + surface.width - surface.joinCover,
             "end": surface.inParentX + surface.width
           } : {
@@ -366,7 +367,9 @@ Item {
         // At the parent's bar side, on the stroke it grows from
         startJoined: root.place.startJoined
         endJoined: root.place.endJoined
-        straightJoins: (outer.placement.parentPlacement?.asParent?.box?.straight ?? false) || !(outer.placement.join?.fillet ?? false)
+        // At its bar side the engine's ends say whether the join runs
+        // straight (fillet 0, SubmenuPlace)
+        straightJoins: outer.placement.startFillet === 0 || outer.placement.endFillet === 0
         // The parent's side stroke leaves an anti-aliased fringe on its
         // inner side: cover it (see AttachedSurface.backfill)
         backfill: 1
