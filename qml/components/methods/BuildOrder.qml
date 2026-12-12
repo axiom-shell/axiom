@@ -2,8 +2,9 @@ pragma Singleton
 import QtQuick
 
 // The order BuildQueueManager builds in: queued order, those whose owner is
-// visible before the hidden ones. An entry whose holder (the nearest ancestor of its owner with a `buildHeld`, an overlay
-// page) is holding waits, wherever it is in the queue.
+// visible before the hidden ones. An entry whose holder (the nearest
+// ancestor of its owner with a `buildHeld`, an overlay page) is holding
+// waits, wherever it is in the queue.
 QtObject {
   id: root
 

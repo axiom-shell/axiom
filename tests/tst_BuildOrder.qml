@@ -20,13 +20,9 @@ TestCase {
     return queue.map(entry => entry.label);
   }
 
-  function queued(entries) {
-    return entries.slice();
-  }
-
   // The visible owner's job goes first, else the head
   function test_next_prefers_visible() {
-    const queue = queued([
+    const queue = [
       {
         "label": "hidden",
         "owner": {
@@ -39,7 +35,7 @@ TestCase {
           "visible": true
         }
       }
-    ]);
+    ];
     compare(BuildOrder.next(queue).label, "shown");
     compare(BuildOrder.next([queue[0]]).label, "hidden");
   }
@@ -49,7 +45,7 @@ TestCase {
     const held = {
       "buildHeld": true
     };
-    const queue = queued([
+    const queue = [
       {
         "label": "held",
         "holder": held
@@ -63,7 +59,7 @@ TestCase {
       {
         "label": "none"
       }
-    ]);
+    ];
     compare(BuildOrder.next(queue).label, "free");
     held.buildHeld = false;
     compare(BuildOrder.next(queue).label, "held");
@@ -74,7 +70,7 @@ TestCase {
     const held = {
       "buildHeld": true
     };
-    const queue = queued([
+    const queue = [
       {
         "label": "a",
         "holder": held
@@ -83,7 +79,7 @@ TestCase {
         "label": "b",
         "holder": held
       }
-    ]);
+    ];
     compare(BuildOrder.next(queue), null);
     compare(BuildOrder.next([]), null);
   }
@@ -93,7 +89,7 @@ TestCase {
     const held = {
       "buildHeld": true
     };
-    const queue = queued([
+    const queue = [
       {
         "label": "a",
         "holder": held
@@ -107,7 +103,7 @@ TestCase {
           "buildHeld": false
         }
       }
-    ]);
+    ];
     compare(BuildOrder.runnable(queue), 2);
     compare(BuildOrder.runnable([]), 0);
     held.buildHeld = false;

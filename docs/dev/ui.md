@@ -121,6 +121,7 @@ Three units for a size: control sizes from `Widget` (`Widget.px(n)`), text measu
 
 ## Engines and patterns
 ### Settings page
+- The page is an entry page (`EntryPage`, `views/base/`): a home (`SettingsHome`) of category tiles (each with its `x-categories[].summary` values, changed count and unsaved dot) and Tools link tiles (`x-tools`, leaving the page), and a detail (`SettingsDetail`) holding `SettingsContent`, built only once a tile opens it, with the search, the jump strip, the Changed from default chip and the switcher in its toolbar and header. Its state is `SettingsManager.page`; search and `openSetting` land in the detail.
 - `methods/SchemaLayout` turns the schema into categories → groups → rows; only the settings page builds its own rows. Flat objects (array items, widget and module options, a bar's fields) render through `forms/SchemaPropertiesForm`.
 - The cards are built from the schema, the category and the search only. What a card's showing depends on config (`x-showIf`) reaches the page as strings (`SettingsManager.categories`, `SettingsContent._shownKey`), so they notify only when the answer changes: a new array on every edit rebuilds every card, flashing the page.
 - Each card streams in (`StreamedLoader`, `always`), so a category shows at once; the columns settle once no card height has changed for 150 ms (`SettledColumns`), so folding one card never moves cards across columns.

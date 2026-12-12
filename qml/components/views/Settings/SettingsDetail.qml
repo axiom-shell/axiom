@@ -105,7 +105,6 @@ EntryDetail {
     id: body
     Layout.fillWidth: true
     detail: root
-    categories: SettingsManager.categories
     category: root.category
   }
 }

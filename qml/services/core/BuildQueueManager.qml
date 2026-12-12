@@ -7,7 +7,8 @@ import qs.components.methods
 // run a few per 16 ms step, within a 12 ms budget (at least one a step,
 // however long it takes), so showing a page never waits on all of it.
 // Jobs run in the order queued, those whose owner is visible first (the
-// page shown before its neighbours). A job that alone takes over a frame is logged (`--debug`), naming its label.
+// page shown before its neighbours). A job that alone takes over a frame is
+// logged (`--debug`), naming its label.
 // Jobs of an owner on an overlay page that isn't current, or while the
 // overlay is closed, wait (BuildOrder.holderOf: the page's `buildHeld`).
 QtObject {

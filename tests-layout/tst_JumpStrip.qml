@@ -117,4 +117,41 @@ TestCase {
     const left = found[3].mapToItem(strip.contentItem, 0, 0).x;
     tryVerify(() => left >= strip.contentX && left + found[3].width <= strip.contentX + strip.width);
   }
+
+  // A strip whose width shrinks keeps the focused button in view
+  function test_narrowing_keeps_the_focused_button_in_view() {
+    harness.configure({});
+    const strip = createTemporaryObject(stripComp, root, {
+      "items": [
+        {
+          "id": "a",
+          "label": "Alpha"
+        },
+        {
+          "id": "b",
+          "label": "Beta"
+        },
+        {
+          "id": "c",
+          "label": "Gamma"
+        },
+        {
+          "id": "d",
+          "label": "Delta"
+        }
+      ]
+    });
+    waitForRendering(strip);
+    const found = buttons(strip);
+    compare(found.length, 4);
+    strip.width = strip.contentWidth;
+    const stops = found.map(button => harness.findAll(button, it => it.activeFocusOnTab)[0]);
+    for (let i = 0; i < 4; i++)
+      keyClick(Qt.Key_Tab);
+    verify(stops[3].activeFocus, "the fourth Tab stop is the last button");
+    compare(strip.contentX, 0);
+    strip.width = found[0].width;
+    const left = found[3].mapToItem(strip.contentItem, 0, 0).x;
+    tryVerify(() => left >= strip.contentX && left + found[3].width <= strip.contentX + strip.width);
+  }
 }

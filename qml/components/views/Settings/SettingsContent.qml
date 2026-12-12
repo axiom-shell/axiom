@@ -40,8 +40,7 @@ ColumnLayout {
 
   // The detail this is the body of, scrolled to a card or row on a jump
   required property EntryDetail detail
-  required property var categories
-  // The selected entry of `categories`
+  // The selected entry of `SettingsManager.categories`
   required property var category
 
   readonly property var schema: ConfigManager.configSchema
@@ -127,7 +126,7 @@ ColumnLayout {
   readonly property var _searchIndex: {
     if (!root.listing)
       return [];
-    const groups = [].concat(...root.categories.map(category => SchemaLayout.categoryGroups(root.schema, category).filter(group => group.kind !== "card").map(group => Object.assign({}, group, {
+    const groups = [].concat(...SettingsManager.categories.map(category => SchemaLayout.categoryGroups(root.schema, category).filter(group => group.kind !== "card").map(group => Object.assign({}, group, {
           "category": category.name,
           "categoryIcon": category.icon
         }))));
@@ -246,7 +245,7 @@ ColumnLayout {
 
   // The category's place in the switcher's order (-1 while searching): a new
   // one slides in from the side it was picked from
-  readonly property int _pageIndex: root.listing ? -1 : root.categories.indexOf(root.category)
+  readonly property int _pageIndex: root.listing ? -1 : SettingsManager.categories.indexOf(root.category)
   property int _lastPageIndex: -1
 
   on_PageIndexChanged: {

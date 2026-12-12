@@ -11,7 +11,8 @@ import qs.config
 // click or Escape in a user shrinks it, `closed` fires and it is hidden. Its
 // children sit at the grown box's place whatever the box's, at the grown
 // size, so they lay out once and the box only reveals them. The keyboard
-// goes to the frame on open (or to `focusHolder`) and back to where it was on collapse().
+// goes to the frame on open (or to `focusHolder`) and back to where it was on
+// collapse().
 Item {
   id: root
 

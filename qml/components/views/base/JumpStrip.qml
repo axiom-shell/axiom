@@ -52,6 +52,8 @@ Flickable {
     });
   }
   on_FocusedButtonChanged: Qt.callLater(root._reveal)
+  onWidthChanged: Qt.callLater(root._reveal)
+  onContentWidthChanged: Qt.callLater(root._reveal)
 
   RowLayout {
     id: row

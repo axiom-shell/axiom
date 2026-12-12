@@ -124,7 +124,7 @@ Loader {
         "": I18n.tr(fieldSchema["x-emptyLabel"] ?? "The first calendar")
       });
     // Schema labels are English, translated like titles (SchemaLayout.optionLabels)
-    const out = SchemaLayout.optionLabels(fieldSchema, text => I18n.tr(text));
+    const out = SchemaLayout.optionLabels(fieldSchema, (text, ...args) => I18n.tr(text, ...args));
     // A color without Auto marks its default, listed first
     if (root.isColor && !fieldSchema["x-emptyLabel"] && fieldSchema.default)
       out[fieldSchema.default] = I18n.tr("{0} (default)", fieldSchema.default);

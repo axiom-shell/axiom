@@ -20,7 +20,9 @@ import qs.components.methods
 // to a host that moves between tiles itself (ChoiceTiles, which sets `ringed`
 // on the tile its keys are on; `pressed` shows it pressed for a host's own press area over it). `marked` puts an UnsavedDot after the title
 // (unsaved edits); `dimmed` greys the content like a disabled tile does and
-// still takes clicks (an entry that does nothing yet). `outward` puts an arrow_outward icon after a card's title and tag (a card that follows a link off the page); the preview look draws nothing for it.
+// still takes clicks (an entry that does nothing yet). `outward` puts an
+// arrow_outward icon after a card's title and tag (a card that follows a link
+// off the page); the preview look draws nothing for it.
 Surface {
   id: root
 
