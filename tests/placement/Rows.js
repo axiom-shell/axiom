@@ -2223,5 +2223,50 @@ var rows = [
         }
       }
     }
+  },
+  {
+    "id": "PL-46",
+    "why": "a submenu too wide for its preferred side takes the other when that has room (the right runs past the screen, the left fits)",
+    "call": "solve",
+    "fixture": "submenuRight",
+    "with": {
+      "request": {
+        "content": {
+          "depth": 1130
+        }
+      }
+    },
+    "expect": {
+      "side": "left",
+      "rules": {
+        "side": "sideByRoom"
+      }
+    }
+  },
+  {
+    "id": "PL-55",
+    "why": "a submenu's join on its parent's bar is drawn once it is out and its parent is: its own progress draws its pill reach, its parent's (above 0) lets its join be drawn",
+    "call": "drawn",
+    "fixture": "submenuRightDrawn",
+    "expect": {
+      "contacts": {
+        "$count": 1
+      }
+    }
+  },
+  {
+    "id": "PL-100",
+    "why": "a submenu whose outer wall lies short of the next pill by more than the merge runs straight up into the stroke and squares the parent's pill stretch at the wall",
+    "call": "solve",
+    "fixture": "submenuRight",
+    "expect": {
+      "join": {
+        "fillet": false,
+        "at": 1622,
+        "stretch": {
+          "endSquare": true
+        }
+      }
+    }
   }
 ];

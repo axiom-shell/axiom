@@ -85,10 +85,7 @@
       "layout:ternary#2",
       "sides:lines",
       "sides:ternary",
-      "sides:ternary#2",
-      "submenuJoin:ternary",
-      "submenuPlace:ternary",
-      "submenuPlace:ternary#2"
+      "sides:ternary#2"
     ]
   },
   "qml/components/surfaces/bar/BarContainer.qml": {

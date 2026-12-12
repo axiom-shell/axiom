@@ -617,35 +617,61 @@ TestCase {
       paths.push("slideEdge");
     if (free)
       paths.push("frameLine", "frame");
+    if (request.surface !== "submenu")
+      paths.push("side", "join", "parentStretch");
+    else
+      paths.push("attach.mode", "window", "frameLine", "frame");
+    if (request.surface === "submenu" && !request.content)
+      paths.push("join", "parentStretch");
     return paths;
+  }
+
+  // Every path of `solve`'s api is answered for `request` over `scene` (a
+  // submenu's `parent` rides in its request), null exactly where the spec
+  // lets it be; each decided object carries its rule. Returns the misses
+  function pathMisses(scene, asked, tag) {
+    const bad = [];
+    const result = root.solve(scene, asked);
+    const nulls = root.nullPathsOf(asked, result);
+    for (const path of Object.keys(PlacementEngine.api.solve.out)) {
+      const value = Utils.valueAt(result, path.split("."));
+      if (value === undefined || (value === null) !== nulls.includes(path))
+        bad.push(`${tag}: ${path} is ${JSON.stringify(value)}`);
+    }
+    const decided = [result.attach, result.ends.start, result.ends.end, result.room, result.reach, result.window].concat(result.slots ? Object.values(result.slots) : []).filter(object => object !== null);
+    for (const object of decided)
+      if (!object.rule)
+        bad.push(`${tag}: ${JSON.stringify(object)} has no rule`);
+    if (Object.keys(result.rules).sort().join() !== "box,ends,side,slide" || (asked.content === null && result.rules.box !== null))
+      bad.push(`${tag}: rules ${JSON.stringify(result.rules)}`);
+    return bad;
   }
 
   // Every path of `solve`'s api is answered, null exactly where the spec
   // lets it be; each decided object carries its rule
   function test_every_path_answered() {
-    const bad = [];
-    const paths = Object.keys(PlacementEngine.api.solve.out);
+    let bad = [];
     for (const scene of root.scenes)
       for (const request of root.requestsOf(scene))
-        for (const content of [scene.content, null]) {
-          const asked = Object.assign({}, request, {
+        for (const content of [scene.content, null])
+          bad = bad.concat(root.pathMisses(scene, Object.assign({}, request, {
             "content": content
-          });
-          const result = root.solve(scene, asked);
-          const nulls = root.nullPathsOf(asked, result);
-          const tag = root.tagOf(scene, asked) + (content ? "" : "/no content");
-          for (const path of paths) {
-            const value = Utils.valueAt(result, path.split("."));
-            if (value === undefined || (value === null) !== nulls.includes(path))
-              bad.push(`${tag}: ${path} is ${JSON.stringify(value)}`);
-          }
-          const decided = [result.attach, result.ends.start, result.ends.end, result.room, result.reach, result.window].concat(result.slots ? Object.values(result.slots) : []).filter(object => object !== null);
-          for (const object of decided)
-            if (!object.rule)
-              bad.push(`${tag}: ${JSON.stringify(object)} has no rule`);
-          if (Object.keys(result.rules).sort().join() !== "box,ends,slide" || (content === null && result.rules.box !== null))
-            bad.push(`${tag}: rules ${JSON.stringify(result.rules)}`);
-        }
+          }), root.tagOf(scene, request) + (content ? "" : "/no content")));
+    root.verifyNone(bad);
+  }
+
+  // The same for a submenu of a bar popout on a pill bar (`submenuRight`), with content and without
+  function test_submenu_paths_answered() {
+    const input = Fixtures.submenuRight();
+    const scene = {
+      "model": input.model,
+      "input": input
+    };
+    let bad = [];
+    for (const content of [input.request.content, null])
+      bad = bad.concat(root.pathMisses(scene, Object.assign({}, input.request, {
+        "content": content
+      }), "submenuRight" + (content ? "" : "/no content")));
     root.verifyNone(bad);
   }
 
