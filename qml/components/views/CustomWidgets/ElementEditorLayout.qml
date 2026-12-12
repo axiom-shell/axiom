@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import qs.config
 import qs.services.core
 import qs.services.apps
-import qs.services.ui
 import qs.components.methods
 import qs.components.reusable
 import qs.components.forms
@@ -20,7 +19,7 @@ import qs.components.views.base
 // what the host floats over its top-right corner is `cornerContent`. The
 // selected element's settings, the module's own and the element library open
 // in an InspectorSheet over it (one target at a time,
-// CustomWidgetsManager.page.inspector), docked at its right while pinned.
+// CustomWidgetsManager.page.inspector), the canvas live under it.
 GridDragLayer {
   id: root
 
@@ -42,16 +41,16 @@ GridDragLayer {
   property Component cornerContent: null
 
   // What the inspector sheet shows ("" none): the open target, unless it is
-  // an element's with nothing selected; else, while pinned, the selected
-  // element, or the library with nothing selected
-  readonly property string _inspectorTarget: {
-    const key = CustomWidgetsManager.page.inspector;
-    if (key !== "" && !(key === "element" && root.editor.selected < 0))
-      return key;
-    if (!EditsManager.inspectorPinned)
-      return "";
-    return root.editor.selected >= 0 ? "element" : "library";
-  }
+  // an element's with nothing selected
+  readonly property string _inspectorTarget: CustomWidgetsManager.page.inspector === "element" && root.editor.selected < 0 ? "" : CustomWidgetsManager.page.inspector
+
+  // The sheet's width by what it holds: two columns of the cards
+  // (FlowColumns.widthFor), the sheet's padding either side and its body's
+  // scroll lane, up to 0.6 of the page (tests/tst_FlowColumns.qml restates
+  // this at the overlay's widths), for an element with more than one card
+  // (CustomWidgetData.cardsOf, which ElementInspector's cards read too); else
+  // one column
+  readonly property real _sheetWidth: root._inspectorTarget === "element" && CustomWidgetData.cardsOf(CustomWidgetsConfig.elementKind(CustomWidgetsManager.editor.element?.type ?? "")).length > 1 ? Math.min(FlowColumns.widthFor(2, Style.columnTarget, Style.columnMin, Style.cardGap) + Widget.padding * 2 + Widget.px(12), Math.round(root.width * 0.6)) : Style.columnTarget
 
   // What the lock screen does to the selected definition, while it is offered
   // there ("" when it holds nothing affected): CustomWidgetData.lockIssues
@@ -115,10 +114,9 @@ GridDragLayer {
     return targets;
   }
 
-  // Escape closes an open inspector while its sheet shows Close; otherwise
-  // (none open, or a pinned column with no Close) it goes on to the detail
+  // Escape closes an open inspector; with none open it goes on to the detail
   Keys.onEscapePressed: event => {
-    if (CustomWidgetsManager.page.inspector !== "" && ((inspectorLoader.item as InspectorSheet)?.closable ?? true)) {
+    if (CustomWidgetsManager.page.inspector !== "") {
       root._closeInspector();
     } else {
       event.accepted = false;
@@ -225,17 +223,13 @@ GridDragLayer {
     }
   }
 
-  // A selection: nothing selected drops an element's key; pinned, a selected
-  // element replaces an open Add element or Module settings. It never gives
+  // A selection: nothing selected drops an element's key. It never gives
   // the sheet the keys (the canvas keeps its arrows, Delete and Escape)
   Connections {
     target: root.editor
 
     function onSelectedChanged() {
-      const key = CustomWidgetsManager.page.inspector;
       root._dropStaleInspector();
-      if (root.editor.selected >= 0 && EditsManager.inspectorPinned && (key === "module" || key === "library"))
-        CustomWidgetsManager.page.closeInspector();
     }
   }
 
@@ -301,79 +295,64 @@ GridDragLayer {
     }
   }
 
-  RowLayout {
+  // GridCanvas anchors itself to what holds it
+  Item {
+    id: canvasHolder
     anchors.fill: parent
-    spacing: Widget.spacing * 3
 
-    // GridCanvas anchors itself to what holds it
-    Item {
-      id: canvasHolder
-      Layout.fillWidth: true
-      Layout.fillHeight: true
-
-      GridCanvas {
-        id: canvas
-        dragLayer: root
-        modules: root.editable ? root.elements : null
-        underlay: root.underlay
-        tileContent: elementTile
-        showActions: false
-        contextKeepsGroup: true
-        showUndo: false
-        showMargins: false
-        showSettings: true
-        onSettingsRequested: index => {
-          CustomWidgetsManager.page.openInspector("element");
-          root.focusInspector();
-        }
-        onTileContext: (index, tile, x, y) => {
-          elementMenu.source = index;
-          elementMenu.others = CustomWidgetsManager.editor.elements.group.filter(i => i !== index);
-          elementMenu.openAt(tile, x, y);
-        }
-        title: I18n.tr("Module")
-        icon: "widgets"
-        emptyText: I18n.tr("Press Add element to put elements here: the module's box fits them.")
-        emptyHint: root.nothingDrawn ? I18n.tr("No screen for this sample: the base elements are empty, so pick a screen to design it.") : I18n.tr("An empty module: press Add element, then drag an element here or click it to add it where there's room.")
-
-        // Module settings, then Add element, at the row's right end
-        tools: [
-          FlatIconButton {
-            id: moduleSettingsButton
-            iconText: "settings"
-            tooltipText: I18n.tr("Module settings")
-            Layout.minimumWidth: moduleSettingsButton.implicitWidth
-            onClicked: CustomWidgetsManager.page.openInspector("module")
-          },
-          StyledTextButton {
-            id: addElementButton
-            iconText: "add"
-            text: I18n.tr("Add element")
-            onClicked: CustomWidgetsManager.page.openInspector("library")
-          }
-        ]
-
-        // Floats over the well, so it moves left with the canvas when the column is pinned
-        Loader {
-          id: cornerLoader
-          anchors.fill: parent
-          z: 2
-          active: root.cornerContent !== null
-          sourceComponent: root.cornerContent
-        }
+    GridCanvas {
+      id: canvas
+      dragLayer: root
+      modules: root.editable ? root.elements : null
+      underlay: root.underlay
+      tileContent: elementTile
+      showActions: false
+      contextKeepsGroup: true
+      showUndo: false
+      showMargins: false
+      showSettings: true
+      statusLines: 2
+      onSettingsRequested: index => {
+        CustomWidgetsManager.page.openInspector("element");
+        root.focusInspector();
       }
-    }
+      onTileContext: (index, tile, x, y) => {
+        elementMenu.source = index;
+        elementMenu.others = CustomWidgetsManager.editor.elements.group.filter(i => i !== index);
+        elementMenu.openAt(tile, x, y);
+      }
+      title: I18n.tr("Module")
+      icon: "widgets"
+      emptyText: I18n.tr("Press Add element to put elements here: the module's box fits them.")
+      emptyHint: root.nothingDrawn ? I18n.tr("No screen for this sample: the base elements are empty, so pick a screen to design it.") : I18n.tr("An empty module: press Add element, then drag an element here or click it to add it where there's room.")
 
-    // The docked column's room, reserved whatever is selected while pinned, so
-    // a selection never resizes the canvas
-    Item {
-      id: inspectorSlot
-      visible: EditsManager.inspectorPinned
-      // Two columns of the cards (FlowColumns.widthFor), the sheet's padding either side
-      // and its body's scroll lane, up to 0.6 of the page (tests/tst_FlowColumns.qml
-      // restates this at the overlay's widths)
-      Layout.preferredWidth: Math.min(FlowColumns.widthFor(2, Style.columnTarget, Style.columnMin, Style.cardGap) + Widget.padding * 2 + Widget.px(12), Math.round(root.width * 0.6))
-      Layout.fillHeight: true
+      // Module settings, then Add element, at the row's right end
+      tools: [
+        FlatIconButton {
+          id: moduleSettingsButton
+          iconText: "settings"
+          size: Widget.height
+          tooltipText: I18n.tr("Module settings")
+          Layout.minimumWidth: moduleSettingsButton.implicitWidth
+          onClicked: CustomWidgetsManager.page.openInspector("module")
+        },
+        StyledTextButton {
+          id: addElementButton
+          iconText: "add"
+          text: I18n.tr("Add element")
+          implicitHeight: Widget.height
+          onClicked: CustomWidgetsManager.page.openInspector("library")
+        }
+      ]
+
+      // Floats over the well
+      Loader {
+        id: cornerLoader
+        anchors.fill: parent
+        z: 2
+        active: root.cornerContent !== null
+        sourceComponent: root.cornerContent
+      }
     }
   }
 
@@ -388,19 +367,12 @@ GridDragLayer {
     label: "module inspector"
 
     sourceComponent: InspectorSheet {
-      pinned: EditsManager.inspectorPinned
-      maxWidth: inspectorSlot.Layout.preferredWidth
-      dockedWidth: inspectorSlot.Layout.preferredWidth
+      maxWidth: root._sheetWidth
       title: root._inspectorTarget === "element" ? I18n.tr("Element settings") : root._inspectorTarget === "module" ? I18n.tr("Module settings") : I18n.tr("Add element")
       icon: root._inspectorTarget === "element" ? (CustomWidgetsConfig.elementKind(CustomWidgetsManager.editor.element?.type ?? "")?.icon ?? "widgets") : root._inspectorTarget === "module" ? "settings" : "add"
       scrollKey: "CustomWidgets/inspector/" + root._inspectorTarget
-      // Close goes back to the element or the library only over Add element or
-      // Module settings while pinned: the column otherwise holds what it
-      // shows, and Unpin takes it away
-      closable: !EditsManager.inspectorPinned || CustomWidgetsManager.page.inspector === "module" || CustomWidgetsManager.page.inspector === "library"
       // Add element and Module settings: flush right, just under the row's tools
       anchorRect: root._inspectorTarget === "element" ? canvas.mapToItem(root, canvas.tileRect(root.editor.selected)) : Qt.rect(root.width, addElementButton.mapToItem(root, 0, addElementButton.height).y + Widget.spacing, 0, 0)
-      onPinRequested: pinned => EditsManager.setInspectorPinned(pinned)
       onCloseRequested: root._closeInspector()
 
       KeyedLoader {

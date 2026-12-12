@@ -2094,54 +2094,6 @@ TestCase {
     compare(CustomWidgetData.viewKey(null, 0), "", "no module");
   }
 
-  function test_keep_sample() {
-    const limits = {
-      "entries": 2,
-      "bytes": 100
-    };
-    const samples = {
-      "a": {
-        "x": 1
-      }
-    };
-    const kept = CustomWidgetData.keepSample(samples, "b", {
-      "y": 2
-    }, limits);
-    compare(kept.refused, "", "kept");
-    compare(Object.keys(kept.samples).join(), "a,b", "added");
-    compare(Object.keys(samples).join(), "a", "the argument is not changed");
-    const replaced = CustomWidgetData.keepSample(kept.samples, "a", {
-      "x": 9
-    }, limits);
-    compare(replaced.refused, "", "an existing key is replaced at the cap");
-    compare(replaced.samples.a.x, 9, "its new value");
-    const full = CustomWidgetData.keepSample(kept.samples, "c", {}, limits);
-    compare(full.refused, "count", "a third key is refused");
-    compare(Object.keys(full.samples).join(), "a,b", "the map is as it was");
-    const big = CustomWidgetData.keepSample({}, "a", {
-      "text": "x".repeat(200)
-    }, limits);
-    compare(big.refused, "size", "too big");
-    compare(Object.keys(big.samples).length, 0, "nothing kept");
-    compare(CustomWidgetData.keepSample(undefined, "", {}, limits).refused, "", "no map yet");
-    const cjk = n => ({
-          "text": "語".repeat(n)
-        });
-    compare(CustomWidgetData.keepSample({}, "a", cjk(30000), {
-      "bytes": 65536
-    }).refused, "size", "30000 CJK characters are over 64 KB of UTF-8");
-    compare(CustomWidgetData.keepSample({}, "a", cjk(20000), {
-      "bytes": 65536
-    }).refused, "", "20000 fit");
-  }
-
-  function test_utf8_length() {
-    compare(CustomWidgetData.utf8Length("a"), 1);
-    compare(CustomWidgetData.utf8Length("é"), 2);
-    compare(CustomWidgetData.utf8Length("語"), 3);
-    compare(CustomWidgetData.utf8Length("😀"), 4);
-  }
-
   function test_sample_for_view() {
     const module = {
       "views": [
@@ -2164,13 +2116,7 @@ TestCase {
       ]
     };
     const def = {
-      "module": module,
-      "samples": {
-        "front": {
-          "state": "front",
-          "saved": true
-        }
-      }
+      "module": module
     };
     const live = _fields({
       "state": "back",
@@ -2178,11 +2124,6 @@ TestCase {
     });
     compare(CustomWidgetData.sampleForView(def, 0, {
       "front": {
-        "seen": true
-      }
-    }, live).saved, true, "saved wins over seen and live");
-    compare(CustomWidgetData.sampleForView(def, 1, {
-      "back": {
         "seen": true
       }
     }, live).seen, true, "seen over live");
@@ -2196,14 +2137,6 @@ TestCase {
     compare(CustomWidgetData.sampleForView({
       "module": module
     }, 0, {}, null), null, "no live fields");
-    compare(CustomWidgetData.sampleForView({
-      "module": module,
-      "samples": {
-        "": {
-          "kept": 1
-        }
-      }
-    }, -1, {}, null).kept, 1, "the empty key is no screen");
   }
 
   function test_move_item() {
@@ -2377,18 +2310,12 @@ TestCase {
     const def = {
       "id": "x",
       "name": "X",
-      "command": "x.sh",
-      "samples": {
-        "": {
-          "text": "1"
-        }
-      }
+      "command": "x.sh"
     };
     const text = CustomWidgetData.exportOf(def);
     const wrapped = JSON.parse(text);
     compare(wrapped.axiomCustomWidget, 1, "versioned");
     compare("id" in wrapped.definition, false, "no id");
-    compare(wrapped.definition.samples, def.samples, "samples travel");
     compare(def.id, "x", "the definition is not changed");
     const back = CustomWidgetData.fromExport(text);
     compare(back.error, "");
@@ -2501,50 +2428,30 @@ TestCase {
     compare(CustomWidgetData.freeName("cpu", ["cpu 2"]), "cpu", "a gap elsewhere is no clash");
   }
 
-  function test_sample_source() {
-    const module = {
-      "views": [
-        {
-          "id": "a",
-          "when": {
-            "key": "state",
-            "test": "is",
-            "values": ["playing"]
-          }
-        },
-        {
-          "id": "e",
-          "when": {
-            "key": "error",
-            "test": "set"
-          }
-        }
-      ]
-    };
-    const def = {
-      "module": module,
-      "samples": {
-        "a": {
-          "state": "playing"
-        }
-      }
-    };
-    compare(CustomWidgetData.sampleSource(def, 0, {}, null), "saved");
-    compare(CustomWidgetData.sampleSource(def, 1, {
-      "e": {
-        "error": "x"
-      }
-    }, null), "live", "seen is live");
-    compare(CustomWidgetData.sampleSource(def, 1, {}, null), "none");
-    compare(CustomWidgetData.sampleSource(def, -1, {}, null), "none");
-  }
-
   function test_fit_zoom() {
     compare(CustomWidgetData.fitZoom([4, 4], 100, 10000, 10000), 1, "never past full size");
     verify(CustomWidgetData.fitZoom([4, 4], 100, 50, 10000) < 1, "narrow: smaller");
     verify(CustomWidgetData.fitZoom([4, 4], 100, 10000, 50) < 1, "short: smaller");
     compare(CustomWidgetData.fitZoom([4, 4], 100, 0, 0), 0.05, "at least 0.05");
     verify(CustomWidgetData.fitZoom([8, 2], 100, 150, 400) < CustomWidgetData.fitZoom([2, 2], 100, 150, 400), "a wider module is drawn smaller");
+  }
+
+  function test_cards_of() {
+    compare(CustomWidgetData.cardsOf({
+      "slots": ["text"],
+      "actions": ["click"],
+      "colors": [
+        {}
+      ],
+      "lookOrder": ["size"]
+    }), ["general", "shows", "runs", "colors", "look"], "every part");
+    compare(CustomWidgetData.cardsOf({
+      "slots": [],
+      "actions": [],
+      "colors": [],
+      "lookOrder": []
+    }), ["general"], "none");
+    compare(CustomWidgetData.cardsOf(null), ["general"], "no kind");
   }
 
   function test_lock_issues() {

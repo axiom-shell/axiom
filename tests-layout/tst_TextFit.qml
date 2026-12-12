@@ -76,6 +76,25 @@ TestCase {
   }
 
   Component {
+    id: zeroMetricsComp
+
+    TextMetrics {
+      text: "0"
+      font.family: Appearance.fontFamily
+      font.pixelSize: Style.typeHeadline
+    }
+  }
+
+  Component {
+    id: captionMetricsComp
+
+    FontMetrics {
+      font.family: Appearance.fontFamily
+      font.pixelSize: Style.typeCaption
+    }
+  }
+
+  Component {
     id: cardHeaderComp
 
     CardHeader {}
@@ -759,6 +778,29 @@ TestCase {
     compare(title.truncated, false, "title whole where the buttons fit");
   }
 
+  // The count and the ? sit centred on the title's capitals (the band a
+  // figure fills), not on the row's middle
+  function test_card_header_count_and_help_sit_on_the_titles_capitals() {
+    harness.configure({});
+    failOnWarning(/Binding loop/);
+    const header = createTemporaryObject(cardHeaderComp, root, {
+      "title": "Dynamic Island",
+      "count": 5,
+      "help": "h",
+      "width": 600,
+      "height": Widget.height * 2
+    });
+    waitForRendering(header);
+    const title = find(header, it => it.text === "Dynamic Island" && it.figureMiddle !== undefined, [])[0];
+    const count = find(header, it => it.text === "5" && it.figureMiddle !== undefined, [])[0];
+    const help = find(header, it => it.text === "help" && it.tip !== undefined, [])[0];
+    verify(title && count && help);
+    const zero = createTemporaryObject(zeroMetricsComp, root);
+    const middle = title.mapToItem(header, 0, 0).y + title.baselineOffset - zero.tightBoundingRect.height / 2;
+    verify(Math.abs(help.mapToItem(header, 0, 0).y + help.height / 2 - middle) <= 0.5, "the ? on the capitals' middle");
+    verify(Math.abs(count.mapToItem(header, 0, 0).y + count.figureMiddle - middle) <= 0.5, "the count on the capitals' middle");
+  }
+
   // `extrasRoom`: the width less the title, the gaps and Save/Discard (while
   // they show; an empty slot keeps its gap with no tools at the right)
   function test_card_header_extras_room() {
@@ -1384,6 +1426,35 @@ TestCase {
     waitForRendering(area);
     verify(child.visible, "the status line shows");
     verify(area.implicitHeight > before, "and takes room");
+  }
+
+  // `statusLines`: the hint and status take two caption lines, shown or not,
+  // and the hint is one elided line: the well doesn't move with `idle`
+  function test_work_area_status_lines_hold_the_well_still() {
+    harness.configure({});
+    const hintText = "Drag to move and drag an edge to resize and click a module to edit it, then keep reading this hint until it has run well past the width";
+    const area = createTemporaryObject(workAreaComp, root, {
+      "width": 300,
+      "height": 400,
+      "statusLines": 2,
+      "hintWhenIdle": hintText
+    });
+    waitForRendering(area);
+    const work = find(area, it => it.objectName === "work", [])[0];
+    const hint = find(area, it => it.text === hintText, [])[0];
+    verify(work && hint);
+    const box = hint.parent.parent;
+    const metrics = createTemporaryObject(captionMetricsComp, root);
+    const room = 2 * metrics.lineSpacing + Widget.spacing / 2;
+    const place = () => [work.mapToItem(area, 0, 0).y, work.height];
+    area.idle = false;
+    waitForRendering(area);
+    const hidden = place();
+    area.idle = true;
+    waitForRendering(area);
+    compare(place(), hidden, "the well stays put as the hint shows");
+    compare(box.height, room, "two lines of room");
+    compare(hint.lineCount, 1, "the hint is one line");
   }
 
   // Groups flow into columns: a hidden one takes no column, none overlaps

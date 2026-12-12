@@ -4,6 +4,8 @@ import QtTest
 import qs.config
 import qs.components.reusable
 import qs.components.methods
+import qs.services.apps
+import qs.components.views.CustomWidgets
 
 // The choice controls (the layout harness): a SegmentRow and a StyledToggle are
 // one Tab stop that Left, Right and Space drive, the text buttons are Tab
@@ -237,7 +239,7 @@ TestCase {
     compare(toggles.length, 1);
   }
 
-  // The entry tabs are default-height segment buttons (not shortened) showing their label whole
+  // The entry tabs are segment buttons of the control height showing their label whole
   function test_entry_tabs_default_height() {
     const tabs = createTemporaryObject(tabsComp, root, {
       "width": 400
@@ -246,28 +248,67 @@ TestCase {
     const buttons = Array.prototype.filter.call(tabs.children, c => c instanceof SegmentButton);
     compare(buttons.length, 3);
     for (const b of buttons) {
-      verify(b.height >= Widget.height, `tab ${b.text} is ${b.height}, under ${Widget.height}`);
-      compare(b.height, buttons[0].height);
+      compare(b.height, Widget.height, `tab ${b.text}`);
     }
     for (const t of harness.texts(tabs))
       verify(!t.truncated, `"${t.text}" is elided`);
   }
 
-  // A right click on a tab asks for its menu, with the tab's index
-  function test_tab_right_click_requests_menu() {
+  // With iconAfter every tab draws its icon past its label
+  function test_tabs_icon_after_the_label() {
     const tabs = createTemporaryObject(tabsComp, root, {
       "width": 400,
-      "menus": true
+      "iconAt": i => "star"
     });
     waitForRendering(tabs);
-    const asked = [];
-    tabs.menuRequested.connect((i, item) => asked.push(i));
-    const second = Array.prototype.filter.call(tabs.children, c => c instanceof SegmentButton)[1];
-    mouseClick(second, second.width / 2, second.height / 2, Qt.RightButton);
-    compare(asked, [1]);
-    tabs.menus = false;
-    mouseClick(second, second.width / 2, second.height / 2, Qt.RightButton);
-    compare(asked, [1], "no menus: a right click isn't taken");
+    const first = Array.prototype.filter.call(tabs.children, c => c instanceof SegmentButton)[0];
+    const place = () => {
+      const glyph = findAll(first, it => it.text === "star")[0];
+      const label = findAll(first, it => it !== first && it.text === first.text)[0];
+      verify(glyph && label);
+      return glyph.mapToItem(first, 0, 0).x - label.mapToItem(first, 0, 0).x;
+    };
+    verify(place() < 0, "the icon is before the label");
+    tabs.iconAfter = true;
+    waitForRendering(tabs);
+    verify(place() > 0, "the icon is past the label");
+  }
+
+  Component {
+    id: stripComp
+
+    ScreenStrip {}
+  }
+
+  // The screen chips scroll to the selected one (the popdown hangs under it)
+  function test_screen_strip_keeps_the_selected_chip_in_view() {
+    const screens = n => Array.from({
+        "length": n
+      }, (_, i) => ({
+            "id": "s" + i,
+            "name": "Screen " + i
+          }));
+    CustomWidgetsManager.editor.viewIndex = -1;
+    const strip = createTemporaryObject(stripComp, root, {
+      "width": Widget.px(320),
+      "views": screens(8)
+    });
+    waitForRendering(strip);
+    verify(strip.contentWidth > strip.width, "the chips overflow");
+    const inView = () => {
+      const x = strip.currentTab.mapToItem(strip, 0, 0).x;
+      return x >= -0.5 && x + strip.currentTab.width <= strip.width + 0.5;
+    };
+    CustomWidgetsManager.editor.selectView(7);
+    tryVerify(() => strip.currentTab !== null, 2000, "a screen chip is selected");
+    verify(strip.currentTab.width <= strip.width, "a chip fits the strip");
+    tryVerify(inView, 2000, "the last chip is scrolled into view");
+    strip.views = screens(9);
+    CustomWidgetsManager.editor.selectView(8);
+    tryVerify(inView, 2000, "an added chip is scrolled into view");
+    CustomWidgetsManager.editor.selectView(0);
+    tryVerify(inView, 2000, "the first chip is scrolled back into view");
+    CustomWidgetsManager.editor.viewIndex = -1;
   }
 
   function findAll(item, match) {

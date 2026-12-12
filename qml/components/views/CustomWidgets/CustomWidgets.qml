@@ -272,6 +272,8 @@ BaseView {
             }))
         switcherTooltip: I18n.tr("Switch widget")
         scrollKey: "CustomWidgets/" + root.editor.tab
+        // The Module tab's canvas fills the body: no scroll lane beside it
+        showScrollBar: root.editor.tab !== 2
         dirty: root.editor.isDirty
         onSave: root.editor.save()
         onReset: root.editor.reset()

@@ -445,4 +445,17 @@ QtObject {
       "y": Math.max(inset, Math.min(room.height - inset - size.height, anchorRect.y + anchorRect.height + inset))
     };
   }
+
+  // The scroll offset that shows `span` ({ start, end }) in a view `view` long over
+  // content `content` long, scrolled to `offset` now: `offset` when it is in
+  // view, else the least move (to its start when it lies before, to its end
+  // when after), kept within 0 and `content - view`.
+  function revealOffset(offset, view, content, span) {
+    const max = Math.max(0, content - view);
+    if (span.start < offset)
+      return Math.max(0, Math.min(max, span.start));
+    if (span.end > offset + view)
+      return Math.min(max, span.end - view);
+    return offset;
+  }
 }

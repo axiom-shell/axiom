@@ -21,6 +21,8 @@ StyledText {
   }
   // How far its letters' middle is below its box's (under half a pixel)
   readonly property real bandOffset: _band.offset
+  // Its capitals' and figures' middle, from its top: what sits beside it centred on its capitals is placed by this (CardHeader's count and ?)
+  readonly property real figureMiddle: root.baselineOffset - root._band.figureHeight / 2
 
   topPadding: _band.top
   bottomPadding: _band.bottom

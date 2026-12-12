@@ -2,12 +2,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.components.methods
 
-// A multi-select filter chip: a pill with a word, on the highest surface
-// while off and in the accent container, with a leading check, while on (the
-// state is never the colour alone), then its own icon (`iconText`) if any. A
-// tap, or Space or Enter on its Tab stop, is `toggled`; the page owns
-// `checked`, so a binding on it survives.
+// A multi-select filter chip: a pill with a word, outlined with no fill of its
+// own on the surface it sits on while off, and in the accent container with no
+// outline and a leading check while on (the state is never the colour alone),
+// then its own icon (`iconText`) if any. A tap, or Space or Enter on its Tab
+// stop, is `toggled`; the page owns `checked`, so a binding on it survives.
 Surface {
   id: root
 
@@ -20,7 +21,15 @@ Surface {
   signal toggled
 
   // -- Implementation --
-  tone: root.checked ? "accentContainer" : "highest"
+  tone: {
+    if (root.checked)
+      return "accentContainer";
+    const host = InkHost.find(root.parent);
+    return host && host.tone ? host.tone : "surface";
+  }
+  color: root.checked ? Style.accentContainer : "transparent"
+  outlined: !root.checked
+  border.color: Style.borderStrong
   radius: height / 2
   implicitWidth: Math.ceil(content.implicitWidth) + Widget.padding * 2
   implicitHeight: Math.max(Widget.smallHeight, Math.ceil(label.implicitHeight) + Widget.px(2))

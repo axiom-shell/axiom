@@ -610,4 +610,35 @@ TestCase {
     compare(Utils.spotUnder(Qt.rect(1000, 40, 120, 32), Qt.size(1184, 300), Qt.size(1200, 700), 8).x, 8, "wider than the room: clamped inside");
     compare(Utils.spotUnder(anchor, Qt.size(560, 650), Qt.size(1200, 700), 8).y, 42, "y clamped at the bottom");
   }
+
+  function test_reveal_offset() {
+    compare(Utils.revealOffset(50, 100, 400, {
+      "start": 60,
+      "end": 90
+    }), 50, "in view: unchanged");
+    compare(Utils.revealOffset(50, 100, 400, {
+      "start": 20,
+      "end": 40
+    }), 20, "before the view: its start");
+    compare(Utils.revealOffset(50, 100, 400, {
+      "start": 170,
+      "end": 190
+    }), 90, "after the view: its end less the view");
+    compare(Utils.revealOffset(50, 100, 400, {
+      "start": 20,
+      "end": 180
+    }), 20, "wider than the view and before it: its start");
+    compare(Utils.revealOffset(50, 100, 400, {
+      "start": -10,
+      "end": 5
+    }), 0, "never below 0");
+    compare(Utils.revealOffset(50, 100, 400, {
+      "start": 390,
+      "end": 450
+    }), 300, "never above content less view");
+    compare(Utils.revealOffset(50, 100, 80, {
+      "start": 20,
+      "end": 140
+    }), 0, "content shorter than the view: 0");
+  }
 }

@@ -16,7 +16,7 @@ import qs.components.views.base
 // the head of the script), the widget's actions (ActionsEditor), the
 // script's last output as it came (with its exit code and last stderr line
 // when it failed), every value in it with its path (what the module's
-// elements bind to), the samples and the actions run.
+// elements bind to) and the actions run.
 // Each field reads the output's key of the same name: the script shapes
 // its own JSON.
 ColumnLayout {
@@ -34,13 +34,6 @@ ColumnLayout {
   readonly property var fields: CustomWidgetsManager.fields[root.widgetId] ?? null
   readonly property var sample: root.fields?.sample ?? null
   readonly property var paths: root.sample ? CustomWidgetData.flatten(root.sample) : []
-  // The screens' samples kept in the definition: their keys
-  readonly property var sampleKeys: Object.keys(root.definition?.samples ?? ({}))
-  // The edited layer's name, for the sample editor button
-  readonly property string layerName: root.editor.sampleKey === "" ? I18n.tr("Base") : (root.definition?.module.views[root.editor.viewIndex]?.name || root.editor.sampleKey)
-  // The sample editor is open, and why its last Save was refused
-  property bool editingSample: false
-  property string sampleError: ""
   // Rows built at most: a large output lists its first paths
   readonly property int maxRows: 200
   readonly property string scriptPath: root.editor.scriptPath(root.definition?.command)
@@ -319,102 +312,8 @@ ColumnLayout {
 
     FieldGroup {
       Layout.fillWidth: true
-      title: I18n.tr("Samples")
-      description: I18n.tr("A sample per screen is saved in the config with the definition: the Module tab previews each screen with it before the script reaches it.")
-
-      // Paste or edit the layer's sample: JSON, checked on Save
-      StyledTextButton {
-        enabled: root.definition !== null
-        iconText: root.editingSample ? "expand_less" : "edit_note"
-        text: I18n.tr("Paste or edit the sample of {0}", root.layerName)
-        onClicked: {
-          root.editingSample = !root.editingSample;
-          root.sampleError = "";
-        }
-      }
-      Loader {
-        active: root.editingSample
-        visible: active
-        Layout.fillWidth: true
-        Layout.topMargin: Style.space2
-
-        sourceComponent: ColumnLayout {
-          spacing: Widget.spacing / 2
-
-          StyledTextArea {
-            id: sampleArea
-            Layout.fillWidth: true
-            expandable: true
-            input.font.family: "monospace"
-            placeholderText: I18n.tr("What the script prints, as JSON: {\"text\": \"…\"}")
-            Component.onCompleted: sampleArea.text = root.editor.sampleText
-          }
-          RowLayout {
-            Layout.fillWidth: true
-            StyledText {
-              Layout.fillWidth: true
-              text: root.sampleError
-              role: "caption"
-              tone: "warning"
-              overflow: "wrap"
-            }
-            StyledTextButton {
-              iconText: "save"
-              text: I18n.tr("Save the sample")
-              onClicked: {
-                const why = root.editor.saveSample(sampleArea.text);
-                root.sampleError = why === "json" ? I18n.tr("Not a JSON object.") : why === "count" ? I18n.tr("{0} samples are kept: remove one first", root.editor.sampleLimits.entries) : why === "size" ? I18n.tr("The samples are over {0} KB: remove one first", root.editor.sampleLimits.bytes / 1024) : "";
-                if (why === "")
-                  root.editingSample = false;
-              }
-            }
-          }
-        }
-      }
-
-      // The kept samples, a form row each. By count, over the kept keys
-      // (config, never live values)
-      FormColumn {
-        Layout.fillWidth: true
-        Layout.topMargin: Style.space2
-
-        Repeater {
-          model: root.sampleKeys.length
-
-          FormRow {
-            id: sampleRow
-            required property int index
-            readonly property string key: root.sampleKeys[sampleRow.index] ?? ""
-            bodyHeight: sampleLine.implicitHeight
-
-            RowLayout {
-              id: sampleLine
-              width: parent.width
-              spacing: Widget.spacing
-
-              StyledLabel {
-                Layout.fillWidth: true
-                Layout.alignment: Qt.AlignVCenter
-                text: sampleRow.key === "" ? I18n.tr("Base") : (root.definition?.module.views.find(v => v.id === sampleRow.key)?.name || sampleRow.key)
-                role: "label"
-                overflow: "line"
-              }
-              FlatIconButton {
-                Layout.alignment: Qt.AlignVCenter
-                iconText: "close"
-                tooltipText: I18n.tr("Forget this sample")
-                onClicked: root.editor.removeSample(sampleRow.key)
-              }
-            }
-          }
-        }
-      }
-    }
-
-    FieldGroup {
-      Layout.fillWidth: true
       title: I18n.tr("Actions run")
-      description: I18n.tr("The last actions this widget ran, from its buttons, rows, toggles and the test preview. Not saved.")
+      description: I18n.tr("The last actions this widget ran, from its buttons, rows, toggles and the previews. Not saved.")
 
       ActionLog {}
     }

@@ -1331,7 +1331,8 @@ QtObject {
     },
     // The gallery's templates (`demo`, but Daily habits): each runs
     // data/custom-widgets/demo.sh, so it works when added, and has a sample
-    // per screen to preview before the script answers (their texts are
+    // per screen: the gallery tiles' preview data, not copied into a widget
+    // (CustomWidgetsEditor.add drops it; their texts are
     // English here and translated by CustomWidgetsEditor.add: the names,
     // descriptions, labels and action names, listed here): I18n.tr("Toggle") I18n.tr("An on / off switch, such as a VPN")
     // I18n.tr("Slider") I18n.tr("A value you can drag, such as the brightness")
@@ -2169,27 +2170,6 @@ QtObject {
 
   // -- Samples --
 
-  // The UTF-8 byte length of `text` (a lone surrogate counts as 3, as it
-  // would be written as U+FFFD)
-  function utf8Length(text) {
-    const t = String(text ?? "");
-    let n = 0;
-    for (let i = 0; i < t.length; i++) {
-      const c = t.charCodeAt(i);
-      if (c < 0x80) {
-        n += 1;
-      } else if (c < 0x800) {
-        n += 2;
-      } else if (c >= 0xD800 && c < 0xDC00 && i + 1 < t.length && t.charCodeAt(i + 1) >= 0xDC00 && t.charCodeAt(i + 1) < 0xE000) {
-        n += 4;
-        i++;
-      } else {
-        n += 3;
-      }
-    }
-    return n;
-  }
-
   // Where the editor was (`place`: { id, view, element }) in `items`, as
   // far as it still exists: { index (the definition with that id, else 0),
   // view (-1 the base; the screen, if it is still there), element (the
@@ -2213,41 +2193,17 @@ QtObject {
     };
   }
 
-  // The key a screen's sample is kept under: its id, "" for no screen
-  // (the base alone)
+  // The key a screen's last seen output is filed under (`seen`): its id, ""
+  // for no screen (the base alone)
   function viewKey(module, index) {
     return index < 0 || !module?.views?.[index] ? "" : module.views[index].id;
   }
 
-  // `sample` kept under `key` in `samples` (a screen id, "" for none):
-  // { samples (a new map; the old one when refused), refused ("count": a
-  // new key past limits.entries, "size": the whole past limits.bytes
-  // as JSON, else "") }. Nothing passed in is changed
-  function keepSample(samples, key, sample, limits) {
-    const old = samples ?? {};
-    const next = Object.assign({}, old);
-    next[key] = sample;
-    const lim = limits ?? {};
-    let refused = "";
-    if (!(key in old) && Object.keys(next).length > (lim.entries ?? Infinity))
-      refused = "count";
-    else if (root.utf8Length(JSON.stringify(next)) > (lim.bytes ?? Infinity))
-      refused = "size";
-    return {
-      "samples": refused === "" ? next : Object.assign({}, old),
-      "refused": refused
-    };
-  }
-
   // The sample the editor previews screen `index` (-1: no screen) with: the
-  // one kept in the definition, else the last one seen live for it (`seen`:
-  // key -> sample), else the live one when it is what picks that screen
-  // (`liveFields`, resolved: pickView), else null
+  // last one seen live for it (`seen`: key -> sample), else the live one when
+  // it is what picks that screen (`liveFields`, resolved: pickView), else null
   function sampleForView(definition, index, seen, liveFields) {
     const key = root.viewKey(definition?.module, index);
-    const kept = definition?.samples?.[key];
-    if (kept !== undefined && kept !== null)
-      return kept;
     const last = seen?.[key];
     if (last !== undefined && last !== null)
       return last;
@@ -2268,8 +2224,7 @@ QtObject {
   }
 
   // A copy of screen `index` of `views` for the editor's Duplicate: a new id
-  // and `name`, its elements and condition copied (its sample is not: that
-  // is kept under the screen's id). Null for none
+  // and `name`, its elements and condition copied. Null for none
   function viewCopy(views, index, name) {
     const source = views?.[index];
     if (!source)
@@ -2290,7 +2245,7 @@ QtObject {
   }
 
   // The definition keys each editor tab (0 Data, 1 Bar, 2 Module) holds
-  readonly property var _tabKeys: [["name", "icon", "command", "mode", "interval", "output", "execIf", "refreshName", "actions", "samples"], ["bar", "tooltip", "format", "formatIcons", "maxLength", "escape", "hideEmpty"], ["module"]]
+  readonly property var _tabKeys: [["name", "icon", "command", "mode", "interval", "output", "execIf", "refreshName", "actions"], ["bar", "tooltip", "format", "formatIcons", "maxLength", "escape", "hideEmpty"], ["module"]]
 
   // The tabs (sorted indices) whose keys differ between the saved definition
   // and the edited `local` one; none for a null `saved` (a new definition:
@@ -2365,6 +2320,22 @@ QtObject {
         add("actions/" + (item.name || item.id), item.command);
     }
     return out;
+  }
+
+  // The element sheet's cards a kind shows (CustomWidgetsConfig.elementKind),
+  // in order: "general" always, "shows" with text slots, "runs" with actions,
+  // "colors" with colours, "look" with look options. ["general"] for no kind
+  function cardsOf(kind) {
+    const cards = ["general"];
+    if ((kind?.slots ?? []).length > 0)
+      cards.push("shows");
+    if ((kind?.actions?.length ?? 0) > 0)
+      cards.push("runs");
+    if ((kind?.colors?.length ?? 0) > 0)
+      cards.push("colors");
+    if ((kind?.lookOrder?.length ?? 0) > 0)
+      cards.push("look");
+    return cards;
   }
 
   // The text Copy puts on the clipboard: T30's wrapper around `definition`
@@ -2466,17 +2437,6 @@ QtObject {
   // `list` with `entry` added, the last `cap` kept (the editor's action log)
   function pushLog(list, entry, cap) {
     return (list ?? []).concat([entry]).slice(-cap);
-  }
-
-  // Where the sample a screen (-1: none) is previewed with comes from, as
-  // sampleForView picks it: "saved" (kept in the definition), "live" (the
-  // last one seen, or the output now) or "none"
-  function sampleSource(definition, index, seen, liveFields) {
-    const key = root.viewKey(definition?.module, index);
-    const kept = definition?.samples?.[key];
-    if (kept !== undefined && kept !== null)
-      return "saved";
-    return root.sampleForView(definition, index, seen, liveFields) === null ? "none" : "live";
   }
 
   // What a definition offered on the lock screen holds that doesn't work

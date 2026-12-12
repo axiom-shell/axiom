@@ -186,6 +186,23 @@ TestCase {
     compare(layer.visible, false);
   }
 
+  function test_border_shows_only_under_the_pointer() {
+    const tile = createTemporaryObject(tileComp, root);
+    waitForRendering(tile);
+    compare(tile.border.width, 0);
+    mouseMove(tile, tile.width / 2, tile.height / 2);
+    tryVerify(() => tile.border.width === Style.hairline, 1000, "hairline under the pointer");
+    mouseMove(root, root.width - 2, root.height - 2);
+    tryVerify(() => tile.border.width === 0, 1000, "none off the tile");
+    tile.disabledReason = "x";
+    mouseMove(tile, tile.width / 2, tile.height / 2);
+    wait(50);
+    compare(tile.border.width, 0);
+    tile.disabledReason = "";
+    tile.selected = true;
+    compare(tile.border.width, Style.focusWidth);
+  }
+
   function test_preview_tone_frames_the_preview() {
     const tile = createTemporaryObject(tileComp, root, {
       "inset": 12,

@@ -9,12 +9,24 @@ QtObject {
   // The editor libraries' A-Z / By category choice
   property bool libraryGrouped: true
 
+  // The module previews' fold and picked size
+  property bool previewsFolded: false
+  property string previewPick: ""
+
   // The box holding typed text and its window
   property var typingField: null
   property var typingWindow: null
 
   function setLibraryGrouped(value) {
     libraryGrouped = value;
+  }
+
+  function setPreviewPick(value) {
+    previewPick = value;
+  }
+
+  function setPreviewsFolded(value) {
+    previewsFolded = value;
   }
 
   function scrollOf(key) {

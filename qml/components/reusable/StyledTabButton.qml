@@ -70,6 +70,7 @@ TabButton {
 
       sourceComponent: StatusChip {
         text: root.tag
+        tone: root.checked ? "accent" : "neutral"
       }
     }
   }

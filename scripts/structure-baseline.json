@@ -350,11 +350,6 @@
       "ActionsEditor:Editor"
     ]
   },
-  "qml/components/views/CustomWidgets/ModulePreviews.qml": {
-    "quickshell-use": [
-      "instances"
-    ]
-  },
   "qml/components/views/Keybinds/ActiveFilters.qml": {
     "root-id": [
       "ActiveFilters:active"

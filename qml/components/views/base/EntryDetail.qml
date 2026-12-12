@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Layouts
 import qs.config
 import qs.components.reusable
 
@@ -30,6 +31,7 @@ ExpandFrame {
   property alias footer: pane.footer
   readonly property alias bodyHeight: pane.bodyHeight
   property alias scrollKey: pane.scrollKey
+  property alias showScrollBar: pane.showScrollBar
   property alias dirty: pane.dirty
   property alias canSave: pane.canSave
   property alias canReset: pane.canReset
@@ -51,16 +53,21 @@ ExpandFrame {
     id: pane
     anchors.fill: parent
     headerLeadingTools: [
-      FlatIconButton {
-        iconText: "arrow_back"
-        tooltipText: I18n.tr("Back")
-        onClicked: root.backRequested()
-      },
-      StyledIconButton {
-        id: switcher
-        iconText: "arrow_drop_down"
-        tooltipText: root.switcherTooltip
-        onClicked: picker.openAt(switcher)
+      RowLayout {
+        spacing: Style.space1
+
+        FlatIconButton {
+          iconText: "arrow_back"
+          tooltipText: I18n.tr("Back")
+          onClicked: root.backRequested()
+        }
+
+        StyledIconButton {
+          id: switcher
+          iconText: "arrow_drop_down"
+          tooltipText: root.switcherTooltip
+          onClicked: picker.openAt(switcher)
+        }
       }
     ]
     onTabClicked: index => root.tabClicked(index)

@@ -11,7 +11,7 @@ import qs.config
 // its label; in SegmentTabs (its own wrapping row, no track) it fills itself,
 // accent while active.
 // Its implicit width is its label's (and icon's); `Layout.fillWidth: false`
-// keeps it in a row of pills.
+// keeps it in a row of pills. Its height is `Widget.height`.
 StyledTextButton {
   id: root
 
@@ -39,7 +39,8 @@ StyledTextButton {
   }
 
   Layout.fillWidth: true
-  Layout.preferredHeight: root.inRow ? -1 : Widget.height
+  // The control height everywhere; in a SegmentRow the track lays it by `Layout.fillHeight`
+  implicitHeight: Widget.height
   Layout.fillHeight: root.inRow
   // plus the icon and StyledTextButton's content spacing (`Widget.spacing / 2`) beside the label
   implicitWidth: Math.ceil(widest.advanceWidth) + root.textPadding * 2 + (root.iconText !== "" ? Math.ceil(iconMetrics.advanceWidth) + (root.text !== "" ? Widget.spacing / 2 : 0) : 0)

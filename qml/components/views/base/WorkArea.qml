@@ -7,7 +7,9 @@ import qs.components.content.base
 
 // An editor's work surface: a box (`surface`, none with `embedded`, set
 // only where this is its pane's only main content) with a header, an
-// optional status line and a sunken well holding the work (children). The
+// the hint and status under it (`hintWhenIdle` while `idle`, then the
+// `status` rows; `statusLines` gives them a fixed room) and a sunken well
+// holding the work (children). The
 // header's tools sit at the right in a fixed order: `undoRedo`, `tools`, then
 // Save and Discard (`showActions`, `dirty`, `canSave`; signals `save` and `reset`).
 // An embedded work area with no `title` draws no header at all.
@@ -30,15 +32,28 @@ Surface {
   // Controls just after the title, within `extrasRoom`
   property alias extras: header.extras
   readonly property alias extrasRoom: header.extrasRoom
-  // One caption line under the header (fit, nudge, crowded widgets)
+  // Rows under the hint (fit, nudge, crowded widgets); each elides its own text
   property alias status: statusRow.data
   // Shown above the status while `idle`
   property string hintWhenIdle: ""
   property bool idle: false
+  // While above 0, the hint and the status take exactly this many caption
+  // lines, shown or not: the hint elided to one line, anything past the
+  // room cut (a status row elides its own text), so the well never moves
+  // as they come and go (as PreviewTile.captionLines). 0: they take what
+  // they need
+  property int statusLines: 0
+  readonly property real _statusRoom: root.statusLines * statusMetrics.lineSpacing + (root.statusLines - 1) * Widget.spacing / 2
   default property alias content: well.data
 
   signal save
   signal reset
+
+  FontMetrics {
+    id: statusMetrics
+    font.family: Appearance.fontFamily
+    font.pixelSize: Style.typeCaption
+  }
 
   tone: "surface"
   implicitHeight: column.implicitHeight + (root.embedded ? 0 : Widget.padding * 2)
@@ -93,26 +108,35 @@ Surface {
     }
 
     // Never hidden (its status children would read hidden and it would stay so): with nothing showing, a negative margin takes back the gap the column puts after it
-    ColumnLayout {
+    Item {
+      id: statusBox
       Layout.fillWidth: true
-      Layout.fillHeight: false
-      Layout.bottomMargin: root.idle && root.hintWhenIdle !== "" || statusRow.visibleChildren.length > 0 ? 0 : -Widget.spacing
-      spacing: 0
+      Layout.preferredHeight: root.statusLines > 0 ? root._statusRoom : statusColumn.implicitHeight
+      Layout.bottomMargin: root.statusLines > 0 || root.idle && root.hintWhenIdle !== "" || statusRow.visibleChildren.length > 0 ? 0 : -Widget.spacing
+      clip: root.statusLines > 0
 
-      StyledText {
-        id: hint
-        visible: root.idle && root.hintWhenIdle !== ""
-        Layout.fillWidth: true
-        role: "caption"
-        tone: "muted"
-        overflow: "wrap"
-        text: root.hintWhenIdle
-      }
-      RowLayout {
-        id: statusRow
-        Layout.fillWidth: true
-        Layout.topMargin: hint.visible && statusRow.visibleChildren.length > 0 ? Widget.spacing / 2 : 0
-        spacing: Widget.spacing
+      ColumnLayout {
+        id: statusColumn
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        spacing: 0
+
+        StyledText {
+          id: hint
+          visible: root.idle && root.hintWhenIdle !== ""
+          Layout.fillWidth: true
+          role: "caption"
+          tone: "muted"
+          overflow: root.statusLines > 0 ? "line" : "wrap"
+          text: root.hintWhenIdle
+        }
+        RowLayout {
+          id: statusRow
+          Layout.fillWidth: true
+          Layout.topMargin: hint.visible && statusRow.visibleChildren.length > 0 ? Widget.spacing / 2 : 0
+          spacing: Widget.spacing
+        }
       }
     }
 

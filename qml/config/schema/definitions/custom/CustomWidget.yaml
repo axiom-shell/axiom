@@ -105,13 +105,6 @@ properties:
         maxItems: 32
         items: {$ref: '#/definitions/CustomWidgetAction'}
       refreshAfter: {type: boolean, title: Rerun the script after an action, default: true}
-  samples:
-    type: object
-    title: Samples
-    default: {}
-    x-settings: false
-    additionalProperties: {type: object}
-    description: 'A sample output per screen (a screen id, "" for none): what the editor previews it with.'
   module:
     type: object
     additionalProperties: false

@@ -66,60 +66,20 @@ QtObject {
     }
   }
 
-  // -- Samples (D1): one per screen, kept in the definition --
+  // -- Samples: what the page has seen live (never saved) --
 
-  // The most samples and bytes (as JSON) a definition keeps
-  readonly property var sampleLimits: ({
-      "entries": 16,
-      "bytes": 65536
-    })
   // View key ("" none) -> the last live sample that picked it, and the
   // distinct `state` values seen live (the first 8): what the page has
   // watched since the definition was selected (never saved)
   property var seen: ({})
   property var seenStates: []
-  // The live sample, the one Keep would save
+  // The live sample (`bindPaths` offers its keys beside `seen`'s)
   readonly property var liveSample: root.pageShown ? (CustomWidgetsManager.fields[root.selectedId]?.sample ?? null) : null
-  // The key the edited layer's sample is kept under
-  readonly property string sampleKey: CustomWidgetData.viewKey(root.selected?.module, root.viewIndex)
-  // Why the live sample can't be kept ("count", "size"), or ""
-  readonly property string keepRefused: root.liveSample === null ? "" : CustomWidgetData.keepSample(root.selected?.samples, root.sampleKey, root.liveSample, root.sampleLimits).refused
-  // What the previews draw: the edited layer's sample, resolved (null: none yet)
+  // What the canvas's tiles, the element sheet's fields and the previews before the script's first output draw: the edited screen's sample, resolved (null: none yet)
   readonly property var previewFields: !root.pageShown ? null : CustomWidgetsManager.resolveSample(root.selectedId, root.previewSampleSource)
 
-  // Keeps the live sample as the edited layer's. Returns why it couldn't
-  // ("count", "size"), or ""
-  function keepSample() {
-    if (root.liveSample === null)
-      return "";
-    const kept = CustomWidgetData.keepSample(root.selected?.samples, root.sampleKey, root.liveSample, root.sampleLimits);
-    if (kept.refused === "")
-      root.set(["samples"], kept.samples);
-    return kept.refused;
-  }
-
-  // Keeps `text` (JSON, an object) as the edited layer's sample. Returns why
-  // it couldn't: "json" (not an object), "count", "size", or ""
-  function saveSample(text) {
-    let sample;
-    try {
-      sample = JSON.parse(text);
-    } catch (e) {
-      return "json";
-    }
-    if (sample === null || typeof sample !== "object" || Array.isArray(sample))
-      return "json";
-    const kept = CustomWidgetData.keepSample(root.selected?.samples, root.sampleKey, sample, root.sampleLimits);
-    if (kept.refused === "")
-      root.set(["samples"], kept.samples);
-    return kept.refused;
-  }
-
-  // The sample the edited layer is previewed with, as JSON text to edit
-  readonly property string sampleText: root.previewSampleSource === null ? "{}" : JSON.stringify(root.previewSampleSource, null, 2)
+  // The sample the edited screen is drawn with: the last one seen live for it, else the live one when it picks it (`CustomWidgetData.sampleForView`), else null
   readonly property var previewSampleSource: root.pageShown ? CustomWidgetData.sampleForView(root.selected, root.viewIndex, root.seen, CustomWidgetsManager.fields[root.selectedId] ?? null) : null
-  // Where it comes from: "saved", "live" or "none"
-  readonly property string sampleSource: root.pageShown ? CustomWidgetData.sampleSource(root.selected, root.viewIndex, root.seen, CustomWidgetsManager.fields[root.selectedId] ?? null) : "none"
 
   // -- Actions (the definition's actions.items; elements and the bar pick one by id) --
 
@@ -280,26 +240,14 @@ QtObject {
     root.editingAction = id;
   }
 
-  // The paths the page offers to bind from (the saved samples, then what
-  // was seen live, then the output now), each once
-  readonly property var bindPaths: root.pageShown ? CustomWidgetData.bindChoices(Object.values(root.selected?.samples ?? ({})).concat(Object.values(root.seen), [root.liveSample]), 200) : []
-
-  // Forgets the sample kept under `key`
-  function removeSample(key) {
-    const next = Object.assign({}, root.selected?.samples);
-    delete next[key];
-    root.set(["samples"], next);
-  }
+  // The paths the page offers to bind from (what was seen live, then the
+  // output now), each once
+  readonly property var bindPaths: root.pageShown ? CustomWidgetData.bindChoices(Object.values(root.seen).concat([root.liveSample]), 200) : []
 
   // The last 20 action commands the selected definition ran or had refused
   // (CustomWidgetsManager.actionRan entries), oldest first: page-only, cleared
   // when another definition is selected
   property var actionLog: []
-
-  // Test mode (D2): the module's preview runs its actions and Entries
-  // for real, against the real commands. Never saved; off each time the
-  // page shows and for each definition
-  property bool testMode: false
 
   // The page's tab: 0 data, 1 bar, 2 module, 3 help (selectTab)
   property int tab: 0
@@ -329,7 +277,6 @@ QtObject {
 
   // While the page shows, the selected definition runs
   property bool pageShown: false
-  onPageShownChanged: root.testMode = false
 
   // Loads the draft unless it holds unsaved edits (the page is rebuilt
   // whenever the overlay reopens). Where the editor was (definition, screen,
@@ -377,7 +324,6 @@ QtObject {
     root.editingAction = "";
     root.focusAction = "";
     root.viewIndex = -1;
-    root.testMode = false;
     root.seen = {};
     root.seenStates = [];
     root.elements.clearSelection();
@@ -429,15 +375,13 @@ QtObject {
     root._recordStructure();
     const cleared = CustomWidgetData.withoutScreen(def, id);
     cleared.module.views.splice(index, 1);
-    if (cleared.samples && id in cleared.samples)
-      delete cleared.samples[id];
     // In place: the draft keeps its object
     root._restoreInto(def, cleared, []);
     root._apply();
     root.selectView(-1);
   }
 
-  // The screens' structure edited from a chip's menu or an element's: one
+  // The screens' structure edited from the screen popdown or an element's: one
   // undo step each, recorded under its own key (a snapshot holds the
   // whole definition and the screen being edited)
   property int _structureSeq: 0
@@ -445,8 +389,7 @@ QtObject {
     root.elements.recordField("def:structure:" + (++root._structureSeq));
   }
 
-  // A copy of screen `index`, named "<name> (copy)", right after it (its
-  // sample is not copied)
+  // A copy of screen `index`, named "<name> (copy)", right after it
   function duplicateView(index) {
     const def = root._local().items[root.selectedIndex];
     const source = def?.module.views[index];
@@ -687,6 +630,7 @@ QtObject {
     delete base.template;
     delete base.demo;
     delete base.description;
+    delete base.samples;
     base.id = Utils.newId(Utils.slug(base.name) || "widget", local.items);
     // A refresh name another widget has is dropped (the IPC would reach the first)
     base.refreshName = CustomWidgetData.freeRefreshName(base.refreshName ?? "", local.items, base.id);

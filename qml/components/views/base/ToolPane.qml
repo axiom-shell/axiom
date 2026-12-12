@@ -48,10 +48,7 @@ TitledCard {
       Layout.fillWidth: true
       shareOf: root
       maxShare: root.pinnedShare
-      // Never hidden (its rows would all read hidden and it would stay so):
-      // with nothing showing in it, a negative margin takes back the gap
-      // the column puts after it
-      Layout.bottomMargin: pinnedArea.contentHeight > 0 ? 0 : -Widget.spacing
+      // Never hidden (its rows would all read hidden and it would stay so)
     },
     // The pinned area's edge, drawn only while its list is cut
     StyledSeparator {
@@ -67,6 +64,8 @@ TitledCard {
       // forever) and a Layout item cannot be shorter than 0: with nothing
       // showing in it, a negative margin here takes back its gap
       Layout.bottomMargin: toolbarHolder.visible && toolbarHolder.visibleChildren.length === 0 ? -Widget.spacing : 0
+      // With the pinned list empty, a negative margin here takes back the gap the column puts after it (on the 0-high list itself it would be clamped)
+      Layout.topMargin: pinnedArea.contentHeight > 0 ? 0 : -Widget.spacing
       scrollable: true
       tabs: root.tabModel
       marked: root.tabMarked
@@ -77,6 +76,8 @@ TitledCard {
       id: toolbarHolder
       Layout.fillWidth: true
       Layout.fillHeight: false
+      // The same take-back for a toolbar directly under an empty pinned list (no tabs between)
+      Layout.topMargin: !tabStrip.visible && pinnedArea.contentHeight === 0 ? -Widget.spacing : 0
       visible: children.length > 0
       spacing: 0
     }

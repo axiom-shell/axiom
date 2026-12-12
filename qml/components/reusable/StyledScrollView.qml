@@ -6,7 +6,7 @@ import QtQuick.Controls
 import qs.config
 
 // A ScrollView with the shell's padding, clipped to itself, and a thin
-// scroll bar that shows only when asked.
+// scroll bar, asked for, that shows while the content overflows.
 // A host of FormRows sets `bleed` to `Style.rowBleed`.
 ScrollView {
   id: root
@@ -17,6 +17,8 @@ ScrollView {
   // row's hover tint. The host sets the view `bleed` further out on both
   // sides (negative margins), so the content stays where it was.
   property int bleed: 0
+  // The bar shows while asked for and the content overflows
+  readonly property bool scrollBarShown: showScrollBar && contentHeight > availableHeight
 
   contentWidth: availableWidth
   // Rows scrolled out of view stay inside it, never over what's around it
@@ -52,7 +54,7 @@ ScrollView {
       implicitWidth: root.showScrollBar ? Widget.px(6) : 0
       radius: width / 2
       color: parent.pressed ? Style.textMuted : Style.textFaint
-      visible: root.showScrollBar
+      visible: root.scrollBarShown
 
       Glide on opacity {
         duration: Appearance.animNormal
@@ -62,7 +64,7 @@ ScrollView {
     background: Rectangle {
       implicitWidth: root.showScrollBar ? Widget.px(8) : 0
       color: Style.stateHover
-      visible: root.showScrollBar
+      visible: root.scrollBarShown
       radius: width / 2
     }
   }

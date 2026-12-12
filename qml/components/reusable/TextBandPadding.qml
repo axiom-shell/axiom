@@ -41,6 +41,8 @@ QtObject {
   // How far the band's middle is left below the box's (under half a pixel:
   // the lines move by whole ones)
   readonly property real offset: root.enabled && root.text !== "" ? root._padding.offset : 0
+  // A figure's ink height in the label's font (a "0"'s, as tall as a capital)
+  readonly property real figureHeight: root._line.figureHeight
 
   // The label's first line's ascent as laid out (TextBand.lineAscent: a
   // fallback font's taller one moves its baseline down), one line's height

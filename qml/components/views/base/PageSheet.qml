@@ -45,7 +45,7 @@ Popup {
   y: root._anchored ? root._under.y : (root._parentHeight - root.height) / 2
   modal: true
   focus: true
-  padding: Widget.padding
+  padding: Style.space4
   closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
   onShownChanged: {
@@ -75,7 +75,7 @@ Popup {
 
   contentItem: ColumnLayout {
     id: body
-    spacing: Widget.spacing * 1.5
+    spacing: Style.space3
 
     RowLayout {
       Layout.fillWidth: true
