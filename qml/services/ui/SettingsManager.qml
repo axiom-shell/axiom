@@ -16,8 +16,9 @@ import qs.services.apps
 // settings actually edited are saved, onto the latest config, so changes
 // made elsewhere meanwhile (a theme, a wallpaper, the bar editor) survive.
 //
-// Also keeps the page's own state (category, search), since the page is
-// unloaded `keptFor` after the overlay closes.
+// Also keeps the page's own state, since the page is unloaded `keptFor`
+// after the overlay closes: `page` (home or a category's detail, whose open
+// category is `category`) and the search (`query`, `changedOnly`).
 QtObject {
   id: root
 
@@ -34,7 +35,7 @@ QtObject {
   }
   readonly property alias localConfig: draft.local
   readonly property alias savedConfig: draft.saved
-  readonly property alias isDirty: draft.isDirty
+  readonly property alias dirty: draft.isDirty
 
   // Key paths ("Appearance.font.size") that differ from the saved config;
   // arrays count as one value
@@ -46,7 +47,28 @@ QtObject {
   readonly property var cursorThemes: _cursorThemes
   property var _cursorThemes: []
 
-  // The settings page's selected category and search text
+  // The settings page's view state: its open detail is `category`, and its
+  // search is `query` and `changedOnly` below (not the page's own `query`
+  // and `filters`). Selecting names a shown category and does nothing else;
+  // the search clears in `clearSearch`
+  readonly property EntryPageState page: EntryPageState {
+    id: pageState
+    detailId: root.category
+    selectEntry: id => {
+      if (root.categories.some(c => c.name === id))
+        root.category = id;
+    }
+  }
+  // The search leaves with the detail
+  property Connections _pageWatch: Connections {
+    target: pageState
+    function onDetailShownChanged() {
+      if (!pageState.detailShown)
+        root.clearSearch();
+    }
+  }
+
+  // The selected category and the search text
   property string category: ""
   property string query: ""
   // The page lists only the settings that differ from their defaults
@@ -57,6 +79,12 @@ QtObject {
   // followed, so a setting put back to its default stays listed (and new
   // edits don't rebuild the cards) until it's asked for again
   property var changedSet: ({})
+
+  // Leaves the search: no text, no list of changed settings
+  function clearSearch() {
+    root.query = "";
+    root.changedOnly = false;
+  }
 
   // Lists the settings changed from their defaults, as they are now
   function showChanged() {
@@ -171,16 +199,43 @@ QtObject {
   // shows; arrays count as one value
   readonly property var nonDefaultPaths: _diff(draft.local, root.defaults, []).filter(path => root._settingsPaths[path] === true && root._shownSections.includes(path.split(".")[0]))
 
+  // Through a string, so it only notifies when the categories actually
+  // change: sections' `x-showIf` read the config (`/Compositor.mode`), and
+  // new objects on every edit would rebuild every card (a flash per edit)
+  readonly property string _categoriesKey: JSON.stringify(SchemaLayout.categories(ConfigManager.configSchema, root.showIfValue))
+  // The shown categories, as SchemaLayout.categories
+  readonly property var categories: JSON.parse(root._categoriesKey)
+  // The page links the Settings home lists as tools (the root's `x-tools`)
+  readonly property var tools: ConfigManager.configSchema["x-tools"]
+
+  // How many of a category's settings differ from their defaults
+  function nonDefaultCountOf(name) {
+    const sections = root.categories.find(c => c.name === name)?.sections ?? [];
+    return root.nonDefaultPaths.filter(path => sections.includes(path.split(".")[0])).length;
+  }
+
+  // A category's `summary` settings as "Title: value" lines, from the draft
+  function summaryOf(name) {
+    const translationOf = (text, ...args) => I18n.tr(text, ...args);
+    return (root.categories.find(c => c.name === name)?.summary ?? []).map(dotted => {
+      const path = dotted.split(".");
+      const field = root.schemaAt(path);
+      const labels = SchemaLayout.optionLabels(field, translationOf);
+      return I18n.tr("{0}: {1}", I18n.tr(field.title ?? path[path.length - 1]), SchemaLayout.valueText(field, Utils.valueAt(root.localConfig, path), labels, translationOf));
+    });
+  }
+
   // The sections the page shows: some show only with a compositor or a
   // config mode (their `x-showIf`), which moves where a setting is
-  readonly property var _shownSections: [].concat(...SchemaLayout.categories(ConfigManager.configSchema, root.showIfValue).map(category => category.sections))
+  readonly property var _shownSections: [].concat(...root.categories.map(category => category.sections))
   readonly property string _shownKey: root._shownSections.join(",")
 
-  // Opens the overlay's settings page on a category (its sidebar name)
+  // Opens the overlay's settings page on a category's detail (a category's
+  // name)
   function openCategory(name) {
-    root.query = "";
-    root.changedOnly = false;
+    root.clearSearch();
     root.category = name;
+    root.page.openDetail(root.category, null);
     ShellManager.openOverlayPage("Settings");
   }
 
@@ -195,9 +250,9 @@ QtObject {
       console.warn(`SettingsManager: no settings card shows ${path}`);
       return false;
     }
-    root.query = "";
-    root.changedOnly = false;
+    root.clearSearch();
     root.category = found.category;
+    root.page.openDetail(root.category, null);
     // A row inside a shut `x-fold` shows once it's open
     for (const f of found.folds)
       root.setFoldOpen(f, true);
@@ -240,9 +295,9 @@ QtObject {
   // first; `unfolded` says it had to, so the page waits for it to open.
   // `row` (a key path): the row in it to outline; `setting` (a key path):
   // the setting asked for, which may be inside that row (one row drawing
-  // many, as the Bar style block, opens the fold holding it). A card link in
-  // the sidebar calls it; the content makes the jump once the card is laid
-  // out (SettingsContent._takeJump), scrolls to it (TitledCard.scrollTo) and
+  // many, as the Bar style block, opens the fold holding it). The detail's jump
+  // strip calls it; the content makes the jump once the card is laid
+  // out (SettingsContent._takeJump), scrolls to it (EntryDetail.scrollTo) and
   // outlines it in the accent for a moment (FlashOutline); a jump to a
   // setting centres and outlines that row instead
   signal jumpRequested(string key, bool unfolded)

@@ -100,4 +100,16 @@ TestCase {
     bar.countWithFilters = false;
     tryVerify(() => count.mapToItem(bar, 0, 0).y < chipAt.y);
   }
+
+  function test_search_input_takes_the_keys_and_types_into_the_search() {
+    const bar = createTemporaryObject(barComp, root, {
+      "searchable": true
+    });
+    waitForRendering(bar);
+    verify(!bar.searchInput.activeFocus);
+    bar.searchInput.forceActiveFocus();
+    verify(bar.searchInput.activeFocus, "the search field has the keys");
+    keyClick(Qt.Key_A);
+    compare(bar.searchText, "a");
+  }
 }

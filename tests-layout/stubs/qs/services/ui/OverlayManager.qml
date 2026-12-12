@@ -5,9 +5,10 @@ import QtQuick
 // MenuOpening (the menu editor) and TargetSettings (`editTarget`,
 // `selectedViewIndex`, `selectedView()`) read, all fixed (nothing previewing,
 // nothing referencing the menu, saved, no page selected, a lock screen
-// edited), but `showingOthers`, which its toggle flips. The clipboard, the
+// edited), but `showingOthers`, which its toggle flips, and the page links
+// `availableLinks` lists. The clipboard, the
 // entries a module moves to and the menu fields written are a test's to read
-// (`calls`: [name, ...args]).
+// (`calls`: [name, ...args]), as the page link followed.
 QtObject {
   id: root
 
@@ -28,8 +29,19 @@ QtObject {
     return null;
   }
 
+  // The page links pageLinkAvailable answers true for (none: a test sets it)
+  property var availableLinks: []
+
   function pageLinkAvailable(page) {
-    return false;
+    return availableLinks.includes(page);
+  }
+
+  function pageLinkSummary(link) {
+    return "";
+  }
+
+  function followPageLink(link) {
+    calls = calls.concat([["followPageLink", link]]);
   }
 
   function pageLinkIcon(page) {

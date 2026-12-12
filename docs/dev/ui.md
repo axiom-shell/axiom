@@ -24,7 +24,7 @@ Everything outside the bars follows the Content size and Density through `Widget
 
 ### Streaming
 `BuildQueueManager` is one queue for the whole shell: a caller queues a job (a function that builds something) and drops its jobs when it goes away. A timer runs jobs every 16 ms within a 12 ms budget a step, and always at least one, so a job's own size is the frame it costs.
-- A job requested `first` goes ahead of every other (the settings sidebar); a job whose owner is `visible` goes before its hidden neighbours.
+- A job whose owner is `visible` goes before its hidden neighbours.
 - A job is held while its owner's holder says so (`BuildOrder.holderOf`: the nearest ancestor with a `buildHeld`, an `OverlayPage`): `BuildOrder.next` skips it wherever it stands, and the timer stops while everything is held. An overlay page holds while it isn't the current page or the overlay isn't open, so a neighbour builds its frame and its cards stream in when it becomes current, and a closed overlay's queued jobs wait. Page windows, popouts and menus have no holder.
 - `StreamedLoader` (`reusable/`) is a Loader that queues its own build, then fades in; use it for a page's panels, cards, sections and anything built hidden. It streams while its page is first being built (the nearest ancestor's `buildStreaming`, true until the queue first drains); made later (a search narrowing a list, a tab switch) it builds at once like a plain Loader. `always` streams whenever it is made (the settings cards); with no `BaseView` above it (a popout, a menu) it always streams; `stream: false` never does.
 - While an `always` loader fills in (`streamsInside`), the loaders inside it stream too: without this, a card switched to built all its fields in the frame it arrived.
@@ -121,9 +121,10 @@ Three units for a size: control sizes from `Widget` (`Widget.px(n)`), text measu
 
 ## Engines and patterns
 ### Settings page
+- The page is an entry page (`EntryPage`, `views/base/`): a home (`SettingsHome`) of category tiles (each with its `x-categories[].summary` values, changed count and unsaved dot) and Tools link tiles (`x-tools`, leaving the page), and a detail (`SettingsDetail`) holding `SettingsContent`, built only once a tile opens it, with the search, the jump strip, the Changed from default chip and the switcher in its toolbar and header. Its state is `SettingsManager.page`; search and `openSetting` land in the detail.
 - `methods/SchemaLayout` turns the schema into categories → groups → rows; only the settings page builds its own rows. Flat objects (array items, widget and module options, a bar's fields) render through `forms/SchemaPropertiesForm`.
-- The cards are built from the schema, the category and the search only. What a card's showing depends on config (`x-showIf`) reaches the page as strings (`Settings._categoriesKey`, `SettingsContent._shownKey`), so they notify only when the answer changes: a new array on every edit rebuilds every card, flashing the page.
-- The sidebar and each card stream in (`StreamedLoader`, `always`), so a category shows at once; the columns settle once no card height has changed for 150 ms (`SettledColumns`), so folding one card never moves cards across columns.
+- The cards are built from the schema, the category and the search only. What a card's showing depends on config (`x-showIf`) reaches the page as strings (`SettingsManager.categories`, `SettingsContent._shownKey`), so they notify only when the answer changes: a new array on every edit rebuilds every card, flashing the page.
+- Each card streams in (`StreamedLoader`, `always`), so a category shows at once; the columns settle once no card height has changed for 150 ms (`SettledColumns`), so folding one card never moves cards across columns.
 - Discarding has three sizes: the page header's Discard (every unsaved edit, `SettingsManager.resetChanges`), a generated card's Discard (its rows only) and a field's unsaved dot (that edit only); the last two go through `SettingsManager.discard(paths)`. A field's reset button is different: it sets the schema default, an edit Discard undoes.
 - `SettingsManager.openSetting(path, link)` opens the page on the card showing a setting, object or section (`"Appearance.font.size"`, `"Calendar"`), found by `SchemaLayout.locate`, so callers don't depend on category names or card keys.
 

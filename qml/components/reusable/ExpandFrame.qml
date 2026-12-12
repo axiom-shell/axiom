@@ -11,7 +11,8 @@ import qs.config
 // click or Escape in a user shrinks it, `closed` fires and it is hidden. Its
 // children sit at the grown box's place whatever the box's, at the grown
 // size, so they lay out once and the box only reveals them. The keyboard
-// goes to the frame on open and back to where it was on collapse().
+// goes to the frame on open (or to `focusHolder`) and back to where it was on
+// collapse().
 Item {
   id: root
 
@@ -23,6 +24,8 @@ Item {
   // Growing or grown (false from collapse() until the next open(), and on
   // the tick open() puts the box on `from`)
   readonly property bool shown: root._grown
+  // What takes the keys when open() hands them over, at its tick (null: the frame)
+  property Item focusHolder: null
   // The children: at the grown box's place
   default property alias content: slot.data
 
@@ -52,7 +55,7 @@ Item {
       root._grown = true;
       glideTimeout.restart();
       root._focusBefore = root.Window.window?.activeFocusItem ?? null;
-      root.forceActiveFocus();
+      (root.focusHolder ?? root).forceActiveFocus();
     });
   }
 

@@ -325,8 +325,6 @@
     "Reset to default": "デフォルトに戻す",
     "Search settings": "設定を検索",
     "Look & Feel": "外観と操作感",
-    "{0} unsaved changes": "未保存の変更: {0}件",
-    "Changes apply as you make them. Save keeps them.": "変更はすぐに反映されます。保存すると保持されます。",
     "Search results": "検索結果",
     "More in": "関連ページ",
     "Fold all": "すべて折りたたむ",
@@ -4739,6 +4737,11 @@
     "Mine": "",
     "Widgets": "",
     "Edited in Layouts › Widgets.": "",
-    "Edit the overlay pages, bars, menus, screens and widgets": ""
+    "Edit the overlay pages, bars, menus, screens and widgets": "",
+    "{0} pages · {1} bars": "",
+    "Categories": "",
+    "{0} changed": "",
+    "Switch category": "",
+    "Changed from default ({0})": ""
   }
 }

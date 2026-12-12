@@ -4,7 +4,7 @@ import qs.config
 import qs.services.core
 import qs.components.reusable
 
-// One line atop the settings page while dev mode is on (SettingsContent):
+// One line atop the settings page while dev mode is on (SettingsDetail):
 // which tree and checkout run, and on which config. A click opens the
 // Development category (turning the developer options on first). The banner,
 // the DevMode widget and "Open Development" turn the switch on first unless

@@ -100,7 +100,7 @@ Card {
         "icon": "palette",
         "label": I18n.tr("Theme"),
         "active": false,
-        "status": ThemeManager.currentFamily?.label ?? ThemeManager.activeTheme,
+        "status": ThemeManager.activeThemeLabel,
         "detail": "ThemePicker",
         "opensOnly": true
       };

@@ -7,14 +7,19 @@ import qs.services.compositor
 import qs.services.ui
 import qs.components.methods
 import qs.components.reusable
-import qs.components.content.base
+import qs.components.views.base
 
-// Settings page, right: the selected category's groups as cards in two to
-// four newspaper columns by the page's width (FlowColumns; wide ones across
-// them all), split by their measured heights so the columns end together,
-// or every setting matching the search, under its category's name. Acts as the `form` for its SchemaField rows.
+// The body of Settings' detail (SettingsDetail hosts it, which gives the
+// header, toolbar and scrolling): the selected category's groups as cards in
+// two to four newspaper columns by the page's width (FlowColumns; wide ones
+// across them all), split by their measured heights so the columns end
+// together, or every setting matching the search, under its category's name.
+// Acts as the `form` for its SchemaField rows. It gives its host the detail's
+// `title`, `scrollKey`, the cards' `cardLinks` (one per title, for the jump
+// strip), the page `links`, and the fold-all state.
 // A new category, or entering or leaving search, fades the content in,
-// sliding from the side of the sidebar it was picked from (`_pageIndex`).
+// sliding in from the side of the switcher's order it was picked from
+// (`_pageIndex`).
 // Search results are grouped by category (`blocks`): a heading with the
 // category's icon, then its own columns. The search applies once typing
 // pauses for 150 ms (`query`, behind SettingsManager.query; clearing it
@@ -30,11 +35,12 @@ import qs.components.content.base
 // settles and its card and rows are built (SettingsGroupCard.rowsPending;
 // rows stream in one job each). A jump made before the page exists still
 // lands.
-Item {
+ColumnLayout {
   id: root
 
-  required property var categories
-  // The selected entry of `categories`
+  // The detail this is the body of, scrolled to a card or row on a jump
+  required property EntryDetail detail
+  // The selected entry of `SettingsManager.categories`
   required property var category
 
   readonly property var schema: ConfigManager.configSchema
@@ -45,6 +51,11 @@ Item {
   // Listing matches from every category: a search, or the settings
   // changed from their defaults (SettingsManager.changedOnly), or both
   readonly property bool listing: root.searching || SettingsManager.changedOnly
+  // The detail's title: I18n.tr("Search results"), I18n.tr("Changed from
+  // default"); category names come from the schema's x-categories
+  readonly property string title: root.searching ? I18n.tr("Search results") : SettingsManager.changedOnly ? I18n.tr("Changed from default") : (root.category ? I18n.tr(root.category.name) : "")
+  // Each category keeps its own place; search results start at the top
+  readonly property string scrollKey: root.listing ? "" : "Settings/" + (root.category?.name ?? "")
 
   Component.onCompleted: {
     root.query = root._typed;
@@ -115,7 +126,7 @@ Item {
   readonly property var _searchIndex: {
     if (!root.listing)
       return [];
-    const groups = [].concat(...root.categories.map(category => SchemaLayout.categoryGroups(root.schema, category).filter(group => group.kind !== "card").map(group => Object.assign({}, group, {
+    const groups = [].concat(...SettingsManager.categories.map(category => SchemaLayout.categoryGroups(root.schema, category).filter(group => group.kind !== "card").map(group => Object.assign({}, group, {
           "category": category.name,
           "categoryIcon": category.icon
         }))));
@@ -131,13 +142,16 @@ Item {
   // actually changes, not on every edit
   readonly property string _shownKey: root.groups.map(group => root._groupShown(group) ? "1" : "0").join("")
 
-  // The selected category's shown cards, for the sidebar to jump to
+  // The selected category's shown cards
   readonly property var shownGroups: {
     if (root.listing)
       return [];
     const shown = root._shownKey;
     return root.groups.filter((group, i) => shown[i] === "1");
   }
+  // One entry per card title, for the jump strip: a section's hand-built card
+  // and its fields' card share the section's title
+  readonly property var cardLinks: root.shownGroups.filter((card, i) => root.shownGroups.findIndex(other => other.title === card.title) === i)
 
   // The shown cards that can fold (hand-built ones only with `x-cardFolds`,
   // and none while searching)
@@ -218,10 +232,10 @@ Item {
     SettingsManager.jumpDone();
     const row = jump.row ? card.rowItem(jump.row) : null;
     if (row && row.visible) {
-      titledCard.scrollTo(row, true);
+      root.detail.scrollTo(row, true);
       row.flash();
     } else {
-      titledCard.scrollTo(card);
+      root.detail.scrollTo(card);
       card.flash();
     }
   }
@@ -229,9 +243,9 @@ Item {
   // Pages the category links to that lead anywhere
   readonly property var links: root.listing ? [] : (root.category?.links ?? []).filter(link => OverlayManager.pageLinkAvailable(link))
 
-  // The category's place in the sidebar (-1 while searching): a new one
-  // slides in from the side of the list it was picked from
-  readonly property int _pageIndex: root.listing ? -1 : root.categories.indexOf(root.category)
+  // The category's place in the switcher's order (-1 while searching): a new
+  // one slides in from the side it was picked from
+  readonly property int _pageIndex: root.listing ? -1 : SettingsManager.categories.indexOf(root.category)
   property int _lastPageIndex: -1
 
   on_PageIndexChanged: {
@@ -262,211 +276,154 @@ Item {
     }
   }
 
-  // Dev mode is on: which tree and config the page edits (DevBanner)
-  Loader {
-    id: devBanner
-    active: DevManager.enabled
-    width: parent.width
-    sourceComponent: DevBanner {}
-  }
-
-  TitledCard {
-    id: titledCard
-    anchors.topMargin: devBanner.active ? devBanner.height + Widget.spacing : 0
-    // I18n.tr("Search results"); category names come from the schema's
-    // x-categories
-    // Each category keeps its own place; search results start at the top
-    scrollKey: root.listing ? "" : "Settings/" + (root.category?.name ?? "")
-    // I18n.tr("Changed from default")
-    title: root.searching ? I18n.tr("Search results") : SettingsManager.changedOnly ? I18n.tr("Changed from default") : (root.category ? I18n.tr(root.category.name) : "")
-    dirty: SettingsManager.isDirty
-    onSave: SettingsManager.saveChanges()
-    onReset: SettingsManager.resetChanges()
-
-    // Fold all on the left, links to other pages on the right
-    showExtras: root.links.length > 0 || root.foldableKeys.length > 0
-    headerExtras: RowLayout {
-      Layout.fillWidth: true
-      spacing: Widget.spacing
-
-      StyledTextButton {
-        visible: root.foldableKeys.length > 0
-        text: root.allFolded ? I18n.tr("Unfold all") : I18n.tr("Fold all")
-        iconText: root.allFolded ? "unfold_more" : "unfold_less"
-        onClicked: root.setAllFolded(!root.allFolded)
-      }
-
-      Item {
-        Layout.fillWidth: true
-      }
-
-      StyledLabel {
-        visible: root.links.length > 0
-        text: I18n.tr("More in")
-        tone: "muted"
-      }
-
-      Repeater {
-        model: root.links
-
-        delegate: StyledTextButton {
-          required property string modelData
-          text: OverlayManager.pageLinkLabel(modelData)
-          iconText: OverlayManager.pageLinkIcon(modelData)
-          onClicked: OverlayManager.followPageLink(modelData)
-        }
-      }
+  // The page, which moves as one when it changes
+  ColumnLayout {
+    id: pageBody
+    Layout.fillWidth: true
+    spacing: Widget.spacing * 2
+    transform: Translate {
+      id: pageShift
     }
 
-    // The page, which moves as one when it changes
-    ColumnLayout {
-      id: pageBody
+    StyledText {
+      overflow: "wrap"
+      visible: root.listing && root.groups.length === 0
+      text: root.searching ? I18n.tr("No settings match \"{0}\"", SettingsManager.query) : I18n.tr("Every setting is at its default")
+      tone: "muted"
       Layout.fillWidth: true
-      spacing: Widget.spacing * 2
-      transform: Translate {
-        id: pageShift
-      }
+      Layout.topMargin: Widget.padding
+    }
 
-      StyledText {
-        overflow: "wrap"
-        visible: root.listing && root.groups.length === 0
-        text: root.searching ? I18n.tr("No settings match \"{0}\"", SettingsManager.query) : I18n.tr("Every setting is at its default")
-        tone: "muted"
+    Repeater {
+      id: blocksRepeater
+      model: root.blocks
+
+      delegate: ColumnLayout {
+        id: block
+        required property var modelData
         Layout.fillWidth: true
-        Layout.topMargin: Widget.padding
-      }
+        spacing: Widget.spacing
 
-      Repeater {
-        id: blocksRepeater
-        model: root.blocks
+        readonly property real gap: Style.cardGap
+        // How many columns the page holds (its width, never a card's)
+        readonly property int count: FlowColumns.count(cards.width, Style.columnTarget, Style.columnMin, Style.columnMax, block.gap, Style.columnLeast)
+        // Which cards span every column (from the schema only)
+        readonly property var wide: block.modelData.groups.map(group => group.wide === true)
+        readonly property bool settling: columns.settling
 
-        delegate: ColumnLayout {
-          id: block
-          required property var modelData
+        // Positions follow the cards' heights live; the splits follow
+        // them only while settling (after a build, a resize or fold all)
+        SettledColumns {
+          id: columns
+          count: block.count
+          gap: block.gap
+          wide: block.wide
+          heights: block.modelData.groups.map(() => 0)
+          // Split by a card's measured height once it's built, and until
+          // then by an estimate from its schema, so a card still to come
+          // doesn't count as 0 and shift the built ones at each arrival
+          splitHeights: block.modelData.groups.map((group, i) => columns.heights[i] > 0 ? columns.heights[i] : ColumnSplit.estimateHeight(group, Style.rowHeight, Style.rowHeight + Style.space3 * 2, 3))
+          onSettled: root._takeJump()
+        }
+
+        Connections {
+          target: root
+          function onRelayout() {
+            columns.relayout();
+          }
+        }
+
+        // A search result's category: its icon and name, then a rule.
+        // Names come from the schema's x-categories
+        SectionHeading {
+          visible: block.modelData.name !== ""
+          Layout.topMargin: Widget.spacing
+          icon: block.modelData.icon
+          title: I18n.tr(block.modelData.name)
+          rule: true
+        }
+
+        // The block's cards, each run between wide ones split in columns
+        Item {
+          id: cards
           Layout.fillWidth: true
-          spacing: Widget.spacing
+          implicitHeight: columns.placed.height
+          onWidthChanged: columns.relayout()
 
-          readonly property real gap: Style.cardGap
-          // How many columns the page holds (its width, never a card's)
-          readonly property int count: FlowColumns.count(cards.width, Style.columnTarget, Style.columnMin, Style.columnMax, block.gap, Style.columnLeast)
-          // Which cards span every column (from the schema only)
-          readonly property var wide: block.modelData.groups.map(group => group.wide === true)
-          readonly property bool settling: columns.settling
+          Repeater {
+            model: block.modelData.groups
 
-          // Positions follow the cards' heights live; the splits follow
-          // them only while settling (after a build, a resize or fold all)
-          SettledColumns {
-            id: columns
-            count: block.count
-            gap: block.gap
-            wide: block.wide
-            heights: block.modelData.groups.map(() => 0)
-            // Split by a card's measured height once it's built, and until
-            // then by an estimate from its schema, so a card still to come
-            // doesn't count as 0 and shift the built ones at each arrival
-            splitHeights: block.modelData.groups.map((group, i) => columns.heights[i] > 0 ? columns.heights[i] : ColumnSplit.estimateHeight(group, Style.rowHeight, Style.rowHeight + Style.space3 * 2, 3))
-            onSettled: root._takeJump()
-          }
+            // A hand-built card (`x-card`: settings/<name>Card.qml) or rows,
+            // streamed in on opening a category or on a search (one letter
+            // matches most of the page), the ones in view first
+            delegate: StreamedLoader {
+              id: card
+              always: true
+              rise: false
+              label: `settings card ${card.modelData.key}`
+              required property var modelData
+              required property int index
+              readonly property var place: columns.placed.cards[card.index] ?? ({
+                  "column": 0,
+                  "columns": 1,
+                  "y": 0
+                })
+              readonly property real columnWidth: (cards.width - (card.place.columns - 1) * block.gap) / card.place.columns
+              width: card.place.column === -1 ? cards.width : card.columnWidth
+              x: card.place.column === -1 ? 0 : card.place.column * (card.columnWidth + block.gap)
+              y: card.place.y
+              onImplicitHeightChanged: columns.setHeight(card.index, card.implicitHeight)
+              Component.onCompleted: {
+                if (!root.listing)
+                  root._cards[card.modelData.key] = card;
+                // Its title from the schema (`x-card.title`, or the
+                // category's card's `title`), as the jump strip names it
+                if (card.modelData.kind === "card")
+                  card.setSource(Qt.resolvedUrl(card.modelData.card + "Card.qml"), Object.assign({
+                    "title": I18n.tr(card.modelData.title)
+                  }, card.modelData.folds ? {
+                    "foldKey": card.modelData.key
+                  } : {}));
+                else
+                  card.sourceComponent = rowsCard;
+                columns.setHeight(card.index, card.implicitHeight);
+              }
+              Component.onDestruction: {
+                if (root._cards[card.modelData.key] === card)
+                  delete root._cards[card.modelData.key];
+              }
 
-          Connections {
-            target: root
-            function onRelayout() {
-              columns.relayout();
-            }
-          }
+              // Its block's columns are still settling, or it or its rows
+              // aren't built yet: a jump to it waits, or it would scroll to
+              // where the card was
+              readonly property bool settling: block.settling || (card.item === null && card.status !== Loader.Error) || card.item?.rowsPending === true
+              onSettlingChanged: if (!card.settling)
+                root._takeJump()
+              onLoaded: if (!columns.settling)
+                columns.relayout()
 
-          // A search result's category: its icon and name, then a rule.
-          // Names come from the schema's x-categories
-          SectionHeading {
-            visible: block.modelData.name !== ""
-            Layout.topMargin: Widget.spacing
-            icon: block.modelData.icon
-            title: I18n.tr(block.modelData.name)
-            rule: true
-          }
+              // Outlines the card for a moment (jumped to from the
+              // jump strip)
+              function flash() {
+                outline.flash();
+              }
 
-          // The block's cards, each run between wide ones split in columns
-          Item {
-            id: cards
-            Layout.fillWidth: true
-            implicitHeight: columns.placed.height
-            onWidthChanged: columns.relayout()
+              // The row showing a setting (a key path), or null
+              function rowItem(path) {
+                return card.item?.rowItem?.(path) ?? null;
+              }
 
-            Repeater {
-              model: block.modelData.groups
+              FlashOutline {
+                id: outline
+                anchors.fill: parent
+              }
 
-              // A hand-built card (`x-card`: settings/<name>Card.qml) or rows,
-              // streamed in on opening a category or on a search (one letter
-              // matches most of the page), the ones in view first
-              delegate: StreamedLoader {
-                id: card
-                always: true
-                rise: false
-                label: `settings card ${card.modelData.key}`
-                required property var modelData
-                required property int index
-                readonly property var place: columns.placed.cards[card.index] ?? ({
-                    "column": 0,
-                    "columns": 1,
-                    "y": 0
-                  })
-                readonly property real columnWidth: (cards.width - (card.place.columns - 1) * block.gap) / card.place.columns
-                width: card.place.column === -1 ? cards.width : card.columnWidth
-                x: card.place.column === -1 ? 0 : card.place.column * (card.columnWidth + block.gap)
-                y: card.place.y
-                onImplicitHeightChanged: columns.setHeight(card.index, card.implicitHeight)
-                Component.onCompleted: {
-                  if (!root.listing)
-                    root._cards[card.modelData.key] = card;
-                  // Its title from the schema (`x-card.title`, or the
-                  // category's card's `title`), as the sidebar names it
-                  if (card.modelData.kind === "card")
-                    card.setSource(Qt.resolvedUrl(card.modelData.card + "Card.qml"), Object.assign({
-                      "title": I18n.tr(card.modelData.title)
-                    }, card.modelData.folds ? {
-                      "foldKey": card.modelData.key
-                    } : {}));
-                  else
-                    card.sourceComponent = rowsCard;
-                  columns.setHeight(card.index, card.implicitHeight);
-                }
-                Component.onDestruction: {
-                  if (root._cards[card.modelData.key] === card)
-                    delete root._cards[card.modelData.key];
-                }
-
-                // Its block's columns are still settling, or it or its rows
-                // aren't built yet: a jump to it waits, or it would scroll to
-                // where the card was
-                readonly property bool settling: block.settling || (card.item === null && card.status !== Loader.Error) || card.item?.rowsPending === true
-                onSettlingChanged: if (!card.settling)
-                  root._takeJump()
-                onLoaded: if (!columns.settling)
-                  columns.relayout()
-
-                // Outlines the card for a moment (jumped to from the
-                // sidebar)
-                function flash() {
-                  outline.flash();
-                }
-
-                // The row showing a setting (a key path), or null
-                function rowItem(path) {
-                  return card.item?.rowItem?.(path) ?? null;
-                }
-
-                FlashOutline {
-                  id: outline
-                  anchors.fill: parent
-                }
-
-                Component {
-                  id: rowsCard
-                  SettingsGroupCard {
-                    group: card.modelData
-                    form: root
-                    showSection: root.listing
-                  }
+              Component {
+                id: rowsCard
+                SettingsGroupCard {
+                  group: card.modelData
+                  form: root
+                  showSection: root.listing
                 }
               }
             }

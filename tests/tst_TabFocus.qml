@@ -14,20 +14,9 @@ TestCase {
     id: repo
   }
 
-  // A hand-drawn rail and label over a Pressable (the sidebar's card links)
-  readonly property var railed: ["qml/components/views/Settings/SettingsSidebar.qml"]
-
   // Their triggers are a Pressable (Tab stop, Space/Return/Enter, FocusRing,
   // tested in tests-layout/tst_Pieces) inside a FieldFrame
   readonly property var pressables: ["qml/components/views/Keybinds/ActionPicker.qml", "qml/components/views/Keybinds/KeyRecorder.qml"]
-
-  function test_rails_take_keys_from_pressable() {
-    for (const file of root.railed) {
-      const text = repo.text(file);
-      verify(text.includes("Pressable {"), file + " takes its keys from Pressable");
-      verify(!text.includes("Keys.onSpacePressed") && !text.includes("FocusRing {"), file + " has no key handling of its own");
-    }
-  }
 
   function test_field_triggers_are_pressables() {
     for (const file of root.pressables) {

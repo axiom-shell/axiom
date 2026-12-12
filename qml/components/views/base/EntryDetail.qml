@@ -14,7 +14,8 @@ import qs.components.reusable
 // its row's count, ⓘ, extras and tools to this header (`count`, `help`,
 // `titleExtras` within `titleExtrasRoom`, `headerTools`). Back and Escape ask
 // the page to leave (`backRequested`: it calls collapse()), a switcher pick asks it to
-// open that entry (`openRequested`).
+// open that entry (`openRequested`). `scrollTo(item, center)` scrolls the
+// pane's body to a descendant (ToolPane's TitledCard.scrollTo).
 ExpandFrame {
   id: root
 
@@ -44,6 +45,11 @@ ExpandFrame {
   readonly property alias titleExtrasRoom: pane.titleExtrasRoom
   // Children go into the pane's scrolling body
   default property alias bodyContent: pane.paneContent
+
+  // Scrolls the pane's body so `item` sits at its top, or in the middle with `center`
+  function scrollTo(item, center) {
+    pane.scrollTo(item, center);
+  }
 
   signal openRequested(string id)
   signal backRequested

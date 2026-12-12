@@ -34,6 +34,8 @@ QtObject {
   // `overrides` the label of an axiom bind skipped because the row holds
   // its key. Numbered runs and direction sets are folded (BindRows).
   readonly property var keybindings: root._buildKeybindings(root._entries, root._axiomIds, root._skippedLabels)
+  // Every bind the compositor reports, before any search or chip narrows it
+  readonly property int bindCount: root.keybindings.reduce((sum, section) => sum + section.binds.length, 0)
 
   // What each bind action is (labels, sections, calls, arguments; the
   // BindActions functions read it): the daemon's table

@@ -31,7 +31,7 @@ QtObject {
   readonly property var unsaved: [
     {
       "type": "Settings",
-      "dirty": SettingsManager.isDirty
+      "dirty": SettingsManager.dirty
     },
     {
       "type": "Keybinds",
@@ -238,7 +238,7 @@ QtObject {
   // A rejected one stays dirty (and listed).
   function saveAll() {
     root.commitTyping();
-    if (SettingsManager.isDirty)
+    if (SettingsManager.dirty)
       SettingsManager.saveChanges();
     if (KeybindManager.editor.isDirty)
       KeybindManager.editor.save();
@@ -251,7 +251,7 @@ QtObject {
 
   function discardAll() {
     root.discardTyping();
-    if (SettingsManager.isDirty)
+    if (SettingsManager.dirty)
       SettingsManager.resetChanges();
     if (KeybindManager.editor.isDirty)
       KeybindManager.editor.reset();
