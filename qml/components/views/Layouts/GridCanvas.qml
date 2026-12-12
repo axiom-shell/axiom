@@ -20,7 +20,8 @@ import qs.components.views.base
 // A WorkArea: the icon, title and count in its header, then at its
 // right undo / redo before Save and Discard; the nudge, the grid
 // offset and how it fits in its status line, which says how to use the
-// canvas while nothing is selected. Keys while it has focus: Ctrl+Z,
+// canvas while nothing is selected. Keys while it has focus (a host gives
+// it with takeFocus()): Ctrl+Z,
 // Ctrl+Shift+Z (Ctrl+Y); with a selection, arrows move it, Shift+arrows
 // resize a single module, Delete removes it, Escape deselects it.
 // Geometry is scaled by hand (not Item.scale) so text and controls stay
@@ -92,12 +93,21 @@ WorkArea {
   // Whether that right click keeps a selected group (the owner's menu acts on
   // it); off, it selects the tile alone
   property bool contextKeepsGroup: false
+  // Whether the selected tile shows a settings button, and its press on
+  // tile `index` (the owner opens the settings it wants)
+  property bool showSettings: false
+  signal settingsRequested(int index)
 
   // Whether the canvas shows its own Undo/Redo (off: the host has a pair)
   property bool showUndo: true
   readonly property bool editable: root.modules !== null && root.modules !== undefined
   readonly property var list: root.editable ? root.modules : []
   readonly property var bounds: GridPlacement.bounds(root.underlay.length > 0 ? root.list.concat(root.underlay) : root.list)
+
+  // Gives the canvas its keys (its `area` holds them): for a host handing focus back
+  function takeFocus() {
+    area.forceActiveFocus();
+  }
 
   // How a growing module (`properties.grow`) grows alone: { up, down } rows
   // (GridPlacement.growthAround; a bottom menu grows towards its bottom
@@ -171,6 +181,12 @@ WorkArea {
   function rectFor(place) {
     const r = GridPlacement.canvasRect(root.fit, place);
     return Qt.rect(r.x, r.y, r.width, r.height);
+  }
+
+  // The rect of tile `index` in this canvas's frame, empty without a place
+  function tileRect(index) {
+    const place = root.list[index]?.place;
+    return place ? area.mapToItem(root, root.rectFor(place)) : Qt.rect(0, 0, 0, 0);
   }
 
   anchors.fill: parent
@@ -679,7 +695,9 @@ WorkArea {
           growth: root.growthOf(tile.index)
           tileContent: root.tileContent
           contextKeepsGroup: root.contextKeepsGroup
+          showSettings: root.showSettings
           onContextRequested: (x, y) => root.tileContext(tile.index, tile, x, y)
+          onSettingsRequested: root.settingsRequested(tile.index)
         }
       }
     }

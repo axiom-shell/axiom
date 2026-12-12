@@ -7,12 +7,9 @@ import qs.services.apps
 import qs.components.methods
 import qs.components.reusable
 import qs.components.forms
-import qs.components.views.Layouts
-import qs.components.views.base
 
-// Custom widgets page, Module tab: while nothing is selected the element
-// library and the module's own settings (lock screen, font); the selected
-// element's settings in their place: its name and when it is shown (Visible,
+// Custom widgets page, Module tab (in the inspector sheet): the selected
+// element's settings: its name and when it is shown (Visible,
 // one row), its text fields (Shows: a ValueField per slot of its kind), the
 // actions it runs and when they can (Enabled), its colours (a ColorField
 // each) and its look (the rest of its kind's options,
@@ -20,24 +17,11 @@ import qs.components.views.base
 ColumnLayout {
   id: root
 
-  // The GridDragLayer library elements are carried in
+  // The ElementEditorLayout holding it (its `copyTargets`)
   required property var dragLayer
   readonly property var editor: CustomWidgetsManager.editor
   readonly property var grid: root.editor.elements
   readonly property var element: root.editor.element
-  readonly property var definition: root.editor.selected
-  readonly property var views: root.definition?.module?.views ?? []
-  // What the lock screen does to this definition, while it is offered there
-  // ("" when it holds nothing affected): CustomWidgetData.lockIssues
-  readonly property string lockWarning: {
-    const issues = root.definition?.module?.lockscreen ? CustomWidgetData.lockIssues(root.definition) : [];
-    const parts = [];
-    if (issues.some(i => i === "actions" || i === "entry"))
-      parts.push(I18n.tr("Actions and entries do nothing there."));
-    if (issues.includes("text"))
-      parts.push(I18n.tr("Text the script prints is readable by anyone who sees the lock screen."));
-    return parts.join(" ");
-  }
   readonly property var kind: CustomWidgetsConfig.elementKind(root.element?.type ?? "")
   readonly property string elementKey: root.element ? root.editor.selectedId + "/" + root.editor.viewIndex + "/" + root.element.id : ""
 
@@ -130,68 +114,6 @@ ColumnLayout {
 
   spacing: Style.cardGap
 
-  // The library and the module's own settings: what the column holds while
-  // nothing is selected
-  ColumnLayout {
-    visible: !root.element
-    Layout.fillWidth: true
-    spacing: Widget.spacing
-
-    // Kind labels are the schema's; kinds have no groups
-    EditorLibrary {
-      id: library
-      icon: "category"
-      title: I18n.tr("Elements")
-      caption: I18n.tr("Drag one onto the module, or click it to add it where there's room.")
-      types: CustomWidgetsConfig.elementKinds
-      groupable: false
-      fitsContent: true
-
-      delegate: ModuleChip {
-        required property var modelData
-        implicitWidth: library.tileWidth
-        dragLayer: root.dragLayer
-        typeInfo: modelData
-        onClicked: root.grid.addModule(modelData.type)
-      }
-    }
-
-    // The font is a setting of the module's Text elements, so it sits here
-    FieldGroup {
-      Layout.fillWidth: true
-      // The column's gap is 4: the group's top is Style.space2 from the library
-      Layout.topMargin: Widget.spacing
-      title: I18n.tr("Module")
-
-      SchemaPropertiesForm {
-        Layout.fillWidth: true
-        propertiesSchema: Utils.pick(ConfigManager.configSchema.definitions.CustomWidget.properties.module.properties, ["lockscreen", "font"])
-        order: ["lockscreen", "font"]
-        values: root.definition?.module ?? ({})
-        onEdited: (path, value) => root.editor.set(["module"].concat(path), value)
-        changedAt: path => root.editor.changedAt(["module"].concat(path))
-        onDiscardAt: path => root.editor.discardAt(["module"].concat(path))
-      }
-      // Offered on the lock screen: what doesn't work there
-      Notice {
-        visible: root.lockWarning !== ""
-        Layout.fillWidth: true
-        Layout.topMargin: Style.space2
-        status: "warning"
-        title: I18n.tr("On the lock screen")
-        text: root.lockWarning
-      }
-      StyledTextButton {
-        visible: root.editor.layerElements.length === 0 && root.views.length === 0
-        Layout.topMargin: Style.space2
-        implicitHeight: Widget.height
-        iconText: "auto_awesome"
-        text: I18n.tr("Start from the default layout")
-        onClicked: root.editor.useDefaultElements()
-      }
-    }
-  }
-
   // The selected element, rebuilt per element
   KeyedLoader {
     id: selected
@@ -213,11 +135,8 @@ ColumnLayout {
         duplicateTooltip: I18n.tr("Copy this element")
         canRemove: true
         removeTooltip: I18n.tr("Remove this element")
-        closable: true
-        closeTooltip: I18n.tr("Back to the elements")
         onDuplicate: root.grid.duplicateModule(root.grid.selected)
         onRemove: root.grid.removeModule(root.grid.selected)
-        onClose: root.grid.clearSelection()
 
         // Copy to another screen (the screens it can go to: the layout's menu)
         StyledIconButton {

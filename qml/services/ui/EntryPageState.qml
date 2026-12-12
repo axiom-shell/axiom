@@ -6,7 +6,8 @@ import QtQuick
 // home. Not a singleton, and imports only QtQuick: the page's owner holds
 // one as `page` (CustomWidgetsManager, and later the owners of the other
 // entry pages), kept past the page, which is rebuilt each time the overlay
-// opens.
+// opens. It also holds the open inspector target (the settings box beside
+// the page's selection), cleared with the detail.
 QtObject {
   id: root
 
@@ -35,6 +36,10 @@ QtObject {
   // about
   property string sheet: ""
   property string sheetId: ""
+
+  // The open inspector's target by key (an in-page settings box beside the
+  // selection, "" for none); it goes when the detail closes
+  property string inspector: ""
 
   function selectHomeTab(index) {
     root.homeTab = index;
@@ -66,6 +71,15 @@ QtObject {
   // `detailFrom` stays: the detail shrinks into it as it closes
   function closeDetail() {
     root._detailShown = false;
+    root.inspector = "";
+  }
+
+  function openInspector(key) {
+    root.inspector = key;
+  }
+
+  function closeInspector() {
+    root.inspector = "";
   }
 
   function openSheet(key, id) {

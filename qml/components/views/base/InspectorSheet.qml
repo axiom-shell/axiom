@@ -1,0 +1,103 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Layouts
+import qs.config
+import qs.components.reusable
+import qs.components.content.base
+
+// An editor's settings box inside the page, beside the selection (an
+// `anchorRect` in the parent's pixels): one InspectorCard with a header (title,
+// pin, close) and the body under it, flipped to the anchor's other side and
+// kept inside the parent when it would pass an edge, as tall as its body up to
+// `maxHeight` (then the body scrolls). While `pinned` it is the parent's right
+// column of `dockedWidth` instead, at full height (the host reserves that
+// column). A plain Item filling its parent, never a window: it takes no input
+// outside its box and no focus itself (the host gives it focus), and asks to
+// close (`closeRequested`) on Escape and its close button while `closable`;
+// the page owns whether it is shown and builds the sheet only while it is
+// (a StreamedLoader with `wanted`), so nothing hangs about hidden.
+// Children go in the body, under the header.
+Item {
+  id: root
+
+  // -- Public API --
+  property bool shown: true
+  property bool pinned: false
+  property string title: ""
+  property string icon: ""
+  // The body's scroll position is kept under this key
+  property string scrollKey: ""
+  // The header shows Close; without it Escape passes on to the host
+  property bool closable: true
+  // A rect in the parent's pixels to sit beside; empty, it sits at the top left
+  property rect anchorRect: Qt.rect(0, 0, 0, 0)
+  property real maxWidth: Widget.textPx(340)
+  property real maxHeight: root.height - Widget.spacing * 2
+  // The width of the right column while pinned
+  property real dockedWidth: root.maxWidth
+  default property alias content: box.content
+
+  signal pinRequested(bool pinned)
+  signal closeRequested
+
+  // -- Implementation --
+  readonly property real _floatX: {
+    const right = root.anchorRect.x + root.anchorRect.width + Widget.spacing;
+    const left = root.anchorRect.x - Widget.spacing - box.width;
+    const x = right + box.width > root.width - Widget.spacing ? left : right;
+    return Math.max(Widget.spacing, Math.min(root.width - Widget.spacing - box.width, x));
+  }
+
+  anchors.fill: parent
+
+  Keys.onEscapePressed: event => {
+    if (root.closable)
+      root.closeRequested();
+    else
+      event.accepted = false;
+  }
+
+  // Takes presses and hover on the box, so none reach what lies under it
+  MouseArea {
+    visible: box.visible
+    hoverEnabled: true
+    anchors.fill: box
+    cursorShape: Qt.ArrowCursor
+  }
+
+  InspectorCard {
+    id: box
+
+    visible: root.shown
+    scrollKey: root.scrollKey
+    width: root.pinned ? root.dockedWidth : Math.min(root.maxWidth, root.width - Widget.spacing * 2)
+    height: root.pinned ? root.height : Math.min(root.maxHeight, Widget.padding * 2 + headerRow.implicitHeight + Widget.spacing + (box.scroll?.contentHeight ?? 0))
+    x: root.pinned ? root.width - root.dockedWidth : root._floatX
+    y: root.pinned ? 0 : Math.max(Widget.spacing, Math.min(root.height - Widget.spacing - box.height, root.anchorRect.y))
+
+    header: RowLayout {
+      id: headerRow
+      Layout.fillWidth: true
+
+      CardHeader {
+        title: root.title
+        icon: root.icon
+        showActions: false
+      }
+
+      SquareIconButton {
+        iconText: "push_pin"
+        kind: root.pinned ? "primary" : "tonal"
+        tooltipText: root.pinned ? I18n.tr("Unpin") : I18n.tr("Pin")
+        onClicked: root.pinRequested(!root.pinned)
+      }
+
+      SquareIconButton {
+        visible: root.closable
+        iconText: "close"
+        tooltipText: I18n.tr("Close")
+        onClicked: root.closeRequested()
+      }
+    }
+  }
+}
