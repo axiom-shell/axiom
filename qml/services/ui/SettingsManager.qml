@@ -74,6 +74,9 @@ QtObject {
   // The page lists only the settings that differ from their defaults
   // (`changedSet`), from every category, as search results
   property bool changedOnly: false
+  // The page lists results (a search or the changed list), in SettingsContent,
+  // whatever the category
+  readonly property bool listing: root.query !== "" || root.changedOnly
   // The settings that differed from their defaults when the list was last
   // asked for (`showChanged`), as a set of dotted paths: taken then, not
   // followed, so a setting put back to its default stays listed (and new
@@ -207,6 +210,9 @@ QtObject {
   readonly property var categories: JSON.parse(root._categoriesKey)
   // The page links the Settings home lists as tools (the root's `x-tools`)
   readonly property var tools: ConfigManager.configSchema["x-tools"]
+  // The page links of the shown hand-built categories (what a page picker
+  // offers besides pages)
+  readonly property var detailLinks: root.categories.filter(c => c.detail !== "").map(c => "Settings:" + c.detail)
 
   // How many of a category's settings differ from their defaults
   function nonDefaultCountOf(name) {
@@ -231,12 +237,16 @@ QtObject {
   readonly property string _shownKey: root._shownSections.join(",")
 
   // Opens the overlay's settings page on a category's detail (a category's
-  // name)
-  function openCategory(name) {
+  // name). `link`: followed from another page, which the navigator then
+  // offers to go back to (ShellManager.followLink)
+  function openCategory(name, link) {
     root.clearSearch();
     root.category = name;
     root.page.openDetail(root.category, null);
-    ShellManager.openOverlayPage("Settings");
+    if (link === true)
+      ShellManager.followLink("Settings");
+    else
+      ShellManager.openOverlayPage("Settings");
   }
 
   // Opens the page on the card showing a setting (a key path, dotted or
@@ -577,7 +587,7 @@ QtObject {
     case "marketSymbols":
       return MarketsConfig.symbols.map(item => item.id);
     case "overlayPages":
-      return ["", ...OverlayConfig.views.map(view => OverlayConfig.pageKey(view)).filter(key => key !== "")];
+      return ["", ...OverlayConfig.views.map(view => OverlayConfig.pageKey(view)).filter(key => key !== ""), ...root.detailLinks];
     case "notes":
       return ["", ...NotesManager.allNotes];
     case "noteFolders":
