@@ -1,7 +1,7 @@
 # Overlay
 
 ## Purpose
-The overlay's pages and the module grid they are drawn on: content roots and the hosts that load them, growing and expanding modules, tool pages in windows of their own and the layouts editor.
+The overlay's pages and the module grid they are drawn on: content roots and the hosts that load them, expanding modules, tool pages in windows of their own and the layouts editor.
 Notes are shared documents behind modules; their own doc says how.
 
 ## Model
@@ -45,8 +45,8 @@ Notes are shared documents behind modules; their own doc says how.
 - `OverlaySlot` (card) passes `properties`, `slotRect` and `embedded: true`, and is also used by edge menus, the lock screen, the greeter and the desktop. `BarPopouts` passes `wrapper` and, for a module, its `properties`.
 - Content that grows in a popout reads which way as `growth` (always `down` in a card) and sets `flips` to show its column in reverse while it grows up. How a popout's window is sized around its content is in popouts.md.
 
-### Growing and expanding
-- A module gets more room than its `place` in two runtime ways: **growing** (taking extra rows while its content wants them, up to `properties.grow`) and **expanding** (a detail view over the whole grid). Neither changes the config. An integrated menu's zone follows a growing module, so windows move.
+### Expanding
+- A module gets more room than its `place` only by **expanding** (a detail view over the whole grid), which doesn't change the config.
 - `expand(type, properties, from)` on `Card` / `Panel` goes through `expander`, the hosting `ModuleGrid` (passed down by `OverlaySlot`; null on the lock screen and greeter, and for types the host's `x-hosts` don't take). Call `canExpand(type)` first, to offer it only where it works. The caller's `properties` are filled with the module's defaults (`OverlayConfig.moduleProperties`) and its keys win.
 - `saveProperty(key, value)` saves one of the module's own options through `saver`, the `OverlaySlot`, which calls `OverlayManager.saveModuleProperty(host, moduleId, key, value)`. It writes nothing in a preview, for a module with no id, or while the layouts editor has unsaved edits, and returns false then.
 
@@ -73,13 +73,6 @@ Notes are shared documents behind modules; their own doc says how.
 - A unit is 25 to 140 px depending on the screen or menu, and text doesn't scale with it. A module's room is therefore read in px, and the same grid size holds more text on a big screen than on a small one.
 - An edge menu's units aren't square, so a choice that must match the slot's real proportions reads `innerWidth` / `innerHeight`; `shape` is derived from the cells and says nothing about a menu's drawn ones.
 
-### Growing
-- Growth is runtime only, so a grown size is never stored for a different screen or content.
-- Growth is not on a bounded grid (the lock screen, the greeter): `ModuleGrid.growable` is false there.
-- A module's `growHeight` doesn't depend on its own height once laid out, so growing settles instead of chasing its own result.
-- Only height grows, never width: a page or top menu grows down, a bottom one up, and a side menu along its edge: `GridPlacement.grown` adds to a module's `h` and moves `y`, never `w`.
-- Required modules are never removed or duplicated, and a grid missing one is a problem; `GridEditor.canRemove` is false for a module type whose schema marks it required.
-
 ### Pixels and zoom
 - `GridPlacement.rectPx` has each edge rounded to a whole px, not the size, so neighbours keep their gap and a clip never lands on a fractional edge.
 - `Sizing.factors` is what a host applies; it never multiplies by hand, because the global percentages are already inside the card (`OverlayConfig.cardUnitOn`) and the content (`Widget`, `Appearance`, `Style`), and a second multiply would count them twice.
@@ -94,13 +87,13 @@ Notes are shared documents behind modules; their own doc says how.
 - An "Opens here" outline shows where the real one opens (a free menu's without a label).
 - Every menu but a tiled one draws its box: a free menu's round its modules, an edge or strip menu's the real one's (`GridPlacement.menuOnScreen`), along its whole edge when it takes it (Length Full, or a strip), moving with the modules and the dashed screen edge over the held wallpaper.
 - On an edge menu the wallpaper, the bars (the band on its own edge too) and the other menus hold along its edge and follow the real menu across it (as a resize, pulling the modules in or a module added past the edge moves it), while the dashed screen edge and the tint past it follow the real menu both ways.
+- Required modules are never removed or duplicated, and a grid missing one is a problem; `GridEditor.canRemove` is false for a module type whose schema marks it required.
 - The canvas gets the modules and `viewShift` in the same turn (the draft's re-assign), so a place change glides and a shift never does.
 - A custom widget's layers (Base and every screen) shift together from the cover of all of them, so its elements grow in every direction; its 128 × 128 limit is a cap on that cover (`maxBounds`), not on where it sits.
 
 ## Decisions
 - Pairs that look different by design stay separate files (`Weather` card / `WeatherForecast` popout, `ClockCalendar` / `Calendar`), not one file branching on its host.
 - The drag canvas shows and applies `shownPlan`: the hover plan while it is valid, else the last valid one of this drag. A place with no room (pushes only go down, so a bounded grid runs out of rows) leaves the tiles still instead of gliding back and forth.
-- A module's `grow` field is written in each module's own schema, because forms don't follow `$ref`.
 - The Layouts page is not a config view, so no `Overlay.items` edit can reorder or delete it: it is always last; can't be removed, and `OverlayPages._onLayouts` keeps the user on it through the rebuild.
 - Every tool page is one width (`BaseView.pageWidth`), so switching pages never changes the overlay box.
 - Screen layouts (desktop, lock screen, greeter) start from `OverlayConfig.cardUnitOn`, not a page's fit, so they look the same whether an overlay is open or not. The menus' half is in [popouts](popouts.md) › Menus.
