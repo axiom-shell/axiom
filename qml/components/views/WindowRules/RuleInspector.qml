@@ -13,9 +13,8 @@ import qs.components.views.base
 // The rule's sheet in Settings › Window rules: the selected rule. Its name,
 // icon and switch; its kinds of window and their conditions; what happens
 // when one opens (greyed where the compositor can't); and the rule's
-// problems. Built anew
-// for each selection (a KeyedLoader), so typed text never lands on another
-// rule; conditions are read by index.
+// problems. Built anew for each selection (a KeyedLoader), so typed text never
+// lands on another rule; conditions are read by index.
 ColumnLayout {
   id: root
 

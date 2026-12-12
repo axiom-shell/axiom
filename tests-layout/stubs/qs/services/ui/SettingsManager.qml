@@ -7,10 +7,10 @@ import QtQuick
 // nothing is ever changed or collapsed, and the schema and config are empty.
 // The Settings page's state is a test's to set: `categories`, `tools`,
 // `summaries` and `nonDefaultCounts` (by category name), `nonDefaultPaths`,
-// `dirty` and `query` (`listing`, `shownDetail` and `detailLinks` follow them and the
-// categories as the real ones do); `page` selects a shown category as the
-// real one does, the search leaves with the detail, and what the page asks of
-// the manager is in `calls` ([name, ...args]).
+// `dirty` and `query` (`listing`, `shownDetail` and `detailLinks` follow them
+// and the categories as the real ones do); `page` selects a shown category as
+// the real one does, the search leaves with the detail, and what the page asks
+// of the manager is in `calls` ([name, ...args]).
 QtObject {
   id: root
 
