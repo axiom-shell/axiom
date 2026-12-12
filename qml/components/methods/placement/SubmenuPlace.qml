@@ -152,7 +152,7 @@ QtObject {
     };
   }
 
-  // The box on `side` of its parent (D36's keys: `place`'s answer with
+  // The box on `side` of its parent (its keys: `place`'s answer with
   // `attachAt` from its grow edge to the parent's side less a stroke, its rect
   // and `mode`, `pill`, `stretch`, `grow` as `place` gave them). `input`: request,
   // env, parent, spans, sideParams

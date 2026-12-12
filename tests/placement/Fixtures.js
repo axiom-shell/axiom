@@ -897,7 +897,7 @@ function submenuRightDrawn() {
 
 // submenuRightSolve's submenu as the parent of a submenu: its answer is the
 // parent's, so it (i) opens right, (ii) is joined at its start, (iii) has its
-// box centre past 0.55 of the x span (D3 alone would open its child left), (iv)
+// box centre past 0.55 of the x span (the centre rule alone would open its child left), (iv)
 // leaves room on its right for a content 200 deep and not for 1000, and on its
 // left for 1000, and (v) its child, 120 long, level with its top, starts at
 // 118 (90 where a submenu parent is not read as a side-edge parent: its ends

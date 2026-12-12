@@ -706,7 +706,7 @@ TestCase {
     });
   }
 
-  // A submenu's claim is the rects its surface covers (SurfaceOutline.footprint, at rest): joined at a top parent's bar side, beside a right-edge parent, and switching in place to a sibling's (its claim is already where it comes to rest, the user's D26).
+  // A submenu's claim is the rects its surface covers (SurfaceOutline.footprint, at rest): joined at a top parent's bar side, beside a right-edge parent, and switching in place to a sibling's (its claim is already where it comes to rest).
   // The `side` and `footprint` literals were recorded at c6b6b106 (the submenu side, place and join code and AttachedSurface.footprint as SubPopout fed them), spec-6 A9: the host's path run in the parent's window px, its window origin added back to give screen px
   function test_submenu_footprint_is_the_outline() {
     const top = Fixtures.submenuRightSolve();
@@ -1179,7 +1179,7 @@ TestCase {
     compare(result.room.across, input.env.screen.width - edges.right.reserved - edges.right.menuZone - parent.x - parent.width);
   }
 
-  // A nested submenu's fixture (D32): its parent's submenu opens right, joined at its start, its box centre past 0.55 of the x span; its right has room for 200 deep and not for 1000, its left for 1000; its child, 120 long beside the parent's top, starts at 118, flush with the parent's end, read as a side-edge parent: the parent is joined at its start only, so the child's start is not free and its end is; 90 where neither is (D36's unknown-edge branch)
+  // A nested submenu's fixture: its parent's submenu opens right, joined at its start, its box centre past 0.55 of the x span; its right has room for 200 deep and not for 1000, its left for 1000; its child, 120 long beside the parent's top, starts at 118, flush with the parent's end, read as a side-edge parent: the parent is joined at its start only, so the child's start is not free and its end is; 90 where neither is (the unknown-edge branch)
   function test_nested_submenu_fixture() {
     const input = Fixtures.nestedSubmenuSolve();
     const parent = input.request.parent;
