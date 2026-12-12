@@ -386,7 +386,6 @@ PopoutWrapperBase {
     popupSurface: surface
     boxRect: root.boxInWindow
     popupScreenOrigin: placeOnScreen.origin
-    popupScreenPlaced: placeOnScreen.placed
     animate: root.settled
     geometry: placement
     windowShift: root._windowStart

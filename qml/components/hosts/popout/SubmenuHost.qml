@@ -6,27 +6,24 @@ import qs.components.reusable
 import qs.components.methods
 
 // A popout host's submenu (SubPopout, one level deep) and everything the
-// two share, the same for a bar popout and an edge popout: what the
-// submenu meets on the box's side (SubmenuSide), how far it stretches the
-// box past its top or bottom (parentStretch, drawn animated), the box at
-// rest it attaches to, and what it leaves open in the box's strokes
-// (submenuHole, submenuJoinSpan), which the host's
-// EdgeSurface and EdgePlacement take. The submenu reads it as its `slot`.
+// two share, the same for a bar popout and an edge popout: what the submenu
+// asks of the box (`stretch`, the answer of the submenu's own placement,
+// drawn animated), the side it opened on (`openToLeft`), the box at rest it
+// attaches to, and what it leaves open in the box's strokes (submenuHole,
+// submenuJoinSpan), which the host's EdgeSurface and EdgePlacement take. The
+// submenu reads it as its `slot`.
 Item {
   id: root
 
-  // The popout host (BarPopouts, EdgePopout: a PopoutWrapperBase), whose
-  // window's size picks the side a submenu opens on
+  // The popout host (BarPopouts, EdgePopout: a PopoutWrapperBase)
   required property var wrapper
   required property ShellScreen screen
   // The host's surface (an EdgeSurface: the submenu casts its shadow as
   // it does), the box's content box in its
-  // window, and where that window is on screen: null until known, or where
-  // it most likely is (for the submenu's footprint)
+  // window, and where that window is on screen: null until known
   required property var popupSurface
   property rect boxRect: Qt.rect(0, 0, 0, 0)
   property var popupScreenOrigin: null
-  property point popupScreenPlaced: Qt.point(0, 0)
   // Glide the stretch (once the host's box has settled)
   property bool animate: false
   // What the host draws its content at (BarPopouts.zoom): the submenu draws
@@ -34,34 +31,18 @@ Item {
   property real zoom: 1
 
   // The host's EdgePlacement, and how far its coordinates are from its
-  // window's along the edge: what the submenu meets on the box's side
-  // (SubmenuSide) follows from it
+  // window's along the edge
   required property var geometry
   property real windowShift: 0
-  // (read null-safe: the first evaluation, as the host is built, may
-  // come before its placement's)
-  readonly property var _place: root.geometry?.place ?? null
 
   readonly property int edge: root.geometry.edge
   readonly property bool vertical: root.edge === ScreenEdge.Left || root.edge === ScreenEdge.Right
-  readonly property SubmenuSide side: SubmenuSide {
-    edge: root.edge
-    detached: root.geometry.attachDetached
-    straight: root.geometry.straight
-    attachLine: root.edge === ScreenEdge.Bottom ? root.popupSurface.y + root.popupSurface.height - root.popupSurface.backfill : root.popupSurface.y + root.popupSurface.backfill
-    backfill: root.popupSurface.backfill
-    startJoined: root._place?.startJoined ?? false
-    endJoined: root._place?.endJoined ?? false
-    boxCentreX: root.boxRect.x + root.boxRect.width / 2
-    boxCentreY: root.boxRect.y + root.boxRect.height / 2
-    windowWidth: root.wrapper.window?.width ?? 0
-    windowHeight: root.wrapper.window?.height ?? 0
-    stretch: root.stretch
-  }
-  readonly property bool openToLeft: root.side.openToLeft
+  // The side its submenu opened on (its placement's answer, room included:
+  // the arrow points where it opens)
+  readonly property bool openToLeft: sub.placement.side === "left"
   // Joined at the bar side, the stroke the box's wall there ran flush into
   // carries on past it, under the submenu
-  readonly property bool sideJoined: root.side.joined
+  readonly property bool sideJoined: root.stretch?.joined ?? false
 
   // The submenu, opened by a PopoutAnchor in the host's content (its
   // window's popoutHost)
@@ -70,41 +51,32 @@ Item {
   SubPopout {
     id: sub
     screen: root.screen
-    openToLeft: root.openToLeft
     host: root.wrapper
     slot: root
   }
 
-  // What an open submenu asks of the box (SubPopout.parentStretch: { top,
-  // bottom, squareTop, squareBottom, joined, wall }), along y in both
-  // orientations: submenus open to the left or right. It reaches past the
-  // box's top or bottom to carry one longer than its side, and squares its
-  // corner where one runs flush to its end, as a pill does for a popout.
-  // It grows out before the submenu slides out (`contextReady`), and
-  // draws back once it has gone, as a pill does for a popout; a stretch
-  // changing while it's out (gliding to a sibling's submenu) glides there.
-  readonly property var stretch: root.wrapper.occupied ? sub.parentStretch : null
+  // What an open submenu asks of the box (its placement's `parentStretch`: {
+  // top, bottom, joined, startSquareCorner, endSquareCorner, startSquareNear,
+  // endSquareNear }), along y in both orientations: submenus open to the left
+  // or right. It reaches past the box's top or bottom to carry one longer than
+  // its side, and squares its corner where one runs flush to its end, as a
+  // pill does for a popout. It grows out before the submenu slides out
+  // (`contextReady`), and draws back once it has gone, as a pill does for a
+  // popout; a stretch changing while it's out (gliding to a sibling's
+  // submenu) glides there.
+  readonly property var stretch: root.wrapper.occupied ? sub.placement.parentStretch : null
   property real _progress: root.stretch ? 1 : 0
   Glide on _progress {
     enabled: root.animate
   }
-  property real _top: 0
-  property real _bottom: 0
-  Glide on _top {
-    enabled: root.animate && root._progress >= 1
+  property real shownStretchTop: root.stretchTop
+  property real shownStretchBottom: root.stretchBottom
+  Glide on shownStretchTop {
+    enabled: root.animate
   }
-  Glide on _bottom {
-    enabled: root.animate && root._progress >= 1
+  Glide on shownStretchBottom {
+    enabled: root.animate
   }
-  function _take() {
-    if (!root.stretch)
-      return;
-    root._top = root.stretch.top;
-    root._bottom = root.stretch.bottom;
-  }
-  onStretchChanged: root._take()
-  readonly property real shownStretchTop: root._top * root._progress
-  readonly property real shownStretchBottom: root._bottom * root._progress
   // Whether the box has grown out as far as the submenu asks: it slides
   // out only then (SubPopout)
   readonly property bool contextReady: !root.stretch || (root.stretch.top <= 0 && root.stretch.bottom <= 0) || root._progress >= 1
@@ -136,18 +108,13 @@ Item {
   }
 
   // ...and for the host's EdgePlacement, in its coordinates along the
-  // edge: where a joined submenu's outer wall rests, which decides how it
-  // meets the stroke there (EdgePlacement.submenuJoin, back here as
-  // `join`), and the stretch of that stroke it covers beside the box
-  readonly property var wall: root.stretch?.wall != null ? root.stretch.wall - root.windowShift : null
-  // ...how much of it is still behind the box's side as it slides, which
-  // the pill reach under it follows
-  readonly property real hidden: sub.hidden
-  readonly property var join: root.geometry?.submenuJoin ?? null
+  // edge: the stretch of the stroke a joined submenu covers beside the box,
+  // and the pill reach under it as it slides (its drawn stretch)
   readonly property var joinSpan: root.submenuJoinSpan ? {
     "start": root.submenuJoinSpan.start - root.windowShift,
     "end": root.submenuJoinSpan.end - root.windowShift
   } : null
+  readonly property var submenuReach: sub.placement.drawn.stretch[0] ?? null
 
   // For the host's surface: its stroke holes (the submenu's opening in the
   // box's side, and joined at the bar side, the fillet there)

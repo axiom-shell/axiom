@@ -35,7 +35,7 @@ import QtQuick
 //
 // Known gaps: owners read the scene through `sceneOn`, hosts the answer
 // through `EdgePlacement`; engines-baseline.json lists the files still
-// calling placement files directly (SubPopout and ToastStack also read
+// calling placement files directly (ToastStack also reads
 // ScreenEdgeManager's gap queries, so `SurfaceRest.autoGaps` twins its own).
 // `prev` and the fullscreen latch stay the hosts' (`solve` reads neither); a
 // toast's gap and slide override and an end-anchored side box beside another

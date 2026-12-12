@@ -126,6 +126,82 @@ TestCase {
     compare(spy.count, 1);
   }
 
+  // A row with a chevron and a leading item: none, one that isn't shown (the tray's
+  // indicator on a plain item), or a shown one
+  Component {
+    id: chevronRowComp
+
+    MenuRow {
+      property bool shown: false
+      property bool withLeading: false
+
+      width: 300
+      text: "Open file"
+      chevron: true
+
+      Rectangle {
+        visible: shown
+        width: withLeading ? 12 : 0
+        height: 12
+      }
+    }
+  }
+
+  // The same row with nothing in its default slot
+  Component {
+    id: bareRowComp
+
+    MenuRow {
+      width: 300
+      text: "Open file"
+      chevron: true
+    }
+  }
+
+  Component {
+    id: widthSpyComp
+
+    SignalSpy {
+      signalName: "implicitWidthChanged"
+    }
+  }
+
+  function chevronOf(row) {
+    return harness.texts(row).find(t => t.text === "chevron_left" || t.text === "chevron_right");
+  }
+
+  // A row's width less the shown chevron's own (the harness draws a glyph's
+  // name as text: in the shell both glyphs are one advance)
+  function widthWithoutChevron(row) {
+    return row.implicitWidth - Math.ceil(chevronOf(row).implicitWidth);
+  }
+
+  function test_left_chevron_keeps_the_width() {
+    for (const [name, comp, withLeading, shown] of [["i", bareRowComp, false, false], ["ii", chevronRowComp, true, false], ["iii", chevronRowComp, true, true]]) {
+      const row = createTemporaryObject(comp, root, comp === bareRowComp ? {} : {
+        "withLeading": withLeading,
+        "shown": shown
+      });
+      const rightWidth = widthWithoutChevron(row);
+      verify(chevronOf(row).text === "chevron_right", "case " + name);
+      verify(chevronOf(row).x > textOf(row).x, "case " + name);
+      const spy = createTemporaryObject(widthSpyComp, root, {
+        "target": row
+      });
+      row.openToLeft = true;
+      wait(50);
+      verify(chevronOf(row).text === "chevron_left", "case " + name);
+      verify(chevronOf(row).x < textOf(row).x, "case " + name);
+      compare(widthWithoutChevron(row), rightWidth, "case " + name);
+      verify(spy.count <= 1, "case " + name);
+    }
+    // A row that never sets openToLeft: its visible items and one spacing
+    // between each, the hidden leading chevron counted nowhere
+    const plain = createTemporaryObject(bareRowComp, root);
+    const label = textOf(plain);
+    compare(plain.implicitWidth, 2 * plain._pad + Math.ceil(label.implicitWidth) + Widget.spacing + Math.ceil(chevronOf(plain).implicitWidth));
+  }
+
   Component {
     id: spyComp
 

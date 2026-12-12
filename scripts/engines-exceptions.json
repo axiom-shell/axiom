@@ -18,18 +18,6 @@
     ],
     "reason": "the Bars reader's cell and run colours and box items call the bar's paint kit until a step moves them to the kit's own items"
   },
-  "SubPopout.reservedWithMenusOn": {
-    "rules": [
-      "alone"
-    ],
-    "reason": "the submenu's place comes through its parent's answer, not from the scene's lines"
-  },
-  "SubPopout.PopoutGeometry.offset(surface.footprint": {
-    "rules": [
-      "alone"
-    ],
-    "reason": "the footprint comes from the placement answer, not from a host's own offset"
-  },
   "ToastStack.reservedWithMenusOn": {
     "rules": [
       "alone"

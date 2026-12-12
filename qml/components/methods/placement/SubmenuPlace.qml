@@ -114,7 +114,7 @@ QtObject {
 
   // What a submenu's ends meet on its parent's side, `place`'s inputs from it
   // (`sideParams`: `{ joinTop, joinBottom, freeTop, freeBottom, growsUp,
-  // joinLine }`; today SubmenuSide's): an end joins the bar side of a top or
+  // joinLine }`): an end joins the bar side of a top or
   // bottom parent that isn't detached, runs flush to the free ends, a longer
   // box hangs up past a bottom parent's side or, beside a side edge's, toward
   // the screen's middle; `joinLine` is where a joined end sits. `input`:

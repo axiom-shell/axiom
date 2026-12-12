@@ -75,9 +75,8 @@ PopoutWrapperBase {
     popupSurface: surface
     boxRect: root.boxRect
     // Where the popout's window is on screen, for a submenu's (its popup)
-    // blur: null until the bar's is known; or where it most likely is
+    // blur: null until the bar's is known
     popupScreenOrigin: surface.barOrigin ? mainPopup.windowOrigin : null
-    popupScreenPlaced: mainPopup.windowOrigin
     animate: still.settled
     geometry: placement
     windowShift: mainPopup.alongShift

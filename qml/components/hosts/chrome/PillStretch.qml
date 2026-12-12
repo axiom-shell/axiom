@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 
-import qs.components.methods.placement
 import qs.components.reusable
 
 // Publishes a surface's pill (or island) stretch (`restStretch`), its
@@ -85,21 +84,30 @@ QtObject {
   Glide on progress {
     enabled: !root.tracks
   }
-  // Its ends glide to a new stretch once out: off where the surface's box
-  // eases its own size (an edge popout's), so the pill follows it as published
-  // rather than chasing it with a second ease
+  // Once out, its ends glide to a new stretch only where `glides` is set: off
+  // where the surface's box eases its own size (an edge popout's), so the pill
+  // follows it as published rather than chasing it with a second ease
   property bool glides: true
   // The stretch it shows: the one asked for, kept while it draws back
-  // after that clears; its ends glide to a new one once out (`_settled`)
+  // after that clears
   property var _shown: null
-  property real _shownStart: 0
-  property real _shownEnd: 0
-  readonly property bool _settled: root.progress >= 1 && !root.tracks
+  // The stretch has cleared: its ends draw back to the pill's own
+  property bool _drawingBack: false
+  // Whether the ends glide to where they are asked next: out and back always
+  // (the pill eases out before the surface slides, and back after), a change
+  // while out only where `glides`. Decided as the stretch changes, before the
+  // ends are asked to move
+  property bool _endsGlide: false
+  // The ends in px from the rest pill's start: from the pill's own to the
+  // stretch's and back; as published while it tracks
+  readonly property real _pillLength: root.restPill ? root.restPill.end - root.restPill.start : 0
+  property real _shownStart: root._drawingBack || !root._shown ? 0 : root._shown.start
+  property real _shownEnd: root._drawingBack || !root._shown ? root._pillLength : root._shown.end
   Glide on _shownStart {
-    enabled: root._settled && root.glides
+    enabled: !root.tracks && root._endsGlide
   }
   Glide on _shownEnd {
-    enabled: root._settled && root.glides
+    enabled: !root.tracks && root._endsGlide
   }
   // A closing surface never moves, so neither does its stretch: one asked for
   // while it closes is left out (its content unloading may move its box
@@ -108,30 +116,32 @@ QtObject {
   function _take() {
     if (!root.restStretch || !root.open && !root.tracks && root._shown)
       return;
+    root._endsGlide = root.glides || root._drawingBack || root.progress < 1;
+    root._drawingBack = false;
     root._shown = root.restStretch;
-    root._shownStart = root.restStretch.start;
-    root._shownEnd = root.restStretch.end;
   }
-  onRestStretchChanged: root._take()
+  onRestStretchChanged: {
+    if (!root.restStretch) {
+      root._endsGlide = true;
+      root._drawingBack = true;
+    }
+    root._take();
+  }
   onProgressChanged: {
     if (root.progress <= 0 && !root.restStretch)
       root._shown = null;
   }
-  // What it publishes: the stretch as drawn, from the pill's own span out to
-  // the stretch, `progress` of the way (EdgeAttach.progressStretch), still
-  // in px from the rest pill's start; the opening and the end reach, each as
-  // a list of what there is
+  // What it publishes: the stretch as drawn, its ends in px from the rest
+  // pill's start; the opening and the end reach, each as a list of what
+  // there is
   readonly property var _drawn: {
     const shown = root._shown;
-    if (!shown || !root.restPill)
+    if (!shown || !root.restPill || root.progress <= 0)
       return null;
-    return EdgeAttach.progressStretch({
-      "start": 0,
-      "length": root.restPill.end - root.restPill.start
-    }, Object.assign({}, shown, {
+    return Object.assign({}, shown, {
       "start": root._shownStart,
       "end": root._shownEnd
-    }), root.progress);
+    });
   }
   readonly property var stretch: root._drawn
   readonly property var openings: root.opening ? [root.opening] : []

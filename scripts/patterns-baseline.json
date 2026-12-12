@@ -373,7 +373,6 @@
   "qml/components/content/parts/TrayMenuItem.qml": {
     "layering": [
       "cycle:MenuRow",
-      "cycle:StyledIcon",
       "cycle:StyledSeparator"
     ],
     "piece-home": [

@@ -1048,14 +1048,4 @@ QtObject {
       "docks": PopoutGeometry.dockFootprintsOf(p.entries, p.screen, p.id)
     });
   }
-
-  // SubmenuPlace.joinOf, until the hosts call it (EdgePlacement.submenuJoin)
-  function submenuJoin(p) {
-    return SubmenuPlace.joinOf(p);
-  }
-
-  // SubmenuPlace.place, until the hosts call it (SubPopout.place)
-  function submenuPlace(p) {
-    return SubmenuPlace.place(p);
-  }
 }

@@ -707,7 +707,7 @@ TestCase {
   }
 
   // A submenu's claim is the rects its surface covers (SurfaceOutline.footprint, at rest): joined at a top parent's bar side, beside a right-edge parent, and switching in place to a sibling's (its claim is already where it comes to rest, the user's D26).
-  // The `side` and `footprint` literals were recorded at c6b6b106 (SubmenuSide, SurfaceContext.submenuPlace/submenuJoin, AttachedSurface.footprint as SubPopout fed them), spec-6 A9: the host's path run in the parent's window px, its window origin added back to give screen px
+  // The `side` and `footprint` literals were recorded at c6b6b106 (the submenu side, place and join code and AttachedSurface.footprint as SubPopout fed them), spec-6 A9: the host's path run in the parent's window px, its window origin added back to give screen px
   function test_submenu_footprint_is_the_outline() {
     const top = Fixtures.submenuRightSolve();
     const edge = Fixtures.userBar4Solve();
@@ -798,7 +798,7 @@ TestCase {
   }
 
   // The submenu's place is today's, for a parent on a pill, a merged parent on a pill bar (off the pill: no own extent, the border's stroke) and a left edge's parent.
-  // The literals were recorded at c6b6b106 (SubmenuSide, SurfaceContext.submenuPlace/submenuJoin, AttachedSurface.footprint as SubPopout and EdgePlacement fed them), spec-6 A9: the host's path run in the parent's window px, the window's origin added back to its y numbers (its join numbers were fed in screen px along the edge)
+  // The literals were recorded at c6b6b106 (the submenu side, place and join code and AttachedSurface.footprint as SubPopout and EdgePlacement fed them), spec-6 A9: the host's path run in the parent's window px, the window's origin added back to its y numbers (its join numbers were fed in screen px along the edge)
   function test_submenu_place_is_today() {
     const input = Fixtures.submenuRightSolve();
     const merged = JSON.parse(JSON.stringify(input));

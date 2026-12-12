@@ -566,6 +566,41 @@ TestCase {
     root.verifyNone(bad);
   }
 
+  // The stretch a box (or a submenu's join) carries lies over its whole rest
+  // pill, as solved and as drawn (pill space), exact: EdgeAttach.progressStretch
+  // never draws it inside the pill, nor does SurfaceDrawn round it inside
+  function stretchMisses(tag, result, motion) {
+    const bad = [];
+    const stretch = result.box?.stretch;
+    const pill = result.box?.pill;
+    if (stretch && pill && !(stretch.start <= pill.start && stretch.end >= pill.start + pill.length))
+      bad.push(`${tag}: box stretch ${JSON.stringify(stretch)} inside pill ${JSON.stringify(pill)}`);
+    const rest = result.join?.stretch ? result.join.pill : pill;
+    for (const drawn of SurfaceDrawn.pillStretchOf({
+      "result": result,
+      "motion": motion
+    }))
+      if (!(drawn.start <= 0 && drawn.end >= rest.length))
+        bad.push(`${tag}: drawn stretch ${JSON.stringify(drawn)} inside pill length ${rest.length}`);
+    return bad;
+  }
+
+  function test_stretch_covers_its_pill() {
+    let bad = [];
+    const full = {
+      "progress": 1,
+      "gliding": {}
+    };
+    for (const scene of root.scenes)
+      for (const request of root.requestsOf(scene))
+        bad = bad.concat(root.stretchMisses(root.tagOf(scene, request), root.solve(scene, request), full));
+    for (const name of ["submenuRightDrawn", "nestedSubmenuDrawn"]) {
+      const input = Fixtures[name]();
+      bad = bad.concat(root.stretchMisses(name, input.result, input.motion));
+    }
+    root.verifyNone(bad);
+  }
+
   // The outline is the box's rect and each end's outcome, line and fillet
   function test_outline_is_the_box_and_ends() {
     const bad = [];

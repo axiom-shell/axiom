@@ -67,11 +67,10 @@ AttachedSurface {
   strokeHoles: root.submenu?.strokeHoles ?? []
   // Square where a submenu runs flush to the box's end, or (a detached
   // box) its near corner
-  readonly property var _side: root.submenu?.side ?? null
-  startCornerRadius: root._side?.squareStartCorner ? 0 : root.cornerRadius
-  endCornerRadius: root._side?.squareEndCorner ? 0 : root.cornerRadius
-  startNearRadius: root._side?.squareStartNear ? 0 : Appearance.borderRadius
-  endNearRadius: root._side?.squareEndNear ? 0 : Appearance.borderRadius
+  startCornerRadius: root.submenu?.stretch?.startSquareCorner ? 0 : root.cornerRadius
+  endCornerRadius: root.submenu?.stretch?.endSquareCorner ? 0 : root.cornerRadius
+  startNearRadius: root.submenu?.stretch?.startSquareNear ? 0 : Appearance.borderRadius
+  endNearRadius: root.submenu?.stretch?.endSquareNear ? 0 : Appearance.borderRadius
   Glide on startCornerRadius {
     enabled: root.animateShape
   }

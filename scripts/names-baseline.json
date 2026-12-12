@@ -377,12 +377,6 @@
       "PopoutWrapperBase:parkTimer"
     ]
   },
-  "qml/components/hosts/popout/SubmenuSide.qml": {
-    "spelling": [
-      "boxCentreX:boxCentreX",
-      "boxCentreY:boxCentreY"
-    ]
-  },
   "qml/components/hosts/window/LayerOrigin.qml": {
     "timer-name": [
       "_timeout:_timeout"
@@ -1090,9 +1084,7 @@
       "layout:f",
       "layout:p",
       "overBars:p",
-      "shadow:s",
-      "submenuJoin:p",
-      "submenuPlace:p"
+      "shadow:s"
     ]
   },
   "qml/components/methods/placement/ToastMotion.qml": {

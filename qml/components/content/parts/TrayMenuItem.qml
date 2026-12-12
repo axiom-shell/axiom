@@ -33,7 +33,8 @@ Item {
     // DBus labels may hold line breaks: one line here
     text: (root.menuItem.text ?? "").replace(/\s*\n\s*/g, " ")
     image: root.menuItem.icon
-    chevron: root.menuItem.hasChildren && !root.openToLeft
+    chevron: root.menuItem.hasChildren
+    openToLeft: root.openToLeft
 
     onActivated: {
       if (root.menuItem.hasChildren) {
@@ -51,13 +52,6 @@ Item {
       } else {
         root.plainItemHovered();
       }
-    }
-
-    // A submenu that opens to the left shows its chevron first
-    StyledIcon {
-      visible: root.openToLeft && root.menuItem.hasChildren
-      text: "chevron_left"
-      tone: "faint"
     }
 
     // Checkbox/Radio indicator
