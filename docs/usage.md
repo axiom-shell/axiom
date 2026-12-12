@@ -85,7 +85,7 @@ axiom ipc <target> <function> [args]
 | `selfUpdate` | `check`, `update`, `open` |
 | `community` | `refresh`, `list` (each setup's id and title), `apply <id>` (without its wallpaper) |
 | `chat` | `open`, `newChat`, `ask <text>`, `settings` |
-| `windowRules` | `open` (the Window rules page), `fromFocused` (a new rule for the focused window on the page, unsaved until you save) |
+| `windowRules` | `open` (Settings › Window rules), `fromFocused` (a new rule for the focused window there, its sheet open, unsaved until you save) |
 | `calendar` | `open`, `newEvent`, `sync`, `add <text>` (as `/event`) |
 | `notes` | `open` (the overlay page or menu with a Notes module) |
 | `todo` | `add <text>`, `toggle <text>`, `list`, `count`, `clearCompleted` |
