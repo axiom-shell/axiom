@@ -38,8 +38,6 @@ DragChip {
   // Its place in the order a crowded bar drops widgets in (1 goes first;
   // 0 shows none: a spacer, or the badges off)
   property int dropOrder: 0
-  // The longest a live widget is drawn (a long window title is cut)
-  property real maxPreviewWidth: Widget.textPx(260)
 
   readonly property bool live: root.widget !== null && root.previewConfig !== null
   // Live, but drawing nothing (or not built yet)
@@ -65,7 +63,7 @@ DragChip {
   // takes no part of the bar's gradient: its Auto color shows.
   component LivePreview: Item {
     readonly property alias group: widgetGroup
-    implicitWidth: Math.min(widgetGroup.implicitWidth, root.maxPreviewWidth)
+    implicitWidth: widgetGroup.implicitWidth
     implicitHeight: widgetGroup.implicitHeight
     enabled: false
 

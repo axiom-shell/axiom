@@ -19,6 +19,12 @@ import qs.components.methods
 // (a StreamedLoader with `wanted`), so nothing hangs about hidden.
 // A `popdown`: the box under the anchor (Utils.spotUnder, as PageSheet) and a
 // left click outside it closes it (`closeRequested`), and is taken.
+// A `docked` sheet is laid in its place, not over the page: the box fills the
+// sheet (not solid, no shadow, no Close, no `takesInput`: nothing lies under it
+// to shield) and Escape passes on.
+// It is always shown, so nothing opens, closes or focuses it and it needs no
+// host. Docking suits a short, wide canvas (the bar board) whose popup hid only
+// empty page; pages and menus fill their canvas, so they keep popups.
 // Children go in the body, under the header.
 Item {
   id: root
@@ -27,6 +33,8 @@ Item {
   property bool shown: true
   // A popdown (see above)
   property bool popdown: false
+  // Laid in its place, not over the page (see above)
+  property bool docked: false
   property string title: ""
   property string icon: ""
   // The body's scroll position is kept under this key
@@ -39,6 +47,8 @@ Item {
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
   property real maxWidth: Widget.textPx(340)
   property real maxHeight: root.height - Widget.spacing * 2
+  // The body's visible height, for an empty state placed in it (TitledCard's)
+  readonly property real bodyHeight: box.scroll?.availableHeight ?? 0
   default property alias content: box.content
 
   signal closeRequested
@@ -57,7 +67,12 @@ Item {
 
   anchors.fill: parent
 
-  Keys.onEscapePressed: root.closeRequested()
+  Keys.onEscapePressed: event => {
+    if (root.docked)
+      event.accepted = false;
+    else
+      root.closeRequested();
+  }
 
   // A popdown: a click outside the box closes it and reaches nothing else
   Pressable {
@@ -71,16 +86,16 @@ Item {
     id: box
 
     visible: root.shown
-    solid: true
-    takesInput: true
-    shadowed: true
+    solid: !root.docked
+    takesInput: !root.docked
+    shadowed: !root.docked
     outlined: true
-    radius: Style.radiusOuter
+    radius: root.docked ? Style.radius : Style.radiusOuter
     scrollKey: root.scrollKey
-    width: Math.min(root.maxWidth, root.width - Widget.spacing * 2)
-    height: Math.min(root.maxHeight, box.fullHeight)
-    x: root._floatX
-    y: root.popdown ? root._under.y : Math.max(Widget.spacing, Math.min(root.height - Widget.spacing - box.height, root.anchorRect.y))
+    width: root.docked ? root.width : Math.min(root.maxWidth, root.width - Widget.spacing * 2)
+    height: root.docked ? root.height : Math.min(root.maxHeight, box.fullHeight)
+    x: root.docked ? 0 : root._floatX
+    y: root.docked ? 0 : root.popdown ? root._under.y : Math.max(Widget.spacing, Math.min(root.height - Widget.spacing - box.height, root.anchorRect.y))
 
     header: [
       RowLayout {
@@ -89,6 +104,7 @@ Item {
         spacing: Style.space1
 
         CardHeader {
+          id: header
           title: root.title
           icon: root.icon
           showActions: false
@@ -96,6 +112,7 @@ Item {
 
         SquareIconButton {
           iconText: "close"
+          visible: !root.docked
           tooltipText: I18n.tr("Close")
           onClicked: root.closeRequested()
         }

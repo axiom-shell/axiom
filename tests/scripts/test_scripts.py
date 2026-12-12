@@ -189,7 +189,7 @@ class Themes(unittest.TestCase):
 class StyleLayer(unittest.TestCase):
     """qml/config/Style.qml is built on the lock screen and in the greeter, so
     it reads nothing beyond the Style import list (docs/dev/ui.md)"""
-    ALLOWED = {"ThemeManager", "Theme", "Appearance", "Widget", "StyleTokens", "Tone", "StyleInk",
+    ALLOWED = {"ThemeManager", "Theme", "Appearance", "Widget", "StyleTokens", "Tone", "FlowColumns", "StyleInk",
                "StyleTextRole", "Style", "QtObject", "Qt", "Font", "Math", "console", "Date"}
 
     def test_style_imports(self):

@@ -8,7 +8,8 @@ import qs.components.methods
 // theme change from ThemeManager.currentTheme (`_roles`, one binding:
 // StyleTokens.derive), everything else is an alias of Appearance and Widget
 // shaped as roles. It reads nothing beyond Appearance, Widget, ThemeManager,
-// StyleTokens and Tone, so it stays cheap on the lock screen and in the
+// StyleTokens, Tone and FlowColumns (pure arithmetic, for the two-column sheet
+// widths), so it stays cheap on the lock screen and in the
 // greeter (docs/dev/ui.md › Performance).
 // A new role is a formula in StyleTokens.derive (its constants at the top,
 // each with a comment), a row in tst_StyleTokens (a pair, if the role is drawn
@@ -640,6 +641,16 @@ QtObject {
   readonly property int columnMin: Widget.textPx(400)
   readonly property int columnLeast: 2
   readonly property int columnMax: 4
+  // the room an inspector sheet's body takes beside its cards: its padding
+  // either side and its scroll lane (the Widget.px(12) of
+  // StyledScrollView.qml:32: change both together)
+  readonly property int _sheetRoom: Widget.padding * 2 + Widget.px(12)
+  // the least width of an inspector sheet whose cards take two flow columns
+  // (GroupColumns); a host caps it
+  readonly property int twoColumnSheetMin: FlowColumns.widthFor(2, root.columnTarget, root.columnMin, root.cardGap) + root._sheetRoom
+  // a sheet of two flow columns whose cards are each as wide as a one-column
+  // sheet's (columnTarget wide): the bar editor's widget column
+  readonly property int twoColumnSheetTarget: 2 * root.columnTarget + root.cardGap - root._sheetRoom
 
   // -- motion --
 

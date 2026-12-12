@@ -311,6 +311,29 @@ TestCase {
   }
 
   Component {
+    id: workAreaRoomComp
+
+    WorkArea {
+      title: "Canvas"
+      showActions: false
+      statusLines: 1
+      status: [
+        Item {
+          objectName: "buttonRow"
+          implicitWidth: 40
+          implicitHeight: Widget.height
+          visible: false
+        }
+      ]
+
+      Item {
+        objectName: "work"
+        anchors.fill: parent
+      }
+    }
+  }
+
+  Component {
     id: richRowComp
 
     ListEntryRow {
@@ -1428,33 +1451,73 @@ TestCase {
     verify(area.implicitHeight > before, "and takes room");
   }
 
-  // `statusLines`: the hint and status take two caption lines, shown or not,
-  // and the hint is one elided line: the well doesn't move with `idle`
-  function test_work_area_status_lines_hold_the_well_still() {
+  // A status line adds its height and one gap: with none showing, the gap the column puts after the status box is taken back
+  function test_work_area_status_line_adds_one_gap() {
     harness.configure({});
-    const hintText = "Drag to move and drag an edge to resize and click a module to edit it, then keep reading this hint until it has run well past the width";
     const area = createTemporaryObject(workAreaComp, root, {
-      "width": 300,
-      "height": 400,
-      "statusLines": 2,
-      "hintWhenIdle": hintText
+      "width": 400,
+      "height": 300
     });
     waitForRendering(area);
     const work = find(area, it => it.objectName === "work", [])[0];
-    const hint = find(area, it => it.text === hintText, [])[0];
-    verify(work && hint);
-    const box = hint.parent.parent;
+    const child = find(area, it => it.objectName === "statusChild", [])[0];
+    verify(work && child);
+    const top = () => work.mapToItem(area, 0, 0).y;
+    const before = top();
+    child.visible = true;
+    waitForRendering(area);
+    fuzzyCompare(top() - before, child.height + Widget.spacing, 0.5, "showing the status adds its line and one gap: with none, the gap was taken back");
+  }
+
+  // `statusLines`: the status rows take that many caption lines, shown or not:
+  // the well doesn't move as a row shows
+  function test_work_area_status_lines_hold_the_well_still() {
+    harness.configure({});
+    const area = createTemporaryObject(workAreaComp, root, {
+      "width": 300,
+      "height": 400,
+      "statusLines": 1
+    });
+    waitForRendering(area);
+    const work = find(area, it => it.objectName === "work", [])[0];
+    const child = find(area, it => it.objectName === "statusChild", [])[0];
+    verify(work && child);
+    const box = child.parent.parent.parent;
     const metrics = createTemporaryObject(captionMetricsComp, root);
-    const room = 2 * metrics.lineSpacing + Widget.spacing / 2;
     const place = () => [work.mapToItem(area, 0, 0).y, work.height];
-    area.idle = false;
-    waitForRendering(area);
     const hidden = place();
-    area.idle = true;
+    child.visible = true;
     waitForRendering(area);
-    compare(place(), hidden, "the well stays put as the hint shows");
-    compare(box.height, room, "two lines of room");
-    compare(hint.lineCount, 1, "the hint is one line");
+    compare(place(), hidden, "the well stays put as the row shows");
+    verify(child.mapToItem(box, 0, 0).y + child.height <= box.height + 0.5, "the row sits whole in the room");
+    compare(box.height, Math.ceil(metrics.lineSpacing), "one line of room");
+  }
+
+  // `statusRoom` set above the lines' default (one row of buttons): the room
+  // is that tall, the well holds still, a shown row fits
+  function test_work_area_status_room_holds_a_button_row_still() {
+    harness.configure({});
+    const area = createTemporaryObject(workAreaRoomComp, root, {
+      "width": 300,
+      "height": 400
+    });
+    waitForRendering(area);
+    const work = find(area, it => it.objectName === "work", [])[0];
+    const row = find(area, it => it.objectName === "buttonRow", [])[0];
+    verify(work && row);
+    const box = row.parent.parent.parent;
+    area.statusRoom = Widget.height;
+    const place = () => [work.mapToItem(area, 0, 0).y, work.height];
+    waitForRendering(area);
+    const first = place();
+    row.visible = true;
+    waitForRendering(area);
+    compare(place(), first, "the well stays put as the row shows");
+    compare(box.height, area.statusRoom, "the room is the set statusRoom");
+    verify(row.mapToItem(box, 0, 0).y + row.height <= box.height, "the row sits whole in the room");
+    row.visible = false;
+    waitForRendering(area);
+    compare(place(), first, "and as it goes");
   }
 
   // Groups flow into columns: a hidden one takes no column, none overlaps

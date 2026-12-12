@@ -13,19 +13,13 @@ import qs.components.views.base
 // the bar's edge, in the well of a WorkArea, embedded and headerless: the
 // detail's header holds its help (`help`), undo and redo and the drop order
 // badges' switch (`showDropOrder`; Save and Discard are the detail's); a
-// chip's click or its menu's Edit asks for its settings
-// (`settingsRequested`), and `chipRect` says where its chip is; under it, as
+// chip's menu Edit asks for its settings (`settingsRequested`); under it, as
 // its status line, how the running bar fits on each screen it's on, the
 // widgets it has no room for as buttons selecting them, with Raise priority /
-// Set max length for a selected one. While a chip is carried, a TrashTarget
-// shows over them, above the first section. A chip's right click opens its
-// menu; while the board has focus (a chip clicked) it takes Delete, Ctrl+D,
-// Alt+arrows, Escape and Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y. The fit line is
-// built from the live reports: a selected widget with no room somewhere
-// (selectedCrowdedOn, the narrowest such screen) gets Raise priority (Raise
-// priority drops last: one above every other widget's), and, for an elastic
-// one, Set max length (fittingMax, from the report's sections and the
-// selected measure; not offered when no cap would do).
+// Set max length for a selected one (all BarFitStatus's). While a chip is
+// carried, a TrashTarget shows over them, above the first section. A chip's
+// right click opens its menu; while the board has focus (a chip clicked) it
+// takes Delete, Ctrl+D, Alt+arrows, Escape and Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y.
 FocusScope {
   id: root
 
@@ -37,62 +31,8 @@ FocusScope {
   // Each chip shows its place in the order a crowded bar drops widgets in
   property bool showDropOrder: false
 
-  // The selected bar as it's running, one report per screen
-  readonly property var reports: BarManager.liveReports()
-  // Per screen, the widgets ({zone, index}) hidden there for want of room
-  readonly property var crowded: root.reports.map(report => ({
-        "screen": report.screen,
-        "widgets": [].concat(...Object.keys(report.hidden).map(zone => report.hidden[zone].map(index => ({
-                "zone": zone,
-                "index": index
-              }))))
-      })).filter(screen => screen.widgets.length > 0)
-  readonly property bool turnedOff: BarManager.selectedBar()?.enabled === false
-  // The narrowest screen the bar is on (the least room in all), whose
-  // fit the lanes' meters show
-  readonly property var narrowest: root._narrowestOf(root.reports)
-  // The narrowest screen with no room for the selected widget, where its
-  // actions make it fit (null when it fits everywhere)
-  readonly property var selectedCrowdedOn: {
-    const sel = BarManager.selectedWidget;
-    return root._narrowestOf(root.reports.filter(report => (report.hidden[sel.zone] ?? []).includes(sel.index)));
-  }
-  // The length to cap the selected (elastic) widget at so its section
-  // fits there, or 0 when no cap would do
-  readonly property int fittingMax: {
-    const report = root.selectedCrowdedOn;
-    const measure = report?.selected;
-    const fit = report?.sections?.[BarManager.selectedWidget.zone];
-    if (!measure || !fit)
-      return 0;
-    return Math.max(0, measure.preferred - (fit.used - fit.room));
-  }
-  readonly property bool selectedElastic: root.dragLayer.typeInfo(BarManager.selectedWidgetConfig()?.type ?? "")?.elastic ?? false
-
-  // A chip's settings asked for (its click, its menu's Edit)
+  // A chip's settings asked for (its menu's Edit)
   signal settingsRequested(string zone, int index)
-
-  // Chip `index` of section `zone`, as a rect in the board. Every coordinate
-  // is a tracked property (not mapToItem), so what sits beside it follows the
-  // chip as it lands, wraps or the rows above the lanes grow
-  function chipRect(zone, index) {
-    const lane = laneRepeater.count > 0 ? laneRepeater.itemAt(root.dragLayer.zones.findIndex(z => z.key === zone)) as SectionLane : null;
-    if (!lane)
-      return Qt.rect(0, 0, 0, 0);
-    const r = lane.chipRect(index);
-    let x = 0;
-    let y = 0;
-    for (let item = lane as Item; item && item !== root; item = item.parent) {
-      x += item.x;
-      y += item.y;
-    }
-    return Qt.rect(x + r.x, y + r.y, r.width, r.height);
-  }
-
-  function _narrowestOf(reports) {
-    const room = report => Object.values(report.sections ?? {}).reduce((sum, section) => sum + section.room, 0);
-    return reports.reduce((best, report) => best === null || room(report) < room(best) ? report : best, null);
-  }
 
   // Per section (BarsConfig.sectionNames), each widget's drop order
   // (BarEngine.dropOrder): a widget hidden in config or a spacer never
@@ -260,92 +200,19 @@ FocusScope {
     anchors.fill: parent
     embedded: true
     showActions: false
-    // Its first sentence is the status line's hint while nothing is selected
     help: I18n.tr("Drag widgets to arrange them, across sections too. Click one to edit it, right-click it for more: the bar outlines it. Keys: Delete, Ctrl+D, Alt+arrows to move it, Escape, Ctrl+Z to undo. Changes show on the bar as you make them; Save keeps them.")
-    hintWhenIdle: I18n.tr("Drag widgets to arrange them, across sections too.")
-    idle: BarManager.selectedWidgetConfig() === null
+    // A fixed room of one row of fit buttons, so the lanes never move; a
+    // further row is cut here and shown whole in the widget column while
+    // nothing is selected
+    statusLines: 1
+    statusRoom: Widget.height
 
-    // How the bar fits: the screens it fits, or per screen the widgets
-    // it has no room for, each a button selecting it; for a selected
-    // one, what would make it fit
-    status: ColumnLayout {
-      visible: root.turnedOff || root.reports.length > 0
+    // How the bar fits, the board's status line
+    status: BarFitStatus {
+      id: fitStatus
       Layout.fillWidth: true
-      spacing: Widget.spacing / 2
-
-      StyledText {
-        visible: root.turnedOff || (root.reports.length > 0 && root.crowded.length === 0)
-        Layout.fillWidth: true
-        text: root.turnedOff ? I18n.tr("Turned off") : I18n.tr("Fits {0}", root.reports.map(report => report.screen).join(", "))
-        role: "caption"
-        tone: "muted"
-        overflow: "wrap"
-      }
-
-      Flow {
-        visible: !root.turnedOff && root.crowded.length > 0
-        Layout.fillWidth: true
-        spacing: Widget.spacing / 2
-
-        Repeater {
-          model: root.turnedOff ? [] : root.crowded
-
-          // Wrapping at the board's width
-          delegate: Flow {
-            id: screenFit
-            required property var modelData
-            width: parent?.width ?? 0
-            spacing: Widget.spacing / 2
-
-            StyledLabel {
-              height: Widget.height
-              verticalAlignment: Text.AlignVCenter
-              text: I18n.tr("No room on {0} for", screenFit.modelData.screen)
-              role: "caption"
-              tone: "warning"
-              overflow: "none"
-            }
-
-            Repeater {
-              model: screenFit.modelData.widgets
-
-              delegate: StyledTextButton {
-                required property var modelData
-                readonly property bool isSelected: BarManager.selectedWidget.zone === modelData.zone && BarManager.selectedWidget.index === modelData.index
-                text: root.dragLayer.widgetLabel(BarManager.selectedBar()?.widgets?.[modelData.zone]?.[modelData.index])
-                kind: isSelected ? "primary" : "tonal"
-                textSize: Style.typeCaption
-                textPadding: Widget.smallPadding
-                tooltipText: I18n.tr("Select it")
-                onClicked: {
-                  BarManager.selectWidget(modelData.zone, modelData.index);
-                  root.forceActiveFocus();
-                }
-              }
-            }
-          }
-        }
-
-        StyledTextButton {
-          visible: root.selectedCrowdedOn !== null
-          iconText: "keyboard_double_arrow_up"
-          text: I18n.tr("Raise priority")
-          textSize: Style.typeCaption
-          textPadding: Widget.smallPadding
-          tooltipText: I18n.tr("Drop it last when the bar is crowded")
-          onClicked: BarManager.raiseWidgetPriority(BarManager.selectedWidget.zone, BarManager.selectedWidget.index)
-        }
-
-        StyledTextButton {
-          visible: root.selectedCrowdedOn !== null && root.selectedElastic && root.fittingMax > 0
-          iconText: "width"
-          text: I18n.tr("Set max length")
-          textSize: Style.typeCaption
-          textPadding: Widget.smallPadding
-          tooltipText: I18n.tr("Cap it at {0} px, so it fits on {1}", root.fittingMax, root.selectedCrowdedOn?.screen ?? "")
-          onClicked: BarManager.updateWidgetLayout(BarManager.selectedWidget.zone, BarManager.selectedWidget.index, "maxSize", root.fittingMax)
-        }
-      }
+      dragLayer: root.dragLayer
+      returnKeys: () => root.forceActiveFocus()
     }
 
     // The sections, one row under another, in the well
@@ -365,20 +232,17 @@ FocusScope {
 
           Layout.fillWidth: true
           dragLayer: root.dragLayer
-          reports: root.reports
+          reports: fitStatus.reports
           zone: lane.modelData.key
           title: lane.modelData.label
           dropOrders: root.dropOrders[lane.modelData.key] ?? []
-          fit: root.turnedOff ? null : root.narrowest?.sections?.[lane.modelData.key] ?? null
-          fitScreen: root.narrowest?.screen ?? ""
+          fit: fitStatus.turnedOff ? null : fitStatus.narrowest?.sections?.[lane.modelData.key] ?? null
+          fitScreen: fitStatus.narrowest?.screen ?? ""
           onAddRequested: anchor => {
             root._pendingZone = lane.modelData.key;
             addPopup.openAt(anchor);
           }
-          onChipClicked: index => {
-            root.forceActiveFocus();
-            root.settingsRequested(lane.modelData.key, index);
-          }
+          onChipClicked: root.forceActiveFocus()
           onMenuRequested: (index, chip, x, y) => root._openMenu(lane.modelData.key, index, chip, x, y)
         }
       }

@@ -1377,6 +1377,11 @@
       "Keybinds:isDirty#2"
     ]
   },
+  "qml/components/views/Layouts/BarFitStatus.qml": {
+    "bool-is-prefix": [
+      "BarFitStatus:isSelected"
+    ]
+  },
   "qml/components/views/Layouts/EditTarget.qml": {
     "spelling": [
       "canCentre:canCentre",
@@ -1419,11 +1424,6 @@
   "qml/components/views/Layouts/MenuTarget.qml": {
     "handler-shaped-property": [
       "onLattice:onLattice"
-    ]
-  },
-  "qml/components/views/Layouts/SectionsBoard.qml": {
-    "bool-is-prefix": [
-      "SectionsBoard:isSelected"
     ]
   },
   "qml/components/views/Monitors/MonitorInspector.qml": {

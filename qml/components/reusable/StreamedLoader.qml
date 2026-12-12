@@ -17,7 +17,9 @@ import qs.components.methods
 // slide is a Translate (never the loader's own `y`, which its layout or a
 // caller owns). Give it a size (e.g. Layout.preferredWidth) where the page's
 // box mustn't change size as it fills in; it sizes the item to its own when
-// the item has one. `wanted: false` is for content shown only in some mode
+// the item has one. It is hidden, so a layout gives its room back, while
+// `wanted` is off or its item says `allHidden` (a FieldGroup with every row
+// hidden). `wanted: false` is for content shown only in some mode
 // (Keybinds' keyboard reference, the editing inspector), with the mode's own
 // condition, never `visible`: an item on a hidden neighbour page is not
 // `visible`, so `wanted: visible` would build it only once on screen and drop
@@ -71,6 +73,7 @@ Loader {
   property real _enter: 0
   property SequentialAnimation _riseAnim: null
   active: root._granted && root.wanted
+  visible: root.wanted && !root._allHiddenOf(root.item)
   opacity: !root._streamed || root._entered ? 1 : 0
 
   Glide on opacity {
@@ -141,6 +144,12 @@ Loader {
         easing.type: Appearance.easing
       }
     }
+  }
+
+  // Whether the loaded item says every row it holds is hidden (a FieldGroup's
+  // `allHidden`); null while unwanted or not yet built (untyped, as _flagOf)
+  function _allHiddenOf(item) {
+    return item?.allHidden === true;
   }
 
   // (untyped: qmllint knows only Item's members)

@@ -1,21 +1,28 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Layouts
 import qs.config
 import qs.services.ui
+import qs.components.reusable
 import qs.components.views.base
 
-// The bar editor's board with its sheet (a bar's detail in Layouts): the
-// selected bar's sections (SectionsBoard) filling this item (the detail's
-// header holds its gear, for the bar's settings, and "+ Add widget"), and an
-// InspectorSheet over it (one at a time,
-// `OverlayManager.layoutsPage.inspector`; InspectorHost holds the plumbing):
-// the selected widget's settings (a chip's click or its menu's Edit asks for
-// them), the bar's own settings (BarSettings, under its tabs) and the widget
-// library, all in one BarDragLayer so a widget is carried from the library
-// onto a lane. The "widget" sheet sits beside its chip, the others flush
-// right at the top of this item, under the detail's header. They need a
-// selected bar. The running bars outline the selected widget and report how
-// they fit while this is shown (BarManager.watch).
+// The bar editor's board with its docked columns (a bar's detail in Layouts):
+// the selected bar's sections (SectionsBoard) at the top at their natural
+// height (the detail's header holds its gear, for the bar's settings), and
+// under it two fixed docked columns (an InspectorSheet each, `docked`, in a
+// StreamedLoader, always shown): the widget column on the left, the selected
+// widget's settings in two columns of cards (WidgetInspector; "Select a widget"
+// and the fit problems while none is selected), and the library column on the
+// right, all in one BarDragLayer so a widget is carried from the library onto
+// a lane. Docked columns suit this board: it is short and wide, and a popup
+// over it hid only empty page; pages and menus fill their canvas, so they keep
+// popups (LayoutsEditorLayout,
+// ElementEditorLayout). The bar's own settings (BarSettings, under its tabs)
+// stay a popup sheet (`OverlayManager.layoutsPage.inspector`; InspectorHost
+// holds the plumbing), flush right at the top of this item, under the
+// detail's header; it needs a selected bar. The running bars outline the
+// selected widget and report how they fit while this is shown
+// (BarManager.watch).
 BarDragLayer {
   id: root
 
@@ -35,20 +42,83 @@ BarDragLayer {
       BarManager.unwatch(root);
   }
 
-  SectionsBoard {
-    id: board
+  ColumnLayout {
     anchors.fill: parent
-    dragLayer: root
-    onSettingsRequested: (zone, index) => OverlayManager.layoutsPage.openInspector("widget")
-  }
+    spacing: Widget.spacing
 
-  // The selected widget's cards
-  Component {
-    id: widgetBody
-
-    WidgetInspector {
-      width: parent?.width ?? 0
+    SectionsBoard {
+      id: board
+      Layout.fillWidth: true
       dragLayer: root
+      // A chip's menu Edit gives the widget column the keys
+      onSettingsRequested: widgetColumn.focusItem()
+    }
+
+    RowLayout {
+      Layout.fillWidth: true
+      Layout.fillHeight: true
+      spacing: Widget.spacing
+
+      // The selected widget's cards: two across, each as wide as a one-column
+      // sheet's; the library keeps at least a column's least width
+      StreamedLoader {
+        id: widgetColumn
+        label: "bar widget column"
+        Layout.fillHeight: true
+        Layout.preferredWidth: Math.min(Style.twoColumnSheetTarget, root.width - Style.columnMin - Widget.spacing)
+
+        sourceComponent: InspectorSheet {
+          id: widgetSheet
+          docked: true
+          title: I18n.tr("Widget settings")
+          icon: root.icon(BarManager.selectedWidgetConfig()?.type ?? "")
+          scrollKey: "Layouts/bar/inspector/widget"
+
+          WidgetInspector {
+            Layout.fillWidth: true
+            availableHeight: widgetSheet.bodyHeight
+            dragLayer: root
+            returnKeys: () => board.forceActiveFocus()
+          }
+        }
+      }
+
+      // The widget types to add: carried onto a lane, or clicked to add
+      StreamedLoader {
+        id: libraryColumn
+        label: "bar library column"
+        Layout.fillHeight: true
+        Layout.fillWidth: true
+
+        sourceComponent: InspectorSheet {
+          docked: true
+          title: I18n.tr("Widget library")
+          icon: "widgets"
+          scrollKey: "Layouts/bar/inspector/library"
+
+          EditorLibrary {
+            id: widgetLibrary
+            caption: BarManager.addsAfterSelection ? I18n.tr("Drag a widget onto a section, or click one to add it after the selected widget.") : I18n.tr("Drag a widget onto a section, or click one to add it at the end of the {0} section.", root.zoneLabel(BarManager.endZone))
+            types: BarsConfig.libraryWidgetTypes
+            groups: OverlayConfig.libraryGroups
+            minColumns: 2
+            fitsContent: true
+
+            delegate: WidgetChip {
+              id: tile
+              required property var modelData
+              dragLayer: root
+              implicitWidth: widgetLibrary.tileWidth
+              type: tile.modelData.type
+              payload: ({
+                  "kind": "add",
+                  "type": tile.modelData.type
+                })
+              onClicked: BarManager.addLibraryWidget(tile.modelData.type)
+            }
+          }
+        }
+      }
     }
   }
 
@@ -61,62 +131,33 @@ BarDragLayer {
     }
   }
 
-  // The widget types to add: carried onto a lane, or clicked to add
-  Component {
-    id: libraryBody
-
-    EditorLibrary {
-      id: widgetLibrary
-      title: I18n.tr("Widget library")
-      caption: I18n.tr("Drag a widget onto a section, or click one to add it to the {0} section.", root.zoneLabel(BarManager.lastZone))
-      types: BarsConfig.libraryWidgetTypes
-      groups: OverlayConfig.libraryGroups
-      minColumns: 2
-      fitsContent: true
-      width: parent?.width ?? 0
-
-      delegate: WidgetChip {
-        id: tile
-        required property var modelData
-        dragLayer: root
-        implicitWidth: widgetLibrary.tileWidth
-        type: tile.modelData.type
-        payload: ({
-            "kind": "add",
-            "type": tile.modelData.type
-          })
-        onClicked: BarManager.addWidget(BarManager.lastZone, tile.modelData.type)
-      }
-    }
-  }
-
-  // The inspector sheet over the board (InspectorHost: key, Close, focus,
-  // Escape); the bodies above are its
+  // The bar's settings sheet over the board and the library (InspectorHost:
+  // key, Close, focus, Escape); the body above is its
   InspectorHost {
     id: inspectorHost
     page: OverlayManager.layoutsPage
-    selectionTarget: "widget"
-    hasSelection: BarManager.selectedWidgetConfig() !== null
     returnKeys: () => board.forceActiveFocus()
     maxWidth: Style.columnTarget
-    bodies: Object.assign({
-      "widget": widgetBody
-    }, BarManager.selectedBar() !== null ? {
-      "bar": barBody,
-      "library": libraryBody
-    } : {})
-    title: inspectorHost.key === "widget" ? I18n.tr("Widget settings") : inspectorHost.key === "bar" ? I18n.tr("Bar settings") : I18n.tr("Add widget")
-    icon: inspectorHost.key === "widget" ? root.icon(BarManager.selectedWidgetConfig()?.type ?? "") : inspectorHost.key === "bar" ? "settings" : "add"
+    bodies: BarManager.selectedBar() !== null ? {
+      "bar": barBody
+    } : {}
+    title: I18n.tr("Bar settings")
+    icon: "settings"
     scrollKey: "Layouts/bar/inspector/" + inspectorHost.key
-    tabModel: inspectorHost.key === "bar" ? BarsConfig.editorTabs.map(tab => tab.label) : []
+    tabModel: BarsConfig.editorTabs.map(tab => tab.label)
     tabIndex: BarManager.panelTab
     tabMarked: BarManager.changedTabs
     onTabClicked: index => BarManager.selectPanelTab(index)
-    // A widget's: beside its chip (the board fills this, so its rect is in
-    // this frame); the bar's settings and Add widget: flush right at the top
-    // of the body, just under the detail's header
-    anchorRect: inspectorHost.key === "widget" ? board.chipRect(BarManager.selectedWidget.zone, BarManager.selectedWidget.index) : Qt.rect(root.width, 0, 0, 0)
+    // Flush right at the top of the body, just under the detail's header
+    anchorRect: Qt.rect(root.width, 0, 0, 0)
   }
 
-  Keys.onEscapePressed: event => inspectorHost.takeEscape(event)
+  // Escape from a docked column hands the keys back to the board; the board
+  // has them: an open settings sheet closes, else the event passes on
+  Keys.onEscapePressed: event => {
+    if (!board.activeFocus)
+      board.forceActiveFocus();
+    else
+      inspectorHost.takeEscape(event);
+  }
 }

@@ -42,12 +42,12 @@ GridDragLayer {
   property Component cornerContent: null
 
   // The sheet's width by what it holds: two columns of the cards
-  // (FlowColumns.widthFor), the sheet's padding either side and its body's
-  // scroll lane, up to 0.6 of the page (tests/tst_FlowColumns.qml restates
-  // this at the overlay's widths), for an element with more than one card
+  // (Style.twoColumnSheetMin), up to 0.6 of the page (tests/tst_FlowColumns.qml
+  // restates this at the overlay's widths), for an element with more than one
+  // card
   // (CustomWidgetData.cardsOf, which ElementInspector's cards read too); else
   // one column
-  readonly property real _sheetWidth: inspectorHost.key === "element" && CustomWidgetData.cardsOf(CustomWidgetsConfig.elementKind(CustomWidgetsManager.editor.element?.type ?? "")).length > 1 ? Math.min(FlowColumns.widthFor(2, Style.columnTarget, Style.columnMin, Style.cardGap) + Widget.padding * 2 + Widget.px(12), Math.round(root.width * 0.6)) : Style.columnTarget
+  readonly property real _sheetWidth: inspectorHost.key === "element" && CustomWidgetData.cardsOf(CustomWidgetsConfig.elementKind(CustomWidgetsManager.editor.element?.type ?? "")).length > 1 ? Math.min(Style.twoColumnSheetMin, Math.round(root.width * 0.6)) : Style.columnTarget
 
   // What the lock screen does to the selected definition, while it is offered
   // there ("" when it holds nothing affected): CustomWidgetData.lockIssues
@@ -264,7 +264,6 @@ GridDragLayer {
       showUndo: false
       showMargins: false
       showSettings: true
-      statusLines: 2
       onSettingsRequested: index => {
         CustomWidgetsManager.page.openInspector("element");
         inspectorHost.focusSheet();

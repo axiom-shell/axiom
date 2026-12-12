@@ -30,14 +30,14 @@ FoldingCard {
 
   // Every counted child hidden (FormRows.empty: a form's `allHidden`, a
   // row's `shown`); other children don't count, nor does a card with none
-  readonly property bool _empty: FormRows.empty(root.contentChildren)
+  readonly property bool allHidden: FormRows.empty(root.contentChildren)
 
   // Restores the host's own `visible` when the rows return
   Binding {
     target: root
     property: "visible"
     value: false
-    when: root._empty
+    when: root.allHidden
   }
 
   Layout.alignment: Qt.AlignTop

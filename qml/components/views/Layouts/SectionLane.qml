@@ -92,13 +92,6 @@ Surface {
     return repeater.count;
   }
 
-  // Chip `index`'s rect in the lane (none: an empty rect), from tracked reads
-  // as `landing`'s, so what sits beside it follows as it lands or wraps
-  function chipRect(index) {
-    const chip = index >= 0 && index < repeater.count ? repeater.itemAt(index) : null;
-    return chip ? Qt.rect(flow.x + chip.x, flow.y + chip.y, chip.width, chip.height) : Qt.rect(0, 0, 0, 0);
-  }
-
   RowLayout {
     id: header
     x: Widget.padding
@@ -180,6 +173,8 @@ Surface {
 
         dragLayer: root.dragLayer
         compact: true
+        // A chip wider than the lane takes its own row, cut at the lane's edge
+        width: Math.min(chip.implicitWidth, flow.width)
         height: root.chipHeight
         type: root.dragLayer.libraryKey(chip.entry)
         // With its Auto colours picked, as the bar draws it

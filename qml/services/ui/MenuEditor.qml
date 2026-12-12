@@ -469,8 +469,8 @@ QtObject {
     return out;
   }
 
-  // Goes to where a reference is: the bar editor on its widget with its
-  // bar's settings open (Layouts' bar detail, in place of the menu's: Back
+  // Goes to where a reference is: the bar editor on its widget, its
+  // settings in the widget column (Layouts' bar detail, in place of the menu's: Back
   // goes to the home), the keybind editor on its bind (a link: the
   // navigator offers the way back), or the menu holding the Submenu module
   function goToReference(ref) {
@@ -479,7 +479,6 @@ QtObject {
       OverlayManager.editBar(ref.bar);
       BarManager.selectWidget(ref.zone, ref.index);
       OverlayManager.openEditedDetail();
-      OverlayManager.layoutsPage.openInspector("bar");
       ShellManager.followLink("Layouts");
     } else if (ref.kind === "bind") {
       KeybindManager.editor.ensureLoaded();

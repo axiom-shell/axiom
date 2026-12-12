@@ -22,4 +22,7 @@ QtObject {
       }
     })
   property string configDir: ""
+
+  // A save the backend refused (each ConfigDraft listens)
+  signal saveRefused(var refused)
 }

@@ -246,26 +246,31 @@ TestCase {
     verify(!list.visible, "none without issues");
   }
 
-  // Two fixed status lines: the hint or the first issue, then the fit line; the well never moves
-  function test_two_status_lines_hold_the_well_still() {
+  // One fixed status line: the first issue while there is one, else the fit
+  // line; the well never moves
+  function test_one_status_line_holds_the_well_still() {
     const layer = createTemporaryObject(canvasComp, root);
     verify(layer);
-    layer.canvas.statusLines = 2;
+    layer.canvas.statusLines = 1;
     layer.canvas.fitText = "312 px along its edge";
     waitForRendering(layer);
     const well = harness.findAll(layer, it => it.tone === "sunken")[0];
     const fit = harness.findAll(layer, it => it.text === "312 px along its edge" && it.truncated !== undefined)[0];
-    const hint = harness.findAll(layer, it => it.text === "Drag to move · drag an edge to resize · click to edit")[0];
-    verify(well && fit && hint);
-    const room = hint.parent.parent;
+    verify(well && fit);
+    let room = fit.parent;
+    while (room && room.clip !== true)
+      room = room.parent;
+    verify(room, "the status room");
     const idleY = well.y;
     const idleHeight = well.height;
     const idleFitY = fit.mapToItem(room, 0, 0).y;
     const holds = state => {
-      verify(fit.mapToItem(room, 0, fit.height).y <= room.height + 0.5, `${state}: fit line ${fit.mapToItem(room, 0, fit.height).y} inside ${room.height}`);
+      if (fit.visible) {
+        verify(fit.mapToItem(room, 0, fit.height).y <= room.height + 0.5, `${state}: fit line ${fit.mapToItem(room, 0, fit.height).y} inside ${room.height}`);
+        compare(fit.mapToItem(room, 0, 0).y, idleFitY, `${state}: the fit line's y`);
+      }
       compare(well.y, idleY, `${state}: the well's y`);
       compare(well.height, idleHeight, `${state}: the well's height`);
-      compare(fit.mapToItem(room, 0, 0).y, idleFitY, `${state}: the fit line's y`);
     };
     holds("idle");
     layer.canvas.issues = [
@@ -279,14 +284,17 @@ TestCase {
       }
     ];
     waitForRendering(layer);
-    verify(!hint.visible, "an issue: the hint gives its line away");
+    verify(!fit.visible, "an issue: the fit line gives its line away");
     const first = harness.findAll(layer, it => it.text !== undefined && it.text.startsWith("A long reason") && it.lineCount !== undefined)[0];
     verify(first && first.visible, "the first issue shows");
     compare(first.lineCount, 1, "one line");
     compare(harness.findAll(layer, it => it.text === "second").length, 0, "only the first");
-    verify(first.mapToItem(room, 0, 0).y < fit.mapToItem(room, 0, 0).y, "the issue sits above the fit line");
+    verify(first.mapToItem(room, 0, first.height).y <= room.height + 0.5, "the issue sits inside the room");
     holds("an issue");
     layer.canvas.issues = [];
+    waitForRendering(layer);
+    verify(fit.visible, "no issue: the fit line is back");
+    compare(fit.mapToItem(room, 0, 0).y, idleFitY, "the fit line's y");
     layer.editor.select(0);
     waitForRendering(layer);
     holds("selected");
