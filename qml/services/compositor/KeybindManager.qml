@@ -4,6 +4,7 @@ import QtQuick
 import qs.config
 import qs.components.methods
 import qs.services.core
+import qs.services.ui
 
 // KeybindManager reads the keybinds the compositor has registered
 // (CompositorManager.withBinds). Each bind's `description` is its label (on
@@ -167,7 +168,7 @@ QtObject {
     case "bar":
       return ["focused"].concat(BarsConfig.savedBars.filter(bar => bar.autoHide !== "never").map(bar => bar.id));
     case "view":
-      return OverlayConfig.views.filter(view => view.visible !== false).map(view => view.name || view.type).concat(["Layouts"]).filter((name, i, all) => all.indexOf(name) === i);
+      return OverlayConfig.views.filter(view => view.visible !== false).map(view => view.name || view.type).concat(["Layouts"]).filter((name, i, all) => all.indexOf(name) === i).concat(SettingsManager.detailLinks);
     case "theme":
       // A family by its first variant (theme set applies the one for the
       // light/dark mode)
@@ -179,7 +180,13 @@ QtObject {
   // The labels of argumentOptions' choices, by value, where they aren't
   // the value itself (null for none)
   function argumentLabels(action) {
-    if (BindActions.argumentKind(root.actionTable, action) !== "theme")
+    const kind = BindActions.argumentKind(root.actionTable, action);
+    if (kind === "view")
+      return SettingsManager.detailLinks.reduce((labels, link) => {
+        labels[link] = OverlayManager.pageLinkLabel(link);
+        return labels;
+      }, {});
+    if (kind !== "theme")
       return null;
     return ThemeManager.themeFamilies.reduce((labels, family) => {
       labels[family.dark || family.light] = family.label;

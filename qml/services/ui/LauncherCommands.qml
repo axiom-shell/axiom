@@ -61,7 +61,7 @@ QtObject {
     }), root._page("menus", ["edge-menus", "menu-editor"], "Layouts", "Edit the menus", () => {
       OverlayManager.editMenus();
       OverlayManager.openEditedDetail();
-    }), root._page("monitors", ["displays", "screens"], "Monitors", "Arrange and set up monitors"), root._page("widgets", ["custom-widgets", "waybar"], "Layouts", "Make widgets from scripts", () => OverlayManager.layoutsPage.selectHomeTab("widgets/mine")),
+    }), root._category("monitors", ["displays", "screens"], "Monitors", "Arrange and set up monitors"), root._page("widgets", ["custom-widgets", "waybar"], "Layouts", "Make widgets from scripts", () => OverlayManager.layoutsPage.selectHomeTab("widgets/mine")),
     // -- Appearance --
     {
       name: "theme",
@@ -598,7 +598,7 @@ QtObject {
       glyph: OverlayConfig.viewIcon(type),
       // I18n.tr("Open the settings") I18n.tr("Open the themes page") I18n.tr("Edit the bars")
       // I18n.tr("Show the keybinds") I18n.tr("Edit the overlay pages, bars, menus, screens and widgets")
-      // I18n.tr("Edit the menus") I18n.tr("Arrange and set up monitors")
+      // I18n.tr("Edit the menus")
       // I18n.tr("Make widgets from scripts") I18n.tr("Edit the window rules") I18n.tr("Make a rule for the focused window")
       description: () => I18n.tr(description),
       // Not where the compositor can't do what the page needs (`x-needs`)
@@ -610,6 +610,26 @@ QtObject {
         if (before)
           before();
         ShellManager.openOverlayPage(type);
+      }
+    };
+  }
+
+  // Opens Settings on a category by its `detail` ("Settings:<detail>"): the
+  // link functions answer the icon, whether it is listed and where it goes
+  // `before` (optional) runs first
+  function _category(name, aliases, detail, description, before) {
+    const link = "Settings:" + detail;
+    return {
+      name: name,
+      aliases: aliases,
+      glyph: OverlayManager.pageLinkIcon(link),
+      // I18n.tr("Arrange and set up monitors")
+      description: () => I18n.tr(description),
+      available: () => OverlayManager.pageLinkAvailable(link),
+      run: () => {
+        if (before)
+          before();
+        OverlayManager.openPageLink(link);
       }
     };
   }
@@ -839,7 +859,11 @@ QtObject {
         glyph: OverlayConfig.viewIcon("Layouts"),
         value: "Layouts"
       }
-    ]);
+    ], SettingsManager.detailLinks.map(link => ({
+          title: OverlayManager.pageLinkLabel(link),
+          glyph: OverlayManager.pageLinkIcon(link),
+          value: link
+        })));
   }
 
   // Every wallpaper transition, by its settings label (its name,
