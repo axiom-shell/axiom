@@ -4161,7 +4161,6 @@
     "0: unchanged.": "",
     "A number or a name. Empty: where it opens.": "",
     "Send them there silently": "",
-    "Edited on the Window rules page.": "",
     "Steam game id": "",
     "While it's open, focused or fullscreen": "",
     "Off: the special workspace shows.": "",
@@ -4180,7 +4179,6 @@
     "isn't": "",
     "Off: the window opens there and you stay put.": "",
     "Go there too": "",
-    "Add a rule on the left: pick which windows it's for, then what happens when one opens.": "",
     "Your rules": "",
     "Drag to order: when two rules set the same thing, the higher one wins.": "",
     "{0} problems": "",
@@ -4265,7 +4263,6 @@
     "Auto: the screen frame's outline colour.": "",
     "How it looks on the bar, with the last output.": "",
     "Rule": "",
-    "Nothing to edit yet": "",
     "Take axiom's lines out of {0}": "",
     "Put back the keys in {0}": "",
     "Remove axiom's block from {0}": "",
@@ -4742,6 +4739,9 @@
     "{0} changed": "",
     "Switch category": "",
     "Changed from default ({0})": "",
-    "Monitor layouts, arranged in Settings › Monitors.": ""
+    "Monitor layouts, arranged in Settings › Monitors.": "",
+    "New from focused window": "",
+    "Built-in rules ({0})": "",
+    "Edited in Settings › Window rules.": ""
   }
 }

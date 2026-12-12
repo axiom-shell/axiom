@@ -12,6 +12,7 @@ x-categories:
   - {name: Look & Feel, icon: palette, summary: [Appearance.font.family, Appearance.font.size, Appearance.shape.radius]}
   - {name: Compositor, icon: desktop_windows}
   - {name: Monitors, icon: monitor, detail: Monitors, showIf: {/$supports.monitors: true}, summary: [Monitors.notify]}
+  - {name: Window rules, icon: rule_settings, detail: WindowRules, showIf: {/$supports.configModes: true}}
   - {name: Workspaces, icon: grid_view, summary: [Workspaces.layout, Workspaces.wrap, Workspaces.animate]}
   - {name: Overlay & Popouts, icon: layers, summary: [Overlay.navigator, Overlay.animation, Overlay.closeOnEscape]}
   - {name: Dock, icon: dock_to_bottom}
@@ -54,7 +55,7 @@ properties:
     description: 'The config file''s format: 2. A file without it is format 1, which axiom converts once.'
   version:
     type: integer
-    default: 123
+    default: 124
     x-settings: false
     description: Config version within format 2, used for migration.
   meta:

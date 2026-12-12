@@ -1481,20 +1481,6 @@
       "SystemInfoCard:copiedReset"
     ]
   },
-  "qml/components/views/WindowRules/RulesPanel.qml": {
-    "retired": [
-      "RulesPanel:isDirty",
-      "RulesPanel:isDirty#2"
-    ]
-  },
-  "qml/components/views/WindowRules/WindowRules.qml": {
-    "bool-is-prefix": [
-      "WindowRules:isOn"
-    ],
-    "retired": [
-      "WindowRules:isDirty"
-    ]
-  },
   "qml/components/views/base/WorkArea.qml": {
     "signal-shape": [
       "reset:reset",

@@ -1915,7 +1915,8 @@ TestCase {
       verify(declared.includes(category.name), "declared in x-categories: " + category.name);
       for (const own of category.cards)
         verify(files.text("qml/components/views/Settings/" + own.card + "Card.qml").length > 0, own.card);
-      if (category.cards.length > 0)
+      // A hand-built detail (Window rules) may have no section
+      if (category.cards.length > 0 || (category.detail !== "" && category.sections.length === 0))
         continue;
       verify(category.sections.length > 0, category.name);
       for (const key of category.sections)
@@ -2177,6 +2178,16 @@ TestCase {
     compare(found?.row, ["Monitors", "notify"]);
     compare(SchemaLayout.categories(schema, supported(false)).find(c => c.name === "Monitors"), undefined);
     compare(SchemaLayout.locate(schema, "Monitors.notify", supported(false)), null);
+  }
+
+  // Window rules is a category with a hand-built detail and no sections (its
+  // section shows no settings), left out where the compositor can't set it up
+  function test_real_schema_window_rules_category() {
+    const supported = on => key => key === "/$supports.configModes" ? on : false;
+    const category = SchemaLayout.categories(schema, supported(true)).find(c => c.name === "Window rules");
+    compare(category?.detail, "WindowRules");
+    compare(category?.sections, []);
+    compare(SchemaLayout.categories(schema, supported(false)).find(c => c.name === "Window rules"), undefined);
   }
 
   // A surface's sizing (a menu's, the desktop's, the lock and login screens')

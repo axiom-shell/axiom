@@ -3,7 +3,7 @@
 type: object
 x-category: Compositor
 x-showIf: {/$supports.configModes: true}
-x-links: [Keybinds, Settings:Monitors, WindowRules]
+x-links: [Keybinds, Settings:Monitors, Settings:WindowRules]
 x-intro: {file: CompositorStatus, setup: [mode]}
 title: Compositor
 description: How axiom sets up your compositor.

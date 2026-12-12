@@ -406,11 +406,6 @@
       "icon-image"
     ]
   },
-  "qml/components/views/WindowRules/RulesPanel.qml": {
-    "suffix-rules": [
-      "RulesPanel:Panel"
-    ]
-  },
   "qml/config/General.qml": {
     "quickshell-use": [
       "env"
