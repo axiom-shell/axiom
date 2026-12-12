@@ -5,7 +5,7 @@ import qs.components.methods
 
 // Reader for the CustomWidgets section: the custom JSON widgets
 // (CustomWidget definitions: a script, its fields, its bar style and its
-// module), edited on the Custom widgets page and drawn by the CustomWidget
+// module), edited in Layouts › Widgets and drawn by the CustomWidget
 // bar widget and module (CustomWidgetsManager runs them)
 QtObject {
   id: root

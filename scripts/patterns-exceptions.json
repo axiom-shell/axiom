@@ -342,31 +342,19 @@
     ],
     "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
   },
-  "CustomWidgets.EntryHome": {
-    "rules": [
-      "layering"
-    ],
-    "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
-  },
-  "CustomWidgets.EntryDetail": {
-    "rules": [
-      "layering"
-    ],
-    "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
-  },
-  "CustomWidgets.EntryPage": {
-    "rules": [
-      "layering"
-    ],
-    "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
-  },
-  "CustomWidgets.PageSheet": {
-    "rules": [
-      "layering"
-    ],
-    "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
-  },
   "Layouts.EntryPage": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
+  },
+  "CustomWidgetsHome.EntryHome": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
+  },
+  "CustomWidgetsDetail.EntryDetail": {
     "rules": [
       "layering"
     ],
@@ -379,6 +367,12 @@
     "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
   },
   "Layouts.EntryDetail": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
+  },
+  "Layouts.PageSheet": {
     "rules": [
       "layering"
     ],
@@ -407,12 +401,6 @@
       "layering"
     ],
     "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
-  },
-  "ElementEditorLayout.ModuleContextMenu": {
-    "rules": [
-      "layering"
-    ],
-    "reason": "the custom widgets editor draws its canvas with views/Layouts pieces (GridCanvas, GridDragLayer, ModuleChip), a views/CustomWidgets <-> views/Layouts module cycle the patterns baseline already holds; its element menu is the layouts editor's ModuleContextMenu, so it sits on that cycle too and goes with it (an entry that waives nothing fails)"
   },
   "ElementEditorLayout.InspectorHost": {
     "rules": [

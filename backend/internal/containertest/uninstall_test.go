@@ -448,6 +448,39 @@ func TestContainerUninstallDefaultsKeepConfig(t *testing.T) {
 	}
 }
 
+// A desktop entry the Custom widgets window left behind (install.sh no longer
+// ships it): install.sh removes it when its Exec names axiom, and leaves one
+// whose Exec is another program's.
+func TestContainerInstallRemovesRetiredEntry(t *testing.T) {
+	repo := installRepo(t)
+	for _, c := range []struct {
+		name, exec string
+		removed    bool
+	}{
+		{"axiom", "axiom ipc pages window customwidgets", true},
+		{"another program", "true", false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			s := uninstallSession(t)
+			s.StartSway(swayMinimal + "bindsym $mod+Return exec true\n")
+			s.decoyRunning()
+			rel := ".local/share/applications/axiom-customwidgets.desktop"
+			s.WriteFile(rel, "[Desktop Entry]\nType=Application\nName=Axiom Custom Widgets\nExec="+c.exec+"\n")
+			out, err := s.RunInstallSh(repo)
+			if err != nil {
+				t.Fatalf("install.sh: %v\n%s", err, out)
+			}
+			_, statErr := os.Stat(filepath.Join(s.Home, rel))
+			if gone := statErr != nil; gone != c.removed {
+				t.Errorf("entry removed = %v, want %v", gone, c.removed)
+			}
+			if said := strings.Contains(out, "Removed the retired desktop entry "+filepath.Join(s.Home, rel)); said != c.removed {
+				t.Errorf("install.sh said it removed the entry = %v, want %v:\n%s", said, c.removed, out)
+			}
+		})
+	}
+}
+
 func TestContainerUninstallRefusesWhileRunning(t *testing.T) {
 	repo := installRepo(t)
 	s := uninstallSession(t)

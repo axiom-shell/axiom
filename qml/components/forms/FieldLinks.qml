@@ -13,8 +13,8 @@ ColumnLayout {
   // A schema's `x-link`, as written (one link or a list), or undefined
   property var links
 
-  // The field's value, put for `{value}` in a link's page ("CustomWidgets:{value}");
-  // an empty one gives the plain page ("CustomWidgets")
+  // The field's value, put for `{value}` in a link's page ("Layouts:widgets:{value}");
+  // an empty one gives the plain page ("Layouts:widgets")
   property var value
 
   readonly property var _links: [].concat(root.links ?? [])

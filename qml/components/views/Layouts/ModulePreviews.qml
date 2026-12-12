@@ -9,7 +9,7 @@ import qs.components.reusable
 import qs.components.views.base
 import qs.components.content.parts.custom
 
-// Custom widgets page, Module tab: the previews, floating over the canvas's
+// Layouts › Widgets, Module tab: the previews, floating over the canvas's
 // top-right corner (the canvas's well, through ElementEditorLayout's
 // `cornerContent`): one card (PreviewCorner) holding a header line (the title, the fold
 // button) and the module as it's drawn at the size picked from the chips

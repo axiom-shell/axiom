@@ -771,7 +771,6 @@
   "qml/components/hosts/overlay/OverlayPanel.qml": {
     "layering": [
       "cycle:ClosedLatch",
-      "cycle:CustomWidgets",
       "cycle:Keybinds",
       "cycle:Settings",
       "cycle:WindowRules"
@@ -1143,35 +1142,6 @@
       "OverviewInput:MouseArea"
     ]
   },
-  "qml/components/views/CustomWidgets/BarTab.qml": {
-    "layering": [
-      "cycle:GroupColumns"
-    ]
-  },
-  "qml/components/views/CustomWidgets/CustomWidgets.qml": {
-    "layering": [
-      "cycle:BaseView"
-    ]
-  },
-  "qml/components/views/CustomWidgets/DataTab.qml": {
-    "layering": [
-      "cycle:GroupColumns"
-    ]
-  },
-  "qml/components/views/CustomWidgets/ElementEditorLayout.qml": {
-    "layering": [
-      "cycle:EditorLibrary",
-      "cycle:GridCanvas",
-      "cycle:GridDragLayer",
-      "cycle:Layouts",
-      "cycle:ModuleChip"
-    ]
-  },
-  "qml/components/views/CustomWidgets/ElementInspector.qml": {
-    "layering": [
-      "cycle:GroupColumns"
-    ]
-  },
   "qml/components/views/Keybinds/BindSection.qml": {
     "layering": [
       "cycle:ListSection"
@@ -1195,9 +1165,29 @@
       "cycle:Settings"
     ]
   },
+  "qml/components/views/Layouts/BarTab.qml": {
+    "layering": [
+      "cycle:GroupColumns"
+    ]
+  },
   "qml/components/views/Layouts/CanvasModule.qml": {
     "pressable": [
       "CanvasModule:MouseArea"
+    ]
+  },
+  "qml/components/views/Layouts/DataTab.qml": {
+    "layering": [
+      "cycle:GroupColumns"
+    ]
+  },
+  "qml/components/views/Layouts/ElementEditorLayout.qml": {
+    "layering": [
+      "cycle:EditorLibrary"
+    ]
+  },
+  "qml/components/views/Layouts/ElementInspector.qml": {
+    "layering": [
+      "cycle:GroupColumns"
     ]
   },
   "qml/components/views/Layouts/GridCanvas.qml": {

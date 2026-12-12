@@ -60,7 +60,7 @@ QtObject {
   // keeps the last few of the selected definition's
   signal actionRan(string id, var entry)
 
-  // The Custom widgets page's draft and selection, and its view state (its
+  // Layouts › Widgets' draft and selection, and its view state (its
   // open widget is the editor's selection)
   readonly property CustomWidgetsEditor editor: CustomWidgetsEditor {
     id: widgetsEditor

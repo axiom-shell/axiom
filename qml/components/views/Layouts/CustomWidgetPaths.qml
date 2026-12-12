@@ -5,7 +5,7 @@ import qs.config
 import qs.components.methods
 import qs.components.reusable
 
-// Custom widgets page: the paths of an output with the value at each, what an
+// Layouts › Widgets: the paths of an output with the value at each, what an
 // element binds to (the Data tab's list). `paths` is [{ path, type, value }]
 // (CustomWidgetData.flatten or bindChoices); the first `maxRows` are built, by
 // count: a new sample of the same shape rebuilds nothing.

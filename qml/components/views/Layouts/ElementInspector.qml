@@ -9,7 +9,7 @@ import qs.components.reusable
 import qs.components.forms
 import qs.components.views.base
 
-// Custom widgets page, Module tab (in the inspector sheet): the selected
+// Layouts › Widgets, Module tab (in the inspector sheet): the selected
 // element's settings: its name and when it is shown (Visible,
 // one row), its text fields (Shows: a ValueField per slot of its kind), the
 // actions it runs and when they can (Enabled), its colours (a ColorField

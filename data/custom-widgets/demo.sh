@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Description: the scripts behind the Custom widgets page's templates (New,
+# Description: the scripts behind Layouts › Widgets' templates (New,
 #              Interactive card): each template's poll script and its
 #              actions' commands in one, so a template works the moment it is
 #              added.

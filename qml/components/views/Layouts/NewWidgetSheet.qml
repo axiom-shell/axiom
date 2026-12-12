@@ -7,7 +7,7 @@ import qs.components.methods
 import qs.components.reusable
 import qs.components.views.base
 
-// Custom widgets page, the New sheet over it (CustomWidgetsManager.page, sheet
+// Layouts › Widgets, the New sheet over it (CustomWidgetsManager.page, sheet
 // "new"): its tabs are the sheet's id (`page.openSheet("new", id)`), each a
 // way to add a widget. Blank: a bar text from a script. From a template: the
 // interactive cards (GalleryForm), then the known scripts. Import: paste

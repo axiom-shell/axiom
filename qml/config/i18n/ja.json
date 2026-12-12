@@ -2221,7 +2221,6 @@
     "Pill": "",
     "Gauge": "",
     "Continuously (one sample a line)": "",
-    "Edited on the Custom widgets page.": "",
     "Sparkline": "",
     "Every interval": "",
     "Design size": "",
@@ -4656,7 +4655,6 @@
     "Blank": "",
     "From a template": "",
     "Bar and module": "",
-    "My widgets": "",
     "Community": "",
     "Search custom widgets": "",
     "Unused": "",
@@ -4712,7 +4710,6 @@
     "Sizing outside the bars. Each bar has its own, in Layouts.": "",
     "In Layouts, open a bar's or a page's library and look under Custom.": "",
     "Edit the bars": "",
-    "Edit the overlay pages, bars and menus": "",
     "How every bar draws its widgets. A bar can override any of these in its Bar settings, in Layouts.": "",
     "Select a widget": "",
     "Drag a widget onto a section, or click one to add it after the selected widget.": "",
@@ -4738,6 +4735,10 @@
     "Grid cells from centered down.": "",
     "Bind or script opens it here; a bar widget's opens at the widget. Placed: where it sits in the layouts editor.": "",
     "Grid cells from centered across.": "",
-    "Coming soon": ""
+    "Coming soon": "",
+    "Mine": "",
+    "Widgets": "",
+    "Edited in Layouts › Widgets.": "",
+    "Edit the overlay pages, bars, menus, screens and widgets": ""
   }
 }

@@ -5,7 +5,7 @@ import qs.config
 import qs.components.reusable
 import qs.components.methods
 import qs.services.apps
-import qs.components.views.CustomWidgets
+import qs.components.views.Layouts
 
 // The choice controls (the layout harness): a SegmentRow and a StyledToggle are
 // one Tab stop that Left, Right and Space drive, the text buttons are Tab

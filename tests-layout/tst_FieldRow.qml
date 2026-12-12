@@ -4,7 +4,7 @@ import QtTest
 import qs.config
 import qs.components.forms
 import qs.components.reusable
-import qs.components.views.CustomWidgets
+import qs.components.views.Layouts
 
 // FieldRow with `besideLabel` (the custom widgets editor's Name and Values
 // rows) at a half-pane width: the text field fills what the label leaves, and

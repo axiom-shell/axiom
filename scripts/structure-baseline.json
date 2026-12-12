@@ -330,11 +330,6 @@
       "stem:WorkspaceCell"
     ]
   },
-  "qml/components/views/CustomWidgets/ActionsEditor.qml": {
-    "suffix-rules": [
-      "ActionsEditor:Editor"
-    ]
-  },
   "qml/components/views/Keybinds/ActiveFilters.qml": {
     "root-id": [
       "ActiveFilters:active"
@@ -348,6 +343,11 @@
   "qml/components/views/Keybinds/KeyMapPanel.qml": {
     "suffix-rules": [
       "KeyMapPanel:Panel"
+    ]
+  },
+  "qml/components/views/Layouts/ActionsEditor.qml": {
+    "suffix-rules": [
+      "ActionsEditor:Editor"
     ]
   },
   "qml/components/views/Layouts/BarDragLayer.qml": {

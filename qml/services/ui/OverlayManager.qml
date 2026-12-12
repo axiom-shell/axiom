@@ -243,9 +243,10 @@ QtObject {
   }
 
   // Opens the detail of what the editor edits (loading the drafts first),
-  // or the home when it edits nothing
+  // or the home when it edits nothing, on Layouts › Mine
   function openEditedDetail() {
     root.loadLayouts();
+    root.layoutsPage.selectHomeTab("layouts/mine");
     if (root.editEntryId !== "")
       root.layoutsPage.openDetail(root.editEntryId, null);
     else
@@ -256,31 +257,40 @@ QtObject {
 
   // A page link is a view type ("Themes"), or the layouts editor on what it
   // edits ("Layouts:lockscreen", "Layouts:greeter", "Layouts:desktop",
-  // "Layouts:bar").
-  // I18n.tr("Lock screen") I18n.tr("Login screen") I18n.tr("Desktop") I18n.tr("Bars")
+  // "Layouts:bar", "Layouts:widgets"); a target's `tab` is the leaf it selects.
+  // I18n.tr("Lock screen") I18n.tr("Login screen") I18n.tr("Desktop") I18n.tr("Bars") I18n.tr("Custom widgets")
   readonly property var _linkTargets: ({
       "lockscreen": {
         "label": "Lock screen",
-        "icon": "lock"
+        "icon": "lock",
+        "tab": "layouts/mine"
       },
       "greeter": {
         "label": "Login screen",
-        "icon": "login"
+        "icon": "login",
+        "tab": "layouts/mine"
       },
       "desktop": {
         "label": "Desktop",
-        "icon": "desktop_windows"
+        "icon": "desktop_windows",
+        "tab": "layouts/mine"
       },
       "bar": {
         "label": "Bars",
-        "icon": "toolbar"
+        "icon": "toolbar",
+        "tab": "layouts/mine"
+      },
+      "widgets": {
+        "label": "Custom widgets",
+        "icon": "widgets",
+        "tab": "widgets/mine"
       }
     })
 
   // What a page link leads to inside its page: one the layouts editor
   // edits ("Layouts:lockscreen"), a bar's own setting in Layouts
   // ("Layouts:bar:<Bar key>", its schema title: Bar settings open on the tab holding it),
-  // or one custom widget ("CustomWidgets:<id>", followed in followPageLink)
+  // or one custom widget ("Layouts:widgets:<id>", followed in followPageLink)
   function _linkTarget(link) {
     const parts = link.split(":");
     if (parts[0] === "Layouts" && parts[1] === "bar" && parts[2]) {
@@ -330,12 +340,16 @@ QtObject {
       root.openEditedDetail();
       if (root.layoutsPage.detailShown)
         root.layoutsPage.openInspector("bar");
-    } else if (page === "CustomWidgets" && target !== "") {
-      CustomWidgetsManager.editor.ensureLoaded();
-      CustomWidgetsManager.page.selectHomeTab("mine");
-      CustomWidgetsManager.page.openDetail(target, null);
+    } else if (page === "Layouts" && target === "widgets") {
+      root.layoutsPage.selectHomeTab(root._linkTargets.widgets.tab);
+      const id = link.split(":")[2] ?? "";
+      if (id !== "") {
+        CustomWidgetsManager.editor.ensureLoaded();
+        CustomWidgetsManager.page.openDetail(id, null);
+      }
     } else if (page === "Layouts" && target !== "") {
       root.loadLayouts();
+      root.layoutsPage.selectHomeTab(root._linkTargets[target]?.tab ?? "layouts/mine");
       root.layoutsPage.openDetail(target, null);
     }
     ShellManager.followLink(link.split(":")[0]);

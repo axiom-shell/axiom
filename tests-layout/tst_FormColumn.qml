@@ -4,7 +4,7 @@ import QtTest
 import qs.config
 import qs.components.forms
 import qs.components.reusable
-import qs.components.views.CustomWidgets
+import qs.components.views.Layouts
 
 // FormColumn publishes its top row drawn, which a FormRow in it takes for
 // `first` (no divider), moving to the next row when the top one hides; a

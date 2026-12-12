@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Description: the "Daily habits" custom widget's script (a starter: the
-#              Custom widgets page, From a preset, Daily habits). A poll script
+#              Layouts › Widgets, From a preset, Daily habits). A poll script
 #              and its action command in one:
 #                habits.sh show                 print the widget's output (JSON)
 #                habits.sh do ACTION [VALUE]    run an action, print nothing:

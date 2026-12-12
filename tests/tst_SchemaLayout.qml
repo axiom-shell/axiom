@@ -1870,8 +1870,8 @@ TestCase {
     const views = schema.definitions.OverlayView.oneOf.map(option => schema.definitions[option.$ref.replace("#/definitions/", "")].properties.type.const);
     const pageOk = link => {
       const parts = link.split(":");
-      // Layouts:<what it edits>, Layouts:bar:<a bar's own setting>
-      const inside = parts[0] === "Layouts" ? ["lockscreen", "greeter", "desktop", "bar"].includes(parts[1]) && (parts[1] !== "bar" || parts[2] === undefined || schema.definitions.Bar.properties[parts[2]] !== undefined) : parts[0] === "CustomWidgets" ? parts[1] === "{value}" : false;
+      // Layouts:<what it edits>, Layouts:bar:<a bar's own setting>, Layouts:widgets[:{value}]
+      const inside = parts[0] === "Layouts" ? ["lockscreen", "greeter", "desktop", "bar", "widgets"].includes(parts[1]) && (parts[1] !== "bar" || parts[2] === undefined || schema.definitions.Bar.properties[parts[2]] !== undefined) && (parts[1] !== "widgets" || parts[2] === undefined || parts[2] === "{value}") : false;
       return (parts[0] === "Layouts" || views.includes(parts[0])) && (parts.length === 1 || inside);
     };
     const bad = [];

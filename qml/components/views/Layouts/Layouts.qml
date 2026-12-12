@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.services.apps
 import qs.services.session
 import qs.services.ui
 import qs.components.methods
@@ -10,26 +11,36 @@ import qs.components.views.base
 
 // The layouts editor: always the last page (pinned by OverlayPages; not
 // part of config), an entry page (docs/recipes/tool-page.md; the home and
-// its flow to the detail are EntryPage's). The home is the layouts as tiles
-// in five sections that fold (EditsManager.layoutSectionOpen: Overlay pages,
-// Bars, Menus, Screens, Tool pages), an empty one saying so, each page, bar, menu and screen tile previewing its
-// layout as a schematic, a tool page a short card, pages and menus dragged to reorder within their section, a
-// tile's menu to duplicate, remove or hide it and a + on Overlay pages, Bars and
-// Menus to add one. An entry's id is "page:<view id>", "bar:<bar id>", "menu:<menu id>", "desktop",
-// "lockscreen" or "greeter" (OverlayManager.editEntryId). The open entry is
-// the editor's selection; its detail is its canvas, unboxed under the
-// detail's header (which holds the count, ⓘ, undo/redo, the entry's settings,
-// Show on screen, Add module and the Desktop's Monitor button, whose choice
-// drops from it: DesktopMonitorForm), with its sheets over it (the module's
-// settings, the entry's own, TargetSettings, and the module library:
-// LayoutsEditorLayout; a bar's detail is its board over docked columns,
-// BarBoardLayout, with its settings in a sheet), and it closes when
+// its flow to the detail are EntryPage's). Its tabs are Layouts {Mine,
+// Files} and Widgets {Mine, Files, Community}; the Files and Community leaves
+// are coming soon (OverlayManager.layoutsPage holds the tab shown). Widgets ›
+// Mine is the custom
+// widgets (CustomWidgetsHome's tiles, CustomWidgetsDetail's Data, Bar, Module
+// and Help tabs; their state is CustomWidgetsManager.page, their draft
+// CustomWidgetsManager.editor): its New sheet (NewWidgetSheet, under + New) and
+// help sheet are this page's children and show only while that leaf does (the
+// sheet key outlives a leaf switch), and the widgets' previews and samples run
+// only while it shows (`editor.pageShown`).
+// Layouts › Mine's home is the layouts as tiles in five sections that fold
+// (EditsManager.layoutSectionOpen: Overlay pages, Bars, Menus, Screens, Tool
+// pages), an empty one saying so, each page, bar, menu and screen tile
+// previewing its layout as a schematic, a tool page a short card, pages and
+// menus dragged to reorder within their section, a tile's menu to duplicate,
+// remove or hide it and a + on Overlay pages, Bars and Menus to add one. An
+// entry's id is "page:<view id>", "bar:<bar id>", "menu:<menu id>",
+// "desktop", "lockscreen" or "greeter" (OverlayManager.editEntryId). The open
+// entry is the editor's selection; its detail is its canvas, unboxed under
+// the detail's header (which holds the count, ⓘ, undo/redo, the entry's
+// settings, Show on screen, Add module and the Desktop's Monitor button,
+// whose choice drops from it: DesktopMonitorForm), with its sheets over it
+// (the module's settings, the entry's own, TargetSettings, and the module
+// library: LayoutsEditorLayout; a bar's detail is its board over docked
+// columns, BarBoardLayout, with its settings in a sheet), and it closes when
 // the selection names nothing (a discarded new page, the last menu gone, a
 // lock or login screen no longer editable). Where the page was is
-// OverlayManager.layoutsPage.
-// Edits go through OverlayManager's (pages and menus), DesktopManager's,
-// LockManager's and GreeterManager's drafts until saved; a menu's and the
-// desktop's show live on screen.
+// OverlayManager.layoutsPage. Edits go through OverlayManager's (pages and
+// menus), DesktopManager's, LockManager's and GreeterManager's drafts until
+// saved; a menu's and the desktop's show live on screen.
 BaseView {
   id: root
 
@@ -301,26 +312,131 @@ BaseView {
     id: greeterTarget
   }
 
-  Component.onCompleted: OverlayManager.loadLayouts()
+  Component.onCompleted: {
+    OverlayManager.loadLayouts();
+    CustomWidgetsManager.editor.ensureLoaded();
+  }
   // The page unloads `keptFor` after the overlay closes (or it pages two away)
   Component.onDestruction: OverlayManager.menus.stopPreviewing()
+
+  // The widgets' previews and samples run only while Widgets › Mine shows
+  Binding {
+    target: CustomWidgetsManager.editor
+    property: "pageShown"
+    value: root.visible && entryPage.tabId === "widgets/mine"
+    restoreMode: Binding.RestoreValue
+  }
 
   EntryPage {
     id: entryPage
     page: root.page
     tabs: [
       {
-        "id": "mine",
-        "label": "",
-        "page": root.page,
-        "homeComponent": homeComp,
-        "detailComponent": detailComp,
-        "homeLabel": "layouts home",
-        "detailLabel": "layout"
+        "id": "layouts",
+        "label": I18n.tr("Layouts"),
+        "options": [
+          {
+            "id": "mine",
+            "label": I18n.tr("Mine"),
+            "page": root.page,
+            "homeComponent": homeComp,
+            "detailComponent": detailComp,
+            "homeLabel": "layouts home",
+            "detailLabel": "layout",
+            "marked": OverlayManager.layoutsDirty
+          },
+          {
+            "id": "other",
+            "label": I18n.tr("Files"),
+            "comingSoon": true
+          }
+        ]
+      },
+      {
+        "id": "widgets",
+        "label": I18n.tr("Widgets"),
+        "options": [
+          {
+            "id": "mine",
+            "label": I18n.tr("Mine"),
+            "page": CustomWidgetsManager.page,
+            "homeComponent": widgetsHomeComp,
+            "detailComponent": widgetsDetailComp,
+            "homeLabel": "custom widgets home",
+            "detailLabel": "custom widget",
+            "marked": CustomWidgetsManager.editor.dirty
+          },
+          {
+            "id": "other",
+            "label": I18n.tr("Files"),
+            "comingSoon": true
+          },
+          {
+            "id": "community",
+            "label": I18n.tr("Community"),
+            "comingSoon": true
+          }
+        ]
       }
     ]
     implicitWidth: root.windowedWidth(root.pageWidth, 0, root.pageWidth, root.grid.roomWidth)
     implicitHeight: root.pageHeight
+
+    Component {
+      id: widgetsHomeComp
+
+      CustomWidgetsHome {}
+    }
+
+    Component {
+      id: widgetsDetailComp
+
+      CustomWidgetsDetail {
+        grid: root.grid
+      }
+    }
+
+    // The widgets' New sheet, built only while open (CustomWidgetsManager.page)
+    // and while Widgets › Mine shows (the sheet key outlives a leaf switch); the
+    // loader covers the page, as the home does, so the home's add rect is the
+    // sheet's parent's: it sits under + New
+    StreamedLoader {
+      anchors.fill: parent
+      wanted: CustomWidgetsManager.page.sheet === "new" && entryPage.tabId === "widgets/mine"
+      label: "new custom widget"
+
+      sourceComponent: NewWidgetSheet {
+        anchorRect: entryPage.home?.addRect ?? Qt.rect(0, 0, 0, 0)
+        sheetWidth: Widget.textPx(560)
+        sheetHeight: Widget.textPx(600)
+      }
+    }
+
+    // Help with no widget open (inside a detail it is the Help tab)
+    StreamedLoader {
+      anchors.fill: parent
+      wanted: CustomWidgetsManager.page.sheet === "help" && entryPage.tabId === "widgets/mine"
+      label: "custom widgets help"
+
+      sourceComponent: PageSheet {
+        title: I18n.tr("Help")
+        sheetWidth: Widget.textPx(560)
+        sheetHeight: Widget.textPx(600)
+        onCloseRequested: CustomWidgetsManager.page.closeSheet()
+
+        StyledScrollView {
+          id: helpScroll
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+          contentPadding: 0
+          showScrollBar: true
+
+          CustomWidgetsHelp {
+            width: helpScroll.availableWidth
+          }
+        }
+      }
+    }
 
     Component {
       id: homeComp

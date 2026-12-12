@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import qs.config
 import qs.components.reusable
-import qs.components.views.CustomWidgets
+import qs.components.views.Layouts
 import qs.services.core
 
 // ModulePreviews, the floating Previews card: it stays opaque over a

@@ -34,7 +34,7 @@ TestCase {
 
     FieldLinks {
       links: ({
-          "page": "CustomWidgets:{value}"
+          "page": "Layouts:widgets:{value}"
         })
     }
   }
@@ -69,11 +69,11 @@ TestCase {
       "value": "clock"
     });
     verify(links);
-    compare(links._expand("CustomWidgets:{value}"), "CustomWidgets:clock");
+    compare(links._expand("Layouts:widgets:{value}"), "Layouts:widgets:clock");
     links.value = "a$&b";
-    compare(links._expand("CustomWidgets:{value}"), "CustomWidgets:a$&b");
+    compare(links._expand("Layouts:widgets:{value}"), "Layouts:widgets:a$&b");
     links.value = "";
-    compare(links._expand("CustomWidgets:{value}"), "CustomWidgets");
+    compare(links._expand("Layouts:widgets:{value}"), "Layouts:widgets");
     compare(links._expand("Layouts:greeter"), "Layouts:greeter");
   }
 }

@@ -55,10 +55,13 @@ QtObject {
     root._page("settings", ["prefs", "options"], "Settings", "Open the settings"), root._page("themes", [], "Themes", "Open the themes page"), root._page("bar", ["bareditor"], "Layouts", "Edit the bars", () => {
       OverlayManager.editBar(BarManager.selectedBarIndex);
       OverlayManager.openEditedDetail();
-    }), root._page("keybinds", ["keys", "shortcuts"], "Keybinds", "Show the keybinds"), root._page("rules", ["windowrules", "window-rules"], "WindowRules", "Edit the window rules"), root._pageUnlessGreeter(root._page("rule", ["newrule"], "WindowRules", "Make a rule for the focused window", () => WindowRulesManager.newFromFocused())), root._page("layouts", ["editor", "overlay-editor"], "Layouts", "Edit the overlay pages, bars and menus", () => OverlayManager.layoutsPage.closeDetail()), root._page("menus", ["edge-menus", "menu-editor"], "Layouts", "Edit the menus", () => {
+    }), root._page("keybinds", ["keys", "shortcuts"], "Keybinds", "Show the keybinds"), root._page("rules", ["windowrules", "window-rules"], "WindowRules", "Edit the window rules"), root._pageUnlessGreeter(root._page("rule", ["newrule"], "WindowRules", "Make a rule for the focused window", () => WindowRulesManager.newFromFocused())), root._page("layouts", ["editor", "overlay-editor"], "Layouts", "Edit the overlay pages, bars, menus, screens and widgets", () => {
+      OverlayManager.layoutsPage.selectHomeTab("layouts/mine");
+      OverlayManager.layoutsPage.closeDetail();
+    }), root._page("menus", ["edge-menus", "menu-editor"], "Layouts", "Edit the menus", () => {
       OverlayManager.editMenus();
       OverlayManager.openEditedDetail();
-    }), root._page("monitors", ["displays", "screens"], "Monitors", "Arrange and set up monitors"), root._page("widgets", ["custom-widgets", "waybar"], "CustomWidgets", "Make widgets from scripts"),
+    }), root._page("monitors", ["displays", "screens"], "Monitors", "Arrange and set up monitors"), root._page("widgets", ["custom-widgets", "waybar"], "Layouts", "Make widgets from scripts", () => OverlayManager.layoutsPage.selectHomeTab("widgets/mine")),
     // -- Appearance --
     {
       name: "theme",
@@ -594,7 +597,7 @@ QtObject {
       aliases: aliases,
       glyph: OverlayConfig.viewIcon(type),
       // I18n.tr("Open the settings") I18n.tr("Open the themes page") I18n.tr("Edit the bars")
-      // I18n.tr("Show the keybinds") I18n.tr("Edit the overlay pages, bars and menus")
+      // I18n.tr("Show the keybinds") I18n.tr("Edit the overlay pages, bars, menus, screens and widgets")
       // I18n.tr("Edit the menus") I18n.tr("Arrange and set up monitors")
       // I18n.tr("Make widgets from scripts") I18n.tr("Edit the window rules") I18n.tr("Make a rule for the focused window")
       description: () => I18n.tr(description),
