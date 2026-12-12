@@ -16,8 +16,8 @@ import qs.components.hosts.overlay
 // In another menu's submenu (`submenu`, MenuSubmenu) it's only capped, with
 // no pin or Escape of its own. In the free host (`free`: a free menu, or a
 // popped-out edge menu) it has no edge either: capped, its buttons at the
-// top right (a popped-out edge menu's
-// buttons stay in its edge's corner, so its pop-out toggle doesn't move).
+// top right (a popped-out edge menu's buttons stay in its edge's corner, so
+// its pop-out toggle doesn't move).
 // Its buttons: the pop-out toggle (an edge menu's `popOutButton`, which
 // docks it again), the pin (`pinButton`) and, last, the close
 // (`closeButton`; not while popped out, when the toggle closes it).
