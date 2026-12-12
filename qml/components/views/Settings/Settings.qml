@@ -41,7 +41,9 @@ BaseView {
     Component {
       id: detailComp
 
-      SettingsDetail {}
+      SettingsDetail {
+        grid: root.grid
+      }
     }
   }
 }
