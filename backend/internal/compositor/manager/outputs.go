@@ -54,7 +54,7 @@ func (o Outputs) Apply(ctx context.Context, rules, details any) error {
 }
 
 // Revert is Apply for rules that picture the outputs as they were before
-// an Apply (the Monitors page's revert): on Hyprland every key is said,
+// an Apply (Settings › Monitors' revert): on Hyprland every key is said,
 // vrr too, a rule's 0 as misc:vrr (render.RevertMonitorCalls). niri and
 // sway say them anyway.
 func (o Outputs) Revert(ctx context.Context, rules, details any) error {
@@ -186,7 +186,7 @@ type profileSwitch struct {
 	outputs []render.Output
 	// applied: the outputs and rules applied last ("" after a reload,
 	// which sets the outputs as the compositor's config says). The
-	// Monitors page's outputs.apply leaves it: Hyprland mirroring an
+	// Settings › Monitors' outputs.apply leaves it: Hyprland mirroring an
 	// output takes its wl_output away and back, a hotplug of the same
 	// outputs, and applying the saved profile again then would end the
 	// page's trial at once (seen in a nested Hyprland)

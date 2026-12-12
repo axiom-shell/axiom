@@ -153,8 +153,8 @@ EntryDetail {
     }
   }
 
-  // Built again whenever it shows (a search cleared drops it: the loader
-  // goes inactive), so its source is set on every change to a name
+  // The source is set once per detail, before the loader goes active for it;
+  // a search cleared reloads the kept source (the loader went inactive)
   StreamedLoader {
     id: bodyLoader
     Layout.fillWidth: true
@@ -162,14 +162,18 @@ EntryDetail {
     always: true
     rise: false
     label: "settings detail " + root.shownDetail
-    wanted: root.shownDetail !== ""
+    wanted: root.shownDetail !== "" && bodyLoader._sourceDetail === root.shownDetail
+
+    property string _sourceDetail: ""
 
     function _setBody() {
-      if (root.shownDetail !== "")
+      if (root.shownDetail !== "" && bodyLoader._sourceDetail !== root.shownDetail) {
+        bodyLoader._sourceDetail = root.shownDetail;
         bodyLoader.setSource(Paths.viewUrl(root.shownDetail), {
           "settingsLinks": true,
           "grid": root.grid
         });
+      }
     }
 
     Component.onCompleted: bodyLoader._setBody()

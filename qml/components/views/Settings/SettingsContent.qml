@@ -29,9 +29,10 @@ import qs.components.views.base
 // description, section and key, in English and translated) is lowercased once
 // on entering search (`_searchIndex`, SettingsSearch.index), and each query
 // only filters it. A hit of a hand-built category shows as a card of links
-// to its rows (`linksCard`), saved in its body. Each category keeps where it was scrolled to (ScrollMemory,
-// `scrollKey` "Settings/<category>"), across category switches and the
-// overlay closing; search and the changed list start at the top.
+// to its rows (`linksCard`), saved in its body. Each category keeps where it
+// was scrolled to (ScrollMemory, `scrollKey` "Settings/<category>"), across
+// category switches and the overlay closing; search and the changed list
+// start at the top.
 // A card link's jump (SettingsManager.jumpTo) is made by `_takeJump` once the
 // card is laid out: at once, after the unfold animation, or when its block
 // settles and its card and rows are built (SettingsGroupCard.rowsPending;

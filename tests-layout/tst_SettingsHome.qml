@@ -169,8 +169,8 @@ TestCase {
     mouseClick(page.home, rect[0] + rect[2] / 2, rect[1] + rect[3] / 2);
   }
 
-  function openDetail(page) {
-    clickTile(page, "Demo");
+  function openDetail(page, id = "Demo") {
+    clickTile(page, id);
     tryVerify(() => page.detail !== null);
     tryCompare(page.detail, "shown", true);
     tryCompare(page, "home", null);
@@ -331,9 +331,7 @@ TestCase {
 
   function openOwn(page) {
     SettingsManager.categories = root.fixtureCategories.concat([root.ownCategory]);
-    clickTile(page, "Own");
-    tryVerify(() => page.detail !== null);
-    tryCompare(page.detail, "shown", true);
+    openDetail(page, "Own");
     tryVerify(() => root.bodyOf(page) !== null);
     return root.bodyOf(page);
   }
@@ -366,10 +364,17 @@ TestCase {
     page.detail.openRequested("Own");
     tryVerify(() => root.bodyOf(page) !== null);
     compare(root.contentCount(page), 0);
+    compare(root.builds(), 1);
     page.detail.openRequested("Demo");
     tryCompare(page.detail, "shownDetail", "");
     tryVerify(() => root.bodyOf(page) === null);
     compare(root.contentCount(page), 1);
+  }
+
+  function test_a_hand_built_category_is_opened_once_its_box_has_settled() {
+    const page = make();
+    root.openOwn(page);
+    compare(page.home, null);
   }
 
   function test_the_header_follows_the_bodys_save_model() {
@@ -409,6 +414,10 @@ TestCase {
     compare(harness.findAll(page.detail, it => (it.text === "Fold all" || it.text === "Unfold all") && it.visible).length, 0);
   }
 
+  function builds() {
+    return SettingsManager.calls.filter(call => call[0] === "bodyBuilt").length;
+  }
+
   function test_a_query_lists_results_and_clearing_it_builds_the_body_again() {
     const page = make();
     const first = root.openOwn(page);
@@ -422,6 +431,8 @@ TestCase {
     compare(root.bodyOf(page).dirty, false);
     compare(root.bodyOf(page).settingsLinks, true);
     compare(root.contentCount(page), 0);
+    wait(50);
+    compare(root.builds(), 2);
   }
 
   function test_the_changed_list_shows_the_results_and_leaving_it_builds_the_body_again() {
@@ -433,6 +444,8 @@ TestCase {
     SettingsManager.changedOnly = false;
     tryVerify(() => root.bodyOf(page) !== null);
     compare(root.contentCount(page), 0);
+    wait(50);
+    compare(root.builds(), 2);
   }
 
   function test_a_pending_jump_is_handed_to_the_body_once_it_loads() {

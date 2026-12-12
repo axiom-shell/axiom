@@ -7,9 +7,10 @@ import qs.components.methods
 import qs.config
 
 // The editors' unsaved edits, by draft, shown on the page that holds it
-// (pageOf): which pages hold a dirty draft (the navigator's dots and the unsaved-changes strip), and saving
-// or discarding them all at once. Drafts survive leaving a page or closing
-// the overlay, so this reminds rather than blocks.
+// (pageOf): which pages hold a dirty draft (the navigator's dots and the
+// unsaved-changes strip), and saving or discarding them all at once. Drafts
+// survive leaving a page or closing the overlay, so this reminds rather than
+// blocks.
 //
 // Also the text or number box holding typed text not committed yet (only
 // the focused one can): its page shows Save at once, and Save / Reset
@@ -53,7 +54,7 @@ QtObject {
   ].filter(page => page.dirty).map(page => page.type)
 
   // Pages Save all and Discard all leave alone: Monitors applies with a
-  // keep/revert step, so it's saved on its page
+  // keep/revert step, so it's saved in Settings › Monitors
   readonly property var separate: ["Monitors"]
   readonly property bool canActOnAll: root.unsaved.some(type => !root.separate.includes(type))
 
