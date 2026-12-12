@@ -3101,7 +3101,6 @@
     "Comma-separated. New notes are .md.": "",
     "Given the mailto: links.": "",
     "Writes zathura/axiom. Reloads running zathura.": "",
-    "Monitor layouts are edited on the Monitors page.": "",
     "Both name axiom, which follows axiom's variant. Picking another theme in fcitx5 undoes this; Apply again to come back.": "",
     "Given the links to open.": "",
     "Saved from the Keybinds page, to restore or merge later.": "",
@@ -4742,6 +4741,7 @@
     "Categories": "",
     "{0} changed": "",
     "Switch category": "",
-    "Changed from default ({0})": ""
+    "Changed from default ({0})": "",
+    "Monitor layouts, arranged in Settings › Monitors.": ""
   }
 }

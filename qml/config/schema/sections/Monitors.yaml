@@ -1,9 +1,9 @@
 # The Monitors section of the config (config.json's "Monitors").
 
 type: object
-x-category: Compositor
+x-category: Monitors
 title: Monitors
-description: Monitor layouts are edited on the Monitors page.
+description: Monitor layouts, arranged in Settings › Monitors.
 additionalProperties: false
 properties:
   notify:

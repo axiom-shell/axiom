@@ -2108,6 +2108,9 @@ TestCase {
       const parts = link.split(":");
       // Layouts:<what it edits>, Layouts:bar:<a bar's own setting>, Layouts:widgets[:{value}]
       const inside = parts[0] === "Layouts" ? ["lockscreen", "greeter", "desktop", "bar", "widgets"].includes(parts[1]) && (parts[1] !== "bar" || parts[2] === undefined || schema.definitions.Bar.properties[parts[2]] !== undefined) && (parts[1] !== "widgets" || parts[2] === undefined || parts[2] === "{value}") : false;
+      // Settings:<detail> (Settings at a hand-built category)
+      if (parts[0] === "Settings")
+        return parts.length === 2 && schema["x-categories"].some(c => c.detail === parts[1]);
       return (parts[0] === "Layouts" || views.includes(parts[0])) && (parts.length === 1 || inside);
     };
     const bad = [];
@@ -2130,6 +2133,21 @@ TestCase {
       if (!pageOk(link))
         bad.push(`x-tools ${link}`);
     compare(bad, []);
+  }
+
+  // Monitors is a Settings category for a compositor that can arrange
+  // monitors: its hand-built body in place of the cards, the notification
+  // switch locating there, its row the key path Monitors.takeJump joins
+  function test_real_schema_monitors_category() {
+    const supported = on => key => key === "/$supports.monitors" ? on : false;
+    const category = SchemaLayout.categories(schema, supported(true)).find(c => c.name === "Monitors");
+    compare(category?.detail, "Monitors");
+    compare(category?.sections, ["Monitors"]);
+    const found = SchemaLayout.locate(schema, "Monitors.notify", supported(true));
+    compare(found?.category, "Monitors");
+    compare(found?.row, ["Monitors", "notify"]);
+    compare(SchemaLayout.categories(schema, supported(false)).find(c => c.name === "Monitors"), undefined);
+    compare(SchemaLayout.locate(schema, "Monitors.notify", supported(false)), null);
   }
 
   // A surface's sizing (a menu's, the desktop's, the lock and login screens')

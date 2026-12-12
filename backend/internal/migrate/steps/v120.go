@@ -8,18 +8,19 @@ import (
 
 // v120 drops the Bar editor page (bars are edited in Layouts): see retirePage.
 func v120(cfg *jsonx.Object) []string {
-	return retirePage(cfg, "BarEditor", "Bar editor", "bars")
+	return retirePage(cfg, "BarEditor", "Bar editor", "bars", "Layouts", "Layouts")
 }
 
 // retirePage drops a page type that Layouts took over: every `Overlay.items`
 // object of type pageType goes (whatever its id), and every stored reference
-// to that page opens Layouts instead: a bar Button (`properties.action`
+// to that page opens `to` instead: a bar Button (`properties.action`
 // overlayPage, `properties.page`), a keybind, a saved preset's bind and a hot
 // corner (`action` overlayPage, `argument`). A Custom page named pageType is
-// what those references mean then, so they are left alone. label is the
-// page's name in the messages, edited what Layouts now edits. Values are
-// matched by shape, never by position.
-func retirePage(cfg *jsonx.Object, pageType, label, edited string) []string {
+// what those references mean then, so they are left alone. to is the page key
+// references get (`Layouts`, or a Settings category's link), toLabel its words
+// in the messages; label is the page's name in the messages, edited what it
+// took over. Values are matched by shape, never by position.
+func retirePage(cfg *jsonx.Object, pageType, label, edited, to, toLabel string) []string {
 	var changes []string
 	overlay := object(cfg, "Overlay")
 	custom := false
@@ -40,7 +41,7 @@ func retirePage(cfg *jsonx.Object, pageType, label, edited string) []string {
 			}
 			if dropped > 0 {
 				items.Items = kept
-				changes = append(changes, "Overlay.items: removed the "+label+" page; "+edited+" are edited in Layouts")
+				changes = append(changes, "Overlay.items: removed the "+label+" page; "+edited+" are edited in "+toLabel)
 			}
 		}
 	}
@@ -50,7 +51,7 @@ func retirePage(cfg *jsonx.Object, pageType, label, edited string) []string {
 	refs := 0
 	open := func(o *jsonx.Object, pageKey string) {
 		if o != nil && o.Value("action") == "overlayPage" && o.Value(pageKey) == pageType {
-			o.Set(pageKey, "Layouts")
+			o.Set(pageKey, to)
 			refs++
 		}
 	}
@@ -95,7 +96,7 @@ func retirePage(cfg *jsonx.Object, pageType, label, edited string) []string {
 		})
 	}
 	if refs > 0 {
-		changes = append(changes, fmt.Sprintf("%d reference(s) to the %s page now open Layouts", refs, label))
+		changes = append(changes, fmt.Sprintf("%d reference(s) to the %s page now open %s", refs, label, toLabel))
 	}
 	return changes
 }

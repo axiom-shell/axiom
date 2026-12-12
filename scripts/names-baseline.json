@@ -1414,12 +1414,6 @@
       "MonitorInspector:/ 100#2"
     ]
   },
-  "qml/components/views/Monitors/Monitors.qml": {
-    "retired": [
-      "Monitors:isDirty",
-      "Monitors:isDirty#2"
-    ]
-  },
   "qml/components/views/Settings/BarStyleBlock.qml": {
     "getter-pairs": [
       "_valueOf:_valueOf"

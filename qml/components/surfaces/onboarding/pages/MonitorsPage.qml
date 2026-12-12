@@ -1,13 +1,16 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Layouts
 
 import qs.config
 import qs.components.reusable
+import qs.components.views.base
 import qs.components.views.Monitors
 
-// The monitor layout: the Monitors page as it is (without its links into
-// Settings, which would open the overlay over this), beside a card saying
-// what to do with it
+// The monitor layout: the Monitors body as Settings shows it (without its
+// links into Settings, which would open the overlay over this), in its own
+// frame (title, Apply or Save, Discard), beside a card saying what to do with
+// it
 OnboardingPage {
   id: root
 
@@ -27,12 +30,36 @@ OnboardingPage {
   }
 
   extras: [
-    Monitors {
+    BaseView {
+      id: view
       grid: root.grid
-      settingsLinks: false
-      viewConfig: ({
-          "type": "Monitors"
-        })
+
+      Item {
+        implicitWidth: view.cardPageWidth
+        implicitHeight: view.pageHeight
+
+        ToolPane {
+          id: pane
+          anchors.fill: parent
+          title: I18n.tr("Monitors")
+          headerIcon: "monitor"
+          showScrollBar: false
+          dirty: body.dirty
+          canSave: body.canSave
+          canReset: body.canReset
+          saveLabel: body.saveLabel
+          onSave: body.save()
+          onReset: body.reset()
+
+          Monitors {
+            id: body
+            grid: root.grid
+            settingsLinks: false
+            Layout.fillWidth: true
+            Layout.preferredHeight: pane.bodyHeight
+          }
+        }
+      }
     }
   ]
 }
