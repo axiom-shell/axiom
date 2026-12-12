@@ -16,7 +16,7 @@ import qs.components.hosts.overlay
 // In another menu's submenu (`submenu`, MenuSubmenu) it's only capped, with
 // no pin or Escape of its own. In the free host (`free`: a free menu, or a
 // popped-out edge menu) it has no edge either: capped, its buttons at the
-// top right, growing modules growing downward (a popped-out edge menu's
+// top right (a popped-out edge menu's
 // buttons stay in its edge's corner, so its pop-out toggle doesn't move).
 // Its buttons: the pop-out toggle (an edge menu's `popOutButton`, which
 // docks it again), the pin (`pinButton`) and, last, the close
@@ -84,18 +84,11 @@ Item {
 
   // Whether the menu takes its whole edge (a submenu has none)
   readonly property bool fillsEdge: !root.submenu && GridPlacement.menuFillsEdge(root.menu)
-  // As its modules are shown: grown ones included (ModuleGrid.places)
+  // As its modules are shown (ModuleGrid.places)
   readonly property var _natural: overlayGrid.sizes(moduleGrid.bounds, null)
-  // Its height with every growing module at its most, so a floating top
-  // or bottom menu's window has room for it from the start
-  // (DetachedEdgeMenu passes it to EdgePopout.maxContentDepth)
-  readonly property real maxGrownHeight: {
-    const places = root.modules.map(module => module?.place ?? null);
-    const most = GridPlacement.grown(places, root.modules.map(module => module?.properties?.grow ?? 0), moduleGrid.growTowards);
-    return overlayGrid.sizes(GridPlacement.bounds(most.map(place => ({
-          "place": place
-        }))), null).height;
-  }
+  // Its height as its modules are placed (DetachedEdgeMenu passes it to
+  // EdgePopout.maxContentDepth)
+  readonly property real naturalHeight: root._natural.height
   // Along the edge before stretching or the cap
   readonly property real naturalLength: root.vertical ? root._natural.height : root._natural.width
   readonly property var _stretch: root.fillsEdge && root.maxLength > 0 ? (root.vertical ? {
@@ -154,8 +147,6 @@ Item {
       stretch: root._stretch
       host: root.host
       zoom: root.layout.zoom
-      // A bottom menu's edge is under its modules
-      growTowards: root.edge === "bottom" ? 1 : -1
     }
   }
 

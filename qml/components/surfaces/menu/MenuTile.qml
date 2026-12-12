@@ -15,7 +15,7 @@ import qs.components.hosts.chrome
 // shadow. Drawn out of the body's
 // scrolling view, so the shadow isn't cut at its edge: placed from the
 // card's rect in the grid (`card`), scrolled by `scroll` and cut to
-// `viewSize` (MenuTiles.shown), its growing eased as the card's slot is.
+// `viewSize` (MenuTiles.shown), its size changes eased as the card's slot's are.
 Item {
   id: root
 
@@ -27,10 +27,10 @@ Item {
   property size viewSize: Qt.size(0, 0)
   property color fillColor: Style.surfacePage
   property real radius: Style.radius
-  // Eases its growing (after it's first laid out)
+  // Eases its size changes (after it's first laid out)
   property bool animate: false
 
-  // The card's place, its growing eased (as ModuleGrid's slots)
+  // The card's place, its size changes eased (as ModuleGrid's slots)
   property real _gy: root.card?.y ?? 0
   property real _gh: root.card?.height ?? 0
   Glide on _gy {
