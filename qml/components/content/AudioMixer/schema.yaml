@@ -1,8 +1,7 @@
 label: Audio mixer
 icon: tune
 group: Media & audio
-grow: standard
-order: [mode, maxVolume, ignoreApps, grow]
+order: [mode, maxVolume, ignoreApps]
 settings:
   mode: {type: string, title: Opens on, default: output, x-control: toggle, enum: [output, input], x-enumLabels: {output: Output, input: Input}}
   maxVolume: {$ref: '#/definitions/MaxVolume'}

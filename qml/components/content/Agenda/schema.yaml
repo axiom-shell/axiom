@@ -4,8 +4,7 @@ keyboard: true
 icon: event_note
 group: Time & weather
 defaultSize: [4, 4]
-grow: standard
-order: [days, count, calendars, showAllDay, showHeader, grow]
+order: [days, count, calendars, showAllDay, showHeader]
 settings:
   days:
     type: integer
