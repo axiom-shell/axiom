@@ -7,7 +7,7 @@ import QtQuick
 // nothing is ever changed or collapsed, and the schema and config are empty.
 // The Settings page's state is a test's to set: `categories`, `tools`,
 // `summaries` and `nonDefaultCounts` (by category name), `nonDefaultPaths`,
-// `dirty` and `query` (`listing` and `detailLinks` follow them and the
+// `dirty` and `query` (`listing`, `shownDetail` and `detailLinks` follow them and the
 // categories as the real ones do); `page` selects a shown category as the
 // real one does, the search leaves with the detail, and what the page asks of
 // the manager is in `calls` ([name, ...args]).
@@ -42,6 +42,7 @@ QtObject {
   property bool dirty: false
   property var localConfig: ({})
   readonly property bool listing: root.query !== "" || root.changedOnly
+  readonly property string shownDetail: root.listing ? "" : root.categories.find(c => c.name === root.category)?.detail ?? ""
   readonly property var detailLinks: root.categories.filter(c => c.detail !== "").map(c => "Settings:" + c.detail)
   property var pendingJump: null
   property var calls: []

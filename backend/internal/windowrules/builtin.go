@@ -183,7 +183,7 @@ func BuiltinIDs() []string {
 // one entry point: the compositor manager (the writers and the report rows, so
 // placement on sway and for the live kinds reads a switch like any rule) and the
 // engine's configure (matching, placement, Apply) call it. Engine.Match stays on
-// the draft's own rules, so the page counts only yours.
+// the draft's own rules, so Settings › Window rules counts only yours.
 func Effective(c Config, issues []Issue) []Rule {
 	return append(Usable(c, issues), Builtins(c.Switches, issues)...)
 }

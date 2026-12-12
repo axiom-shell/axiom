@@ -13,9 +13,9 @@ import qs.components.reusable
 // tooltip), even when current. When every name doesn't fit `maxWidth`, the
 // other tabs drop to their icons too; `labels` can keep them there, or
 // every tab. Scrolling over it steps through the pages.
-// Pages with unsaved edits get a dot, and while another page has some,
-// Save all / Discard all follow the arrows (EditsManager: a reminder, as
-// drafts survive leaving a page or closing the overlay).
+// Pages with unsaved edits get a dot, and while a draft whose own Save isn't
+// on screen has some, Save all / Discard all follow the arrows (EditsManager:
+// a reminder, as drafts survive leaving a page or closing the overlay).
 // After a link took the user to another page (ShellManager.followLink), a
 // back chip leads the arrows: back arrow and that page's icon.
 // Kept as its own item, pinned to the edge, not the box: anchored directly
@@ -47,9 +47,9 @@ Surface {
   readonly property real labelSpacing: Widget.spacing / 2
   readonly property real tabSpacing: Widget.spacing
   readonly property string currentType: root.pages[root.currentIndex]?.type ?? ""
-  // Save all / Discard all: while a draft shown on another page has edits
-  // they'd act on (the current page has its own buttons)
-  readonly property bool showEditActions: EditsManager.canActOnAll && EditsManager.unsaved.some(type => EditsManager.pageOf(type) !== root.currentType && !EditsManager.separate.includes(type))
+  // Save all / Discard all: while a draft they'd act on has edits and the
+  // current page doesn't show its own Save (EditsManager.ownSaveShown)
+  readonly property bool showEditActions: EditsManager.canActOnAll && EditsManager.unsaved.some(type => !EditsManager.separate.includes(type) && !EditsManager.ownSaveShown(type, root.currentType))
   // The page a link was followed from, while it isn't the current one: an
   // overlay page, or a page window ("window:<type>")
   readonly property string _windowOrigin: ShellManager.linkOrigin.startsWith("window:") ? ShellManager.linkOrigin.slice("window:".length) : ""

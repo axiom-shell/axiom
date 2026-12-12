@@ -109,7 +109,8 @@ QtObject {
     }, (error, result) => callback(error ? null : result));
   }
 
-  // A new unsaved rule from the focused window, on the editor's draft, its sheet open in Settings › Window rules
+  // A new unsaved rule from the focused window, on the editor's draft, its
+  // sheet open in Settings › Window rules
   function newFromFocused() {
     root.editor.ensureLoaded();
     root.fromWindow("", result => {

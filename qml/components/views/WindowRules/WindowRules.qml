@@ -212,6 +212,9 @@ FocusScope {
   InspectorHost {
     id: inspectorHost
     page: SettingsManager.page
+    // At most 0.6 of the body, so the list beside it keeps a width (a large
+    // text size in a narrow window)
+    maxWidth: Math.min(Widget.textPx(340), Math.round(root.width * 0.6))
     selectionTarget: "rule"
     hasSelection: root.editor.selected !== null
     returnKeys: () => root.forceActiveFocus()
