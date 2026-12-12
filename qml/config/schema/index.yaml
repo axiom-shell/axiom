@@ -8,21 +8,22 @@ $schema: 'http://json-schema.org/draft-07/schema#'
 title: Axiom Configuration Schema
 type: object
 x-categories:
-  - {name: General, icon: home, cards: [{card: OutsideChanges, title: Changes outside axiom}, {card: DeveloperOptions, title: Developer options}]}
-  - {name: Look & Feel, icon: palette}
+  - {name: General, icon: home, summary: [General.displayName, Battery.lowThreshold], cards: [{card: OutsideChanges, title: Changes outside axiom}, {card: DeveloperOptions, title: Developer options}]}
+  - {name: Look & Feel, icon: palette, summary: [Appearance.font.family, Appearance.font.size, Appearance.shape.radius]}
   - {name: Compositor, icon: desktop_windows}
-  - {name: Workspaces, icon: grid_view}
-  - {name: Overlay & Popouts, icon: layers}
+  - {name: Workspaces, icon: grid_view, summary: [Workspaces.layout, Workspaces.wrap, Workspaces.animate]}
+  - {name: Overlay & Popouts, icon: layers, summary: [Overlay.navigator, Overlay.animation, Overlay.closeOnEscape]}
   - {name: Dock, icon: dock_to_bottom}
-  - {name: OSD, icon: picture_in_picture}
-  - {name: Launcher, icon: rocket_launch}
-  - {name: Notifications, icon: notifications}
-  - {name: Screen & Power, icon: power_settings_new}
-  - {name: Calendar, icon: calendar_month}
-  - {name: Modules, icon: widgets}
-  - {name: Theme integrations, icon: format_paint}
-  - {name: System, icon: computer, cards: [{card: SystemInfo, title: System info, first: true}, {card: Dependencies, title: Optional packages}, {card: SavedConfigs, title: Saved configurations}]}
+  - {name: OSD, icon: picture_in_picture, summary: [OSD.scrollToChange, OSD.cardsToHistory]}
+  - {name: Launcher, icon: rocket_launch, summary: [Launcher.edge, Launcher.width, Launcher.maxResults]}
+  - {name: Notifications, icon: notifications, summary: [Notifications.edge, Notifications.timeout, Notifications.maxToasts]}
+  - {name: Screen & Power, icon: power_settings_new, summary: [Lockscreen.mode, Idle.enabled, NightLight.schedule]}
+  - {name: Calendar, icon: calendar_month, summary: [Calendar.hourFormat, Calendar.reminders, Calendar.maxDots]}
+  - {name: Modules, icon: widgets, summary: [Weather.units, Updates.interval, Pomodoro.work]}
+  - {name: Theme integrations, icon: format_paint, summary: [ThemeIntegrations.gtk, ThemeIntegrations.qt, ThemeIntegrations.kitty]}
+  - {name: System, icon: computer, summary: [DateTime.hourFormat, DateTime.dateStyle, CommunitySetups.enabled], cards: [{card: SystemInfo, title: System info, first: true}, {card: Dependencies, title: Optional packages}, {card: SavedConfigs, title: Saved configurations}]}
   - {name: Development, icon: code, showIf: {/$devOptions: true}, cards: [{card: DevTree, title: Dev tree}, {card: DevConfigDiff, title: Dev config and live}]}
+x-tools: [Layouts, Keybinds, Themes]
 x-libraryGroups:
   - Desktop
   - Time & weather

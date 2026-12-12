@@ -307,6 +307,45 @@ QtObject {
       })[unit] ?? 1;
   }
 
+  // The labels of a field's static options, by value: an enum's values (as
+  // words, Utils.enumLabel), `items.enum`'s, their `x-enumLabels` and
+  // `x-emptyLabel` for the empty value, each through `translationOf` (the schema's
+  // labels are English). A SchemaField adds its dynamic option lists.
+  // Runtime keys: I18n.tr("Auto")
+  function optionLabels(fieldSchema, translationOf) {
+    const values = fieldSchema.enum ?? fieldSchema.items?.enum ?? [];
+    const labels = Object.assign(Array.prototype.reduce.call(values, (out, value) => {
+      out[value] = Utils.enumLabel(value);
+      return out;
+    }, {}), fieldSchema.items?.["x-enumLabels"] ?? {}, fieldSchema["x-enumLabels"] ?? {});
+    if (fieldSchema["x-emptyLabel"])
+      labels[""] = fieldSchema["x-emptyLabel"];
+    return Object.keys(labels).reduce((out, value) => {
+      out[value] = translationOf(labels[value]);
+      return out;
+    }, {});
+  }
+
+  // A value as its field shows it, for a reset tooltip and a tile's
+  // summary ("" for one with no short form, an object): `labels` the
+  // field's option labels (SchemaField.optionLabels), `translationOf` the translator
+  // (`I18n.tr`; passed so this stays pure). Runtime keys: I18n.tr("On"),
+  // I18n.tr("Off"), I18n.tr("Empty"), I18n.tr("None"), I18n.tr("{0} {1}")
+  function valueText(fieldSchema, value, labels, translationOf) {
+    if (typeof value === "boolean")
+      return value ? translationOf("On") : translationOf("Off");
+    if (typeof value === "number") {
+      const unit = fieldSchema?.["x-unit"] ?? "";
+      const shown = Math.round(value / root.unitScale(unit));
+      return unit === "" ? String(shown) : translationOf("{0} {1}", shown, translationOf(unit));
+    }
+    if (typeof value === "string")
+      return labels?.[value] ?? (value === "" ? translationOf("Empty") : fieldSchema?.enum ? translationOf(value) : value);
+    if (Array.isArray(value) && value.every(v => typeof v === "string"))
+      return value.length === 0 ? translationOf("None") : value.map(v => labels?.[v] ?? v).join(", ");
+    return "";
+  }
+
   // `node` with every object `$ref` in its properties (Bars.style's
   // BarStyle) replaced by the definition, the keys beside the `$ref` over
   // it, down through nested objects (not array items). `rows` and
@@ -780,11 +819,12 @@ QtObject {
     return null;
   }
 
-  // [{ name, icon, cards: [{ card, title, first }], sections: [key], links:
-  // [page type] }]: the root's `x-categories` in order (`icon`, and
-  // `cards`, the category's own hand-built cards: settings/<card>Card.qml,
-  // wide, titled `title` in the sidebar, ahead of the sections' with
-  // `first`), then any
+  // [{ name, icon, summary: [path], cards: [{ card, title, first }],
+  // sections: [key], links: [page type] }]: the root's `x-categories` in
+  // order (`icon`, `summary`, the paths whose values its Settings tile
+  // shows, and `cards`, the category's own hand-built cards:
+  // settings/<card>Card.qml, wide, titled `title` on the card, ahead of
+  // the sections' with `first`), then any
   // other `x-category` in schema order. A section without `x-category` is
   // a category of its own. A declared category with no sections and no
   // card is left out, as is one whose `showIf` fails and a section whose
@@ -795,6 +835,7 @@ QtObject {
     const make = (name, declared) => ({
           "name": name,
           "icon": declared?.icon ?? "settings",
+          "summary": declared?.summary ?? [],
           "cards": Array.prototype.map.call(declared?.cards ?? [], own => Object.assign({
               "card": own.card,
               "title": own.title ?? ""

@@ -123,20 +123,8 @@ Loader {
       }, {
         "": I18n.tr(fieldSchema["x-emptyLabel"] ?? "The first calendar")
       });
-    // Schema labels are English, translated like titles; `x-emptyLabel`
-    // names an empty value (a color picked automatically: I18n.tr("Auto"))
-    // An enum value without a label shows as words (Utils.enumLabel)
-    const values = fieldSchema.enum ?? fieldSchema.items?.enum ?? [];
-    const labels = Object.assign(Array.prototype.reduce.call(values, (out, value) => {
-      out[value] = Utils.enumLabel(value);
-      return out;
-    }, {}), fieldSchema.items?.["x-enumLabels"] ?? {}, fieldSchema["x-enumLabels"] ?? {});
-    if (fieldSchema["x-emptyLabel"])
-      labels[""] = fieldSchema["x-emptyLabel"];
-    const out = Object.keys(labels).reduce((out, value) => {
-      out[value] = I18n.tr(labels[value]);
-      return out;
-    }, {});
+    // Schema labels are English, translated like titles (SchemaLayout.optionLabels)
+    const out = SchemaLayout.optionLabels(fieldSchema, text => I18n.tr(text));
     // A color without Auto marks its default, listed first
     if (root.isColor && !fieldSchema["x-emptyLabel"] && fieldSchema.default)
       out[fieldSchema.default] = I18n.tr("{0} (default)", fieldSchema.default);
