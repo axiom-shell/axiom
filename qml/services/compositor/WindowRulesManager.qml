@@ -109,7 +109,7 @@ QtObject {
     }, (error, result) => callback(error ? null : result));
   }
 
-  // A new unsaved rule from the focused window, on the page's draft
+  // A new unsaved rule from the focused window, on the editor's draft, its sheet open in Settings › Window rules
   function newFromFocused() {
     root.editor.ensureLoaded();
     root.fromWindow("", result => {
@@ -201,12 +201,12 @@ QtObject {
     enabled: !Paths.greeter
 
     function open(): void {
-      ShellManager.openOverlayPage("WindowRules");
+      OverlayManager.openPageLink("Settings:WindowRules");
     }
 
     function fromFocused(): void {
       root.newFromFocused();
-      ShellManager.openOverlayPage("WindowRules");
+      OverlayManager.openPageLink("Settings:WindowRules");
     }
   }
 

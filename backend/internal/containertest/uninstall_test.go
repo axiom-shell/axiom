@@ -448,24 +448,25 @@ func TestContainerUninstallDefaultsKeepConfig(t *testing.T) {
 	}
 }
 
-// A desktop entry the Custom widgets window left behind (install.sh no longer
-// ships it): install.sh removes it when its Exec names axiom, and leaves one
+// A desktop entry the Custom widgets or Window rules window left behind
+// (install.sh no longer ships it): install.sh removes it when its Exec names axiom, and leaves one
 // whose Exec is another program's.
 func TestContainerInstallRemovesRetiredEntry(t *testing.T) {
 	repo := installRepo(t)
 	for _, c := range []struct {
-		name, exec string
-		removed    bool
+		name, file, exec string
+		removed          bool
 	}{
-		{"axiom", "axiom ipc pages window customwidgets", true},
-		{"another program", "true", false},
+		{"customwidgets", "axiom-customwidgets.desktop", "axiom ipc pages window customwidgets", true},
+		{"windowrules", "axiom-windowrules.desktop", "axiom ipc pages window windowrules", true},
+		{"another program", "axiom-windowrules.desktop", "true", false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			s := uninstallSession(t)
 			s.StartSway(swayMinimal + "bindsym $mod+Return exec true\n")
 			s.decoyRunning()
-			rel := ".local/share/applications/axiom-customwidgets.desktop"
-			s.WriteFile(rel, "[Desktop Entry]\nType=Application\nName=Axiom Custom Widgets\nExec="+c.exec+"\n")
+			rel := ".local/share/applications/" + c.file
+			s.WriteFile(rel, "[Desktop Entry]\nType=Application\nName=Axiom\nExec="+c.exec+"\n")
 			out, err := s.RunInstallSh(repo)
 			if err != nil {
 				t.Fatalf("install.sh: %v\n%s", err, out)

@@ -1064,17 +1064,19 @@ fi
 # be on PATH
 if ((!packaged)); then
   apps_dir=${XDG_DATA_HOME:-$HOME/.local/share}/applications
-  # The Custom widgets window is gone (its entry opened nothing): an entry of
-  # axiom's, whose Exec names the binary, goes; another program's stays
-  retired_entry="$apps_dir/axiom-customwidgets.desktop"
-  if [[ -f "$retired_entry" ]]; then
-    exec_line=$(sed -n 's/^Exec=//p' "$retired_entry" | head -n1)
-    retired_exec=${exec_line%% *}
-    if [[ "${retired_exec##*/}" == axiom || "$exec_line" == "$AXIOM_BIN "* ]]; then
-      run rm -f -- "$retired_entry"
-      ((dry_run)) || ok "Removed the retired desktop entry $retired_entry"
+  # The Custom widgets and Window rules windows are gone (their entries opened
+  # nothing): an entry of axiom's, whose Exec names the binary, goes; another
+  # program's stays
+  for retired_entry in "$apps_dir/axiom-customwidgets.desktop" "$apps_dir/axiom-windowrules.desktop"; do
+    if [[ -f "$retired_entry" ]]; then
+      exec_line=$(sed -n 's/^Exec=//p' "$retired_entry" | head -n1)
+      retired_exec=${exec_line%% *}
+      if [[ "${retired_exec##*/}" == axiom || "$exec_line" == "$AXIOM_BIN "* ]]; then
+        run rm -f -- "$retired_entry"
+        ((dry_run)) || ok "Removed the retired desktop entry $retired_entry"
+      fi
     fi
-  fi
+  done
   entries_dir=""
   for dir in "$AXIOM_DIR/data/applications" ${clone_dir:+"$clone_dir/data/applications"}; do
     if compgen -G "$dir/axiom-*.desktop" >/dev/null; then
