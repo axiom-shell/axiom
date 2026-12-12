@@ -6,12 +6,12 @@ import qs.components.methods
 import qs.services.core
 import qs.services.ui
 
-// The Window rules page's editor (WindowRulesManager.editor): a draft of
+// The editor behind Settings › Window rules (WindowRulesManager.editor): a draft of
 // the WindowRules section, the selected rule, the edits, and the problems
 // Go finds in it (compositor.checkRules on the draft, 300 ms after the last
 // edit; the saved rules' are compositor.state's), and how many open windows
 // each rule's conditions match (windowRules.match on the draft, while the
-// page holds the editor: acquire/release). Unsaved rules are never shown to
+// body holds the editor: acquire/release). Unsaved rules are never shown to
 // the compositor: no preview.
 // Not a singleton: WindowRulesManager owns it.
 QtObject {
@@ -36,7 +36,7 @@ QtObject {
     return WindowRuleIssues.countOf(root._matches, root.rules[index]?.id, index);
   }
 
-  // The page takes the editor: the count runs until it lets go
+  // The body takes the editor: the count runs until it lets go
   function acquire(owner) {
     root._counting.set(owner, true);
   }
@@ -58,7 +58,7 @@ QtObject {
       });
   }
 
-  // Loads the draft unless it holds unsaved edits (the page is rebuilt
+  // Loads the draft unless it holds unsaved edits (the body is rebuilt
   // whenever the overlay reopens)
   function ensureLoaded() {
     _draft.loadIfStale();
@@ -403,7 +403,7 @@ QtObject {
     }
   }
 
-  // A window opening or closing, or the page being taken, recounts: the
+  // A window opening or closing, or the body taking it, recounts: the
   // state's `open` (the open windows' ids) changes with each, so the count
   // follows a window that no saved rule matches
   property Connections _windows: Connections {

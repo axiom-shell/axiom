@@ -14,7 +14,7 @@ Translation keys for the titles and descriptions are added by the pre-commit hoo
 
 ## Steps
 1. Write the section YAML, starting from `Polkit.yaml`.
-   - `x-category` is the `name` of one of the root's `x-categories` in `index.yaml` (General, Look & Feel, Compositor, Monitors, Workspaces, Overlay & Popouts, Dock, OSD, Launcher, Notifications, Screen & Power, Calendar, Modules, Theme integrations, System, Development).
+   - `x-category` is the `name` of one of the root's `x-categories` in `index.yaml` (General, Look & Feel, Compositor, Monitors, Window rules, Workspaces, Overlay & Popouts, Dock, OSD, Launcher, Notifications, Screen & Power, Calendar, Modules, Theme integrations, System, Development).
    - `x-scope` (`look`, `personal`, `commands`) is only for a section that should travel with examples and exports. Otherwise it inherits the root's `machine`.
    - A section that takes something over on this PC (a system agent, a daemon) marks that setting `x-takeover: true`.
 2. Write the reader as `PolkitConfig.qml` does: `pragma Singleton`, a `QtObject`, `import qs.services.core` for `ConfigManager`, and `readonly property var _c: ConfigManager.live.<Section>`. Then one `readonly property` per key that is used, as `_c.<key>`. A value derived from a key is its own property (`NotesConfig.directory`).

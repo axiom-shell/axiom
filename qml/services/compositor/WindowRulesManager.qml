@@ -8,14 +8,14 @@ import qs.services.core
 import qs.services.system
 import qs.services.ui
 
-// The user's window rules (docs/dev/backend.md › Model): the Window
-// rules page's editor, the report on the saved rules, and the engine's
+// The user's window rules (docs/dev/backend.md › Model): the editor
+// behind Settings › Window rules, the report on the saved rules, and the engine's
 // state (windowRules.state: which open windows each rule matches, the
 // while-effects in force and what the sway look leaves to the rules).
 QtObject {
   id: root
 
-  // The page's draft, selection and edits
+  // The body's draft, selection and edits
   readonly property WindowRulesEditor editor: WindowRulesEditor {}
 
   // compositor.state's windowRules: the saved rules as the compositor's
