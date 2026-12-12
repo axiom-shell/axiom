@@ -4,19 +4,12 @@ import QtQuick.Layouts
 import qs.config
 
 // A list that scrolls inside once it passes `maxHeight`, padded by the focus
-// ring so a row's ring isn't cut (ToolPane's pinned list, the layouts editor's
-// lists). `maxHeight` is `maxShare` of the height of `shareOf`, a box its host
-// sizes, unless a host sets it; with neither it takes its content height. Never
-// the list's own layout parent as a default: a content-sized column's height
-// would follow the list's, which follows the cap, a loop.
+// ring so a row's ring isn't cut (ToolPane's pinned list, which sets its
+// `maxHeight`). Without one it takes its content height.
 Item {
   id: root
 
-  // The part of `shareOf`'s height it takes before it scrolls
-  property real maxShare: 0.4
-  // A box its host sizes (never this list's own layout)
-  property Item shareOf: null
-  property real maxHeight: root.shareOf ? Math.round(root.shareOf.height * root.maxShare) : Infinity
+  property real maxHeight: Infinity
   default property alias content: column.data
   readonly property alias contentHeight: column.implicitHeight
   // The list is taller than the room it has: it scrolls

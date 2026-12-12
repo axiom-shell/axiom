@@ -1,0 +1,165 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Layouts
+import qs.config
+import qs.services.ui
+import qs.components.methods
+import qs.components.reusable
+import qs.components.forms
+import qs.components.views.Settings
+
+// Bar editor, the "bar" sheet (opened from the board's gear): the selected
+// bar's settings under four tabs (Layout, Surface, Style, Behaviour; the
+// tabs, with a dot on one holding unsaved fields, are the sheet's): its own
+// groups, generated from the schema's Bar definition, and its style (the Bar
+// style block, BarStyle's groups, each shared or its own). Only the shown
+// tab's groups are built. Save and Discard are the board's (they
+// cover the bar's settings and its widgets). The tab is BarManager.panelTab,
+// kept while the page is rebuilt. The form reads lookOf so x-showIf sees what
+// the bar draws (BarsConfig.lookOf), even from a group it doesn't override.
+ColumnLayout {
+  id: root
+
+  spacing: Style.cardGap
+
+  readonly property bool hasBar: root.bar !== null
+  readonly property var bar: BarManager.selectedBar()
+  // A style is copied (BarManager.copyStyle), from the selected bar
+  readonly property bool copied: BarManager.copiedStyle !== null
+  readonly property bool copiedHere: BarManager.copiedStyle?.index === BarManager.selectedBarIndex
+
+  // The tabs (BarsConfig.editorTabs)
+  readonly property var tabs: BarsConfig.editorTabs
+  readonly property var _tab: root.tabs[BarManager.panelTab] ?? root.tabs[0]
+  readonly property var _named: [].concat(...root.tabs.map(tab => tab.fields))
+  readonly property var fieldGroups: BarsConfig.fieldGroups.filter(group => root._tab.fields.includes(group.title) || (root._tab === root.tabs[0] && !root._named.includes(group.title)))
+
+  // Group titles: I18n.tr("Placement") I18n.tr("Size") I18n.tr("Surface")
+  // I18n.tr("Behaviour") I18n.tr("Other") I18n.tr("Look") I18n.tr("Colors")
+  // I18n.tr("Accents") I18n.tr("Shadow")
+
+  // A ColumnLayout's Repeater re-runs its model on every draft edit:
+  // `hasBar` keeps the model the same while one is selected
+  Repeater {
+    model: root.hasBar ? root.fieldGroups : []
+
+    // Each group streamed in (StreamedLoader) as the sheet opens
+    delegate: StreamedLoader {
+      id: groupLoader
+      required property var modelData
+      Layout.fillWidth: true
+      label: `bar field group ${groupLoader.modelData.title}`
+
+      sourceComponent: FieldGroup {
+        id: group
+        readonly property var modelData: groupLoader.modelData
+        title: I18n.tr(group.modelData.title)
+
+        // The Surface group carries the bar's look (BarManager.styleKeys:
+        // its style and its Size and Surface settings) to other bars
+        headerExtras: [
+          SquareIconButton {
+            visible: group.modelData.title === "Surface"
+            iconText: "format_paint"
+            kind: root.copiedHere ? "primary" : "tonal"
+            tooltipText: I18n.tr("Copy this bar's size and style")
+            onClicked: BarManager.copyStyle(BarManager.selectedBarIndex)
+          },
+          SquareIconButton {
+            visible: group.modelData.title === "Surface" && root.copied && !root.copiedHere
+            iconText: "content_paste"
+            tooltipText: I18n.tr("Paste the size and style of {0}", BarManager.barLabel(BarManager.copiedStyle?.index ?? 0))
+            onClicked: BarManager.pasteStyle(BarManager.selectedBarIndex)
+          },
+          SquareIconButton {
+            visible: group.modelData.title === "Surface" && root.copied
+            iconText: "done_all"
+            tooltipText: I18n.tr("Paste the size and style of {0} onto every bar", BarManager.barLabel(BarManager.copiedStyle?.index ?? 0))
+            onClicked: BarManager.pasteStyleToAll()
+          }
+        ]
+
+        SchemaPropertiesForm {
+          Layout.fillWidth: true
+          propertiesSchema: group.modelData.schema
+          order: group.modelData.keys
+          numberMode: "stepper"
+          // The whole bar, so x-showIf sees keys from other groups, with
+          // the look it takes from BarStyle where it doesn't override it
+          values: BarsConfig.lookOf(root.bar ?? ({}))
+          changedAt: path => BarManager.barFieldChanged(path[0])
+          onEdited: (path, value) => BarManager.updateBarField(path[0], value)
+          onDiscardAt: path => BarManager.discardBarField(path[0])
+        }
+
+        // How deep the size settings make the bar (its `depth`)
+        StyledText {
+          visible: "thickness" in group.modelData.schema
+          text: I18n.tr("The bar is {0} px deep", Math.round(BarManager.selectedConfig?.depth ?? 0))
+          role: "caption"
+          tone: "muted"
+          overflow: "wrap"
+          Layout.fillWidth: true
+          Layout.topMargin: Style.space2
+        }
+      }
+    }
+  }
+
+  // The bar's style (the tab's style sections, BarsConfig.editorTabs'
+  // `styles`): the Bar style block over its look, each section shared
+  // (Bars.style, on the settings page's Bar style card) until the bar
+  // takes its own
+  StreamedLoader {
+    Layout.fillWidth: true
+    label: "bar style block"
+    wanted: root.hasBar && root._tab.styles.length > 0
+
+    sourceComponent: FieldGroup {
+      title: I18n.tr("Bar style")
+
+      BarStyleBlock {
+        id: block
+        // The bar's look, its shadow as its object again (lookOf
+        // flattens it)
+        readonly property var look: BarsConfig.lookOf(root.bar ?? ({}), BarManager.localStyle)
+
+        sections: root._tab.styles
+        bar: root.bar
+        values: Object.keys(block.schema?.properties ?? {}).reduce((values, key) => {
+          values[key] = key === "shadow" ? {
+            "enabled": block.look.shadow,
+            "color": block.look.shadowColor,
+            "size": block.look.shadowSize
+          } : block.look[key];
+          return values;
+        }, {})
+        owned: BarsConfig.styleGroups.reduce((owned, group) => {
+          owned[group.title] = BarManager.ownsStyle(BarManager.selectedBarIndex, group.keys);
+          return owned;
+        }, {})
+        // Owned, but not every key: some still follow the shared style
+        partlyOwned: BarsConfig.styleGroups.reduce((partly, group) => {
+          partly[group.title] = block.owned[group.title] === true && !BarManager.ownsAllStyle(BarManager.selectedBarIndex, group.keys);
+          return partly;
+        }, {})
+        // A field's path: [key], or the shadow's ["shadow", part]
+        changedAt: path => BarManager.styleFieldChanged(path[0], path[1])
+        onEdited: (path, value) => {
+          if (path[0] !== "shadow") {
+            BarManager.updateStyleField(path[0], value);
+            return;
+          }
+          // Only the parts edited: the rest stay inherited
+          for (const part in value)
+            if (!Utils.deepEqual(value[part], block.values.shadow[part]))
+              BarManager.updateStyleField("shadow", value[part], part);
+        }
+        onDiscardAt: path => BarManager.discardStyleField(path[0], path[1])
+        onOwnToggled: (group, value) => BarManager.setStyleOwned(BarsConfig.styleGroups.find(entry => entry.title === group)?.keys ?? [], value)
+        // (Its keys already set keep their values)
+        onOwnAllRequested: group => BarManager.setStyleOwned(BarsConfig.styleGroups.find(entry => entry.title === group)?.keys ?? [], true)
+      }
+    }
+  }
+}

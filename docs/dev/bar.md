@@ -60,9 +60,9 @@ A bar's widget style is built in five layers; each layer reads the one before, a
 - Holds (`hold(id, key, on)`) keep it out while its popouts, a menu opened from it or an action surface are up, and for one close delay after. Moments (`reveal(id, ms)`) come from a workspace change, a widget's news (`revealOnActivity`, ignored in the bar's first 2 s) and the IPC `reveal`.
 
 ### Bar editor and live reports
-- While a BarEditor page is visible (`BarManager.watch(page)`), the running bars report `editorReport` to `BarManager.live` (`setLive`, `clearLive` on destruction), so a bar made while the editor is open reports too. The report holds the config `source`, `screen`, the widgets hidden for want of room, the selected widget's measure, and per section `{ used, room }`.
+- While a bar's board is visible (`BarBoardLayout`, `BarManager.watch(board)`), the running bars report `editorReport` to `BarManager.live` (`setLive`, `clearLive` on destruction), so a bar made while the editor is open reports too. The report holds the config `source`, `screen`, the widgets hidden for want of room, the selected widget's measure, and per section `{ used, room }`.
 - The running bars outline the selected and the hovered widget (`BarWidgetHost.highlighted`, `hoverHighlighted`) and report the one under the pointer back, so its chip looks hovered.
-- `BarManager.liveReports()` gives the selected bar's reports, one per screen: they feed the board's fit line and lane meters, the chips' crowded badge and the inspector's sizing text.
+- `BarManager.liveReports()` gives the selected bar's reports, one per screen: they feed the board's fit line and lane meters, the chips' crowded badge and the widget sheet's sizing text.
 - A widget in the editor's board is live (`preview: true`): it opens no menu and takes no input. `BarContainer.widgetModel` keeps each widget's `configIndex`, since widgets hidden in config aren't on the bar; a widget drawn one box per item is several hosts with one `configIndex`, selected, hovered and reported as one.
 
 ### Workspaces

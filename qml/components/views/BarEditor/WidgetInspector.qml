@@ -6,18 +6,15 @@ import qs.services.ui
 import qs.components.methods
 import qs.components.reusable
 import qs.components.forms
-import qs.components.views.base
 
-// Bar editor, beside the board: the selected widget's options and sizing
-// (as the running bars report it, an InspectorCard) and the library of
-// widget types to drag onto the bar (an EditorLibrary), side by side
-// (inspector about 55%), or one over the other when the room is taller than
-// wide. With no widget selected the inspector is hidden (the board's status
-// line says what to do) and the library has the room. The options come as
-// three cards widgetCards splits (SchemaLayout: options, popout, Sizing); their
-// x-showIf reads the selected bar's look as `$bar.<key>` and the widget's own
+// Bar editor, the "widget" sheet over the board (while a widget is selected,
+// opened by a chip's click or its menu's Edit): the selected widget's options
+// and sizing, as the running bars report it, as three cards widgetCards splits
+// (SchemaLayout: options, popout, Sizing) under a header (what it is, where it
+// sits, its links, Duplicate, Remove). The sheet scrolls it. Their x-showIf
+// reads the selected bar's look as `$bar.<key>` and the widget's own
 // `$widget.opensOwnPopout` as context.
-Item {
+ColumnLayout {
   id: root
 
   required property var dragLayer
@@ -43,43 +40,20 @@ Item {
     return I18n.tr("As long as its content: {0} px now.", measure.size);
   }
 
-  // One over the other when the room is taller than wide
-  readonly property bool stacked: root.height > root.width
-  readonly property real _gap: OverlayConfig.cardSpacing
-  // The inspector's length along the split (about 55%); the library has
-  // the rest past the gap
-  readonly property bool _selected: root.selectionKey !== ""
-  readonly property real _along: root.stacked ? root.height : root.width
-  readonly property real _inspectorLength: root._selected ? Math.round((root._along - root._gap) * 0.55) : 0
-  readonly property real _libraryLength: root._along - (root._selected ? root._gap + root._inspectorLength : 0)
+  spacing: Style.cardGap
 
-  // Each card fills its box (the inspector's is an InspectorCard)
   KeyedLoader {
-    visible: root._selected
-    width: root.stacked ? root.width : root._inspectorLength
-    height: root.stacked ? root._inspectorLength : root.height
+    id: editorLoader
+    Layout.fillWidth: true
+    Layout.preferredHeight: editorLoader.childrenRect.height
     key: root.selectionKey
     sourceComponent: editor
-  }
-
-  Surface {
-    tone: "surface"
-    x: root.stacked ? 0 : root.width - width
-    y: root.stacked ? root.height - height : 0
-    width: root.stacked ? root.width : root._libraryLength
-    height: root.stacked ? root._libraryLength : root.height
-
-    Loader {
-      anchors.fill: parent
-      anchors.margins: Widget.padding
-      sourceComponent: library
-    }
   }
 
   Component {
     id: editor
 
-    InspectorCard {
+    ColumnLayout {
       id: editorRoot
 
       readonly property string zone: root.selection.zone
@@ -101,11 +75,10 @@ Item {
         own: editorRoot.widget.properties?.popout?.sizing ?? null
       }
 
-      anchors.fill: parent
-      // Each widget keeps its place across the overlay closing
-      scrollKey: "BarEditor/" + root.selectionKey
+      width: parent?.width ?? 0
+      spacing: Style.cardGap
 
-      header: InspectorHeader {
+      InspectorHeader {
         icon: root.dragLayer.icon(editorRoot.widget.type)
         title: root.dragLayer.widgetLabel(editorRoot.widget)
         subtitle: {
@@ -140,8 +113,6 @@ Item {
         onDuplicate: BarManager.duplicateWidget(editorRoot.zone, editorRoot.index)
         canRemove: true
         onRemove: BarManager.removeWidget(editorRoot.zone, editorRoot.index)
-        closable: true
-        onClose: BarManager.clearSelection()
 
         // The state toggle, ahead of the standard actions
         SquareIconButton {
@@ -221,32 +192,6 @@ Item {
             onEdited: value => BarManager.updateWidgetLayout(editorRoot.zone, editorRoot.index, modelData, value)
           }
         }
-      }
-    }
-  }
-
-  Component {
-    id: library
-
-    EditorLibrary {
-      id: widgetLibrary
-      title: I18n.tr("Widget library")
-      caption: I18n.tr("Drag a widget onto a section, or click one to add it to the {0} section.", root.dragLayer.zoneLabel(BarManager.lastZone))
-      types: BarsConfig.libraryWidgetTypes
-      groups: OverlayConfig.libraryGroups
-      minColumns: 2
-
-      delegate: WidgetChip {
-        id: tile
-        required property var modelData
-        dragLayer: root.dragLayer
-        implicitWidth: widgetLibrary.tileWidth
-        type: tile.modelData.type
-        payload: ({
-            "kind": "add",
-            "type": tile.modelData.type
-          })
-        onClicked: BarManager.addWidget(BarManager.lastZone, tile.modelData.type)
       }
     }
   }

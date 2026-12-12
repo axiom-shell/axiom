@@ -261,7 +261,7 @@ QtObject {
 
   // What a page link leads to inside its page: one the layouts editor
   // edits ("Layouts:lockscreen"), a bar's own setting in the bar editor
-  // ("BarEditor:<Bar key>", its schema title: the tab holding it is shown),
+  // ("BarEditor:<Bar key>", its schema title: Bar settings open on the tab holding it),
   // or one custom widget ("CustomWidgets:<id>", followed in followPageLink)
   function _linkTarget(link) {
     const parts = link.split(":");
@@ -311,8 +311,10 @@ QtObject {
     } else if (page === "Layouts" && target !== "") {
       root.loadLayouts();
       root.layoutsPage.openDetail(target, null);
-    } else if (target !== "" && page === "BarEditor")
+    } else if (page === "BarEditor") {
       BarManager.showBarField(target);
+      BarManager.page.openInspector("bar");
+    }
     ShellManager.followLink(link.split(":")[0]);
   }
 

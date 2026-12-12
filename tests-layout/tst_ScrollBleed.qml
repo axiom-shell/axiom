@@ -315,4 +315,44 @@ TestCase {
     tryVerify(() => findAll(pane.row, it => it.objectName === "rowTint").length > 0);
     tintInside(pane.row, findAll(pane.row, it => it.objectName === "rowTint")[0]);
   }
+
+  // A pinned list sharing the whole pane (the bar board): with many rows it
+  // is cut and scrolls, its end inside the pane
+  Component {
+    id: fullShareComp
+
+    ToolPane {
+      id: pane
+
+      width: 400
+      height: 400
+      title: "Pane"
+      pinnedShare: 1
+      pinned: [
+        Repeater {
+          model: 30
+
+          ListEntryRow {
+            required property int index
+
+            Layout.fillWidth: true
+            label: `Row ${index}`
+            icon: "star"
+          }
+        }
+      ]
+    }
+  }
+
+  function test_full_share_list_stays_inside_the_pane() {
+    harness.configure({});
+    const pane = createTemporaryObject(fullShareComp, root);
+    waitForRendering(pane);
+    const list = findAll(pane, it => it.maxHeight !== undefined && it.cut !== undefined)[0];
+    verify(list !== undefined, "the pinned list");
+    tryVerify(() => list.contentHeight > pane.height);
+    verify(list.cut, `cut (list ${list.height}, content ${list.contentHeight})`);
+    const bottom = list.mapToItem(pane, 0, list.height).y;
+    verify(bottom <= pane.height, `the list ends inside the pane (bottom ${bottom} of ${pane.height}; list height ${list.height}, top ${list.mapToItem(pane, 0, 0).y}, content ${list.contentHeight}, cut ${list.cut})`);
+  }
 }

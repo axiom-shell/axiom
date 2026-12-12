@@ -39,6 +39,9 @@ Card {
   // The scrolling body's height (set by the layout, not by what's in it):
   // a body holding one tall work surface sizes it from this
   readonly property alias bodyHeight: scroll.availableHeight
+  // The most height the extras can take: the room under the header with the
+  // body at none (the extras' gaps and a shown footer taken off)
+  readonly property real extrasMaxHeight: Math.max(0, column.height - header.height - (root.rule ? headerRule.height + Widget.spacing : 0) - Widget.spacing * 3 - (footerColumn.visible ? footerColumn.height + Widget.spacing : 0))
   // Hides the extras with their space (hiding only what's inside can
   // leave the column its old height)
   property bool showExtras: true
@@ -87,6 +90,7 @@ Card {
 
   // Hidden by Card while its compactContent shows
   ColumnLayout {
+    id: column
     anchors.fill: parent
     anchors.margins: Widget.padding
     spacing: 0
@@ -98,6 +102,7 @@ Card {
     }
 
     StyledSeparator {
+      id: headerRule
       objectName: "headerRule"
       visible: root.rule
       Layout.fillWidth: true

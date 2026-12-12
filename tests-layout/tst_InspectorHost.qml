@@ -354,4 +354,31 @@ TestCase {
       }
     }
   }
+
+  function test_tabs_reach_the_sheet() {
+    const stage = make({
+      "tabModel": ["A", "B"],
+      "tabIndex": 1,
+      "tabMarked": [1]
+    }, "library");
+    const sheet = sheetOf(stage.host);
+    verify(sheet);
+    compare(sheet.tabModel, ["A", "B"]);
+    compare(sheet.tabIndex, 1);
+    compare(sheet.tabMarked, [1]);
+    const spy = createTemporaryObject(spyComp, root, {
+      "target": stage.host
+    });
+    sheet.tabClicked(0);
+    compare(spy.count, 1);
+    compare(spy.signalArguments[0][0], 0);
+  }
+
+  Component {
+    id: spyComp
+
+    SignalSpy {
+      signalName: "tabClicked"
+    }
+  }
 }

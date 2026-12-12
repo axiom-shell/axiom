@@ -14,8 +14,10 @@ import qs.components.reusable
 // handed its keys back by `returnKeys`), the keys given to the sheet when a
 // user opens a settings key (`focusSheet()`, and on its own for a key other
 // than the selection's), the selection's key dropped once nothing is
-// selected, and a shown key closed once `bodies` stops holding it. The sheet takes its `title`, `icon`, `scrollKey`, `anchorRect` and
-// `maxWidth` from here, its body from `bodies` by key. z 1: above the work
+// selected, and a shown key closed once `bodies` stops holding it. The sheet
+// takes its `title`, `icon`, `scrollKey`, `anchorRect`, `maxWidth` and tabs
+// (`tabModel`, `tabIndex`, `tabMarked`) from here, and passes a tab's click up
+// (`tabClicked`); its body comes from `bodies` by key. z 1: above the work
 // surface's row, below the drag ghost (GridDragLayer, z 10), so a module
 // carried from a library shows over the sheet.
 Item {
@@ -36,10 +38,15 @@ Item {
   property string scrollKey: ""
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
   property real maxWidth: Widget.textPx(340)
+  property var tabModel: []
+  property int tabIndex: 0
+  property var tabMarked: []
   // Hands the work surface its keys back
   property var returnKeys: () => {}
   // The key last shown here, while it is still the page's inspector ("" none)
   property string _shownKey: ""
+
+  signal tabClicked(int index)
 
   // Closes the open inspector and hands the work surface its keys back (Close, Escape)
   function close() {
@@ -117,7 +124,11 @@ Item {
       icon: root.icon
       scrollKey: root.scrollKey
       anchorRect: root.anchorRect
+      tabModel: root.tabModel
+      tabIndex: root.tabIndex
+      tabMarked: root.tabMarked
       onCloseRequested: root.close()
+      onTabClicked: index => root.tabClicked(index)
 
       KeyedLoader {
         id: body

@@ -8,7 +8,8 @@ import qs.components.methods
 
 // An editor's settings box inside the page, beside the selection (an
 // `anchorRect` in the parent's pixels): one InspectorCard with a header (title,
-// close) and the body under it, flipped to the anchor's other side and kept
+// close), its tabs (`tabModel`) under that while it has some, and the body under
+// them, flipped to the anchor's other side and kept
 // inside the parent when it would pass an edge, as tall as its body up to
 // `maxHeight` (then the body scrolls). A plain Item filling its parent, never a
 // window: it takes no input outside its box and no focus itself (the host gives
@@ -30,6 +31,10 @@ Item {
   property string icon: ""
   // The body's scroll position is kept under this key
   property string scrollKey: ""
+  property var tabModel: []
+  property int tabIndex: 0
+  // Tab indices with unsaved edits (a dot after their label)
+  property var tabMarked: []
   // A rect in the parent's pixels to sit beside; empty, it sits at the top left
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
   property real maxWidth: Widget.textPx(340)
@@ -37,6 +42,7 @@ Item {
   default property alias content: box.content
 
   signal closeRequested
+  signal tabClicked(int index)
 
   // -- Implementation --
   readonly property var _under: Utils.spotUnder(root.anchorRect, Qt.size(box.width, box.height), Qt.size(root.width, root.height), Widget.spacing)
@@ -76,22 +82,35 @@ Item {
     x: root._floatX
     y: root.popdown ? root._under.y : Math.max(Widget.spacing, Math.min(root.height - Widget.spacing - box.height, root.anchorRect.y))
 
-    header: RowLayout {
-      id: headerRow
-      Layout.fillWidth: true
-      spacing: Style.space1
+    header: [
+      RowLayout {
+        id: headerRow
+        Layout.fillWidth: true
+        spacing: Style.space1
 
-      CardHeader {
-        title: root.title
-        icon: root.icon
-        showActions: false
-      }
+        CardHeader {
+          title: root.title
+          icon: root.icon
+          showActions: false
+        }
 
-      SquareIconButton {
-        iconText: "close"
-        tooltipText: I18n.tr("Close")
-        onClicked: root.closeRequested()
+        SquareIconButton {
+          iconText: "close"
+          tooltipText: I18n.tr("Close")
+          onClicked: root.closeRequested()
+        }
+      },
+      StyledTabBar {
+        objectName: "sheetTabs"
+        visible: root.tabModel.length > 0
+        Layout.fillWidth: true
+        Layout.topMargin: Widget.spacing
+        scrollable: true
+        tabs: root.tabModel
+        marked: root.tabMarked
+        currentIndex: root.tabIndex
+        onTabClicked: index => root.tabClicked(index)
       }
-    }
+    ]
   }
 }

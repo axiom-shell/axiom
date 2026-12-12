@@ -48,7 +48,12 @@ Item {
 
   // Off until laid out, so it doesn't grow in from nothing
   property bool _settled: false
+  // False once destroyed, for callbacks that outlive it
+  property bool _alive: true
+  Component.onDestruction: root._alive = false
   Component.onCompleted: Qt.callLater(() => {
+    if (!root._alive)
+      return;
     root._settled = true;
     root._reveal();
   })
@@ -56,7 +61,7 @@ Item {
   // Scrolls the strip so the current tab is whole in view
   function _reveal() {
     const tab = root._current;
-    if (!root.scrollable || !tab)
+    if (!root._alive || !root.scrollable || !tab)
       return;
     const left = row.x + tab.x - Style.focusWidth;
     const right = row.x + tab.x + tab.width + Style.focusWidth;

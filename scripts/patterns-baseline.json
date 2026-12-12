@@ -1149,15 +1149,24 @@
       "OverviewInput:MouseArea"
     ]
   },
+  "qml/components/views/BarEditor/BarBoardLayout.qml": {
+    "layering": [
+      "cycle:EditorLibrary"
+    ]
+  },
   "qml/components/views/BarEditor/BarEditor.qml": {
     "layering": [
       "cycle:BaseView"
     ]
   },
-  "qml/components/views/BarEditor/BarsPanel.qml": {
+  "qml/components/views/BarEditor/BarSettings.qml": {
     "layering": [
       "cycle:BarStyleBlock",
-      "cycle:Settings",
+      "cycle:Settings"
+    ]
+  },
+  "qml/components/views/BarEditor/BarsPanel.qml": {
+    "layering": [
       "cycle:ToolPane"
     ]
   },
@@ -1169,12 +1178,6 @@
   "qml/components/views/BarEditor/WidgetChip.qml": {
     "layering": [
       "cycle:WidgetGroup"
-    ]
-  },
-  "qml/components/views/BarEditor/WidgetInspector.qml": {
-    "layering": [
-      "cycle:EditorLibrary",
-      "cycle:InspectorCard"
     ]
   },
   "qml/components/views/CustomWidgets/BarTab.qml": {

@@ -469,7 +469,7 @@ QtObject {
     return out;
   }
 
-  // Goes to where a reference is: the bar editor on its widget, the
+  // Goes to where a reference is: the bar editor on its widget, its bar's settings open, the
   // keybind editor on its bind (as links: the navigator offers the way
   // back), or the menu holding the Submenu module
   function goToReference(ref) {
@@ -477,6 +477,7 @@ QtObject {
       BarManager.ensureLoaded();
       BarManager.selectBar(ref.bar);
       BarManager.selectWidget(ref.zone, ref.index);
+      BarManager.page.openInspector("bar");
       ShellManager.followLink("BarEditor");
     } else if (ref.kind === "bind") {
       KeybindManager.editor.ensureLoaded();
