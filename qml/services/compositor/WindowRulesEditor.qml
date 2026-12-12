@@ -78,6 +78,14 @@ QtObject {
     root.selectedIndex = Math.max(0, Math.min(index, root.rules.length - 1));
   }
 
+  // Opens the rule at `index` in its sheet in Settings › Window rules: a row's
+  // click and every rule added (New rule, a copy, Copy as rule, a rule from a
+  // window)
+  function editRule(index) {
+    root.select(index);
+    SettingsManager.page.openInspector("rule");
+  }
+
   // Whether a rule differs from its saved version (matched by id)
   function changed(index) {
     const item = root.rules[index];
@@ -85,7 +93,7 @@ QtObject {
     return !saved || !Utils.deepEqual(saved, item);
   }
 
-  // A new rule, last (lowest priority), selected
+  // A new rule, last (lowest priority), selected, its sheet open
   function add() {
     EditsManager.commitTyping();
     const local = root._local();
@@ -101,10 +109,10 @@ QtObject {
       });
     local.rules.push(ConfigManager.withDefaults(rule, "WindowRule"));
     root._apply();
-    root.select(local.rules.length - 1);
+    root.editRule(local.rules.length - 1);
   }
 
-  // A new rule, last and selected, from what a window gave
+  // A new rule, last, selected and its sheet open, from what a window gave
   // (WindowRulesManager.fromWindow's result): named after its installed
   // app, else its title, else its app id
   function addRuleFrom(result) {
@@ -121,7 +129,7 @@ QtObject {
       });
     local.rules.push(ConfigManager.withDefaults(rule, "WindowRule"));
     root._apply();
-    root.select(local.rules.length - 1);
+    root.editRule(local.rules.length - 1);
   }
 
   // Adds a kind to the rule `ruleId` (found by id: the selection may have
@@ -163,6 +171,7 @@ QtObject {
     });
   }
 
+  // The copy goes under the rule, selected, its sheet open
   function duplicate(index) {
     EditsManager.commitTyping();
     const local = root._local();
@@ -174,7 +183,7 @@ QtObject {
     copy.name = I18n.tr("{0} (copy)", source.name);
     local.rules.splice(index + 1, 0, copy);
     root._apply();
-    root.select(index + 1);
+    root.editRule(index + 1);
   }
 
   function remove(index) {
@@ -256,8 +265,8 @@ QtObject {
 
   // Copy as rule: the built-in switch `key` (a WindowRules.switches key)
   // as a rule of the user's: last among the user's rules (just above the
-  // built-ins, where the switch ranked), selected and unsaved, with the switch
-  // turned off so it isn't done twice
+  // built-ins, where the switch ranked), selected, its sheet open and unsaved,
+  // with the switch turned off so it isn't done twice
   function copySwitch(key) {
     EditsManager.commitTyping();
     const draft = root._local();
@@ -277,7 +286,7 @@ QtObject {
       local.rules.push(ConfigManager.withDefaults(rule, "WindowRule"));
       root._apply();
       root.setSwitch(key === "gamesSpecial" ? [key, "enabled"] : [key], false);
-      root.select(local.rules.length - 1);
+      root.editRule(local.rules.length - 1);
     });
   }
 

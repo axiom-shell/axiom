@@ -116,6 +116,10 @@
       "new": "BarWindow",
       "why": "the bar's layer window; a Panel is the popout content base"
     },
+    "RulesPanel": {
+      "new": "WindowRules",
+      "why": "the window rules list is the rows of the Settings › Window rules body, not a list pane"
+    },
     "DefinitionsPanel": {
       "new": "EntryHome",
       "why": "the custom widgets list is a home of tiles, not a list pane"
