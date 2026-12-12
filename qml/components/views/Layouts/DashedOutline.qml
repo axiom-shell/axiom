@@ -2,8 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 
 // A dashed outline round its box in `ink`, its corners rounded by
-// `radius`: a growing module's reach (CanvasModule) and the page-size
-// outlines (GridCanvas) on the layouts canvas
+// `radius`: the page-size outlines (GridCanvas) on the layouts canvas
 Canvas {
   id: root
 
