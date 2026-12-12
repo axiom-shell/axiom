@@ -279,7 +279,7 @@ Item {
     scrollKey: root.listing ? "" : "Settings/" + (root.category?.name ?? "")
     // I18n.tr("Changed from default")
     title: root.searching ? I18n.tr("Search results") : SettingsManager.changedOnly ? I18n.tr("Changed from default") : (root.category ? I18n.tr(root.category.name) : "")
-    dirty: SettingsManager.isDirty
+    dirty: SettingsManager.dirty
     onSave: SettingsManager.saveChanges()
     onReset: SettingsManager.resetChanges()
 
