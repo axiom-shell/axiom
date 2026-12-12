@@ -212,7 +212,7 @@ TestCase {
   }
 
   // Back closes the detail through Settings.qml's wiring (detailShown false); the clearing is the
-  // stub's copy of SettingsManager._pageWatch, the real one checked by G3's read gate and A9's LIVE line (spec-1 D47)
+  // the stub's copy of SettingsManager._pageWatch; the real rule is checked by reading the code and by the PR's LIVE line
   function test_closing_the_detail_clears_the_search() {
     const page = make();
     searchOf(page.home).forceActiveFocus();
