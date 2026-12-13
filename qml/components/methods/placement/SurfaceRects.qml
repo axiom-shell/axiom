@@ -8,7 +8,7 @@ import qs.components.methods.chrome
 // window (surfaceWindowOf) and footprint, and where a box sliding in draws
 // itself and where its window does (overBarsSplitOf, its line from
 // overBarsAtFrameLine and overBarsAtDock), PlacementEngine.overBarsOf's
-// producer, also read by SurfaceContext.overBars.
+// producer.
 QtObject {
   id: root
 

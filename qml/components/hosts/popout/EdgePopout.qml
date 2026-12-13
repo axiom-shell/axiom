@@ -224,13 +224,6 @@ PopoutWrapperBase {
   // screen's edges (EdgePlacement.bare)
   readonly property bool bare: root._overFullscreen
 
-  // How far the docks reserving space on an edge reach in (0 over a
-  // fullscreen window): what the attached toast stack's area reaches past
-  // (ToastStack)
-  function dockZone(edgeName) {
-    return root.bare ? 0 : ScreenEdgeManager.dockZoneOn(root.screen?.name ?? "", edgeName);
-  }
-
   // The perpendicular edges at its start and end (ScreenEdges)
   readonly property int startSide: placement.startSide
   readonly property int endSide: placement.endSide

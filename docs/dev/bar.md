@@ -6,7 +6,7 @@ Bars are config entries, enriched into `ScreenEdgeManager.bars` and drawn one `B
 ## Model
 ### Bars from config
 - `qml/shell/Bar.qml` renders one `BarWindow` per entry in `ScreenEdgeManager.bars`, so multi-monitor and multi-panel bars come from config data.
-- The entries are the running bars after `BarEngine.model`; the bar editor (`BarManager`) only previews its draft into them. Enrichment adds what a reader can't read: the compositor's `gapsOut` and `islandGaps`, each bar's place among the bars stacked on its edge (`BarEnds.withEnds`) and what the bars leave on each screen edge (`edgeOn`, `barReservedOn`, `frameLine`).
+- The entries are the running bars after `BarEngine.model`; the bar editor (`BarManager`) only previews its draft into them. Enrichment adds what a reader can't read: the compositor's `gapsOut` and `islandGaps`, each bar's place among the bars stacked on its edge (`BarEnds.withEnds`) and what the bars leave on each screen edge (`edgeOn`).
 - A bar whose screen mode isn't `primary` is expanded by `BarsConfig.expandBars` into one entry per screen id (`<id>@<screen>`, even on one screen, so a hotplug leaves the other bars' windows alone); a `primary` bar keeps its plain id. Any other bar's monitor resolves to a connected screen.
 - What's inside scales with the bar's thickness from how it is set at 26 px (`BarsConfig.referenceThickness`): `fontSize` is `Appearance.baseFontSize × thickness/26 × textScale/100` (`BarEnrich.fontSize`) and `innerPadding`/`innerGap` are the bar's settings × thickness/26.
 

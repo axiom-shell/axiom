@@ -336,8 +336,8 @@ QtObject {
 
   // How much room a box held off the edge `request.edgeName` keeps at each of
   // its sides, px, the gaps windows keep from the frame lines there with
-  // the bars on the edge reserving their space (what ScreenEdgeManager.autoGaps
-  // answers): `{ across, start, end }`. A floating bar's island lines up with
+  // the bars on the edge reserving their space: `{ across, start, end }`. A
+  // floating bar's island lines up with
   // its float gap across, the bar's edge windows start past it, every other
   // side where windows start (`env.gapsOut`, a floating bar's `env.islandGaps`)
   // past its frame line, never less than 0. `input`: request, model, env

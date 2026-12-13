@@ -84,15 +84,13 @@ TestCase {
   }
 
   // The gaps a surface held off edge `edgeName` keeps, automatic, not over a
-  // fullscreen window (ScreenEdgeManager.autoGaps, as
-  // `SurfaceRest.detachedGaps` reaches it at distance 0)
+  // fullscreen window (`SurfaceRest.detachedGaps` at distance 0)
   function _detachedGaps(s, away, edgeName) {
     const env = s.env;
     const edgeOn = e => root._edgeOn(s, away, e);
     const bar = edgeOn(edgeName).inner;
-    // ScreenEdgeManager.windowsPast (:500)
-    const windowsPast = (side, frame, trim) => Math.max(edgeOn(side).reserved + (env.gapsOut[side] ?? 0) - frame, (env.gapsOut[side] ?? 0) - trim);
-    const windowGap = side => bar?.island && side === edgeName ? bar.floatingGap : side === edgeName && bar ? Math.max(0, windowsPast(side, edgeOn(side).frame, bar.trim)) : Math.max(0, edgeOn(side).reserved + (bar?.island ? env.islandGaps : env.gapsOut)[side] - edgeOn(side).frame);
+    const windowsPastOf = (side, frame, trim) => Math.max(edgeOn(side).reserved + (env.gapsOut[side] ?? 0) - frame, (env.gapsOut[side] ?? 0) - trim);
+    const windowGap = side => bar?.island && side === edgeName ? bar.floatingGap : side === edgeName && bar ? Math.max(0, windowsPastOf(side, edgeOn(side).frame, bar.trim)) : Math.max(0, edgeOn(side).reserved + (bar?.island ? env.islandGaps : env.gapsOut)[side] - edgeOn(side).frame);
     const vertical = edgeName === "left" || edgeName === "right";
     return {
       "across": windowGap(edgeName),
@@ -136,7 +134,6 @@ TestCase {
     const edgeOn = root._edgeOn(s, away, location);
     const zone = Fixtures.zoneOn(s.fixture, location);
     return {
-      // frameLineOn, reservedWithMenusOn (EdgePlacement._side at 4521f942)
       "frame": edgeOn.frame + zone,
       "reserved": edgeOn.reserved + zone,
       "gapsOut": s.env.gapsOut[location] ?? 0,

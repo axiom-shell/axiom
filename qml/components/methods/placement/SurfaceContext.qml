@@ -1014,40 +1014,4 @@ QtObject {
   function slideDistanceOf(layout, request) {
     return layout.detached && request?.slides !== false ? layout.attachAt : 0;
   }
-
-  /**
-   * The hosts' entry to SurfaceRects.overBarsSplitOf: where a box sliding
-   * in from screen edge `edge` draws itself and where the backing window
-   * does (`{ over, past, rule }`, or null). `p`:
-   *   edge (ScreenEdge), frameLine (the inner side of what's on it, px from
-   *   the screen edge), width, height (the screen), detached, bare (over a
-   *   fullscreen window), footprint (its resting box, rects on the screen),
-   *   id (its own entry's, skipped), screen (its screen's name), entries
-   *   (PopoutManager.entries)
-   * Only the docks shown on this screen count (not itself, not one giving
-   * way).
-   */
-  function overBars(p) {
-    return SurfaceRects.overBarsSplitOf({
-      "result": {
-        "slideEdge": {
-          "edgeName": ScreenEdge.name(p.edge)
-        },
-        "footprint": p.footprint ?? [],
-        "attach": {
-          "detached": p.detached
-        },
-        "rules": {
-          "ends": p.bare ? "edgesBareOverFullscreen" : null
-        },
-        "frameLine": p.frameLine,
-        "screen": {
-          "name": p.screen,
-          "width": p.width,
-          "height": p.height
-        }
-      },
-      "docks": PopoutGeometry.dockFootprintsOf(p.entries, p.screen, p.id)
-    });
-  }
 }

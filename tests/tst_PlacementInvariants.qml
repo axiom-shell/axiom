@@ -16,10 +16,10 @@ import "placement/Fixtures.js" as Fixtures
 // over a fullscreen window meets what an edge menu does and sits in the bare
 // work area; a toast sits in the area popouts do; the mirror of a scene
 // places the mirror of its surface; windows come out in whole px;
-// two screens give one scene; equal inputs give equal answers; the hosts'
-// `overBars(p)` is `overBarsOf`; the outline is the box and the ends; every
-// path of `solve`'s api is answered, with the nulls the spec allows, each
-// decided object with its rule. Each stage's mean time is printed as a
+// two screens give one scene; equal inputs give equal answers;
+// the outline is the box and the ends; every path of `solve`'s api is
+// answered, with the nulls the spec allows, each decided object with its
+// rule. Each stage's mean time is printed as a
 // `sweep:` line beside its budget (docs/dev/engines.md, Reactivity and
 // budgets); the test fails only on a mean over five times the budget, so a
 // slow machine stays green: the printed mean is what is read against it.
@@ -496,65 +496,6 @@ TestCase {
         if (JSON.stringify(input) !== before)
           bad.push(`${root.tagOf(scene, request)}: the input changed`);
       }
-    root.verifyNone(bad);
-  }
-
-  // The hosts' `overBars(p)` over a dock entry is `overBarsOf` over what it
-  // filters: the shown docks of the screen but the surface's own, whatever the
-  // surface, over every detached or attached edge surface
-  function test_over_bars_is_the_split() {
-    const bad = [];
-    let split = 0;
-    for (const scene of root.scenes) {
-      const screen = scene.input.env.screen;
-      const dock = (id, over) => Object.assign({
-          "id": id,
-          "kind": "dock",
-          "screen": screen.name,
-          "phase": "open",
-          "footprint": [
-            {
-              "x": screen.width - 60,
-              "y": screen.height / 2 - 100,
-              "width": 60,
-              "height": 200
-            }
-          ]
-        }, over);
-      const entries = [dock("dock:b"), dock("dock:c", {
-          "phase": "yielded"
-        }), dock("dock:d", {
-          "screen": "DP-2"
-        }), dock("dock:e", {
-          "kind": "toast"
-        }), dock("dock:a")];
-      for (const request of root.requestsOf(scene).filter(r => r.edgeName !== "")) {
-        const result = root.solve(scene, request);
-        for (const shown of [[], entries]) {
-          const via = SurfaceContext.overBars({
-            "edge": ScreenEdge.fromName(request.edgeName),
-            "frameLine": result.frameLine,
-            "width": screen.width,
-            "height": screen.height,
-            "detached": result.attach.detached,
-            "bare": result.rules.ends !== null,
-            "footprint": result.footprint,
-            "id": request.id,
-            "screen": screen.name,
-            "entries": shown
-          });
-          const direct = PlacementEngine.overBarsOf({
-            "result": result,
-            "docks": shown.length > 0 ? [shown[0].footprint] : []
-          });
-          if (direct !== null)
-            split++;
-          if (JSON.stringify(via) !== JSON.stringify(direct))
-            bad.push(`${root.tagOf(scene, request)}: overBars ${JSON.stringify(via)} against overBarsOf ${JSON.stringify(direct)}`);
-        }
-      }
-    }
-    verify(split > 0, "nothing splits");
     root.verifyNone(bad);
   }
 
