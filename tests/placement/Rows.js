@@ -1952,7 +1952,8 @@ var rows = [
         "surface": "toast",
         "edgeName": "right",
         "anchor": {
-          "kind": "end"
+          "kind": "end",
+          "position": 1
         },
         "detached": null,
         "content": {
@@ -1972,6 +1973,67 @@ var rows = [
           },
           "rule": "ownZoneExcluded"
         }
+      }
+    }
+  },
+  {
+    "id": "PL-45",
+    "why": "a toast stack is one request with a row per toast: each toast gets its slot and its footprint, stacked down the screen whatever a claim of theirs meets",
+    "call": "solve",
+    "fixture": "toast3Solve",
+    "expect": {
+      "footprints": {
+        "$count": 3
+      },
+      "slots": {
+        "t1": {
+          "rule": "slotsIgnoreOutcomes"
+        },
+        "t2": {
+          "rule": "slotsIgnoreOutcomes"
+        },
+        "t3": {
+          "rule": "slotsIgnoreOutcomes"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-98",
+    "why": "a toast stack on a side edge at its middle grows down, away from the nearer end, wherever its rows are asked: growth is the stack's, answered with the rule that decides it",
+    "call": "solve",
+    "fixture": "toast3Solve",
+    "with": {
+      "request": {
+        "edgeName": "right",
+        "anchor": {
+          "position": 0.5
+        },
+        "content": {
+          "rows": [
+            {
+              "id": "t1",
+              "length": 80,
+              "depth": 360
+            },
+            {
+              "id": "t2",
+              "length": 120,
+              "depth": 360
+            },
+            {
+              "id": "t3",
+              "length": 80,
+              "depth": 360
+            }
+          ]
+        }
+      }
+    },
+    "expect": {
+      "growth": {
+        "direction": "down",
+        "rule": "stackGrowsAwayFromEdge"
       }
     }
   },

@@ -1087,11 +1087,6 @@
       "shadow:s"
     ]
   },
-  "qml/components/methods/placement/ToastMotion.qml": {
-    "short-params": [
-      "slideEdge:p"
-    ]
-  },
   "qml/components/reusable/CornerPiece.qml": {
     "bool-is-prefix": [
       "isLeft:isLeft",

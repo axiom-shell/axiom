@@ -87,7 +87,16 @@ Scope {
   // One box out of its edge (NotificationsConfig.detached off); over a
   // fullscreen window it's held off the bare edge, as every EdgePopout
   readonly property bool attached: !NotificationsConfig.detached
-  readonly property var grow: ToastMotion.growth(NotificationsConfig.edge, NotificationsConfig.position)
+  readonly property var grow: ({
+      "sign": ToastMotion.stackGrowsAwayFromEdge({
+        "request": {
+          "edgeName": ScreenEdge.name(NotificationsConfig.edge),
+          "anchor": {
+            "position": NotificationsConfig.position
+          }
+        }
+      }).direction === "down" ? 1 : -1
+    })
   readonly property bool vertical: NotificationsConfig.edge === ScreenEdge.Left || NotificationsConfig.edge === ScreenEdge.Right
 
   // -- Toasts --
@@ -294,14 +303,25 @@ Scope {
     const r = root.restRect;
     const o = area.origin;
     const h = Math.max(root._firstHeight, Widget.px(80));
-    root.slideEdge = ToastMotion.slideEdge({
-      "attached": root.attached,
-      "edge": NotificationsConfig.edge,
-      "rect": Qt.rect(o.x + r.x, o.y + (root.grow.sign > 0 ? r.y : r.y + r.height - h), r.width, h),
-      "screenWidth": root.screen?.width ?? 0,
-      "screenHeight": root.screen?.height ?? 0,
-      "override": NotificationsConfig.motionStyle === "slide" ? NotificationsConfig.motionDirection : "auto"
-    });
+    const asked = NotificationsConfig.motionStyle === "slide" ? NotificationsConfig.motionDirection : "auto";
+    root.slideEdge = ScreenEdge.fromName(ToastMotion.slideEdge({
+      "request": {
+        "edgeName": ScreenEdge.name(NotificationsConfig.edge),
+        "detached": root.attached ? null : {
+          "distance": 0
+        },
+        "slideEdge": asked === "auto" ? null : {
+          "edgeName": asked
+        }
+      },
+      "box": Qt.rect(o.x + r.x, o.y + (root.grow.sign > 0 ? r.y : r.y + r.height - h), r.width, h),
+      "env": {
+        "screen": {
+          "width": root.screen?.width ?? 0,
+          "height": root.screen?.height ?? 0
+        }
+      }
+    }).edgeName);
   }
 
   // How far a toast at `place` slides to be out of its window's sight

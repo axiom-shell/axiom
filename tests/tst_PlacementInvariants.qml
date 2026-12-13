@@ -104,7 +104,12 @@ TestCase {
           "centre": along / 2,
           "end": along
         }[kind],
-        "barId": barId
+        "barId": barId,
+        "position": {
+          "start": 0,
+          "centre": 0.5,
+          "end": 1
+        }[kind]
       },
       "content": scene.content,
       "follow": surface === "barPopout" ? "opener" : "edge",
@@ -136,15 +141,6 @@ TestCase {
 
   function verifyNone(bad) {
     verify(bad.length === 0, `${bad.length} failures:\n` + bad.slice(0, 10).join("\n"));
-  }
-
-  function rectOf(box) {
-    return {
-      "x": box.x,
-      "y": box.y,
-      "width": box.width,
-      "height": box.height
-    };
   }
 
   // `rect` seen from the other side of a screen of `width` x `height`: across `vertical` (top and bottom swapped) or not
@@ -193,7 +189,7 @@ TestCase {
         const box = result.box;
         const eps = 1e-6;
         if (!(win.x <= box.x + eps && win.y <= box.y + eps && win.x + win.width >= box.x + box.width - eps && win.y + win.height >= box.y + box.height - eps))
-          bad.push(`${root.tagOf(scene, request)}: window ${JSON.stringify(win)} (${result.window.exclusion}) misses box ${JSON.stringify(root.rectOf(box))}`);
+          bad.push(`${root.tagOf(scene, request)}: window ${JSON.stringify(win)} (${result.window.exclusion}) misses box ${JSON.stringify(Fixtures.rectOf(box))}`);
       }
     return bad;
   }
@@ -327,7 +323,7 @@ TestCase {
       "cursor": null,
       "spot": null
     });
-    compare(root.rectOf(free.box), {
+    compare(Fixtures.rectOf(free.box), {
       "x": placed.x,
       "y": placed.y,
       "width": root.content.length,
@@ -358,8 +354,8 @@ TestCase {
     return area;
   }
 
-  // A toast's slot lies in that area, against its own edge's side and at the
-  // start, centre or end of the room along it; its box, footprint and outline
+  // A toast's slot lies in that area, against its own edge's side and at its
+  // share (`anchor.position`) of the room along it; its box, footprint and outline
   // are the slot, its window covers it, and over a fullscreen window the area is
   // the bare gaps
   function test_toast_area() {
@@ -375,11 +371,7 @@ TestCase {
         const area = scene.model.fullscreen ? env.islandGaps : root.toastAreaOf(scene, request);
         const room = vertical ? env.screen.height - area.top - area.bottom - slot.height : env.screen.width - area.left - area.right - slot.width;
         const along = vertical ? slot.y - area.top : slot.x - area.left;
-        const want = {
-          "start": 0,
-          "centre": room / 2,
-          "end": room
-        }[request.anchor.kind];
+        const want = room * request.anchor.position;
         const against = {
           "top": slot.y - area.top,
           "left": slot.x - area.left,
@@ -388,8 +380,8 @@ TestCase {
         }[name];
         if (Math.abs(against) > 1e-6 || Math.abs(along - Math.max(0, want)) > 1e-6)
           bad.push(`${tag}: slot ${JSON.stringify(slot)} off the area ${JSON.stringify(area)} (against ${against}, along ${along} of ${want})`);
-        const rect = root.rectOf(slot);
-        if (JSON.stringify([root.rectOf(result.box), result.footprint[0], result.outline.box]) !== JSON.stringify([rect, rect, rect]))
+        const rect = Fixtures.rectOf(slot);
+        if (JSON.stringify([Fixtures.rectOf(result.box), result.footprint[0], result.outline.box]) !== JSON.stringify([rect, rect, rect]))
           bad.push(`${tag}: box, footprint or outline is not the slot`);
         if (!(result.slots[request.id].rule && Object.keys(result.slots).length === 1))
           bad.push(`${tag}: slots is not the one slot with its rule`);
@@ -443,7 +435,7 @@ TestCase {
             if (rectsKey(a.map(flip)) !== rectsKey(b))
               bad.push(`${tag}: ${what} ${JSON.stringify(b)} is not the mirror of ${JSON.stringify(a)}`);
           };
-          sameRects([root.rectOf(result.box)], [root.rectOf(twin.box)], "box");
+          sameRects([Fixtures.rectOf(result.box)], [Fixtures.rectOf(twin.box)], "box");
           sameRects(result.footprint, twin.footprint, "footprint");
           sameRects([result.outline.box], [twin.outline.box], "outline");
           sameRects(result.reach ? [result.reach] : [], twin.reach ? [twin.reach] : [], "reach");
@@ -616,7 +608,7 @@ TestCase {
         const free = request.surface === "freeMenu";
         const want = {
           "edgeName": request.edgeName,
-          "box": root.rectOf(result.box),
+          "box": Fixtures.rectOf(result.box),
           "ends": free ? null : {
             "start": kept(result.ends.start),
             "end": kept(result.ends.end)
@@ -637,7 +629,7 @@ TestCase {
     const toast = request.surface === "toast";
     const paths = [];
     if (!request.content)
-      paths.push("box", "attach.mode", "outline", "window", "reach", "footprint", "slideDistance", "slots");
+      paths.push("box", "attach.mode", "outline", "window", "reach", "footprint", "slideDistance", "slots", "footprints");
     else {
       if (toast || free)
         paths.push("attach.mode");
@@ -646,8 +638,10 @@ TestCase {
       if (free)
         paths.push("slideDistance");
       if (!toast)
-        paths.push("slots");
+        paths.push("slots", "footprints");
     }
+    if (!toast)
+      paths.push("growth");
     if (!request.content && (toast || free))
       paths.push("slideEdge");
     if (free)
@@ -675,7 +669,7 @@ TestCase {
       if (value === undefined || (value === null) !== nulls.includes(path))
         bad.push(`${tag}: ${path} is ${JSON.stringify(value)}`);
     }
-    const decided = [result.attach, result.ends.start, result.ends.end, result.room, result.reach, result.window].concat(result.slots ? Object.values(result.slots) : []).filter(object => object !== null);
+    const decided = [result.attach, result.ends.start, result.ends.end, result.room, result.reach, result.window].concat(result.slots ? Object.values(result.slots) : [], result.growth ? [result.growth] : []).filter(object => object !== null);
     for (const object of decided)
       if (!object.rule)
         bad.push(`${tag}: ${JSON.stringify(object)} has no rule`);

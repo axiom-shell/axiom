@@ -60,7 +60,7 @@ TestCase {
         "surface": "toast"
       })
     }));
-    for (const path of ["slideEdge", "slots", "box", "slideDistance", "footprint", "window"])
+    for (const path of ["slideEdge", "slots", "footprints", "box", "slideDistance", "footprint", "window"])
       compare(toast[path], null, "toast " + path);
     const free = PlacementEngine.solve(Object.assign({}, input, {
       "request": Object.assign({}, input.request, {
@@ -504,7 +504,8 @@ TestCase {
           "surface": "toast",
           "edgeName": "right",
           "anchor": {
-            "kind": "end"
+            "kind": "end",
+            "position": 1
           },
           "detached": detached,
           "content": {
@@ -525,6 +526,286 @@ TestCase {
     const attached = solveAt(null);
     compare(attached.window.margins.right, 0);
     compare(attached.slideDistance, 0);
+  }
+
+  // A toast stack on `fixture`'s scene as one set request (the host's: rows newest first, each toast's extent down the screen, the empty stack's `empty` and `next` rows while no toast stays, 10 apart detached, the slide edge asked once the stack shows): `rows` is `[id, extent]` pairs
+  function toastSetSolve(c, rows, spacing, slideEdge) {
+    const input = Fixtures[c.fixture + "Solve"]();
+    const vertical = c.edge === "left" || c.edge === "right";
+    input.request = Object.assign({}, Fixtures.toast3Solve().request, {
+      "edgeName": c.edge,
+      "anchor": {
+        "kind": "start",
+        "at": 0,
+        "barId": "",
+        "position": c.position
+      },
+      "content": {
+        "rows": rows.map(([id, extent]) => ({
+              "id": id,
+              "length": vertical ? extent : 360,
+              "depth": vertical ? 360 : extent
+            }))
+      },
+      "detached": c.detached ? {
+        "distance": 0
+      } : null,
+      "gap": c.gap,
+      "spacing": spacing,
+      "slideEdge": slideEdge
+    });
+    return input;
+  }
+
+  // Numbers to a millionth, so a share of a room (position 0.3) compares by the digits that matter
+  function roundedOf(value) {
+    return JSON.parse(JSON.stringify(value), (key, v) => typeof v === "number" ? Math.round(v * 1e6) / 1e6 : v);
+  }
+
+  function test_toast_slots_are_the_stack_data() {
+    return [
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · top edge · position 0 · detached
+      {
+        "tag": "userBar4 · top edge · position 0 · detached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 0,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"left","emptyBox":{"x":20,"y":52,"width":360,"height":80},"emptyClaimFootprint":[{"x":20,"y":52,"width":360,"height":0}],"claimFootprint":[{"x":20,"y":52,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":20,"y":52,"width":360,"height":120},"hidden":{"x":-380,"y":0},"leave":{"tuck":false,"shift":{"x":-380,"y":0}}},"t2":{"screenRect":{"x":20,"y":182,"width":360,"height":80},"hidden":{"x":-380,"y":0},"leave":{"tuck":false,"shift":{"x":-380,"y":0}}},"t3":{"screenRect":{"x":20,"y":272,"width":360,"height":260},"hidden":{"x":-380,"y":0},"leave":{"tuck":false,"shift":{"x":-380,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · top edge · position 0 · attached
+      {
+        "tag": "userBar4 · top edge · position 0 · attached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 0,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":20,"y":52,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":20,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-120},"leave":{"tuck":false,"shift":{"x":0,"y":-120}}},"t2":{"screenRect":{"x":20,"y":172,"width":360,"height":80},"hidden":{"x":0,"y":-80},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":20,"y":252,"width":360,"height":260},"hidden":{"x":0,"y":-260},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · top edge · position 0.3 · detached
+      {
+        "tag": "userBar4 · top edge · position 0.3 · detached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 0.3,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":668,"y":52,"width":360,"height":80},"emptyClaimFootprint":[{"x":668,"y":52,"width":360,"height":0}],"claimFootprint":[{"x":668,"y":52,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":668,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-172},"leave":{"tuck":false,"shift":{"x":0,"y":-172}}},"t2":{"screenRect":{"x":668,"y":182,"width":360,"height":80},"hidden":{"x":0,"y":-262},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":668,"y":272,"width":360,"height":260},"hidden":{"x":0,"y":-532},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · top edge · position 0.3 · attached
+      {
+        "tag": "userBar4 · top edge · position 0.3 · attached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 0.3,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":668,"y":52,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":668,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-120},"leave":{"tuck":false,"shift":{"x":0,"y":-120}}},"t2":{"screenRect":{"x":668,"y":172,"width":360,"height":80},"hidden":{"x":0,"y":-80},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":668,"y":252,"width":360,"height":260},"hidden":{"x":0,"y":-260},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · top edge · position 0.7 · detached
+      {
+        "tag": "userBar4 · top edge · position 0.7 · detached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 0.7,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":1532,"y":52,"width":360,"height":80},"emptyClaimFootprint":[{"x":1532,"y":52,"width":360,"height":0}],"claimFootprint":[{"x":1532,"y":52,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":1532,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-172},"leave":{"tuck":false,"shift":{"x":0,"y":-172}}},"t2":{"screenRect":{"x":1532,"y":182,"width":360,"height":80},"hidden":{"x":0,"y":-262},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":1532,"y":272,"width":360,"height":260},"hidden":{"x":0,"y":-532},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · top edge · position 0.7 · attached
+      {
+        "tag": "userBar4 · top edge · position 0.7 · attached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 0.7,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":1532,"y":52,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":1532,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-120},"leave":{"tuck":false,"shift":{"x":0,"y":-120}}},"t2":{"screenRect":{"x":1532,"y":172,"width":360,"height":80},"hidden":{"x":0,"y":-80},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":1532,"y":252,"width":360,"height":260},"hidden":{"x":0,"y":-260},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · top edge · position 1 · detached
+      {
+        "tag": "userBar4 · top edge · position 1 · detached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 1,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2180,"y":52,"width":360,"height":80},"emptyClaimFootprint":[{"x":2180,"y":52,"width":360,"height":0}],"claimFootprint":[{"x":2180,"y":52,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2180,"y":52,"width":360,"height":120},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t2":{"screenRect":{"x":2180,"y":182,"width":360,"height":80},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t3":{"screenRect":{"x":2180,"y":272,"width":360,"height":260},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · top edge · position 1 · attached
+      {
+        "tag": "userBar4 · top edge · position 1 · attached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 1,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":2180,"y":52,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":2180,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-120},"leave":{"tuck":false,"shift":{"x":0,"y":-120}}},"t2":{"screenRect":{"x":2180,"y":172,"width":360,"height":80},"hidden":{"x":0,"y":-80},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":2180,"y":252,"width":360,"height":260},"hidden":{"x":0,"y":-260},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · right edge · position 0 · detached
+      {
+        "tag": "userBar4 · right edge · position 0 · detached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 0,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2180,"y":52,"width":360,"height":80},"emptyClaimFootprint":[{"x":2180,"y":52,"width":360,"height":0}],"claimFootprint":[{"x":2180,"y":52,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2180,"y":52,"width":360,"height":120},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t2":{"screenRect":{"x":2180,"y":182,"width":360,"height":80},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t3":{"screenRect":{"x":2180,"y":272,"width":360,"height":260},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · right edge · position 0 · attached
+      {
+        "tag": "userBar4 · right edge · position 0 · attached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 0,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2186,"y":52,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":2186,"y":52,"width":360,"height":120},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t2":{"screenRect":{"x":2186,"y":172,"width":360,"height":80},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t3":{"screenRect":{"x":2186,"y":252,"width":360,"height":260},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · right edge · position 0.3 · detached
+      {
+        "tag": "userBar4 · right edge · position 0.3 · detached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 0.3,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2180,"y":462.4,"width":360,"height":80},"emptyClaimFootprint":[{"x":2180,"y":462.4,"width":360,"height":0}],"claimFootprint":[{"x":2180,"y":426.4,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2180,"y":426.4,"width":360,"height":120},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t2":{"screenRect":{"x":2180,"y":556.4,"width":360,"height":80},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t3":{"screenRect":{"x":2180,"y":646.4,"width":360,"height":260},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · right edge · position 0.3 · attached
+      {
+        "tag": "userBar4 · right edge · position 0.3 · attached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 0.3,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2186,"y":462.4,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":2186,"y":426.4,"width":360,"height":120},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t2":{"screenRect":{"x":2186,"y":546.4,"width":360,"height":80},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t3":{"screenRect":{"x":2186,"y":626.4,"width":360,"height":260},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · right edge · position 0.7 · detached
+      {
+        "tag": "userBar4 · right edge · position 0.7 · detached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 0.7,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2180,"y":929.5999999999999,"width":360,"height":80},"emptyClaimFootprint":[{"x":2180,"y":1009.5999999999999,"width":360,"height":0}],"claimFootprint":[{"x":2180,"y":565.5999999999999,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2180,"y":925.5999999999999,"width":360,"height":120},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t2":{"screenRect":{"x":2180,"y":835.5999999999999,"width":360,"height":80},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t3":{"screenRect":{"x":2180,"y":565.5999999999999,"width":360,"height":260},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · right edge · position 0.7 · attached
+      {
+        "tag": "userBar4 · right edge · position 0.7 · attached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 0.7,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2186,"y":929.5999999999999,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":2186,"y":925.5999999999999,"width":360,"height":120},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t2":{"screenRect":{"x":2186,"y":845.5999999999999,"width":360,"height":80},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t3":{"screenRect":{"x":2186,"y":585.5999999999999,"width":360,"height":260},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · right edge · position 1 · detached
+      {
+        "tag": "userBar4 · right edge · position 1 · detached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 1,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2180,"y":1340,"width":360,"height":80},"emptyClaimFootprint":[{"x":2180,"y":1420,"width":360,"height":0}],"claimFootprint":[{"x":2180,"y":940,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2180,"y":1300,"width":360,"height":120},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t2":{"screenRect":{"x":2180,"y":1210,"width":360,"height":80},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t3":{"screenRect":{"x":2180,"y":940,"width":360,"height":260},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · right edge · position 1 · attached
+      {
+        "tag": "userBar4 · right edge · position 1 · attached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 1,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2186,"y":1340,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":2186,"y":1300,"width":360,"height":120},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t2":{"screenRect":{"x":2186,"y":1220,"width":360,"height":80},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t3":{"screenRect":{"x":2186,"y":960,"width":360,"height":260},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout.dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // userBar4 · right edge · position 0.3 · detached · set gap 12
+      {
+        "tag": "userBar4 · right edge · position 0.3 · detached · set gap 12",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 0.3,
+        "detached": true,
+        "gap": 12,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2174,"y":469,"width":360,"height":80},"emptyClaimFootprint":[{"x":2174,"y":469,"width":360,"height":0}],"claimFootprint":[{"x":2174,"y":433,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2174,"y":433,"width":360,"height":120},"hidden":{"x":386,"y":0},"leave":{"tuck":false,"shift":{"x":386,"y":0}}},"t2":{"screenRect":{"x":2174,"y":563,"width":360,"height":80},"hidden":{"x":386,"y":0},"leave":{"tuck":false,"shift":{"x":386,"y":0}}},"t3":{"screenRect":{"x":2174,"y":653,"width":360,"height":260},"hidden":{"x":386,"y":0},"leave":{"tuck":false,"shift":{"x":386,"y":0}}}}}')
+      }
+    ];
+  }
+
+  // A toast stack's places are the host's at the base: its slide edge and the box a toast to come would take (the stack empty, `empty` then `next`), the claim of the stack held off its edge (empty and with three toasts), and each toast's slot, hidden shift and leave (rows of 120, 80 and 260, the slide edge held as picked), at positions along the edge, on the top and the right edge, detached and attached, and with a set gap. The literals are in screen px.
+  function test_toast_slots_are_the_stack(c) {
+    toastStackIs(c);
+  }
+
+  function toastStackIs(c) {
+    const pick = PlacementEngine.solve(toastSetSolve(c, [["empty", 0], ["next", 80]], 0, null));
+    compare(pick.slideEdge.edgeName, c.literal.slideEdge, "slide edge");
+    compare(roundedOf(Fixtures.rectOf(pick.box)), roundedOf(c.literal.emptyBox), "the box of a toast to come");
+    if (c.detached)
+      compare(roundedOf(PlacementEngine.solve(toastSetSolve(c, [["empty", 0]], 0, null)).footprint), roundedOf(c.literal.emptyClaimFootprint), "the empty stack's claim");
+    const set = PlacementEngine.solve(toastSetSolve(c, [["t1", 120], ["t2", 80], ["t3", 260]], 10, pick.slideEdge));
+    for (const key of Object.keys(c.literal.members)) {
+      const want = c.literal.members[key];
+      compare(roundedOf(Fixtures.rectOf(set.slots[key])), roundedOf(want.screenRect), key + " slot");
+      compare(roundedOf(set.footprints[key]), roundedOf([want.screenRect]), key + " footprint");
+      compare(roundedOf(set.slots[key].hidden), roundedOf(want.hidden), key + " hidden");
+      compare(roundedOf(set.slots[key].leave), roundedOf(want.leave), key + " leave");
+    }
+    compare(Object.keys(set.slots).length, 3);
+    if (c.detached)
+      compare(roundedOf(set.footprint), roundedOf(c.literal.claimFootprint), "the stack's claim");
+  }
+
+  // A toast stack beside a dock: only a dock on the stack's own edge is reached past, so on the bottom edge the left dock's band (50 px) keeps the stack's start clear (x 70 + the share of the room) and the bottom stack rests at its edge's inset (detached 14 + 6, attached 14). The numbers are worked by hand from the fixture's insets.
+  function test_toast_slots_beside_a_dock_data() {
+    return [
+      // at a5299734 (before the dock rule): {"slideEdge":"bottom","emptyBox":{"x":703,"y":1280,"width":360,"height":80},"emptyClaimFootprint":[{"x":703,"y":1360,"width":360,"height":0}],"claimFootprint":[{"x":703,"y":880,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":703,"y":1240,"width":360,"height":120},"hiddenDistance":200,"hidden":{"x":0,"y":200},"leave":{"tuck":false,"shift":{"x":0,"y":200}}},"t2":{"screenRect":{"x":703,"y":1150,"width":360,"height":80},"hiddenDistance":290,"hidden":{"x":0,"y":290},"leave":{"tuck":true,"shift":{"x":0,"y":40}}},"t3":{"screenRect":{"x":703,"y":880,"width":360,"height":260},"hiddenDistance":560,"hidden":{"x":0,"y":560},"leave":{"tuck":true,"shift":{"x":0,"y":130}}}}}
+      {
+        "tag": "dockBottomLeft · bottom edge · position 0.3 · detached",
+        "fixture": "dockBottomLeft",
+        "edge": "bottom",
+        "position": 0.3,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"bottom","emptyBox":{"x":703,"y":1340,"width":360,"height":80},"emptyClaimFootprint":[{"x":703,"y":1420,"width":360,"height":0}],"claimFootprint":[{"x":703,"y":940,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":703,"y":1300,"width":360,"height":120},"hidden":{"x":0,"y":140},"leave":{"tuck":false,"shift":{"x":0,"y":140}}},"t2":{"screenRect":{"x":703,"y":1210,"width":360,"height":80},"hidden":{"x":0,"y":230},"leave":{"tuck":true,"shift":{"x":0,"y":40}}},"t3":{"screenRect":{"x":703,"y":940,"width":360,"height":260},"hidden":{"x":0,"y":500},"leave":{"tuck":true,"shift":{"x":0,"y":130}}}}}')
+      },
+      // at a5299734 (before the dock rule): {"slideEdge":"bottom","emptyBox":{"x":668,"y":1346,"width":360,"height":80},"emptyClaimNote":"attached: the EdgePopout box's own (not the stack's)","members":{"t1":{"screenRect":{"x":668,"y":1306,"width":360,"height":120},"hiddenDistance":120,"hidden":{"x":0,"y":120},"leave":{"tuck":false,"shift":{"x":0,"y":120}}},"t2":{"screenRect":{"x":668,"y":1226,"width":360,"height":80},"hiddenDistance":80,"hidden":{"x":0,"y":80},"leave":{"tuck":true,"shift":{"x":0,"y":40}}},"t3":{"screenRect":{"x":668,"y":966,"width":360,"height":260},"hiddenDistance":260,"hidden":{"x":0,"y":260},"leave":{"tuck":true,"shift":{"x":0,"y":130}}}}}
+      {
+        "tag": "dockBottomLeft · bottom edge · position 0.3 · attached",
+        "fixture": "dockBottomLeft",
+        "edge": "bottom",
+        "position": 0.3,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"bottom","emptyBox":{"x":703,"y":1346,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":703,"y":1306,"width":360,"height":120},"hidden":{"x":0,"y":120},"leave":{"tuck":false,"shift":{"x":0,"y":120}}},"t2":{"screenRect":{"x":703,"y":1226,"width":360,"height":80},"hidden":{"x":0,"y":80},"leave":{"tuck":true,"shift":{"x":0,"y":40}}},"t3":{"screenRect":{"x":703,"y":966,"width":360,"height":260},"hidden":{"x":0,"y":260},"leave":{"tuck":true,"shift":{"x":0,"y":130}}}}}')
+      }
+    ];
+  }
+
+  function test_toast_slots_beside_a_dock(c) {
+    toastStackIs(c);
   }
 
   // A detached box its host doesn't slide in (request.slides false) keeps its window's edge on its attach edge: no slide distance, its window margin that much further in, the box resting in the same place
