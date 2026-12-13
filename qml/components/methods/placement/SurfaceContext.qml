@@ -5,10 +5,12 @@ import qs.components.methods.chrome
 
 // What a surface growing out of a screen edge touches, and every rule that
 // follows from it, for each kind of surface alike: bar popouts, edge popouts
-// (OSDs, floating edge menus, the attached launcher), docks and submenus.
+// (OSDs, floating edge menus, the attached launcher) and docks.
 // One answer per intersection, so if a corner fillets (or doesn't) for one
 // of them it does for all (tests/tst_SurfaceContext.qml). Pure: callers pass
 // the bars (BarEngine.model entries) and the shape metrics.
+// A submenu's rules are SubmenuPlace's; it takes its parent's shadow and
+// stretch bounds from here.
 //
 // EdgeAttach places the box along its edge; this decides what it's given:
 // which ends may join, which are walls, the room kept at each, whether it's
@@ -1046,120 +1048,6 @@ QtObject {
         }
       },
       "docks": PopoutGeometry.dockFootprintsOf(p.entries, p.screen, p.id)
-    });
-  }
-
-  /**
-   * How a submenu joined at its parent's bar side meets the stroke there
-   * at its outer wall: with its fillet (and the corner past it) curving
-   * into the stroke, or running straight up into it, squared. Decided from
-   * where things rest, never as drawn. `p`:
-   *   wall (the submenu's outer wall, at rest), before (it opens toward
-   *   the edge's start), radius, stroke, merge (mergeGap)
-   *   own: the parent's pill or island as its box stretches it ({ index,
-   *     start, end, startSquare, endSquare, startJoined, endJoined }), or null
-   *     off a pill (the border's or a solid bar's stroke)
-   *   pills: every pill or island at rest ({ start, length }, indexed as
-   *     the bar's), stretchFrom, stretchTo (where a stretch may reach)
-   *   strokeFrom, strokeTo (off a pill: how far the stroke runs)
-   * Returns { fillet, stretch (the parent's pill stretched for it, or
-   * null), at (where along the edge that stretch reaches for it) }.
-   * Where a pill shows past the wall and starts within the fillet, its
-   * corner and `merge` of it (its own, or a neighbour), it's carried on
-   * past the fillet and its corner, by the rule a pill bar's joined end
-   * follows (EdgeAttach.pillJoinFilleted): a wall running straight into a
-   * pill that carries on past it met it at a bare right angle. Otherwise
-   * the pill runs to the wall and squares.
-   */
-  function submenuJoin(p) {
-    const before = !!p.before, wall = p.wall, need = p.radius * 2;
-    const sign = before ? -1 : 1;
-    const own = p.own ?? null;
-    if (!own)
-      return {
-        "fillet": before ? wall - need >= p.strokeFrom : wall + need <= p.strokeTo,
-        "stretch": null,
-        "at": null
-      };
-    // Its own as the box stretches it, beside the others at rest
-    const pills = (p.pills ?? []).filter((q, i) => i !== own.index).concat([
-      {
-        "start": own.start,
-        "length": own.end - own.start
-      }
-    ]);
-    const carried = EdgeAttach.pillJoinFilleted(pills, wall, !before, p.radius, p.merge ?? 0, p.stroke);
-    const grown = wall + sign * need;
-    const limit = before ? p.stretchFrom : p.stretchTo;
-    const fillet = carried && sign * (limit - grown) >= 0;
-    const at = fillet ? grown : before ? Math.max(wall, limit) : Math.min(wall, limit);
-    const start = before ? Math.min(own.start, at) : own.start;
-    const end = before ? own.end : Math.max(own.end, at);
-    return {
-      "fillet": fillet,
-      "at": at,
-      "stretch": {
-        "index": own.index,
-        "start": start,
-        "end": end,
-        "startSquare": (before && !fillet && at < own.start) || !!own.startSquare,
-        "endSquare": (!before && !fillet && at > own.end) || !!own.endSquare,
-        "startJoined": !!own.startJoined,
-        "endJoined": !!own.endJoined
-      }
-    };
-  }
-
-  /**
-   * A submenu placed along its parent's side (y in the parent's window), as
-   * a bar popout is along a pill: the parent's box at rest is its pill, and
-   * the content stays level with the hovered item, moved only to stay
-   * within reach or nudged up to an end rather than leave an empty sliver
-   * (EdgeAttach.place's `nudge`). `p`:
-   *   attach ({ start, length }: the parent's side at rest), wanted (where
-   *     the box would start, level with its item), length (the box's)
-   *   joinTop, joinBottom (an end joins the stroke the parent grows from,
-   *     at `joinLine`), freeTop, freeBottom (an end of the side with no
-   *     corner, which a side short of room for its fillet runs flush to),
-   *     growsUp (longer than the side, it hangs past its top instead)
-   *   screenFrom, screenTo (the screen's room inside what's reserved)
-   *   gap, stroke, radius
-   * Any other end (a joined parent's) keeps a fillet and the parent's
-   * corner clear of it. Returns EdgeAttach.place's result.
-   */
-  function submenuPlace(p) {
-    const need = ChromeEngine.filletMargin({
-      "strokeWidth": p.stroke,
-      "radius": p.radius
-    }).margin + p.radius;
-    const top = p.joinTop ? p.joinLine : p.attach.start + (p.freeTop ? 0 : need);
-    const bottom = p.joinBottom ? p.joinLine : p.attach.start + p.attach.length - (p.freeBottom ? 0 : need);
-    let aligned = p.wanted;
-    if (!p.joinBottom)
-      aligned = Math.min(aligned, p.screenTo - p.length);
-    if (!p.joinTop)
-      aligned = Math.max(aligned, p.screenFrom);
-    return EdgeAttach.place({
-      "pills": [
-        {
-          "start": p.attach.start,
-          "length": p.attach.length,
-          "startJoined": !!p.joinTop,
-          "endJoined": !!p.joinBottom
-        }
-      ],
-      "pillBar": true,
-      "island": false,
-      "merge": 0,
-      "centre": aligned + p.length / 2,
-      "aligned": aligned,
-      "length": p.length,
-      "joinStart": p.growsUp ? Math.min(top, bottom - p.length) : top,
-      "joinEnd": bottom,
-      "nudge": true,
-      "gap": p.gap,
-      "stroke": p.stroke,
-      "radius": p.radius
     });
   }
 }

@@ -12,14 +12,16 @@ import qs.components.hosts.chrome
 // Where a surface growing out of a screen edge goes along it, and
 // everything that follows from what it meets there, for every host alike:
 // bar popouts, edge popouts (OSDs, floating edge menus, the attached
-// launcher), docks and free menus (on no edge: its request's `edgeName` is
-// "", and none of its cuts reads `edge`). It sends PlacementEngine.solve one
-// request over the screen's scene and answers a host through the result,
-// which holds every rule, so one intersection behaves the same whoever draws
-// it: solved at four cuts, so that no member reads its own answer
-// (`_frameResult`: the frame, without the box; `_roomResult`: the room at its
-// pill point; `_boxResult`: the box's mode, without its depth; `result`: the
-// whole request).
+// launcher), docks, free menus (on no edge: its request's `edgeName` is "",
+// and none of its cuts reads `edge`) and submenus (a child of its parent's
+// answer: `surfaceKind` "submenu", `parentPlacement` its parent's adapter,
+// `edgeName` "" too, along the parent's side in screen px). It sends
+// PlacementEngine.solve one request over the screen's scene and answers a
+// host through the result, which holds every rule, so one intersection
+// behaves the same whoever draws it: solved at four cuts, so that no member
+// reads its own answer (`_frameResult`: the frame, without the box;
+// `_roomResult`: the room at its pill point; `_boxResult`: the box's mode,
+// without its depth; `result`: the whole request).
 // PlacementEngine.drawn says what its ends touch; it owns the side effects
 // that follow: the pill stretched to carry it (PillStretch), pill bars it
 // joins at an end (a PillStretch each, from its join contact) and the
@@ -79,6 +81,9 @@ QtObject {
   // size are the whole request's only. A free menu's fields ride the box's and
   // the whole request, and its room cut is its frame cut
   property var followWindow: undefined
+  // A submenu's (`surfaceKind` "submenu"): its parent's adapter, whose answer
+  // (`asParent`) its request carries as `parent`
+  property var parentPlacement: null
   // A free menu's (`surfaceKind` "freeMenu"), each screen px or null: `opener`
   // `{x, y, width, height, edgeName}` on its screen (the bar widget that opened
   // it), `cursor` `{x, y}` on its screen, `spot` `{x, y}` (its box's top-left
@@ -98,23 +103,25 @@ QtObject {
     "cursor": root.cursor,
     "spot": root.spot
   } : null
-  readonly property var _frameRequest: ({
-      "id": root.owner,
-      "surface": root.surfaceKind,
-      "screenName": root.screen?.name ?? "",
-      "edgeName": root.surfaceKind === "freeMenu" ? "" : root.edgeName,
-      "anchor": {
-        "kind": "start",
-        "at": 0,
-        "barId": root.followWindow?.barConfig.id ?? ""
-      },
-      "content": null,
-      "rest": null,
-      "follow": root.followWindow !== undefined ? "opener" : "edge",
-      "detached": root.detached ? {
-        "distance": root.distance
-      } : null
-    })
+  readonly property var _frameRequest: Object.assign({
+    "id": root.owner,
+    "surface": root.surfaceKind,
+    "screenName": root.screen?.name ?? "",
+    "edgeName": root.surfaceKind === "freeMenu" || root.surfaceKind === "submenu" ? "" : root.edgeName,
+    "anchor": {
+      "kind": "start",
+      "at": 0,
+      "barId": root.followWindow?.barConfig.id ?? ""
+    },
+    "content": null,
+    "rest": null,
+    "follow": root.followWindow !== undefined ? "opener" : "edge",
+    "detached": root.detached ? {
+      "distance": root.distance
+    } : null
+  }, root.surfaceKind === "submenu" ? {
+    "parent": root.parentPlacement?.asParent ?? null
+  } : null)
   // Where it would rest, which decides its joins: the host's probe, else its
   // box
   readonly property var _rest: {
@@ -126,39 +133,62 @@ QtObject {
       "centre": root._toScreen(root.centre)
     };
   }
+  // The request for a box `length` along and `depth` across, starting at
+  // `aligned` (host px): the frame's with its content, a free menu's fields
+  // or the anchor at its centre and the rest; a submenu's, its anchor its
+  // start, with no content while it doesn't show
+  function _boxRequestOf(aligned, length, depth) {
+    return Object.assign({}, root._frameRequest, {
+      "content": root.surfaceKind === "submenu" && !root.showing ? null : {
+        "length": length,
+        "depth": depth
+      }
+    }, root.surfaceKind === "freeMenu" ? root._freeRequest : root.surfaceKind === "submenu" ? {
+      "anchor": {
+        "kind": "start",
+        "at": root._toScreen(aligned),
+        "barId": ""
+      }
+    } : {
+      "anchor": {
+        "kind": "centre",
+        "at": root._toScreen(aligned + length / 2),
+        "barId": root.followWindow?.barConfig.id ?? ""
+      },
+      "rest": root._rest
+    });
+  }
+  // How it is held off its edge and whether it slides: the whole request's
+  // fields beyond the box's
+  readonly property var _heldRequest: ({
+      "detached": root.detached ? {
+        "distance": root.distance,
+        "depth": root.detachedDepth
+      } : null,
+      "slides": root.slides
+    })
   // The whole request but its depth, which the box's mode (and so the host's
-  // `contentDepth`) reads
-  readonly property var _boxRequest: Object.assign({}, root._frameRequest, {
-    "content": {
-      "length": root.contentLength,
-      "depth": 0
-    }
-  }, root.surfaceKind === "freeMenu" ? root._freeRequest : {
-    "anchor": {
-      "kind": "centre",
-      "at": root._toScreen(root.aligned + root.contentLength / 2),
-      "barId": root.followWindow?.barConfig.id ?? ""
-    },
-    "rest": root._rest
-  })
-  readonly property var request: Object.assign({}, root._boxRequest, {
-    "content": {
-      "length": root.contentLength,
-      "depth": root.contentDepth
-    },
-    "detached": root.detached ? {
-      "distance": root.distance,
-      "depth": root.detachedDepth
-    } : null,
-    "slides": root.slides,
-    "origin": {
-      "x": root.origin?.x ?? 0,
-      "y": root.origin?.y ?? 0,
-      "width": root.origin?.width ?? 0,
-      "height": root.origin?.height ?? 0,
-      "known": root.origin !== null
-    }
-  })
+  // `contentDepth`) reads: the inputs alone, without the submenu's stretch
+  readonly property var _boxRequest: root._boxRequestOf(root.aligned, root.contentLength, 0)
+  // The whole request: the box grown by the submenu's stretch, along the
+  // edge on a side one and across it on a top or bottom one. `vertical` is
+  // read only with a stretch: a free menu's edge follows its own answer
+  readonly property var request: {
+    const stretch = root.submenuStretch;
+    const top = stretch?.top ?? 0;
+    const bottom = stretch?.bottom ?? 0;
+    const along = stretch !== null && root.vertical;
+    const across = stretch !== null && !root.vertical;
+    return Object.assign({}, root._boxRequestOf(root.aligned - (along ? top : 0), root.contentLength + (along ? top + bottom : 0), root.contentDepth + (across ? top + bottom : 0)), root._heldRequest, root.surfaceKind === "submenu" ? null : {
+      "origin": {
+        "x": root.origin?.x ?? 0,
+        "y": root.origin?.y ?? 0,
+        "width": root.origin?.width ?? 0,
+        "height": root.origin?.height ?? 0,
+        "known": root.origin !== null
+      }
+    });
+  }
   readonly property var model: Object.assign({}, ScreenEdgeManager.sceneOn(root.screen?.name ?? ""), {
     "fullscreen": root.bare
   })
@@ -187,6 +217,18 @@ QtObject {
     "rest": root._rest
   }))
   readonly property var _boxResult: root._solve(root._boxRequest)
+  // The box a submenu reads as its parent, without the stretch it asked
+  // for: solved only where the host has a submenu
+  readonly property var _asParentResult: root.submenu ? root._solve(Object.assign({}, root._boxRequestOf(root.aligned, root.contentLength, root.contentDepth), root._heldRequest)) : root.result
+  // What a submenu's request carries of its parent (the box and its ends,
+  // what it attaches to, and the side its submenu opens on)
+  readonly property var asParent: ({
+      "box": root._asParentResult.box,
+      "edgeName": root.edgeName,
+      "ends": root._asParentResult.ends,
+      "attach": root._asParentResult.attach,
+      "side": root._asParentResult.side
+    })
   readonly property var result: root._solve(root.request)
   readonly property var barWindow: root._frameResult.attach.barId === "" ? null : ScreenEdgeManager.barOn(root.screen, root.edge, root._frameResult.attach.barId)
   // How much further from the screen edge the followed bar's outer edge
@@ -213,6 +255,9 @@ QtObject {
   property real aligned: 0
   property real contentLength: 0
   property real contentDepth: 0
+  // What the box reaches past its content for its submenu, `{top, bottom}`
+  // px along y, or null: left out of the content inputs, added by `request`
+  property var submenuStretch: null
   property real probeStart: NaN
   property real probeLength: NaN
   // The part of the surface (from its start) over the stroke it stands on,
@@ -223,12 +268,10 @@ QtObject {
   // Where the surface is drawn, which a box gliding along its edge (a bar
   // popout switching in place) lags its place by: its openings follow it
   property real drawnSurfaceStart: root.place.surfaceStart
-  // The host's SubmenuHost, if it has one: where a joined submenu's outer
-  // wall rests (how it meets the stroke there is submenuJoin), and where
-  // it covers the stroke it stands on beside the box ({ start, end }, left
-  // open there too while the surface's openings show); else null
+  // The host's SubmenuHost, if it has one: where a joined submenu covers the
+  // stroke it stands on beside the box ({ start, end }, left open there too
+  // while the surface's openings show), and the pill reach it draws; else null
   property var submenu: null
-  readonly property var submenuWall: root.submenu?.wall ?? null
   readonly property var submenuSpan: root.opens ? (root.submenu?.joinSpan ?? null) : null
   // The host's PopoutClaim, if it has one: its key is the surface's own
   // among the popouts, which the docks on its screen are read without
@@ -246,6 +289,9 @@ QtObject {
   // pills have grown out to carry it, its own and any pill bar's it joins
   // at an end: the surface slides out once they have (PillStretch.ready)
   property bool open: false
+  // How far out the surface is drawn (0..1): what `drawn`'s motion reads (a
+  // submenu's, from its slide)
+  property real progress: root.opens ? 1 : 0
   // Its pill's ends glide to a new stretch once out (PillStretch.glides):
   // off for a surface whose box eases its own size, which the pill then
   // follows as published
@@ -325,9 +371,26 @@ QtObject {
     return box ? box.end - box.start - box.grow : 0;
   }
   // EdgeAttach.place's answer in the host's coordinates (a box without its
-  // fields, a free menu's, joins, runs flush and covers nothing)
+  // fields, a free menu's, joins, runs flush and covers nothing; a closed
+  // submenu's, with no box, all zeros)
   readonly property var place: {
     const l = root.result.box;
+    if (!l)
+      return {
+        "startJoined": false,
+        "endJoined": false,
+        "startFlush": false,
+        "endFlush": false,
+        "surfaceLength": 0,
+        "start": 0,
+        "end": 0,
+        "contentStart": 0,
+        "contentOffset": 0,
+        "surfaceStart": 0,
+        "grow": 0,
+        "pill": null,
+        "stretch": null
+      };
     const shift = r => r ? Object.assign({}, r, {
         "start": root._fromScreen(r.start)
       }) : r;
@@ -393,6 +456,11 @@ QtObject {
   readonly property var window: root.result.window
   readonly property var footprint: root.result.footprint
   readonly property var slideEdge: root.result.slideEdge
+  // A submenu's: the side it opens on, how it meets its parent's bar side and
+  // what it asks of its parent's box (SubmenuPlace)
+  readonly property var side: root.result.side
+  readonly property var join: root.result.join
+  readonly property var parentStretch: root.result.parentStretch
   readonly property var reach: root.result.reach
   // The open docks' footprints on its screen, not its own, one array each
   readonly property var dockFootprints: PopoutGeometry.dockFootprintsOf(PopoutManager.entries, root.screen?.name ?? "", root.claim?.key ?? "")
@@ -407,52 +475,8 @@ QtObject {
   })
   // On a pill's far stroke the surface covers that stroke's inner fringe
   readonly property int backfill: root.result.box?.backfill ?? 0
-  // How a joined submenu meets the stroke the box grows from, from where
-  // its outer wall rests (SurfaceContext.submenuJoin): its fillet curving
-  // in, or its wall running straight up into it, and the box's pill or
-  // island stretched for it (kept between the strokes at the edge's ends,
-  // or within where islands may reach)
-  readonly property var _ownPill: {
-    if (!root.onPill)
-      return null;
-    const p = root.place.stretch ?? root.place.pill;
-    return p ? Object.assign({}, p, {
-      "end": p.end ?? p.start + p.length
-    }) : null;
-  }
-  readonly property var submenuJoin: root.submenuWall === null ? null : SurfaceContext.submenuJoin({
-    "wall": root.submenuWall,
-    "before": root.submenu?.openToLeft ?? false,
-    "radius": Appearance.borderRadius,
-    "stroke": Appearance.borderWidth,
-    "merge": root.barConfig?.mergeGap ?? 0,
-    "own": root._ownPill,
-    "pills": root.onPill ? root.result.attach.pills.map(p => Object.assign({}, p, {
-        "start": root._fromScreen(p.start)
-      })) : [],
-    "stretchFrom": root._fromScreen(root.result.box.stretchFrom),
-    "stretchTo": root._fromScreen(root.result.box.stretchTo),
-    "strokeFrom": root.strokeFrom,
-    "strokeTo": root.strokeTo
-  })
   // Its pill stretch
   readonly property var stretch: root.place.stretch
-  // A joined submenu's, as its outer wall is drawn: it slides out along
-  // the stroke, and the pill runs out with it, never past where it rests
-  // nor back inside what the box's own stretch covers
-  readonly property var _submenuReach: {
-    const j = root.submenuJoin;
-    const own = root._ownPill;
-    if (!j?.stretch || j.at === null || !own)
-      return null;
-    const before = root.submenu?.openToLeft ?? false;
-    const tip = j.at + (before ? 1 : -1) * Math.max(0, root.submenu?.hidden ?? 0);
-    return Object.assign({}, j.stretch, before ? {
-      "start": Math.min(own.start, tip)
-    } : {
-      "end": Math.max(own.end, tip)
-    });
-  }
 
   // -- Its shadow (SurfaceContext.shadow) --
   // What it grows out of: its bar (pills, islands, a merged box's outer
@@ -522,7 +546,10 @@ QtObject {
   readonly property var drawn: PlacementEngine.drawn({
     "result": root.result,
     "motion": {
-      "progress": root.opens ? 1 : 0,
+      "progress": root.progress,
+      "parent": root.parentPlacement ? {
+        "progress": root.parentPlacement.progress
+      } : null,
       "gliding": {}
     },
     "state": {
@@ -710,7 +737,7 @@ QtObject {
     container: root.container
     tracks: true
     restPill: root._restPill
-    restStretch: root.showing && root._submenuReach ? root._toPillStretch(root._submenuReach) : null
+    restStretch: root.showing ? (root.submenu?.submenuReach ?? null) : null
     opening: {
       if (!root.showing || !root.onPill || !root.submenuSpan)
         return null;

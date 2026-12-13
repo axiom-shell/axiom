@@ -52,7 +52,7 @@
 // its pill (top edge, `p1`'s start (113), 300 along by 200 deep), the one a
 // stretch and a cover need.
 //
-// Not here, with their rows: toast3 (ToastMotion), submenuRight (submenuPlace).
+// Not here, with their rows: toast3 (ToastMotion).
 
 var edgeNames = ["top", "right", "bottom", "left"];
 
@@ -809,6 +809,142 @@ function pillTopDrawn() {
     "follow": "opener"
   });
   return _drawnOf(input);
+}
+
+// PlacementEngine.solve's input for a submenu (`surface: "submenu"`) of a bar
+// popout on a pill bar: pillTop with two pills (`p1` 1100-1500 px along the
+// bar, `p2` 2000-2300) and a popout 300 along by 200 deep from x 1173, on a
+// 2560-wide screen, so (a) its box centre (1323) lies past 0.5 and short of
+// 0.55 of the screen's width (it prefers right, and has more room on its
+// left); the submenu (120 along, 150 deep, level with the parent's item 40 px
+// below its top) (b) opens right, joined at its start (the parent's bar
+// side), (c) its outer wall (1622) lies short of `p2` (2013) by more
+// than the pill bar's merge, so its join runs straight; and a content 1130
+// deep (d) runs past the right of the screen (1460 + 1130) and fits on its left
+// (1173 - 1130). Its request is built from the parent's answer as the
+// adapter's `asParent` builds it (no submenu stretch), without an `origin`
+function submenuRightSolve() {
+  const fixture = pillTop();
+  fixture.pills.top = [
+    Object.assign(_pill(), {
+      "start": 1100,
+      "length": 400
+    }),
+    Object.assign(_pill(), {
+      "id": "p2",
+      "start": 2000,
+      "length": 300
+    })
+  ];
+  const input = _solveOf(fixture);
+  input.request = Object.assign(input.request, {
+    "surface": "barPopout",
+    "edgeName": "top",
+    "anchor": {
+      "kind": "start",
+      "at": 1173,
+      "barId": "top"
+    },
+    "content": {
+      "length": 300,
+      "depth": 200
+    },
+    "follow": "opener"
+  });
+  const parent = PlacementEngine.solve(input);
+  input.request = {
+    "id": "s/submenu",
+    "surface": "submenu",
+    "screenName": fixture.screenName,
+    "edgeName": "",
+    "anchor": {
+      "kind": "start",
+      "at": parent.box.y + 40,
+      "barId": ""
+    },
+    "content": {
+      "length": 120,
+      "depth": 150
+    },
+    "parent": {
+      "box": parent.box,
+      "edgeName": "top",
+      "ends": parent.ends,
+      "attach": parent.attach,
+      "side": null
+    }
+  };
+  return input;
+}
+
+// submenuRightSolve's child drawn, fully out under a parent half out. A submenu's
+// drawn `state` is on the edge it grows from (its request has no edge), the
+// screen's width its depth across it
+function submenuRightDrawn() {
+  const input = submenuRightSolve();
+  const drawn = _drawnOf(input);
+  drawn.state.edgeName = drawn.result.slideEdge.edgeName;
+  drawn.state.screenDepth = input.env.screen.width;
+  drawn.motion = {
+    "progress": 1,
+    "parent": {
+      "progress": 0.5
+    },
+    "gliding": {}
+  };
+  return drawn;
+}
+
+// submenuRightSolve's submenu as the parent of a submenu: its answer is the
+// parent's, so it (i) opens right, (ii) is joined at its start, (iii) has its
+// box centre past 0.55 of the x span (the centre rule alone would open its child left), (iv)
+// leaves room on its right for a content 200 deep and not for 1000, and on its
+// left for 1000, and (v) its child, 120 long, level with its top, starts at
+// 118 (90 where a submenu parent is not read as a side-edge parent: its ends
+// then count as free at neither side). Built as the parent's adapter builds a
+// parent (`side` its answer's, `edgeName` empty); no `origin`
+function nestedSubmenuSolve() {
+  const input = submenuRightSolve();
+  const parent = PlacementEngine.solve(input);
+  input.request = {
+    "id": input.request.id + "/submenu",
+    "surface": "submenu",
+    "screenName": input.request.screenName,
+    "edgeName": "",
+    "anchor": {
+      "kind": "start",
+      "at": parent.box.y,
+      "barId": ""
+    },
+    "content": {
+      "length": 120,
+      "depth": 200
+    },
+    "parent": {
+      "box": parent.box,
+      "edgeName": "",
+      "ends": parent.ends,
+      "attach": parent.attach,
+      "side": parent.side
+    }
+  };
+  return input;
+}
+
+// nestedSubmenu's child drawn, fully out under a parent half out
+function nestedSubmenuDrawn() {
+  const input = nestedSubmenuSolve();
+  const drawn = _drawnOf(input);
+  drawn.state.edgeName = drawn.result.slideEdge.edgeName;
+  drawn.state.screenDepth = input.env.screen.width;
+  drawn.motion = {
+    "progress": 1,
+    "parent": {
+      "progress": 0.5
+    },
+    "gliding": {}
+  };
+  return drawn;
 }
 
 // overBarsOf's input: a box detached on the right edge of a 1000 x 600 screen

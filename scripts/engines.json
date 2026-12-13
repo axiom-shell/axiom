@@ -243,6 +243,7 @@
         "SurfaceContext",
         "SurfaceRest",
         "SurfaceRects",
+        "SubmenuPlace",
         "EdgeAttach",
         "SurfaceDrawn",
         "EndOutcomes"

@@ -282,7 +282,7 @@ PopoutWrapperBase {
 
   // -- Its submenu (SubPopout, through its SubmenuHost) --
   // Opened by a Submenu row in it, beside its box: towards the screen's
-  // nearer half (SubmenuSide); one longer than the box stretches it
+  // nearer half or where room is; one longer than the box stretches it
   // past its top or bottom
   submenuHost: slot
   SubmenuHost {
@@ -292,7 +292,6 @@ PopoutWrapperBase {
     popupSurface: surface
     boxRect: Qt.rect(boxArea.x, boxArea.y, boxArea.width, boxArea.height)
     popupScreenOrigin: placeOnScreen.origin
-    popupScreenPlaced: placeOnScreen.placed
     animate: root.settled
     geometry: placement
   }

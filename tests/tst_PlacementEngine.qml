@@ -1,6 +1,8 @@
 import QtQuick
 import QtTest
+import qs.components.methods
 import qs.components.methods.bar
+import qs.components.methods.chrome
 import qs.components.methods.placement
 import "bar/Fixtures.js" as BarFixtures
 import "placement/Fixtures.js" as Fixtures
@@ -674,5 +676,575 @@ TestCase {
       compare(bars.rules.ends, "edgesBareOverFullscreen", surface);
       compare(empty.rules.ends, null, surface);
     }
+  }
+
+  // A submenu's request over `input` (its parent's answer, as the adapter's `asParent` builds it): its box starts `offset` px below the parent's top
+  function submenuOf(input, parent, offset, extra) {
+    return Object.assign({}, input, {
+      "request": Object.assign({
+        "id": "s/submenu",
+        "surface": "submenu",
+        "screenName": input.request.screenName,
+        "edgeName": "",
+        "anchor": {
+          "kind": "start",
+          "at": parent.box.y + offset,
+          "barId": ""
+        },
+        "content": {
+          "length": 120,
+          "depth": 150
+        },
+        "parent": {
+          "box": parent.box,
+          "edgeName": parent.slideEdge.edgeName,
+          "ends": parent.ends,
+          "attach": parent.attach,
+          "side": null
+        }
+      }, extra)
+    });
+  }
+
+  // A submenu's claim is the rects its surface covers (SurfaceOutline.footprint, at rest): joined at a top parent's bar side, beside a right-edge parent, and switching in place to a sibling's (its claim is already where it comes to rest).
+  // The `side` and `footprint` literals were recorded at c6b6b106 (the submenu side, place and join code and AttachedSurface.footprint as SubPopout fed them), spec-6 A9: the host's path run in the parent's window px, its window origin added back to give screen px
+  function test_submenu_footprint_is_the_outline() {
+    const top = Fixtures.submenuRightSolve();
+    const edge = Fixtures.userBar4Solve();
+    edge.request = Object.assign({}, edge.request, {
+      "edgeName": "right",
+      "anchor": {
+        "kind": "start",
+        "at": 300,
+        "barId": ""
+      }
+    });
+    const side = root.submenuOf(edge, PlacementEngine.solve(edge), 40, {});
+    const cases = {
+      "joined at a bar side": {
+        "input": top,
+        "side": "right",
+        "footprint": [
+          {
+            "x": 1472,
+            "y": 38,
+            "width": 150,
+            "height": 200
+          },
+          {
+            "x": 1471,
+            "y": 38,
+            "width": 1,
+            "height": 200
+          }
+        ]
+      },
+      "beside a right edge": {
+        "input": side,
+        "side": "left",
+        "footprint": [
+          {
+            "x": 2098,
+            "y": 300,
+            "width": 150,
+            "height": 200
+          },
+          {
+            "x": 2248,
+            "y": 300,
+            "width": 1,
+            "height": 200
+          }
+        ]
+      },
+      "switching in place": {
+        "input": Object.assign({}, top, {
+          "request": Object.assign({}, top.request, {
+            "anchor": {
+              "kind": "start",
+              "at": top.request.anchor.at + 90,
+              "barId": ""
+            }
+          })
+        }),
+        "side": "right",
+        "footprint": [
+          {
+            "x": 1472,
+            "y": 118,
+            "width": 150,
+            "height": 120
+          },
+          {
+            "x": 1472,
+            "y": 92,
+            "width": 26.5,
+            "height": 26
+          },
+          {
+            "x": 1471,
+            "y": 92,
+            "width": 1,
+            "height": 146
+          }
+        ]
+      }
+    };
+    for (const tag of Object.keys(cases)) {
+      const result = PlacementEngine.solve(cases[tag].input);
+      compare(result.side, cases[tag].side, tag);
+      compare(result.footprint, cases[tag].footprint, tag);
+    }
+  }
+
+  // The submenu's place is today's, for a parent on a pill, one longer than the side (it stretches the parent's: bottom 100), a merged parent on a pill bar (off the pill: no own extent, the border's stroke) and a left edge's parent.
+  // The literals were recorded at c6b6b106 (the submenu side, place and join code and AttachedSurface.footprint as SubPopout and EdgePlacement fed them), spec-6 A9: the host's path run in the parent's window px, the window's origin added back to its y numbers (its join numbers were fed in screen px along the edge)
+  function test_submenu_place_is_today() {
+    const input = Fixtures.submenuRightSolve();
+    const merged = JSON.parse(JSON.stringify(input));
+    merged.request.parent.box.onPill = false;
+    merged.request.parent.box.pill = null;
+    merged.request.parent.box.stretch = null;
+    const longer = JSON.parse(JSON.stringify(input));
+    longer.request.content.length = 300;
+    const edge = Fixtures.userBar4Solve();
+    const left = root.submenuOf(edge, PlacementEngine.solve(edge), 40, {});
+    const cases = {
+      "longer than the side": {
+        "input": longer,
+        "start": 38,
+        "end": 338,
+        "startFlush": false,
+        "endFlush": true,
+        "fillet": false,
+        "at": 1622,
+        "top": 0,
+        "bottom": 100
+      },
+      "on a pill": {
+        "input": input,
+        "start": 38,
+        "end": 238,
+        "startFlush": false,
+        "endFlush": true,
+        "fillet": false,
+        "at": 1622,
+        "top": 0,
+        "bottom": 0
+      },
+      "merged, off the pill": {
+        "input": merged,
+        "start": 38,
+        "end": 238,
+        "startFlush": false,
+        "endFlush": true,
+        "fillet": true,
+        "at": null,
+        "top": 0,
+        "bottom": 0
+      },
+      "a left edge's parent": {
+        "input": left,
+        "start": 52,
+        "end": 252,
+        "startFlush": true,
+        "endFlush": true,
+        "fillet": null,
+        "at": null,
+        "top": 0,
+        "bottom": 0
+      }
+    };
+    for (const tag of Object.keys(cases)) {
+      const want = cases[tag];
+      const result = PlacementEngine.solve(want.input);
+      compare(result.box.start, want.start, tag);
+      compare(result.box.end, want.end, tag);
+      compare(result.box.startFlush, want.startFlush, tag);
+      compare(result.box.endFlush, want.endFlush, tag);
+      compare(result.join?.fillet ?? null, want.fillet, tag);
+      compare(result.join?.at ?? null, want.at, tag);
+      compare(result.parentStretch.top, want.top, tag);
+      compare(result.parentStretch.bottom, want.bottom, tag);
+    }
+    // Off the pill the join has no own extent or pill of its own
+    const off = PlacementEngine.solve(merged);
+    compare(off.join.stretch, null);
+    compare(off.join.pill, null);
+    compare(off.join.own, null);
+  }
+
+  // Beside another program's bar (reported 70, ours 40: 30 px of theirs) a top edge's parent sits that much further down, and the submenu's claim, joined at its top, with it: it moves by exactly what the parent's box did, its numbers screen px from the parent's rect, no shift counted twice
+  function test_submenu_footprint_beside_other_programs() {
+    const solveAt = reported => {
+      const fixture = Fixtures.hypr();
+      fixture.reported.top = reported;
+      const input = Fixtures.modelInput(fixture);
+      const asked = {
+        "request": {
+          "id": "s",
+          "surface": "edgePopout",
+          "screenName": fixture.screenName,
+          "edgeName": "top",
+          "anchor": {
+            "kind": "start",
+            "at": 100,
+            "barId": ""
+          },
+          "content": {
+            "length": 200,
+            "depth": 300
+          },
+          "follow": "edge",
+          "detached": null
+        },
+        "model": PlacementEngine.model(input),
+        "prev": null,
+        "env": input.env,
+        "tuning": PlacementEngine.tuning
+      };
+      const parent = PlacementEngine.solve(asked);
+      return {
+        "parent": parent,
+        "result": PlacementEngine.solve(root.submenuOf(asked, parent, 0, {}))
+      };
+    };
+    const near = solveAt(40);
+    const beside = solveAt(70);
+    compare(near.result.problems, []);
+    compare(beside.result.problems, []);
+    const moved = beside.parent.box.y - near.parent.box.y;
+    compare(moved, 30);
+    compare(beside.result.footprint.length, near.result.footprint.length);
+    for (let i = 0; i < near.result.footprint.length; i++) {
+      compare(beside.result.footprint[i].x, near.result.footprint[i].x, "rect " + i);
+      compare(beside.result.footprint[i].y - near.result.footprint[i].y, moved, "rect " + i);
+    }
+  }
+
+  // A free menu's submenu: its parent is read on the edge the menu slides from, detached, so nothing joins and the ends are the side's: a submenu longer than the side of a menu sliding from the bottom hangs up past its top, and beside one sliding from the right it hangs toward the screen's middle
+  function test_submenu_of_a_free_menu() {
+    const input = Fixtures.userBar4Solve();
+    const parentOf = opener => PlacementEngine.solve(Object.assign({}, input, {
+        "request": Object.assign({}, input.request, {
+          "surface": "freeMenu",
+          "edgeName": "",
+          "opener": opener,
+          "content": {
+            "length": 300,
+            "depth": 100
+          }
+        })
+      }));
+    for (const opener of [
+      {
+        "x": 600,
+        "y": 0,
+        "width": 40,
+        "height": 30,
+        "edgeName": "bottom"
+      },
+      {
+        "x": 0,
+        "y": 900,
+        "width": 30,
+        "height": 40,
+        "edgeName": "right"
+      }
+    ]) {
+      const parent = parentOf(opener);
+      const tall = {
+        "length": 400,
+        "depth": 150
+      };
+      const result = PlacementEngine.solve(root.submenuOf(input, parent, 0, {
+        "content": tall
+      }));
+      const tag = opener.edgeName;
+      compare(parent.slideEdge.edgeName, opener.edgeName, tag);
+      compare(result.join, null, tag);
+      verify(result.ends.start.outcome !== "join" && result.ends.end.outcome !== "join", tag);
+      verify(result.box.end - result.box.start >= tall.length, tag);
+      // Longer than the side, it hangs past its top where `growsUp`: a bottom slide's always, a right one's on the screen's lower half
+      const hangs = result.box.start < parent.box.y;
+      verify(hangs, tag + ": box " + JSON.stringify(result.box) + " parent " + JSON.stringify(parent.box));
+    }
+  }
+
+  // A submenu's pill reach as drawn (SurfaceDrawn.pillStretchOf over `result.join`): the parent's pill carried out toward its wall, empty only without a join stretch, the own extent where the submenu hasn't started out (progress 0), no gate on the parent's progress
+  function test_submenu_reach_as_drawn() {
+    const drawn = Fixtures.submenuRightDrawn();
+    const result = drawn.result;
+    const own = result.join.own;
+    const pill = result.join.pill;
+    const parentBox = Fixtures.submenuRightSolve().request.parent.box;
+    const stretched = parentBox.stretch ?? parentBox.pill;
+    compare(pill.id, parentBox.pill.id);
+    compare(own, {
+      "start": stretched.start,
+      "end": stretched.end ?? stretched.start + stretched.length
+    });
+    const travel = result.box.far - result.box.attachAt;
+    const at = motion => PlacementEngine.drawn(Object.assign({}, drawn, {
+        "motion": Object.assign({
+          "gliding": {}
+        }, motion)
+      }));
+    const out = at({
+      "progress": 0,
+      "parent": {
+        "progress": 1
+      }
+    });
+    compare(out.contacts, []);
+    compare(out.stretch.length, 1);
+    compare(out.stretch[0].end, Math.round(own.end - pill.start));
+    verify(out.stretch[0].endSquare);
+    const half = at({
+      "progress": 0.5,
+      "parent": {
+        "progress": 1
+      }
+    });
+    compare(half.stretch[0].end, Math.round(Math.max(own.end, result.join.at - 0.5 * travel) - pill.start));
+    const full = at({
+      "progress": 1,
+      "parent": {
+        "progress": 1
+      }
+    });
+    const parentOut = at({
+      "progress": 1,
+      "parent": {
+        "progress": 0
+      }
+    });
+    compare(parentOut.contacts, []);
+    compare(parentOut.stretch, full.stretch);
+    compare(full.stretch[0].end, Math.round(result.join.at - pill.start));
+    // Beside a parent end that runs flush, a filleted join lies past the own extent even a travel back from its rest: at progress 0 the stretch still ends at the own extent
+    const flush = {
+      "result": {
+        "side": "right",
+        "attach": {
+          "barId": "top"
+        },
+        "box": {
+          "attachAt": 200,
+          "far": 250
+        },
+        "ends": result.ends,
+        "join": {
+          "fillet": true,
+          "at": 302,
+          "stretch": {
+            "index": 0,
+            "start": 100,
+            "end": 302,
+            "startSquare": false,
+            "endSquare": false,
+            "startJoined": false,
+            "endJoined": false
+          },
+          "pill": {
+            "id": "p1",
+            "start": 100,
+            "length": 100
+          },
+          "own": {
+            "start": 100,
+            "end": 200
+          }
+        }
+      },
+      "state": drawn.state
+    };
+    const flushAt = progress => PlacementEngine.drawn(Object.assign({}, flush, {
+        "motion": {
+          "progress": progress,
+          "parent": {
+            "progress": 1
+          },
+          "gliding": {}
+        }
+      })).stretch[0].end;
+    compare(flushAt(0), 100);
+    compare(flushAt(0.5), 177);
+    compare(flushAt(1), 202);
+    // The join's one contact is on the parent's bar: the edge the child's `drawn` state names is the one it grows from, and its sink the parent's bar
+    const joined = at({
+      "progress": 1,
+      "parent": {
+        "progress": 1
+      }
+    });
+    compare(joined.contacts.length, 1);
+    compare(joined.contacts[0].edgeName, "top");
+    compare(joined.contacts[0].outcome, "join");
+    compare(joined.contacts[0].sinkId, "top");
+    compare(result.ends.start.sinkId, "top");
+    compare(result.ends.end.sinkId, null);
+  }
+
+  // A submenu joins its parent's bar at the parent's attach line, not at the near side of the parent's rect: a bar popout on a pill bar at radius 30 (connector gap 60) with 20 deep content starts its rect `lead` past that line, and the submenu's joined start is the line itself
+  function test_submenu_joins_at_the_attach_line() {
+    const fixture = Fixtures.pillTop();
+    fixture.over.env = Object.assign({}, fixture.over.env, {
+      "radius": 30
+    });
+    const model = Fixtures.modelInput(fixture);
+    const asked = {
+      "request": {
+        "id": "s",
+        "surface": "barPopout",
+        "screenName": fixture.screenName,
+        "edgeName": "top",
+        "anchor": {
+          "kind": "start",
+          "at": 200,
+          "barId": "top"
+        },
+        "content": {
+          "length": 300,
+          "depth": 20
+        },
+        "follow": "opener",
+        "detached": null
+      },
+      "model": PlacementEngine.model(model),
+      "prev": null,
+      "env": model.env,
+      "tuning": PlacementEngine.tuning
+    };
+    const parent = PlacementEngine.solve(asked);
+    verify(parent.box.y - parent.box.attachAt > 0, "the parent's rect lies past its attach line: " + JSON.stringify(parent.box));
+    const result = PlacementEngine.solve(root.submenuOf(asked, parent, 0, {}));
+    verify(result.box.startJoined);
+    compare(result.box.start, parent.box.attachAt);
+  }
+
+  // Opened from an item below the parent's bar side, the box doesn't reach it: nothing joins (no join, no stretch drawn), though the end still reads the bar side
+  function test_submenu_below_the_bar_side() {
+    const input = Fixtures.submenuRightSolve();
+    const parent = input.request.parent.box;
+    const asked = Object.assign({}, input, {
+      "request": Object.assign({}, input.request, {
+        "anchor": {
+          "kind": "start",
+          "at": parent.y + 100,
+          "barId": ""
+        }
+      })
+    });
+    const result = PlacementEngine.solve(asked);
+    verify(!result.box.startJoined, "the box is clear of the bar side");
+    compare(result.join, null);
+    compare(result.parentStretch.joined, false);
+    compare(result.ends.start.outcome, "join");
+    const drawn = PlacementEngine.drawn({
+      "result": result,
+      "motion": {
+        "progress": 1,
+        "parent": {
+          "progress": 1
+        },
+        "gliding": {}
+      },
+      "state": Fixtures.submenuRightDrawn().state
+    });
+    compare(drawn.stretch, []);
+  }
+
+  // `room` is the room beside the parent on the preferred side, the same whatever the content: PL-46's content runs past it and the box opens on the other side, the room stays the right one's
+  function test_submenu_room_beside_the_preferred_side() {
+    const input = Fixtures.submenuRightSolve();
+    const deep = Object.assign({}, input, {
+      "request": Object.assign({}, input.request, {
+        "content": {
+          "length": 120,
+          "depth": 1130
+        }
+      })
+    });
+    const result = PlacementEngine.solve(deep);
+    const bare = PlacementEngine.solve(Object.assign({}, deep, {
+      "request": Object.assign({}, deep.request, {
+        "content": null
+      })
+    }));
+    compare(result.side, "left");
+    compare(result.room, bare.room);
+    const edges = input.model.edges;
+    const parent = input.request.parent.box;
+    compare(result.room.across, input.env.screen.width - edges.right.reserved - edges.right.menuZone - parent.x - parent.width);
+  }
+
+  // A nested submenu's fixture: its parent's submenu opens right, joined at its start, its box centre past 0.55 of the x span; its right has room for 200 deep and not for 1000, its left for 1000; its child, 120 long beside the parent's top, starts at 118, flush with the parent's end, read as a side-edge parent: the parent is joined at its start only, so the child's start is not free and its end is; 90 where neither is (the unknown-edge branch)
+  function test_nested_submenu_fixture() {
+    const input = Fixtures.nestedSubmenuSolve();
+    const parent = input.request.parent;
+    const edges = input.model.edges;
+    const start = edges.left.reserved + edges.left.menuZone;
+    const end = input.env.screen.width - edges.right.reserved - edges.right.menuZone;
+    compare(parent.side, "right");
+    verify(parent.box.startJoined);
+    verify(!parent.box.endJoined);
+    verify(parent.box.x + parent.box.width / 2 > start + 0.55 * (end - start));
+    verify(parent.box.x + parent.box.width + 200 <= end);
+    verify(parent.box.x + parent.box.width + 1000 > end);
+    verify(parent.box.x - 1000 >= start);
+    compare(PlacementEngine.solve(input).box.start, 118);
+  }
+
+  // A submenu's parent that is a submenu is read as a side-edge parent: on a chain whose first submenu opens right with its box centre below 0.55 of the x span (both preferences agree), the whole answer is the one for the same request under a parent on the left edge
+  function test_submenu_parent_is_a_side_edge_parent() {
+    const input = Fixtures.nestedSubmenuSolve();
+    const parent = input.request.parent;
+    const shifted = Object.assign({}, parent.box, {
+      "x": parent.box.x - 300
+    });
+    const asSubmenu = Object.assign({}, input, {
+      "request": Object.assign({}, input.request, {
+        "parent": Object.assign({}, parent, {
+          "box": shifted
+        })
+      })
+    });
+    const asSideEdge = Object.assign({}, input, {
+      "request": Object.assign({}, input.request, {
+        "parent": Object.assign({}, parent, {
+          "box": shifted,
+          "edgeName": "left",
+          "side": null
+        })
+      })
+    });
+    const answer = PlacementEngine.solve(asSubmenu);
+    compare(answer.side, "right");
+    compare(answer, PlacementEngine.solve(asSideEdge));
+  }
+
+  // Each level continues its parent's side: a third level opens right where it fits, left once its content is too deep there
+  function test_submenu_levels_continue() {
+    const input = Fixtures.nestedSubmenuSolve();
+    const second = PlacementEngine.solve(input);
+    const third = depth => Object.assign({}, input, {
+        "request": Object.assign({}, input.request, {
+          "content": {
+            "length": 120,
+            "depth": depth
+          },
+          "parent": {
+            "box": second.box,
+            "edgeName": "",
+            "ends": second.ends,
+            "attach": second.attach,
+            "side": second.side
+          }
+        })
+      });
+    compare(second.side, "right");
+    compare(PlacementEngine.solve(third(200)).side, "right");
+    compare(PlacementEngine.solve(third(1000)).side, "left");
   }
 }

@@ -21,6 +21,8 @@ Item {
   // A shortcut or a detail, after the label
   property string trailing: ""
   property bool chevron: false
+  // The chevron points left, and comes first: the row's submenu opens to the left
+  property bool openToLeft: false
   // A leading check in place of the icon
   property bool checked: false
   // The chosen one of a dropdown: accent container fill
@@ -67,6 +69,12 @@ Item {
     anchors.rightMargin: root._pad
     spacing: Widget.spacing
 
+    StyledIcon {
+      visible: root.chevron && root.openToLeft
+      text: "chevron_left"
+      tone: root.enabled ? "faint" : "disabled"
+    }
+
     Row {
       id: leadingSlot
 
@@ -111,7 +119,7 @@ Item {
     }
 
     StyledIcon {
-      visible: root.chevron
+      visible: root.chevron && !root.openToLeft
       text: "chevron_right"
       tone: root.enabled ? "faint" : "disabled"
     }

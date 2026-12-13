@@ -239,4 +239,34 @@ QtObject {
       "rule": "workAreaInsideWindowsLines"
     };
   }
+
+  // The scene over a fullscreen window: `{ model, env }` with every edge
+  // empty (no bars, zones, border or other programs' space), windows
+  // starting `env.islandGaps` in, built as PlacementEngine.model builds one
+  function bareSceneOf(model, env) {
+    const bareEnv = Object.assign({}, env, {
+      "border": false,
+      "gapsOut": env.islandGaps
+    });
+    const edges = root.sceneEdges({
+      "state": {
+        "bars": [],
+        "zones": [],
+        "reported": {},
+        "revealedById": {}
+      },
+      "env": bareEnv
+    });
+    return {
+      "model": {
+        "edges": edges,
+        "barsById": {},
+        "workArea": root.workAreaInsideWindowsLines(edges, env.screen),
+        "fullscreen": true,
+        "overlayOpen": model.overlayOpen,
+        "problems": []
+      },
+      "env": bareEnv
+    };
+  }
 }

@@ -7,7 +7,10 @@ import qs.components.methods.chrome
 // (contactsOf), the pill grown to carry it (pillStretchOf, rule
 // stretchCarriesFillets) and the part of the edge it covers (coverOf), from
 // solve's result, `motion` and where it is drawn. PlacementEngine.drawn's
-// producers. Calls EdgeAttach.joinOpening, EdgeAttach.progressStretch and
+// producers. A submenu's `motion` is `{ progress (its own), parent: { progress } }`:
+// its join is drawn once both are out, and its pill reach (the parent's pill
+// carried out to its wall, from `result.join`) from the moment it has a join.
+// Calls EdgeAttach.joinOpening, EdgeAttach.progressStretch and
 // ChromeEngine.opening.
 QtObject {
   id: root
@@ -29,7 +32,7 @@ QtObject {
       motion,
       state
     } = input;
-    if (motion.progress <= 0)
+    if (motion.progress <= 0 || (motion.parent && motion.parent.progress <= 0))
       return [];
     return ["start", "end"].map(side => root._contactOf(result.ends[side], side === "start", state)).filter(contact => contact !== null);
   }
@@ -69,12 +72,34 @@ QtObject {
   // The pill the box stands on, grown `motion.progress` of the way out to
   // carry its fillets (progressStretch): `[{ barId, pillId, start, end,
   // rule }]` in px from the pill's rest start, whole px (the pill-space stretch);
-  // empty with no pill or no stretch
+  // empty with no pill or no stretch. A submenu's (`result.join.stretch` set) is
+  // its parent's pill grown out toward its outer wall: the tip lies
+  // `1 - motion.progress` of the way from the attach line to the wall short
+  // of where the join rests (`join.at`), never inside the parent's own extent
+  // (`join.own`), which it is at progress 0; the pill is `join.pill`
   function pillStretchOf(input) {
     const {
       result,
       motion
     } = input;
+    const join = result.join;
+    if (join?.stretch) {
+      const toLeft = result.side === "left";
+      const slide = (1 - motion.progress) * (result.box.far - result.box.attachAt);
+      const tip = toLeft ? join.at + slide : join.at - slide;
+      const own = toLeft ? join.own.start : join.own.end;
+      let reach = own;
+      if (motion.progress > 0)
+        reach = toLeft ? Math.min(own, tip) : Math.max(own, tip);
+      return [Object.assign({
+          "barId": result.attach.barId,
+          "pillId": join.pill.id
+        }, root.stretchCarriesFillets(join.pill, Object.assign({}, join.stretch, toLeft ? {
+          "start": reach
+        } : {
+          "end": reach
+        })))];
+    }
     const rest = result.box?.pill;
     const grown = rest ? EdgeAttach.progressStretch(rest, result.box.stretch, motion.progress) : null;
     return grown ? [Object.assign({

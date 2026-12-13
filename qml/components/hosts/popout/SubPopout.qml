@@ -4,7 +4,6 @@ import Quickshell
 import qs.config
 import qs.services.ui
 import qs.components.methods
-import qs.components.methods.placement
 import qs.components.methods.chrome
 import qs.components.hosts.chrome
 import qs.components.reusable
@@ -15,18 +14,23 @@ import qs.components.reusable
 // content/<name>.qml as a bar popout does (the tray's submenus:
 // "parts/TraySubmenu"). A PopoutAnchor inside a submenu opens its content
 // in this same one, in place: there's no second level.
-// Attaches to the side of the parent popout's box (right, or left when
-// openToLeft) with the same AttachedSurface shape as bar/edge popouts,
+// Attaches to the side of the parent popout's box its placement answers
+// (`placement.side`: by where the parent sits on the screen, the other side
+// where that one has no room) with the same
+// AttachedSurface shape as bar/edge popouts,
 // level with the item that opened it and slid out of the parent. Another
 // submenu of the same popout switches in place (SwitchStill).
-// Along the parent's side it's placed as a bar popout is along a pill
-// (SurfaceContext.submenuPlace): a side whose fillet has no room before an
-// end of the parent's side runs flush to it where that end is free (the parent
-// squaring its corner there), or joins the stroke the parent grows from
-// at its bar side (a solid bar's, a pill's, the border's), as a popout
-// joins the perpendicular border; a submenu longer than the side
-// stretches the parent (parentStretch, which the parent's BarPopouts
-// draws, a joined submenu's outer fillet on its pill included).
+// It's a child of its parent's answer, placed by its own EdgePlacement
+// (`placement`: the side it opens on, its place along the parent's side, how
+// it meets the parent's bar side, what it asks of the parent's box, its
+// claim's footprint): a side whose fillet has no room before an end of the
+// parent's side runs flush to it where that end is free (the parent squaring
+// its corner there), or joins the stroke the parent grows from at its bar side
+// (a solid bar's, a pill's, the border's), as a popout joins the
+// perpendicular border; a submenu longer than the side stretches the parent
+// (`placement.parentStretch`, which the parent's SubmenuHost reads and its
+// host draws, a joined submenu's pill reach on its bar included). The answer
+// is in screen px; this maps it into the parent's window by the parent's box.
 // It's the parent's in PopoutManager (kind "submenu", ranked as its
 // parent), closes with it, and closing with the pointer off the parent
 // (it left, or an entry was picked) takes the parent with it at once.
@@ -50,38 +54,36 @@ Item {
   id: outer
 
   required property ShellScreen screen
-  required property bool openToLeft
   // The parent popout (BarPopouts, EdgePopout): its claim, open state and
   // dismissal
   required property var host
-  // Its SubmenuHost: what we meet on its side (`side`, a SubmenuSide: the
-  // ends we may run flush to or join at its bar side, and where that
-  // stroke lies), its box at rest (attachBox), where its window is on
-  // screen (popupScreenOrigin); it draws parentStretch and the holes we
-  // leave in its strokes (submenuHole, submenuJoinSpan)
+  // Its SubmenuHost: its box at rest (attachBox), where its window is on
+  // screen (popupScreenOrigin), its placement (`geometry`); it draws our
+  // parentStretch and the holes we leave in its strokes (submenuHole,
+  // submenuJoinSpan)
   required property var slot
   // What the host draws its content at, which this draws its own at
   // (SubmenuHost.zoom; 1 for a host that doesn't zoom)
   readonly property real zoom: outer.slot?.zoom ?? 1
 
-  // What the parent draws for us while we show: how far its box reaches
-  // past its top and bottom, whether it squares its corner there, and,
-  // joined to its bar side, where along the bar (x in its window) our
-  // outer wall rests: the parent's placement decides from it how we meet
-  // the stroke there (SurfaceContext.submenuJoin, the slot's `join`)
-  readonly property var parentStretch: {
-    if (!root.occupied || !(root.contentReady || still.switching))
-      return null;
-    const stretch = root.place.stretch;
-    const joined = root.place.startJoined || root.place.endJoined;
-    return {
-      "top": stretch ? Math.max(0, root.attachRect.y - stretch.start) : 0,
-      "bottom": stretch ? Math.max(0, stretch.end - root.attachEnd) : 0,
-      "squareTop": stretch?.startSquare ?? false,
-      "squareBottom": stretch?.endSquare ?? false,
-      "joined": joined,
-      "wall": joined ? root.outerWall : null
-    };
+  // Its placement: a child request of its parent's, along the parent's side in
+  // screen px (the parent's box top plus where its item is, less the content's
+  // inset), with its content only while it shows
+  readonly property EdgePlacement placement: EdgePlacement {
+    screen: outer.screen
+    surfaceKind: "submenu"
+    parentPlacement: outer.slot.geometry
+    edge: outer.slot.geometry.edge
+    alongStart: 0
+    owner: outer.slot.geometry.owner + "/submenu"
+    inOverlayLayer: outer.host?.inOverlayLayer ?? true
+    showing: root.occupied && (root.contentReady || still.switching)
+    aligned: (outer.slot.geometry.asParent?.box?.y ?? 0) + root._anchorOffset - surface.contentInset
+    contentLength: root.boxLength
+    contentDepth: root.targetBoxWidth
+    // How far out it is drawn: the slide's remaining travel from the attach
+    // line to the outer wall, which the pill reach under it follows
+    progress: surface.boxStart + root.targetBoxWidth > 0 ? Math.max(0, 1 - surface.slid / (surface.boxStart + root.targetBoxWidth)) : 0
   }
 
   PopoutWrapperBase {
@@ -140,55 +142,29 @@ Item {
     readonly property real attachEnd: root.attachRect.y + root.attachRect.height
 
     readonly property real boxLength: submenuPopup.drawnHeight + surface.contentInset * 2
-    // The screen's room up and down (y in the parent's window): inside
-    // what's reserved at its top and bottom. A box longer than the side
-    // stays within it, and content (MenuSubmenu) scrolls past
-    // maxContentHeight
-    readonly property real _placedY: outer.slot?.popupScreenPlaced?.y ?? 0
-    // Its screen while connected. Unplugged, the host goes a tick later
-    // (Variants deletes it late), its ShellScreen dangling meanwhile: the
-    // layers rearranged in that tick (LayerManager, popupScreenPlaced)
-    // re-evaluated these on it, `attempted to use dangling screen object`
-    readonly property ShellScreen _screen: General.outputs.includes(outer.screen) ? outer.screen : null
-    readonly property real screenFrom: ScreenEdgeManager.reservedWithMenusOn(root._screen, ScreenEdge.Top) - root._placedY
-    readonly property real screenTo: (root._screen?.height ?? 0) - ScreenEdgeManager.reservedWithMenusOn(root._screen, ScreenEdge.Bottom) - root._placedY
-    // The most height its content takes, in its own px: it's drawn at the
-    // host's zoom
-    readonly property real maxContentHeight: Math.max(Widget.height, root.screenTo - root.screenFrom - surface.contentInset * 2) / outer.zoom
-    // Along the parent's side (y in its window), placed as a bar popout is
-    // along a pill (SurfaceContext.submenuPlace)
-    readonly property var place: SurfaceContext.submenuPlace({
-      "attach": {
-        "start": root.attachRect.y,
-        "length": root.attachRect.height
-      },
-      "wanted": root.attachRect.y + root._anchorOffset - surface.contentInset,
-      "length": root.boxLength,
-      "joinTop": outer.slot?.side?.joinTop ?? false,
-      "joinBottom": outer.slot?.side?.joinBottom ?? false,
-      "joinLine": outer.slot?.side?.attachLine ?? 0,
-      "freeTop": outer.slot?.side?.freeTop ?? false,
-      "freeBottom": outer.slot?.side?.freeBottom ?? false,
-      "growsUp": outer.slot?.side?.growsUp ?? false,
-      "screenFrom": root.screenFrom,
-      "screenTo": root.screenTo,
-      "gap": root.connectorGap,
-      "stroke": Appearance.borderWidth,
-      "radius": Appearance.borderRadius
-    })
+    // The most height its content takes, in its own px (it's drawn at the
+    // host's zoom): the screen's room up and down inside what's reserved at its
+    // top and bottom. A box longer than the side stays within it, and content
+    // (MenuSubmenu) scrolls past maxContentHeight
+    readonly property real maxContentHeight: Math.max(Widget.height, outer.placement.room.along - surface.contentInset * 2) / outer.zoom
+    // Along the parent's side (y in its window): its placement's answer
+    // (screen px) moved by where the parent's box at rest lies in the window
+    // against where the answer has it
+    readonly property var place: {
+      const along = root.attachRect.y - (outer.placement.parentPlacement?.asParent?.box?.y ?? 0);
+      const placed = outer.placement.place;
+      return Object.assign({}, placed, {
+        "start": placed.start + along,
+        "end": placed.end + along,
+        "contentStart": placed.contentStart + along,
+        "surfaceStart": placed.surfaceStart + along
+      });
+    }
 
     // The box at its content's size (grown to a flush end) and placed, and
     // as drawn: animated to them once it shows (not on opening), and held
     // as it was while a switch waits for its entries
     readonly property real targetBoxWidth: submenuPopup.drawnWidth + surface.contentInset * 2
-    // The box's outer wall (outer edge of its stroke), x in the parent's
-    // window: our attach edge lies a stroke inside the parent's side
-    readonly property real outerWall: outer.openToLeft ? root.attachRect.x + Appearance.borderWidth - surface.boxStart - root.targetBoxWidth : root.attachRect.x + root.attachRect.width - Appearance.borderWidth + surface.boxStart + root.targetBoxWidth
-    // Joined, whether our outer fillet curves into the stroke we join (a
-    // pill or island running on past it, carried on past the fillet
-    // where one shows past our wall at all); else our wall runs straight
-    // up into it, stretched to meet it (SurfaceContext.submenuJoin)
-    readonly property bool joinFillets: outer.slot?.join?.fillet ?? false
     readonly property real targetBoxHeight: root.place.end - root.place.start
     property real shownBoxWidth: still.holding ? still.held.width : root.targetBoxWidth
     property real shownBoxHeight: still.holding ? still.held.height : root.targetBoxHeight
@@ -211,12 +187,13 @@ Item {
     }
 
     // The widest surface since it opened, and the furthest it reached past
-    // either end of the parent's side, which the window keeps room for
+    // either end of the parent's side, which the window keeps room for (not the
+    // zeros a submenu with no box answers, EdgePlacement.place)
     property real _peakWidth: 0
     property real _peakFrom: 0
     property real _peakTo: 0
     function _notePeak() {
-      if (!root.occupied || !root.contentReady)
+      if (!root.occupied || !root.contentReady || !outer.placement.box)
         return;
       root._peakWidth = Math.max(root._peakWidth, submenuPopup.surfaceWidth);
       root._peakFrom = Math.min(root._peakFrom, submenuPopup.surfaceFrom);
@@ -267,9 +244,9 @@ Item {
       // None past the bar side we may join, so it doesn't fall over the
       // bar (as the parent's slide clips its own there)
       // (but the parent's backfill row, which a joined surface covers)
-      readonly property real joinBackfill: outer.slot?.side?.backfill ?? 0
-      readonly property real roomTop: outer.slot?.side?.joinTop ? joinBackfill : shadowRoom
-      readonly property real roomBottom: outer.slot?.side?.joinBottom ? joinBackfill : shadowRoom
+      readonly property real joinBackfill: outer.slot?.popupSurface?.backfill ?? 0
+      readonly property real roomTop: outer.placement.result.ends.start.outcome === "join" ? joinBackfill : shadowRoom
+      readonly property real roomBottom: outer.placement.result.ends.end.outcome === "join" ? joinBackfill : shadowRoom
 
       // Resizing or moving a popup while it shows is a round trip to the
       // compositor, so the window doesn't follow the surface: it spans
@@ -390,7 +367,9 @@ Item {
         // At the parent's bar side, on the stroke it grows from
         startJoined: root.place.startJoined
         endJoined: root.place.endJoined
-        straightJoins: (outer.slot?.side?.straight ?? false) || !root.joinFillets
+        // At its bar side the engine's ends say whether the join runs
+        // straight (fillet 0, SubmenuPlace)
+        straightJoins: outer.placement.startFillet === 0 || outer.placement.endFillet === 0
         // The parent's side stroke leaves an anti-aliased fringe on its
         // inner side: cover it (see AttachedSurface.backfill)
         backfill: 1
@@ -449,7 +428,7 @@ Item {
       occupied: root.occupied
       closing: root.isClosing
       wanted: root.isOpen && submenuPopup.visible
-      footprint: PopoutGeometry.offset(surface.footprint, Qt.point((outer.slot?.popupScreenPlaced?.x ?? 0) + surface.inParentX, (outer.slot?.popupScreenPlaced?.y ?? 0) + surface.inParentY))
+      footprint: outer.placement.footprint ?? []
       onEvicted: root.closePopout()
       onRefused: root.closePopout()
     }
@@ -481,10 +460,6 @@ Item {
   onScreenChanged: SurfaceManager.registerGrabPartner(submenuPopup, outer.screen?.name)
   Component.onDestruction: SurfaceManager.unregisterGrabPartner(submenuPopup)
 
-  // How much of it is still behind its parent's side as it slides
-  // (AttachedSurface.slid): the pill reach under a joined one follows it
-  readonly property real hidden: surface.slid
-
   // What PopoutAnchor and the parent use of the inner PopoutWrapperBase;
   // the content is handed that one itself (`wrapper`)
   readonly property alias occupied: root.occupied
@@ -492,6 +467,9 @@ Item {
   readonly property alias currentData: root.currentData
   readonly property alias hasPendingOpen: root.hasPendingOpen
   readonly property alias pendingOpenData: root.pendingOpenData
+  // The side its submenu opens to, for a Submenu row's arrow (as a
+  // wrapper's openToLeft): its host's
+  readonly property bool openToLeft: outer.slot?.openToLeft ?? false
   // The submenu already open for the same item (the pointer back on it)
   // stays as it is rather than being rebuilt
   function safeOpenPopout(anchor, data) {

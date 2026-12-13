@@ -14,14 +14,14 @@ QtObject {
 
   /**
    * The exclusion rule a surface's window follows off fullscreen, the one
-   * list of the surfaces whose window lies over the bars: a bar popout and a
-   * free menu ignore them, a dock is normal while it reserves, any other
-   * ignores them where the compositor reports what is reserved, else is
-   * normal. `input`: request, env
+   * list of the surfaces whose window lies over the bars: a bar popout, a
+   * free menu and a submenu ignore them, a dock is normal while it reserves,
+   * any other ignores them where the compositor reports what is reserved,
+   * else is normal. `input`: request, env
    */
   function exclusionRuleOf(input) {
     const surface = input.request.surface;
-    if (surface === "barPopout" || surface === "freeMenu")
+    if (surface === "barPopout" || surface === "freeMenu" || surface === "submenu")
       return "exclusionIgnoredOverBars";
     if (surface === "dock")
       return "exclusionNormalWhileReserving";
@@ -289,8 +289,8 @@ QtObject {
     const edge = ScreenEdge.fromName(name);
     const half = env.strokeWidth / 2;
     const fillets = root._filletsOf(input);
-    const startJoins = box.startJoined && !input.frame.startEnd.straight && !fillets.sharp && input.ends.start.fillet > 0;
-    const endJoins = box.endJoined && !input.frame.endEnd.straight && !fillets.sharp && input.ends.end.fillet > 0;
+    const startJoins = box.startJoined && !input.frame?.startEnd.straight && !fillets.sharp && input.ends.start.fillet > 0;
+    const endJoins = box.endJoined && !input.frame?.endEnd.straight && !fillets.sharp && input.ends.end.fillet > 0;
     const back = box.detached ? 0 : box.backfill;
     const slide = box.detached ? input.slideDistance : 0;
     const depth = request.content.depth;

@@ -4,19 +4,9 @@
       "paintRank:PaintOrder"
     ]
   },
-  "qml/components/hosts/chrome/PillStretch.qml": {
-    "facade-only": [
-      "_drawn:EdgeAttach"
-    ]
-  },
   "qml/components/hosts/popout/BarPopouts.qml": {
     "facade-only": [
       "_growth:EdgeAttach"
-    ]
-  },
-  "qml/components/hosts/popout/EdgePlacement.qml": {
-    "facade-only": [
-      "submenuJoin:SurfaceContext"
     ]
   },
   "qml/components/hosts/popout/EdgePopout.qml": {
@@ -31,13 +21,7 @@
   },
   "qml/components/hosts/popout/SubPopout.qml": {
     "facade-only": [
-      "SubPopout:PaintOrder",
-      "SubPopout:SurfaceContext"
-    ]
-  },
-  "qml/components/hosts/popout/SubmenuHost.qml": {
-    "apply": [
-      "SubmenuHost:onStretchChanged"
+      "SubPopout:PaintOrder"
     ]
   },
   "qml/components/methods/chrome/FrameOutline.qml": {
@@ -85,10 +69,7 @@
       "layout:ternary#2",
       "sides:lines",
       "sides:ternary",
-      "sides:ternary#2",
-      "submenuJoin:ternary",
-      "submenuPlace:ternary",
-      "submenuPlace:ternary#2"
+      "sides:ternary#2"
     ]
   },
   "qml/components/surfaces/bar/BarContainer.qml": {

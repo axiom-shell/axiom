@@ -2223,5 +2223,96 @@ var rows = [
         }
       }
     }
+  },
+  {
+    "id": "PL-46",
+    "why": "a submenu too wide for its preferred side takes the other when that has room (the right runs past the screen, the left fits)",
+    "call": "solve",
+    "fixture": "submenuRightSolve",
+    "with": {
+      "request": {
+        "content": {
+          "depth": 1130
+        }
+      }
+    },
+    "expect": {
+      "side": "left",
+      "rules": {
+        "side": "sideByRoom"
+      }
+    }
+  },
+  {
+    "id": "PL-55",
+    "why": "a submenu's join on its parent's bar is drawn once it is out and its parent is: its own progress draws its pill reach, its parent's (above 0) lets its join be drawn",
+    "call": "drawn",
+    "fixture": "submenuRightDrawn",
+    "expect": {
+      "contacts": {
+        "$count": 1
+      }
+    }
+  },
+  {
+    "id": "PL-100",
+    "why": "a submenu whose outer wall lies short of the next pill by more than the merge runs straight up into the stroke and squares the parent's pill stretch at the wall",
+    "call": "solve",
+    "fixture": "submenuRightSolve",
+    "expect": {
+      "join": {
+        "fillet": false,
+        "at": 1622,
+        "stretch": {
+          "endSquare": true
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-101",
+    "why": "a submenu of a submenu keeps going the way its parent opened (right) though its parent's box centre lies past 0.55 of the screen, which alone would send it left; it has no bar side to join",
+    "call": "solve",
+    "fixture": "nestedSubmenuSolve",
+    "expect": {
+      "side": "right",
+      "rules": {
+        "side": "sideByRoom"
+      },
+      "join": null
+    }
+  },
+  {
+    "id": "PL-102",
+    "why": "a submenu of a submenu switches to the other side only when its box has no room on its parent's side (1000 deep runs past the screen on the right and fits on the left)",
+    "call": "solve",
+    "fixture": "nestedSubmenuSolve",
+    "with": {
+      "request": {
+        "content": {
+          "depth": 1000
+        }
+      }
+    },
+    "expect": {
+      "side": "left",
+      "rules": {
+        "side": "sideByRoom"
+      }
+    }
+  },
+  {
+    "id": "PL-103",
+    "why": "a nested submenu meets no bar, so with its parent and itself both out (past 0) nothing of it is joined or stretched: only the missing bar side keeps its contacts and stretch empty, whatever it reads of its parent",
+    "call": "drawn",
+    "fixture": "nestedSubmenuDrawn",
+    "expect": {
+      "contacts": {
+        "$count": 0
+      },
+      "stretch": {
+        "$count": 0
+      }
+    }
   }
 ];

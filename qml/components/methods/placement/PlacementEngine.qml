@@ -8,7 +8,8 @@ import QtQuick
 // and dock zones, what the compositor reported, the bars slid in, fullscreen,
 // the overlay) and `env` (the screen, border, margin, gaps and what the
 // compositor supports). `solve` takes one surface's `request` over that scene
-// (a free menu's with its opener, cursor and spot), `drawn` its `solve` result,
+// (a free menu's with its opener, cursor and spot, a submenu's with `parent`,
+// its parent's answer), `drawn` its `solve` result,
 // `motion` and where it is drawn (`state`), `attachedAt` the edge a spot picker
 // shows, the spot (0-1 from the top left) and whether the surface floats.
 //
@@ -21,7 +22,9 @@ import QtQuick
 // each), its `room`, and with content its box (`box`), `outline`, `reach`,
 // `window`, `footprint`, a toast's `slots`, `slideEdge` and `slideDistance`;
 // over a fullscreen window an edge popout, edge menu, free menu, OSD,
-// launcher or toast is placed bare. `drawn` answers it per frame (`contacts`,
+// launcher or toast is placed bare; a submenu stands beside its parent's box:
+// its `side` by room, its `join` on the parent's bar and the `parentStretch` it
+// asks (SubmenuPlace). `drawn` answers it per frame (`contacts`,
 // `stretch`, `cover`; SurfaceDrawn); `attachedAt` and `overBarsOf` are extras.
 //
 // Invariants: windows start past the bars, the menu and dock zones and what
@@ -32,7 +35,7 @@ import QtQuick
 //
 // Known gaps: owners read the scene through `sceneOn`, hosts the answer
 // through `EdgePlacement`; engines-baseline.json lists the files still
-// calling placement files directly (SubPopout and ToastStack also read
+// calling placement files directly (ToastStack also reads
 // ScreenEdgeManager's gap queries, so `SurfaceRest.autoGaps` twins its own).
 // `prev` and the fullscreen latch stay the hosts' (`solve` reads neither); a
 // toast's gap and slide override and an end-anchored side box beside another
@@ -49,14 +52,7 @@ QtObject {
           "edges.*.stack": "EdgeBands.stacksOn",
           "edges.*.bands": "EdgeBands.sceneEdges",
           "edges.*.bands.*.face": "EdgeBands.faceOf",
-          "edges.*.reserved": "EdgeBands.stackEdgeOf",
-          "edges.*.frame": "EdgeBands.stackEdgeOf",
-          "edges.*.corner": "EdgeBands.stackEdgeOf",
-          "edges.*.borderStrip": "EdgeBands.stackEdgeOf",
-          "edges.*.solidZone": "EdgeBands.stackEdgeOf",
-          "edges.*.insideTaken": "EdgeBands.stackEdgeOf",
-          "edges.*.innerBarId": "EdgeBands.stackEdgeOf",
-          "edges.*.facingBarId": "EdgeBands.stackEdgeOf",
+          "edges.*": "EdgeBands.stackEdgeOf",
           "edges.*.menuZone": "EdgeBands.sceneEdges",
           "edges.*.frameLine": "EdgeBands.sceneEdges",
           "edges.*.cornerLine": "EdgeBands.sceneEdges",
@@ -87,6 +83,9 @@ QtObject {
           "slots": "ToastMotion.toastSlotsOf",
           "slideEdge": "SurfaceRest.slideEdgeOf",
           "slideDistance": "SurfaceContext.slideDistanceOf",
+          "side": "SubmenuPlace.sideByRoom",
+          "join": "SubmenuPlace.joinOf",
+          "parentStretch": "SubmenuPlace.parentStretchOf",
           "rules": "SurfaceRest.surfaceRestOf",
           "frameLine": "SurfaceContext.boxParamsOf",
           "frame": "SurfaceContext.surfaceFrameOf",

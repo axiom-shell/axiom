@@ -4,8 +4,8 @@ import qs.components.methods
 
 // One surface at rest on a screen's scene (pure): PlacementEngine.solve's
 // stage file. `surfaceRestOf` answers `{ attach, ends, room, box, outline,
-// reach, window, footprint, slots, slideEdge, slideDistance, rules,
-// problems, frameLine, frame, screen }`.
+// reach, window, footprint, slots, slideEdge, slideDistance, side, join,
+// parentStretch, rules, problems, frameLine, frame, screen }`.
 // `request` is `{ id, surface, screenName, edgeName, anchor: { kind, at, barId,
 // x, y }, content, rest, follow, detached, slides, origin, opener, cursor, spot }`;
 // `anchor.kind` names which point of the box lies at `anchor.at`, screen px
@@ -25,7 +25,7 @@ import qs.components.methods
 // `{ anchors, margins, size, exclusion, rule }` (whole px), `footprint` what it
 // covers (rects on the screen; `problems` holds `originEstimated` where the
 // layer's origin isn't known), `slots` a toast's slot `{ [id]: rect }` in
-// popouts' area (its box), `rules` `{ box, ends, slide }` the rule that decided
+// popouts' area (its box), `rules` `{ box, ends, side, slide }` the rule that decided
 // its box (`anchorWithinRoom` where the room its content reaches at its anchor
 // capped it), what its ends met over a fullscreen window
 // (`edgesBareOverFullscreen`) and how it slides, `frameLine` the line across it
@@ -40,6 +40,10 @@ import qs.components.methods
 // joins, length, ends and frame at that length (boxEndsOf), box (a toast's:
 // insets, slots), slideEdge, slideDistance, outline, reach, window,
 // footprint (the producers: SurfaceContext, SurfaceRects, ToastMotion).
+// A submenu (`request.parent`, its parent's answer) runs SubmenuPlace's
+// stages instead: its `side` (left or right of its parent, `rules.side`), its
+// `join` on the parent's bar side and the `parentStretch` it asks of the
+// parent's box are answered, null for every other surface; it has no window.
 // Named from PlacementEngine only.
 QtObject {
   id: root
@@ -50,7 +54,7 @@ QtObject {
     const s = Object.assign({}, input, {
       "tuning": tuning,
       "bare": bare
-    }, bare ? root._bareSceneOf(input.model, input.env) : null);
+    }, bare ? EdgeBands.bareSceneOf(input.model, input.env) : null);
     if (bare)
       s.request = Object.assign({}, s.request, {
         "detached": s.request.detached ?? {
@@ -59,13 +63,15 @@ QtObject {
       });
     if (s.request.surface === "freeMenu")
       root._freeStagesOf(s);
+    else if (s.request.surface === "submenu")
+      SubmenuPlace.submenuStagesOf(s);
     else
       root._edgeStagesOf(s);
     s.slideEdge = root.slideEdgeOf(s);
     s.slideDistance = root._slideDistanceOf(s);
     s.outline = root.outlineOf(s);
     s.reach = root.surfaceReachOf(s);
-    s.window = s.box ? SurfaceRects.surfaceWindowOf(s) : null;
+    s.window = s.box && s.request.surface !== "submenu" ? SurfaceRects.surfaceWindowOf(s) : null;
     s.footprint = s.box ? SurfaceRects.footprintOf(s) : null;
     return root._restResultOf(s);
   }
@@ -150,12 +156,12 @@ QtObject {
       room,
       box
     } = s;
-    let boxRule = null;
+    let boxRule = s.boxRule ?? null;
     if (box && request.surface === "freeMenu")
       boxRule = model.workArea.rule;
     else if (box && request.surface === "toast")
       boxRule = s.slots[request.id].rule;
-    else if (box)
+    else if (box && !boxRule)
       boxRule = s.length < request.content.length ? "anchorWithinRoom" : "ownZoneExcluded";
     return {
       "attach": Object.assign({}, s.attach, {
@@ -171,9 +177,13 @@ QtObject {
       "slots": s.slots ?? null,
       "slideEdge": s.slideEdge,
       "slideDistance": s.slideDistance ?? null,
+      "side": s.side ?? null,
+      "join": s.join ?? null,
+      "parentStretch": s.parentStretch ?? null,
       "rules": {
         "box": boxRule,
         "ends": s.bare ? "edgesBareOverFullscreen" : null,
+        "side": s.side ? "sideByRoom" : null,
         "slide": s.attach.rule
       },
       "problems": s.footprint?.problems ?? [],
@@ -193,36 +203,6 @@ QtObject {
   // `input`: request, model
   function edgesBareOverFullscreen(input) {
     return !!input.model.fullscreen && ["edgePopout", "edgeMenu", "freeMenu", "osd", "launcher", "toast"].includes(input.request.surface);
-  }
-
-  // The scene over a fullscreen window: `{ model, env }` with every edge
-  // empty (no bars, zones, border or other programs' space), windows
-  // starting `env.islandGaps` in, built as PlacementEngine.model builds one
-  function _bareSceneOf(model, env) {
-    const bareEnv = Object.assign({}, env, {
-      "border": false,
-      "gapsOut": env.islandGaps
-    });
-    const edges = EdgeBands.sceneEdges({
-      "state": {
-        "bars": [],
-        "zones": [],
-        "reported": {},
-        "revealedById": {}
-      },
-      "env": bareEnv
-    });
-    return {
-      "model": {
-        "edges": edges,
-        "barsById": {},
-        "workArea": EdgeBands.workAreaInsideWindowsLines(edges, env.screen),
-        "fullscreen": true,
-        "overlayOpen": model.overlayOpen,
-        "problems": []
-      },
-      "env": bareEnv
-    };
   }
 
   // A free menu's ends: both free, bare over a fullscreen window, else
