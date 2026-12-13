@@ -18,30 +18,6 @@
     ],
     "reason": "the Bars reader's cell and run colours and box items call the bar's paint kit until a step moves them to the kit's own items"
   },
-  "ToastStack.reservedWithMenusOn": {
-    "rules": [
-      "alone"
-    ],
-    "reason": "the toast stack's one placement request replaces its own reads of the scene's lines"
-  },
-  "ToastStack.autoGaps": {
-    "rules": [
-      "alone"
-    ],
-    "reason": "the toast stack's one placement request replaces its own reads of the scene's lines"
-  },
-  "ToastStack.detachedInset": {
-    "rules": [
-      "alone"
-    ],
-    "reason": "the toast stack's one placement request replaces its own reads of the scene's lines"
-  },
-  "ToastStack.frameLineOn": {
-    "rules": [
-      "alone"
-    ],
-    "reason": "the toast stack's one placement request replaces its own reads of the scene's lines"
-  },
   "AttachedSurface.footprint": {
     "rules": [
       "alone"

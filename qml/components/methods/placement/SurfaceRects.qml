@@ -380,8 +380,8 @@ QtObject {
    * (the inner side of what's on the edge, px from it), screen `{ width,
    * height }`, attach `{ detached }`, rules `{ ends }` (over a fullscreen
    * window: "edgesBareOverFullscreen"), footprint (its resting box, rects on
-   * the screen); `docks`: each shown dock's footprint (rects on the screen),
-   * already filtered by the caller.
+   * the screen; `input.footprint` a set member's instead); `docks`: each shown
+   * dock's footprint (rects on the screen), already filtered by the caller.
    * In order: an attached box, or one over a fullscreen window, isn't split
    * (it grows from its bar or border; nothing lies under it). Its slide
    * path is each footprint rect stretched to the screen edge. The line is
@@ -403,7 +403,7 @@ QtObject {
     const line = Math.max(atFrame, atDock ?? -Infinity);
     if (line <= 0)
       return null;
-    const s = root._slideOf(result);
+    const s = root._slideOf(result, input.footprint ?? result.footprint);
     const L = s.vertical ? s.height : s.width;
     const D = s.vertical ? s.width : s.height;
     return {
@@ -438,8 +438,9 @@ QtObject {
     const {
       result
     } = input;
-    const s = root._slideOf(result);
-    return Math.min(result.frameLine, ...result.footprint.map(s.near));
+    const footprint = input.footprint ?? result.footprint;
+    const s = root._slideOf(result, footprint);
+    return Math.min(result.frameLine, ...footprint.map(s.near));
   }
 
   // The line from the docks: the farthest crossed dock's inner side, px from
@@ -449,16 +450,16 @@ QtObject {
       result,
       docks
     } = input;
-    const s = root._slideOf(result);
+    const s = root._slideOf(result, input.footprint ?? result.footprint);
     const crossed = docks.filter(footprint => PopoutGeometry.intersects(s.path, footprint));
     return crossed.length > 0 ? Math.max(...[].concat(...crossed.map(footprint => footprint.map(s.far)))) : null;
   }
 
-  // A sliding box's geometry from a solve answer's fields: the screen edge
-  // (ScreenEdge) and size, whether it slides along a column, `far`/`near` a
-  // rect's far and near side px from the screen edge, `path` each footprint
-  // rect stretched to the screen edge
-  function _slideOf(result) {
+  // A sliding box's geometry from a solve answer's fields and the `footprint`
+  // it splits: the screen edge (ScreenEdge) and size, whether it slides along
+  // a column, `far`/`near` a rect's far and near side px from the screen edge,
+  // `path` each footprint rect stretched to the screen edge
+  function _slideOf(result, footprint) {
     const edge = ScreenEdge.fromName(result.slideEdge.edgeName);
     const w = result.screen.width;
     const h = result.screen.height;
@@ -484,7 +485,7 @@ QtObject {
       "vertical": vertical,
       "far": far,
       "near": r => far(r) - (vertical ? r.width : r.height),
-      "path": result.footprint.map(r => ScreenEdge.rectFrom({
+      "path": footprint.map(r => ScreenEdge.rectFrom({
           "edge": edge,
           "width": w,
           "height": h,

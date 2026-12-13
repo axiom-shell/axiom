@@ -197,7 +197,7 @@ QtObject {
         "slide": s.attach.rule
       },
       "problems": s.footprint?.problems ?? [],
-      "frameLine": s.params?.frameLine ?? null,
+      "frameLine": request.surface === "toast" && s.slideEdge ? model.edges[s.slideEdge.edgeName].frameLine : s.params?.frameLine ?? null,
       "frame": s.frame ?? null,
       "screen": {
         "name": env.screen.name,

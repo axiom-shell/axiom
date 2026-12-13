@@ -1256,11 +1256,6 @@
       "_warp:_warp"
     ]
   },
-  "qml/components/surfaces/notifications/ToastStack.qml": {
-    "getter-pairs": [
-      "placeOf:placeOf"
-    ]
-  },
   "qml/components/surfaces/onboarding/StepBar.qml": {
     "spelling": [
       "quitCancelled:quitCancelled"
@@ -1394,7 +1389,6 @@
   },
   "qml/components/views/Layouts/GridCanvas.qml": {
     "getter-pairs": [
-      "GridCanvas:placeAt",
       "rectFor:rectFor"
     ],
     "short-params": [
@@ -1472,11 +1466,6 @@
   "qml/components/views/Settings/RemoveAxiomPanel.qml": {
     "short-params": [
       "questionText:q"
-    ]
-  },
-  "qml/components/views/Settings/ScreenSpotPicker.qml": {
-    "getter-pairs": [
-      "ScreenSpotPicker:placeAt"
     ]
   },
   "qml/components/views/Settings/SettingsContent.qml": {

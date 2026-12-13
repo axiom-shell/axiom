@@ -6,8 +6,6 @@ import Quickshell.Services.Notifications
 import qs.config
 import qs.services.system
 import qs.services.ui
-import qs.components.methods
-import qs.components.methods.placement
 import qs.components.reusable
 import qs.components.content.parts.notifications
 
@@ -15,7 +13,7 @@ import qs.components.content.parts.notifications
 // or a row of the stack's one box (attached). It times out, pauses while
 // hovered or replied to, swipes away sideways, and runs the
 // notification's actions. It slides in from the stack's slide edge and
-// leaves as ToastMotion.leave says (the stack removes it once `gone`).
+// leaves as its slot says (the stack removes it once `gone`).
 Item {
   id: root
 
@@ -25,13 +23,12 @@ Item {
   property string uid: ""
   // A card of its own, else a row of the attached box
   property bool card: true
-  // The ScreenEdge it slides in from and out to, and how it moves:
-  // "slide" | "fade" | "none"
-  property int slideEdge: ScreenEdge.Top
+  // How it moves: "slide" | "fade" | "none"
   property string motionStyle: "slide"
-  // How far it slides to be out of sight (past its window's edge), and the
-  // shift it leaves by (ToastMotion.leave, set as it starts leaving)
-  property real hiddenDistance: 0
+  // The shift ({ x, y }) that hides it, out of sight past its window's edge
+  // (its slot's `hidden`), and the one it leaves by (the slot's `leave`, set
+  // as it starts leaving)
+  property point hiddenShift: Qt.point(0, 0)
   property real swipeThreshold: 150
   // The stack can't show (a popout over it, or not yet placed among
   // them): it waits out of sight, its timer paused, and comes in once it
@@ -57,7 +54,7 @@ Item {
   // Leaving: sliding or fading out (the stack keeps it in place meanwhile)
   readonly property bool leaving: leave.running || root.gone
   property bool gone: false
-  // Drawn under the toasts nearer the edge as it leaves (ToastMotion.leave)
+  // Drawn under the toasts nearer the edge as it leaves (its slot's `leave`)
   property bool tucked: false
 
   // Out of sight: the stack lets it go
@@ -95,13 +92,13 @@ Item {
   z: root.tucked ? -1 : 0
   opacity: 0
 
-  // Hides it (the notification stays in the history), as it leaves
-  // `index` in the stack (0: the one at its edge)
-  function dismiss(index) {
+  // Hides it (the notification stays in the history), as its member `slot`
+  // says it leaves
+  function dismiss(slot) {
     if (root.leaving)
       return;
     snapBack.stop();
-    const out = ToastMotion.leave(index ?? 0, root.slideEdge, root.height, root.hiddenDistance);
+    const out = slot.leave;
     root.tucked = out.tuck && swipe.x === 0;
     if (swipe.x !== 0) {
       // A swipe carries on the way it went, not to the slide edge
@@ -132,7 +129,7 @@ Item {
 
   // The shift ({ x, y }) it starts from, hidden past its slide edge
   function _hidden() {
-    return root.motionStyle === "slide" ? ToastMotion.hiddenShift(root.slideEdge, root.hiddenDistance) : Qt.point(0, 0);
+    return root.motionStyle === "slide" ? root.hiddenShift : Qt.point(0, 0);
   }
 
   Component.onCompleted: {

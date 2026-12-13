@@ -35,10 +35,9 @@ import QtQuick
 //
 // Known gaps: owners read the scene through `sceneOn`, hosts the answer through
 // `EdgePlacement`; engines-baseline.json lists the files still calling
-// placement files directly (ToastStack also reads ScreenEdgeManager's gap
-// queries, so `SurfaceRest.autoGaps` twins its own). `prev` and the fullscreen
-// latch stay the hosts' (`solve` reads neither); an end-anchored side box
-// beside another program's bar (off the screen) is not solved yet.
+// placement files directly. `prev` and the fullscreen latch stay the hosts'
+// (`solve` reads neither); an end-anchored side box beside another program's
+// bar (off the screen) is not solved yet.
 QtObject {
   id: root
 
@@ -110,7 +109,7 @@ QtObject {
         "extra": true
       },
       "overBarsOf": {
-        "in": ["result", "docks"],
+        "in": ["result", "docks", "footprint"],
         "out": {
           "": "SurfaceRects.overBarsSplitOf"
         },
@@ -183,7 +182,8 @@ QtObject {
   function overBarsOf(input) {
     const {
       result,
-      docks
+      docks,
+      footprint
     } = input;
     return SurfaceRects.overBarsSplitOf(input);
   }
