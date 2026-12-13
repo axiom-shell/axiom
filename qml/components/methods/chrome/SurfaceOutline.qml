@@ -227,20 +227,6 @@ QtObject {
     });
   }
 
-  // The content box at rest, in the item's coordinates
-  function boxRect(s, m, w, h) {
-    return ScreenEdge.rectFrom({
-      "edge": s.edge,
-      "width": w,
-      "height": h,
-      "back": m.back,
-      "start": m.startMargin,
-      "near": m.boxStart,
-      "length": s.boxAlong,
-      "depth": s.boxDepth
-    });
-  }
-
   // A path-building context: SVG pieces from edge-local points. The sweep
   // flag is for the arc as drawn on the Top edge (y down); reflections
   // (bottom, left) flip it.

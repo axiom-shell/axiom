@@ -237,13 +237,13 @@ TestCase {
 
   function test_growth_recorded_data() {
     return [
-      // recorded at a5299734 (EdgeAttach.growth as BarPopouts._growth feeds it, EdgePlacement.lo/hi, fed the logged scene of pillTopLeft), spec-7 A9
+      // recorded at a5299734 (EdgeAttach's growth as BarPopouts' growth fed it, EdgePlacement.lo/hi, fed the logged scene of pillTopLeft)
       // from case 3.3: content growing to 500 on the pill l1
       {
         "tag": "left bar, on the pill",
         "literal": JSON.parse('{"input":{"vertical":true,"bottom":false,"anchorStart":500,"anchorLength":80,"openLength":194,"maxLength":534,"lo":78,"hi":1361},"startLimit":91,"endLimit":1374,"alongStart":13,"growth":{"direction":"down","pinned":443},"pinnedOnScreen":456}')
       },
-      // recorded at a5299734 (EdgeAttach.growth as BarPopouts._growth feeds it, EdgePlacement.lo/hi, fed the logged scene of pillTopLeft), spec-7 A9
+      // recorded at a5299734 (EdgeAttach's growth as BarPopouts' growth fed it, EdgePlacement.lo/hi, fed the logged scene of pillTopLeft)
       // from case 3.4: the anchor off the pill, low on the bar
       {
         "tag": "left bar, between pills",

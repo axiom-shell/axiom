@@ -173,7 +173,8 @@ QtObject {
    * toast's and a free menu's spans the screen. Margins are from the screen
    * edge, less the compositor's zone there (_exclusiveOn) where the window
    * obeys it; rounded down, the size up, so the window covers the box.
-   * `input`: request, model, env, frame, box, slideDistance, dockZone, bare, insets (a toast's), slideEdge
+   * `input`: request, model, env, frame, box, slideDistance, dockZone, bare,
+   * insets (a toast's), slideEdge
    */
   function surfaceWindowOf(input) {
     const rule = input.bare ? "edgesBareOverFullscreen" : root.exclusionRuleOf(input);
@@ -225,12 +226,7 @@ QtObject {
   // A toast's spans its slot area, its slide edge's margin on the screen edge
   // (past what other programs reserve) while detached. `input`: as surfaceWindowOf
   function _windowMarginsOf(input) {
-    const {
-      request,
-      model,
-      frame,
-      box
-    } = input;
+    const request = input.request, model = input.model, frame = input.frame, box = input.box;
     const sides = ["top", "right", "bottom", "left"];
     const all = value => sides.reduce((sets, side) => Object.assign(sets, {
           [side]: value
@@ -248,11 +244,13 @@ QtObject {
       };
     const name = request.edgeName;
     const vertical = name === "left" || name === "right";
-    const [startName, endName] = ScreenEdge.endEdges(name);
-    const beside = (side, inset) => model.edges[side].reserved + model.edges[side].menuZone + root._foreignShiftOn(input, side) - inset;
-    margins[name] = box.attachAt - box.backfill - input.slideDistance + root._foreignShiftOn(input, name);
-    margins[startName] = beside(startName, frame.startEnd.strokeInset);
-    margins[endName] = beside(endName, frame.endEnd.strokeInset);
+    if (request.surface !== "barPopout") {
+      const [startName, endName] = ScreenEdge.endEdges(name);
+      const beside = (side, inset) => model.edges[side].reserved + model.edges[side].menuZone + root._foreignShiftOn(input, side) - inset;
+      margins[name] = box.attachAt - box.backfill - input.slideDistance + root._foreignShiftOn(input, name);
+      margins[startName] = beside(startName, frame.startEnd.strokeInset);
+      margins[endName] = beside(endName, frame.endEnd.strokeInset);
+    }
     return {
       "anchors": {
         "top": name === "top" || vertical,
@@ -260,19 +258,19 @@ QtObject {
         "bottom": name === "bottom" || vertical,
         "left": name === "left" || !vertical
       },
-      "margins": request.surface === "barPopout" ? all(0) : margins,
+      "margins": margins,
       "edge": true
     };
   }
 
   /**
-   * What a surface covers, as rects on the screen: `{ rects, problems }`.
-   * Its rule (metrics worked out by _filletsOf): the box reaching back to
-   * its attach edge, the fillets beside it there (their whole squares), a
-   * joined end's fillet past its far side unless it runs straight into what
-   * it joins, the backfill row; detached, the box alone; empty rects dropped. A toast's and a free menu's is its box.
-   * `input`: request, model, env, frame, ends, box, window, slideDistance,
-   * dockZone
+   * What a surface covers, as rects on the screen: `{ rects, problems }`. Its
+   * rule (metrics worked out by _filletsOf): the box reaching back to its
+   * attach edge, the fillets beside it there (their whole squares), a joined
+   * end's fillet past its far side unless it runs straight into what it joins,
+   * the backfill row; detached, the box alone; empty rects dropped. A toast's
+   * and a free menu's is its box. `input`: request, model, env, frame, ends,
+   * box, window, slideDistance, dockZone
    */
   function footprintOf(input) {
     const request = input.request, env = input.env, box = input.box;
@@ -358,8 +356,10 @@ QtObject {
     };
   }
 
-  // Where a window's top left lies on the screen from its anchors, margins and size (the layer's own size where the request's origin gives it, the window it is of its `window` where this cut isn't it;
-  // the compositor's zones added back for one that obeys them). `input`: request, window, env, model, dockZone
+  // Where a window's top left lies on the screen, from its anchors, margins and
+  // size (the request's origin's where it gives one) of `origin.window` (a rest
+  // cut's) or else this cut's, the compositor's zones added back for one that
+  // obeys them. `input`: request, window, env, model, dockZone
   function _windowOriginOf(input) {
     const origin = input.request.origin, window = origin?.window ?? input.window, screen = input.env.screen;
     const size = origin?.width > 0 && origin?.height > 0 ? origin : window.size;

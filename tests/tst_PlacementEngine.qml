@@ -652,7 +652,7 @@ TestCase {
 
   function test_toast_slots_are_the_stack_data() {
     return [
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · top edge · position 0 · detached
       {
         "tag": "userBar4 · top edge · position 0 · detached",
@@ -663,7 +663,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"left","emptyBox":{"x":20,"y":52,"width":360,"height":80},"emptyClaimFootprint":[{"x":20,"y":52,"width":360,"height":0}],"claimFootprint":[{"x":20,"y":52,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":20,"y":52,"width":360,"height":120},"hidden":{"x":-380,"y":0},"leave":{"tuck":false,"shift":{"x":-380,"y":0}}},"t2":{"screenRect":{"x":20,"y":182,"width":360,"height":80},"hidden":{"x":-380,"y":0},"leave":{"tuck":false,"shift":{"x":-380,"y":0}}},"t3":{"screenRect":{"x":20,"y":272,"width":360,"height":260},"hidden":{"x":-380,"y":0},"leave":{"tuck":false,"shift":{"x":-380,"y":0}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · top edge · position 0 · attached
       {
         "tag": "userBar4 · top edge · position 0 · attached",
@@ -674,7 +674,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":20,"y":52,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":20,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-120},"leave":{"tuck":false,"shift":{"x":0,"y":-120}}},"t2":{"screenRect":{"x":20,"y":172,"width":360,"height":80},"hidden":{"x":0,"y":-80},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":20,"y":252,"width":360,"height":260},"hidden":{"x":0,"y":-260},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · top edge · position 0.3 · detached
       {
         "tag": "userBar4 · top edge · position 0.3 · detached",
@@ -685,7 +685,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":668,"y":52,"width":360,"height":80},"emptyClaimFootprint":[{"x":668,"y":52,"width":360,"height":0}],"claimFootprint":[{"x":668,"y":52,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":668,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-172},"leave":{"tuck":false,"shift":{"x":0,"y":-172}}},"t2":{"screenRect":{"x":668,"y":182,"width":360,"height":80},"hidden":{"x":0,"y":-262},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":668,"y":272,"width":360,"height":260},"hidden":{"x":0,"y":-532},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · top edge · position 0.3 · attached
       {
         "tag": "userBar4 · top edge · position 0.3 · attached",
@@ -696,7 +696,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":668,"y":52,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":668,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-120},"leave":{"tuck":false,"shift":{"x":0,"y":-120}}},"t2":{"screenRect":{"x":668,"y":172,"width":360,"height":80},"hidden":{"x":0,"y":-80},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":668,"y":252,"width":360,"height":260},"hidden":{"x":0,"y":-260},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · top edge · position 0.7 · detached
       {
         "tag": "userBar4 · top edge · position 0.7 · detached",
@@ -707,7 +707,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":1532,"y":52,"width":360,"height":80},"emptyClaimFootprint":[{"x":1532,"y":52,"width":360,"height":0}],"claimFootprint":[{"x":1532,"y":52,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":1532,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-172},"leave":{"tuck":false,"shift":{"x":0,"y":-172}}},"t2":{"screenRect":{"x":1532,"y":182,"width":360,"height":80},"hidden":{"x":0,"y":-262},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":1532,"y":272,"width":360,"height":260},"hidden":{"x":0,"y":-532},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · top edge · position 0.7 · attached
       {
         "tag": "userBar4 · top edge · position 0.7 · attached",
@@ -718,7 +718,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":1532,"y":52,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":1532,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-120},"leave":{"tuck":false,"shift":{"x":0,"y":-120}}},"t2":{"screenRect":{"x":1532,"y":172,"width":360,"height":80},"hidden":{"x":0,"y":-80},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":1532,"y":252,"width":360,"height":260},"hidden":{"x":0,"y":-260},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · top edge · position 1 · detached
       {
         "tag": "userBar4 · top edge · position 1 · detached",
@@ -729,7 +729,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2180,"y":52,"width":360,"height":80},"emptyClaimFootprint":[{"x":2180,"y":52,"width":360,"height":0}],"claimFootprint":[{"x":2180,"y":52,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2180,"y":52,"width":360,"height":120},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t2":{"screenRect":{"x":2180,"y":182,"width":360,"height":80},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t3":{"screenRect":{"x":2180,"y":272,"width":360,"height":260},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · top edge · position 1 · attached
       {
         "tag": "userBar4 · top edge · position 1 · attached",
@@ -740,7 +740,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":2180,"y":52,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":2180,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-120},"leave":{"tuck":false,"shift":{"x":0,"y":-120}}},"t2":{"screenRect":{"x":2180,"y":172,"width":360,"height":80},"hidden":{"x":0,"y":-80},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":2180,"y":252,"width":360,"height":260},"hidden":{"x":0,"y":-260},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · right edge · position 0 · detached
       {
         "tag": "userBar4 · right edge · position 0 · detached",
@@ -751,7 +751,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2180,"y":52,"width":360,"height":80},"emptyClaimFootprint":[{"x":2180,"y":52,"width":360,"height":0}],"claimFootprint":[{"x":2180,"y":52,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2180,"y":52,"width":360,"height":120},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t2":{"screenRect":{"x":2180,"y":182,"width":360,"height":80},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t3":{"screenRect":{"x":2180,"y":272,"width":360,"height":260},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · right edge · position 0 · attached
       {
         "tag": "userBar4 · right edge · position 0 · attached",
@@ -762,7 +762,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2186,"y":52,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":2186,"y":52,"width":360,"height":120},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t2":{"screenRect":{"x":2186,"y":172,"width":360,"height":80},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t3":{"screenRect":{"x":2186,"y":252,"width":360,"height":260},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · right edge · position 0.3 · detached
       {
         "tag": "userBar4 · right edge · position 0.3 · detached",
@@ -773,7 +773,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2180,"y":462.4,"width":360,"height":80},"emptyClaimFootprint":[{"x":2180,"y":462.4,"width":360,"height":0}],"claimFootprint":[{"x":2180,"y":426.4,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2180,"y":426.4,"width":360,"height":120},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t2":{"screenRect":{"x":2180,"y":556.4,"width":360,"height":80},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t3":{"screenRect":{"x":2180,"y":646.4,"width":360,"height":260},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · right edge · position 0.3 · attached
       {
         "tag": "userBar4 · right edge · position 0.3 · attached",
@@ -784,7 +784,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2186,"y":462.4,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":2186,"y":426.4,"width":360,"height":120},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t2":{"screenRect":{"x":2186,"y":546.4,"width":360,"height":80},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t3":{"screenRect":{"x":2186,"y":626.4,"width":360,"height":260},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · right edge · position 0.7 · detached
       {
         "tag": "userBar4 · right edge · position 0.7 · detached",
@@ -795,7 +795,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2180,"y":929.5999999999999,"width":360,"height":80},"emptyClaimFootprint":[{"x":2180,"y":1009.5999999999999,"width":360,"height":0}],"claimFootprint":[{"x":2180,"y":565.5999999999999,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2180,"y":925.5999999999999,"width":360,"height":120},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t2":{"screenRect":{"x":2180,"y":835.5999999999999,"width":360,"height":80},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t3":{"screenRect":{"x":2180,"y":565.5999999999999,"width":360,"height":260},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · right edge · position 0.7 · attached
       {
         "tag": "userBar4 · right edge · position 0.7 · attached",
@@ -806,7 +806,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2186,"y":929.5999999999999,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":2186,"y":925.5999999999999,"width":360,"height":120},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t2":{"screenRect":{"x":2186,"y":845.5999999999999,"width":360,"height":80},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t3":{"screenRect":{"x":2186,"y":585.5999999999999,"width":360,"height":260},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · right edge · position 1 · detached
       {
         "tag": "userBar4 · right edge · position 1 · detached",
@@ -817,7 +817,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2180,"y":1340,"width":360,"height":80},"emptyClaimFootprint":[{"x":2180,"y":1420,"width":360,"height":0}],"claimFootprint":[{"x":2180,"y":940,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2180,"y":1300,"width":360,"height":120},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t2":{"screenRect":{"x":2180,"y":1210,"width":360,"height":80},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t3":{"screenRect":{"x":2180,"y":940,"width":360,"height":260},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · right edge · position 1 · attached
       {
         "tag": "userBar4 · right edge · position 1 · attached",
@@ -828,7 +828,7 @@ TestCase {
         "gap": null,
         "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2186,"y":1340,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":2186,"y":1300,"width":360,"height":120},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t2":{"screenRect":{"x":2186,"y":1220,"width":360,"height":80},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t3":{"screenRect":{"x":2186,"y":960,"width":360,"height":260},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}}}}')
       },
-      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4), spec-7 A9
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
       // userBar4 · right edge · position 0.3 · detached · set gap 12
       {
         "tag": "userBar4 · right edge · position 0.3 · detached · set gap 12",
@@ -898,7 +898,7 @@ TestCase {
 
   function test_bar_popout_footprint_in_its_window_data() {
     return [
-      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTop), spec-7 A9
+      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTop)
       // pillTop top bar, pill p1, content 240 x 160
       {
         "tag": "pillTop top bar, pill p1, content 240 x 160",
@@ -906,7 +906,7 @@ TestCase {
         "request": JSON.parse('{"id":"barPopout:top","surface":"barPopout","screenName":"DP-1","edgeName":"top","anchor":{"kind":"centre","at":203,"barId":"top"},"content":{"length":274,"depth":194},"rest":{"start":66,"end":340,"centre":203},"follow":"opener","detached":null,"slides":true,"origin":{"x":0,"y":0,"width":0,"height":0,"known":true},"growth":{"anchorStart":163,"anchorLength":80,"openLength":0,"maxLength":0}}'),
         "literal": JSON.parse('{"claimFootprint":[{"x":13,"y":38,"width":327,"height":194},{"x":340,"y":38,"width":26,"height":26.5},{"x":13,"y":231.5,"width":26.5,"height":26.5},{"x":13,"y":37,"width":353,"height":1}],"anchors":{"top":true,"bottom":false,"left":true,"right":true},"growth":{"direction":"down","pinned":null},"alongStart":13}')
       },
-      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTopLeft), spec-7 A9
+      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTopLeft)
       // pillTopLeft left bar, pill l1, content 240 x 160
       {
         "tag": "pillTopLeft left bar, pill l1, content 240 x 160",
@@ -914,7 +914,7 @@ TestCase {
         "request": JSON.parse('{"id":"barPopout:left","surface":"barPopout","screenName":"DP-1","edgeName":"left","anchor":{"kind":"centre","at":553,"barId":"left"},"content":{"length":194,"depth":274},"rest":{"start":456,"end":650,"centre":553},"follow":"opener","detached":null,"slides":true,"origin":{"x":0,"y":0,"width":0,"height":0,"known":true},"growth":{"anchorStart":513,"anchorLength":80,"openLength":0,"maxLength":0}}'),
         "literal": JSON.parse('{"claimFootprint":[{"x":38,"y":456,"width":274,"height":194},{"x":38,"y":430,"width":26.5,"height":26},{"x":38,"y":650,"width":26.5,"height":26},{"x":37,"y":430,"width":1,"height":246}],"anchors":{"top":true,"bottom":true,"left":true,"right":false},"growth":{"direction":"down","pinned":540},"alongStart":13}')
       },
-      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTopLeft), spec-7 A9
+      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTopLeft)
       // pillTopLeft left bar, pill l1, content 240 x 160 growing to 500 (open: the length latched)
       {
         "tag": "pillTopLeft left bar, pill l1, content 240 x 160 growing to 500 (open: the length latched)",
@@ -922,7 +922,7 @@ TestCase {
         "request": JSON.parse('{"id":"barPopout:left","surface":"barPopout","screenName":"DP-1","edgeName":"left","anchor":{"kind":"centre","at":553,"barId":"left"},"content":{"length":194,"depth":274},"rest":{"start":456,"end":650,"centre":553},"follow":"opener","detached":null,"slides":true,"origin":{"x":0,"y":0,"width":0,"height":0,"known":true},"growth":{"anchorStart":513,"anchorLength":80,"openLength":194,"maxLength":534}}'),
         "literal": JSON.parse('{"claimFootprint":[{"x":38,"y":456,"width":274,"height":194},{"x":38,"y":430,"width":26.5,"height":26},{"x":38,"y":650,"width":26.5,"height":26},{"x":37,"y":430,"width":1,"height":246}],"anchors":{"top":true,"bottom":true,"left":true,"right":false},"growth":{"direction":"down","pinned":443},"alongStart":13}')
       },
-      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTopLeft), spec-7 A9
+      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTopLeft)
       // pillTopLeft left bar, anchor off the pill at 1100 (between pills), content 240 x 160 growing to 500 (open: the length latched)
       {
         "tag": "pillTopLeft left bar, anchor off the pill at 1100 (between pills), content 240 x 160 growing to 500 (open: the length latched)",
@@ -1127,7 +1127,7 @@ TestCase {
   }
 
   // A submenu's claim is the rects its surface covers (SurfaceRects.footprintOf, at rest): joined at a top parent's bar side, beside a right-edge parent, and switching in place to a sibling's (its claim is already where it comes to rest).
-  // The `side` and `footprint` literals were recorded at c6b6b106 (the submenu side, place and join code and AttachedSurface's footprint as SubPopout fed them), spec-6 A9: the host's path run in the parent's window px, its window origin added back to give screen px
+  // The `side` and `footprint` literals were recorded at c6b6b106 (the submenu side, place and join code and AttachedSurface's footprint as SubPopout fed them): the host's path run in the parent's window px, its window origin added back to give screen px
   function test_submenu_footprint_is_the_outline() {
     const top = Fixtures.submenuRightSolve();
     const edge = Fixtures.userBar4Solve();
@@ -1218,7 +1218,7 @@ TestCase {
   }
 
   // The submenu's place is today's, for a parent on a pill, one longer than the side (it stretches the parent's: bottom 100), a merged parent on a pill bar (off the pill: no own extent, the border's stroke) and a left edge's parent.
-  // The literals were recorded at c6b6b106 (the submenu side, place and join code and AttachedSurface's footprint as SubPopout and EdgePlacement fed them), spec-6 A9: the host's path run in the parent's window px, the window's origin added back to its y numbers (its join numbers were fed in screen px along the edge)
+  // The literals were recorded at c6b6b106 (the submenu side, place and join code and AttachedSurface's footprint as SubPopout and EdgePlacement fed them): the host's path run in the parent's window px, the window's origin added back to its y numbers (its join numbers were fed in screen px along the edge)
   function test_submenu_place_is_today() {
     const input = Fixtures.submenuRightSolve();
     const merged = JSON.parse(JSON.stringify(input));

@@ -64,6 +64,11 @@ Scope {
   function _heightOf(key) {
     return root._heights[key] ?? root.toastMaxHeight;
   }
+  // A toast's slot: the one it had as it started to leave, else its member's
+  // (none while it is torn down after it is dropped)
+  function _toastSlotOf(key) {
+    return root._leaving[key]?.slot ?? placement.slots[key];
+  }
   readonly property int count: root.toasts.length
   readonly property bool showing: root.count > 0
 
@@ -201,7 +206,9 @@ Scope {
   // and one arriving under one waits (a dock under it gives way instead,
   // PopoutGeometry.resolve). Its footprint
   // counts toasts not drawn yet at their tallest (_heightOf); attached it is
-  // the box's own at rest (restContentSize); while no toast stays, the empty stack's box, one rect that overlaps nothing, so the claim stays granted while the last toasts leave.
+  // the box's own at rest (restContentSize); while no toast stays, the empty
+  // stack's box, one rect that overlaps nothing, so the claim stays granted
+  // while the last toasts leave.
   property PopoutClaim claim: PopoutClaim {
     key: "toasts:" + root.screenName
     kind: "toast"
@@ -302,9 +309,7 @@ Scope {
         id: toastCard
         required property var modelData
         readonly property string key: toastCard.modelData.key
-        // Its member's slot, the one it had as it started to leave (none
-        // while it is torn down after it is dropped)
-        readonly property var toastSlot: root._leaving[toastCard.key]?.slot ?? placement.slots[toastCard.key]
+        readonly property var toastSlot: root._toastSlotOf(toastCard.key)
         readonly property point place: toastCard.toastSlot ? Qt.point(toastCard.toastSlot.x - area.origin.x, toastCard.toastSlot.y - area.origin.y) : Qt.point(0, 0)
         // Where its slide in from off the screen crosses the bars: the part
         // over them it draws itself, the part past them the backing window
@@ -430,9 +435,7 @@ Scope {
             required property var modelData
             required property int index
             readonly property string key: row.modelData.key
-            // Its member's slot, the one it had as it started to leave (none
-            // while it is torn down after it is dropped)
-            readonly property var toastSlot: root._leaving[row.key]?.slot ?? placement.slots[row.key]
+            readonly property var toastSlot: root._toastSlotOf(row.key)
             // Newest at the edge: first on a top edge or growing down, last else
             readonly property bool fromEnd: placement.growth.direction === "up"
             readonly property bool leaving: toast.leaving

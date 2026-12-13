@@ -436,8 +436,7 @@ TestCase {
       "end": 0
     });
     compare(box.length, 1);
-    const rect = SurfaceOutline.boxRect(detached, dm, size.width, size.height);
-    compare([box[0].x, box[0].y, box[0].width, box[0].height], [rect.x, rect.y, rect.width, rect.height]);
+    compare([box[0].x, box[0].y, box[0].width, box[0].height], [27, 38, 200, 100], "the detached box's rect");
     compare([box[0].topLeft, box[0].topRight, box[0].bottomLeft, box[0].bottomRight], [6, 0, 28, 28]);
   }
 }
