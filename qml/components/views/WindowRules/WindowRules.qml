@@ -72,6 +72,7 @@ FocusScope {
     spacing: Widget.spacing
 
     ToolBar {
+      Layout.bottomMargin: Widget.spacing
       leading: [
         StyledTextButton {
           // In a Settings window the focused window is Settings itself
