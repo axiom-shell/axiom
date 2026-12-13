@@ -489,62 +489,6 @@ QtObject {
     return !root.innerBarsOn(screen?.name ?? "")[ScreenEdge.name(edge)];
   }
 
-  // Where windows start on a screen edge (a ScreenEdge), in px from it:
-  // the border's and every bar's reserved space there, Hyprland's gaps_out
-  // not included, nor integrated edge menus' zones (reservedWithMenusOn
-  // adds those)
-  function barReservedOn(screen, edge) {
-    return root.edgeOn(screen, edge).reserved;
-  }
-
-  // The inner side of what's on a screen edge, in px from it: the
-  // border's stroke, or the innermost bar there (a solid bar's inner
-  // stroke, a floating bar's islands, a pill bar's far side, a transparent
-  // bar's inner edge); 0 on a bare edge. Surfaces held off an edge measure
-  // their gap from it (autoGaps). Integrated edge menus' zones not
-  // included (frameLineOn adds those).
-  function frameLine(screen, edge) {
-    return root.edgeOn(screen, edge).frame;
-  }
-
-  // How far past a frame line `frame` (px from the screen edge on
-  // `edge`, a ScreenEdge) windows start with the bar there
-  // reserving its space, whether it does or not: past what reserves the
-  // edge, gaps_out on, and at least gaps_out less `trim` (BarStacks.placeStack's:
-  // where a reserving bar facing the windows puts them). Signed.
-  function windowsPast(screen, edge, frame, trim) {
-    const gapsOut = CompositorManager.gapsOut[ScreenEdge.name(edge)] ?? 0;
-    return Math.max(root.barReservedOn(screen, edge) + gapsOut - frame, gapsOut - trim);
-  }
-
-  // The gaps a surface held off a screen edge (a ScreenEdge) keeps from
-  // the frame lines (frameLine) across that edge and at its two ends (the
-  // perpendicular edges at its start and end: top and bottom, or left and
-  // right): `gap` on each when it's set. Automatic (null), it lines up
-  // with a floating bar on that edge (its float gap across; its islands
-  // end where windows start, BarEnds.windowInset), else with the windows:
-  // how far past each frame line they start, with the bars there reserving
-  // their space. `bare` (over a fullscreen
-  // window, which covers the border and the bars): the screen's edges are
-  // the frame lines, and Automatic is the gap windows keep from a bare
-  // edge (barEnv.islandGaps).
-  function autoGaps(screen, edge, gap, bare) {
-    if (gap !== null)
-      return {
-        "across": gap,
-        "start": gap,
-        "end": gap
-      };
-    const bar = root.edgeOn(screen, edge).inner;
-    const windowGap = bare ? side => root.barEnv.islandGaps[ScreenEdge.name(side)] ?? 0 : side => bar?.island && side === edge ? bar.floatingGap : side === edge && bar ? Math.max(0, root.windowsPast(screen, side, root.frameLine(screen, side), bar.trim)) : Math.max(0, root.barReservedOn(screen, side) + (bar?.island ? root.barEnv.islandGaps : CompositorManager.gapsOut)[ScreenEdge.name(side)] - root.frameLine(screen, side));
-    const vertical = edge === ScreenEdge.Left || edge === ScreenEdge.Right;
-    return {
-      "across": windowGap(edge),
-      "start": windowGap(vertical ? ScreenEdge.Top : ScreenEdge.Left),
-      "end": windowGap(vertical ? ScreenEdge.Bottom : ScreenEdge.Right)
-    };
-  }
-
   // What menus and docks reserve, one entry per reporting object (setZone):
   // `{id, kind, screenName, edgeName, size}`
   property OwnerRegistry _zones: OwnerRegistry {}
@@ -580,31 +524,6 @@ QtObject {
   // What the docks shown on a screen edge reserve, together
   function dockZoneOn(screenName, edgeName) {
     return root._zoneSumOn(screenName, edgeName, "dock");
-  }
-
-  // Where windows start on a screen edge (a ScreenEdge), in px from it,
-  // integrated menus included: what surfaces inside the reserved space
-  // (floating menus, docks) are placed from (barReservedOn)
-  function reservedWithMenusOn(screen, edge) {
-    return root.barReservedOn(screen, edge) + root.zoneOn(screen?.name ?? "", ScreenEdge.name(edge));
-  }
-
-  // The inner side of what's on a screen edge, in px from it, integrated
-  // menus included: what a surface held off an edge keeps its gaps from
-  // (frameLine, autoGaps)
-  function frameLineOn(screen, edge) {
-    return root.sceneOn(screen?.name ?? "").edges[ScreenEdge.name(edge)].frameLine;
-  }
-
-  // How far past where windows start on a screen edge (a ScreenEdge;
-  // reservedWithMenusOn) a detached surface `gap` off its frame line (frameLineOn) is:
-  // where a detached box goes, in from its window's edge there. `bare` (over a
-  // fullscreen window: its window spans the screen): `gap` from the
-  // screen's edge
-  function detachedInset(screen, edge, gap, bare) {
-    if (bare)
-      return Math.max(0, gap);
-    return Math.max(0, root.frameLineOn(screen, edge) + gap - root.reservedWithMenusOn(screen, edge));
   }
 
   // The bar windows (BarWindow), for surfaces that attach to a bar without

@@ -7,7 +7,6 @@ import qs.services.compositor
 import qs.services.ui
 import qs.config
 import qs.components.methods
-import qs.components.methods.placement
 import qs.components.reusable
 import qs.components.hosts.window
 // Imported (though loaded by URL) so qs scans the content folders whose
@@ -52,9 +51,9 @@ PopoutWrapperBase {
     occupied: root.occupied
     closing: root.isClosing
     wanted: still.showing && !root.isClosing
-    // The surface is at (barX, barY) in bar window coordinates, in either
-    // window
-    footprint: PopoutGeometry.offset(surface.footprint, Qt.point(mainPopup.barOrigin.x + mainPopup.barX, mainPopup.barOrigin.y + mainPopup.barY))
+    // Where its box comes to rest (the answer's, on the screen), not the
+    // drawn box gliding there
+    footprint: placement.footprint
     onEvicted: root.requestDismiss()
     onRefused: root.requestDismiss()
   }
@@ -240,6 +239,13 @@ PopoutWrapperBase {
     aligned: mainPopup.alignedBoxStart
     contentLength: mainPopup.boxLength
     contentDepth: root.barConfig.vertical ? root.targetBoxWidth : root.targetBoxHeight
+    // Which way it grows as its content does (from where it opened)
+    barPopoutGrowth: ({
+        "anchorStart": root.barConfig.vertical ? root.anchorRect.y : root.anchorRect.x,
+        "anchorLength": root.barConfig.vertical ? root.anchorRect.height : root.anchorRect.width,
+        "openLength": root._openLength,
+        "maxLength": root._maxLength
+      })
     // Along a top or bottom bar the box reaches away from it for a submenu
     submenuStretch: root.barConfig.vertical ? null : ({
         "top": slot.stretchTop,
@@ -253,7 +259,7 @@ PopoutWrapperBase {
     showing: root.occupied && root.claimed
     open: still.showing && !root.isClosing && root.claimed
     inOverlayLayer: root.inOverlayLayer
-    origin: slot.popupScreenOrigin
+    origin: placeOnScreen.layerRect
     attachedSurface: surface
     opens: root._out
   }
@@ -331,7 +337,7 @@ PopoutWrapperBase {
 
   // -- Growing while open --
   // Which way the box grows as its content does, so the controls on the
-  // side it grows from stay put (EdgeAttach.growth): away from the bar,
+  // side it grows from stay put (EdgePlacement.growth): away from the bar,
   // or along a vertical one from where it opened. Content reads it
   // (Panel.growth) to keep its controls on that side. Taken from the box's
   // length once its content is ready (again after a switch in place) and
@@ -341,17 +347,7 @@ PopoutWrapperBase {
     const declared = root.barConfig.vertical ? root._content?.maxImplicitHeight ?? 0 : 0;
     return declared > 0 ? Math.ceil(declared * root.zoom) + surface.contentInset * 2 : 0;
   }
-  readonly property var _growth: EdgeAttach.growth({
-    "vertical": root.barConfig.vertical,
-    "bottom": root.barConfig.bottom,
-    "anchorStart": root.barConfig.vertical ? root.anchorRect.y : root.anchorRect.x,
-    "anchorLength": root.barConfig.vertical ? root.anchorRect.height : root.anchorRect.width,
-    "openLength": root._openLength,
-    "maxLength": root._maxLength,
-    "lo": placement.lo,
-    "hi": placement.hi
-  })
-  readonly property string growth: root._growth.direction
+  readonly property string growth: placement.growth.direction
   // -- end growing while open --
   // The room past the drawn box, on the side away from the bar: the
   // window's depth stays put while the box animates within it
@@ -389,14 +385,25 @@ PopoutWrapperBase {
       wanted: still.showing
     }
     WlrLayershell.keyboardFocus: root.wantsKeyboardFocus ? (focusGrab.exclusive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand) : WlrKeyboardFocus.None
-    exclusionMode: ExclusionMode.Ignore
+    // The answer's exclusion and anchors (EdgePlacement.window: over the
+    // bars, along its edge and both ends, no margins); the depth is its own
+    exclusionMode: placement.window.exclusion === "ignore" ? ExclusionMode.Ignore : ExclusionMode.Normal
     exclusiveZone: 0
 
     anchors {
-      top: root.barConfig.top || root.barConfig.vertical
-      bottom: root.barConfig.bottom || root.barConfig.vertical
-      left: root.barConfig.left || !root.barConfig.vertical
-      right: root.barConfig.right || !root.barConfig.vertical
+      top: placement.window.anchors.top
+      bottom: placement.window.anchors.bottom
+      left: placement.window.anchors.left
+      right: placement.window.anchors.right
+    }
+
+    // Where the window is on screen: the blur window draws a surface's fill
+    // from there (EdgePlacement.backed), the claim's layer
+    LayerOrigin {
+      id: placeOnScreen
+      window: mainPopup
+      edge: placement.edge
+      layer: layerSlot.layer
     }
 
     // What PopoutAnchors in its content open in
@@ -428,8 +435,8 @@ PopoutWrapperBase {
       if (!root.currentData)
         return 0;
       // Open along a vertical bar: its start or end held where it opened
-      if (root._openLength > 0 && isFinite(root._growth.pinned))
-        return root.growth === "down" ? root._growth.pinned : root._growth.pinned - mainPopup.boxLength;
+      if (root._openLength > 0 && isFinite(placement.growth.pinned))
+        return root.growth === "down" ? placement.growth.pinned : placement.growth.pinned - mainPopup.boxLength;
       const start = root.barConfig.vertical ? root.anchorRect.y : root.anchorRect.x;
       const length = root.barConfig.vertical ? root.anchorRect.height : root.anchorRect.width;
       return start + (length - mainPopup.boxLength) / 2;
@@ -566,7 +573,7 @@ PopoutWrapperBase {
         // Merged (a pill bar showing no pills), the content starts past
         // where the pills would be
         readonly property real barSide: surface.contentInset + root.pillClearance
-        // Along the bar, where it wants to be (EdgeAttach.place's
+        // Along the bar, where it wants to be (root.place's
         // contentStart), however far the box grows past it either side
         readonly property real along: surface.contentInset + root.place.contentStart - root.drawnBoxStart
         // Laid out at its own size and drawn zoomed from its top left,

@@ -111,8 +111,9 @@ TestCase {
     }
   }
 
+  // growthPinnedAtOpen's input: `extra` over a vertical left bar (`vertical` false: a top one, `bottom` a bottom one), the limits as the frame answers them
   function grow(extra) {
-    return EdgeAttach.growth(Object.assign({
+    const s = Object.assign({
       "vertical": true,
       "bottom": false,
       "anchorStart": 100,
@@ -121,7 +122,22 @@ TestCase {
       "maxLength": 400,
       "lo": 54,
       "hi": 946
-    }, extra));
+    }, extra);
+    return EdgeAttach.growthPinnedAtOpen({
+      "request": {
+        "edgeName": s.vertical ? "left" : s.bottom ? "bottom" : "top",
+        "growth": {
+          "anchorStart": s.anchorStart,
+          "anchorLength": s.anchorLength,
+          "openLength": s.openLength,
+          "maxLength": s.maxLength
+        }
+      },
+      "frame": {
+        "startLimit": s.lo,
+        "endLimit": s.hi
+      }
+    });
   }
 
   function test_growth_data() {
@@ -211,11 +227,52 @@ TestCase {
 
   function test_growth(data) {
     const g = grow(data.extra);
+    compare(g.rule, "growthPinnedAtOpen");
     compare(g.direction, data.direction);
     if (isNaN(data.pinned))
       verify(isNaN(g.pinned));
     else
       compare(g.pinned, data.pinned);
+  }
+
+  function test_growth_recorded_data() {
+    return [
+      // recorded at a5299734 (EdgeAttach's growth as BarPopouts' growth fed it, EdgePlacement.lo/hi, fed the logged scene of pillTopLeft)
+      // from case 3.3: content growing to 500 on the pill l1
+      {
+        "tag": "left bar, on the pill",
+        "literal": JSON.parse('{"input":{"vertical":true,"bottom":false,"anchorStart":500,"anchorLength":80,"openLength":194,"maxLength":534,"lo":78,"hi":1361},"startLimit":91,"endLimit":1374,"alongStart":13,"growth":{"direction":"down","pinned":443},"pinnedOnScreen":456}')
+      },
+      // recorded at a5299734 (EdgeAttach's growth as BarPopouts' growth fed it, EdgePlacement.lo/hi, fed the logged scene of pillTopLeft)
+      // from case 3.4: the anchor off the pill, low on the bar
+      {
+        "tag": "left bar, between pills",
+        "literal": JSON.parse('{"input":{"vertical":true,"bottom":false,"anchorStart":1100,"anchorLength":80,"openLength":194,"maxLength":534,"lo":78,"hi":1361},"startLimit":91,"endLimit":1374,"alongStart":13,"growth":{"direction":"up","pinned":1237},"pinnedOnScreen":1250}')
+      }
+    ];
+  }
+
+  // The recorded growth on the screen's numbers: the host's anchor and the frame's limits moved by where the bar window starts, the answer moved back
+  function test_growth_recorded(data) {
+    const c = data.literal;
+    const g = EdgeAttach.growthPinnedAtOpen({
+      "request": {
+        "edgeName": "left",
+        "growth": {
+          "anchorStart": c.input.anchorStart + c.alongStart,
+          "anchorLength": c.input.anchorLength,
+          "openLength": c.input.openLength,
+          "maxLength": c.input.maxLength
+        }
+      },
+      "frame": {
+        "startLimit": c.startLimit,
+        "endLimit": c.endLimit
+      }
+    });
+    compare(g.direction, c.growth.direction);
+    compare(g.pinned, c.pinnedOnScreen);
+    compare(g.pinned - c.alongStart, c.growth.pinned);
   }
 
   function test_joins() {

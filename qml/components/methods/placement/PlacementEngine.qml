@@ -15,17 +15,17 @@ import QtQuick
 //
 // Stages: `model` answers the screen's scene: each edge's stack and bands
 // (each with the face an end meets there), what the bars and border leave on
-// it, where windows start, other programs' space, the frame and corner
-// lines, the work area (EdgeBands) and the bars by id. `solve` answers one
-// surface at rest: the bar it follows, whether it is detached (`attach`),
-// what each end does against what it meets (`ends`, one EndOutcomes cell
-// each), its `room`, and with content its box (`box`), `outline`, `reach`,
-// `window`, `footprint`, a toast's `slots`, `slideEdge` and `slideDistance`;
-// over a fullscreen window an edge popout, edge menu, free menu, OSD,
+// it, where windows start, other programs' space, the frame and corner lines,
+// the work area (EdgeBands) and the bars by id. `solve` answers one surface at
+// rest: the bar it follows, whether it is detached (`attach`), what each end
+// does against what it meets (`ends`, one EndOutcomes cell each), its `room`,
+// and with content its `box`, `outline`, `reach`, `window`, `footprint`, a
+// toast set's `slots` and `footprints`, `slideEdge` and `slideDistance`, and
+// `growth`; over a fullscreen window an edge popout, edge menu, free menu, OSD,
 // launcher or toast is placed bare; a submenu stands beside its parent's box:
 // its `side` by room, its `join` on the parent's bar and the `parentStretch` it
-// asks (SubmenuPlace). `drawn` answers it per frame (`contacts`,
-// `stretch`, `cover`; SurfaceDrawn); `attachedAt` and `overBarsOf` are extras.
+// asks (SubmenuPlace). `drawn` answers it per frame (`contacts`, `stretch`,
+// `cover`; SurfaceDrawn); `attachedAt` and `overBarsOf` are extras.
 //
 // Invariants: windows start past the bars, the menu and dock zones and what
 // other programs reserve, the compositor's gaps on; the work area is the
@@ -33,13 +33,11 @@ import QtQuick
 // an edge stays attached to it, past it detaches (EdgeAttach.attachSnap). A
 // shown bar is never covered; a hidden one is looked past.
 //
-// Known gaps: owners read the scene through `sceneOn`, hosts the answer
-// through `EdgePlacement`; engines-baseline.json lists the files still
-// calling placement files directly (ToastStack also reads
-// ScreenEdgeManager's gap queries, so `SurfaceRest.autoGaps` twins its own).
-// `prev` and the fullscreen latch stay the hosts' (`solve` reads neither); a
-// toast's gap and slide override and an end-anchored side box beside another
-// program's bar (off the screen) are not solved yet.
+// Known gaps: owners read the scene through `sceneOn`, hosts the answer through
+// `EdgePlacement`; engines-baseline.json lists the files still calling
+// placement files directly. `prev` and the fullscreen latch stay the hosts'
+// (`solve` reads neither); an end-anchored side box beside another program's
+// bar (off the screen) is not solved yet.
 QtObject {
   id: root
 
@@ -81,8 +79,10 @@ QtObject {
           "window": "SurfaceRects.surfaceWindowOf",
           "footprint": "SurfaceRects.footprintOf",
           "slots": "ToastMotion.toastSlotsOf",
+          "footprints": "ToastMotion.toastFootprintsOf",
           "slideEdge": "SurfaceRest.slideEdgeOf",
           "slideDistance": "SurfaceContext.slideDistanceOf",
+          "growth": "EdgeAttach.growthPinnedAtOpen",
           "side": "SubmenuPlace.sideByRoom",
           "join": "SubmenuPlace.joinOf",
           "parentStretch": "SubmenuPlace.parentStretchOf",
@@ -109,7 +109,7 @@ QtObject {
         "extra": true
       },
       "overBarsOf": {
-        "in": ["result", "docks"],
+        "in": ["result", "docks", "footprint"],
         "out": {
           "": "SurfaceRects.overBarsSplitOf"
         },
@@ -182,7 +182,8 @@ QtObject {
   function overBarsOf(input) {
     const {
       result,
-      docks
+      docks,
+      footprint
     } = input;
     return SurfaceRects.overBarsSplitOf(input);
   }

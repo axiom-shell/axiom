@@ -65,7 +65,8 @@ QtObject {
   // sliding in from off it
   property bool bare: false
   // The request's `surface` (the lexicon's surface kind): a bar popout, an
-  // edge popout (OSDs, edge menus, the attached launcher), a dock or a free menu
+  // edge popout (OSDs, edge menus, the attached launcher), a dock, a free menu
+  // or a toast set
   property string surfaceKind: "edgePopout"
   readonly property int connectorGap: Appearance.connectorGap
 
@@ -103,6 +104,19 @@ QtObject {
     "cursor": root.cursor,
     "spot": root.spot
   } : null
+  // A toast set's (`surfaceKind` "toast"): its place among its area's free room
+  // (`position`, 0-1 along the edge), its held gap (px, null for Auto) and the
+  // spacing between its members
+  readonly property var _toastRequest: root.surfaceKind === "toast" ? {
+    "anchor": {
+      "kind": "start",
+      "at": 0,
+      "position": root.position,
+      "barId": ""
+    },
+    "gap": root.gap,
+    "spacing": root.spacing
+  } : null
   readonly property var _frameRequest: Object.assign({
     "id": root.owner,
     "surface": root.surfaceKind,
@@ -121,7 +135,7 @@ QtObject {
     } : null
   }, root.surfaceKind === "submenu" ? {
     "parent": root.parentPlacement?.asParent ?? null
-  } : null)
+  } : null, root._toastRequest)
   // Where it would rest, which decides its joins: the host's probe, else its
   // box
   readonly property var _rest: {
@@ -135,15 +149,18 @@ QtObject {
   }
   // The request for a box `length` along and `depth` across, starting at
   // `aligned` (host px): the frame's with its content, a free menu's fields
-  // or the anchor at its centre and the rest; a submenu's, its anchor its
-  // start, with no content while it doesn't show
-  function _boxRequestOf(aligned, length, depth) {
+  // or the anchor at its centre and `rest`, else the host's probe (`_rest`, read
+  // only there); a submenu's, its anchor its start, with no content while it
+  // doesn't show; a toast set's, its rows, the frame's anchor and no rest
+  function _boxRequestOf(aligned, length, depth, rest) {
     return Object.assign({}, root._frameRequest, {
-      "content": root.surfaceKind === "submenu" && !root.showing ? null : {
+      "content": root.surfaceKind === "toast" ? {
+        "rows": root.contentRows
+      } : root.surfaceKind === "submenu" && !root.showing ? null : {
         "length": length,
         "depth": depth
       }
-    }, root.surfaceKind === "freeMenu" ? root._freeRequest : root.surfaceKind === "submenu" ? {
+    }, root.surfaceKind === "freeMenu" ? root._freeRequest : root.surfaceKind === "toast" ? null : root.surfaceKind === "submenu" ? {
       "anchor": {
         "kind": "start",
         "at": root._toScreen(aligned),
@@ -155,31 +172,35 @@ QtObject {
         "at": root._toScreen(aligned + length / 2),
         "barId": root.followWindow?.barConfig.id ?? ""
       },
-      "rest": root._rest
+      "rest": rest ?? root._rest
     });
   }
-  // How it is held off its edge and whether it slides: the whole request's
-  // fields beyond the box's
-  readonly property var _heldRequest: ({
-      "detached": root.detached ? {
-        "distance": root.distance,
-        "depth": root.detachedDepth
-      } : null,
-      "slides": root.slides
-    })
+  // How it is held off its edge and whether it slides (a toast set's, the
+  // edge it is asked to slide from): the whole request's fields beyond the
+  // box's
+  readonly property var _heldRequest: Object.assign({
+    "detached": root.detached ? {
+      "distance": root.distance,
+      "depth": root.detachedDepth
+    } : null,
+    "slides": root.slides
+  }, root.surfaceKind === "toast" ? {
+    "slideEdge": root.toastSlideEdge
+  } : null)
   // The whole request but its depth, which the box's mode (and so the host's
   // `contentDepth`) reads: the inputs alone, without the submenu's stretch
   readonly property var _boxRequest: root._boxRequestOf(root.aligned, root.contentLength, 0)
-  // The whole request: the box grown by the submenu's stretch, along the
-  // edge on a side one and across it on a top or bottom one. `vertical` is
-  // read only with a stretch: a free menu's edge follows its own answer
-  readonly property var request: {
-    const stretch = root.submenuStretch;
+  // The whole request for a box `length` along and `depth` across at
+  // `aligned` (host px) with `rest` (null for the host's own): the box grown by the submenu's `stretch`,
+  // along the edge on a side one and across it on a top or bottom one.
+  // `vertical` is read only with a stretch: a free menu's edge follows its
+  // own answer
+  function _wholeRequestOf(aligned, length, depth, rest, stretch) {
     const top = stretch?.top ?? 0;
     const bottom = stretch?.bottom ?? 0;
     const along = stretch !== null && root.vertical;
     const across = stretch !== null && !root.vertical;
-    return Object.assign({}, root._boxRequestOf(root.aligned - (along ? top : 0), root.contentLength + (along ? top + bottom : 0), root.contentDepth + (across ? top + bottom : 0)), root._heldRequest, root.surfaceKind === "submenu" ? null : {
+    return Object.assign({}, root._boxRequestOf(aligned - (along ? top : 0), length + (along ? top + bottom : 0), depth + (across ? top + bottom : 0), rest), root._heldRequest, root.surfaceKind === "submenu" ? null : {
       "origin": {
         "x": root.origin?.x ?? 0,
         "y": root.origin?.y ?? 0,
@@ -188,6 +209,36 @@ QtObject {
         "known": root.origin !== null
       }
     });
+  }
+  readonly property var request: root._wholeRequestOf(root.aligned, root.contentLength, root.contentDepth, null, root.submenuStretch)
+  // Where the box comes to rest, which a rest cut reads in place of the drawn
+  // box's (`restBox`, host px along: the box its own probe, its pill picked at
+  // the drawn `centre`)
+  readonly property var _restBoxRest: {
+    if (!root.restBox)
+      return null;
+    const start = root._toScreen(root.restBox.aligned);
+    return {
+      "start": start,
+      "end": start + root.restBox.length,
+      "centre": root._toScreen(root.centre)
+    };
+  }
+  // The box at rest without its depth, as the drawn box is cut for its mode
+  readonly property var _restBoxResult: root.restBox ? root._solve(root._boxRequestOf(root.restBox.aligned, root.restBox.length, 0, root._restBoxRest)) : root._boxResult
+  // The whole request solved where the box comes to rest (no submenu stretch:
+  // a drawn glide), its layer's rect carrying the window it is of (the drawn
+  // one's), so the cut is put at the layer's offset from its own modelled
+  // window, whatever the drawn window's margins are
+  readonly property var _restResult: {
+    if (!root.restBox)
+      return root.result;
+    const request = root._wholeRequestOf(root.restBox.aligned, root.restBox.length, root.restDepth, root._restBoxRest, null);
+    return root._solve(Object.assign({}, request, {
+      "origin": Object.assign({}, request.origin, {
+        "window": root.result.window
+      })
+    }));
   }
   readonly property var model: Object.assign({}, ScreenEdgeManager.sceneOn(root.screen?.name ?? ""), {
     "fullscreen": root.bare
@@ -203,7 +254,14 @@ QtObject {
       "tuning": PlacementEngine.tuning
     });
   }
-  readonly property var _frameResult: root._solve(root._frameRequest)
+  // The frame cut alone also asks a bar popout's growth (`barPopoutGrowth`,
+  // in screen px): its `maxLength` is drawn at the zoom the room cut decides
+  // (BarPopouts._layout), so a room cut asking it would read itself
+  readonly property var _frameResult: root._solve(root.barPopoutGrowth ? Object.assign({}, root._frameRequest, {
+    "growth": Object.assign({}, root.barPopoutGrowth, {
+      "anchorStart": root._toScreen(root.barPopoutGrowth.anchorStart)
+    })
+  }) : root._frameRequest)
   readonly property var _roomResult: root.surfaceKind === "freeMenu" ? root._frameResult : root._solve(Object.assign({}, root._frameRequest, {
     "anchor": Object.assign({}, root._frameRequest.anchor, {
       "kind": "centre",
@@ -255,6 +313,27 @@ QtObject {
   property real aligned: 0
   property real contentLength: 0
   property real contentDepth: 0
+  // Where the box comes to rest when its content eases its size, `{aligned,
+  // length}` along the edge (host px; null: the whole request's), and how
+  // deep it is across the edge there (read only with `restBox`, so the box at
+  // rest is cut without it): what `footprint` is solved at
+  property var restBox: null
+  property real restDepth: 0
+  // A toast set's (`surfaceKind` "toast"): its members newest first `[{ id,
+  // length, depth }]`, their `spacing` apart detached, `position` the share
+  // (0-1) of the area's free room it sits at, `gap` its held gap (px, null for
+  // Auto) and `toastSlideEdge` the edge it is asked to slide from
+  // (`{edgeName}`, null for the engine's pick)
+  property var contentRows: []
+  property real spacing: 0
+  property real position: 0.5
+  property var gap: null
+  property var toastSlideEdge: null
+  // A bar popout's (`surfaceKind` "barPopout"), host px along, or null: where
+  // its anchor is (`anchorStart`, `anchorLength`), the length its box opened
+  // at (`openLength`, the host's latch) and the most it may grow to
+  // (`maxLength`): what `growth` is decided from
+  property var barPopoutGrowth: null
   // What the box reaches past its content for its submenu, `{top, bottom}`
   // px along y, or null: left out of the content inputs, added by `request`
   property var submenuStretch: null
@@ -431,6 +510,9 @@ QtObject {
   // attach edge (the border's margin, a floating or pill bar's empty
   // depth), which a host takes off its padding there
   readonly property real attachFill: root._boxResult.box?.attachFill ?? 0
+  // ...as the box at rest cuts them (`_restBoxResult`)
+  readonly property real restAttachClearance: root._restBoxResult.box?.attachClearance ?? 0
+  readonly property real restAttachFill: root._restBoxResult.box?.attachFill ?? 0
   // Where its attach edge goes, across from the screen edge (held, a
   // connector gap short of its box), and from its own bar's outer edge
   // (the host's: a bar popout's, past the bars it grows through)
@@ -454,8 +536,16 @@ QtObject {
   readonly property var room: root._roomResult.room
   readonly property var box: root.result.box
   readonly property var window: root.result.window
-  readonly property var footprint: root.result.footprint
+  readonly property var footprint: root._restResult.footprint
   readonly property var slideEdge: root.result.slideEdge
+  // A toast set's: each member's slot and footprint; and which way the set
+  // (or a bar popout, from `barPopoutGrowth`) grows (`growth`, the frame
+  // cut's, `pinned` in host px: no answer of the box a host moves by it)
+  readonly property var slots: root.result.slots
+  readonly property var footprints: root.result.footprints
+  readonly property var growth: root._frameResult.growth ? Object.assign({}, root._frameResult.growth, {
+    "pinned": root._fromScreen(root._frameResult.growth.pinned)
+  }) : null
   // A submenu's: the side it opens on, how it meets its parent's bar side and
   // what it asks of its parent's box (SubmenuPlace)
   readonly property var side: root.result.side

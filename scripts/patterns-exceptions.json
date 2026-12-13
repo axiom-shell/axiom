@@ -18,6 +18,12 @@
     ],
     "reason": "the surfaces/menu → hosts/popout import is on a module cycle (hosts/popout's BarPopouts → content/Submenu → surfaces/menu) the patterns baseline holds per type; the free menu's JumpLatch, the jump it shares with edge popouts and the toast stack, is a new type over that import, which a baseline that only shrinks can't take, so it waits here and goes with the cycle (an entry that waives nothing fails)"
   },
+  "BarPopouts.LayerOrigin": {
+    "rules": [
+      "layering"
+    ],
+    "reason": "the hosts/popout → hosts/window import is on a module cycle (hosts/window's PageWindow → hosts/overlay → OverlayPanel → hosts/popout) the patterns baseline holds per type, EdgePopout's LayerOrigin among them; the bar popout's LayerOrigin, the layer's rect its footprint is placed from as every placement host's is, is a new type over that import, which a baseline that only shrinks can't take, so it waits here and goes with the cycle (an entry that waives nothing fails)"
+  },
   "ConfigManager": {
     "rules": [
       "layering"

@@ -3,6 +3,7 @@ import QtTest
 import qs.components.methods
 import qs.components.methods.bar
 import qs.components.methods.chrome
+import qs.components.methods.layer
 import qs.components.methods.placement
 import "bar/Fixtures.js" as BarFixtures
 import "placement/Fixtures.js" as Fixtures
@@ -60,7 +61,7 @@ TestCase {
         "surface": "toast"
       })
     }));
-    for (const path of ["slideEdge", "slots", "box", "slideDistance", "footprint", "window"])
+    for (const path of ["slideEdge", "slots", "footprints", "box", "slideDistance", "footprint", "window"])
       compare(toast[path], null, "toast " + path);
     const free = PlacementEngine.solve(Object.assign({}, input, {
       "request": Object.assign({}, input.request, {
@@ -493,6 +494,93 @@ TestCase {
     compare(long.rules.box, "anchorWithinRoom");
   }
 
+  // An attached box's claim is its rest cut, which reads only its rest: its
+  // joins from the rest box's own span (not the probe the drawn box sends
+  // while its content has not loaded) and its place from the layer's offset to
+  // the drawn window the cut carries (not the drawn window's margins, which
+  // follow the drawn cut's joins). So the claim with the content not loaded is
+  // the claim with the rows loaded, and both are the rest cut's modelled place
+  // moved by the compositor's offset
+  function test_attached_claim_reads_only_its_rest() {
+    const input = Fixtures.pillTopLeftSolve();
+    const edges = input.model.edges, screen = input.env.screen;
+    const taken = side => edges[side].reserved + edges[side].menuZone + edges[side].foreign;
+    const centre = 0.2 * screen.height;
+    const padding = 17, restLength = 600 + padding * 2, depth = 300;
+    const delta = {
+      "x": 0,
+      "y": 3
+    };
+    const spanOf = (length, probe) => {
+      const start = probe ? centre - padding : Math.round(centre - length / 2);
+      return {
+        "start": start,
+        "end": start + (probe ? padding * 2 : length),
+        "centre": centre
+      };
+    };
+    // the cut for a box `length` along with `rest` its joins' span, `origin` the layer
+    const cutOf = (length, rest, origin) => Object.assign({}, input.request, {
+        "id": "claim",
+        "edgeName": "left",
+        "anchor": {
+          "kind": "centre",
+          "at": Math.round(centre - length / 2) + length / 2,
+          "barId": ""
+        },
+        "content": {
+          "length": length,
+          "depth": depth
+        },
+        "rest": rest,
+        "origin": origin
+      });
+    const solveOf = request => PlacementEngine.solve(Object.assign({}, input, {
+        "request": request
+      }));
+    const drawnOf = (length, rest) => solveOf(cutOf(length, rest, undefined));
+    // the layer a window is, as the compositor arranges it: its anchors, margins and size in the screen less what each side keeps off
+    const layerOf = window => {
+      const keeps = side => window.exclusion === "normal" ? taken(side) : 0;
+      return LayerArrange.place({
+        "anchors": window.anchors,
+        "margins": window.margins,
+        "width": window.anchors.left && window.anchors.right ? 0 : window.size.width,
+        "height": window.anchors.top && window.anchors.bottom ? 0 : window.size.height
+      }, {
+        "x": keeps("left"),
+        "y": keeps("top"),
+        "width": screen.width - keeps("left") - keeps("right"),
+        "height": screen.height - keeps("top") - keeps("bottom")
+      });
+    };
+    const loaded = drawnOf(restLength, spanOf(restLength, false));
+    const unloaded = drawnOf(padding * 2 + 100, spanOf(padding * 2, true));
+    verify(loaded.box.startJoined && !unloaded.box.startJoined, "the loaded box joins the top bar's pill, the unloaded does not");
+    verify(loaded.window.margins.left !== unloaded.window.margins.left, "the drawn windows' margins follow their joins");
+    // the rest cut over the layer of `drawn`, a compositor 3 px off the model
+    const claimOf = (drawn, rest, withWindow) => {
+      const layer = layerOf(drawn.window);
+      return solveOf(cutOf(restLength, rest, Object.assign({
+        "x": layer.x + delta.x,
+        "y": layer.y + delta.y,
+        "width": layer.width,
+        "height": layer.height,
+        "known": true
+      }, withWindow ? {
+        "window": drawn.window
+      } : null))).footprint;
+    };
+    const rest = spanOf(restLength, false);
+    const modelled = solveOf(cutOf(restLength, rest, undefined)).footprint;
+    const expected = PopoutGeometry.offset(modelled, delta);
+    compare(JSON.stringify(claimOf(unloaded, rest, true)), JSON.stringify(expected), "content not loaded");
+    compare(JSON.stringify(claimOf(loaded, rest, true)), JSON.stringify(expected), "rows loaded");
+    // the routes that read the drawn box differ, so a claim that took one would fail above
+    verify(JSON.stringify(claimOf(unloaded, spanOf(padding * 2, true), true)) !== JSON.stringify(expected), "the probe's joins");
+    verify(JSON.stringify(claimOf(unloaded, rest, false)) !== JSON.stringify(claimOf(loaded, rest, false)), "the drawn window's margins");
+  }
+
   // A detached toast's window reaches the screen edge on its slide side,
   // past what other programs reserve there, and its slot slides that far;
   // attached, its window keeps to the slot area and it doesn't slide
@@ -504,7 +592,8 @@ TestCase {
           "surface": "toast",
           "edgeName": "right",
           "anchor": {
-            "kind": "end"
+            "kind": "end",
+            "position": 1
           },
           "detached": detached,
           "content": {
@@ -525,6 +614,337 @@ TestCase {
     const attached = solveAt(null);
     compare(attached.window.margins.right, 0);
     compare(attached.slideDistance, 0);
+  }
+
+  // A toast stack on `fixture`'s scene as one set request (the host's: rows newest first, each toast's extent down the screen, the empty stack's `empty` and `next` rows while no toast stays, 10 apart detached, the slide edge asked once the stack shows): `rows` is `[id, extent]` pairs
+  function toastSetSolve(c, rows, spacing, slideEdge) {
+    const input = Fixtures[c.fixture + "Solve"]();
+    const vertical = c.edge === "left" || c.edge === "right";
+    input.request = Object.assign({}, Fixtures.toast3Solve().request, {
+      "edgeName": c.edge,
+      "anchor": {
+        "kind": "start",
+        "at": 0,
+        "barId": "",
+        "position": c.position
+      },
+      "content": {
+        "rows": rows.map(([id, extent]) => ({
+              "id": id,
+              "length": vertical ? extent : 360,
+              "depth": vertical ? 360 : extent
+            }))
+      },
+      "detached": c.detached ? {
+        "distance": 0
+      } : null,
+      "gap": c.gap,
+      "spacing": spacing,
+      "slideEdge": slideEdge
+    });
+    return input;
+  }
+
+  // Numbers to a millionth, so a share of a room (position 0.3) compares by the digits that matter
+  function roundedOf(value) {
+    return JSON.parse(JSON.stringify(value), (key, v) => typeof v === "number" ? Math.round(v * 1e6) / 1e6 : v);
+  }
+
+  function test_toast_slots_are_the_stack_data() {
+    return [
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · top edge · position 0 · detached
+      {
+        "tag": "userBar4 · top edge · position 0 · detached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 0,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"left","emptyBox":{"x":20,"y":52,"width":360,"height":80},"emptyClaimFootprint":[{"x":20,"y":52,"width":360,"height":0}],"claimFootprint":[{"x":20,"y":52,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":20,"y":52,"width":360,"height":120},"hidden":{"x":-380,"y":0},"leave":{"tuck":false,"shift":{"x":-380,"y":0}}},"t2":{"screenRect":{"x":20,"y":182,"width":360,"height":80},"hidden":{"x":-380,"y":0},"leave":{"tuck":false,"shift":{"x":-380,"y":0}}},"t3":{"screenRect":{"x":20,"y":272,"width":360,"height":260},"hidden":{"x":-380,"y":0},"leave":{"tuck":false,"shift":{"x":-380,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · top edge · position 0 · attached
+      {
+        "tag": "userBar4 · top edge · position 0 · attached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 0,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":20,"y":52,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":20,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-120},"leave":{"tuck":false,"shift":{"x":0,"y":-120}}},"t2":{"screenRect":{"x":20,"y":172,"width":360,"height":80},"hidden":{"x":0,"y":-80},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":20,"y":252,"width":360,"height":260},"hidden":{"x":0,"y":-260},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · top edge · position 0.3 · detached
+      {
+        "tag": "userBar4 · top edge · position 0.3 · detached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 0.3,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":668,"y":52,"width":360,"height":80},"emptyClaimFootprint":[{"x":668,"y":52,"width":360,"height":0}],"claimFootprint":[{"x":668,"y":52,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":668,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-172},"leave":{"tuck":false,"shift":{"x":0,"y":-172}}},"t2":{"screenRect":{"x":668,"y":182,"width":360,"height":80},"hidden":{"x":0,"y":-262},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":668,"y":272,"width":360,"height":260},"hidden":{"x":0,"y":-532},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · top edge · position 0.3 · attached
+      {
+        "tag": "userBar4 · top edge · position 0.3 · attached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 0.3,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":668,"y":52,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":668,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-120},"leave":{"tuck":false,"shift":{"x":0,"y":-120}}},"t2":{"screenRect":{"x":668,"y":172,"width":360,"height":80},"hidden":{"x":0,"y":-80},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":668,"y":252,"width":360,"height":260},"hidden":{"x":0,"y":-260},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · top edge · position 0.7 · detached
+      {
+        "tag": "userBar4 · top edge · position 0.7 · detached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 0.7,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":1532,"y":52,"width":360,"height":80},"emptyClaimFootprint":[{"x":1532,"y":52,"width":360,"height":0}],"claimFootprint":[{"x":1532,"y":52,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":1532,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-172},"leave":{"tuck":false,"shift":{"x":0,"y":-172}}},"t2":{"screenRect":{"x":1532,"y":182,"width":360,"height":80},"hidden":{"x":0,"y":-262},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":1532,"y":272,"width":360,"height":260},"hidden":{"x":0,"y":-532},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · top edge · position 0.7 · attached
+      {
+        "tag": "userBar4 · top edge · position 0.7 · attached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 0.7,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":1532,"y":52,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":1532,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-120},"leave":{"tuck":false,"shift":{"x":0,"y":-120}}},"t2":{"screenRect":{"x":1532,"y":172,"width":360,"height":80},"hidden":{"x":0,"y":-80},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":1532,"y":252,"width":360,"height":260},"hidden":{"x":0,"y":-260},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · top edge · position 1 · detached
+      {
+        "tag": "userBar4 · top edge · position 1 · detached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 1,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2180,"y":52,"width":360,"height":80},"emptyClaimFootprint":[{"x":2180,"y":52,"width":360,"height":0}],"claimFootprint":[{"x":2180,"y":52,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2180,"y":52,"width":360,"height":120},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t2":{"screenRect":{"x":2180,"y":182,"width":360,"height":80},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t3":{"screenRect":{"x":2180,"y":272,"width":360,"height":260},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · top edge · position 1 · attached
+      {
+        "tag": "userBar4 · top edge · position 1 · attached",
+        "fixture": "userBar4",
+        "edge": "top",
+        "position": 1,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"top","emptyBox":{"x":2180,"y":52,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":2180,"y":52,"width":360,"height":120},"hidden":{"x":0,"y":-120},"leave":{"tuck":false,"shift":{"x":0,"y":-120}}},"t2":{"screenRect":{"x":2180,"y":172,"width":360,"height":80},"hidden":{"x":0,"y":-80},"leave":{"tuck":true,"shift":{"x":0,"y":-40}}},"t3":{"screenRect":{"x":2180,"y":252,"width":360,"height":260},"hidden":{"x":0,"y":-260},"leave":{"tuck":true,"shift":{"x":0,"y":-130}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · right edge · position 0 · detached
+      {
+        "tag": "userBar4 · right edge · position 0 · detached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 0,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2180,"y":52,"width":360,"height":80},"emptyClaimFootprint":[{"x":2180,"y":52,"width":360,"height":0}],"claimFootprint":[{"x":2180,"y":52,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2180,"y":52,"width":360,"height":120},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t2":{"screenRect":{"x":2180,"y":182,"width":360,"height":80},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t3":{"screenRect":{"x":2180,"y":272,"width":360,"height":260},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · right edge · position 0 · attached
+      {
+        "tag": "userBar4 · right edge · position 0 · attached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 0,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2186,"y":52,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":2186,"y":52,"width":360,"height":120},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t2":{"screenRect":{"x":2186,"y":172,"width":360,"height":80},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t3":{"screenRect":{"x":2186,"y":252,"width":360,"height":260},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · right edge · position 0.3 · detached
+      {
+        "tag": "userBar4 · right edge · position 0.3 · detached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 0.3,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2180,"y":462.4,"width":360,"height":80},"emptyClaimFootprint":[{"x":2180,"y":462.4,"width":360,"height":0}],"claimFootprint":[{"x":2180,"y":426.4,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2180,"y":426.4,"width":360,"height":120},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t2":{"screenRect":{"x":2180,"y":556.4,"width":360,"height":80},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t3":{"screenRect":{"x":2180,"y":646.4,"width":360,"height":260},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · right edge · position 0.3 · attached
+      {
+        "tag": "userBar4 · right edge · position 0.3 · attached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 0.3,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2186,"y":462.4,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":2186,"y":426.4,"width":360,"height":120},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t2":{"screenRect":{"x":2186,"y":546.4,"width":360,"height":80},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t3":{"screenRect":{"x":2186,"y":626.4,"width":360,"height":260},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · right edge · position 0.7 · detached
+      {
+        "tag": "userBar4 · right edge · position 0.7 · detached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 0.7,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2180,"y":929.5999999999999,"width":360,"height":80},"emptyClaimFootprint":[{"x":2180,"y":1009.5999999999999,"width":360,"height":0}],"claimFootprint":[{"x":2180,"y":565.5999999999999,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2180,"y":925.5999999999999,"width":360,"height":120},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t2":{"screenRect":{"x":2180,"y":835.5999999999999,"width":360,"height":80},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t3":{"screenRect":{"x":2180,"y":565.5999999999999,"width":360,"height":260},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · right edge · position 0.7 · attached
+      {
+        "tag": "userBar4 · right edge · position 0.7 · attached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 0.7,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2186,"y":929.5999999999999,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":2186,"y":925.5999999999999,"width":360,"height":120},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t2":{"screenRect":{"x":2186,"y":845.5999999999999,"width":360,"height":80},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t3":{"screenRect":{"x":2186,"y":585.5999999999999,"width":360,"height":260},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · right edge · position 1 · detached
+      {
+        "tag": "userBar4 · right edge · position 1 · detached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 1,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2180,"y":1340,"width":360,"height":80},"emptyClaimFootprint":[{"x":2180,"y":1420,"width":360,"height":0}],"claimFootprint":[{"x":2180,"y":940,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2180,"y":1300,"width":360,"height":120},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t2":{"screenRect":{"x":2180,"y":1210,"width":360,"height":80},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}},"t3":{"screenRect":{"x":2180,"y":940,"width":360,"height":260},"hidden":{"x":380,"y":0},"leave":{"tuck":false,"shift":{"x":380,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · right edge · position 1 · attached
+      {
+        "tag": "userBar4 · right edge · position 1 · attached",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 1,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2186,"y":1340,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":2186,"y":1300,"width":360,"height":120},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t2":{"screenRect":{"x":2186,"y":1220,"width":360,"height":80},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}},"t3":{"screenRect":{"x":2186,"y":960,"width":360,"height":260},"hidden":{"x":360,"y":0},"leave":{"tuck":false,"shift":{"x":360,"y":0}}}}}')
+      },
+      // recorded at a5299734 (ScreenEdgeManager, EdgePopout's dockZone, ToastStack, ToastItem, ToastMotion, LayerArrange, fed the logged scene of userBar4)
+      // userBar4 · right edge · position 0.3 · detached · set gap 12
+      {
+        "tag": "userBar4 · right edge · position 0.3 · detached · set gap 12",
+        "fixture": "userBar4",
+        "edge": "right",
+        "position": 0.3,
+        "detached": true,
+        "gap": 12,
+        "literal": JSON.parse('{"slideEdge":"right","emptyBox":{"x":2174,"y":469,"width":360,"height":80},"emptyClaimFootprint":[{"x":2174,"y":469,"width":360,"height":0}],"claimFootprint":[{"x":2174,"y":433,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":2174,"y":433,"width":360,"height":120},"hidden":{"x":386,"y":0},"leave":{"tuck":false,"shift":{"x":386,"y":0}}},"t2":{"screenRect":{"x":2174,"y":563,"width":360,"height":80},"hidden":{"x":386,"y":0},"leave":{"tuck":false,"shift":{"x":386,"y":0}}},"t3":{"screenRect":{"x":2174,"y":653,"width":360,"height":260},"hidden":{"x":386,"y":0},"leave":{"tuck":false,"shift":{"x":386,"y":0}}}}}')
+      }
+    ];
+  }
+
+  // A toast stack's places are the host's at the base: its slide edge and the box a toast to come would take (the stack empty, `empty` then `next`), the claim of the stack held off its edge (empty and with three toasts), and each toast's slot, hidden shift and leave (rows of 120, 80 and 260, the slide edge held as picked), at positions along the edge, on the top and the right edge, detached and attached, and with a set gap. The literals are in screen px.
+  function test_toast_slots_are_the_stack(c) {
+    toastStackIs(c);
+  }
+
+  function toastStackIs(c) {
+    const pick = PlacementEngine.solve(toastSetSolve(c, [["empty", 0], ["next", 80]], 0, null));
+    compare(pick.slideEdge.edgeName, c.literal.slideEdge, "slide edge");
+    compare(roundedOf(Fixtures.rectOf(pick.box)), roundedOf(c.literal.emptyBox), "the box of a toast to come");
+    if (c.detached)
+      compare(roundedOf(PlacementEngine.solve(toastSetSolve(c, [["empty", 0]], 0, null)).footprint), roundedOf(c.literal.emptyClaimFootprint), "the empty stack's claim");
+    const set = PlacementEngine.solve(toastSetSolve(c, [["t1", 120], ["t2", 80], ["t3", 260]], 10, pick.slideEdge));
+    for (const key of Object.keys(c.literal.members)) {
+      const want = c.literal.members[key];
+      compare(roundedOf(Fixtures.rectOf(set.slots[key])), roundedOf(want.screenRect), key + " slot");
+      compare(roundedOf(set.footprints[key]), roundedOf([want.screenRect]), key + " footprint");
+      compare(roundedOf(set.slots[key].hidden), roundedOf(want.hidden), key + " hidden");
+      compare(roundedOf(set.slots[key].leave), roundedOf(want.leave), key + " leave");
+    }
+    compare(Object.keys(set.slots).length, 3);
+    if (c.detached)
+      compare(roundedOf(set.footprint), roundedOf(c.literal.claimFootprint), "the stack's claim");
+  }
+
+  // A toast stack beside a dock: only a dock on the stack's own edge is reached past, so on the bottom edge the left dock's band (50 px) keeps the stack's start clear (x 70 + the share of the room) and the bottom stack rests at its edge's inset (detached 14 + 6, attached 14). The numbers are worked by hand from the fixture's insets.
+  function test_toast_slots_beside_a_dock_data() {
+    return [
+      // at a5299734 (before the dock rule): {"slideEdge":"bottom","emptyBox":{"x":703,"y":1280,"width":360,"height":80},"emptyClaimFootprint":[{"x":703,"y":1360,"width":360,"height":0}],"claimFootprint":[{"x":703,"y":880,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":703,"y":1240,"width":360,"height":120},"hiddenDistance":200,"hidden":{"x":0,"y":200},"leave":{"tuck":false,"shift":{"x":0,"y":200}}},"t2":{"screenRect":{"x":703,"y":1150,"width":360,"height":80},"hiddenDistance":290,"hidden":{"x":0,"y":290},"leave":{"tuck":true,"shift":{"x":0,"y":40}}},"t3":{"screenRect":{"x":703,"y":880,"width":360,"height":260},"hiddenDistance":560,"hidden":{"x":0,"y":560},"leave":{"tuck":true,"shift":{"x":0,"y":130}}}}}
+      {
+        "tag": "dockBottomLeft · bottom edge · position 0.3 · detached",
+        "fixture": "dockBottomLeft",
+        "edge": "bottom",
+        "position": 0.3,
+        "detached": true,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"bottom","emptyBox":{"x":703,"y":1340,"width":360,"height":80},"emptyClaimFootprint":[{"x":703,"y":1420,"width":360,"height":0}],"claimFootprint":[{"x":703,"y":940,"width":360,"height":480}],"members":{"t1":{"screenRect":{"x":703,"y":1300,"width":360,"height":120},"hidden":{"x":0,"y":140},"leave":{"tuck":false,"shift":{"x":0,"y":140}}},"t2":{"screenRect":{"x":703,"y":1210,"width":360,"height":80},"hidden":{"x":0,"y":230},"leave":{"tuck":true,"shift":{"x":0,"y":40}}},"t3":{"screenRect":{"x":703,"y":940,"width":360,"height":260},"hidden":{"x":0,"y":500},"leave":{"tuck":true,"shift":{"x":0,"y":130}}}}}')
+      },
+      // at a5299734 (before the dock rule): {"slideEdge":"bottom","emptyBox":{"x":668,"y":1346,"width":360,"height":80},"emptyClaimNote":"attached: the EdgePopout box's own (not the stack's)","members":{"t1":{"screenRect":{"x":668,"y":1306,"width":360,"height":120},"hiddenDistance":120,"hidden":{"x":0,"y":120},"leave":{"tuck":false,"shift":{"x":0,"y":120}}},"t2":{"screenRect":{"x":668,"y":1226,"width":360,"height":80},"hiddenDistance":80,"hidden":{"x":0,"y":80},"leave":{"tuck":true,"shift":{"x":0,"y":40}}},"t3":{"screenRect":{"x":668,"y":966,"width":360,"height":260},"hiddenDistance":260,"hidden":{"x":0,"y":260},"leave":{"tuck":true,"shift":{"x":0,"y":130}}}}}
+      {
+        "tag": "dockBottomLeft · bottom edge · position 0.3 · attached",
+        "fixture": "dockBottomLeft",
+        "edge": "bottom",
+        "position": 0.3,
+        "detached": false,
+        "gap": null,
+        "literal": JSON.parse('{"slideEdge":"bottom","emptyBox":{"x":703,"y":1346,"width":360,"height":80},"members":{"t1":{"screenRect":{"x":703,"y":1306,"width":360,"height":120},"hidden":{"x":0,"y":120},"leave":{"tuck":false,"shift":{"x":0,"y":120}}},"t2":{"screenRect":{"x":703,"y":1226,"width":360,"height":80},"hidden":{"x":0,"y":80},"leave":{"tuck":true,"shift":{"x":0,"y":40}}},"t3":{"screenRect":{"x":703,"y":966,"width":360,"height":260},"hidden":{"x":0,"y":260},"leave":{"tuck":true,"shift":{"x":0,"y":130}}}}}')
+      }
+    ];
+  }
+
+  function test_toast_slots_beside_a_dock(c) {
+    toastStackIs(c);
+  }
+
+  function test_bar_popout_footprint_in_its_window_data() {
+    return [
+      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTop)
+      // pillTop top bar, pill p1, content 240 x 160
+      {
+        "tag": "pillTop top bar, pill p1, content 240 x 160",
+        "fixture": "pillTop",
+        "request": JSON.parse('{"id":"barPopout:top","surface":"barPopout","screenName":"DP-1","edgeName":"top","anchor":{"kind":"centre","at":203,"barId":"top"},"content":{"length":274,"depth":194},"rest":{"start":66,"end":340,"centre":203},"follow":"opener","detached":null,"slides":true,"origin":{"x":0,"y":0,"width":0,"height":0,"known":true},"growth":{"anchorStart":163,"anchorLength":80,"openLength":0,"maxLength":0}}'),
+        "literal": JSON.parse('{"claimFootprint":[{"x":13,"y":38,"width":327,"height":194},{"x":340,"y":38,"width":26,"height":26.5},{"x":13,"y":231.5,"width":26.5,"height":26.5},{"x":13,"y":37,"width":353,"height":1}],"anchors":{"top":true,"bottom":false,"left":true,"right":true},"growth":{"direction":"down","pinned":null},"alongStart":13}')
+      },
+      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTopLeft)
+      // pillTopLeft left bar, pill l1, content 240 x 160
+      {
+        "tag": "pillTopLeft left bar, pill l1, content 240 x 160",
+        "fixture": "pillTopLeft",
+        "request": JSON.parse('{"id":"barPopout:left","surface":"barPopout","screenName":"DP-1","edgeName":"left","anchor":{"kind":"centre","at":553,"barId":"left"},"content":{"length":194,"depth":274},"rest":{"start":456,"end":650,"centre":553},"follow":"opener","detached":null,"slides":true,"origin":{"x":0,"y":0,"width":0,"height":0,"known":true},"growth":{"anchorStart":513,"anchorLength":80,"openLength":0,"maxLength":0}}'),
+        "literal": JSON.parse('{"claimFootprint":[{"x":38,"y":456,"width":274,"height":194},{"x":38,"y":430,"width":26.5,"height":26},{"x":38,"y":650,"width":26.5,"height":26},{"x":37,"y":430,"width":1,"height":246}],"anchors":{"top":true,"bottom":true,"left":true,"right":false},"growth":{"direction":"down","pinned":540},"alongStart":13}')
+      },
+      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTopLeft)
+      // pillTopLeft left bar, pill l1, content 240 x 160 growing to 500 (open: the length latched)
+      {
+        "tag": "pillTopLeft left bar, pill l1, content 240 x 160 growing to 500 (open: the length latched)",
+        "fixture": "pillTopLeft",
+        "request": JSON.parse('{"id":"barPopout:left","surface":"barPopout","screenName":"DP-1","edgeName":"left","anchor":{"kind":"centre","at":553,"barId":"left"},"content":{"length":194,"depth":274},"rest":{"start":456,"end":650,"centre":553},"follow":"opener","detached":null,"slides":true,"origin":{"x":0,"y":0,"width":0,"height":0,"known":true},"growth":{"anchorStart":513,"anchorLength":80,"openLength":194,"maxLength":534}}'),
+        "literal": JSON.parse('{"claimFootprint":[{"x":38,"y":456,"width":274,"height":194},{"x":38,"y":430,"width":26.5,"height":26},{"x":38,"y":650,"width":26.5,"height":26},{"x":37,"y":430,"width":1,"height":246}],"anchors":{"top":true,"bottom":true,"left":true,"right":false},"growth":{"direction":"down","pinned":443},"alongStart":13}')
+      },
+      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTopLeft)
+      // pillTopLeft left bar, anchor off the pill at 1100 (between pills), content 240 x 160 growing to 500 (open: the length latched)
+      {
+        "tag": "pillTopLeft left bar, anchor off the pill at 1100 (between pills), content 240 x 160 growing to 500 (open: the length latched)",
+        "fixture": "pillTopLeft",
+        "request": JSON.parse('{"id":"barPopout:left","surface":"barPopout","screenName":"DP-1","edgeName":"left","anchor":{"kind":"centre","at":1153,"barId":"left"},"content":{"length":194,"depth":274},"rest":{"start":1056,"end":1250,"centre":1153},"follow":"opener","detached":null,"slides":true,"origin":{"x":0,"y":0,"width":0,"height":0,"known":true},"growth":{"anchorStart":1113,"anchorLength":80,"openLength":194,"maxLength":534}}'),
+        "literal": JSON.parse('{"claimFootprint":[{"x":13,"y":1056,"width":274,"height":194},{"x":13,"y":1030,"width":26.5,"height":26},{"x":13,"y":1250,"width":26.5,"height":26}],"anchors":{"top":true,"bottom":true,"left":true,"right":false},"growth":{"direction":"up","pinned":1237},"alongStart":13}')
+      }
+    ];
+  }
+
+  // A bar popout's claim is its footprint at rest, solved in the window it draws in: the box's rects on the screen (its pill's fillets, the backfill row) at the bar's own layer (the layer's rect `known` at the screen's origin), the window anchored on its edge and both ends as the host's own, the growth it keeps as it opened. The literals are in screen px but the growth's (host px, `alongStart` less)
+  function test_bar_popout_footprint_in_its_window(c) {
+    const input = Fixtures[c.fixture + "Solve"]();
+    input.request = c.request;
+    const result = PlacementEngine.solve(input);
+    compare(roundedOf(result.footprint), roundedOf(c.literal.claimFootprint), "the claim");
+    compare(result.window.anchors, c.literal.anchors, "the window's anchors");
+    compare(result.growth.direction, c.literal.growth.direction, "growth");
+    if (c.literal.growth.pinned === null)
+      verify(isNaN(result.growth.pinned), "growth pinned is NaN");
+    else
+      compare(result.growth.pinned - c.literal.alongStart, c.literal.growth.pinned, "growth pinned");
   }
 
   // A detached box its host doesn't slide in (request.slides false) keeps its window's edge on its attach edge: no slide distance, its window margin that much further in, the box resting in the same place
@@ -706,8 +1126,8 @@ TestCase {
     });
   }
 
-  // A submenu's claim is the rects its surface covers (SurfaceOutline.footprint, at rest): joined at a top parent's bar side, beside a right-edge parent, and switching in place to a sibling's (its claim is already where it comes to rest).
-  // The `side` and `footprint` literals were recorded at c6b6b106 (the submenu side, place and join code and AttachedSurface.footprint as SubPopout fed them), spec-6 A9: the host's path run in the parent's window px, its window origin added back to give screen px
+  // A submenu's claim is the rects its surface covers (SurfaceRects.footprintOf, at rest): joined at a top parent's bar side, beside a right-edge parent, and switching in place to a sibling's (its claim is already where it comes to rest).
+  // The `side` and `footprint` literals were recorded at c6b6b106 (the submenu side, place and join code and AttachedSurface's footprint as SubPopout fed them): the host's path run in the parent's window px, its window origin added back to give screen px
   function test_submenu_footprint_is_the_outline() {
     const top = Fixtures.submenuRightSolve();
     const edge = Fixtures.userBar4Solve();
@@ -798,7 +1218,7 @@ TestCase {
   }
 
   // The submenu's place is today's, for a parent on a pill, one longer than the side (it stretches the parent's: bottom 100), a merged parent on a pill bar (off the pill: no own extent, the border's stroke) and a left edge's parent.
-  // The literals were recorded at c6b6b106 (the submenu side, place and join code and AttachedSurface.footprint as SubPopout and EdgePlacement fed them), spec-6 A9: the host's path run in the parent's window px, the window's origin added back to its y numbers (its join numbers were fed in screen px along the edge)
+  // The literals were recorded at c6b6b106 (the submenu side, place and join code and AttachedSurface's footprint as SubPopout and EdgePlacement fed them): the host's path run in the parent's window px, the window's origin added back to its y numbers (its join numbers were fed in screen px along the edge)
   function test_submenu_place_is_today() {
     const input = Fixtures.submenuRightSolve();
     const merged = JSON.parse(JSON.stringify(input));

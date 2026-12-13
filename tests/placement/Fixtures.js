@@ -4,8 +4,8 @@
 // barSet) and derives the env's connectorGap and islandGaps itself, so a
 // fixture never writes either. Not a pragma library: the importing test's
 // BarEngine and `BarFixtures` (bar/Fixtures.js) are what the model builders
-// below call. barModelOf runs the bar model; the *Model builders make
-// PlacementEngine.model's input.
+// below call. barModelOf runs the bar model; rectOf a box's rect; the *Model
+// builders make PlacementEngine.model's input.
 //
 // A builder returns { entries, over, screenName, zones, away, pills?,
 // gapsKnown?, wallRoom?, reported?, ownAtReport?, reservedReport?, fullscreen? }:
@@ -51,8 +51,6 @@
 // fixtures a `drawn` row reads have one. pillTopDrawn asks for a bar popout on
 // its pill (top edge, `p1`'s start (113), 300 along by 200 deep), the one a
 // stretch and a cover need.
-//
-// Not here, with their rows: toast3 (ToastMotion).
 
 var edgeNames = ["top", "right", "bottom", "left"];
 
@@ -467,6 +465,16 @@ function mirroredFixture(fixture, edgeNames) {
   return mirrored;
 }
 
+// A box's x, y, width and height, as the tests compare rects
+function rectOf(box) {
+  return {
+    "x": box.x,
+    "y": box.y,
+    "width": box.width,
+    "height": box.height
+  };
+}
+
 // The bar set of `fixture` run through the bar model, as ScreenEdgeManager
 // runs it: the env (`env`, with connectorGap and islandGaps derived after
 // barSet and BarFixtures.env fill their defaults), the screen and its placed
@@ -673,6 +681,52 @@ function _solveOf(fixture) {
 
 function userBar4Solve() {
   return _solveOf(userBar4());
+}
+
+// PlacementEngine.solve's input for a toast stack on userBar4's scene: not an
+// edge popout asking 200 by 300 like _solveOf's, a set request on the top
+// edge at `anchor.position` 1 of three rows `t1`, `t2`, `t3` (360 long, 80,
+// 120 and 80 deep, newest first), 10 apart, held off the edge (detached at
+// distance 0) with no set gap and no slide edge asked
+function toast3Solve() {
+  const input = userBar4Solve();
+  input.request = Object.assign(input.request, {
+    "id": "toasts",
+    "surface": "toast",
+    "edgeName": "top",
+    "anchor": {
+      "kind": "start",
+      "at": 0,
+      "barId": "",
+      "position": 1
+    },
+    "content": {
+      "rows": [
+        {
+          "id": "t1",
+          "length": 360,
+          "depth": 80
+        },
+        {
+          "id": "t2",
+          "length": 360,
+          "depth": 120
+        },
+        {
+          "id": "t3",
+          "length": 360,
+          "depth": 80
+        }
+      ]
+    },
+    "detached": {
+      "distance": 0
+    },
+    "gap": null,
+    "spacing": 10,
+    "slideEdge": null
+  });
+  return input;
 }
 
 function cornerSqueezeSolve() {

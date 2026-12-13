@@ -17,41 +17,5 @@
       "facade-only"
     ],
     "reason": "the Bars reader's cell and run colours and box items call the bar's paint kit until a step moves them to the kit's own items"
-  },
-  "ToastStack.reservedWithMenusOn": {
-    "rules": [
-      "alone"
-    ],
-    "reason": "the toast stack's one placement request replaces its own reads of the scene's lines"
-  },
-  "ToastStack.autoGaps": {
-    "rules": [
-      "alone"
-    ],
-    "reason": "the toast stack's one placement request replaces its own reads of the scene's lines"
-  },
-  "ToastStack.detachedInset": {
-    "rules": [
-      "alone"
-    ],
-    "reason": "the toast stack's one placement request replaces its own reads of the scene's lines"
-  },
-  "ToastStack.frameLineOn": {
-    "rules": [
-      "alone"
-    ],
-    "reason": "the toast stack's one placement request replaces its own reads of the scene's lines"
-  },
-  "AttachedSurface.footprint": {
-    "rules": [
-      "alone"
-    ],
-    "reason": "the chrome's footprint comes from the placement answer, not from the surface's own outline"
-  },
-  "BarPopouts.PopoutGeometry.offset(surface.footprint": {
-    "rules": [
-      "alone"
-    ],
-    "reason": "the bar popout's window and footprint move together with its window, which becomes the placement answer's once the engine's bar-popout window takes the fixed window's shape"
   }
 }

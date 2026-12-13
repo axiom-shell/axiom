@@ -993,18 +993,10 @@
       "blurRegion:m",
       "blurRegion:s",
       "blurRegion:w",
-      "boxRect:h",
-      "boxRect:m",
-      "boxRect:s",
-      "boxRect:w",
       "fillPath:h",
       "fillPath:m",
       "fillPath:s",
       "fillPath:w",
-      "footprint:h",
-      "footprint:m",
-      "footprint:s",
-      "footprint:w",
       "metrics:s",
       "strokePath:h",
       "strokePath:m",
@@ -1058,7 +1050,6 @@
       "pillJoinFilleted:pillJoinFilleted"
     ],
     "short-params": [
-      "growth:s",
       "joins:hi",
       "joins:lo",
       "modesAt:s",
@@ -1083,13 +1074,7 @@
       "joinsOf:f",
       "layout:f",
       "layout:p",
-      "overBars:p",
       "shadow:s"
-    ]
-  },
-  "qml/components/methods/placement/ToastMotion.qml": {
-    "short-params": [
-      "slideEdge:p"
     ]
   },
   "qml/components/reusable/CornerPiece.qml": {
@@ -1261,11 +1246,6 @@
       "_warp:_warp"
     ]
   },
-  "qml/components/surfaces/notifications/ToastStack.qml": {
-    "getter-pairs": [
-      "placeOf:placeOf"
-    ]
-  },
   "qml/components/surfaces/onboarding/StepBar.qml": {
     "spelling": [
       "quitCancelled:quitCancelled"
@@ -1399,7 +1379,6 @@
   },
   "qml/components/views/Layouts/GridCanvas.qml": {
     "getter-pairs": [
-      "GridCanvas:placeAt",
       "rectFor:rectFor"
     ],
     "short-params": [
@@ -1477,11 +1456,6 @@
   "qml/components/views/Settings/RemoveAxiomPanel.qml": {
     "short-params": [
       "questionText:q"
-    ]
-  },
-  "qml/components/views/Settings/ScreenSpotPicker.qml": {
-    "getter-pairs": [
-      "ScreenSpotPicker:placeAt"
     ]
   },
   "qml/components/views/Settings/SettingsContent.qml": {

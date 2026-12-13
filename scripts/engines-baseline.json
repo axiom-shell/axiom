@@ -4,11 +4,6 @@
       "paintRank:PaintOrder"
     ]
   },
-  "qml/components/hosts/popout/BarPopouts.qml": {
-    "facade-only": [
-      "_growth:EdgeAttach"
-    ]
-  },
   "qml/components/hosts/popout/EdgePopout.qml": {
     "facade-only": [
       "paintRank:PaintOrder"
@@ -112,21 +107,10 @@
       "MenuTile:PaintOrder"
     ]
   },
-  "qml/components/surfaces/notifications/ToastItem.qml": {
-    "facade-only": [
-      "_hidden:ToastMotion",
-      "dismiss:ToastMotion"
-    ]
-  },
   "qml/components/surfaces/notifications/ToastStack.qml": {
     "facade-only": [
       "ToastStack:PaintOrder",
-      "ToastStack:PaintOrder#2",
-      "ToastStack:SurfaceContext",
-      "_offsets:ToastMotion",
-      "_pickSlideEdge:ToastMotion",
-      "grow:ToastMotion",
-      "stackLength:ToastMotion"
+      "ToastStack:PaintOrder#2"
     ]
   },
   "qml/config/BarsConfig.qml": {

@@ -8,7 +8,7 @@ import qs.components.methods.chrome
 // window (surfaceWindowOf) and footprint, and where a box sliding in draws
 // itself and where its window does (overBarsSplitOf, its line from
 // overBarsAtFrameLine and overBarsAtDock), PlacementEngine.overBarsOf's
-// producer, also read by SurfaceContext.overBars.
+// producer.
 QtObject {
   id: root
 
@@ -168,12 +168,13 @@ QtObject {
    * rule }`, `margins` whole px, `size` 0 along a side it is stretched on,
    * `exclusion` "normal" or "ignore" (exclusionRuleOf; over a fullscreen
    * window "ignore"). An edge surface's window spans its edge, from its
-   * attach edge (less its backfill and the way it slides in from) to the
-   * box's far side; a toast's and a free menu's spans the screen. Margins
-   * are from the screen edge, less the compositor's zone there (_exclusiveOn)
-   * where the window obeys it; rounded down, the size up, so the window
-   * covers the box. `input`: request, model, env, frame, box,
-   * slideDistance, dockZone, bare, insets (a toast's), slideEdge
+   * attach edge (less its backfill and the way it slides in from; a bar
+   * popout's from the screen edge, margins 0) to the box's far side; a
+   * toast's and a free menu's spans the screen. Margins are from the screen
+   * edge, less the compositor's zone there (_exclusiveOn) where the window
+   * obeys it; rounded down, the size up, so the window covers the box.
+   * `input`: request, model, env, frame, box, slideDistance, dockZone, bare,
+   * insets (a toast's), slideEdge
    */
   function surfaceWindowOf(input) {
     const rule = input.bare ? "edgesBareOverFullscreen" : root.exclusionRuleOf(input);
@@ -225,12 +226,7 @@ QtObject {
   // A toast's spans its slot area, its slide edge's margin on the screen edge
   // (past what other programs reserve) while detached. `input`: as surfaceWindowOf
   function _windowMarginsOf(input) {
-    const {
-      request,
-      model,
-      frame,
-      box
-    } = input;
+    const request = input.request, model = input.model, frame = input.frame, box = input.box;
     const sides = ["top", "right", "bottom", "left"];
     const all = value => sides.reduce((sets, side) => Object.assign(sets, {
           [side]: value
@@ -248,11 +244,13 @@ QtObject {
       };
     const name = request.edgeName;
     const vertical = name === "left" || name === "right";
-    const [startName, endName] = ScreenEdge.endEdges(name);
-    const beside = (side, inset) => model.edges[side].reserved + model.edges[side].menuZone + root._foreignShiftOn(input, side) - inset;
-    margins[name] = box.attachAt - box.backfill - input.slideDistance + root._foreignShiftOn(input, name);
-    margins[startName] = beside(startName, frame.startEnd.strokeInset);
-    margins[endName] = beside(endName, frame.endEnd.strokeInset);
+    if (request.surface !== "barPopout") {
+      const [startName, endName] = ScreenEdge.endEdges(name);
+      const beside = (side, inset) => model.edges[side].reserved + model.edges[side].menuZone + root._foreignShiftOn(input, side) - inset;
+      margins[name] = box.attachAt - box.backfill - input.slideDistance + root._foreignShiftOn(input, name);
+      margins[startName] = beside(startName, frame.startEnd.strokeInset);
+      margins[endName] = beside(endName, frame.endEnd.strokeInset);
+    }
     return {
       "anchors": {
         "top": name === "top" || vertical,
@@ -266,14 +264,13 @@ QtObject {
   }
 
   /**
-   * What a surface covers, as rects on the screen: `{ rects, problems }`.
-   * SurfaceOutline.footprint's rule (its metrics worked out by _filletsOf):
-   * the box reaching back to its attach edge, the fillets beside it there
-   * (their whole squares), a joined end's fillet past its far side unless it
-   * runs straight into what it joins, the backfill row; detached, the box
-   * alone; empty rects dropped. A toast's and a free menu's is its box.
-   * `input`: request, model, env, frame, ends, box, window, slideDistance,
-   * dockZone
+   * What a surface covers, as rects on the screen: `{ rects, problems }`. Its
+   * rule (metrics worked out by _filletsOf): the box reaching back to its
+   * attach edge, the fillets beside it there (their whole squares), a joined
+   * end's fillet past its far side unless it runs straight into what it joins,
+   * the backfill row; detached, the box alone; empty rects dropped. A toast's
+   * and a free menu's is its box. `input`: request, model, env, frame, ends,
+   * box, window, slideDistance, dockZone
    */
   function footprintOf(input) {
     const request = input.request, env = input.env, box = input.box;
@@ -359,10 +356,12 @@ QtObject {
     };
   }
 
-  // Where a window's top left lies on the screen from its anchors, margins and size (the layer's own where the request's origin gives it;
-  // the compositor's zones added back for one that obeys them). `input`: request, window, env, model, dockZone
+  // Where a window's top left lies on the screen, from its anchors, margins and
+  // size (the request's origin's where it gives one) of `origin.window` (a rest
+  // cut's) or else this cut's, the compositor's zones added back for one that
+  // obeys them. `input`: request, window, env, model, dockZone
   function _windowOriginOf(input) {
-    const window = input.window, screen = input.env.screen, origin = input.request.origin;
+    const origin = input.request.origin, window = origin?.window ?? input.window, screen = input.env.screen;
     const size = origin?.width > 0 && origin?.height > 0 ? origin : window.size;
     const at = side => window.margins[side] + (window.exclusion === "normal" ? root._exclusiveOn(input, side) : 0);
     return {
@@ -380,8 +379,8 @@ QtObject {
    * (the inner side of what's on the edge, px from it), screen `{ width,
    * height }`, attach `{ detached }`, rules `{ ends }` (over a fullscreen
    * window: "edgesBareOverFullscreen"), footprint (its resting box, rects on
-   * the screen); `docks`: each shown dock's footprint (rects on the screen),
-   * already filtered by the caller.
+   * the screen; `input.footprint` a set member's instead); `docks`: each shown
+   * dock's footprint (rects on the screen), already filtered by the caller.
    * In order: an attached box, or one over a fullscreen window, isn't split
    * (it grows from its bar or border; nothing lies under it). Its slide
    * path is each footprint rect stretched to the screen edge. The line is
@@ -403,7 +402,7 @@ QtObject {
     const line = Math.max(atFrame, atDock ?? -Infinity);
     if (line <= 0)
       return null;
-    const s = root._slideOf(result);
+    const s = root._slideOf(result, input.footprint ?? result.footprint);
     const L = s.vertical ? s.height : s.width;
     const D = s.vertical ? s.width : s.height;
     return {
@@ -438,8 +437,9 @@ QtObject {
     const {
       result
     } = input;
-    const s = root._slideOf(result);
-    return Math.min(result.frameLine, ...result.footprint.map(s.near));
+    const footprint = input.footprint ?? result.footprint;
+    const s = root._slideOf(result, footprint);
+    return Math.min(result.frameLine, ...footprint.map(s.near));
   }
 
   // The line from the docks: the farthest crossed dock's inner side, px from
@@ -449,16 +449,16 @@ QtObject {
       result,
       docks
     } = input;
-    const s = root._slideOf(result);
+    const s = root._slideOf(result, input.footprint ?? result.footprint);
     const crossed = docks.filter(footprint => PopoutGeometry.intersects(s.path, footprint));
     return crossed.length > 0 ? Math.max(...[].concat(...crossed.map(footprint => footprint.map(s.far)))) : null;
   }
 
-  // A sliding box's geometry from a solve answer's fields: the screen edge
-  // (ScreenEdge) and size, whether it slides along a column, `far`/`near` a
-  // rect's far and near side px from the screen edge, `path` each footprint
-  // rect stretched to the screen edge
-  function _slideOf(result) {
+  // A sliding box's geometry from a solve answer's fields and the `footprint`
+  // it splits: the screen edge (ScreenEdge) and size, whether it slides along
+  // a column, `far`/`near` a rect's far and near side px from the screen edge,
+  // `path` each footprint rect stretched to the screen edge
+  function _slideOf(result, footprint) {
     const edge = ScreenEdge.fromName(result.slideEdge.edgeName);
     const w = result.screen.width;
     const h = result.screen.height;
@@ -484,7 +484,7 @@ QtObject {
       "vertical": vertical,
       "far": far,
       "near": r => far(r) - (vertical ? r.width : r.height),
-      "path": result.footprint.map(r => ScreenEdge.rectFrom({
+      "path": footprint.map(r => ScreenEdge.rectFrom({
           "edge": edge,
           "width": w,
           "height": h,

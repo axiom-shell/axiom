@@ -1952,7 +1952,8 @@ var rows = [
         "surface": "toast",
         "edgeName": "right",
         "anchor": {
-          "kind": "end"
+          "kind": "end",
+          "position": 1
         },
         "detached": null,
         "content": {
@@ -1972,6 +1973,154 @@ var rows = [
           },
           "rule": "ownZoneExcluded"
         }
+      }
+    }
+  },
+  {
+    "id": "PL-45",
+    "why": "a toast stack is one request with a row per toast: each toast gets its slot and its footprint, stacked down the screen whatever a claim of theirs meets",
+    "call": "solve",
+    "fixture": "toast3Solve",
+    "expect": {
+      "footprints": {
+        "$count": 3
+      },
+      "slots": {
+        "t1": {
+          "rule": "slotsIgnoreOutcomes"
+        },
+        "t2": {
+          "rule": "slotsIgnoreOutcomes"
+        },
+        "t3": {
+          "rule": "slotsIgnoreOutcomes"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-98",
+    "why": "a toast stack on a side edge at its middle grows down, away from the nearer end, wherever its rows are asked: growth is the stack's, answered with the rule that decides it",
+    "call": "solve",
+    "fixture": "toast3Solve",
+    "with": {
+      "request": {
+        "edgeName": "right",
+        "anchor": {
+          "position": 0.5
+        },
+        "content": {
+          "rows": [
+            {
+              "id": "t1",
+              "length": 80,
+              "depth": 360
+            },
+            {
+              "id": "t2",
+              "length": 120,
+              "depth": 360
+            },
+            {
+              "id": "t3",
+              "length": 80,
+              "depth": 360
+            }
+          ]
+        }
+      }
+    },
+    "expect": {
+      "growth": {
+        "direction": "down",
+        "rule": "stackGrowsAwayFromEdge"
+      }
+    }
+  },
+  {
+    "id": "PL-97",
+    "why": "a bar popout on a left bar whose content may grow past its open length grows down from where it opened: growth is answered in every cut, pinned at its open start (the anchor centred, within the frame's limits), with the rule that decides it",
+    "call": "solve",
+    "fixture": "pillTopLeftSolve",
+    "with": {
+      "request": {
+        "id": "p",
+        "surface": "barPopout",
+        "edgeName": "left",
+        "anchor": {
+          "kind": "centre",
+          "at": 553,
+          "barId": "left"
+        },
+        "content": {
+          "length": 194,
+          "depth": 274
+        },
+        "rest": {
+          "start": 456,
+          "end": 650,
+          "centre": 553
+        },
+        "follow": "opener",
+        "growth": {
+          "anchorStart": 513,
+          "anchorLength": 80,
+          "openLength": 194,
+          "maxLength": 534
+        }
+      }
+    },
+    "expect": {
+      "growth": {
+        "direction": "down",
+        "pinned": 456,
+        "rule": "growthPinnedAtOpen"
+      }
+    }
+  },
+  {
+    "id": "PL-99",
+    "why": "a bar popout's window is the one it draws in: anchored on its bar's edge and both ends, every margin 0 (it spans the bar from the screen's edge), over the bars",
+    "call": "solve",
+    "fixture": "pillTopSolve",
+    "with": {
+      "request": {
+        "id": "p",
+        "surface": "barPopout",
+        "edgeName": "top",
+        "anchor": {
+          "kind": "centre",
+          "at": 203,
+          "barId": "top"
+        },
+        "content": {
+          "length": 274,
+          "depth": 194
+        },
+        "rest": {
+          "start": 66,
+          "end": 340,
+          "centre": 203
+        },
+        "follow": "opener"
+      }
+    },
+    "expect": {
+      "window": {
+        "anchors": {
+          "top": true,
+          "bottom": false,
+          "left": true,
+          "right": true
+        },
+        "margins": {
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        },
+        "exclusion": "ignore",
+        "rule": "exclusionIgnoredOverBars"
       }
     }
   },

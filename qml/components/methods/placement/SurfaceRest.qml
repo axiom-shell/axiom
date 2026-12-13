@@ -4,13 +4,14 @@ import qs.components.methods
 
 // One surface at rest on a screen's scene (pure): PlacementEngine.solve's
 // stage file. `surfaceRestOf` answers `{ attach, ends, room, box, outline,
-// reach, window, footprint, slots, slideEdge, slideDistance, side, join,
-// parentStretch, rules, problems, frameLine, frame, screen }`.
+// reach, window, footprint, slots, footprints, slideEdge, slideDistance, growth,
+// side, join, parentStretch, rules, problems, frameLine, frame, screen }`.
 // `request` is `{ id, surface, screenName, edgeName, anchor: { kind, at, barId,
-// x, y }, content, rest, follow, detached, slides, origin, opener, cursor, spot }`;
+// x, y, position }, content, rest, follow, detached, slides, origin, opener,
+// cursor, spot, gap, spacing, slideEdge, growth }`;
 // `anchor.kind` names which point of the box lies at `anchor.at`, screen px
 // along: `start`, `centre` or `end` (a free menu's, `at` unread: `centre`,
-// `cursor` or `point` at `x`/`y` %); `origin` `{ x, y, width, height, known }` the layer's rect.
+// `cursor` or `point` at `x`/`y` %); `origin` `{ x, y, width, height, known, window }` the layer's rect, `window` the window it is of where that is not this cut's (an adapter's rest cut).
 // `attach` the bar it follows, whether it is detached and `mode` (how the box
 // grows from its bar: null without a box), `ends` `{ start, end }` what each
 // end does, `room` `{ along, across, rule }` what the box may fill whatever its
@@ -24,8 +25,18 @@ import qs.components.methods
 // edge to a detached box's near side, null attached, `window` its layer window
 // `{ anchors, margins, size, exclusion, rule }` (whole px), `footprint` what it
 // covers (rects on the screen; `problems` holds `originEstimated` where the
-// layer's origin isn't known), `slots` a toast's slot `{ [id]: rect }` in
-// popouts' area (its box), `rules` `{ box, ends, side, slide }` the rule that decided
+// layer's origin isn't known), a toast set's `slots` `{ [id]: { x, y, width,
+// height, hidden, leave, rule } }` (`content.rows` newest first, each member
+// `{ id, length, depth }`; a `content { length, depth }` request is one row
+// keyed `request.id`) in popouts' area (its box is theirs), `footprints` `{ [id]:
+// rects }` each member's, `growth` `{ direction, pinned, rule }` which way the
+// box grows (a toast set's in every cut, from `request.anchor.position` 0-1
+// along the edge; a bar popout's in a cut whose `request.growth` `{
+// anchorStart, anchorLength, openLength, maxLength }` screen px asks it, from
+// the frame's limits), a toast's `request.gap` px or null for Auto,
+// `request.spacing` px between members detached and `request.slideEdge` `{
+// edgeName }` the edge asked or null, `rules` `{ box, ends, side, slide }`
+// the rule that decided
 // its box (`anchorWithinRoom` where the room its content reaches at its anchor
 // capped it), what its ends met over a fullscreen window
 // (`edgesBareOverFullscreen`) and how it slides, `frameLine` the line across it
@@ -38,8 +49,10 @@ import qs.components.methods
 // The stages run on one record, each from the keys before it: bare scene,
 // attach, ends, held, gaps, detachedGap, dockZone, params, frame, room,
 // joins, length, ends and frame at that length (boxEndsOf), box (a toast's:
-// insets, slots), slideEdge, slideDistance, outline, reach, window,
-// footprint (the producers: SurfaceContext, SurfaceRects, ToastMotion).
+// insets, growth, slots, box), growth (a bar popout's), slideEdge,
+// slideDistance, the slots' `hidden` and `leave`, outline, reach, window,
+// footprint, footprints (the producers: SurfaceContext, SurfaceRects,
+// EdgeAttach, ToastMotion).
 // A submenu (`request.parent`, its parent's answer) runs SubmenuPlace's
 // stages instead: its `side` (left or right of its parent, `rules.side`), its
 // `join` on the parent's bar side and the `parentStretch` it asks of the
@@ -69,10 +82,12 @@ QtObject {
       root._edgeStagesOf(s);
     s.slideEdge = root.slideEdgeOf(s);
     s.slideDistance = root._slideDistanceOf(s);
+    s.slots = s.slots && ToastMotion.toastMotionOf(s);
     s.outline = root.outlineOf(s);
     s.reach = root.surfaceReachOf(s);
     s.window = s.box && s.request.surface !== "submenu" ? SurfaceRects.surfaceWindowOf(s) : null;
     s.footprint = s.box ? SurfaceRects.footprintOf(s) : null;
+    s.footprints = s.slots && ToastMotion.toastFootprintsOf(s);
     return root._restResultOf(s);
   }
 
@@ -108,21 +123,18 @@ QtObject {
     s.room = root.surfaceRoomOf(s);
     if (s.request.surface === "toast") {
       s.box = null;
+      s.growth = ToastMotion.stackGrowsAwayFromEdge(s);
       if (s.request.content) {
         s.insets = ToastMotion.toastInsetsOf(Object.assign({}, s, {
           "gaps": root.autoGaps(s)
         }));
         s.slots = ToastMotion.toastSlotsOf(s);
-        const slot = s.slots[s.request.id];
         const near = s.insets[s.request.edgeName];
-        s.box = {
-          "x": slot.x,
-          "y": slot.y,
-          "width": slot.width,
-          "height": slot.height,
+        const box = ToastMotion.toastBoxOf(s);
+        s.box = Object.assign(box, {
           "near": near,
-          "far": near + s.request.content.depth
-        };
+          "far": near + (s.request.edgeName === "left" || s.request.edgeName === "right" ? box.width : box.height)
+        });
       }
       return;
     }
@@ -133,6 +145,7 @@ QtObject {
     s.box = SurfaceContext.surfaceBoxOf(s);
     s.box = s.box && Object.assign({}, s.box, SurfaceRects.surfaceRectOf(s));
     s.ends = SurfaceContext.boxPillEndsOf(s);
+    s.growth = s.request.growth ? EdgeAttach.growthPinnedAtOpen(s) : null;
   }
 
   // How far back from its attach edge its window's edge lies, px: an edge
@@ -160,7 +173,7 @@ QtObject {
     if (box && request.surface === "freeMenu")
       boxRule = model.workArea.rule;
     else if (box && request.surface === "toast")
-      boxRule = s.slots[request.id].rule;
+      boxRule = Object.values(s.slots)[0].rule;
     else if (box && !boxRule)
       boxRule = s.length < request.content.length ? "anchorWithinRoom" : "ownZoneExcluded";
     return {
@@ -175,6 +188,8 @@ QtObject {
       "window": s.window,
       "footprint": s.footprint?.rects ?? null,
       "slots": s.slots ?? null,
+      "footprints": s.footprints ?? null,
+      "growth": s.growth ?? null,
       "slideEdge": s.slideEdge,
       "slideDistance": s.slideDistance ?? null,
       "side": s.side ?? null,
@@ -187,7 +202,7 @@ QtObject {
         "slide": s.attach.rule
       },
       "problems": s.footprint?.problems ?? [],
-      "frameLine": s.params?.frameLine ?? null,
+      "frameLine": request.surface === "toast" && s.slideEdge ? model.edges[s.slideEdge.edgeName].frameLine : s.params?.frameLine ?? null,
       "frame": s.frame ?? null,
       "screen": {
         "name": env.screen.name,
@@ -229,25 +244,15 @@ QtObject {
 
   // The screen edge a surface slides in from, `{ edgeName }`: its own edge, a
   // free menu's its place's (`freePlace.slideEdge`: its widget's edge, else the
-  // one nearest its box) and a toast's ToastMotion.slideEdge of its slot (null
+  // one nearest its box) and a toast's ToastMotion.slideEdge of its stack (null
   // without a box for both). `input`: request, env, box, freePlace
   function slideEdgeOf(input) {
     const {
       request,
-      env,
       box
     } = input;
     if (request.surface === "toast")
-      return box ? {
-        "edgeName": ScreenEdge.name(ToastMotion.slideEdge({
-          "attached": !request.detached,
-          "edge": ScreenEdge.fromName(request.edgeName),
-          "rect": box,
-          "screenWidth": env.screen.width,
-          "screenHeight": env.screen.height,
-          "override": "auto"
-        }))
-      } : null;
+      return box ? ToastMotion.slideEdge(input) : null;
     if (request.surface !== "freeMenu")
       return {
         "edgeName": request.edgeName
@@ -336,8 +341,8 @@ QtObject {
 
   // How much room a box held off the edge `request.edgeName` keeps at each of
   // its sides, px, the gaps windows keep from the frame lines there with
-  // the bars on the edge reserving their space (what ScreenEdgeManager.autoGaps
-  // answers): `{ across, start, end }`. A floating bar's island lines up with
+  // the bars on the edge reserving their space: `{ across, start, end }`. A
+  // floating bar's island lines up with
   // its float gap across, the bar's edge windows start past it, every other
   // side where windows start (`env.gapsOut`, a floating bar's `env.islandGaps`)
   // past its frame line, never less than 0. `input`: request, model, env
