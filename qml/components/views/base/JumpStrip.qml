@@ -6,7 +6,7 @@ import qs.components.methods
 import qs.components.reusable
 
 // A row of jumps to the parts of a page (a home's sections, a detail's
-// cards): one outlined text button per item, a click asks for the jump and the
+// cards): one outlined pill per item, a click asks for the jump and the
 // host makes it. One line that scrolls sideways in its own space, the focused
 // button kept in view: in its host's row it is the only part that shrinks.
 Flickable {
@@ -67,7 +67,8 @@ Flickable {
         required property var modelData
 
         kind: "outlined"
-        implicitHeight: Widget.height
+        implicitHeight: Widget.smallHeight
+        borderRadius: height / 2
         text: modelData.label
         onClicked: root.jumpRequested(modelData.id)
       }
