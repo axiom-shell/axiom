@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 
 // Which popouts give way to which (PopoutManager): every popout reports
-// its footprint (rects in screen px, from SurfaceOutline.footprint, fillets
+// its footprint (rects in screen px, from SurfaceRects.footprintOf, fillets
 // included), and one opening closes only what it actually covers, by rank.
 // No files, services or config.
 //

@@ -48,7 +48,7 @@ This doc holds what spans them: how each end meets what is there, where a box go
 ### Registry
 - A claim registers once its popout `wants` to show and has a footprint: the rects it covers, in screen px, with fillets and backfill included, offset by where its window is. An edge popout waits until its window has an origin (`LayerOrigin.settled`; Decisions says why).
 - A menu opened on hover ranks bar when it is a widget's popout (its `PopoutAnchor`, a `Button`'s `popout.menu` too), so a neighbour's popout replaces it. Opened by a click, a keybind or its edge it ranks `menu`. An engaged `EdgePopout` (opening, asked for again, hovered) ranks as its kind; once let go it drops back to `pinned`.
-- A toast stack holds a resident claim (kind `toast`) ranked under every popout (`PopoutGeometry.rankOf`: -1), but over a dock (`rankAgainst`): the dock gives way to the toasts, since seeing the notification comes first.
+- A toast stack holds a resident claim (kind `toast`) ranked under every popout (`PopoutGeometry.rankOf`: -1), but over a dock (`rankAgainst`): the dock gives way to the toasts, since seeing the notification comes first. The stack's place, slots and slide edge are the engine's (`solve` with `content.rows`); its claim is its box's own footprint at rest, and none while no toast stays.
 
 ### Submenus
 - Every popout host owns one `SubPopout`, one level deep. A `PopoutAnchor` in the host's content opens content in it beside the parent's box, level with what opened it; an anchor inside the submenu replaces it in place.

@@ -267,11 +267,10 @@ QtObject {
 
   /**
    * What a surface covers, as rects on the screen: `{ rects, problems }`.
-   * SurfaceOutline.footprint's rule (its metrics worked out by _filletsOf):
-   * the box reaching back to its attach edge, the fillets beside it there
-   * (their whole squares), a joined end's fillet past its far side unless it
-   * runs straight into what it joins, the backfill row; detached, the box
-   * alone; empty rects dropped. A toast's and a free menu's is its box.
+   * Its rule (metrics worked out by _filletsOf): the box reaching back to
+   * its attach edge, the fillets beside it there (their whole squares), a
+   * joined end's fillet past its far side unless it runs straight into what
+   * it joins, the backfill row; detached, the box alone; empty rects dropped. A toast's and a free menu's is its box.
    * `input`: request, model, env, frame, ends, box, window, slideDistance,
    * dockZone
    */

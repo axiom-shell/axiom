@@ -195,9 +195,6 @@ TestCase {
     verify(!m.endStraightJoin);
     verify(!m.straightJoins);
     verify(m.joinFillet, "the end's fillet deepens the surface");
-    const fp = SurfaceOutline.footprint(s, m, m.depth, m.alongLength);
-    // The box and the end's fillet square only
-    compare(fp.length, 2);
     // Both ends straight: no fillet anywhere
     const both = SurfaceOutline.metrics(spec({
       "startJoined": true,
@@ -293,8 +290,8 @@ TestCase {
     compare(plain.endAttachR, 28);
   }
 
-  // Each end's own attach fillet: the margin, the path's arc, the footprint
-  // square and the blur piece's cut all read it
+  // Each end's own attach fillet: the margin, the path's arc
+  // and the blur piece's cut both read it
   function test_per_end_attach_fillet() {
     const s = spec({
       "startAttachFilletRadius": 12,
@@ -308,9 +305,6 @@ TestCase {
     const path = SurfaceOutline.strokePath(s, m, m.alongLength, m.depth);
     verify(path.indexOf("A 12 12") >= 0, path);
     verify(path.indexOf("A 26 26") >= 0, path);
-    const fp = SurfaceOutline.footprint(s, m, m.alongLength, m.depth);
-    const squares = fp.filter(r => r.y === 0 && r.height < m.boxStart + s.boxDepth);
-    compare(squares.map(r => [r.width, r.height]), [[11, 13], [25, 27]]);
     const blur = SurfaceOutline.blurRegion(s, m, m.alongLength, m.depth, 0, 0);
     const cuts = blur.filter(r => r.cuts && r.cuts.length > 0).map(r => r.cuts[0].width / 2);
     compare(cuts, [11, 25]);
@@ -330,95 +324,6 @@ TestCase {
     compare(natural(12, 26), 15);
     compare(natural(26, 12), 15);
     compare(natural(0, 12), 1);
-  }
-
-  function test_footprint_attached_top() {
-    const s = spec({});
-    const m = SurfaceOutline.metrics(s);
-    // A top box: its alongLength wide, its depth high
-    const sz = {
-      "width": m.alongLength,
-      "height": m.depth
-    };
-    compare(sz, {
-      "width": 254,
-      "height": 128
-    });
-    compare(SurfaceOutline.footprint(s, m, sz.width, sz.height), [
-      {
-        "x": 27,
-        "y": 0,
-        "width": 200,
-        "height": 100
-      },
-      {
-        "x": 0,
-        "y": 0,
-        "width": 27,
-        "height": 29
-      },
-      {
-        "x": 227,
-        "y": 0,
-        "width": 27,
-        "height": 29
-      }
-    ]);
-  }
-
-  function test_footprint_bottom_is_mirrored() {
-    const s = spec({
-      "edge": ScreenEdge.Bottom
-    });
-    const m = SurfaceOutline.metrics(s);
-    const fp = SurfaceOutline.footprint(s, m, 254, 128);
-    // The box reaches down to the attach edge at the bottom
-    compare(fp[0], {
-      "x": 27,
-      "y": 28,
-      "width": 200,
-      "height": 100
-    });
-    compare(fp[1].y, 99);
-  }
-
-  function test_footprint_detached_is_the_box() {
-    const s = spec({
-      "detached": true,
-      "detachedOffset": 10
-    });
-    const m = SurfaceOutline.metrics(s);
-    compare(SurfaceOutline.footprint(s, m, 254, 166), [
-      {
-        "x": 27,
-        "y": 38,
-        "width": 200,
-        "height": 100
-      }
-    ]);
-  }
-
-  function test_footprint_join_and_backfill() {
-    const s = spec({
-      "endJoined": true,
-      "backfill": 1
-    });
-    const m = SurfaceOutline.metrics(s);
-    const fp = SurfaceOutline.footprint(s, m, m.alongLength, m.depth);
-    // The box, the start fillet, the joined end's fillet, the backfill row
-    compare(fp.length, 4);
-    compare(fp[2], {
-      "x": 198,
-      "y": 100,
-      "width": 29,
-      "height": 29
-    });
-    compare(fp[3], {
-      "x": 0,
-      "y": 0,
-      "width": 227,
-      "height": 1
-    });
   }
 
   function test_paths() {

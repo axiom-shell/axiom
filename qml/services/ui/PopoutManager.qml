@@ -10,7 +10,7 @@ import qs.services.core
 // the attached launcher; their submenus; docks) holds a
 // `PopoutClaim`, which registers here once its content is placed and it
 // wants to show, with its footprint: the rects it covers in screen px,
-// fillets included (SurfaceOutline.footprint). One that claims closes only
+// fillets included (SurfaceRects.footprintOf). One that claims closes only
 // what its footprint overlaps, by rank (PopoutGeometry.ranks, lowest
 // first: pinned, dock, osd, bar, menu, launcher): lower and equal ones go,
 // a higher one refuses it. Residents (docks, pinned or previewing menus)

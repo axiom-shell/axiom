@@ -4,9 +4,8 @@ import qs.components.methods
 
 // The outline of a surface that grows out of an edge (AttachedSurface): a
 // content box joined to the attach edge by two concave fillets, or a plain
-// box held off it. One set of metrics, so the drawn shape, the footprint
-// other surfaces collide with (PopoutGeometry) and the copies the blur
-// window draws all agree.
+// box held off it. One set of metrics, so the drawn shape and the copies
+// the blur window draws agree.
 //
 // Edge-local coordinates: u runs along the attach edge, v away from it
 // (v = 0 is the attach edge), laid out as if attached to the Top edge and
@@ -371,41 +370,6 @@ QtObject {
       return "";
     const p = _pen(s, m, w, h);
     return _outline(s, m, p, p.move);
-  }
-
-  // What the surface covers, as rects in the item's coordinates: the box,
-  // the fillets beside it at the attach edge (their whole squares), a
-  // joined end's fillet past the far edge, and the backfill row behind the
-  // attach edge. Detached, the box alone (its corners as square: a
-  // touch of a corner's curve counts). Other surfaces overlapping any
-  // of them collide with it (PopoutGeometry).
-  function footprint(s, m, w, h) {
-    const R = s.filletRadius, back = m.back;
-    const rect = (u, v, along, deep) => ScreenEdge.rectFrom({
-        "edge": s.edge,
-        "width": w,
-        "height": h,
-        "back": back,
-        "start": u,
-        "near": v,
-        "length": along,
-        "depth": deep
-      });
-    if (s.detached)
-      return [boxRect(s, m, w, h)];
-    // Attached, the box reaches back to the attach edge
-    const out = [rect(m.startMargin, 0, s.boxAlong, m.boxStart + s.boxDepth)];
-    if (m.startFilleted && m.startMargin > 0)
-      out.push(rect(0, 0, m.startMargin, m.startAttachR + m.half));
-    if (m.endFilleted && m.endMargin > 0)
-      out.push(rect(m.startMargin + s.boxAlong, 0, m.endMargin, m.endAttachR + m.half));
-    if (s.startJoined && !m.startStraightJoin)
-      out.push(rect(0, m.farV, m.half + R, R + m.half));
-    if (s.endJoined && !m.endStraightJoin)
-      out.push(rect(m.alongLength - m.half - R, m.farV, m.half + R, R + m.half));
-    if (back > 0)
-      out.push(rect(0, -back, m.alongLength, back));
-    return out.filter(r => r.width > 0 && r.height > 0);
   }
 
   /**

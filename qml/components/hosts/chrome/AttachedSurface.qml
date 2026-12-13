@@ -229,8 +229,8 @@ Item {
 
   readonly property real boxAlong: vertical ? boxHeight : boxWidth
   readonly property real boxDepth: vertical ? boxWidth : boxHeight
-  // The shape's metrics and paths (SurfaceOutline), so its footprint and
-  // its copies agree with what's drawn. Its margins and natural start come
+  // The shape's metrics and paths (SurfaceOutline), so its copies
+  // agree with what's drawn. Its margins and natural start come
   // from what shapes its walls alone (`_baseSpec`): hosts place things by
   // them (a submenu, by the box's start) that decide how its joins look
   // (straightJoins) or whether a flush wall runs through, which mustn't
@@ -323,10 +323,6 @@ Item {
   // the stroke, so things attaching to this surface (submenus) can
   // line their own stroke up with it.
   readonly property rect boxRect: root.rectFrom(startMargin, boxStart, boxAlong, boxDepth)
-
-  // What it covers, in this item's coordinates at rest
-  // (SurfaceOutline.footprint): the box, its fillets and backfill
-  readonly property var footprint: SurfaceOutline.footprint(root._spec, root._m, root.width, root.height)
 
   // An edge-local rectangle (start and length along the edge, near and depth
   // across it) in item coordinates
