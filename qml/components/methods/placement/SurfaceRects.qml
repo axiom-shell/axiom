@@ -359,10 +359,10 @@ QtObject {
     };
   }
 
-  // Where a window's top left lies on the screen from its anchors, margins and size (the layer's own where the request's origin gives it;
+  // Where a window's top left lies on the screen from its anchors, margins and size (the layer's own size where the request's origin gives it, the window it is of its `window` where this cut isn't it;
   // the compositor's zones added back for one that obeys them). `input`: request, window, env, model, dockZone
   function _windowOriginOf(input) {
-    const window = input.window, screen = input.env.screen, origin = input.request.origin;
+    const origin = input.request.origin, window = origin?.window ?? input.window, screen = input.env.screen;
     const size = origin?.width > 0 && origin?.height > 0 ? origin : window.size;
     const at = side => window.margins[side] + (window.exclusion === "normal" ? root._exclusiveOn(input, side) : 0);
     return {

@@ -11,7 +11,7 @@ import qs.components.methods
 // cursor, spot, gap, spacing, slideEdge }`;
 // `anchor.kind` names which point of the box lies at `anchor.at`, screen px
 // along: `start`, `centre` or `end` (a free menu's, `at` unread: `centre`,
-// `cursor` or `point` at `x`/`y` %); `origin` `{ x, y, width, height, known }` the layer's rect.
+// `cursor` or `point` at `x`/`y` %); `origin` `{ x, y, width, height, known, window }` the layer's rect, `window` the window it is of where that is not this cut's (an adapter's rest cut).
 // `attach` the bar it follows, whether it is detached and `mode` (how the box
 // grows from its bar: null without a box), `ends` `{ start, end }` what each
 // end does, `room` `{ along, across, rule }` what the box may fill whatever its

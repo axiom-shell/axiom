@@ -3,6 +3,7 @@ import QtTest
 import qs.components.methods
 import qs.components.methods.bar
 import qs.components.methods.chrome
+import qs.components.methods.layer
 import qs.components.methods.placement
 import "bar/Fixtures.js" as BarFixtures
 import "placement/Fixtures.js" as Fixtures
@@ -491,6 +492,93 @@ TestCase {
     compare(long.box.endJoined, true);
     compare([long.box.start, long.box.end], [52, 1427]);
     compare(long.rules.box, "anchorWithinRoom");
+  }
+
+  // An attached box's claim is its rest cut, which reads only its rest: its
+  // joins from the rest box's own span (not the probe the drawn box sends
+  // while its content has not loaded) and its place from the layer's offset to
+  // the drawn window the cut carries (not the drawn window's margins, which
+  // follow the drawn cut's joins). So the claim with the content not loaded is
+  // the claim with the rows loaded, and both are the rest cut's modelled place
+  // moved by the compositor's offset
+  function test_attached_claim_reads_only_its_rest() {
+    const input = Fixtures.pillTopLeftSolve();
+    const edges = input.model.edges, screen = input.env.screen;
+    const taken = side => edges[side].reserved + edges[side].menuZone + edges[side].foreign;
+    const centre = 0.2 * screen.height;
+    const padding = 17, restLength = 600 + padding * 2, depth = 300;
+    const delta = {
+      "x": 0,
+      "y": 3
+    };
+    const spanOf = (length, probe) => {
+      const start = probe ? centre - padding : Math.round(centre - length / 2);
+      return {
+        "start": start,
+        "end": start + (probe ? padding * 2 : length),
+        "centre": centre
+      };
+    };
+    // the cut for a box `length` along with `rest` its joins' span, `origin` the layer
+    const cutOf = (length, rest, origin) => Object.assign({}, input.request, {
+        "id": "claim",
+        "edgeName": "left",
+        "anchor": {
+          "kind": "centre",
+          "at": Math.round(centre - length / 2) + length / 2,
+          "barId": ""
+        },
+        "content": {
+          "length": length,
+          "depth": depth
+        },
+        "rest": rest,
+        "origin": origin
+      });
+    const solveOf = request => PlacementEngine.solve(Object.assign({}, input, {
+        "request": request
+      }));
+    const drawnOf = (length, rest) => solveOf(cutOf(length, rest, undefined));
+    // the layer a window is, as the compositor arranges it: its anchors, margins and size in the screen less what each side keeps off
+    const layerOf = window => {
+      const keeps = side => window.exclusion === "normal" ? taken(side) : 0;
+      return LayerArrange.place({
+        "anchors": window.anchors,
+        "margins": window.margins,
+        "width": window.anchors.left && window.anchors.right ? 0 : window.size.width,
+        "height": window.anchors.top && window.anchors.bottom ? 0 : window.size.height
+      }, {
+        "x": keeps("left"),
+        "y": keeps("top"),
+        "width": screen.width - keeps("left") - keeps("right"),
+        "height": screen.height - keeps("top") - keeps("bottom")
+      });
+    };
+    const loaded = drawnOf(restLength, spanOf(restLength, false));
+    const unloaded = drawnOf(padding * 2 + 100, spanOf(padding * 2, true));
+    verify(loaded.box.startJoined && !unloaded.box.startJoined, "the loaded box joins the top bar's pill, the unloaded does not");
+    verify(loaded.window.margins.left !== unloaded.window.margins.left, "the drawn windows' margins follow their joins");
+    // the rest cut over the layer of `drawn`, a compositor 3 px off the model
+    const claimOf = (drawn, rest, withWindow) => {
+      const layer = layerOf(drawn.window);
+      return solveOf(cutOf(restLength, rest, Object.assign({
+        "x": layer.x + delta.x,
+        "y": layer.y + delta.y,
+        "width": layer.width,
+        "height": layer.height,
+        "known": true
+      }, withWindow ? {
+        "window": drawn.window
+      } : null))).footprint;
+    };
+    const rest = spanOf(restLength, false);
+    const modelled = solveOf(cutOf(restLength, rest, undefined)).footprint;
+    const expected = PopoutGeometry.offset(modelled, delta);
+    compare(JSON.stringify(claimOf(unloaded, rest, true)), JSON.stringify(expected), "content not loaded");
+    compare(JSON.stringify(claimOf(loaded, rest, true)), JSON.stringify(expected), "rows loaded");
+    // the routes that read the drawn box differ, so a claim that took one would fail above
+    verify(JSON.stringify(claimOf(unloaded, spanOf(padding * 2, true), true)) !== JSON.stringify(expected), "the probe's joins");
+    verify(JSON.stringify(claimOf(unloaded, rest, false)) !== JSON.stringify(claimOf(loaded, rest, false)), "the drawn window's margins");
   }
 
   // A detached toast's window reaches the screen edge on its slide side,

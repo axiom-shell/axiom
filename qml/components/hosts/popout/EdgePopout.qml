@@ -52,6 +52,9 @@ PopoutWrapperBase {
   // open: the window keeps room for it, so it isn't resized (and, on the
   // bottom or right edge, moved by the compositor a frame late) each time
   property real maxContentDepth: 0
+  // The content's size once it is at rest, `{width, height}` px, which its
+  // footprint is placed at where it isn't yet drawn at it; null: its own
+  property var restContentSize: null
   // On a top or bottom edge, content that can open submenus (an edge
   // menu's Submenu modules): the window takes the whole depth the screen
   // has across its edge, as a submenu longer than the box stretches it
@@ -254,7 +257,10 @@ PopoutWrapperBase {
   // (EdgePlacement.attachFill: the border's margin, a floating or pill
   // bar's empty depth), taken off the padding (never the stroke), so the
   // content is as far from the screen edge as from the box's other sides
-  readonly property real attachExtra: root.attachClearance - Math.min(placement.attachFill, Math.max(0, root.contentPadding - Appearance.borderWidth))
+  readonly property real attachExtra: root._attachExtraOf(root.attachClearance, placement.attachFill)
+  function _attachExtraOf(clearance, fill) {
+    return clearance - Math.min(fill, Math.max(0, root.contentPadding - Appearance.borderWidth));
+  }
 
   // Unless detached (or on an island), it joins the perpendicular edges
   // when the box reaches them, as a bar popout pushed to an end does: flush
@@ -304,10 +310,21 @@ PopoutWrapperBase {
   // on the edge; on a bar's pills or islands, as a bar popout's
   // (EdgePlacement). Both ends joined, it runs the whole edge, the content
   // centred.
-  readonly property real _contentAlong: Math.ceil((vertical ? root.contentItem?.implicitHeight ?? 100 : root.contentItem?.implicitWidth ?? 100) + contentPadding * 2)
+  readonly property real _contentAlong: root._contentBoxSize.along
   // ...and across it, on whole pixels too: a far side between two pixels
   // drew its stroke faint, or dotted with a thin one
-  readonly property real _contentAcross: Math.ceil((vertical ? root.contentItem?.implicitWidth ?? 100 : root.contentItem?.implicitHeight ?? 100) + contentPadding * 2)
+  readonly property real _contentAcross: root._contentBoxSize.across
+  // The box for a content `width` by `height`: along and across the edge,
+  // padding included
+  function _boxSizeOf(width, height) {
+    return {
+      "along": Math.ceil((root.vertical ? height : width) + root.contentPadding * 2),
+      "across": Math.ceil((root.vertical ? width : height) + root.contentPadding * 2)
+    };
+  }
+  readonly property var _contentBoxSize: root._boxSizeOf(root.contentItem?.implicitWidth ?? 100, root.contentItem?.implicitHeight ?? 100)
+  // ...and where it is once at rest (`restContentSize`), null for its own
+  readonly property var _restBoxSize: root.restContentSize ? root._boxSizeOf(root.restContentSize.width, root.restContentSize.height) : null
   EdgePlacement {
     id: placement
     screen: root.screen
@@ -334,6 +351,12 @@ PopoutWrapperBase {
     // pixel every other frame
     aligned: Math.round(placement.centre - root._contentAlong / 2)
     contentLength: root._contentAlong
+    // Where its box comes to rest, from the size its content comes to rest at
+    restBox: root._restBoxSize ? {
+      "aligned": Math.round(placement.centre - root._restBoxSize.along / 2),
+      "length": root._restBoxSize.along
+    } : null
+    restDepth: root._restBoxSize ? root._restBoxSize.across + root._attachExtraOf(placement.restAttachClearance, placement.restAttachFill) : 0
     // The box reaches past its content for a submenu: along a side edge,
     // across a top or bottom one
     submenuStretch: ({
