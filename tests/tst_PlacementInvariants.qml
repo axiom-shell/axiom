@@ -87,12 +87,12 @@ TestCase {
   }
 
   // One request: `surface` on `edgeName` ("" for a free menu), its box at
-  // `kind` of the edge's length
+  // `kind` of the edge's length (a bar popout's asking its growth)
   function requestOf(scene, surface, edgeName, kind, barId) {
     const screen = scene.input.env.screen;
     const vertical = edgeName === "left" || edgeName === "right";
     const along = vertical ? screen.height : screen.width;
-    return {
+    return Object.assign({
       "id": surface === "dock" ? "dock:a" : surface + ":" + barId,
       "surface": surface,
       "screenName": scene.fixture.screenName,
@@ -116,7 +116,14 @@ TestCase {
       "detached": surface === "edgeMenu" || surface === "dock" ? {
         "distance": 0
       } : null
-    };
+    }, surface === "barPopout" ? {
+      "growth": {
+        "anchorStart": along / 2,
+        "anchorLength": 80,
+        "openLength": 200,
+        "maxLength": 400
+      }
+    } : null);
   }
 
   // Every surface of the scene on every edge it can be on, at each anchor: a
@@ -581,7 +588,7 @@ TestCase {
       if (!toast)
         paths.push("slots", "footprints");
     }
-    if (!toast)
+    if (!toast && !request.growth)
       paths.push("growth");
     if (!request.content && (toast || free))
       paths.push("slideEdge");

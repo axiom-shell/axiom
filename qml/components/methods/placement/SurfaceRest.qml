@@ -8,7 +8,7 @@ import qs.components.methods
 // side, join, parentStretch, rules, problems, frameLine, frame, screen }`.
 // `request` is `{ id, surface, screenName, edgeName, anchor: { kind, at, barId,
 // x, y, position }, content, rest, follow, detached, slides, origin, opener,
-// cursor, spot, gap, spacing, slideEdge }`;
+// cursor, spot, gap, spacing, slideEdge, growth }`;
 // `anchor.kind` names which point of the box lies at `anchor.at`, screen px
 // along: `start`, `centre` or `end` (a free menu's, `at` unread: `centre`,
 // `cursor` or `point` at `x`/`y` %); `origin` `{ x, y, width, height, known, window }` the layer's rect, `window` the window it is of where that is not this cut's (an adapter's rest cut).
@@ -30,10 +30,13 @@ import qs.components.methods
 // `{ id, length, depth }`; a `content { length, depth }` request is one row
 // keyed `request.id`) in popouts' area (its box is theirs), `footprints` `{ [id]:
 // rects }` each member's, `growth` `{ direction, pinned, rule }` which way the
-// set grows (answered in every cut, `request.anchor.position` 0-1 along the
-// edge its input, `request.gap` px or null for Auto, `request.spacing` px
-// between members detached, `request.slideEdge` `{ edgeName }` the edge asked
-// or null), `rules` `{ box, ends, side, slide }` the rule that decided
+// box grows (a toast set's in every cut, from `request.anchor.position` 0-1
+// along the edge; a bar popout's in a cut whose `request.growth` `{
+// anchorStart, anchorLength, openLength, maxLength }` screen px asks it, from
+// the frame's limits), a toast's `request.gap` px or null for Auto,
+// `request.spacing` px between members detached and `request.slideEdge` `{
+// edgeName }` the edge asked or null, `rules` `{ box, ends, side, slide }`
+// the rule that decided
 // its box (`anchorWithinRoom` where the room its content reaches at its anchor
 // capped it), what its ends met over a fullscreen window
 // (`edgesBareOverFullscreen`) and how it slides, `frameLine` the line across it
@@ -46,9 +49,10 @@ import qs.components.methods
 // The stages run on one record, each from the keys before it: bare scene,
 // attach, ends, held, gaps, detachedGap, dockZone, params, frame, room,
 // joins, length, ends and frame at that length (boxEndsOf), box (a toast's:
-// insets, growth, slots, box), slideEdge, slideDistance, the slots' `hidden`
-// and `leave`, outline, reach, window, footprint, footprints (the producers:
-// SurfaceContext, SurfaceRects, ToastMotion).
+// insets, growth, slots, box), growth (a bar popout's), slideEdge,
+// slideDistance, the slots' `hidden` and `leave`, outline, reach, window,
+// footprint, footprints (the producers: SurfaceContext, SurfaceRects,
+// EdgeAttach, ToastMotion).
 // A submenu (`request.parent`, its parent's answer) runs SubmenuPlace's
 // stages instead: its `side` (left or right of its parent, `rules.side`), its
 // `join` on the parent's bar side and the `parentStretch` it asks of the
@@ -141,6 +145,7 @@ QtObject {
     s.box = SurfaceContext.surfaceBoxOf(s);
     s.box = s.box && Object.assign({}, s.box, SurfaceRects.surfaceRectOf(s));
     s.ends = SurfaceContext.boxPillEndsOf(s);
+    s.growth = s.request.growth ? EdgeAttach.growthPinnedAtOpen(s) : null;
   }
 
   // How far back from its attach edge its window's edge lies, px: an edge

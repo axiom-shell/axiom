@@ -254,7 +254,14 @@ QtObject {
       "tuning": PlacementEngine.tuning
     });
   }
-  readonly property var _frameResult: root._solve(root._frameRequest)
+  // The frame cut alone also asks a bar popout's growth (`barPopoutGrowth`,
+  // in screen px): its `maxLength` is drawn at the zoom the room cut decides
+  // (BarPopouts._layout), so a room cut asking it would read itself
+  readonly property var _frameResult: root._solve(root.barPopoutGrowth ? Object.assign({}, root._frameRequest, {
+    "growth": Object.assign({}, root.barPopoutGrowth, {
+      "anchorStart": root._toScreen(root.barPopoutGrowth.anchorStart)
+    })
+  }) : root._frameRequest)
   readonly property var _roomResult: root.surfaceKind === "freeMenu" ? root._frameResult : root._solve(Object.assign({}, root._frameRequest, {
     "anchor": Object.assign({}, root._frameRequest.anchor, {
       "kind": "centre",
@@ -322,6 +329,11 @@ QtObject {
   property real position: 0.5
   property var gap: null
   property var toastSlideEdge: null
+  // A bar popout's (`surfaceKind` "barPopout"), host px along, or null: where
+  // its anchor is (`anchorStart`, `anchorLength`), the length its box opened
+  // at (`openLength`, the host's latch) and the most it may grow to
+  // (`maxLength`): what `growth` is decided from
+  property var barPopoutGrowth: null
   // What the box reaches past its content for its submenu, `{top, bottom}`
   // px along y, or null: left out of the content inputs, added by `request`
   property var submenuStretch: null
@@ -526,9 +538,9 @@ QtObject {
   readonly property var window: root.result.window
   readonly property var footprint: root._restResult.footprint
   readonly property var slideEdge: root.result.slideEdge
-  // A toast set's: each member's slot and footprint, and which way the set
-  // grows (`growth`, the frame cut's, `pinned` in host px: no answer of the
-  // box a host moves by it)
+  // A toast set's: each member's slot and footprint; and which way the set
+  // (or a bar popout, from `barPopoutGrowth`) grows (`growth`, the frame
+  // cut's, `pinned` in host px: no answer of the box a host moves by it)
   readonly property var slots: root.result.slots
   readonly property var footprints: root.result.footprints
   readonly property var growth: root._frameResult.growth ? Object.assign({}, root._frameResult.growth, {

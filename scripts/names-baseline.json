@@ -1058,7 +1058,6 @@
       "pillJoinFilleted:pillJoinFilleted"
     ],
     "short-params": [
-      "growth:s",
       "joins:hi",
       "joins:lo",
       "modesAt:s",

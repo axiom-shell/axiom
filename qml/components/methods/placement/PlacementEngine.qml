@@ -82,7 +82,7 @@ QtObject {
           "footprints": "ToastMotion.toastFootprintsOf",
           "slideEdge": "SurfaceRest.slideEdgeOf",
           "slideDistance": "SurfaceContext.slideDistanceOf",
-          "growth": "ToastMotion.stackGrowsAwayFromEdge",
+          "growth": "EdgeAttach.growthPinnedAtOpen",
           "side": "SubmenuPlace.sideByRoom",
           "join": "SubmenuPlace.joinOf",
           "parentStretch": "SubmenuPlace.parentStretchOf",

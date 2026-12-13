@@ -896,6 +896,57 @@ TestCase {
     toastStackIs(c);
   }
 
+  function test_bar_popout_footprint_in_its_window_data() {
+    return [
+      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTop), spec-7 A9
+      // pillTop top bar, pill p1, content 240 x 160
+      {
+        "tag": "pillTop top bar, pill p1, content 240 x 160",
+        "fixture": "pillTop",
+        "request": JSON.parse('{"id":"barPopout:top","surface":"barPopout","screenName":"DP-1","edgeName":"top","anchor":{"kind":"centre","at":203,"barId":"top"},"content":{"length":274,"depth":194},"rest":{"start":66,"end":340,"centre":203},"follow":"opener","detached":null,"slides":true,"origin":{"x":0,"y":0,"width":0,"height":0,"known":true},"growth":{"anchorStart":163,"anchorLength":80,"openLength":0,"maxLength":0}}'),
+        "literal": JSON.parse('{"claimFootprint":[{"x":13,"y":38,"width":327,"height":194},{"x":340,"y":38,"width":26,"height":26.5},{"x":13,"y":231.5,"width":26.5,"height":26.5},{"x":13,"y":37,"width":353,"height":1}],"anchors":{"top":true,"bottom":false,"left":true,"right":true},"growth":{"direction":"down","pinned":null},"alongStart":13}')
+      },
+      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTopLeft), spec-7 A9
+      // pillTopLeft left bar, pill l1, content 240 x 160
+      {
+        "tag": "pillTopLeft left bar, pill l1, content 240 x 160",
+        "fixture": "pillTopLeft",
+        "request": JSON.parse('{"id":"barPopout:left","surface":"barPopout","screenName":"DP-1","edgeName":"left","anchor":{"kind":"centre","at":553,"barId":"left"},"content":{"length":194,"depth":274},"rest":{"start":456,"end":650,"centre":553},"follow":"opener","detached":null,"slides":true,"origin":{"x":0,"y":0,"width":0,"height":0,"known":true},"growth":{"anchorStart":513,"anchorLength":80,"openLength":0,"maxLength":0}}'),
+        "literal": JSON.parse('{"claimFootprint":[{"x":38,"y":456,"width":274,"height":194},{"x":38,"y":430,"width":26.5,"height":26},{"x":38,"y":650,"width":26.5,"height":26},{"x":37,"y":430,"width":1,"height":246}],"anchors":{"top":true,"bottom":true,"left":true,"right":false},"growth":{"direction":"down","pinned":540},"alongStart":13}')
+      },
+      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTopLeft), spec-7 A9
+      // pillTopLeft left bar, pill l1, content 240 x 160 growing to 500 (open: the length latched)
+      {
+        "tag": "pillTopLeft left bar, pill l1, content 240 x 160 growing to 500 (open: the length latched)",
+        "fixture": "pillTopLeft",
+        "request": JSON.parse('{"id":"barPopout:left","surface":"barPopout","screenName":"DP-1","edgeName":"left","anchor":{"kind":"centre","at":553,"barId":"left"},"content":{"length":194,"depth":274},"rest":{"start":456,"end":650,"centre":553},"follow":"opener","detached":null,"slides":true,"origin":{"x":0,"y":0,"width":0,"height":0,"known":true},"growth":{"anchorStart":513,"anchorLength":80,"openLength":194,"maxLength":534}}'),
+        "literal": JSON.parse('{"claimFootprint":[{"x":38,"y":456,"width":274,"height":194},{"x":38,"y":430,"width":26.5,"height":26},{"x":38,"y":650,"width":26.5,"height":26},{"x":37,"y":430,"width":1,"height":246}],"anchors":{"top":true,"bottom":true,"left":true,"right":false},"growth":{"direction":"down","pinned":443},"alongStart":13}')
+      },
+      // recorded at a5299734 (BarPopouts' members, EdgePlacement's request and answer, EdgeSurface over AttachedSurface's footprint, EdgeAttach's growth, fed the logged scene of pillTopLeft), spec-7 A9
+      // pillTopLeft left bar, anchor off the pill at 1100 (between pills), content 240 x 160 growing to 500 (open: the length latched)
+      {
+        "tag": "pillTopLeft left bar, anchor off the pill at 1100 (between pills), content 240 x 160 growing to 500 (open: the length latched)",
+        "fixture": "pillTopLeft",
+        "request": JSON.parse('{"id":"barPopout:left","surface":"barPopout","screenName":"DP-1","edgeName":"left","anchor":{"kind":"centre","at":1153,"barId":"left"},"content":{"length":194,"depth":274},"rest":{"start":1056,"end":1250,"centre":1153},"follow":"opener","detached":null,"slides":true,"origin":{"x":0,"y":0,"width":0,"height":0,"known":true},"growth":{"anchorStart":1113,"anchorLength":80,"openLength":194,"maxLength":534}}'),
+        "literal": JSON.parse('{"claimFootprint":[{"x":13,"y":1056,"width":274,"height":194},{"x":13,"y":1030,"width":26.5,"height":26},{"x":13,"y":1250,"width":26.5,"height":26}],"anchors":{"top":true,"bottom":true,"left":true,"right":false},"growth":{"direction":"up","pinned":1237},"alongStart":13}')
+      }
+    ];
+  }
+
+  // A bar popout's claim is its footprint at rest, solved in the window it draws in: the box's rects on the screen (its pill's fillets, the backfill row) at the bar's own layer (the layer's rect `known` at the screen's origin), the window anchored on its edge and both ends as the host's own, the growth it keeps as it opened. The literals are in screen px but the growth's (host px, `alongStart` less)
+  function test_bar_popout_footprint_in_its_window(c) {
+    const input = Fixtures[c.fixture + "Solve"]();
+    input.request = c.request;
+    const result = PlacementEngine.solve(input);
+    compare(roundedOf(result.footprint), roundedOf(c.literal.claimFootprint), "the claim");
+    compare(result.window.anchors, c.literal.anchors, "the window's anchors");
+    compare(result.growth.direction, c.literal.growth.direction, "growth");
+    if (c.literal.growth.pinned === null)
+      verify(isNaN(result.growth.pinned), "growth pinned is NaN");
+    else
+      compare(result.growth.pinned - c.literal.alongStart, c.literal.growth.pinned, "growth pinned");
+  }
+
   // A detached box its host doesn't slide in (request.slides false) keeps its window's edge on its attach edge: no slide distance, its window margin that much further in, the box resting in the same place
   function test_window_on_the_attach_edge_when_it_doesnt_slide() {
     const input = Fixtures.userBar4Solve();

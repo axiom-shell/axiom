@@ -168,12 +168,12 @@ QtObject {
    * rule }`, `margins` whole px, `size` 0 along a side it is stretched on,
    * `exclusion` "normal" or "ignore" (exclusionRuleOf; over a fullscreen
    * window "ignore"). An edge surface's window spans its edge, from its
-   * attach edge (less its backfill and the way it slides in from) to the
-   * box's far side; a toast's and a free menu's spans the screen. Margins
-   * are from the screen edge, less the compositor's zone there (_exclusiveOn)
-   * where the window obeys it; rounded down, the size up, so the window
-   * covers the box. `input`: request, model, env, frame, box,
-   * slideDistance, dockZone, bare, insets (a toast's), slideEdge
+   * attach edge (less its backfill and the way it slides in from; a bar
+   * popout's from the screen edge, margins 0) to the box's far side; a
+   * toast's and a free menu's spans the screen. Margins are from the screen
+   * edge, less the compositor's zone there (_exclusiveOn) where the window
+   * obeys it; rounded down, the size up, so the window covers the box.
+   * `input`: request, model, env, frame, box, slideDistance, dockZone, bare, insets (a toast's), slideEdge
    */
   function surfaceWindowOf(input) {
     const rule = input.bare ? "edgesBareOverFullscreen" : root.exclusionRuleOf(input);
@@ -260,7 +260,7 @@ QtObject {
         "bottom": name === "bottom" || vertical,
         "left": name === "left" || !vertical
       },
-      "margins": margins,
+      "margins": request.surface === "barPopout" ? all(0) : margins,
       "edge": true
     };
   }

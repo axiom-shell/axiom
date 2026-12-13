@@ -85,25 +85,29 @@ QtObject {
   // one (`up` from a bottom bar), and along a vertical one `down` from
   // where it opened centred on its anchor, or `up` from its end when its
   // most length wouldn't fit below (a widget low on the bar). With room
-  // neither way, the way with more. `s`: vertical, bottom, anchorStart,
-  // anchorLength, openLength (the box's length as it opened), maxLength
-  // (the most it may grow to), lo, hi (where an unjoined box keeps
-  // within). Returns { direction: "down" | "up", pinned: along a vertical
-  // bar, where the box's start (down) or end (up) stays; NaN on a
-  // horizontal one, whose box stays centred }
-  function growth(s) {
-    if (!s.vertical)
+  // neither way, the way with more. `input`: request (edgeName, growth `{
+  // anchorStart, anchorLength, openLength (the box's length as it opened),
+  // maxLength (the most it may grow to) }`, screen px), frame (startLimit,
+  // endLimit: where an unjoined box keeps within). Returns { direction:
+  // "down" | "up", pinned: along a vertical bar, where the box's start (down)
+  // or end (up) stays, NaN on a horizontal one, whose box stays centred, rule }
+  function growthPinnedAtOpen(input) {
+    const growth = input.request.growth, edgeName = input.request.edgeName;
+    const startLimit = input.frame.startLimit, endLimit = input.frame.endLimit;
+    if (edgeName === "top" || edgeName === "bottom")
       return {
-        "direction": s.bottom ? "up" : "down",
-        "pinned": NaN
+        "direction": edgeName === "bottom" ? "up" : "down",
+        "pinned": NaN,
+        "rule": "growthPinnedAtOpen"
       };
-    const start = Math.max(s.lo, Math.min(s.anchorStart + (s.anchorLength - s.openLength) / 2, s.hi - s.openLength));
-    const end = start + s.openLength;
-    const length = Math.max(s.maxLength, s.openLength);
-    const down = start + length <= s.hi || (end - length < s.lo && s.hi - start >= end - s.lo);
+    const start = Math.max(startLimit, Math.min(growth.anchorStart + (growth.anchorLength - growth.openLength) / 2, endLimit - growth.openLength));
+    const end = start + growth.openLength;
+    const length = Math.max(growth.maxLength, growth.openLength);
+    const down = start + length <= endLimit || (end - length < startLimit && endLimit - start >= end - startLimit);
     return {
       "direction": down ? "down" : "up",
-      "pinned": down ? start : end
+      "pinned": down ? start : end,
+      "rule": "growthPinnedAtOpen"
     };
   }
 
