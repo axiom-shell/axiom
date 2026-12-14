@@ -76,7 +76,7 @@
       "new": "sides",
       "why": "the per-side record is named for its sides"
     },
-    "SurfaceContext.filletMargin": {
+    "SurfaceEnds.filletMargin": {
       "new": "ownFilletMargin",
       "why": "the own-edge-aware margin; `filletMargin` is SurfaceOutline's"
     },

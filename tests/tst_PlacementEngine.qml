@@ -146,8 +146,8 @@ TestCase {
     const point = solveFree({
       "anchor": {
         "kind": "point",
-        "x": 100,
-        "y": 100
+        "x": 1,
+        "y": 1
       }
     });
     verify(point.box.x + point.box.width > centred.box.x + centred.box.width, "a point at the far corner moves the box");

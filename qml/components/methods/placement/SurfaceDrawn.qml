@@ -10,8 +10,7 @@ import qs.components.methods.chrome
 // producers. A submenu's `motion` is `{ progress (its own), parent: { progress } }`:
 // its join is drawn once both are out, and its pill reach (the parent's pill
 // carried out to its wall, from `result.join`) from the moment it has a join.
-// Calls EdgeAttach.joinOpening, EdgeAttach.progressStretch and
-// ChromeEngine.opening.
+// Calls EdgeAttach.joinOpening and ChromeEngine.opening.
 QtObject {
   id: root
 
@@ -34,7 +33,7 @@ QtObject {
   // join covers the stroke the surface's end runs into (joinOpening over
   // `state.surface`, left out while there is none); a wall touches the
   // windows' line, `start` = `end` = its `line`. `state`: edgeName (the
-  // surface's), screenDepth (the screen's size across it) and `surface` (`{ from,
+  // surface's), screenDepth (the screen's size across it) and `surface` (`{ acrossAt,
   // depth, cover: { start, end }, fillet: { start, end } }` as drawn, or null)
   function contactsOf(input) {
     const {
@@ -67,7 +66,15 @@ QtObject {
     if (end.outcome !== "join" || !state.surface)
       return null;
     const s = state.surface;
-    const join = EdgeAttach.joinOpening(state.edgeName, atStart, s.from, s.depth, s.cover[side], state.screenDepth, s.fillet[side]);
+    const join = EdgeAttach.joinOpening({
+      "edgeName": state.edgeName,
+      "atStart": atStart,
+      "acrossAt": s.acrossAt,
+      "depth": s.depth,
+      "cover": s.cover[side],
+      "span": state.screenDepth,
+      "fillet": s.fillet[side]
+    });
     const opening = ChromeEngine.opening(join);
     const coverTo = state.edgeName === "right" || state.edgeName === "bottom" ? join.start : join.end;
     return opening ? Object.assign(contact, {
@@ -111,11 +118,27 @@ QtObject {
         })))];
     }
     const rest = result.box?.pill;
-    const grown = rest ? EdgeAttach.progressStretch(rest, result.box.stretch, motion.progress) : null;
+    const grown = rest ? root.progressStretch(rest, result.box.stretch, motion.progress) : null;
     return grown ? [Object.assign({
         "barId": result.attach.barId,
         "pillId": rest.id
       }, root.stretchCarriesFillets(rest, grown))] : [];
+  }
+
+  // A pill (or island) stretch `target` ({ start, end, ... }) as drawn
+  // `progress` (0..1) of the way out from the pill's own span `rest`
+  // ({ start, length }), its flags kept: a surface's pill grows out to
+  // carry it, and draws back after it, at the pace the surface sets
+  // (PillStretch). Null with nothing grown (none, or progress 0).
+  function progressStretch(rest, target, progress) {
+    if (!target || !rest || progress <= 0)
+      return null;
+    const p = Math.min(1, progress);
+    const restEnd = rest.start + rest.length;
+    return Object.assign({}, target, {
+      "start": rest.start - Math.max(0, rest.start - target.start) * p,
+      "end": restEnd + Math.max(0, target.end - restEnd) * p
+    });
   }
 
   // A stretch `grown` (screen px, from progressStretch) as the pill `rest`

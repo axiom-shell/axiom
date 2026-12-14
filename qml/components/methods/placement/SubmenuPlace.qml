@@ -343,7 +343,14 @@ QtObject {
         "length": own.end - own.start
       }
     ]);
-    const carried = EdgeAttach.pillJoinFilleted(pills, wall, !before, input.radius, input.merge ?? 0, input.stroke);
+    const carried = EdgeAttach.pillJoinFilleted({
+      "pills": pills,
+      "wall": wall,
+      "atStart": !before,
+      "radius": input.radius,
+      "merge": input.merge ?? 0,
+      "stroke": input.stroke
+    });
     const grown = wall + sign * need;
     const limit = before ? input.stretchFrom : input.stretchTo;
     const fillet = carried && sign * (limit - grown) >= 0;

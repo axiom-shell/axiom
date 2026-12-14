@@ -66,9 +66,9 @@ QtObject {
           "attach": "SurfaceContext.surfaceAttachOf",
           "attach.barId": "SurfaceContext.followOneBar",
           "attach.mode": "SurfaceRest.surfaceRestOf",
-          "ends": "SurfaceContext.surfaceEndsOf",
+          "ends": "SurfaceEnds.surfaceEndsOf",
           "room": "SurfaceRest.surfaceRoomOf",
-          "box": "SurfaceContext.surfaceBoxOf",
+          "box": "SurfaceBox.surfaceBoxOf",
           "outline": "SurfaceRest.outlineOf",
           "reach": "SurfaceRest.surfaceReachOf",
           "window": "SurfaceRects.surfaceWindowOf",
@@ -82,8 +82,8 @@ QtObject {
           "join": "SubmenuPlace.joinOf",
           "parentStretch": "SubmenuPlace.parentStretchOf",
           "rules": "SurfaceRest.surfaceRestOf",
-          "frameLine": "SurfaceContext.boxParamsOf",
-          "frame": "SurfaceContext.surfaceFrameOf",
+          "frameLine": "SurfaceBox.boxParamsOf",
+          "frame": "SurfaceBox.surfaceFrameOf",
           "screen": "SurfaceRest.surfaceRestOf",
           "problems": "SurfaceRest.surfaceRestOf"
         }
@@ -113,7 +113,7 @@ QtObject {
     })
   // attachSnap: how near an edge (0-1 of the screen) a floating spot
   // attaches; wallFilletFloorBorders: the wall fillet's floor, in border
-  // widths (SurfaceContext.wallFillet)
+  // widths (SurfaceEnds.wallFillet)
   readonly property var tuning: ({
       "attachSnap": 0.04,
       "wallFilletFloorBorders": 2

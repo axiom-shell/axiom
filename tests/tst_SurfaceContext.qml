@@ -23,14 +23,14 @@ TestCase {
 
   function test_margins() {
     // gap 48, stroke 2, radius 24
-    compare(SurfaceContext.ownFilletMargin(false, 2, 24), 23);
-    compare(SurfaceContext.ownFilletMargin(true, 2, 24), 0);
-    compare(SurfaceContext.ownFilletMargin(false, 4, 1), 0);
-    compare(SurfaceContext.endRoom(false, true, 2, 24), 47);
-    compare(SurfaceContext.endRoom(false, false, 2, 24), 23);
-    compare(SurfaceContext.endRoom(true, false, 2, 24), 0);
-    compare(SurfaceContext.wallLine(30, 40, 10), 50);
-    compare(SurfaceContext.wallLine(60, 40, 10), 60);
+    compare(SurfaceEnds.ownFilletMargin(false, 2, 24), 23);
+    compare(SurfaceEnds.ownFilletMargin(true, 2, 24), 0);
+    compare(SurfaceEnds.ownFilletMargin(false, 4, 1), 0);
+    compare(SurfaceEnds.endRoom(false, true, 2, 24), 47);
+    compare(SurfaceEnds.endRoom(false, false, 2, 24), 23);
+    compare(SurfaceEnds.endRoom(true, false, 2, 24), 0);
+    compare(SurfaceEnds.wallLine(30, 40, 10), 50);
+    compare(SurfaceEnds.wallLine(60, 40, 10), 60);
   }
 
   // A floating bar showing no islands is a box of its own (EdgeAttach.place's
@@ -201,7 +201,7 @@ TestCase {
 
   function test_frame_border() {
     const f = SurfaceContext.sides(params());
-    const room = SurfaceContext.endRoom(false, true, 2, 12);
+    const room = SurfaceEnds.endRoom(false, true, 2, 12);
     compare(f.startLimit, 20 + room);
     compare(f.endLimit, 1000 - 20 - room);
     // Joined ends sit on the strokes' outer edges
@@ -324,7 +324,7 @@ TestCase {
     }));
     verify(!f.startEnd.joins && !f.endEnd.joins);
     compare(f.wallStart, undefined);
-    const fm = SurfaceContext.ownFilletMargin(false, 2, 12);
+    const fm = SurfaceEnds.ownFilletMargin(false, 2, 12);
     compare(f.startLimit, 30 + fm);
     compare(f.endLimit, 970 - fm);
     compare(f.strokeFrom, 30);
@@ -337,7 +337,7 @@ TestCase {
     });
     const base = params();
     const f = SurfaceContext.sides(base);
-    const at = extra => SurfaceContext.layout(f, Object.assign({}, base, {
+    const at = extra => SurfaceBox.layout(f, Object.assign({}, base, {
         "centre": 500,
         "aligned": 450,
         "length": 100,
@@ -436,7 +436,7 @@ TestCase {
   function test_layout_between_pills() {
     const base = params();
     const f = SurfaceContext.sides(base);
-    const at = (kind, pills, extra) => SurfaceContext.layout(f, Object.assign({}, base, {
+    const at = (kind, pills, extra) => SurfaceBox.layout(f, Object.assign({}, base, {
         "bar": Object.assign(bar(kind), {
           "depth": 40,
           "pillDepth": 30,
@@ -550,8 +550,8 @@ TestCase {
       }
     ];
     // Between pills at length 100 (attach 0), on a pill at 500 (28)
-    const short = SurfaceContext.layout(f, at(pillBar, apart));
-    const long = SurfaceContext.layout(f, at(pillBar, apart, {
+    const short = SurfaceBox.layout(f, at(pillBar, apart));
+    const long = SurfaceBox.layout(f, at(pillBar, apart, {
       "aligned": 250,
       "length": 500
     }));
@@ -559,7 +559,7 @@ TestCase {
     compare(long.mode, "pill");
     compare(short.attachFromBar, 0);
     compare(long.attachFromBar, 28);
-    const deepest = SurfaceContext.contentFrom(at(pillBar, apart));
+    const deepest = SurfaceBox.contentFrom(at(pillBar, apart));
     compare(deepest, 28);
     for (const l of [short, long])
       verify(deepest >= l.attachFromBar + l.attachClearance);
@@ -569,16 +569,16 @@ TestCase {
       "pillDepth": 40,
       "stripCover": 7
     });
-    const merged = SurfaceContext.layout(f, at(onFrame, []));
-    compare(SurfaceContext.contentFrom(at(onFrame, [])), merged.attachFromBar + merged.attachClearance);
-    compare(SurfaceContext.contentFrom(at(onFrame, [])), 7 + (40 - base.stroke - 7));
+    const merged = SurfaceBox.layout(f, at(onFrame, []));
+    compare(SurfaceBox.contentFrom(at(onFrame, [])), merged.attachFromBar + merged.attachClearance);
+    compare(SurfaceBox.contentFrom(at(onFrame, [])), 7 + (40 - base.stroke - 7));
     for (const kind of ["pills", "islandPills"]) {
       const barSpec = Object.assign(bar(kind), {
         "depth": 40,
         "pillDepth": 30,
         "mergeGap": 12
       });
-      compare(SurfaceContext.contentFrom(at(barSpec, [
+      compare(SurfaceBox.contentFrom(at(barSpec, [
         {
           "start": 400,
           "length": 200
@@ -592,8 +592,8 @@ TestCase {
     const past = at(clear, [], {
       "detachedGap": 6 - 12
     });
-    compare(SurfaceContext.contentFrom(past), SurfaceContext.layout(f, past).attachFromBar);
-    compare(SurfaceContext.contentFrom(past), 34);
+    compare(SurfaceBox.contentFrom(past), SurfaceBox.layout(f, past).attachFromBar);
+    compare(SurfaceBox.contentFrom(past), 34);
   }
 
   // On a pill (or island): grown from its far stroke, a row of fill behind
@@ -608,7 +608,7 @@ TestCase {
         "pillDepth": 30,
         "mergeGap": 12
       });
-      const l = SurfaceContext.layout(f, Object.assign({}, base, {
+      const l = SurfaceBox.layout(f, Object.assign({}, base, {
         "bar": pillBar,
         "ownBar": pillBar,
         "pills": [
@@ -639,7 +639,7 @@ TestCase {
   function test_layout_merged() {
     const base = params();
     const f = SurfaceContext.sides(base);
-    const at = extra => SurfaceContext.layout(f, Object.assign({}, base, {
+    const at = extra => SurfaceBox.layout(f, Object.assign({}, base, {
         "bar": Object.assign(bar("pills"), {
           "depth": 40,
           "pillDepth": 30,
@@ -673,7 +673,7 @@ TestCase {
   function test_layout_own_sink_none() {
     const base = params();
     const f = SurfaceContext.sides(base);
-    const at = extra => SurfaceContext.layout(f, Object.assign({}, base, {
+    const at = extra => SurfaceBox.layout(f, Object.assign({}, base, {
         "centre": 500,
         "aligned": 450,
         "length": 100,
@@ -705,7 +705,7 @@ TestCase {
   function test_layout_attach_fill() {
     const base = params();
     const f = SurfaceContext.sides(base);
-    const at = extra => SurfaceContext.layout(f, Object.assign({}, base, {
+    const at = extra => SurfaceBox.layout(f, Object.assign({}, base, {
         "centre": 500,
         "aligned": 450,
         "length": 100,
@@ -796,7 +796,7 @@ TestCase {
   function test_layout_slides_from_edge() {
     const base = params();
     const f = SurfaceContext.sides(base);
-    const at = extra => SurfaceContext.layout(f, Object.assign({}, base, {
+    const at = extra => SurfaceBox.layout(f, Object.assign({}, base, {
         "centre": 500,
         "aligned": 450,
         "length": 100,
@@ -923,7 +923,7 @@ TestCase {
       })
     });
     const f = SurfaceContext.sides(p);
-    const l = SurfaceContext.layout(f, Object.assign({}, p, {
+    const l = SurfaceBox.layout(f, Object.assign({}, p, {
       "centre": 150,
       "aligned": 0,
       "length": 300,

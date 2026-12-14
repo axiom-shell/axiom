@@ -51,7 +51,7 @@ import qs.components.methods
 // joins, length, ends and frame at that length (boxEndsOf), box (a toast's:
 // insets, growth, slots, box), growth (a bar popout's), slideEdge,
 // slideDistance, the slots' `hidden` and `leave`, outline, reach, window,
-// footprint, footprints (the producers: SurfaceContext, SurfaceRects,
+// footprint, footprints (the producers: SurfaceContext, SurfaceEnds, SurfaceBox, SurfaceRects,
 // EdgeAttach, ToastMotion).
 // A submenu (`request.parent`, its parent's answer) runs SubmenuPlace's
 // stages instead: its `side` (left or right of its parent, `rules.side`), its
@@ -111,15 +111,15 @@ QtObject {
   // An edge surface's stages up to its box (a toast's: its slot)
   function _edgeStagesOf(s) {
     s.attach = SurfaceContext.surfaceAttachOf(s);
-    s.ends = SurfaceContext.surfaceEndsOf(s);
+    s.ends = SurfaceEnds.surfaceEndsOf(s);
     s.held = !!s.request.detached || s.attach.edgeAway;
     s.gaps = s.held ? root.detachedGaps(s) : null;
     s.detachedGap = root.detachedGap(s);
     s.dockZone = ["top", "right", "bottom", "left"].reduce((zones, name) => Object.assign(zones, {
-        [name]: SurfaceContext.ownZoneExcluded(s.model.edges[name], s.request.id)
+        [name]: SurfaceEnds.ownZoneExcluded(s.model.edges[name], s.request.id)
       }), {});
-    s.params = SurfaceContext.boxParamsOf(s);
-    s.frame = SurfaceContext.surfaceFrameOf(s);
+    s.params = SurfaceBox.boxParamsOf(s);
+    s.frame = SurfaceBox.surfaceFrameOf(s);
     s.room = root.surfaceRoomOf(s);
     if (s.request.surface === "toast") {
       s.box = null;
@@ -138,13 +138,13 @@ QtObject {
       }
       return;
     }
-    s.joins = s.request.content ? SurfaceContext.joinsOf(s.frame, SurfaceContext.restSpanOf(s.request), s.params.gap) : null;
+    s.joins = s.request.content ? SurfaceBox.joinsOf(s.frame, SurfaceContext.restSpanOf(s.request), s.params.gap) : null;
     s.length = root.anchorWithinRoom(s);
-    s.ends = SurfaceContext.boxEndsOf(s);
-    s.frame = SurfaceContext.surfaceFrameOf(s);
-    s.box = SurfaceContext.surfaceBoxOf(s);
+    s.ends = SurfaceBox.boxEndsOf(s);
+    s.frame = SurfaceBox.surfaceFrameOf(s);
+    s.box = SurfaceBox.surfaceBoxOf(s);
     s.box = s.box && Object.assign({}, s.box, SurfaceRects.surfaceRectOf(s));
-    s.ends = SurfaceContext.boxPillEndsOf(s);
+    s.ends = SurfaceBox.boxPillEndsOf(s);
     s.growth = s.request.growth ? EdgeAttach.growthPinnedAtOpen(s) : null;
   }
 
@@ -447,11 +447,11 @@ QtObject {
     } = input;
     const vertical = request.edgeName === "left" || request.edgeName === "right";
     const far = model.edges[ScreenEdge.oppositeName(request.edgeName)];
-    let attachLine = SurfaceContext.attachBaseOf(params);
+    let attachLine = SurfaceEnds.attachBaseOf(params);
     if (input.held)
       attachLine = params.frameLine + root.autoGaps(input).across - params.gap / 2;
     else if (params.bar)
-      attachLine = params.frameLine - params.bar.depth + SurfaceContext.contentFrom(Object.assign({}, params, {
+      attachLine = params.frameLine - params.bar.depth + SurfaceBox.contentFrom(Object.assign({}, params, {
         "centre": SurfaceContext.restCenterOf(request, request.anchor.at)
       }));
     return {

@@ -170,7 +170,7 @@ TestCase {
     const w = result.window;
     const zone = side => {
       const edge = scene.model.edges[side];
-      return w.exclusion === "normal" ? edge.reserved + edge.menuZone + SurfaceContext.ownZoneExcluded(edge, request.id) + edge.foreign : 0;
+      return w.exclusion === "normal" ? edge.reserved + edge.menuZone + SurfaceEnds.ownZoneExcluded(edge, request.id) + edge.foreign : 0;
     };
     return LayerArrange.place({
       "anchors": w.anchors,
@@ -356,7 +356,7 @@ TestCase {
     for (const side of Fixtures.edgeNames) {
       const edge = scene.model.edges[side];
       const gap = side === request.edgeName ? (request.detached ? gaps.across : 0) : side === opposite ? gaps.across : side === startName ? gaps.start : gaps.end;
-      area[side] = Math.max(edge.frameLine + gap, edge.reserved + edge.menuZone) + edge.foreign + (side === request.edgeName ? 0 : SurfaceContext.ownZoneExcluded(edge, request.id));
+      area[side] = Math.max(edge.frameLine + gap, edge.reserved + edge.menuZone) + edge.foreign + (side === request.edgeName ? 0 : SurfaceEnds.ownZoneExcluded(edge, request.id));
     }
     return area;
   }
@@ -507,7 +507,7 @@ TestCase {
   }
 
   // The stretch a box (or a submenu's join) carries lies over its whole rest
-  // pill, as solved and as drawn (pill space), exact: EdgeAttach.progressStretch
+  // pill, as solved and as drawn (pill space), exact: SurfaceDrawn.progressStretch
   // never draws it inside the pill, nor does SurfaceDrawn round it inside
   function stretchMisses(tag, result, motion) {
     const bad = [];

@@ -205,9 +205,17 @@ Rectangle {
   // on screen (EdgeAttach.joinOpening, with its fillet), for the border's
   // opening and a solid bar's; needs `blurOrigin`
   function _joinStretch(surface, atStart) {
-    const from = root.vertical ? root.blurOrigin.x + surface.x : root.blurOrigin.y + surface.y;
+    const acrossAt = root.vertical ? root.blurOrigin.x + surface.x : root.blurOrigin.y + surface.y;
     const span = (root.vertical ? root.window?.screen?.width : root.window?.screen?.height) ?? 0;
-    return EdgeAttach.joinOpening(root.barConfig.edgeName, atStart, from, root.vertical ? surface.width : surface.height, atStart ? surface.joinShown : surface.joinShownEnd, span, atStart ? surface.joinFillet : surface.joinFilletEnd);
+    return EdgeAttach.joinOpening({
+      "edgeName": root.barConfig.edgeName,
+      "atStart": atStart,
+      "acrossAt": acrossAt,
+      "depth": root.vertical ? surface.width : surface.height,
+      "cover": atStart ? surface.joinShown : surface.joinShownEnd,
+      "span": span,
+      "fillet": atStart ? surface.joinFillet : surface.joinFilletEnd
+    });
   }
 
   // The bar an end makes way for, as its container, when it's of `kind`

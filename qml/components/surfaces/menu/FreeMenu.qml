@@ -277,7 +277,7 @@ PopoutWrapperBase {
     opener: root._opener
     cursor: root._cursor
     spot: root.spot
-    freeAnchor: root.menu.freeAnchor
+    freeAnchor: MenusConfig.freeAnchorOf(root.menu)
   }
 
   // -- Its submenu (SubPopout, through its SubmenuHost) --

@@ -240,6 +240,8 @@
       "case": "EndOutcomes.rows",
       "rule": [
         "EdgeBands",
+        "SurfaceEnds",
+        "SurfaceBox",
         "SurfaceContext",
         "SurfaceRest",
         "SurfaceRects",

@@ -820,7 +820,7 @@ function _drawnOf(input) {
       "edgeName": edgeName,
       "screenDepth": vertical ? input.env.screen.width : input.env.screen.height,
       "surface": {
-        "from": 40,
+        "acrossAt": 40,
         "depth": 300,
         "cover": {
           "start": 30,

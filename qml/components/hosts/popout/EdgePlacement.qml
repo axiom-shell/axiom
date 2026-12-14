@@ -34,9 +34,9 @@ import qs.components.hosts.chrome
 //
 // Given `detached`, `distance` and `detachedDepth`, the room a box keeps at an
 // unjoined end (startInset/endInset) is its gaps when detached, else
-// SurfaceContext.endRoom: its fillet's room past the corner into the
+// SurfaceEnds.endRoom: its fillet's room past the corner into the
 // perpendicular edge, and at a wall, where windows start with the fillet
-// shrunk to the room there (SurfaceContext.wallFillet). Without that room
+// shrunk to the room there (SurfaceEnds.wallFillet). Without that room
 // the fillet's run along the stroke would draw a straight stub beside the
 // corner's arc.
 QtObject {
@@ -88,7 +88,7 @@ QtObject {
   // A free menu's (`surfaceKind` "freeMenu"), each screen px or null: `opener`
   // `{x, y, width, height, edgeName}` on its screen (the bar widget that opened
   // it), `cursor` `{x, y}` on its screen, `spot` `{x, y}` (its box's top-left
-  // asked for), and `freeAnchor`, its config `{at, x, y}` (`x`, `y` % of the
+  // asked for), and `freeAnchor`, its config `{at, x, y}` (`x`, `y` 0-1 of the
   // screen); unread for an edge surface
   property var opener: null
   property var cursor: null
@@ -620,7 +620,7 @@ QtObject {
     if (!s || !root.origin)
       return null;
     return {
-      "from": root.vertical ? root.origin.x + s.x : root.origin.y + s.y,
+      "acrossAt": root.vertical ? root.origin.x + s.x : root.origin.y + s.y,
       "depth": root.vertical ? s.width : s.height,
       "cover": {
         "start": s.joinShown,

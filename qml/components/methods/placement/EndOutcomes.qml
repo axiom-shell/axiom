@@ -4,7 +4,7 @@ import QtQuick
 
 // What an end of a surface does against what it meets, as one cell table
 // (`rows`) read by outcomeOf: a row's `then` is the outcome, or the name of
-// the function in SurfaceContext that decides it, and `rule` is the row's id.
+// the function in SurfaceEnds that decides it, and `rule` is the row's id.
 // The perpendicular edge's band (`face`, `shown`, `reserves`) and the `side`
 // (`perpendicular`: the end meets that edge; `own`: the edge the box hangs
 // from) pick the cell. Pure.
