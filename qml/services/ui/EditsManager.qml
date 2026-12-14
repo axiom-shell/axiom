@@ -238,6 +238,16 @@ QtObject {
     return SettingsManager.categories.some(c => c.detail === draft) ? "Settings" : draft;
   }
 
+  // The page shows the draft's own Save, so Save all and Discard all leave
+  // it to that. On Settings that is one draft: the hand-built category's
+  // while its body shows (SettingsManager.shownDetail, a detail open),
+  // else Settings' own (the home, a generated category, a search); any
+  // other page shows its own draft's
+  function ownSaveShown(draft, page) {
+    const body = page === "Settings" && SettingsManager.page.detailShown ? SettingsManager.shownDetail : "";
+    return root.pageOf(draft) === page && draft === (body !== "" ? body : page);
+  }
+
   function isUnsaved(type) {
     return root.unsaved.some(draft => root.pageOf(draft) === type);
   }

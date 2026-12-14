@@ -198,14 +198,6 @@ func TestDefaultsConvertToV2Defaults(t *testing.T) {
 			page.(*jsonx.Object).Delete(key)
 		}
 	}
-	// The v109 step appends the Window rules page; the defaults list it
-	// beside Keybinds
-	for i, page := range pages.Items {
-		if page.(*jsonx.Object).Value("type") == "WindowRules" {
-			pages.Items = append(append(pages.Items[:i:i], pages.Items[i+1:]...), page)
-			break
-		}
-	}
 	var out []string
 	diffs(converted, defaults, "", &out)
 	for _, d := range out {

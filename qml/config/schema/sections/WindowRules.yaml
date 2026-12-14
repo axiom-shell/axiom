@@ -1,11 +1,11 @@
 # The WindowRules section of the config (config.json's "WindowRules").
 
 type: object
-x-category: Compositor
+x-category: Window rules
 x-settings: false
 x-scope: personal
 title: Window rules
-description: Edited on the Window rules page.
+description: Edited in Settings › Window rules.
 additionalProperties: false
 properties:
   rules:

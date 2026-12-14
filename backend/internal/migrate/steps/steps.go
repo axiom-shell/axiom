@@ -397,6 +397,8 @@ var all = []Step{
 	{Version: 122, Run: v122},
 	// v123: the Monitors page went (monitors are arranged in Settings › Monitors): its item is dropped, references to it open Settings › Monitors (v123.go)
 	{Version: 123, Run: v123},
+	// v124: the Window rules page went (window rules are edited in Settings › Window rules): its item is dropped, references to it open Settings › Window rules (v124.go)
+	{Version: 124, Run: v124},
 }
 
 // object is the object at path in cfg, nil when any part isn't one.

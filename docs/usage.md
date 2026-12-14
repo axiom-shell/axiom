@@ -46,7 +46,7 @@ axiom ipc <target> <function> [args]
 | Target | Functions |
 | --- | --- |
 | `overlay` | `open`, `close`, `toggle`, `page <type>` (a page in a window of its own: its window) |
-| `pages` | `window <type>` (a tool page in a window of its own, or its window focused: `settings`, `themes`, `keybinds`, `windowrules`, `calendarpage`), `close <type>` (back into the overlay), `list` |
+| `pages` | `window <type>` (a tool page in a window of its own, or its window focused: `settings`, `themes`, `keybinds`, `calendarpage`), `close <type>` (back into the overlay), `list` |
 | `menu` | `open <id>`, `close <id>`, `toggle <id>`, `pin <id>`, `unpin <id>`, `resetPosition <id>` (a free menu back to its anchor), `list`, `edit` |
 | `edgeMenu` | the `menu` target's old name, kept for older binds and scripts: the same functions |
 | `dock` | `open <id>`, `close <id>`, `toggle <id>` (no id: every dock) |
@@ -85,7 +85,7 @@ axiom ipc <target> <function> [args]
 | `selfUpdate` | `check`, `update`, `open` |
 | `community` | `refresh`, `list` (each setup's id and title), `apply <id>` (without its wallpaper) |
 | `chat` | `open`, `newChat`, `ask <text>`, `settings` |
-| `windowRules` | `open` (the Window rules page), `fromFocused` (a new rule for the focused window on the page, unsaved until you save) |
+| `windowRules` | `open` (Settings › Window rules), `fromFocused` (a new rule for the focused window there, its sheet open, unsaved until you save) |
 | `calendar` | `open`, `newEvent`, `sync`, `add <text>` (as `/event`) |
 | `notes` | `open` (the overlay page or menu with a Notes module) |
 | `todo` | `add <text>`, `toggle <text>`, `list`, `count`, `clearCompleted` |

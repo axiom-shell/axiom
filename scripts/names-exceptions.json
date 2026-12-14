@@ -52,6 +52,10 @@
     "rules": ["retired"],
     "reason": "reads MonitorManager's `isDirty` (its ConfigDraft's, by alias), the name `ConfigDraft` and every draft owner still give it; the rename to `dirty` fixes the read, and this entry then waives nothing and fails"
   },
+  "WindowRules.dirty": {
+    "rules": ["retired"],
+    "reason": "reads WindowRulesEditor's `isDirty` (its ConfigDraft's, by alias), the name `ConfigDraft` and every draft owner still give it; the rename to `dirty` fixes the read, and this entry then waives nothing and fails"
+  },
   "Monitors.canReset": {
     "rules": ["retired"],
     "reason": "reads MonitorManager's `isDirty` (its ConfigDraft's, by alias), the name `ConfigDraft` and every draft owner still give it; the rename to `dirty` fixes the read, and this entry then waives nothing and fails"
