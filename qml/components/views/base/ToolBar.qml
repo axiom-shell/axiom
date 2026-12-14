@@ -11,7 +11,8 @@ import qs.components.reusable
 // `searchWidth`), the search never narrower than 160 px of text. `filters` is
 // a second row of its own, taking no room while nothing in it shows; with
 // `countWithFilters` the count sits at that row's end instead of the first
-// line's tail.
+// line's tail. With `searchCentered` a fixed-width search sits at the first
+// line's middle, whatever the leading and trailing controls.
 ColumnLayout {
   id: root
 
@@ -25,6 +26,8 @@ ColumnLayout {
   // The search's width in px (0: it fills the row); above 0 it and the tail
   // sit at the row's right, and a wrapped tail at the second line's right
   property real searchWidth: 0
+  // A fixed-width search sits mid-row, not at the right (the tail still ends the row)
+  property bool searchCentered: false
   property alias trailing: trailingRow.data
   // A caption at the end (the shown count); hidden below 0
   property int count: -1
@@ -55,10 +58,12 @@ ColumnLayout {
       spacing: Widget.spacing
     }
 
-    // Pushes a fixed-width search and the tail to the right
+    // Pushes a fixed-width search and the tail to the right; centred, it is
+    // only as wide as puts the search at the line's middle
     Item {
       visible: root.searchable && root.searchWidth > 0
-      Layout.fillWidth: true
+      Layout.fillWidth: !root.searchCentered
+      Layout.preferredWidth: root.searchCentered ? Math.max(0, (firstLine.width - root.searchWidth) / 2 - (leadingRow.visible ? leadingRow.width + firstLine.spacing : 0) - firstLine.spacing) : -1
     }
 
     StyledTextEntry {
@@ -72,6 +77,12 @@ ColumnLayout {
       clearable: true
       escapeClears: true
       onTextEdited: root.searchEdited()
+    }
+
+    // Centred, this pushes the tail to the right
+    Item {
+      visible: root.searchCentered && root.searchable && root.searchWidth > 0
+      Layout.fillWidth: true
     }
 
     // Leading alone fills the row when there is no search

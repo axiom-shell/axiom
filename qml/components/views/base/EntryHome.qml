@@ -58,6 +58,12 @@ import qs.components.content.base
 // `moveRequested(id, toIndex)` (the place among the section's shown ids it
 // goes before; the page moves it); a drag past the list's edge or onto another
 // section does nothing, and there is no auto-scroll.
+// `footer` is pinned under the list (not in the scroll: it takes no room while
+// nothing in it shows). `searchWidth` is the search's width and `searchCentered`
+// puts it at the first line's middle. Arrow keys on a tile move to the
+// neighbouring tile (reading order across sections, the nearest column up and
+// down, no wrap; with the home itself holding the keys, to the first tile) and
+// a typed character anywhere on the home goes to the search.
 // `rectOf(id)` and `focusEntry(id)` first scroll the entry's row into view, so
 // its tile is built. `scrollKey` keeps where the list was scrolled.
 Item {
@@ -113,6 +119,12 @@ Item {
   property bool dirty: false
   // A Component made in each tile's box with `entryId` (required property)
   property Component preview: null
+  // Pinned content under the tiles, outside the scroll
+  property alias footer: footerColumn.data
+  // The search's width (px)
+  property real searchWidth: Widget.textPx(240)
+  // The search sits at the first line's middle, not at its right
+  property bool searchCentered: false
   // The shown entries' ids, in order
   property var ids: []
   readonly property int count: root.ids.length
@@ -125,7 +137,7 @@ Item {
   property var sections: []
   // id -> { id, title, description, section, origin ("mine" or "builtin"),
   // hidden, marked, dimmed, icon, outward, menuItems }: description is the tile's muted line,
-  // section an id of `sections`, `icon` (optional) a card tile's icon, `tag` (optional) a badge on the tile, `outward` (optional) an arrow_outward icon after a card's title (it leaves the page), `menuItems` optional; null for an id the data
+  // section an id of `sections`, `icon` (optional) a card tile's icon (a preview tile's, before its title), `tag` (optional) a badge on the tile, `outward` (optional) an arrow_outward icon after a card's title (it leaves the page), `menuItems` optional; null for an id the data
   // no longer has
   property var entryAt: id => null
   // StyledContextMenu items for a tile's right click, for an entry with no
@@ -183,7 +195,33 @@ Item {
     (stop ?? tile).forceActiveFocus(Qt.TabFocusReason);
   }
 
+  // The id of the tile an arrow key moves to from tile `id` ("" at the ends): Left and Right the
+  // previous and next in reading order across rows and sections, Up and Down the nearest column in the row above or below
+  function _neighbour(id, key) {
+    const lines = [];
+    for (const row of root._rows)
+      if (row.kind === "tiles")
+        for (let i = 0; i < row.ids.length; i += root.columns)
+          lines.push(row.ids.slice(i, i + root.columns));
+    const at = lines.findIndex(line => line.includes(id));
+    if (at < 0)
+      return "";
+    const col = lines[at].indexOf(id);
+    switch (key) {
+    case Qt.Key_Left:
+      return lines[at][col - 1] ?? lines[at - 1]?.[lines[at - 1].length - 1] ?? "";
+    case Qt.Key_Right:
+      return lines[at][col + 1] ?? lines[at + 1]?.[0] ?? "";
+    case Qt.Key_Up:
+      return lines[at - 1]?.[Math.min(col, lines[at - 1].length - 1)] ?? "";
+    case Qt.Key_Down:
+      return lines[at + 1]?.[Math.min(col, lines[at + 1].length - 1)] ?? "";
+    }
+    return "";
+  }
+
   // -- Implementation --
+  readonly property var _arrowKeys: [Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down]
   // The rows' width: the list keeps a focus ring's width free on each side
   readonly property real _rowWidth: root.width - 2 * Style.focusWidth
   // A search or chip narrows the entries (`count` differs from `total`; -1 total: unknown, narrowed)
@@ -222,6 +260,36 @@ Item {
     for (const row of rows)
       row.key = JSON.stringify([row.kind, row.section]);
     return rows;
+  }
+
+  // The bar's search took an edit (typed, or by type-anywhere)
+  function _searchEdited() {
+    root.searchText = bar.searchText;
+    root.searchEdited();
+  }
+
+  // Text with no control character, from a key without Ctrl, Alt or Meta (Escape, Return, Tab and Backspace carry control characters)
+  function _isTyped(event) {
+    return event.text !== "" && !/[\x00-\x1f\x7f]/.test(event.text) && (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) === 0;
+  }
+
+  Keys.onPressed: event => {
+    // Typed text goes to the search
+    if (root._isTyped(event)) {
+      bar.searchText += event.text;
+      bar.searchInput.forceActiveFocus();
+      root._searchEdited();
+      event.accepted = true;
+      return;
+    }
+    // An arrow with the home itself holding the keys (just opened) starts at the first tile
+    if (root.activeFocus && root._arrowKeys.includes(event.key)) {
+      const first = root._rows.find(row => row.kind === "tiles")?.ids[0];
+      if (first !== undefined) {
+        root.focusEntry(first);
+        event.accepted = true;
+      }
+    }
   }
 
   // The built tile of `id`, scrolled into view first (the tile, not its whole block) (null in a folded section)
@@ -376,6 +444,7 @@ Item {
           height: tile._card ? tile.implicitHeight : root.tileWidth
           title: tile.entry.title
           icon: tile._card ? (tile.entry.icon ?? "") : ""
+          titleIcon: tile._card ? "" : (tile.entry.icon ?? "")
           description: tile._card ? tile._caption : ""
           caption: tile._card ? "" : tile._caption
           tag: tile.entry.tag ?? ""
@@ -395,6 +464,15 @@ Item {
           // The carried tile fades (as EntryListRow)
           opacity: carrier.dragging?.id === tile.modelData ? Style.opacityDisabled : 1
           onClicked: root.openRequested(tile.modelData, root.rectOf(tile.modelData))
+          // Arrow keys move between tiles (here, not at the list, whose own Up and Down would take them first)
+          Keys.onPressed: event => {
+            if (!root._arrowKeys.includes(event.key))
+              return;
+            const to = root._neighbour(tile.modelData, event.key);
+            if (to !== "")
+              root.focusEntry(to);
+            event.accepted = true;
+          }
           onMenuRequested: (x, y) => {
             menu.entryId = tile.modelData;
             menu.sectionId = "";
@@ -468,16 +546,15 @@ Item {
       Layout.topMargin: root.leadTop
       searchable: true
       searchPlaceholder: root.searchPlaceholder
-      searchWidth: Widget.textPx(240)
+      searchWidth: root.searchWidth
+      searchCentered: root.searchCentered
       count: root.sections.length > 0 && !root._narrowed ? -1 : root.count
       total: root.total
       countWithFilters: true
       // The first line's width: the page's bar, search, tail, Save and Discard while dirty, and the gaps between
-      wrapAt: root.leadSize.width + bar.searchWidth + trailingRow.implicitWidth + Widget.spacing * 3 + (root.dirty ? actions.implicitWidth + Widget.spacing : 0)
-      onSearchEdited: {
-        root.searchText = bar.searchText;
-        root.searchEdited();
-      }
+      // Centred, the wider side counts twice: the search sits mid-line, clear of both
+      wrapAt: root.searchCentered ? bar.searchWidth + 2 * Math.max(root.leadSize.width, trailingRow.implicitWidth + (root.dirty ? actions.implicitWidth + Widget.spacing : 0)) + Widget.spacing * 4 : root.leadSize.width + bar.searchWidth + trailingRow.implicitWidth + Widget.spacing * 3 + (root.dirty ? actions.implicitWidth + Widget.spacing : 0)
+      onSearchEdited: root._searchEdited()
       Component.onCompleted: bar.searchText = root.searchText
       Connections {
         target: root
@@ -595,6 +672,17 @@ Item {
         actionText: root.emptyActionText
         onTriggered: root.emptyTriggered()
       }
+    }
+
+    // Under the list, outside the scroll: no height (and no gap) while nothing in it shows
+    Column {
+      id: footerColumn
+
+      Layout.fillWidth: true
+      Layout.leftMargin: Style.focusWidth
+      Layout.rightMargin: Style.focusWidth
+      visible: footerColumn.implicitHeight > 0
+      spacing: Widget.spacing
     }
   }
 
