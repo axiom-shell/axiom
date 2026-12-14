@@ -18,7 +18,7 @@ import qs.services.apps
 //
 // Also keeps the page's own state, since the page is unloaded `keptFor`
 // after the overlay closes: `page` (home or a category's detail, whose open
-// category is `category`) and the search (`query`, `changedOnly`).
+// category is `category`) and the search (`query`).
 QtObject {
   id: root
 
@@ -48,8 +48,8 @@ QtObject {
   property var _cursorThemes: []
 
   // The settings page's view state: its open detail is `category`, and its
-  // search is `query` and `changedOnly` below (not the page's own `query`
-  // and `filters`). Selecting names a shown category and does nothing else;
+  // search is `query` below (not the page's own `query` and `filters`).
+  // Selecting names a shown category and does nothing else;
   // the search clears in `clearSearch`
   readonly property EntryPageState page: EntryPageState {
     id: pageState
@@ -71,33 +71,12 @@ QtObject {
   // The selected category and the search text
   property string category: ""
   property string query: ""
-  // The page lists only the settings that differ from their defaults
-  // (`changedSet`), from every category, as search results
-  property bool changedOnly: false
-  // The settings that differed from their defaults when the list was last
-  // asked for (`showChanged`), as a set of dotted paths: taken then, not
-  // followed, so a setting put back to its default stays listed (and new
-  // edits don't rebuild the cards) until it's asked for again
-  property var changedSet: ({})
 
-  // Leaves the search: no text, no list of changed settings
+  // Leaves the search: no text
   function clearSearch() {
     root.query = "";
-    root.changedOnly = false;
   }
 
-  // Lists the settings changed from their defaults, as they are now
-  function showChanged() {
-    root.query = "";
-    root.changedSet = root.nonDefaultPaths.reduce((set, path) => {
-      set[path] = true;
-      return set;
-    }, {});
-    root.changedOnly = true;
-  }
-
-  // Every default filled in, from the schema alone
-  readonly property var defaults: SchemaValidation.applyDefaults({}, ConfigManager.configSchema)
   // The special workspaces' entries as edited (Workspaces.specialWorkspaces
   // of the draft)
   readonly property var specialEntries: root.localConfig?.Workspaces?.specialWorkspaces ?? WorkspacesConfig.specialWorkspaces
@@ -189,16 +168,6 @@ QtObject {
   // The schema with Bars.style's `$ref` resolved, which `rows` and
   // `compositorAllows` walk (SchemaLayout.resolved)
   readonly property var _resolvedSchema: SchemaLayout.resolved(ConfigManager.configSchema, ConfigManager.configSchema)
-  // The key paths the settings page has a row for (not `x-settings: false`)
-  readonly property var _settingsPaths: SchemaLayout.rows(root._resolvedSchema, []).filter(row => row.kind !== "group").reduce((set, row) => {
-    set[row.path.join(".")] = true;
-    return set;
-  }, {})
-  // Key paths ("Appearance.font.size") of settings whose value in the
-  // draft differs from the schema default, in the sections the page
-  // shows; arrays count as one value
-  readonly property var nonDefaultPaths: _diff(draft.local, root.defaults, []).filter(path => root._settingsPaths[path] === true && root._shownSections.includes(path.split(".")[0]))
-
   // Through a string, so it only notifies when the categories actually
   // change: sections' `x-showIf` read the config (`/Compositor.mode`), and
   // new objects on every edit would rebuild every card (a flash per edit)
@@ -207,23 +176,6 @@ QtObject {
   readonly property var categories: JSON.parse(root._categoriesKey)
   // The page links the Settings home lists as tools (the root's `x-tools`)
   readonly property var tools: ConfigManager.configSchema["x-tools"]
-
-  // How many of a category's settings differ from their defaults
-  function nonDefaultCountOf(name) {
-    const sections = root.categories.find(c => c.name === name)?.sections ?? [];
-    return root.nonDefaultPaths.filter(path => sections.includes(path.split(".")[0])).length;
-  }
-
-  // A category's `summary` settings as "Title: value" lines, from the draft
-  function summaryOf(name) {
-    const translationOf = (text, ...args) => I18n.tr(text, ...args);
-    return (root.categories.find(c => c.name === name)?.summary ?? []).map(dotted => {
-      const path = dotted.split(".");
-      const field = root.schemaAt(path);
-      const labels = SchemaLayout.optionLabels(field, translationOf);
-      return I18n.tr("{0}: {1}", I18n.tr(field.title ?? path[path.length - 1]), SchemaLayout.valueText(field, Utils.valueAt(root.localConfig, path), labels, translationOf));
-    });
-  }
 
   // The sections the page shows: some show only with a compositor or a
   // config mode (their `x-showIf`), which moves where a setting is

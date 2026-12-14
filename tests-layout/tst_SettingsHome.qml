@@ -8,10 +8,8 @@ import qs.components.views.Settings
 
 // Settings.qml's page (over the stub SettingsManager): the home's
 // tile opens its category's detail, a search typed on the home opens the
-// detail with the text kept and the keys in the detail's own search, the home's
-// Changed chip lists the changed settings in the detail, whose chip carries
-// the count and takes the set again on a click while it is on, a switcher pick
-// or closing the detail clears the search, and Save and Discard show while
+// detail with the text kept and the keys in the detail's own search, a
+// switcher pick or closing the detail clears the search, and Save and Discard show while
 // the draft is dirty. The detail is built only once a tile opens it, and its
 // jump strip lists the cards of a one-category fixture schema, while no search
 // is set. A Tools tile shows only while its page link is available, marks
@@ -94,7 +92,6 @@ TestCase {
     harness.configure({});
     ConfigManager.configSchema = root.fixtureSchema;
     SettingsManager.categories = root.fixtureCategories;
-    SettingsManager.nonDefaultPaths = [];
     SettingsManager.dirty = false;
     SettingsManager.calls = [];
     SettingsManager.tools = ["Layouts", "Keybinds", "Themes"];
@@ -124,10 +121,6 @@ TestCase {
 
   function searchOf(item) {
     return harness.findAll(item, it => it.placeholderText === "Search settings" && it.cursorPosition !== undefined)[0];
-  }
-
-  function chipOf(item, text) {
-    return harness.findAll(item, it => it.toggled !== undefined && it.text === text && it.visible)[0];
   }
 
   function clickTile(page, id) {
@@ -177,38 +170,12 @@ TestCase {
     compare(SettingsManager.query, "ab");
   }
 
-  function test_the_homes_chip_lists_the_changed_settings_in_the_detail() {
-    const page = make();
-    mouseClick(chipOf(page.home, "Changed from default"));
-    compare(SettingsManager.calls.filter(call => call[0] === "showChanged").length, 1);
-    compare(SettingsManager.changedOnly, true);
-    compare(SettingsManager.page.detailShown, true);
-    tryVerify(() => page.detail !== null);
-    compare(SettingsManager.changedOnly, true);
-  }
-
-  function test_the_details_chip_carries_the_count_and_a_click_while_on_takes_the_set_again() {
-    SettingsManager.nonDefaultPaths = ["Demo.first", "Demo.second", "Demo.third"];
-    const page = make();
-    openDetail(page);
-    const text = I18n.tr("Changed from default ({0})", 3);
-    const chip = chipOf(page.detail, text);
-    verify(chip !== undefined, "the chip reads " + text);
-    mouseClick(chip);
-    compare(SettingsManager.changedOnly, true);
-    compare(SettingsManager.calls.filter(call => call[0] === "showChanged").length, 1);
-    mouseClick(chip);
-    compare(SettingsManager.changedOnly, true);
-    compare(SettingsManager.calls.filter(call => call[0] === "showChanged").length, 2);
-  }
-
   function test_a_switcher_pick_clears_the_search() {
     const page = make();
     openDetail(page);
     SettingsManager.query = "abc";
     page.detail.openRequested("Other");
     compare(SettingsManager.query, "");
-    compare(SettingsManager.changedOnly, false);
   }
 
   // Back closes the detail through Settings.qml's wiring (detailShown false); the clearing is the

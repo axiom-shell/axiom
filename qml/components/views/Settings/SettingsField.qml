@@ -37,7 +37,7 @@ SchemaFormRow {
   readonly property string custom: root.isValue ? (root.row.schema?.["x-row"] ?? "") : ""
   // `x-fold`: this row is the header of its object's fold
   readonly property bool foldHeader: !root.isValue && root.row.fold === true
-  // Search results and the changed list show every row they match
+  // Search results show every row they match
   readonly property bool listing: root.form?.listing === true
   readonly property bool foldOpen: root.listing || SettingsManager.isFoldOpen(root.foldHeader ? root.row.path.join(".") : (root.row.foldedBy ?? ""))
 

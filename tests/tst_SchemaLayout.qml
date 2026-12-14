@@ -316,8 +316,8 @@ TestCase {
     }).popout), ["popout"]);
   }
 
-  // A `$ref` property's fields are rows once the schema is resolved (the
-  // settings page's Changed from default and /config list Bars.style.*)
+  // A `$ref` property's fields are rows once the schema is resolved (/config
+  // lists Bars.style.*)
   function test_rows_of_a_resolved_ref() {
     const refSchema = {
       "definitions": {
@@ -1532,8 +1532,7 @@ TestCase {
       "x-categories": [
         {
           "name": "B",
-          "icon": "star",
-          "summary": ["Two.f"]
+          "icon": "star"
         },
         {
           "name": "Empty"
@@ -1576,8 +1575,7 @@ TestCase {
     });
     compare(categories.map(c => c.name), ["B", "Tools", "A", "Three"]);
     compare(categories[0].icon, "star");
-    compare(categories[0].summary, ["Two.f"]);
-    compare(categories[1].summary, [], "none declared");
+    verify(!("summary" in categories[0]), "no summary");
     compare(categories[0].sections, ["Two"]);
     compare(categories[0].links, ["Themes"]);
     compare(categories[1].cards, [
@@ -1810,33 +1808,6 @@ TestCase {
 
   function test_value_text(data) {
     compare(SchemaLayout.valueText(data.schema, data.value, data.labels ?? {}, test.mark), data.text);
-  }
-
-  // Every `summary` path of a category's tile is a setting its detail
-  // shows, with a value a tile can print: a plain field (no `x-options`, a
-  // value a condition could hide, or an object) in a section that is
-  // always shown, whose default has a text
-  function test_real_schema_summaries_show() {
-    const bad = [];
-    for (const category of SchemaLayout.categories(schema)) {
-      for (const path of category.summary) {
-        const target = path.split(".");
-        const rows = Array.prototype.reduce.call(SchemaLayout.categoryGroups(schema, category), (all, group) => all.concat(group.rows), []);
-        const row = rows.find(row => row.kind === "field" && row.path.join(".") === path);
-        if (!row) {
-          bad.push(`${category.name}: ${path} is no setting of its category`);
-          continue;
-        }
-        const section = schema.properties[target[0]];
-        if (row.schema["x-options"] !== undefined || row.schema.items?.["x-options"] !== undefined)
-          bad.push(`${path}: x-options`);
-        if (row.schema["x-showIf"] || row.schema["x-hintedIf"] || (row.groupShowIf ?? []).length > 0 || section["x-showIf"])
-          bad.push(`${path}: a condition may hide it`);
-        if (SchemaLayout.valueText(row.schema, row.schema.default, SchemaLayout.optionLabels(row.schema, text => text), text => text) === "")
-          bad.push(`${path}: its default has no text`);
-      }
-    }
-    compare(bad, []);
   }
 
   function test_real_schema_categories() {

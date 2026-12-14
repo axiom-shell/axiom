@@ -29,7 +29,7 @@ import qs.components.views.base
 // on entering search (`_searchIndex`, SettingsSearch.index), and each query
 // only filters it. Each category keeps where it was scrolled to (ScrollMemory,
 // `scrollKey` "Settings/<category>"), across category switches and the
-// overlay closing; search and the changed list start at the top.
+// overlay closing; search results start at the top.
 // A card link's jump (SettingsManager.jumpTo) is made by `_takeJump` once the
 // card is laid out: at once, after the unfold animation, or when its block
 // settles and its card and rows are built (SettingsGroupCard.rowsPending;
@@ -47,13 +47,11 @@ ColumnLayout {
   // The search typed, taken once typing pauses (`queryDelay`), so a burst
   // of keystrokes builds the results once; clearing it takes at once
   property string query: ""
-  readonly property bool searching: query !== ""
-  // Listing matches from every category: a search, or the settings
-  // changed from their defaults (SettingsManager.changedOnly), or both
-  readonly property bool listing: root.searching || SettingsManager.changedOnly
-  // The detail's title: I18n.tr("Search results"), I18n.tr("Changed from
-  // default"); category names come from the schema's x-categories
-  readonly property string title: root.searching ? I18n.tr("Search results") : SettingsManager.changedOnly ? I18n.tr("Changed from default") : (root.category ? I18n.tr(root.category.name) : "")
+  // Listing matches from every category: a search
+  readonly property bool listing: query !== ""
+  // The detail's title: I18n.tr("Search results"); category names come from
+  // the schema's x-categories
+  readonly property string title: root.listing ? I18n.tr("Search results") : (root.category ? I18n.tr(root.category.name) : "")
   // Each category keeps its own place; search results start at the top
   readonly property string scrollKey: root.listing ? "" : "Settings/" + (root.category?.name ?? "")
 
@@ -133,10 +131,10 @@ ColumnLayout {
     return SettingsSearch.index(groups, text => I18n.tr(text));
   }
 
-  // From the schema, category, search and the changed set only: never
+  // From the schema, category and search only: never
   // from config values, so editing doesn't rebuild the cards. Listed
   // results carry their category's name
-  readonly property var groups: root.listing ? SettingsSearch.filter(root._searchIndex, root.query, SettingsManager.changedSet, SettingsManager.changedOnly) : SchemaLayout.categoryGroups(root.schema, root.category)
+  readonly property var groups: root.listing ? SettingsSearch.filter(root._searchIndex, root.query) : SchemaLayout.categoryGroups(root.schema, root.category)
 
   // Which groups are shown, as a string so it only notifies when that
   // actually changes, not on every edit
@@ -288,7 +286,7 @@ ColumnLayout {
     StyledText {
       overflow: "wrap"
       visible: root.listing && root.groups.length === 0
-      text: root.searching ? I18n.tr("No settings match \"{0}\"", SettingsManager.query) : I18n.tr("Every setting is at its default")
+      text: I18n.tr("No settings match \"{0}\"", SettingsManager.query)
       tone: "muted"
       Layout.fillWidth: true
       Layout.topMargin: Widget.padding

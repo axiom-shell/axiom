@@ -47,29 +47,19 @@ TestCase {
 
   function test_title_keeps_every_row() {
     const index = SettingsSearch.index(groups, tr);
-    compare(keys(SettingsSearch.filter(index, "time", {}, false)), ["Clock:Clock.format,Clock.seconds"], "the section matches");
+    compare(keys(SettingsSearch.filter(index, "time")), ["Clock:Clock.format,Clock.seconds"], "the section matches");
   }
 
   function test_row_matches() {
     const index = SettingsSearch.index(groups, tr);
-    compare(keys(SettingsSearch.filter(index, "reads", {}, false)), ["Clock:Clock.format"], "by description");
-    compare(keys(SettingsSearch.filter(index, "höhe", {}, false)), ["Bar:Bar.height"], "by translation");
-    compare(keys(SettingsSearch.filter(index, "seconds", {}, false)), ["Clock:Clock.seconds"], "by title or key");
-    compare(keys(SettingsSearch.filter(index, "shape", {}, false)), [], "a nested object's row never matches itself");
-  }
-
-  function test_changed() {
-    const index = SettingsSearch.index(groups, tr);
-    const changed = {
-      "Clock.seconds": true,
-      "Bar.height": true
-    };
-    compare(keys(SettingsSearch.filter(index, "", changed, true)), ["Clock:Clock.seconds", "Bar:Bar.height"]);
-    compare(keys(SettingsSearch.filter(index, "pixels", changed, true)), ["Bar:Bar.height"], "a query narrows the changed set");
+    compare(keys(SettingsSearch.filter(index, "reads")), ["Clock:Clock.format"], "by description");
+    compare(keys(SettingsSearch.filter(index, "höhe")), ["Bar:Bar.height"], "by translation");
+    compare(keys(SettingsSearch.filter(index, "seconds")), ["Clock:Clock.seconds"], "by title or key");
+    compare(keys(SettingsSearch.filter(index, "shape")), [], "a nested object's row never matches itself");
   }
 
   // A row another one draws (the input method switch, inside the
-  // layouts row) is found, and listed changed, as the row drawing it
+  // layouts row) is found as the row drawing it
   function test_drawn_by() {
     const drawn = row(["Kb", "method", "enabled"], "Type other languages", "");
     drawn.drawnBy = "Kb.sources";
@@ -81,18 +71,12 @@ TestCase {
         "rows": [row(["Kb", "sources"], "Layouts", ""), drawn]
       }
     ], tr);
-    compare(keys(SettingsSearch.filter(index, "other languages", {}, false)), ["Kb:Kb.sources"]);
-    compare(keys(SettingsSearch.filter(index, "", {
-      "Kb.method.enabled": true
-    }, true)), ["Kb:Kb.sources"]);
-    compare(keys(SettingsSearch.filter(index, "", {
-      "Kb.method.enabled": true,
-      "Kb.sources": true
-    }, true)), ["Kb:Kb.sources"], "listed once");
+    compare(keys(SettingsSearch.filter(index, "other languages")), ["Kb:Kb.sources"]);
+    compare(keys(SettingsSearch.filter(index, "keyboard")), ["Kb:Kb.sources"], "listed once");
   }
 
   // Every row under an `x-row` object (the Bar style block) is found,
-  // and listed changed, as the object's row
+  // as the object's row
   function test_object_row() {
     const groups = SchemaLayout.groups({
       "properties": {
@@ -126,24 +110,19 @@ TestCase {
       }
     }, "S");
     const index = SettingsSearch.index(groups, tr);
-    compare(keys(SettingsSearch.filter(index, "outline width", {}, false)), ["S.style:S.style"]);
-    compare(keys(SettingsSearch.filter(index, "shadow size", {}, false)), ["S.style:S.style"], "inside a nested object");
-    compare(keys(SettingsSearch.filter(index, "style", {}, false)), ["S.style:S.style"], "the card's title: its row once");
-    compare(keys(SettingsSearch.filter(index, "", {
-      "S.style.width": true,
-      "S.style.shadow.size": true
-    }, true)), ["S.style:S.style"], "listed once");
-    compare(keys(SettingsSearch.filter(index, "", {}, true)), []);
+    compare(keys(SettingsSearch.filter(index, "outline width")), ["S.style:S.style"]);
+    compare(keys(SettingsSearch.filter(index, "shadow size")), ["S.style:S.style"], "inside a nested object");
+    compare(keys(SettingsSearch.filter(index, "style")), ["S.style:S.style"], "the card's title: its row once");
   }
 
   function test_empty() {
     const index = SettingsSearch.index(groups, tr);
-    compare(SettingsSearch.filter(index, "zzz", {}, false), []);
-    compare(SettingsSearch.filter(SettingsSearch.index([], tr), "a", {}, false), []);
+    compare(SettingsSearch.filter(index, "zzz"), []);
+    compare(SettingsSearch.filter(SettingsSearch.index([], tr), "a"), []);
   }
 
   function test_keeps_group_fields() {
-    const found = SettingsSearch.filter(SettingsSearch.index(groups, tr), "format", {}, false);
+    const found = SettingsSearch.filter(SettingsSearch.index(groups, tr), "format");
     compare(found[0].title, "Clock");
     compare(groups[0].rows.length, 2, "the input isn't changed");
   }

@@ -2312,9 +2312,6 @@
     ]
   },
   "qml/services/ui/SettingsManager.qml": {
-    "collection-suffix": [
-      "changedSet:changedSet"
-    ],
     "getter-pairs": [
       "optionsFor:optionsFor",
       "schemaAt:schemaAt",

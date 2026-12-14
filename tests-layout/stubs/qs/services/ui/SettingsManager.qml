@@ -6,7 +6,6 @@ import QtQuick
 // (setFoldOpen stores it, so a fold row flips through it like the real one);
 // nothing is ever changed or collapsed, and the schema and config are empty.
 // The Settings page's state is a test's to set: `categories`, `tools`,
-// `summaries` and `nonDefaultCounts` (by category name), `nonDefaultPaths`,
 // `dirty` and `query`; `page` selects a shown category as the real one does,
 // the search leaves with the detail, and what the page asks of the manager is
 // in `calls` ([name, ...args]).
@@ -31,36 +30,16 @@ QtObject {
 
   property string category: ""
   property string query: ""
-  property bool changedOnly: false
-  property var changedSet: ({})
   property var categories: []
   property var tools: []
-  property var summaries: ({})
-  property var nonDefaultCounts: ({})
-  property var nonDefaultPaths: []
   property bool dirty: false
   property var localConfig: ({})
   property var pendingJump: null
   property var calls: []
   signal jumpRequested(string key, bool unfolded)
 
-  function summaryOf(name) {
-    return summaries[name] ?? [];
-  }
-
-  function nonDefaultCountOf(name) {
-    return nonDefaultCounts[name] ?? 0;
-  }
-
   function clearSearch() {
     query = "";
-    changedOnly = false;
-  }
-
-  function showChanged() {
-    calls = calls.concat([["showChanged"]]);
-    query = "";
-    changedOnly = true;
   }
 
   function jumpTo(key, row, setting) {

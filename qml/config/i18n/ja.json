@@ -2085,8 +2085,6 @@
     "Compact": "",
     "{0} in {1}": "",
     "Back to {0}": "",
-    "Changed from default": "",
-    "Every setting is at its default": "",
     "The login screen needs an update to show new modules": "",
     "Show in settings": "",
     "Open the settings page on {0}": "",
@@ -4740,8 +4738,6 @@
     "Edit the overlay pages, bars, menus, screens and widgets": "",
     "{0} pages · {1} bars": "",
     "Categories": "",
-    "{0} changed": "",
-    "Switch category": "",
-    "Changed from default ({0})": ""
+    "Switch category": ""
   }
 }

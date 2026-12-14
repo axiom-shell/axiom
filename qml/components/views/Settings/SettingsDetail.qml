@@ -8,9 +8,8 @@ import qs.components.reusable
 import qs.components.views.base
 
 // An open category's detail in the Settings page: its cards (SettingsContent)
-// under a toolbar of the search, the jump strip to the cards, the Changed
-// from default chip and the links to other pages, with Fold all and
-// Save/Discard in its header (an EntryDetail over SettingsManager; Settings
+// under a toolbar of the search, the jump strip to the cards and the links
+// to other pages, with Fold all and Save/Discard in its header (an EntryDetail over SettingsManager; Settings
 // hosts it). Dev mode's banner sits fixed above the toolbar. The keys go to
 // the search while a search is typed on the home, which was opened by it.
 EntryDetail {
@@ -75,13 +74,6 @@ EntryDetail {
       }
 
       trailing: [
-        // Every setting off its default, from every category; a click while
-        // it shows takes the set again
-        ToggleChip {
-          text: I18n.tr("Changed from default ({0})", SettingsManager.nonDefaultPaths.length)
-          checked: SettingsManager.changedOnly
-          onToggled: SettingsManager.showChanged()
-        },
         StyledLabel {
           visible: body.links.length > 0
           text: I18n.tr("More in")
