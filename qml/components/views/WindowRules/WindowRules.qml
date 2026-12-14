@@ -158,7 +158,7 @@ FocusScope {
               changed: root.editor.changed(ruleRow.index)
               issue: ruleRow.problems > 0 ? "error" : ""
               issueTip: I18n.tr("{0} problems", ruleRow.problems)
-              onClicked: root.editor.editRule(ruleRow.index)
+              onClicked: root.editor.select(ruleRow.index)
               canDuplicate: true
               duplicateTooltip: I18n.tr("Copy this rule")
               canRemove: true

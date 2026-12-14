@@ -109,14 +109,19 @@ QtObject {
     }, (error, result) => callback(error ? null : result));
   }
 
-  // A new unsaved rule from the focused window, on the editor's draft, its
-  // sheet open in Settings › Window rules
-  function newFromFocused() {
+  // A new unsaved rule from the window `id` ("" the focused one), on the
+  // editor's draft, selected
+  function newFromWindow(id) {
     root.editor.ensureLoaded();
-    root.fromWindow("", result => {
+    root.fromWindow(id, result => {
       if (result)
         root.editor.addRuleFrom(result);
     });
+  }
+
+  // A new unsaved rule from the focused window
+  function newFromFocused() {
+    root.newFromWindow("");
   }
 
   // The installed apps matching `query` as options: { value (the desktop
