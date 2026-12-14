@@ -59,6 +59,17 @@ Rectangle {
   readonly property real tabEdge: BarTabs.tabEdge(root.barConfig, Appearance.borderWidth)
   readonly property var tabBounds: root.island ? (root.drawn?.tabs ?? []) : (root._barResult?.tabs ?? [])
 
+  // What glides this frame: each group's widgets (`widget:<id>`) and its
+  // section (`section:<zone>`), `{start, length}` in bar px (a widget's from
+  // its section's start); what `drawn` reads as `motion.gliding`, and what a
+  // popout taken from a widget here (PopoutAnchor.screenRect) keeps
+  readonly property var gliding: root._groups.reduce((out, g) => Object.assign(out, g.gliding, {
+      ["section:" + g.zone]: {
+        "start": g.drawnPos,
+        "length": g.drawnLength
+      }
+    }), {})
+
   // This bar's layout at rest (null until its window is placed), and the
   // bar as this frame draws it: that layout with the sections and widgets
   // where they glide to, the requests made of it (`publishers`) and the
@@ -69,12 +80,7 @@ Rectangle {
   readonly property var drawn: root._barResult ? BarEngine.drawn({
     "result": root._barResult,
     "motion": {
-      "gliding": root._groups.reduce((out, g) => Object.assign(out, g.gliding, {
-          ["section:" + g.zone]: {
-            "start": g.drawnPos,
-            "length": g.drawnLength
-          }
-        }), {})
+      "gliding": root.gliding
     },
     "state": {
       "requests": root.publishers.map(publisher => ({

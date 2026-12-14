@@ -203,6 +203,10 @@
         },
         {
           "from": "bar.solve",
+          "seam": "restSections"
+        },
+        {
+          "from": "bar.solve",
           "seam": "restSpan"
         },
         {
@@ -307,6 +311,16 @@
     "restPills": {
       "field": "state.bars[].restPills",
       "shape": "[{id, start, end, island}]",
+      "rate": "rest",
+      "producer": "bar.solve",
+      "consumers": [
+        "placement.model"
+      ],
+      "ruleOwner": "bar"
+    },
+    "restSections": {
+      "field": "state.bars[].restSections",
+      "shape": "[{name, start, length, widgets: [{id, start, length}]}]",
       "rate": "rest",
       "producer": "bar.solve",
       "consumers": [

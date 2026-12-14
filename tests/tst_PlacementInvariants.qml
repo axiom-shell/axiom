@@ -524,7 +524,9 @@ TestCase {
 
   // The stretch a box (or a submenu's join) carries lies over its whole rest
   // pill, as solved and as drawn (pill space), exact: SurfaceDrawn.progressStretch
-  // never draws it inside the pill, nor does SurfaceDrawn round it inside
+  // never draws it inside the pill, nor does SurfaceDrawn round it inside. At
+  // `gliding {}`, which is all the sweep sends: a gliding one may start inside
+  // the rest pill by design (PL-54)
   function stretchMisses(tag, result, motion) {
     const bad = [];
     const stretch = result.box?.stretch;
@@ -630,6 +632,14 @@ TestCase {
     const nulls = root.nullPathsOf(asked, result);
     for (const path of Object.keys(PlacementEngine.api.solve.out)) {
       const value = Utils.valueAt(result, path.split("."));
+      // A bar popout's glide: a swept point in a rest section gets one, every
+      // other request none, so no fixed null set fits; with no `anchor.gliding`
+      // sent it moves nothing
+      if (path === "attach.glide") {
+        if (value === undefined || (value !== null && (value.restShift !== 0 || ["value", "start", "end"].some(part => value.boxRestShift[part] !== 0))))
+          bad.push(`${tag}: ${path} is ${JSON.stringify(value)}`);
+        continue;
+      }
       if (value === undefined || (value === null) !== nulls.includes(path))
         bad.push(`${tag}: ${path} is ${JSON.stringify(value)}`);
     }

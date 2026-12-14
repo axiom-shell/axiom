@@ -963,4 +963,153 @@ TestCase {
       "radius": 26
     }).margin);
   }
+
+  // A popout whose anchor was taken with its section 30 px short of rest is placed 30 px on, on a pill and on an island alike
+  function test_attach_glide_follows_a_pill_and_an_island_data() {
+    return [
+      {
+        "tag": "pill",
+        "input": Fixtures.pillTopSolve()
+      },
+      {
+        "tag": "island",
+        "input": Fixtures.floatingIslandTopSolve()
+      }
+    ];
+  }
+
+  function test_attach_glide_follows_a_pill_and_an_island(data) {
+    const request = Fixtures.barPopoutOf(data.input, 113).request;
+    request.anchor.gliding = {
+      "section:left": {
+        "start": 70,
+        "length": 300
+      }
+    };
+    const glide = SurfaceContext.attachGlideOf({
+      "request": request,
+      "model": data.input.model
+    });
+    compare(glide.restShift, 30);
+    compare(glide.rule, "anchorGlidesWithPill");
+    compare(glide.entries, [
+      {
+        "key": "section:left",
+        "start": 100
+      },
+      {
+        "key": "widget:p1",
+        "start": 0
+      }
+    ]);
+    compare(SurfaceContext.requestAtRestOf({
+      "request": request,
+      "glide": glide
+    }).anchor.at, 143);
+    const detached = SurfaceContext.attachGlideOf({
+      "request": Object.assign({}, request, {
+        "detached": {
+          "distance": 0
+        }
+      }),
+      "model": data.input.model
+    });
+    compare(detached, null);
+  }
+
+  // Each part of a placed box rests as its anchor does unless its box keeps it: a box mid-pill follows in every part; one joined at its start keeps that end; content pushed back from a limit, or a length cut to the room, keeps the whole box
+  function test_box_glide_per_part() {
+    const glide = {
+      "entries": [],
+      "restShift": 30,
+      "rule": "anchorGlidesWithPill"
+    };
+    const follows = "anchorGlidesWithPill", keeps = "boxKeepsEnds";
+    const mid = Fixtures.pillTopMidSolve();
+    const midBox = PlacementEngine.solve(mid).box;
+    compare(SurfaceContext.boxGlideOf({
+      "glide": glide,
+      "box": midBox,
+      "request": mid.request,
+      "length": 300
+    }).boxRestShift, {
+      "value": 30,
+      "start": 30,
+      "end": 30,
+      "rules": {
+        "value": follows,
+        "start": follows,
+        "end": follows
+      }
+    });
+    const joined = Fixtures.barPopoutOf(Fixtures.pillTopSolve(), 113);
+    const joinedRequest = joined.request;
+    joinedRequest.anchor.gliding = {};
+    const joinedBox = PlacementEngine.solve(joined).box;
+    compare(joinedBox.startJoined, true);
+    const start = SurfaceContext.boxGlideOf({
+      "glide": glide,
+      "box": joinedBox,
+      "request": joinedRequest,
+      "length": 300
+    }).boxRestShift;
+    compare([start.value, start.start, start.end], [30, 0, 30]);
+    compare(start.rules, {
+      "value": follows,
+      "start": keeps,
+      "end": follows
+    });
+    const whole = {
+      "value": 0,
+      "start": 0,
+      "end": 0,
+      "rules": {
+        "value": keeps,
+        "start": keeps,
+        "end": keeps
+      }
+    };
+    const pushed = Object.assign({}, midBox, {
+      "contentStart": Math.round(SurfaceContext.alignedAt(mid.request, 300)) - 10
+    });
+    compare(SurfaceContext.boxGlideOf({
+      "glide": glide,
+      "box": pushed,
+      "request": mid.request,
+      "length": 300
+    }).boxRestShift, whole);
+    const menu = Fixtures.userBar4Solve();
+    const request = Object.assign({}, menu.request, {
+      "surface": "edgeMenu",
+      "edgeName": "top",
+      "anchor": {
+        "kind": "centre",
+        "at": 1280,
+        "barId": ""
+      },
+      "detached": {
+        "distance": 0
+      },
+      "content": {
+        "length": 5000,
+        "depth": 200
+      }
+    });
+    const cut = PlacementEngine.solve(Object.assign({}, menu, {
+      "request": request
+    }));
+    compare(cut.rules.box, "anchorWithinRoom");
+    compare(SurfaceContext.boxGlideOf({
+      "glide": glide,
+      "box": cut.box,
+      "request": request,
+      "length": cut.room.along
+    }).boxRestShift, whole);
+    compare(SurfaceContext.boxGlideOf({
+      "glide": null,
+      "box": midBox,
+      "request": mid.request,
+      "length": 300
+    }), null);
+  }
 }

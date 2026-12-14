@@ -316,7 +316,8 @@ QtObject {
       const input = {
         "state": {
           "bars": bars.filter(bar => bar.screenName === screen.name).map(bar => Object.assign({}, bar, {
-              "restPills": results[bar.id]?.pills ?? []
+              "restPills": results[bar.id]?.pills ?? [],
+              "restSections": root._restSectionsOf(results[bar.id])
             }, root._spansOf(bar, root._barWindowOf(barWindows, bar.screenName, bar.edgeName, bar.id), results[bar.id]))),
           "zones": zones,
           "reported": reported,
@@ -347,6 +348,22 @@ QtObject {
     root._pendingProblems["PlacementEngine.model"] = problems;
     root._logProblemsSoon.restart();
     return scenes;
+  }
+  // A bar result's sections at rest (`restSections`), `[{name, start, length,
+  // widgets: [{id, start, length}]}]` in bar px from its container's start, a
+  // widget's from its section's (the frames `BarContainer.gliding` is in);
+  // widgets with no size are left out. Empty with no result
+  function _restSectionsOf(result) {
+    return (result?.sections ?? []).map((section, s) => ({
+          "name": BarsConfig.sectionNames[s],
+          "start": section.mainPos,
+          "length": section.usedLength,
+          "widgets": section.widgetIds.map((id, i) => ({
+                "id": id,
+                "start": section.offsets[i],
+                "length": section.sizes[i] ?? 0
+              })).filter(widget => widget.length > 0)
+        }));
   }
   // Where a bar's container lies along its edge at rest (`restSpan`) and
   // where its islands may reach (`islandSpan`), `{start, end}` screen px: its

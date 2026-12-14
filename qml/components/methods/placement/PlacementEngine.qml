@@ -66,6 +66,7 @@ QtObject {
         "out": {
           "attach": "SurfaceContext.surfaceAttachOf",
           "attach.barId": "SurfaceContext.followOneBar",
+          "attach.glide": "SurfaceContext.boxGlideOf",
           "attach.mode": "SurfaceRest.surfaceRestOf",
           "ends": "SurfaceEnds.surfaceEndsOf",
           "room": "SurfaceRest.surfaceRoomOf",
@@ -94,7 +95,8 @@ QtObject {
         "out": {
           "contacts": "SurfaceDrawn.contactsOf",
           "stretch": "SurfaceDrawn.pillStretchOf",
-          "cover": "SurfaceDrawn.coverOf"
+          "cover": "SurfaceDrawn.coverOf",
+          "anchorShift": "SurfaceDrawn.anchorGlidesWithPill"
         }
       },
       "attachedAt": {
@@ -151,8 +153,8 @@ QtObject {
     return SurfaceRest.surfaceRestOf(input, tuning);
   }
 
-  // One surface as drawn this frame, `{ contacts, stretch, cover }`, from
-  // `solve`'s `result`, `motion` and `state` (SurfaceDrawn.surfaceDrawnOf)
+  // One surface as drawn this frame (SurfaceDrawn.surfaceDrawnOf): `{ contacts,
+  // stretch, cover, anchorShift }` from `solve`'s `result`, `motion`, `state`
   function drawn(input) {
     const {
       result,

@@ -2551,7 +2551,7 @@ var rows = [
   },
   {
     "id": "PL-51",
-    "why": "a bar sliding out beside an open surface re-shapes its end to what it would be had it opened now (I-5: both cases follow the scene)",
+    "why": "a bar sliding out beside an open surface re-shapes its end to what it would be had it opened now (both cases follow the scene)",
     "call": "solve",
     "fixture": "autoHideSolidTopStickySolve",
     "expect": {
@@ -2570,7 +2570,7 @@ var rows = [
   },
   {
     "id": "PL-52",
-    "why": "a menu's strip opening beside an open surface re-shapes its end the same way (I-5)",
+    "why": "a menu's strip opening beside an open surface re-shapes its end the same way",
     "call": "solve",
     "fixture": "stripTopStickySolve",
     "expect": {
@@ -2689,6 +2689,274 @@ var rows = [
     "expect": {
       "prev": null,
       "rule": "prevSeededOnOpen"
+    }
+  },
+  {
+    "id": "PL-54",
+    "why": "the anchor glides with its pill, on the section's own glide, and a box placed at its anchor with it: the cover and the pill's stretch follow",
+    "call": "drawn",
+    "fixture": "pillTopMidDrawn",
+    "with": {
+      "motion": {
+        "gliding": {
+          "section:left": {
+            "start": 1110,
+            "length": 400
+          }
+        }
+      }
+    },
+    "expect": {
+      "anchorShift": {
+        "value": 10,
+        "anchor": 10,
+        "rules": {
+          "value": "anchorGlidesWithPill",
+          "anchor": "anchorGlidesWithPill"
+        }
+      },
+      "cover": {
+        "start": 1183
+      },
+      "stretch": [
+        {
+          "start": 10,
+          "end": 422
+        }
+      ]
+    }
+  },
+  {
+    "id": "PL-58",
+    "why": "a surface opening mid-glide joins the pill where it is now, never at the rest target ahead of it",
+    "call": "drawn",
+    "fixture": "pillTopMidDrawn",
+    "with": {
+      "motion": {
+        "progress": 0.2
+      }
+    },
+    "steps": [
+      {
+        "expect": {
+          "anchorShift": {
+            "value": 0
+          },
+          "cover": {
+            "start": 1173
+          },
+          "stretch": [
+            {
+              "start": 0,
+              "end": 402
+            }
+          ]
+        }
+      },
+      {
+        "with": {
+          "motion": {
+            "gliding": {
+              "section:left": {
+                "start": 1070,
+                "length": 400
+              }
+            }
+          }
+        },
+        "expect": {
+          "anchorShift": {
+            "value": -30,
+            "rules": {
+              "value": "anchorGlidesWithPill"
+            }
+          },
+          "cover": {
+            "start": 1143
+          },
+          "stretch": [
+            {
+              "start": -30,
+              "end": 372
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "PL-107",
+    "why": "the anchor follows its pill within its section too, not only the section, and the pill's stretch grows from the pill as drawn",
+    "call": "drawn",
+    "fixture": "pillTopMidDrawn",
+    "with": {
+      "motion": {
+        "gliding": {
+          "section:left": {
+            "start": 1100,
+            "length": 400
+          },
+          "widget:p1w": {
+            "start": 66,
+            "length": 340
+          }
+        }
+      }
+    },
+    "expect": {
+      "anchorShift": {
+        "value": 6,
+        "anchor": 6,
+        "rules": {
+          "value": "anchorGlidesWithPill",
+          "anchor": "anchorGlidesWithPill"
+        }
+      },
+      "cover": {
+        "start": 1179
+      },
+      "stretch": [
+        {
+          "start": 0,
+          "end": 418
+        }
+      ]
+    }
+  },
+  {
+    "id": "PL-108",
+    "why": "a surface opened mid-glide is placed where its widget rests, so `drawn` moves it by the glide left, but for the parts its box keeps",
+    "call": "solve",
+    "fixture": "pillTopSolve",
+    "with": {
+      "request": {
+        "surface": "barPopout",
+        "edgeName": "top",
+        "anchor": {
+          "kind": "start",
+          "at": 83,
+          "barId": "top",
+          "gliding": {
+            "section:left": {
+              "start": 70,
+              "length": 300
+            }
+          }
+        },
+        "rest": {
+          "start": 83,
+          "end": 383,
+          "centre": 233
+        },
+        "content": {
+          "length": 300,
+          "depth": 200
+        },
+        "follow": "opener"
+      }
+    },
+    "expect": {
+      "attach": {
+        "glide": {
+          "restShift": 30,
+          "rule": "anchorGlidesWithPill",
+          "boxRestShift": {
+            "value": 30,
+            "start": 0,
+            "end": 30,
+            "rules": {
+              "value": "anchorGlidesWithPill",
+              "start": "boxKeepsEnds",
+              "end": "anchorGlidesWithPill"
+            }
+          }
+        }
+      },
+      "box": {
+        "start": 13,
+        "end": 413,
+        "contentStart": 113,
+        "startJoined": true
+      }
+    }
+  },
+  {
+    "id": "PL-109",
+    "why": "a box joined at a corner keeps that end at rest while its far end and its content glide with its widget",
+    "call": "drawn",
+    "fixture": "pillTopDrawn",
+    "with": {
+      "motion": {
+        "gliding": {
+          "section:left": {
+            "start": 110,
+            "length": 300
+          }
+        }
+      }
+    },
+    "expect": {
+      "anchorShift": {
+        "value": 10,
+        "start": 0,
+        "end": 10,
+        "anchor": 10,
+        "rules": {
+          "value": "anchorGlidesWithPill",
+          "start": "boxKeepsEnds",
+          "end": "anchorGlidesWithPill",
+          "anchor": "anchorGlidesWithPill"
+        }
+      },
+      "cover": {
+        "start": 13,
+        "end": 423
+      },
+      "stretch": [
+        {
+          "start": -100,
+          "end": 362
+        }
+      ]
+    }
+  },
+  {
+    "id": "PL-110",
+    "why": "the pill's stretch reaches the box's own ends where the box is drawn, the pill's own ends lying where the pill is drawn: no pill before its start under a widget's glide, no fillet off the pill",
+    "call": "drawn",
+    "fixture": "pillTopMidDrawn",
+    "with": {
+      "motion": {
+        "gliding": {
+          "section:left": {
+            "start": 1100,
+            "length": 400
+          },
+          "widget:p1w": {
+            "start": 50,
+            "length": 340
+          }
+        }
+      }
+    },
+    "expect": {
+      "anchorShift": {
+        "value": -10,
+        "anchor": -10,
+        "rules": {
+          "value": "anchorGlidesWithPill",
+          "anchor": "anchorGlidesWithPill"
+        }
+      },
+      "cover": {
+        "start": 1163
+      },
+      "stretch": [
+        {
+          "start": -2,
+          "end": 402
+        }
+      ]
     }
   }
 ];

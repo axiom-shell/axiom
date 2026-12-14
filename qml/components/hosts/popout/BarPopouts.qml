@@ -170,27 +170,56 @@ PopoutWrapperBase {
 
   // Where the anchor widget was when it opened, in bar-window coordinates
   // (from currentData.anchorItem; the anchorX/anchorY snapshot in the
-  // payload is the fallback for callers that don't pass an item). An open
-  // popout stays put: a widget moving or resizing meanwhile (modules
-  // growing) doesn't drag it along, and it opens where it belongs next
-  // time.
+  // payload is the fallback for callers that don't pass an item), with the
+  // glides of its bar then (`anchorGliding`, null for the fallback). Taken
+  // once, as it opens or switches in place. The popout stays on its widget's
+  // pill (a floating bar's island): it is placed where the widget rests
+  // (EdgePlacement, from the rect and the glides), whether it opened mid-glide
+  // or the widget moves while it is open, and drawn moved by the pill's own
+  // glide (`anchorShift`). A box joined at the screen's corner keeps that end
+  // in place while its far end and content glide with the widget; one pushed
+  // back from a limit keeps its place while the pill glides under it; one that
+  // starts or stops doing either as its widget moves eases to its new place.
+  // On a bar without pills it keeps the place it opened at.
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
+  property var anchorGliding: null
+  // Set while the anchor is taken: a flip it makes is part of the take
+  property bool _taking: false
 
-  function updateAnchorRect() {
-    const data = root.currentData;
-    if (!data)
-      return;
+  // The take, the glides first: each write re-solves at once, and with the
+  // glides written first a result between the two is a point taken against
+  // the current glides, not an old rect against new ones
+  function _takeAnchor(data) {
     const item = data.anchorItem;
     if (item) {
       try {
         const pos = item.mapToItem(null, 0, 0);
+        root.anchorGliding = root.barWindow?.container?.gliding ?? null;
         root.anchorRect = Qt.rect(pos.x, pos.y, item.width, item.height);
         return;
       } catch (e) {
         // Anchor was destroyed (e.g. the bar rebuilt on a config reload)
       }
     }
+    root.anchorGliding = null;
     root.anchorRect = Qt.rect(data.anchorX ?? 0, data.anchorY ?? 0, data.anchorWidth ?? 0, data.anchorHeight ?? 0);
+  }
+
+  // A re-take steps how far each end's drawn place lies off where the anchor
+  // was taken (a glide's share, 0 for a kept end), which the carries take
+  function updateAnchorRect() {
+    const data = root.currentData;
+    if (!data)
+      return;
+    const before = placement.drawnBoxOf(placement.result);
+    root._taking = true;
+    root._takeAnchor(data);
+    root._taking = false;
+    const after = placement.drawnBoxOf(placement.result);
+    if (before && after) {
+      root._startCarry.carry(before.takenShift.start - after.takenShift.start);
+      root._endCarry.carry(before.takenShift.end - after.takenShift.end);
+    }
   }
 
   // Every payload loads afresh: a switch in place may bring the same
@@ -209,7 +238,7 @@ PopoutWrapperBase {
     const pos = item.mapToItem(null, 0, 0);
     const from = root.barConfig.vertical ? pos.y : pos.x;
     const to = from + (root.barConfig.vertical ? item.height : item.width);
-    return from <= mainPopup.boxEnd + placement.connectorGap && to >= mainPopup.boxStart - placement.connectorGap;
+    return from <= mainPopup.boxEnd + placement.anchorShift.end + root._endCarry.value + placement.connectorGap && to >= mainPopup.boxStart + placement.anchorShift.start + root._startCarry.value - placement.connectorGap;
   }
   // The old content held as a still where it is along the bar
   // (SwitchStill), then the new payload opened under it
@@ -234,6 +263,7 @@ PopoutWrapperBase {
     edge: ScreenEdge.fromName(root.barConfig.edgeName)
     surfaceKind: "barPopout"
     followWindow: root.barWindow
+    anchorGliding: root.anchorGliding
     alongStart: root.barConfig.vertical ? mainPopup.barOrigin.y : mainPopup.barOrigin.x
     centre: root.anchorCenter
     aligned: mainPopup.alignedBoxStart
@@ -254,6 +284,19 @@ PopoutWrapperBase {
     coverStart: surface.coverStart
     coverEnd: surface.coverEnd
     drawnSurfaceStart: mainPopup.shownAlongPos
+    drawnSurfaceLength: surface.alongLength
+    // Its box eases its own size and place (its glides, taken shifts and
+    // carries): the pill follows it as sent, not chasing it with an ease of
+    // its own
+    stretchGlides: false
+    onBoxFlipped: (from, to, restMoved) => {
+      if (root._taking)
+        return;
+      const startStep = from.takenShift.start - to.takenShift.start;
+      root._startCarry.carry(startStep);
+      root._endCarry.carry(from.takenShift.end - to.takenShift.end);
+      root._contentCarry.carry((restMoved ? from.contentStart - to.contentStart : 0) - startStep);
+    }
     submenu: slot
     owner: "barPopout:" + root.barConfig.id
     showing: root.occupied && root.claimed
@@ -293,12 +336,34 @@ PopoutWrapperBase {
   readonly property real targetBoxWidth: mainPopup.drawnWidth + surface.contentInset * 2 + (root.barConfig.vertical ? root.pillClearance : mainPopup.boxGrow)
   readonly property real targetBoxHeight: mainPopup.drawnHeight + surface.contentInset * 2 + (root.barConfig.vertical ? mainPopup.boxGrow : root.pillClearance)
   // What's drawn: the targets, animated once the popout shows
-  property real shownBoxWidth: still.holding ? still.held.width : root.targetBoxWidth
-  property real shownBoxHeight: still.holding ? still.held.height : root.targetBoxHeight
-  property real shownBoxStart: still.holding ? still.held.start : mainPopup.boxStart
-  // Where the box is drawn along the bar: on a vertical bar, reaching up
-  // past its start for a submenu (shownStretchTop)
-  readonly property real drawnBoxStart: root.shownBoxStart - (root.barConfig.vertical ? slot.shownStretchTop : 0)
+  // Along the bar they are in the taken frame of their end (where it was when
+  // the anchor was taken: its place less `placement.boxRestShift`'s start or
+  // end), the glides run in it, and each is drawn at its value plus how far
+  // that end is drawn off it (`_startTakenShift`, `_endTakenShift`)
+  property real shownBoxWidth: still.holding ? still.held.width : root.targetBoxWidth - (root.barConfig.vertical ? 0 : placement.boxRestShift.end - placement.boxRestShift.start)
+  property real shownBoxHeight: still.holding ? still.held.height : root.targetBoxHeight - (root.barConfig.vertical ? placement.boxRestShift.end - placement.boxRestShift.start : 0)
+  property real shownBoxStart: still.holding ? still.held.start : mainPopup.boxStart - placement.boxRestShift.start
+  readonly property real _startTakenShift: placement.boxRestShift.start + placement.anchorShift.start + root._startCarry.value
+  readonly property real _endTakenShift: placement.boxRestShift.end + placement.anchorShift.end + root._endCarry.value
+  // What a step of the taken shifts, from a re-take or a flip, eases out
+  // beside the glides: the start's, the far end's and the content's
+  // (StepCarry), held while the box is held for a switch
+  property StepCarry _startCarry: StepCarry {
+    settled: still.settled
+    switching: still.switching
+  }
+  property StepCarry _endCarry: StepCarry {
+    settled: still.settled
+    switching: still.switching
+  }
+  property StepCarry _contentCarry: StepCarry {
+    settled: still.settled
+    switching: still.switching
+  }
+  // Where the box is drawn along the bar, held or free alike (a held still's
+  // box stays on its gliding pill): on a vertical bar, reaching up past its
+  // start for a submenu (shownStretchTop)
+  readonly property real drawnBoxStart: root.shownBoxStart + root._startTakenShift - (root.barConfig.vertical ? slot.shownStretchTop : 0)
   Glide on shownBoxWidth {
     enabled: still.settled
   }
@@ -552,10 +617,10 @@ PopoutWrapperBase {
     // Where the bar window is on screen (null until known): the surface is
     // at (barX, barY) in its coordinates, in either window
     readonly property var barOrigin: root.barWindow?.screenOrigin ?? null
-    boxWidth: root.shownBoxWidth
+    boxWidth: root.shownBoxWidth + (root.barConfig.vertical ? 0 : root._endTakenShift - root._startTakenShift)
     // A submenu's stretch: along the bar on a vertical one, away from it
     // on a horizontal one
-    boxHeight: root.shownBoxHeight + slot.shownStretchTop + slot.shownStretchBottom
+    boxHeight: root.shownBoxHeight + slot.shownStretchTop + slot.shownStretchBottom + (root.barConfig.vertical ? root._endTakenShift - root._startTakenShift : 0)
     // A detached box slides in from off the screen, over the bars, its
     // window edge on the screen edge (slideDistance)
     detachedOffset: root.slideDistance
@@ -575,7 +640,7 @@ PopoutWrapperBase {
         readonly property real barSide: surface.contentInset + root.pillClearance
         // Along the bar, where it wants to be (root.place's
         // contentStart), however far the box grows past it either side
-        readonly property real along: surface.contentInset + root.place.contentStart - root.drawnBoxStart
+        readonly property real along: surface.contentInset + root.place.contentStart + placement.anchorShift.value + root._startCarry.value + root._contentCarry.value - root.drawnBoxStart
         // Laid out at its own size and drawn zoomed from its top left,
         // so the drawn pair places it
         width: mainPopup.contentWidth
@@ -624,9 +689,9 @@ PopoutWrapperBase {
               "start": root.shownBoxStart,
               "width": root.shownBoxWidth,
               "height": root.shownBoxHeight,
-              "along": surface.contentInset + root.place.contentStart
+              "along": surface.contentInset + root.place.contentStart + placement.anchorShift.value + root._contentCarry.value - (placement.boxRestShift.start + placement.anchorShift.start)
             })
-        readonly property real along: (held?.along ?? 0) - root.drawnBoxStart
+        readonly property real along: (held?.along ?? 0) + root._startTakenShift - root.drawnBoxStart
         x: root.barConfig.left ? loader.barSide : root.barConfig.right ? clipBox.width - loader.barSide - width : along
         y: root.barConfig.top ? loader.barSide : root.barConfig.bottom ? clipBox.height - loader.barSide - height : along
       }

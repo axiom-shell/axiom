@@ -5,9 +5,13 @@ import qs.components.methods.chrome
 
 // One surface as drawn this frame (pure): what its ends touch
 // (contactsOf), the pill grown to carry it (pillStretchOf, rule
-// stretchCarriesFillets) and the part of the edge it covers (coverOf), from
+// stretchCarriesFillets), the part of the edge it covers (coverOf) and how
+// far its widget's glide moves each part of it (anchorGlidesWithPill), from
 // solve's result, `motion` and where it is drawn. PlacementEngine.drawn's
-// producers. A submenu's `motion` is `{ progress (its own), parent: { progress } }`:
+// producers. A box on a pill follows its widget as the pill glides
+// (`motion.gliding`, where `result.attach.glide` placed it at rest), each part
+// but a kept one (`boxKeepsEnds`: a joined end, a box pushed back or cut);
+// its cover and the pill's stretch follow it. A submenu's `motion` is `{ progress (its own), parent: { progress } }`:
 // its join is drawn once both are out, and its pill reach (the parent's pill
 // carried out to its wall, from `result.join`) from the moment it has a join.
 // Calls EdgeAttach.joinOpening and ChromeEngine.opening.
@@ -20,8 +24,57 @@ QtObject {
     return {
       "contacts": root.contactsOf(input),
       "stretch": root.pillStretchOf(input),
-      "cover": root.coverOf(input)
+      "cover": root.coverOf(input),
+      "anchorShift": root.anchorGlidesWithPill(input)
     };
+  }
+
+  // How far each part of the box is drawn off where `solve` placed it, px
+  // along the edge: `{ value (its content), start, end, anchor (the anchor
+  // itself: its pill's glides, the section's then the widget's, less their
+  // rest starts), rules }`. A part follows `anchor` (rule
+  // anchorGlidesWithPill) unless `result.attach.glide.boxRestShift` keeps it
+  // (boxKeepsEnds); every part 0 and every rule null with no glide or none of
+  // its entries in `motion.gliding`
+  function anchorGlidesWithPill(input) {
+    const glide = input.result.attach.glide;
+    const gliding = input.motion.gliding ?? {};
+    if (!glide || !glide.entries.some(entry => !!gliding[entry.key]))
+      return {
+        "value": 0,
+        "start": 0,
+        "end": 0,
+        "anchor": 0,
+        "rules": {
+          "value": null,
+          "start": null,
+          "end": null,
+          "anchor": null
+        }
+      };
+    const anchor = root._shiftOf(input, "");
+    const kept = glide.boxRestShift.rules;
+    const part = name => kept[name] === "anchorGlidesWithPill" ? anchor : 0;
+    return {
+      "value": part("value"),
+      "start": part("start"),
+      "end": part("end"),
+      "anchor": anchor,
+      "rules": {
+        "value": kept.value,
+        "start": kept.start,
+        "end": kept.end,
+        "anchor": "anchorGlidesWithPill"
+      }
+    };
+  }
+
+  // How far the glides of `result.attach.glide`'s entries whose key starts
+  // with `prefix` ("" all, "section:" the section's share) have moved their
+  // starts off rest, px; an entry not in `motion.gliding` is at rest
+  function _shiftOf(input, prefix) {
+    const gliding = input.motion.gliding ?? {};
+    return (input.result.attach.glide?.entries ?? []).filter(entry => entry.key.startsWith(prefix) && !!gliding[entry.key]).reduce((sum, entry) => sum + gliding[entry.key].start - entry.start, 0);
   }
 
   // What a surface's ends touch at `motion.progress` (0..1, nothing before
@@ -118,7 +171,21 @@ QtObject {
         })))];
     }
     const rest = result.box?.pill;
-    const grown = rest ? root.progressStretch(rest, result.box.stretch, motion.progress) : null;
+    const stretch = result.box?.stretch;
+    if (!rest || !stretch)
+      return [];
+    // The pill as drawn (its start moved by its section's glide, its end by
+    // the anchor's) grown toward the box's own ends as drawn
+    const shift = root.anchorGlidesWithPill(input);
+    const section = root._shiftOf(input, "section:");
+    const pill = Object.assign({}, rest, {
+      "start": rest.start + section,
+      "length": rest.length + shift.anchor - section
+    });
+    const grown = root.progressStretch(pill, Object.assign({}, stretch, {
+      "start": stretch.startNeeded + shift.start,
+      "end": stretch.endNeeded + shift.end
+    }), motion.progress);
     return grown ? [Object.assign({
         "barId": result.attach.barId,
         "pillId": rest.id
@@ -151,18 +218,21 @@ QtObject {
       "rule": "stretchCarriesFillets"
     });
     delete stretch.index;
+    delete stretch.startNeeded;
+    delete stretch.endNeeded;
     return stretch;
   }
 
-  // The part of the edge the box covers, `{ start, end }` in screen px, or
-  // null without a box
+  // The part of the edge the box covers, `{ start, end }` in screen px, each
+  // end moved by its glide (anchorGlidesWithPill), or null without a box
   function coverOf(input) {
     const {
       result
     } = input;
+    const shift = root.anchorGlidesWithPill(input);
     return result.box ? {
-      "start": Math.round(result.box.start),
-      "end": Math.round(result.box.end)
+      "start": Math.round(result.box.start + shift.start),
+      "end": Math.round(result.box.end + shift.end)
     } : null;
   }
 }

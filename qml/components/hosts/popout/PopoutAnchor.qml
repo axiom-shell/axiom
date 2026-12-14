@@ -127,7 +127,9 @@ Item {
   }
 
   // Where it is on its screen, in px, with its bar's edge (a ScreenEdge)
-  // and screen: { x, y, width, height, edge, screen }, or null once gone
+  // and screen, and the glides of its bar as drawn now (`gliding`, a
+  // BarContainer.gliding or null): { x, y, width, height, edge, screen,
+  // gliding }, or null once gone
   // (for an edge menu opened as its popout that places itself here)
   function screenRect() {
     try {
@@ -141,7 +143,8 @@ Item {
         "width": root.width,
         "height": root.height,
         "edge": ScreenEdge.fromName(root.window.barConfig.edgeName),
-        "screen": root.window.screen
+        "screen": root.window.screen,
+        "gliding": root.window?.container?.gliding ?? null
       };
     } catch (e) {
       // Destroyed (the bar rebuilt on a config reload)

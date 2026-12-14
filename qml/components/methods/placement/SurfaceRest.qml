@@ -7,11 +7,13 @@ import qs.components.methods
 // reach, window, footprint, slots, footprints, slideEdge, slideDistance, growth,
 // side, join, parentStretch, rules, problems, frameLine, frame, screen }`.
 // `request` is `{ id, surface, screenName, edgeName, anchor: { kind, at, barId,
-// x, y, position }, content, rest, follow, detached, slides, origin, opener,
+// x, y, position, gliding }, content, rest, follow, detached, slides, origin, opener,
 // cursor, spot, gap, spacing, slideEdge, growth, barsKeptRevealed }`;
 // `anchor.kind` names which point of the box lies at `anchor.at`, screen px
 // along: `start`, `centre` or `end` (a free menu's, `at` unread: `centre`,
-// `cursor` or `point` at `x`/`y` %); `origin` `{ x, y, width, height, known, window }` the layer's rect, `window` the window it is of where that is not this cut's (an adapter's rest cut).
+// `cursor` or `point` at `x`/`y` %); `anchor.gliding` the glides of its bar
+// where the host took it (a widget's popout or menu), so the anchor is placed
+// where its widget rests; `origin` `{ x, y, width, height, known, window }` the layer's rect, `window` the window it is of where that is not this cut's (an adapter's rest cut).
 // `attach` the bar it follows, whether it is detached and `mode` (how the box
 // grows from its bar: null without a box), `ends` `{ start, end }` what each
 // end does, `room` `{ along, across, rule }` what the box may fill whatever its
@@ -47,7 +49,7 @@ import qs.components.methods
 // of the edge stages, its box is FreeMenuPlace's over the work area less every
 // shown bar's line plus the gap, its ends are free and its `frame` null.
 // The stages run on one record, each from the keys before it: bare scene,
-// kept bars shown (keptRevealed), attach, ends, held, gaps, detachedGap, dockZone, params, frame, room,
+// kept bars shown (keptRevealed), glide, request at rest, attach, ends, held, gaps, detachedGap, dockZone, params, frame, room,
 // joins, length, ends and frame at that length (boxEndsOf), box (a toast's:
 // insets, growth, slots, box), growth (a bar popout's), slideEdge,
 // slideDistance, the slots' `hidden` and `leave`, outline, reach, window,
@@ -114,6 +116,8 @@ QtObject {
 
   // An edge surface's stages up to its box (a toast's: its slot)
   function _edgeStagesOf(s) {
+    s.glide = SurfaceContext.attachGlideOf(s);
+    s.request = SurfaceContext.requestAtRestOf(s);
     s.attach = SurfaceContext.surfaceAttachOf(s);
     s.ends = SurfaceEnds.surfaceEndsOf(s);
     s.held = !!s.request.detached || s.attach.edgeAway;
@@ -182,7 +186,8 @@ QtObject {
       boxRule = s.length < request.content.length ? "anchorWithinRoom" : "ownZoneExcluded";
     return {
       "attach": Object.assign({}, s.attach, {
-        "mode": box?.mode ?? null
+        "mode": box?.mode ?? null,
+        "glide": SurfaceContext.boxGlideOf(s)
       }),
       "ends": s.ends,
       "room": room ?? s.freePlace?.room ?? null,

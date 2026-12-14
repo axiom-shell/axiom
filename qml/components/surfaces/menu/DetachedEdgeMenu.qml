@@ -27,10 +27,11 @@ EdgePopout {
   required property var menu
   readonly property string menuId: root.menu.id
   // The widget it opened at (PopoutAnchor.screenRect(): { x, y, width,
-  // height } in screen px, its bar's edge (a ScreenEdge) and screen), taken
-  // as it opened by MenuHosts, else null: it is where it is placed
+  // height } in screen px, its bar's edge (a ScreenEdge), screen and glides),
+  // taken as it opened by MenuHosts, else null: it is where it is placed
   property var anchorRect: null
   readonly property bool atWidget: root.anchorRect !== null
+  anchorGliding: root.anchorRect?.gliding ?? null
   // This host shows the menu: false while it hands over to another
   // widget's (MenuHosts), then it hides with its slide
   property bool shows: true

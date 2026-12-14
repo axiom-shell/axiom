@@ -24,6 +24,10 @@
 //                   each bar's pills at rest, px along the bar from its
 //                   window's start (the pill shape EdgeAttach.place reads, with the
 //                   pill's id); absent = none
+//   widgets         { [pillId]: [{ id, start, length }] }: the widgets of the
+//                   section holding that pill, px along the bar from the
+//                   section's start (absent: one, the pill's id, over the
+//                   whole pill)
 //   gapsKnown       whether a compositor backend answered the gaps (absent = true)
 //   wallRoom        { [radius]: px }, hand-worked from the fixture's values and
 //                   never by calling placement code
@@ -38,8 +42,9 @@
 // run through the bar model (as ScreenEdgeManager runs it), `state.zones` as
 // zone records from the owner keys, `state.reported` from `reported` and
 // `ownAtReport`, `state.revealedById` from `away`, `env.supports` from
-// `reservedReport`, each bar's `restPills`, `restSpan` and `islandSpan` from
-// `pills` and where its window lies (the feeder's, ScreenEdgeManager).
+// `reservedReport`, each bar's `restPills`, `restSections`, `restSpan` and `islandSpan` from
+// `pills` (a section each, in the order of BarsConfig.sectionNames, holding
+// its `widgets`) and where its window lies (the feeder's, ScreenEdgeManager).
 // <name>Solve() is the fixture's input to PlacementEngine.solve: an edge
 // popout on the left edge asking for 200 along by 300 deep from the screen's
 // start, over <name>Model()'s scene; a row's `with` varies the request.
@@ -545,6 +550,18 @@ function _restOf(scene, bar) {
           "end": start + pill.start + pill.length,
           "island": bar.island
         })),
+    "restSections": (fixture.pills?.[bar.id] ?? []).map((pill, i) => ({
+          "name": ["left", "center", "right"][i],
+          "start": pill.start,
+          "length": pill.length,
+          "widgets": fixture.widgets?.[pill.id] ?? [
+            {
+              "id": pill.id,
+              "start": 0,
+              "length": pill.length
+            }
+          ]
+        })),
     "restSpan": {
       "start": start,
       "end": start + length
@@ -885,17 +902,16 @@ function solidPillsTopDrawn() {
   return _drawnOf(_solveOf(solidPillsTop()));
 }
 
-function pillTopDrawn() {
-  const input = pillTopSolve();
+// Sets `input`'s request to a top bar popout from `at` px along (`kind:
+// start`, `barId: "top"`), 300 along by 200 deep, following its opener, and
+// returns `input`
+function barPopoutOf(input, at) {
   input.request = Object.assign(input.request, {
     "surface": "barPopout",
     "edgeName": "top",
     "anchor": {
       "kind": "start",
-      // the top bar starts at 13: the border's margin 14 less the 1 px it
-      // reaches back over the border (BarEnds.endOnFrame); p1 starts 100 px
-      // into it
-      "at": 113,
+      "at": at,
       "barId": "top"
     },
     "content": {
@@ -904,22 +920,22 @@ function pillTopDrawn() {
     },
     "follow": "opener"
   });
-  return _drawnOf(input);
+  return input;
 }
 
-// PlacementEngine.solve's input for a submenu (`surface: "submenu"`) of a bar
-// popout on a pill bar: pillTop with two pills (`p1` 1100-1500 px along the
-// bar, `p2` 2000-2300) and a popout 300 along by 200 deep from x 1173, on a
-// 2560-wide screen, so (a) its box centre (1323) lies past 0.5 and short of
-// 0.55 of the screen's width (it prefers right, and has more room on its
-// left); the submenu (120 along, 150 deep, level with the parent's item 40 px
-// below its top) (b) opens right, joined at its start (the parent's bar
-// side), (c) its outer wall (1622) lies short of `p2` (2013) by more
-// than the pill bar's merge, so its join runs straight; and a content 1130
-// deep (d) runs past the right of the screen (1460 + 1130) and fits on its left
-// (1173 - 1130). Its request is built from the parent's answer as the
-// adapter's `asParent` builds it (no submenu stretch), without an `origin`
-function submenuRightSolve() {
+function pillTopDrawn() {
+  // the top bar starts at 13: the border's margin 14 less the 1 px it reaches
+  // back over the border (BarEnds.endOnFrame); p1 starts 100 px into it
+  return _drawnOf(barPopoutOf(pillTopSolve(), 113));
+}
+
+// PlacementEngine.solve's input for a bar popout in the middle of its pill:
+// pillTop with two pills (`p1` 1100-1500 px along the bar, `p2` 2000-2300),
+// `p1`'s section `left` holding two widgets (`w0`, 60 long at its start, and
+// `p1w`, 340 long, which the popout's anchor lies in), and a popout 300 along
+// by 200 deep from x 1173: its box, joined at neither end, lies inside its
+// pill, on a 2560-wide screen
+function pillTopMidSolve() {
   const fixture = pillTop();
   fixture.pills.top = [
     Object.assign(_pill(), {
@@ -932,26 +948,46 @@ function submenuRightSolve() {
       "length": 300
     })
   ];
-  const input = _solveOf(fixture);
-  input.request = Object.assign(input.request, {
-    "surface": "barPopout",
-    "edgeName": "top",
-    "anchor": {
-      "kind": "start",
-      "at": 1173,
-      "barId": "top"
-    },
-    "content": {
-      "length": 300,
-      "depth": 200
-    },
-    "follow": "opener"
-  });
+  fixture.widgets = {
+    "p1": [
+      {
+        "id": "w0",
+        "start": 0,
+        "length": 60
+      },
+      {
+        "id": "p1w",
+        "start": 60,
+        "length": 340
+      }
+    ]
+  };
+  return barPopoutOf(_solveOf(fixture), 1173);
+}
+
+// pillTopMidSolve's `drawn` input, as pillTopDrawn is pillTopSolve's
+function pillTopMidDrawn() {
+  return _drawnOf(pillTopMidSolve());
+}
+
+// PlacementEngine.solve's input for a submenu (`surface: "submenu"`) of
+// pillTopMidSolve's bar popout, on a 2560-wide screen, so (a) its box centre
+// (1323) lies past 0.5 and short of 0.55 of the screen's width (it prefers
+// right, and has more room on its left); the submenu (120 along, 150 deep,
+// level with the parent's item 40 px below its top) (b) opens right, joined at
+// its start (the parent's bar side), (c) its outer wall (1622) lies short of
+// `p2` (2013) by more than the pill bar's merge, so its join runs straight; and
+// a content 1130 deep (d) runs past the right of the screen (1460 + 1130) and
+// fits on its left (1173 - 1130). Its request is built from the parent's answer
+// as the adapter's `asParent` builds it (no submenu stretch), without an
+// `origin`
+function submenuRightSolve() {
+  const input = pillTopMidSolve();
   const parent = PlacementEngine.solve(input);
   input.request = {
     "id": "s/submenu",
     "surface": "submenu",
-    "screenName": fixture.screenName,
+    "screenName": input.request.screenName,
     "edgeName": "",
     "anchor": {
       "kind": "start",

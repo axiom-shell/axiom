@@ -143,6 +143,112 @@ QtObject {
     };
   }
 
+  // Where the widget a surface opened from rests, from where `request.anchor.
+  // gliding` (its bar's glides when the host took the anchor; absent keys at
+  // rest) has it: `{ entries: [{ key, start }], restShift, rule }`, or null
+  // when the request is detached, its bar is missing or has no rest pills, or
+  // no rest section holds the anchor's point. `entries`: the glides it
+  // follows (`section:<name>`, then `widget:<id>` where a widget holds the
+  // point), `start` their rest starts (a widget's from its section's) in bar
+  // px; `restShift`: how far, px along, its rest lies from where it was
+  // taken. `input`: request, model
+  function attachGlideOf(input) {
+    const {
+      request,
+      model
+    } = input;
+    const bar = model.barsById[request.anchor?.barId];
+    if (request.detached || !bar || bar.restPills.length === 0)
+      return null;
+    const taken = request.anchor.gliding ?? {};
+    const point = root.restCenterOf(request, root._boxCenterOf(request)) - bar.restSpan.start;
+    const at = (key, rest) => taken[key] ?? rest;
+    const held = (span, from) => point >= from + span.start && point < from + span.start + span.length;
+    const section = bar.restSections.find(rest => held(at("section:" + rest.name, rest), 0));
+    if (!section)
+      return null;
+    const sectionStart = at("section:" + section.name, section).start;
+    const widget = section.widgets.find(rest => held(at("widget:" + rest.id, rest), sectionStart));
+    const entries = [
+      {
+        "key": "section:" + section.name,
+        "start": section.start
+      }
+    ].concat(widget ? [
+      {
+        "key": "widget:" + widget.id,
+        "start": widget.start
+      }
+    ] : []);
+    return {
+      "entries": entries,
+      "restShift": entries.reduce((sum, entry) => sum + entry.start - (taken[entry.key]?.start ?? entry.start), 0),
+      "rule": "anchorGlidesWithPill"
+    };
+  }
+
+  // `request` with its anchor (`anchor.at`) and `rest` (`start`, `end`,
+  // `centre`) moved to where its widget rests (`glide.restShift`), so every
+  // stage reads the anchor at rest; as sent without a glide. `input`: request,
+  // glide
+  function requestAtRestOf(input) {
+    const {
+      request,
+      glide
+    } = input;
+    if (!glide)
+      return request;
+    const by = glide.restShift;
+    return Object.assign({}, request, {
+      "anchor": Object.assign({}, request.anchor, {
+        "at": request.anchor.at + by
+      }),
+      "rest": request.rest && Object.assign({}, request.rest, {
+        "start": request.rest.start + by,
+        "end": request.rest.end + by,
+        "centre": request.rest.centre + by
+      })
+    });
+  }
+
+  // `glide` with `boxRestShift`, how far each part of the placed box (`value`
+  // its content's, `start` and `end` its ends') rests from where it was when
+  // the host took the anchor: `{ value, start, end, rules: { value, start,
+  // end } }`, `glide.restShift` (`anchorGlidesWithPill`) where it lies at its
+  // anchor, else 0 (`boxKeepsEnds`): a joined end, and every part where the
+  // content is pushed back from a limit or the length cut to the room. Null
+  // without a glide. `input`: glide, box, request, length
+  function boxGlideOf(input) {
+    const {
+      glide,
+      box,
+      request,
+      length
+    } = input;
+    if (!glide)
+      return null;
+    const whole = !!box && (box.contentStart !== Math.round(root.alignedAt(request, length)) || length < request.content.length);
+    const kept = {
+      "value": whole,
+      "start": whole || !!box?.startJoined,
+      "end": whole || !!box?.endJoined
+    };
+    const part = name => kept[name] ? 0 : glide.restShift;
+    const rule = name => kept[name] ? "boxKeepsEnds" : "anchorGlidesWithPill";
+    return Object.assign({}, glide, {
+      "boxRestShift": {
+        "value": part("value"),
+        "start": part("start"),
+        "end": part("end"),
+        "rules": {
+          "value": rule("value"),
+          "start": rule("start"),
+          "end": rule("end")
+        }
+      }
+    });
+  }
+
   // How a surface casts its shadow: { look ("style": BarStyle's, "bar":
   // its bar's) }. It takes it from what it grows out of, so joined shapes
   // cast one shadow (BlurBacking groups them by look) running unbroken

@@ -571,6 +571,7 @@ TestCase {
     // the content staying put
     compare([p.start, p.end, p.contentStart, p.startFlush, p.endFlush], [100, 250, 150, true, false]);
     compare([p.stretch.start, p.stretch.end, p.stretch.startSquare], [100, 500, true]);
+    compare(p.stretch.startNeeded, 100);
     // Well inside, no stretch
     compare(EdgeAttach.place(spec({
       "pills": [pill(0, 1000)],
@@ -696,6 +697,7 @@ TestCase {
     }));
     compare([p.mode, p.start, p.end, p.startJoined, p.endJoined, p.startFlush, p.endFlush], ["pill", -2, 1002, true, true, false, false]);
     compare([p.stretch.index, p.stretch.start, p.stretch.end, p.stretch.startJoined, p.stretch.endJoined, p.stretch.startSquare, p.stretch.endSquare], [1, -3, 1003, true, true, false, false]);
+    compare([p.stretch.startNeeded, p.stretch.endNeeded], [-3, 1003]);
     // Not joining the edges, it runs flush into its pill's stretch
     const q = EdgeAttach.place(spec({
       "pills": [pill(20, 100), pill(450, 100), pill(880, 100)],

@@ -173,8 +173,9 @@ QtObject {
   //   contentOffset (from the box's start), startJoined, endJoined,
   //   startFlush, endFlush, startMargin, endMargin (the surface's fillet
   //   room), surfaceStart, surfaceLength,
-  //   stretch ({ index, start, end, startSquare, endSquare, startJoined,
-  //   endJoined } or null) }
+  //   stretch ({ index, start, end, startNeeded, endNeeded (the box's own
+  //   ends, start and end their union with the pill), startSquare, endSquare,
+  //   startJoined, endJoined } or null) }
   function place(input) {
     const pills = input.pills ?? [];
     const modes = root.modesAt(input);
@@ -446,6 +447,9 @@ QtObject {
     const unjoinedStretchEnd = endFlush ? end : Math.max(own.start + own.length, surfaceStart + surfaceLength + s.radius);
     const stretchFrom = startJoined ? Math.min(sides.reach.start, s.pillFrom ?? s.joinStart) : unjoinedStretchStart;
     const stretchTo = endJoined ? Math.max(sides.reach.end, s.pillTo ?? s.joinEnd) : unjoinedStretchEnd;
+    // The ends the box itself needs, its fillets' reach where filleted
+    const startNeeded = startJoined || startFlush ? stretchFrom : surfaceStart - s.radius;
+    const endNeeded = endJoined || endFlush ? stretchTo : surfaceStart + surfaceLength + s.radius;
     return {
       "mode": isPill ? "pill" : "island",
       "pill": own,
@@ -466,6 +470,8 @@ QtObject {
         "index": own.index,
         "start": stretchFrom,
         "end": stretchTo,
+        "startNeeded": startNeeded,
+        "endNeeded": endNeeded,
         "startSquare": startFlush,
         "endSquare": endFlush,
         "startJoined": startJoined,
