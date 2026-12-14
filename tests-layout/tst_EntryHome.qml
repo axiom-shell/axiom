@@ -879,6 +879,19 @@ TestCase {
     }), ["", false]);
   }
 
+  // An entry with no description (a Settings home tile) is not captioned "undefined"
+  function test_caption_without_a_description() {
+    failOnWarning(/Unable to assign/);
+    compare(captionOf({
+      "description": undefined
+    }), ["", false]);
+    compare(captionOf({
+      "origin": "builtin",
+      "hidden": true,
+      "description": undefined
+    }), ["Built-in · Hidden", true]);
+  }
+
   function test_an_entry_menu_replaces_the_homes_and_an_empty_one_takes_no_click() {
     root.entryKeys = {
       "w0": {

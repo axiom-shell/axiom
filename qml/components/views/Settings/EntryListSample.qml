@@ -11,7 +11,7 @@ PlacementSample {
 
   // The saved entries (DockConfig.docks, OSDConfig.osds)
   required property var savedEntries
-  // Where an entry sits along its edge and how far it is held off it, 0-1
+  // Where an entry sits along its edge, 0-1, and how far it is held off it, 0-0.5
   // (its reader's position(entry) and distance(entry))
   required property var position
   required property var distance

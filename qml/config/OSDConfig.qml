@@ -184,7 +184,7 @@ QtObject {
     return osd.position / 100;
   }
 
-  // How far `osd` is held off its edge, 0-1
+  // How far `osd` is held off its edge, 0-0.5
   function distance(osd) {
     return osd.distance / 100;
   }

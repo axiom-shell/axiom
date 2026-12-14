@@ -136,7 +136,7 @@ Item {
   // icon, tooltip, menuItems }], optional) the buttons at the row's right end
   property var sections: []
   // id -> { id, title, description, section, origin ("mine" or "builtin"),
-  // hidden, marked, dimmed, icon, menuItems }: description is the tile's muted line,
+  // hidden, marked, dimmed, icon, menuItems }: `description` (optional) is the tile's muted line,
   // section an id of `sections`, `icon` (optional) a card tile's icon (a preview tile's, before its title), `tag` (optional) a badge on the tile, `menuItems` optional; null for an id the data
   // no longer has
   property var entryAt: id => null
@@ -437,7 +437,7 @@ Item {
           readonly property bool _hidden: tile.entry.hidden === true
           readonly property bool _card: tiles.look === "card"
           // Built-in, description and Hidden, empty parts dropped
-          readonly property string _caption: [tile.entry.origin === "builtin" ? I18n.tr("Built-in") : "", tile.entry.description, tile._hidden ? I18n.tr("Hidden") : ""].filter(part => part !== "").reduce((joined, part) => joined === "" ? part : I18n.tr("{0} · {1}", joined, part), "")
+          readonly property string _caption: [tile.entry.origin === "builtin" ? I18n.tr("Built-in") : "", tile.entry.description ?? "", tile._hidden ? I18n.tr("Hidden") : ""].filter(part => part !== "").reduce((joined, part) => joined === "" ? part : I18n.tr("{0} · {1}", joined, part), "")
 
           // A preview tile is square (the preview box is what the width leaves over), a card as tall as its content
           width: root.tileWidth

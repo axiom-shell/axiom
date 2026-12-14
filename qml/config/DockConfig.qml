@@ -36,7 +36,7 @@ QtObject {
     return dock.position / 100;
   }
 
-  // How far `dock` is held off its edge, 0-1
+  // How far `dock` is held off its edge, 0-0.5
   function distance(dock) {
     return dock.distance / 100;
   }
