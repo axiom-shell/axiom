@@ -129,6 +129,7 @@ QtObject {
     },
     "content": null,
     "rest": null,
+    "barsKeptRevealed": root.barsKeptRevealed,
     "follow": root.followWindow !== undefined ? "opener" : "edge",
     "detached": root.detached ? {
       "distance": root.distance
@@ -243,11 +244,11 @@ QtObject {
   readonly property var model: Object.assign({}, ScreenEdgeManager.sceneOn(root.screen?.name ?? ""), {
     "fullscreen": root.bare
   })
-  function _solve(request) {
+  function _solve(request, prev = null) {
     return PlacementEngine.solve({
       "request": request,
       "model": root.model,
-      "prev": null,
+      "prev": prev,
       "env": Object.assign({
         "screen": root.screen
       }, ScreenEdgeManager.placementEnv),
@@ -287,7 +288,30 @@ QtObject {
       "attach": root._asParentResult.attach,
       "side": root._asParentResult.side
     })
-  readonly property var result: root._solve(root.request)
+  // Only `result` is solved with `prev` (it changes the rule stamps alone), so
+  // every cut keeps it null
+  readonly property var result: root._solve(root.request, root.prev)
+  // What `result` held when the claim last opened it, as PlacementEngine.prevFor
+  // keeps it: written only by _storePrev, and only when what the sticky pass
+  // reads of it (the ends and the bar) differs, so the turn reaches a fixed point
+  property var prev: null
+  function _storePrev() {
+    const next = PlacementEngine.prevFor({
+      "outcome": root._claimOutcome,
+      "prev": root.prev,
+      "result": root.result
+    }).prev;
+    const keyOf = p => JSON.stringify(p ? {
+        "ends": p.ends,
+        "barId": p.attach.barId
+      } : "");
+    if (keyOf(next) !== keyOf(root.prev))
+      root.prev = next;
+  }
+  // A turn later: written inside `result`'s own change (or the claim's,
+  // which can turn inside it), `prev` would re-enter the binding it feeds
+  onResultChanged: Qt.callLater(root._storePrev) // allowed: apply prev
+  on_ClaimOutcomeChanged: Qt.callLater(root._storePrev) // allowed: apply prev
   readonly property var barWindow: root._frameResult.attach.barId === "" ? null : ScreenEdgeManager.barOn(root.screen, root.edge, root._frameResult.attach.barId)
   // How much further from the screen edge the followed bar's outer edge
   // lies than the host's own bar's (a bar popout grown out of a connected
@@ -356,6 +380,12 @@ QtObject {
   // among the popouts, which the docks on its screen are read without
   // (dockFootprints)
   property PopoutClaim claim: null
+  // What the claim says of it, for PlacementEngine.prevFor: "open", "yielded",
+  // "closing", else "released" (no claim, or not placed)
+  readonly property string _claimOutcome: root.claim?.closing ? "closing" : root.claim?.granted ? "open" : root.claim?.yielded ? "yielded" : "released"
+  // The bar its claim holds revealed (BarWindow keeps itself shown while it is
+  // held), so every cut meets that bar as shown
+  readonly property var barsKeptRevealed: root.followWindow && root.claim?.held ? [root.followWindow.barConfig.id] : []
 
   // Its id in the request: unique per surface, and its own among the zones
   // the request reads past (a dock's is its zone's, so its own band is left
