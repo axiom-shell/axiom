@@ -3,9 +3,10 @@ import QtTest
 import qs.config
 import qs.components.views.base
 
-// JumpStrip: one button per item reading its label, a click asks for that item's jump;
-// Tab walks the buttons in order and Space on one asks for its jump; a strip narrower
-// than its buttons scrolls to keep the Tab-focused one in view.
+// JumpStrip: one button per item reading its label, each a pill at the small
+// control height, a click asks for that item's jump; Tab walks the buttons in order
+// and Space on one asks for its jump; a strip narrower than its buttons scrolls to
+// keep the Tab-focused one in view.
 TestCase {
   id: root
 
@@ -54,11 +55,47 @@ TestCase {
     compare(found.length, 2);
     compare(found[0].text, "Alpha");
     compare(found[1].text, "Beta");
-    compare(found[0].height, Widget.height);
+    compare(found[0].height, Widget.smallHeight);
     const at = found[1].mapToItem(root, found[1].width / 2, found[1].height / 2);
     mouseClick(root, at.x, at.y);
     compare(spy.count, 1);
     compare(spy.signalArguments[0][0], "b");
+  }
+
+  function test_each_button_is_a_pill_at_the_small_height_data() {
+    return [
+      {
+        "tag": "100%",
+        "scale": 100
+      },
+      {
+        "tag": "125%",
+        "scale": 125
+      },
+      {
+        "tag": "100% font 8",
+        "scale": 100,
+        "fontSize": 8
+      },
+      {
+        "tag": "125% font 32",
+        "scale": 125,
+        "fontSize": 32
+      }
+    ];
+  }
+
+  function test_each_button_is_a_pill_at_the_small_height(data) {
+    harness.configure(data);
+    const strip = createTemporaryObject(stripComp, root);
+    waitForRendering(strip);
+    const found = buttons(strip);
+    compare(found.length, 2);
+    for (const button of found) {
+      compare(button.height, Widget.smallHeight, data.tag);
+      compare(button.borderRadius, button.height / 2, data.tag);
+      compare(harness.containedProblems(button, true), [], data.tag);
+    }
   }
 
   // Tab from before the strip walks its buttons in order; Space on one asks for its jump

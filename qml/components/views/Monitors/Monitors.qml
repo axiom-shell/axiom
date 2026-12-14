@@ -90,6 +90,7 @@ Item {
     spacing: Widget.spacing
 
     ToolBar {
+      Layout.bottomMargin: Widget.spacing
       leading: [
         // The layout picker, or its name while renaming (Enter saves,
         // Escape cancels)
