@@ -4742,6 +4742,16 @@
     "Monitor layouts, arranged in Settings › Monitors.": "",
     "New from focused window": "",
     "Built-in rules ({0})": "",
-    "Edited in Settings › Window rules.": ""
+    "Edited in Settings › Window rules.": "",
+    "Workspace {0}": "",
+    "Special {0}": "",
+    "Monitor {0}": "",
+    "Opacity {0}%": "",
+    "On every workspace": "",
+    "No focus": "",
+    "Hidden from sharing": "",
+    "Pause OSDs": "",
+    "Hide the bar": "",
+    "Nothing set yet": ""
   }
 }

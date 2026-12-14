@@ -11,7 +11,8 @@ import qs.services.ui
 // Go finds in it (compositor.checkRules on the draft, 300 ms after the last
 // edit; the saved rules' are compositor.state's), and how many open windows
 // each rule's conditions match (windowRules.match on the draft, while the
-// body holds the editor: acquire/release). Unsaved rules are never shown to
+// body holds the editor: acquire/release), and the built-ins' rules for
+// their tiles (windowRules.builtin, while the body holds the editor). Unsaved rules are never shown to
 // the compositor: no preview.
 // Not a singleton: WindowRulesManager owns it.
 QtObject {
@@ -22,6 +23,10 @@ QtObject {
   readonly property bool isDirty: _draft.isDirty
   // The draft's built-in switches (WindowRules.switches)
   readonly property var switches: _draft.local?.switches ?? ({})
+  // The built-ins as rules, for their tiles: switch key → the rule
+  // WindowRulesManager.builtin gives ({ icon, windows, window, shell });
+  // absent while unknown. Filled while a body holds the editor
+  readonly property var builtinRules: root._builtinRules
 
   property int selectedIndex: 0
   readonly property var selected: rules[selectedIndex] ?? null
@@ -76,6 +81,14 @@ QtObject {
   function select(index) {
     EditsManager.commitTyping();
     root.selectedIndex = Math.max(0, Math.min(index, root.rules.length - 1));
+  }
+
+  // Opens the rule at `index` in its popup in Settings › Window rules: a
+  // tile's click and every rule added (New rule, a copy, Copy as rule, a rule
+  // from a window)
+  function editRule(index) {
+    root.select(index);
+    SettingsManager.page.openInspector("rule");
   }
 
   // Whether a rule differs from its saved version (matched by id)
@@ -161,7 +174,7 @@ QtObject {
     copy.name = I18n.tr("{0} (copy)", source.name);
     local.rules.splice(index + 1, 0, copy);
     root._apply();
-    root.select(index + 1);
+    root.editRule(index + 1);
   }
 
   function remove(index) {
@@ -239,6 +252,9 @@ QtObject {
       return;
     target[last] = value;
     root._apply();
+    // The games switch's rule is the one built from switch values
+    if (path[0] === "gamesSpecial")
+      root._fetchBuiltins(["gamesSpecial"]);
   }
 
   // Copy as rule: the built-in switch `key` (a WindowRules.switches key)
@@ -349,6 +365,8 @@ QtObject {
       root._draftReport = null;
       ++root._sequence;
       root._checkSoon();
+      if (root._counting.active)
+        root._fetchBuiltins(Object.keys(root.switches));
     }
   }
 
@@ -390,6 +408,8 @@ QtObject {
 
     function onActiveChanged() {
       root._count();
+      if (root._counting.active && _draft.local !== null)
+        root._fetchBuiltins(Object.keys(root.switches));
     }
   }
 
@@ -419,6 +439,30 @@ QtObject {
       if (rows !== null && sequence === root._matchSequence)
         root._matches = rows;
     });
+  }
+
+  // The built-ins' rules by switch key, and the number of the newest request
+  // per key (an overtaken reply is dropped)
+  property var _builtinRules: ({})
+  property var _builtinSequence: ({})
+
+  // Asks the daemon for the rule of each switch in `keys`, for the draft's
+  // switch values; only sets `_builtinRules`, never the draft
+  function _fetchBuiltins(keys) {
+    const local = root._local();
+    if (!local)
+      return;
+    for (const key of keys) {
+      const sequence = (root._builtinSequence[key] ?? 0) + 1;
+      root._builtinSequence[key] = sequence;
+      WindowRulesManager.builtin(key, local, rule => {
+        if (!rule || sequence !== root._builtinSequence[key])
+          return;
+        const next = Object.assign({}, root._builtinRules);
+        next[key] = rule;
+        root._builtinRules = next;
+      });
+    }
   }
 
   function _local() {
@@ -455,7 +499,7 @@ QtObject {
     }, fields);
     local.rules.push(ConfigManager.withDefaults(rule, "WindowRule"));
     root._apply();
-    root.select(local.rules.length - 1);
+    root.editRule(local.rules.length - 1);
   }
 
   function _newCondition() {

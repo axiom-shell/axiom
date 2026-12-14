@@ -6,6 +6,7 @@ import qs.services.core
 import qs.services.compositor
 import qs.services.system
 import qs.components.methods
+import qs.components.methods.windowrules
 import qs.components.reusable
 import qs.components.forms
 import qs.components.views.base
@@ -168,7 +169,7 @@ ColumnLayout {
       SchemaPropertiesForm {
         Layout.fillWidth: true
         propertiesSchema: root.schema.window.properties
-        order: ["float", "size", "center", "workspace", "follow", "special", "monitor", "fullscreen", "maximize", "pin", "opacity", "noBlur", "noFocus", "noScreenShare", "tearing"]
+        order: WindowRuleSchematic.windowKeys
         values: root.rule.window ?? ({})
         onEdited: (path, value) => root.editor.set(["window"].concat(path), value)
       }
@@ -185,8 +186,7 @@ ColumnLayout {
       SchemaPropertiesForm {
         Layout.fillWidth: true
         propertiesSchema: root.schema.shell.properties
-        // The other effects follow in their own PRs
-        order: ["dnd", "keepAwake", "powerProfile", "hideFrom", "pauseBinds", "pauseOsd", "hideBar"]
+        order: WindowRuleSchematic.shellKeys
         values: root.rule.shell ?? ({})
         onEdited: (path, value) => root.editor.set(["shell"].concat(path), value)
       }
