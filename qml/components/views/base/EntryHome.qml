@@ -462,8 +462,6 @@ Item {
     ToolBar {
       id: bar
 
-      // A nested layout stretches by default
-      Layout.fillHeight: false
       // The room the page's bar's label row reaches into above the line
       Layout.topMargin: root.leadTop
       searchable: true
