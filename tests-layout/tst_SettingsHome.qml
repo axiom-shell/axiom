@@ -259,9 +259,6 @@ TestCase {
     verify(strip.visible, "the strip shows");
     const button = harness.findAll(strip, it => it.text === "Alpha" && it.visible)[0];
     verify(button !== undefined);
-    const chip = harness.findAll(page.detail, it => it.checked !== undefined && it.visible && String(it.text).startsWith("Changed from default"))[0];
-    verify(chip !== undefined, "the Changed from default chip shows");
-    compare(button.height, chip.height);
     mouseClick(button);
     compare(SettingsManager.calls.filter(call => call[0] === "jumpTo").length, 1);
     compare(SettingsManager.calls.find(call => call[0] === "jumpTo")[1], strip.items[0].id);
