@@ -34,9 +34,9 @@ import qs.components.hosts.chrome
 //
 // Given `detached`, `distance` and `detachedDepth`, the room a box keeps at an
 // unjoined end (startInset/endInset) is its gaps when detached, else
-// SurfaceContext.endRoom: its fillet's room past the corner into the
+// SurfaceEnds.endRoom: its fillet's room past the corner into the
 // perpendicular edge, and at a wall, where windows start with the fillet
-// shrunk to the room there (SurfaceContext.wallFillet). Without that room
+// shrunk to the room there (SurfaceEnds.wallFillet). Without that room
 // the fillet's run along the stroke would draw a straight stub beside the
 // corner's arc.
 QtObject {
@@ -88,7 +88,7 @@ QtObject {
   // A free menu's (`surfaceKind` "freeMenu"), each screen px or null: `opener`
   // `{x, y, width, height, edgeName}` on its screen (the bar widget that opened
   // it), `cursor` `{x, y}` on its screen, `spot` `{x, y}` (its box's top-left
-  // asked for), and `freeAnchor`, its config `{at, x, y}` (`x`, `y` % of the
+  // asked for), and `freeAnchor`, its config `{at, x, y}` (`x`, `y` 0-1 of the
   // screen); unread for an edge surface
   property var opener: null
   property var cursor: null
@@ -129,6 +129,7 @@ QtObject {
     },
     "content": null,
     "rest": null,
+    "barsKeptRevealed": root.barsKeptRevealed,
     "follow": root.followWindow !== undefined ? "opener" : "edge",
     "detached": root.detached ? {
       "distance": root.distance
@@ -149,8 +150,9 @@ QtObject {
   }
   // The request for a box `length` along and `depth` across, starting at
   // `aligned` (host px): the frame's with its content, a free menu's fields
-  // or the anchor at its centre and `rest`, else the host's probe (`_rest`, read
-  // only there); a submenu's, its anchor its start, with no content while it
+  // or the anchor at its centre (with the glides it was taken in,
+  // `anchorGliding`) and `rest`, else the host's probe (`_rest`, read only
+  // there); a submenu's, its anchor its start, with no content while it
   // doesn't show; a toast set's, its rows, the frame's anchor and no rest
   function _boxRequestOf(aligned, length, depth, rest) {
     return Object.assign({}, root._frameRequest, {
@@ -170,7 +172,8 @@ QtObject {
       "anchor": {
         "kind": "centre",
         "at": root._toScreen(aligned + length / 2),
-        "barId": root.followWindow?.barConfig.id ?? ""
+        "barId": root.followWindow?.barConfig.id ?? "",
+        "gliding": root.anchorGliding
       },
       "rest": rest ?? root._rest
     });
@@ -243,11 +246,11 @@ QtObject {
   readonly property var model: Object.assign({}, ScreenEdgeManager.sceneOn(root.screen?.name ?? ""), {
     "fullscreen": root.bare
   })
-  function _solve(request) {
+  function _solve(request, prev = null) {
     return PlacementEngine.solve({
       "request": request,
       "model": root.model,
-      "prev": null,
+      "prev": prev,
       "env": Object.assign({
         "screen": root.screen
       }, ScreenEdgeManager.placementEnv),
@@ -265,7 +268,8 @@ QtObject {
   readonly property var _roomResult: root.surfaceKind === "freeMenu" ? root._frameResult : root._solve(Object.assign({}, root._frameRequest, {
     "anchor": Object.assign({}, root._frameRequest.anchor, {
       "kind": "centre",
-      "at": root._toScreen(root.centre)
+      "at": root._toScreen(root.centre),
+      "gliding": root.anchorGliding
     })
   }, isNaN(root.probeLength) ? null : {
     "content": {
@@ -287,7 +291,33 @@ QtObject {
       "attach": root._asParentResult.attach,
       "side": root._asParentResult.side
     })
-  readonly property var result: root._solve(root.request)
+  // Only `result` is solved with `prev` (it changes the rule stamps alone), so
+  // every cut keeps it null
+  readonly property var result: root._solve(root.request, root.prev)
+  // What `result` held when the claim last opened it, as PlacementEngine.prevFor
+  // keeps it: written only by _storePrev, and only when what the sticky pass
+  // reads of it (the ends and the bar) differs, so the turn reaches a fixed point
+  property var prev: null
+  function _storePrev() {
+    const next = PlacementEngine.prevFor({
+      "outcome": root._claimOutcome,
+      "prev": root.prev,
+      "result": root.result
+    }).prev;
+    const keyOf = p => JSON.stringify(p ? {
+        "ends": p.ends,
+        "barId": p.attach.barId
+      } : "");
+    if (keyOf(next) !== keyOf(root.prev))
+      root.prev = next;
+  }
+  // A turn later: written inside `result`'s own change (or the claim's,
+  // which can turn inside it), `prev` would re-enter the binding it feeds
+  onResultChanged: {
+    Qt.callLater(root._storePrev); // allowed: apply prev
+    root._noteFlip();
+  }
+  on_ClaimOutcomeChanged: Qt.callLater(root._storePrev) // allowed: apply prev
   readonly property var barWindow: root._frameResult.attach.barId === "" ? null : ScreenEdgeManager.barOn(root.screen, root.edge, root._frameResult.attach.barId)
   // How much further from the screen edge the followed bar's outer edge
   // lies than the host's own bar's (a bar popout grown out of a connected
@@ -334,6 +364,10 @@ QtObject {
   // at (`openLength`, the host's latch) and the most it may grow to
   // (`maxLength`): what `growth` is decided from
   property var barPopoutGrowth: null
+  // The glides of the anchor's bar as the host took the anchor (a widget's
+  // popout or menu: PopoutAnchor.screenRect's `gliding`), or null: sent as
+  // `anchor.gliding`, so the box is placed where its widget rests
+  property var anchorGliding: null
   // What the box reaches past its content for its submenu, `{top, bottom}`
   // px along y, or null: left out of the content inputs, added by `request`
   property var submenuStretch: null
@@ -347,6 +381,9 @@ QtObject {
   // Where the surface is drawn, which a box gliding along its edge (a bar
   // popout switching in place) lags its place by: its openings follow it
   property real drawnSurfaceStart: root.place.surfaceStart
+  // ...and how long, along the edge, which a box easing its length differs
+  // from `place`'s by
+  property real drawnSurfaceLength: root.place.surfaceLength
   // The host's SubmenuHost, if it has one: where a joined submenu covers the
   // stroke it stands on beside the box ({ start, end }, left open there too
   // while the surface's openings show), and the pill reach it draws; else null
@@ -356,6 +393,12 @@ QtObject {
   // among the popouts, which the docks on its screen are read without
   // (dockFootprints)
   property PopoutClaim claim: null
+  // What the claim says of it, for PlacementEngine.prevFor: "open", "yielded",
+  // "closing", else "released" (no claim, or not placed)
+  readonly property string _claimOutcome: root.claim?.closing ? "closing" : root.claim?.granted ? "open" : root.claim?.yielded ? "yielded" : "released"
+  // The bar its claim holds revealed (BarWindow keeps itself shown while it is
+  // held), so every cut meets that bar as shown
+  readonly property var barsKeptRevealed: root.followWindow && root.claim?.held ? [root.followWindow.barConfig.id] : []
 
   // Its id in the request: unique per surface, and its own among the zones
   // the request reads past (a dock's is its zone's, so its own band is left
@@ -372,8 +415,9 @@ QtObject {
   // submenu's, from its slide)
   property real progress: root.opens ? 1 : 0
   // Its pill's ends glide to a new stretch once out (PillStretch.glides):
-  // off for a surface whose box eases its own size, which the pill then
-  // follows as published
+  // off for a surface whose box eases its own size or follows its widget's
+  // glide, which the pill then follows as published, its box as drawn
+  // (`drawnSurfaceStart`, `drawnSurfaceLength`)
   property bool stretchGlides: true
   readonly property bool stretchReady: root._stretch.ready && root._startPill.ready && root._endPill.ready
   // Its pill still carries its stretch, grown out or drawing back after
@@ -487,7 +531,9 @@ QtObject {
       "pill": shift(l.pill),
       "stretch": l.stretch ? Object.assign({}, l.stretch, {
         "start": root._fromScreen(l.stretch.start),
-        "end": root._fromScreen(l.stretch.end)
+        "end": root._fromScreen(l.stretch.end),
+        "startNeeded": root._fromScreen(l.stretch.startNeeded),
+        "endNeeded": root._fromScreen(l.stretch.endNeeded)
       }) : null
     });
   }
@@ -620,7 +666,7 @@ QtObject {
     if (!s || !root.origin)
       return null;
     return {
-      "from": root.vertical ? root.origin.x + s.x : root.origin.y + s.y,
+      "acrossAt": root.vertical ? root.origin.x + s.x : root.origin.y + s.y,
       "depth": root.vertical ? s.width : s.height,
       "cover": {
         "start": s.joinShown,
@@ -633,21 +679,81 @@ QtObject {
     };
   }
   // What it touches while its openings show (PlacementEngine.drawn)
-  readonly property var drawn: PlacementEngine.drawn({
-    "result": root.result,
-    "motion": {
-      "progress": root.progress,
-      "parent": root.parentPlacement ? {
-        "progress": root.parentPlacement.progress
-      } : null,
-      "gliding": {}
-    },
-    "state": {
-      "edgeName": root.edgeName,
-      "screenDepth": root._spanAcross,
-      "surface": root._drawnSurface
-    }
-  })
+  readonly property var drawn: root._drawnOf(root.result, {}, root._drawnSurface)
+  function _drawnOf(result, gliding, surface) {
+    return PlacementEngine.drawn({
+      "result": result,
+      "motion": {
+        "progress": root.progress,
+        "parent": root.parentPlacement ? {
+          "progress": root.parentPlacement.progress
+        } : null,
+        "gliding": gliding
+      },
+      "state": {
+        "edgeName": root.edgeName,
+        "screenDepth": root._spanAcross,
+        "surface": surface
+      }
+    });
+  }
+  // How far each part of the box is drawn off where it is placed, by its
+  // widget's glide (`drawn`'s anchorShift, host px along): read from a `drawn`
+  // cut with no drawn surface (`drawn` itself reads the surface this moves, so
+  // it never reads the glides) and the glides of the bar its anchor stands
+  // on, which are the only glides any cut is given
+  function _anchorDrawnOf(result) {
+    return root._drawnOf(result, root.followWindow?.container?.gliding ?? {}, null);
+  }
+  readonly property var _anchorDrawn: root._anchorDrawnOf(root.result)
+  readonly property var anchorShift: root._anchorDrawn.anchorShift
+  // How far each part of the box rests from where it was when the host took
+  // its anchor (`attach.glide.boxRestShift`), every part 0 without a glide
+  function _boxRestShiftOf(result) {
+    return result.attach.glide?.boxRestShift ?? {
+      "value": 0,
+      "start": 0,
+      "end": 0
+    };
+  }
+  readonly property var boxRestShift: root._boxRestShiftOf(root.result)
+  // Where `result` draws its box this frame, `{ start, end, contentStart,
+  // takenShift }` host px along (null without a box): its box moved by its
+  // anchorShift, and `takenShift` `{ value, start, end }` how far each part is
+  // drawn off where it was when the anchor was taken. Worked out from `result`
+  // and the bar's glides as called, so a handler reads this turn's
+  function drawnBoxOf(result) {
+    if (!result.box)
+      return null;
+    const shift = root._anchorDrawnOf(result).anchorShift;
+    const rest = root._boxRestShiftOf(result);
+    return {
+      "start": root._fromScreen(result.box.start) + shift.start,
+      "end": root._fromScreen(result.box.end) + shift.end,
+      "contentStart": root._fromScreen(result.box.contentStart) + shift.value,
+      "takenShift": {
+        "value": rest.value + shift.value,
+        "start": rest.start + shift.start,
+        "end": rest.end + shift.end
+      }
+    };
+  }
+  // A part of its box started or stopped keeping its place while open (what
+  // `boxRestShift.rules` says changed between two results): where each result
+  // draws it (`drawnBoxOf`), and whether the anchor's rest moved that turn (its
+  // widget's own move; a scene change or a content resize keep it)
+  signal boxFlipped(var from, var to, bool restMoved)
+  property var _lastResult: null
+  function _noteFlip() {
+    const before = root._lastResult;
+    root._lastResult = root.result;
+    if (!before?.box || !root.result.box || !before.attach.glide || !root.result.attach.glide)
+      return;
+    const rules = result => root._boxRestShiftOf(result).rules;
+    if (!["value", "start", "end"].some(part => rules(before)[part] !== rules(root.result)[part]))
+      return;
+    root.boxFlipped(root.drawnBoxOf(before), root.drawnBoxOf(root.result), before.attach.glide.restShift !== root.result.attach.glide.restShift);
+  }
   // At a joined end, the perpendicular edge's stroke its end covers (the
   // join contact on that edge), its fillet included
   function _joinContact(atStart) {
@@ -790,7 +896,9 @@ QtObject {
     "end": root._toScreen(root.place.pill.start) + root.place.pill.length
   } : null
   // A stretch (host coordinates, with EdgeAttach.place's flags) in px from
-  // that pill's start, as the bar reads it (pill space). The stretch and its
+  // that pill's start, as the bar reads it (pill space), its ends the box's
+  // own (`startNeeded`, `endNeeded`: the bar draws the pill's own ends
+  // itself). The stretch and its
   // rest pill both follow `place`, and a binding may read one before the other
   // has followed, so it waits for the pill (null)
   function _toPillStretch(stretch) {
@@ -799,8 +907,8 @@ QtObject {
     return {
       "barId": root.barConfig.id,
       "pillId": root._restPill.id,
-      "start": root._toScreen(stretch.start) - root._restPill.start,
-      "end": root._toScreen(stretch.end) - root._restPill.start,
+      "start": root._toScreen(stretch.startNeeded) - root._restPill.start,
+      "end": root._toScreen(stretch.endNeeded) - root._restPill.start,
       "startSquare": stretch.startSquare,
       "endSquare": stretch.endSquare,
       "startJoined": stretch.startJoined,
@@ -813,6 +921,8 @@ QtObject {
     open: root.open
     restPill: root._restPill
     restStretch: root.showing && root.stretch ? root._toPillStretch(root.stretch) : null
+    startShift: root.drawnSurfaceStart - root.place.surfaceStart
+    endShift: root.drawnSurfaceStart + root.drawnSurfaceLength - (root.place.surfaceStart + root.place.surfaceLength)
     opening: {
       if (root._hollow || !root.showing || !root.onPill)
         return null;
@@ -823,11 +933,15 @@ QtObject {
       });
     }
   }
+  // Its reach leaves from the side its submenu opens toward
+  readonly property real _submenuShift: root.submenu?.openToLeft ? root._stretch.startShift : root._stretch.endShift
   property PillStretch _submenuStretch: PillStretch {
     container: root.container
     tracks: true
     restPill: root._restPill
     restStretch: root.showing ? (root.submenu?.submenuReach ?? null) : null
+    startShift: root._submenuShift
+    endShift: root._submenuShift
     opening: {
       if (!root.showing || !root.onPill || !root.submenuSpan)
         return null;

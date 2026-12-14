@@ -25,8 +25,8 @@ TestCase {
       "opener": null,
       "anchor": {
         "at": "centre",
-        "x": 50,
-        "y": 50
+        "x": 0.5,
+        "y": 0.5
       },
       "cursor": null
     }, extra);
@@ -63,8 +63,8 @@ TestCase {
     const at = FreeMenuPlace.place(params({
       "anchor": {
         "at": "point",
-        "x": 80,
-        "y": 70
+        "x": 0.8,
+        "y": 0.7
       }
     }));
     compare(at.x, 700, "centre at 80 % across");
@@ -88,8 +88,8 @@ TestCase {
     const at = FreeMenuPlace.place(params({
       "anchor": {
         "at": "cursor",
-        "x": 50,
-        "y": 50
+        "x": 0.5,
+        "y": 0.5
       },
       "cursor": {
         "x": 900,
@@ -105,8 +105,8 @@ TestCase {
     const at = FreeMenuPlace.place(params({
       "anchor": {
         "at": "cursor",
-        "x": 50,
-        "y": 50
+        "x": 0.5,
+        "y": 0.5
       }
     }));
     compare(at.x, 400);

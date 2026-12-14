@@ -15,7 +15,8 @@ import qs.components.reusable
 // and draws back once the surface has gone (the stretch cleared), so the
 // two never drift apart. The bar draws what it's published, as published: it
 // animates none of it. A stretch changing while it's out (a switch in
-// place, a resize) glides there.
+// place, a resize) glides there. Its ends follow the surface as it is drawn
+// (`startShift`, `endShift`), as its `opening` does, outside that glide.
 QtObject {
   id: root
 
@@ -29,6 +30,11 @@ QtObject {
   // Where the surface covers the pill's (or island's) far stroke, along
   // the bar ({ start, end }), left open there
   property var opening: null
+  // How far its surface is drawn off its rest place at its start and its end,
+  // px along: added to the published stretch's ends, so it follows the
+  // surface as its `opening` does
+  property real startShift: 0
+  property real endShift: 0
   // A pill asked to run from an end of the bar ({ atStart, to, straight },
   // BarPills.endReaches), grown there if there's none: a surface joining
   // this bar from the perpendicular edge. Published as given: it follows the
@@ -139,8 +145,8 @@ QtObject {
     if (!shown || !root.restPill || root.progress <= 0)
       return null;
     return Object.assign({}, shown, {
-      "start": root._shownStart,
-      "end": root._shownEnd
+      "start": root._shownStart + root.startShift,
+      "end": root._shownEnd + root.endShift
     });
   }
   readonly property var stretch: root._drawn

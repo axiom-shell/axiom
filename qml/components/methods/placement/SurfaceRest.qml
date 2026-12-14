@@ -7,11 +7,13 @@ import qs.components.methods
 // reach, window, footprint, slots, footprints, slideEdge, slideDistance, growth,
 // side, join, parentStretch, rules, problems, frameLine, frame, screen }`.
 // `request` is `{ id, surface, screenName, edgeName, anchor: { kind, at, barId,
-// x, y, position }, content, rest, follow, detached, slides, origin, opener,
-// cursor, spot, gap, spacing, slideEdge, growth }`;
+// x, y, position, gliding }, content, rest, follow, detached, slides, origin, opener,
+// cursor, spot, gap, spacing, slideEdge, growth, barsKeptRevealed }`;
 // `anchor.kind` names which point of the box lies at `anchor.at`, screen px
 // along: `start`, `centre` or `end` (a free menu's, `at` unread: `centre`,
-// `cursor` or `point` at `x`/`y` %); `origin` `{ x, y, width, height, known, window }` the layer's rect, `window` the window it is of where that is not this cut's (an adapter's rest cut).
+// `cursor` or `point` at `x`/`y` %); `anchor.gliding` the glides of its bar
+// where the host took it (a widget's popout or menu), so the anchor is placed
+// where its widget rests; `origin` `{ x, y, width, height, known, window }` the layer's rect, `window` the window it is of where that is not this cut's (an adapter's rest cut).
 // `attach` the bar it follows, whether it is detached and `mode` (how the box
 // grows from its bar: null without a box), `ends` `{ start, end }` what each
 // end does, `room` `{ along, across, rule }` what the box may fill whatever its
@@ -39,7 +41,7 @@ import qs.components.methods
 // the rule that decided
 // its box (`anchorWithinRoom` where the room its content reaches at its anchor
 // capped it), what its ends met over a fullscreen window
-// (`edgesBareOverFullscreen`) and how it slides, `frameLine` the line across it
+// (`edgesBareOverFullscreen`; `keptRevealedCountsAsRevealed` where a kept bar counted shown) and how it slides, `frameLine` the line across it
 // used, `frame` its `sides()`, `screen` the screen's `{ name, width, height }`.
 // Over a fullscreen window an edge popout, edge menu, free menu, OSD, launcher
 // or toast is placed on a bare scene (every edge without bars, zones or border,
@@ -47,11 +49,11 @@ import qs.components.methods
 // of the edge stages, its box is FreeMenuPlace's over the work area less every
 // shown bar's line plus the gap, its ends are free and its `frame` null.
 // The stages run on one record, each from the keys before it: bare scene,
-// attach, ends, held, gaps, detachedGap, dockZone, params, frame, room,
+// kept bars shown (keptRevealed), glide, request at rest, attach, ends, held, gaps, detachedGap, dockZone, params, frame, room,
 // joins, length, ends and frame at that length (boxEndsOf), box (a toast's:
 // insets, growth, slots, box), growth (a bar popout's), slideEdge,
 // slideDistance, the slots' `hidden` and `leave`, outline, reach, window,
-// footprint, footprints (the producers: SurfaceContext, SurfaceRects,
+// footprint, footprints (the producers: SurfaceContext, SurfaceEnds, SurfaceBox, SurfaceRects,
 // EdgeAttach, ToastMotion).
 // A submenu (`request.parent`, its parent's answer) runs SubmenuPlace's
 // stages instead: its `side` (left or right of its parent, `rules.side`), its
@@ -74,6 +76,8 @@ QtObject {
           "distance": 0
         }
       });
+    s.keptRevealed = SurfaceSticky.keptRevealedCountsAsRevealed(s);
+    s.model = s.keptRevealed.model;
     if (s.request.surface === "freeMenu")
       root._freeStagesOf(s);
     else if (s.request.surface === "submenu")
@@ -88,7 +92,9 @@ QtObject {
     s.window = s.box && s.request.surface !== "submenu" ? SurfaceRects.surfaceWindowOf(s) : null;
     s.footprint = s.box ? SurfaceRects.footprintOf(s) : null;
     s.footprints = s.slots && ToastMotion.toastFootprintsOf(s);
-    return root._restResultOf(s);
+    return SurfaceSticky.stickyResultOf(Object.assign({}, input, {
+      "result": root._restResultOf(s)
+    }));
   }
 
   // A free menu's stages: no edge, so attached to none, ends free, its box
@@ -110,16 +116,18 @@ QtObject {
 
   // An edge surface's stages up to its box (a toast's: its slot)
   function _edgeStagesOf(s) {
+    s.glide = SurfaceContext.attachGlideOf(s);
+    s.request = SurfaceContext.requestAtRestOf(s);
     s.attach = SurfaceContext.surfaceAttachOf(s);
-    s.ends = SurfaceContext.surfaceEndsOf(s);
+    s.ends = SurfaceEnds.surfaceEndsOf(s);
     s.held = !!s.request.detached || s.attach.edgeAway;
     s.gaps = s.held ? root.detachedGaps(s) : null;
     s.detachedGap = root.detachedGap(s);
     s.dockZone = ["top", "right", "bottom", "left"].reduce((zones, name) => Object.assign(zones, {
-        [name]: SurfaceContext.ownZoneExcluded(s.model.edges[name], s.request.id)
+        [name]: SurfaceEnds.ownZoneExcluded(s.model.edges[name], s.request.id)
       }), {});
-    s.params = SurfaceContext.boxParamsOf(s);
-    s.frame = SurfaceContext.surfaceFrameOf(s);
+    s.params = SurfaceBox.boxParamsOf(s);
+    s.frame = SurfaceBox.surfaceFrameOf(s);
     s.room = root.surfaceRoomOf(s);
     if (s.request.surface === "toast") {
       s.box = null;
@@ -138,13 +146,13 @@ QtObject {
       }
       return;
     }
-    s.joins = s.request.content ? SurfaceContext.joinsOf(s.frame, SurfaceContext.restSpanOf(s.request), s.params.gap) : null;
+    s.joins = s.request.content ? SurfaceBox.joinsOf(s.frame, SurfaceContext.restSpanOf(s.request), s.params.gap) : null;
     s.length = root.anchorWithinRoom(s);
-    s.ends = SurfaceContext.boxEndsOf(s);
-    s.frame = SurfaceContext.surfaceFrameOf(s);
-    s.box = SurfaceContext.surfaceBoxOf(s);
+    s.ends = SurfaceBox.boxEndsOf(s);
+    s.frame = SurfaceBox.surfaceFrameOf(s);
+    s.box = SurfaceBox.surfaceBoxOf(s);
     s.box = s.box && Object.assign({}, s.box, SurfaceRects.surfaceRectOf(s));
-    s.ends = SurfaceContext.boxPillEndsOf(s);
+    s.ends = SurfaceBox.boxPillEndsOf(s);
     s.growth = s.request.growth ? EdgeAttach.growthPinnedAtOpen(s) : null;
   }
 
@@ -178,7 +186,8 @@ QtObject {
       boxRule = s.length < request.content.length ? "anchorWithinRoom" : "ownZoneExcluded";
     return {
       "attach": Object.assign({}, s.attach, {
-        "mode": box?.mode ?? null
+        "mode": box?.mode ?? null,
+        "glide": SurfaceContext.boxGlideOf(s)
       }),
       "ends": s.ends,
       "room": room ?? s.freePlace?.room ?? null,
@@ -197,7 +206,7 @@ QtObject {
       "parentStretch": s.parentStretch ?? null,
       "rules": {
         "box": boxRule,
-        "ends": s.bare ? "edgesBareOverFullscreen" : null,
+        "ends": s.bare ? "edgesBareOverFullscreen" : s.keptRevealed.rule,
         "side": s.side ? "sideByRoom" : null,
         "slide": s.attach.rule
       },
@@ -447,11 +456,11 @@ QtObject {
     } = input;
     const vertical = request.edgeName === "left" || request.edgeName === "right";
     const far = model.edges[ScreenEdge.oppositeName(request.edgeName)];
-    let attachLine = SurfaceContext.attachBaseOf(params);
+    let attachLine = SurfaceEnds.attachBaseOf(params);
     if (input.held)
       attachLine = params.frameLine + root.autoGaps(input).across - params.gap / 2;
     else if (params.bar)
-      attachLine = params.frameLine - params.bar.depth + SurfaceContext.contentFrom(Object.assign({}, params, {
+      attachLine = params.frameLine - params.bar.depth + SurfaceBox.contentFrom(Object.assign({}, params, {
         "centre": SurfaceContext.restCenterOf(request, request.anchor.at)
       }));
     return {

@@ -9,9 +9,9 @@ import QtQuick
 // the overlay) and `env` (the screen, border, margin, gaps and what the
 // compositor supports). `solve` takes one surface's `request` over that scene
 // (a free menu's with its opener, cursor and spot, a submenu's with `parent`,
-// its parent's answer), `drawn` its `solve` result,
-// `motion` and where it is drawn (`state`), `attachedAt` the edge a spot picker
-// shows, the spot (0-1 from the top left) and whether the surface floats.
+// its parent's answer) and its `prev`, `drawn` its `solve` result, `motion` and
+// where it is drawn (`state`), `attachedAt` the edge a spot picker shows, the
+// spot (0-1 from the top left) and whether the surface floats.
 //
 // Stages: `model` answers the screen's scene: each edge's stack and bands
 // (each with the face an end meets there), what the bars and border leave on
@@ -24,8 +24,11 @@ import QtQuick
 // `growth`; over a fullscreen window an edge popout, edge menu, free menu, OSD,
 // launcher or toast is placed bare; a submenu stands beside its parent's box:
 // its `side` by room, its `join` on the parent's bar and the `parentStretch` it
-// asks (SubmenuPlace). `drawn` answers it per frame (`contacts`, `stretch`,
-// `cover`; SurfaceDrawn); `attachedAt` and `overBarsOf` are extras.
+// asks (SubmenuPlace); with its `prev` it stamps what a scene change moved
+// (SurfaceSticky); `attach.glide` is where its widget rests and how each part
+// of its box follows it. `drawn` answers it per frame (`contacts`, `stretch`,
+// `cover`, `anchorShift`: its pill's glide per part; SurfaceDrawn);
+// `attachedAt`, `overBarsOf` and `prevFor` are extras.
 //
 // Invariants: windows start past the bars, the menu and dock zones and what
 // other programs reserve, the compositor's gaps on; the work area is the
@@ -35,9 +38,8 @@ import QtQuick
 //
 // Known gaps: owners read the scene through `sceneOn`, hosts the answer through
 // `EdgePlacement`; engines-baseline.json lists the files still calling
-// placement files directly. `prev` and the fullscreen latch stay the hosts'
-// (`solve` reads neither); an end-anchored side box beside another program's
-// bar (off the screen) is not solved yet.
+// placement files directly. Hosts keep the fullscreen latch; an end-anchored
+// side box beside another program's bar (off the screen) is not solved yet.
 QtObject {
   id: root
 
@@ -48,20 +50,15 @@ QtObject {
         "out": {
           "edges": "EdgeBands.sceneEdges",
           "edges.*.stack": "EdgeBands.stacksOn",
-          "edges.*.bands": "EdgeBands.sceneEdges",
           "edges.*.bands.*.face": "EdgeBands.faceOf",
           "edges.*": "EdgeBands.stackEdgeOf",
-          "edges.*.menuZone": "EdgeBands.sceneEdges",
-          "edges.*.frameLine": "EdgeBands.sceneEdges",
-          "edges.*.cornerLine": "EdgeBands.sceneEdges",
           "edges.*.foreign": "EdgeBands.foreignOf",
           "edges.*.rule": "EdgeBands.foreignOf",
           "edges.*.lags": "EdgeBands.foreignOf",
-          "edges.*.windowsLine": "EdgeBands.sceneEdges",
-          "barsById": "PlacementEngine.model",
+          "barsById": "EdgeBands.screenSceneOf",
           "workArea": "EdgeBands.workAreaInsideWindowsLines",
-          "fullscreen": "PlacementEngine.model",
-          "overlayOpen": "PlacementEngine.model",
+          "fullscreen": "EdgeBands.screenSceneOf",
+          "overlayOpen": "EdgeBands.screenSceneOf",
           "problems": "EdgeBands.sceneProblems"
         }
       },
@@ -70,10 +67,11 @@ QtObject {
         "out": {
           "attach": "SurfaceContext.surfaceAttachOf",
           "attach.barId": "SurfaceContext.followOneBar",
+          "attach.glide": "SurfaceContext.boxGlideOf",
           "attach.mode": "SurfaceRest.surfaceRestOf",
-          "ends": "SurfaceContext.surfaceEndsOf",
+          "ends": "SurfaceEnds.surfaceEndsOf",
           "room": "SurfaceRest.surfaceRoomOf",
-          "box": "SurfaceContext.surfaceBoxOf",
+          "box": "SurfaceBox.surfaceBoxOf",
           "outline": "SurfaceRest.outlineOf",
           "reach": "SurfaceRest.surfaceReachOf",
           "window": "SurfaceRects.surfaceWindowOf",
@@ -87,8 +85,8 @@ QtObject {
           "join": "SubmenuPlace.joinOf",
           "parentStretch": "SubmenuPlace.parentStretchOf",
           "rules": "SurfaceRest.surfaceRestOf",
-          "frameLine": "SurfaceContext.boxParamsOf",
-          "frame": "SurfaceContext.surfaceFrameOf",
+          "frameLine": "SurfaceBox.boxParamsOf",
+          "frame": "SurfaceBox.surfaceFrameOf",
           "screen": "SurfaceRest.surfaceRestOf",
           "problems": "SurfaceRest.surfaceRestOf"
         }
@@ -98,13 +96,21 @@ QtObject {
         "out": {
           "contacts": "SurfaceDrawn.contactsOf",
           "stretch": "SurfaceDrawn.pillStretchOf",
-          "cover": "SurfaceDrawn.coverOf"
+          "cover": "SurfaceDrawn.coverOf",
+          "anchorShift": "SurfaceDrawn.anchorGlidesWithPill"
         }
       },
       "attachedAt": {
         "in": ["edgeName", "spot", "floats"],
         "out": {
           "": "EdgeAttach.attachSnap"
+        },
+        "extra": true
+      },
+      "prevFor": {
+        "in": ["outcome", "prev", "result"],
+        "out": {
+          "": "SurfaceSticky.prevSeededOnOpen"
         },
         "extra": true
       },
@@ -118,7 +124,7 @@ QtObject {
     })
   // attachSnap: how near an edge (0-1 of the screen) a floating spot
   // attaches; wallFilletFloorBorders: the wall fillet's floor, in border
-  // widths (SurfaceContext.wallFillet)
+  // widths (SurfaceEnds.wallFillet)
   readonly property var tuning: ({
       "attachSnap": 0.04,
       "wallFilletFloorBorders": 2
@@ -133,20 +139,7 @@ QtObject {
       env,
       tuning = root.tuning
     } = input;
-    const edges = EdgeBands.sceneEdges({
-      "state": state,
-      "env": env
-    });
-    return {
-      "edges": edges,
-      "barsById": state.bars.reduce((byId, bar) => Object.assign(byId, {
-          [bar.id]: bar
-        }), {}),
-      "workArea": EdgeBands.workAreaInsideWindowsLines(edges, env.screen),
-      "fullscreen": state.fullscreen,
-      "overlayOpen": state.overlayOpen,
-      "problems": EdgeBands.sceneProblems(edges)
-    };
+    return EdgeBands.screenSceneOf(input, tuning);
   }
 
   // One surface at rest on `model`'s scene (SurfaceRest.surfaceRestOf)
@@ -161,8 +154,8 @@ QtObject {
     return SurfaceRest.surfaceRestOf(input, tuning);
   }
 
-  // One surface as drawn this frame, `{ contacts, stretch, cover }`, from
-  // `solve`'s `result`, `motion` and `state` (SurfaceDrawn.contactsOf)
+  // One surface as drawn this frame (SurfaceDrawn.surfaceDrawnOf): `{ contacts,
+  // stretch, cover, anchorShift }` from `solve`'s `result`, `motion`, `state`
   function drawn(input) {
     const {
       result,
@@ -170,11 +163,7 @@ QtObject {
       state,
       tuning
     } = input;
-    return {
-      "contacts": SurfaceDrawn.contactsOf(input),
-      "stretch": SurfaceDrawn.pillStretchOf(input),
-      "cover": SurfaceDrawn.coverOf(input)
-    };
+    return SurfaceDrawn.surfaceDrawnOf(input);
   }
 
   // Where a detached box sliding in draws itself and where the backing
@@ -186,6 +175,16 @@ QtObject {
       footprint
     } = input;
     return SurfaceRects.overBarsSplitOf(input);
+  }
+
+  // The `prev` to keep after a claim's `outcome`, `{ prev, rule }` (SurfaceSticky.prevSeededOnOpen)
+  function prevFor(input) {
+    const {
+      outcome,
+      prev,
+      result
+    } = input;
+    return SurfaceSticky.prevSeededOnOpen(input);
   }
 
   // The edge a spot attaches to, and whether it detaches: `{ edgeName, along, across, detached, rule }`

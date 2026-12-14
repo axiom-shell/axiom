@@ -43,7 +43,7 @@ import qs.components.methods.chrome
 //   edge. SurfaceContext.sides puts it a fillet short of where windows
 //   start, so the box stands on the windows line, its fillet past it,
 //   shrunk to the room left before the frame's corner
-//   (SurfaceContext.wallFillet).
+//   (SurfaceEnds.wallFillet).
 // - With no radius a fillet and corner take no room, so a side reaching
 //   the pill's end exactly runs flush into it, whether or not the pill can
 //   grow, its wall continuing the pill's edge. Standing on the pill's
@@ -69,14 +69,14 @@ QtObject {
 
   // Whether a box wanting `start` to `start + length` joins the
   // perpendicular edges: when it would be pushed back from one, or leave
-  // less than a connector gap between its fillet and it. `lo`/`hi` are the
+  // less than a connector gap between its fillet and it. `startLimit`/`endLimit` are the
   // nearest and furthest its box may reach unjoined (its fillets' room
   // included); `length` Infinity (content that fills any room) joins both.
-  function joins(start, length, lo, hi, gap, startOk, endOk) {
-    const endless = !isFinite(length);
+  function joins(input) {
+    const endless = !isFinite(input.length);
     return {
-      "startJoined": !!startOk && (endless || start < lo + gap),
-      "endJoined": !!endOk && (endless || start + length > hi - gap)
+      "startJoined": !!input.startJoinable && (endless || input.start < input.startLimit + input.gap),
+      "endJoined": !!input.endJoinable && (endless || input.start + input.length > input.endLimit - input.gap)
     };
   }
 
@@ -111,12 +111,12 @@ QtObject {
     };
   }
 
-  // The pill (or island) a box centred at `centre` belongs to, with its
+  // The pill (or island) a box centred at `at` belongs to, with its
   // index: the one under the centre, or for an island the nearest
-  function pillAt(pills, centre, island) {
+  function pillAt(pills, at, island) {
     let best = -1, bestDistance = Infinity;
     pills.forEach((p, i) => {
-      const distance = Math.max(0, p.start - centre, centre - (p.start + p.length));
+      const distance = Math.max(0, p.start - at, at - (p.start + p.length));
       if (distance < bestDistance) {
         best = i;
         bestDistance = distance;
@@ -129,7 +129,7 @@ QtObject {
     }, pills[best]);
   }
 
-  // The box's place along the edge. `s`:
+  // The box's place along the edge. `input`:
   //   pills [{ start, length, startJoined, endJoined }], pillBar (on a pill
   //     bar, even with none showing; else whether there are pills), island
   //     (they're a floating bar's islands), merge (mergeGap), centre
@@ -145,8 +145,8 @@ QtObject {
   //   pillJoins (on a pill bar, a box joining a perpendicular edge joins
   //     it from any pill, which stretches on to that edge, from `pillFrom`
   //     or to `pillTo`, where the bar's ends are, and joins it too; and
-  //     joinableStart/joinableEnd, whether that end can join at all: a
-  //     side whose pill runs on past `lo`/`hi` joins it there)
+  //     startJoinable/endJoinable, whether that end can join at all: a
+  //     side whose pill runs on past `startLimit`/`endLimit` joins it there)
   //   between (centred between pills or islands, a box that keeps more
   //     than `merge` and two fillets' room from each grows from the bar's
   //     outer edge over the bar rather than out of the nearest)
@@ -160,7 +160,7 @@ QtObject {
   //     than a fillet's room)
   //   gap (connector gap), stroke, radius
   //   startFillet, endFillet (optional: each end's fillet radius, a wall
-  //     end's shrunk to the room there, SurfaceContext.wallFillet; else
+  //     end's shrunk to the room there, SurfaceEnds.wallFillet; else
   //     radius)
   //   wallStart, wallEnd (optional: at an end with nothing to join, where
   //     the surface stops, its fillet included; replaces startLimit/endLimit there, and
@@ -173,39 +173,40 @@ QtObject {
   //   contentOffset (from the box's start), startJoined, endJoined,
   //   startFlush, endFlush, startMargin, endMargin (the surface's fillet
   //   room), surfaceStart, surfaceLength,
-  //   stretch ({ index, start, end, startSquare, endSquare, startJoined,
-  //   endJoined } or null) }
-  function place(s) {
-    const pills = s.pills ?? [];
-    const modes = root.modesAt(s);
+  //   stretch ({ index, start, end, startNeeded, endNeeded (the box's own
+  //   ends, start and end their union with the pill), startSquare, endSquare,
+  //   startJoined, endJoined } or null) }
+  function place(input) {
+    const pills = input.pills ?? [];
+    const modes = root.modesAt(input);
     if (modes[0] === "merged" || modes[0] === "plain")
-      return root._offPills(s, modes[0], modes[0] === "merged" ? !!s.straightMerged : !!s.straight);
+      return root._offPills(input, modes[0], modes[0] === "merged" ? !!input.straightMerged : !!input.straight);
     if (modes[0] === "between") {
-      const free = root._offPills(s, "between", !!s.straightMerged);
+      const free = root._offPills(input, "between", !!input.straightMerged);
       if (root._clearOf(pills, free, ChromeEngine.filletMargin({
-        "strokeWidth": s.stroke,
-        "radius": s.radius
-      }).margin * 2, s.merge ?? 0))
+        "strokeWidth": input.stroke,
+        "radius": input.radius
+      }).margin * 2, input.merge ?? 0))
         return free;
     }
-    return root._onPill(s, pills, root.pillAt(pills, s.centre, true), !s.island);
+    return root._onPill(input, pills, root.pillAt(pills, input.centre, true), !input.island);
   }
 
-  // The modes `place` may pick for a box centred at `s.centre`, whatever
-  // its length (`s`: place's pills, pillBar, island, centre, between): the
+  // The modes `place` may pick for a box centred at `input.centre`, whatever
+  // its length (`input`: place's pills, pillBar, island, centre, between): the
   // one it takes when the box keeps clear of the pills where it is
   // centred between them comes first. Which of the rest it takes depends
   // on the box's length, so a caller that must not depend on that (the
   // room a popout is fitted in) reads them all
-  function modesAt(s) {
-    const pills = s.pills ?? [];
+  function modesAt(input) {
+    const pills = input.pills ?? [];
     // A pill bar showing no pills still grows from its outer edge
-    const pillBar = !s.island && (s.pillBar ?? pills.length > 0);
-    const pill = pills.length > 0 && (s.island || pillBar) ? root.pillAt(pills, s.centre, true) : null;
+    const pillBar = !input.island && (input.pillBar ?? pills.length > 0);
+    const pill = pills.length > 0 && (input.island || pillBar) ? root.pillAt(pills, input.centre, true) : null;
     if (pill === null)
       return [pillBar ? "merged" : "plain"];
-    const onPill = s.island ? "island" : "pill";
-    return s.between && root.pillAt(pills, s.centre, false) === null ? ["between", onPill] : [onPill];
+    const onPill = input.island ? "island" : "pill";
+    return input.between && root.pillAt(pills, input.centre, false) === null ? ["between", onPill] : [onPill];
   }
 
   // A box grown from the edge itself (or a bar's outer edge) rather than
@@ -217,8 +218,10 @@ QtObject {
     // On whole pixels: a fillet ending mid-pixel leaves a pale pixel in
     // the stroke it joins
     // (at a wall, the fillet inside it too)
-    const lo = s.startJoined ? s.joinStart : isFinite(s.wallStart ?? NaN) ? s.wallStart + fm.start : s.startLimit;
-    const hi = s.endJoined ? s.joinEnd : isFinite(s.wallEnd ?? NaN) ? s.wallEnd - fm.end : s.endLimit;
+    const unjoinedLo = isFinite(s.wallStart ?? NaN) ? s.wallStart + fm.start : s.startLimit;
+    const unjoinedHi = isFinite(s.wallEnd ?? NaN) ? s.wallEnd - fm.end : s.endLimit;
+    const lo = s.startJoined ? s.joinStart : unjoinedLo;
+    const hi = s.endJoined ? s.joinEnd : unjoinedHi;
     const content = Math.round(Math.max(lo, Math.min(s.aligned, hi - length)));
     const start = s.startJoined ? s.joinStart : content;
     const end = s.endJoined ? s.joinEnd : content + length;
@@ -254,28 +257,12 @@ QtObject {
     });
   }
 
-  // A pill (or island) stretch `target` ({ start, end, ... }) as drawn
-  // `progress` (0..1) of the way out from the pill's own span `rest`
-  // ({ start, length }), its flags kept: a surface's pill grows out to
-  // carry it, and draws back after it, at the pace the surface sets
-  // (PillStretch). Null with nothing grown (none, or progress 0).
-  function progressStretch(rest, target, progress) {
-    if (!target || !rest || progress <= 0)
-      return null;
-    const p = Math.min(1, progress);
-    const restEnd = rest.start + rest.length;
-    return Object.assign({}, target, {
-      "start": rest.start - Math.max(0, rest.start - target.start) * p,
-      "end": restEnd + Math.max(0, target.end - restEnd) * p
-    });
-  }
-
   /**
    * The stretch of a perpendicular edge's stroke that a surface joined to
    * it at an end covers, as the border takes it ({ edge, start, end }, px
    * along that edge): its fill runs along it from the surface's own edge
-   * to its join's fillet. `edge` is the surface's edge ("top", "bottom",
-   * "left" or "right"), `atStart` the end joined (top or left), `from` and
+   * to its join's fillet. `input`: `edgeName` is the surface's edge ("top",
+   * "bottom", "left" or "right"), `atStart` the end joined (top or left), `acrossAt` and
    * `depth` where the surface's item starts across its edge and how deep
    * it is (on screen), `cover` how far in from its attach side the join
    * covers (AttachedSurface.joinCover), `span` the screen's size across.
@@ -284,16 +271,16 @@ QtObject {
    * from the near side, `startFillet` from the far one), which the border's
    * shadow follows round rather than leaving out the square it sits in.
    */
-  function joinOpening(edge, atStart, from, depth, cover, span, fillet) {
-    const far = edge === "right" || edge === "bottom";
-    const reach = far ? from + depth - cover : from + cover;
+  function joinOpening(input) {
+    const far = input.edgeName === "right" || input.edgeName === "bottom";
+    const reach = far ? input.acrossAt + input.depth - input.cover : input.acrossAt + input.cover;
     const opening = {
-      "edge": ScreenEdge.endEdges(edge)[atStart ? 0 : 1],
+      "edge": ScreenEdge.endEdges(input.edgeName)[input.atStart ? 0 : 1],
       "start": far ? reach : 0,
-      "end": far ? span : reach
+      "end": far ? input.span : reach
     };
-    if ((fillet ?? 0) > 0)
-      opening[far ? "startFillet" : "endFillet"] = Math.max(0, Math.min(fillet, opening.end - opening.start));
+    if ((input.fillet ?? 0) > 0)
+      opening[far ? "startFillet" : "endFillet"] = Math.max(0, Math.min(input.fillet, opening.end - opening.start));
     return opening;
   }
 
@@ -316,7 +303,7 @@ QtObject {
   /**
    * Whether a surface's end joined to a pill bar curves into its far
    * stroke with a fillet (`ends.<side>.fillet`) rather than running
-   * straight into a stub squared at its wall. `pills` are that bar's own
+   * straight into a stub squared at its wall. `input`: `pills` are that bar's own
    * pills as laid out ({ start, length }, before any surface stretches
    * them), `wall` where the surface's far wall meets it (the bar's
    * coordinates), `atStart` whether the surface is at the bar's start end,
@@ -331,24 +318,10 @@ QtObject {
    * out of the wall's line, and a straight join there met its side in a
    * bare T.
    */
-  function pillJoinFilleted(pills, wall, atStart, radius, merge, stroke) {
-    const need = radius * 2;
-    const edge = stroke / 2 + 0.5;
-    return (pills ?? []).some(p => atStart ? p.start + p.length > wall + edge && p.start <= wall + need + merge : p.start < wall - edge && p.start + p.length >= wall - need - merge);
-  }
-
-  // The fillet of a join onto `pill` (`{ start, length }` as laid out) when
-  // the pill is shorter than the fillet's curve and its own corner (twice
-  // `radius`): the curve shrinks to half the pill's length, never below 0,
-  // and the pill keeps its length. `{ fillet, rule }`, or null for a pill
-  // that fits the radius whole
-  function pillFitRadii(pill, radius) {
-    if (pill.length >= radius * 2)
-      return null;
-    return {
-      "fillet": Math.max(0, Math.floor(pill.length / 2)),
-      "rule": "pillFitRadii"
-    };
+  function pillJoinFilleted(input) {
+    const need = input.radius * 2;
+    const edge = input.stroke / 2 + 0.5;
+    return (input.pills ?? []).some(p => input.atStart ? p.start + p.length > input.wall + edge && p.start <= input.wall + need + input.merge : p.start < input.wall - edge && p.start + p.length >= input.wall - need - input.merge);
   }
 
   // How far the pill (or island) `own` reaches toward `target` (before it
@@ -357,7 +330,8 @@ QtObject {
   // (BarPills.stretchIslands)
   function _islandReach(pills, own, target, before, merge) {
     let reach = before ? own.start : own.start + own.length;
-    const others = pills.filter(p => before ? p.start < own.start : p.start > own.start).sort((a, b) => before ? b.start - a.start : a.start - b.start);
+    const beyond = pills.filter(p => before ? p.start < own.start : p.start > own.start);
+    const others = beyond.sort((a, b) => before ? b.start - a.start : a.start - b.start);
     for (const p of others) {
       if ((before ? target - (p.start + p.length) : p.start - target) > merge)
         break;
@@ -370,7 +344,7 @@ QtObject {
   // may join the perpendicular edges at the bar's ends
   function _onPill(s, pills, own, isPill) {
     // Within reach: a pill bar's frame, or where islands may go
-    const reachStart = isPill ? s.joinStart : s.islandStart, reachEnd = isPill ? s.joinEnd : s.islandEnd;
+    const [reachStart, reachEnd] = isPill ? [s.joinStart, s.joinEnd] : [s.islandStart, s.islandEnd];
     const fm = root._filletMargins(s);
     const need0 = fm.start + s.radius, need1 = fm.end + s.radius;
     // At a wall, the fillet inside it, and that end's fillet and the pill's
@@ -402,8 +376,8 @@ QtObject {
     return placed;
   }
 
-  // The box out of pill (or island) `own` with its content at `content`
-  function _onPillAt(s, pills, own, isPill, content) {
+  // Which sides of the box out of pill `own` run flush or join, and how far the pill reaches each way (`reach`)
+  function _pillSidesAt(s, pills, own, isPill, content) {
     const fm = root._filletMargins(s);
     const length = s.length, r = s.radius;
     // Room past the box for a fillet: its margin, and the pill's rounded
@@ -417,14 +391,13 @@ QtObject {
     // `pillGrows`, a side short of that end keeps its fillet instead, the
     // pill growing past its end to carry it, unless it can't grow there
     // (it joins the edge, or the fillet would pass where pills may reach)
-    const lo = isPill ? s.joinStart : s.islandStart, hi = isPill ? s.joinEnd : s.islandEnd;
-    // (never past a wall)
+    const [lo, hi] = isPill ? [s.joinStart, s.joinEnd] : [s.islandStart, s.islandEnd];
     // A pill running past where an unjoined box may reach (`startLimit`/`endLimit`: on
     // past a perpendicular bar's far stroke, at a corner its bar owns)
-    // joins an edge that can be joined (`joinableStart`/`joinableEnd`)
+    // joins an edge that can be joined (`startJoinable`/`endJoinable`)
     // rather than a flush side running on past there behind what's on it
-    const overStart = !!s.pillJoins && !!s.joinableStart && from < s.startLimit;
-    const overEnd = !!s.pillJoins && !!s.joinableEnd && to > s.endLimit;
+    const overStart = !!s.pillJoins && !!s.startJoinable && from < s.startLimit;
+    const overEnd = !!s.pillJoins && !!s.endJoinable && to > s.endLimit;
     const edgeStart = isPill && !isFinite(s.wallStart ?? NaN) && (pills.some(p => p.startJoined && p.start === from) || !!s.pillJoins && !!s.startJoined || overStart);
     const edgeEnd = isPill && !isFinite(s.wallEnd ?? NaN) && (pills.some(p => p.endJoined && p.start + p.length === to) || !!s.pillJoins && !!s.endJoined || overEnd);
     // Too tight a radius for a fillet or corner (none needs room): a side
@@ -442,27 +415,47 @@ QtObject {
     const past0 = edgeStart && (content - need0 < lo || !!s.startJoined), past1 = edgeEnd && (content + length + need1 > hi || !!s.endJoined);
     const short0 = (content - need0 < from || sharp && content <= from || past0) && !grows0;
     const short1 = (content + length + need1 > to || sharp && content + length >= to || past1) && !grows1;
-    const startJoined = short0 && edgeStart;
-    const endJoined = short1 && edgeEnd;
-    const startFlush = short0 && !startJoined, endFlush = short1 && !endJoined;
-    const start = startJoined ? s.joinStart : startFlush ? Math.min(content, from) : content;
-    const end = endJoined ? s.joinEnd : endFlush ? Math.max(content + length, to) : content + length;
-    const startMargin = short0 ? 0 : fm.start;
-    const endMargin = short1 ? 0 : fm.end;
+    return {
+      "reach": {
+        "start": from,
+        "end": to
+      },
+      "startJoined": short0 && edgeStart,
+      "endJoined": short1 && edgeEnd,
+      "startFlush": short0 && !edgeStart,
+      "endFlush": short1 && !edgeEnd
+    };
+  }
+
+  // The box out of pill (or island) `own` with its content at `content`
+  function _onPillAt(s, pills, own, isPill, content) {
+    const fm = root._filletMargins(s);
+    const sides = root._pillSidesAt(s, pills, own, isPill, content);
+    const startJoined = sides.startJoined, endJoined = sides.endJoined, startFlush = sides.startFlush, endFlush = sides.endFlush;
+    const unjoinedStart = startFlush ? Math.min(content, sides.reach.start) : content;
+    const unjoinedEnd = endFlush ? Math.max(content + s.length, sides.reach.end) : content + s.length;
+    const start = startJoined ? s.joinStart : unjoinedStart;
+    const end = endJoined ? s.joinEnd : unjoinedEnd;
+    const startMargin = startJoined || startFlush ? 0 : fm.start;
+    const endMargin = endJoined || endFlush ? 0 : fm.end;
     const surfaceStart = start - startMargin;
     const surfaceLength = startMargin + (end - start) + endMargin;
     // To a flush side's end, squaring the pill's corner there, else far
     // enough for the fillet; joined, to the bar's end (where a joined pill
     // already reaches), joining the edge there
-    const stretchFrom = startJoined ? Math.min(from, s.pillFrom ?? s.joinStart) : startFlush ? start : Math.min(own.start, surfaceStart - r);
-    const stretchTo = endJoined ? Math.max(to, s.pillTo ?? s.joinEnd) : endFlush ? end : Math.max(own.start + own.length, surfaceStart + surfaceLength + r);
-    const stretched = stretchFrom !== own.start || stretchTo !== own.start + own.length || startFlush || endFlush;
+    const unjoinedStretchStart = startFlush ? start : Math.min(own.start, surfaceStart - s.radius);
+    const unjoinedStretchEnd = endFlush ? end : Math.max(own.start + own.length, surfaceStart + surfaceLength + s.radius);
+    const stretchFrom = startJoined ? Math.min(sides.reach.start, s.pillFrom ?? s.joinStart) : unjoinedStretchStart;
+    const stretchTo = endJoined ? Math.max(sides.reach.end, s.pillTo ?? s.joinEnd) : unjoinedStretchEnd;
+    // The ends the box itself needs, its fillets' reach where filleted
+    const startNeeded = startJoined || startFlush ? stretchFrom : surfaceStart - s.radius;
+    const endNeeded = endJoined || endFlush ? stretchTo : surfaceStart + surfaceLength + s.radius;
     return {
       "mode": isPill ? "pill" : "island",
       "pill": own,
       "start": start,
       "end": end,
-      "grow": end - start - length,
+      "grow": end - start - s.length,
       "contentStart": content,
       "contentOffset": content - start,
       "startJoined": startJoined,
@@ -473,10 +466,12 @@ QtObject {
       "endMargin": endMargin,
       "surfaceStart": surfaceStart,
       "surfaceLength": surfaceLength,
-      "stretch": stretched ? {
+      "stretch": stretchFrom !== own.start || stretchTo !== own.start + own.length || startFlush || endFlush ? {
         "index": own.index,
         "start": stretchFrom,
         "end": stretchTo,
+        "startNeeded": startNeeded,
+        "endNeeded": endNeeded,
         "startSquare": startFlush,
         "endSquare": endFlush,
         "startJoined": startJoined,

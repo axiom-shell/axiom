@@ -170,7 +170,7 @@ TestCase {
     const w = result.window;
     const zone = side => {
       const edge = scene.model.edges[side];
-      return w.exclusion === "normal" ? edge.reserved + edge.menuZone + SurfaceContext.ownZoneExcluded(edge, request.id) + edge.foreign : 0;
+      return w.exclusion === "normal" ? edge.reserved + edge.menuZone + SurfaceEnds.ownZoneExcluded(edge, request.id) + edge.foreign : 0;
     };
     return LayerArrange.place({
       "anchors": w.anchors,
@@ -356,7 +356,7 @@ TestCase {
     for (const side of Fixtures.edgeNames) {
       const edge = scene.model.edges[side];
       const gap = side === request.edgeName ? (request.detached ? gaps.across : 0) : side === opposite ? gaps.across : side === startName ? gaps.start : gaps.end;
-      area[side] = Math.max(edge.frameLine + gap, edge.reserved + edge.menuZone) + edge.foreign + (side === request.edgeName ? 0 : SurfaceContext.ownZoneExcluded(edge, request.id));
+      area[side] = Math.max(edge.frameLine + gap, edge.reserved + edge.menuZone) + edge.foreign + (side === request.edgeName ? 0 : SurfaceEnds.ownZoneExcluded(edge, request.id));
     }
     return area;
   }
@@ -506,9 +506,27 @@ TestCase {
     root.verifyNone(bad);
   }
 
+  // An answer given as its own `prev` is itself (the sticky pass stamps only what differs from it)
+  function test_prev_fixed_point() {
+    const bad = [];
+    for (const scene of root.scenes)
+      for (const request of root.requestsOf(scene)) {
+        const input = root.solveInput(scene, request);
+        const first = PlacementEngine.solve(input);
+        const second = PlacementEngine.solve(Object.assign({}, input, {
+          "prev": first
+        }));
+        if (JSON.stringify(first) !== JSON.stringify(second))
+          bad.push(`${root.tagOf(scene, request)}: its own answer as prev changes it`);
+      }
+    root.verifyNone(bad);
+  }
+
   // The stretch a box (or a submenu's join) carries lies over its whole rest
-  // pill, as solved and as drawn (pill space), exact: EdgeAttach.progressStretch
-  // never draws it inside the pill, nor does SurfaceDrawn round it inside
+  // pill, as solved and as drawn (pill space), exact: SurfaceDrawn.progressStretch
+  // never draws it inside the pill, nor does SurfaceDrawn round it inside. At
+  // `gliding {}`, which is all the sweep sends: a gliding one may start inside
+  // the rest pill by design (PL-54)
   function stretchMisses(tag, result, motion) {
     const bad = [];
     const stretch = result.box?.stretch;
@@ -614,6 +632,14 @@ TestCase {
     const nulls = root.nullPathsOf(asked, result);
     for (const path of Object.keys(PlacementEngine.api.solve.out)) {
       const value = Utils.valueAt(result, path.split("."));
+      // A bar popout's glide: a swept point in a rest section gets one, every
+      // other request none, so no fixed null set fits; with no `anchor.gliding`
+      // sent it moves nothing
+      if (path === "attach.glide") {
+        if (value === undefined || (value !== null && (value.restShift !== 0 || ["value", "start", "end"].some(part => value.boxRestShift[part] !== 0))))
+          bad.push(`${tag}: ${path} is ${JSON.stringify(value)}`);
+        continue;
+      }
       if (value === undefined || (value === null) !== nulls.includes(path))
         bad.push(`${tag}: ${path} is ${JSON.stringify(value)}`);
     }

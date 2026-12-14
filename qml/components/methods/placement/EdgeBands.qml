@@ -142,7 +142,7 @@ QtObject {
   // `kind` (a bar's, or a zone's `menu` or `dock`) and whether the screen
   // border is on: a solid bar is the border's stroke while it is, else its
   // own; a dock is never met: an end meeting its edge keeps clear of its
-  // band, free (SurfaceContext._surfaceEndOf), so it has none
+  // band, free (SurfaceEnds._surfaceEndOf), so it has none
   function faceOf(kind, border) {
     if (kind === "solid")
       return border ? "border" : "stroke";
@@ -240,9 +240,32 @@ QtObject {
     };
   }
 
+  // One screen's scene: `{ edges, barsById, workArea, fullscreen, overlayOpen,
+  // problems }`, `barsById` the bar records of `state` by id
+  function screenSceneOf(input, tuning) {
+    const {
+      state,
+      env
+    } = input;
+    const edges = root.sceneEdges({
+      "state": state,
+      "env": env
+    });
+    return {
+      "edges": edges,
+      "barsById": state.bars.reduce((byId, bar) => Object.assign(byId, {
+          [bar.id]: bar
+        }), {}),
+      "workArea": root.workAreaInsideWindowsLines(edges, env.screen),
+      "fullscreen": state.fullscreen,
+      "overlayOpen": state.overlayOpen,
+      "problems": root.sceneProblems(edges)
+    };
+  }
+
   // The scene over a fullscreen window: `{ model, env }` with every edge
   // empty (no bars, zones, border or other programs' space), windows
-  // starting `env.islandGaps` in, built as PlacementEngine.model builds one
+  // starting `env.islandGaps` in, built as screenSceneOf builds one
   function bareSceneOf(model, env) {
     const bareEnv = Object.assign({}, env, {
       "border": false,

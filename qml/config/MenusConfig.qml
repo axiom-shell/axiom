@@ -80,6 +80,16 @@ QtObject {
     return ScreenEdge.fromConfig(menu.edge);
   }
 
+  // A free menu's `freeAnchor` `{ at, x, y }` with its point's `x`, `y` as
+  // fractions of the screen (0-1: the config's %, read once)
+  function freeAnchorOf(menu) {
+    return {
+      "at": menu.freeAnchor.at,
+      "x": menu.freeAnchor.x / 100,
+      "y": menu.freeAnchor.y / 100
+    };
+  }
+
   // Whether an edge menu can pop out (`popOutButton`, an `edge` menu's
   // alone: never a strip, and a free menu is out already): its button
   // lifts it into the free host, at its box (MenuManager.popOut)

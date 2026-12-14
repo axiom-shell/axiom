@@ -199,6 +199,9 @@ PopoutWrapperBase {
   // The bar window it follows, as a widget's popout does (PopoutAnchor.window):
   // its edge's bar, not the innermost one; undefined, it follows its edge
   property var followWindow: undefined
+  // The glides of that bar as its widget's anchor was taken (a widget's edge
+  // menu: DetachedEdgeMenu's `anchorRect.gliding`), null for none
+  property var anchorGliding: null
   // A detached box fades in where it sits instead of sliding in
   property bool fade: false
   readonly property bool fades: root.fade && placement.attachDetached
@@ -327,6 +330,7 @@ PopoutWrapperBase {
     stretchGlides: false
     edge: root.edge
     followWindow: root.followWindow
+    anchorGliding: root.anchorGliding
     detached: root.detached || root._overFullscreen
     bare: root.bare
     distance: root.detached ? root.distance : 0
@@ -359,6 +363,18 @@ PopoutWrapperBase {
     submenu: slot
     coverStart: surface.coverStart
     coverEnd: surface.coverEnd
+    drawnSurfaceStart: root.surfaceStart
+    drawnSurfaceLength: surface.alongLength
+    // Its box has no glide of its own along the edge: a flip made as its
+    // widget's rest moves is carried to its new place, any other placed at
+    // once
+    onBoxFlipped: (from, to, restMoved) => {
+      if (!restMoved)
+        return;
+      root._startCarry.carry(from.start - to.start);
+      root._endCarry.carry(from.end - to.end);
+      root._contentCarry.carry(from.contentStart - to.contentStart);
+    }
     owner: "edgePopout:" + root
     showing: root.occupied && root.contentItem !== null && root.claimed
     open: root.isOpen && root.claimed
@@ -368,9 +384,20 @@ PopoutWrapperBase {
     opens: surfaceWindow.visible && root.claimed
   }
   readonly property var place: placement.place
-  readonly property real boxLength: root.place.end - root.place.start
+  // Its box as drawn: placed, moved by its widget's glide (`anchorShift`, each
+  // part by its own) and by the step of a flip it eases out (the carries)
+  readonly property real boxLength: root.place.end + placement.anchorShift.end + root._endCarry.value - (root.place.start + placement.anchorShift.start + root._startCarry.value)
   // The surface (fillets included) along the edge
-  readonly property real surfaceStart: root.place.surfaceStart
+  readonly property real surfaceStart: root.place.surfaceStart + placement.anchorShift.start + root._startCarry.value
+  property StepCarry _startCarry: StepCarry {
+    settled: root.settled
+  }
+  property StepCarry _endCarry: StepCarry {
+    settled: root.settled
+  }
+  property StepCarry _contentCarry: StepCarry {
+    settled: root.settled
+  }
 
   currentItem: root.contentItem
 
@@ -586,8 +613,9 @@ PopoutWrapperBase {
         readonly property real topMargin: root.contentPadding + (root.edge === ScreenEdge.Top ? root.attachExtra : 0)
         readonly property real bottomMargin: root.contentPadding + (root.edge === ScreenEdge.Bottom ? root.attachExtra : 0)
         // (below a submenu's stretch above it, clear of one below)
-        x: root.vertical ? leftMargin : root.contentPadding + root.place.contentOffset
-        y: root.vertical ? root.contentPadding + root.place.contentOffset + slot.shownStretchTop : topMargin + slot.shownStretchTop
+        readonly property real along: root.place.contentOffset + placement.anchorShift.value + root._contentCarry.value - (placement.anchorShift.start + root._startCarry.value)
+        x: root.vertical ? leftMargin : root.contentPadding + loader.along
+        y: root.vertical ? root.contentPadding + loader.along + slot.shownStretchTop : topMargin + slot.shownStretchTop
         width: root.vertical ? parent.width - leftMargin - rightMargin : (root.contentItem?.implicitWidth ?? 0)
         height: root.vertical ? (root.contentItem?.implicitHeight ?? 0) : parent.height - topMargin - bottomMargin - slot.shownStretchAcross
 

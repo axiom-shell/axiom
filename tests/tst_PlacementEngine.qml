@@ -146,8 +146,8 @@ TestCase {
     const point = solveFree({
       "anchor": {
         "kind": "point",
-        "x": 100,
-        "y": 100
+        "x": 1,
+        "y": 1
       }
     });
     verify(point.box.x + point.box.width > centred.box.x + centred.box.width, "a point at the far corner moves the box");
@@ -1666,5 +1666,47 @@ TestCase {
     compare(second.side, "right");
     compare(PlacementEngine.solve(third(200)).side, "right");
     compare(PlacementEngine.solve(third(1000)).side, "left");
+  }
+
+  // A box mid-pill carries the ends it needs itself beside the union with its pill: filleted at both, each its fillet's reach past the box
+  function test_stretch_carries_the_boxs_own_ends() {
+    const stretch = PlacementEngine.solve(Fixtures.pillTopMidSolve()).box.stretch;
+    compare([stretch.start, stretch.end], [1113, 1525]);
+    compare([stretch.startNeeded, stretch.endNeeded], [1121, 1525]);
+  }
+
+  // A box kept whole (pushed back from a limit or cut to its room) keeps its place while its pill glides under it: its cover stays, and the pill drawn 10 px on grows back 2 px to the kept box's reach 1121, 8 inside the rest pill's start 1113
+  function test_kept_box_keeps_its_place_under_a_gliding_pill() {
+    const drawn = Fixtures.pillTopMidDrawn();
+    const kept = "boxKeepsEnds";
+    drawn.result.attach.glide.boxRestShift = {
+      "value": 0,
+      "start": 0,
+      "end": 0,
+      "rules": {
+        "value": kept,
+        "start": kept,
+        "end": kept
+      }
+    };
+    const rest = PlacementEngine.drawn(drawn);
+    const gliding = PlacementEngine.drawn(Object.assign({}, drawn, {
+      "motion": {
+        "progress": 1,
+        "gliding": {
+          "section:left": {
+            "start": 1110,
+            "length": 400
+          }
+        }
+      }
+    }));
+    compare(gliding.anchorShift.value, 0);
+    compare(gliding.anchorShift.start, 0);
+    compare(gliding.anchorShift.end, 0);
+    compare(gliding.anchorShift.anchor, 10);
+    compare(gliding.cover, rest.cover);
+    compare([gliding.stretch[0].start, gliding.stretch[0].end], [8, 412]);
+    compare([rest.stretch[0].start, rest.stretch[0].end], [0, 412]);
   }
 }

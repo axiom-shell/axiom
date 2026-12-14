@@ -59,6 +59,17 @@ Rectangle {
   readonly property real tabEdge: BarTabs.tabEdge(root.barConfig, Appearance.borderWidth)
   readonly property var tabBounds: root.island ? (root.drawn?.tabs ?? []) : (root._barResult?.tabs ?? [])
 
+  // What glides this frame: each group's widgets (`widget:<id>`) and its
+  // section (`section:<zone>`), `{start, length}` in bar px (a widget's from
+  // its section's start); what `drawn` reads as `motion.gliding`, and what a
+  // popout taken from a widget here (PopoutAnchor.screenRect) keeps
+  readonly property var gliding: root._groups.reduce((out, g) => Object.assign(out, g.gliding, {
+      ["section:" + g.zone]: {
+        "start": g.drawnPos,
+        "length": g.drawnLength
+      }
+    }), {})
+
   // This bar's layout at rest (null until its window is placed), and the
   // bar as this frame draws it: that layout with the sections and widgets
   // where they glide to, the requests made of it (`publishers`) and the
@@ -69,12 +80,7 @@ Rectangle {
   readonly property var drawn: root._barResult ? BarEngine.drawn({
     "result": root._barResult,
     "motion": {
-      "gliding": root._groups.reduce((out, g) => Object.assign(out, g.gliding, {
-          ["section:" + g.zone]: {
-            "start": g.drawnPos,
-            "length": g.drawnLength
-          }
-        }), {})
+      "gliding": root.gliding
     },
     "state": {
       "requests": root.publishers.map(publisher => ({
@@ -205,9 +211,17 @@ Rectangle {
   // on screen (EdgeAttach.joinOpening, with its fillet), for the border's
   // opening and a solid bar's; needs `blurOrigin`
   function _joinStretch(surface, atStart) {
-    const from = root.vertical ? root.blurOrigin.x + surface.x : root.blurOrigin.y + surface.y;
+    const acrossAt = root.vertical ? root.blurOrigin.x + surface.x : root.blurOrigin.y + surface.y;
     const span = (root.vertical ? root.window?.screen?.width : root.window?.screen?.height) ?? 0;
-    return EdgeAttach.joinOpening(root.barConfig.edgeName, atStart, from, root.vertical ? surface.width : surface.height, atStart ? surface.joinShown : surface.joinShownEnd, span, atStart ? surface.joinFillet : surface.joinFilletEnd);
+    return EdgeAttach.joinOpening({
+      "edgeName": root.barConfig.edgeName,
+      "atStart": atStart,
+      "acrossAt": acrossAt,
+      "depth": root.vertical ? surface.width : surface.height,
+      "cover": atStart ? surface.joinShown : surface.joinShownEnd,
+      "span": span,
+      "fillet": atStart ? surface.joinFillet : surface.joinFilletEnd
+    });
   }
 
   // The bar an end makes way for, as its container, when it's of `kind`

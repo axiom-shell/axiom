@@ -11,7 +11,7 @@ QtObject {
 
   // Its box's top-left on the screen, the screen edge it slides in from and
   // its free area (inside `insets`): { x, y, slideEdge, room: { along, across } }
-  // (slideEdge an edge name, `along` the width, `across` the height). `p`:
+  // (slideEdge an edge name, `along` the width, `across` the height). `input`:
   //   width, height   the screen's size
   //   insets          { top, bottom, left, right }: px kept clear from
   //                   each screen edge (what's reserved there, the gap
@@ -21,7 +21,7 @@ QtObject {
   //                   screen: a bar widget that opened it as its popout,
   //                   else null
   //   anchor          its freeAnchor: { at: centre | cursor | point, x, y
-  //                   (point: the box's centre, % of the screen) }
+  //                   (point: the box's centre, 0-1 of the screen) }
   //   cursor          { x, y } on this screen, or null (unknown)
   //   spot            { x, y }: the box's top-left asked for (MenuHosting.spot),
   //                   or null
@@ -31,20 +31,20 @@ QtObject {
   // centre while unknown), a point, or the free area's centre; and slides
   // from the screen edge nearest its centre. Either way it's clamped into
   // the free area, its start kept where it doesn't fit.
-  function place(p) {
-    const insets = p.insets;
-    const box = p.box;
-    const opener = p.opener ?? null;
-    const anchor = p.anchor ?? {
+  function place(input) {
+    const insets = input.insets;
+    const box = input.box;
+    const opener = input.opener ?? null;
+    const anchor = input.anchor ?? {
       "at": "centre"
     };
     const left = insets.left, top = insets.top;
-    const right = p.width - insets.right, bottom = p.height - insets.bottom;
+    const right = input.width - insets.right, bottom = input.height - insets.bottom;
     let cx = (left + right) / 2, cy = (top + bottom) / 2;
     let slideEdge = "";
-    if (p.spot) {
-      cx = p.spot.x + box.width / 2;
-      cy = p.spot.y + box.height / 2;
+    if (input.spot) {
+      cx = input.spot.x + box.width / 2;
+      cy = input.spot.y + box.height / 2;
     } else if (opener && root._edges.includes(opener.edge)) {
       const vertical = opener.edge === "left" || opener.edge === "right";
       if (vertical) {
@@ -55,12 +55,12 @@ QtObject {
         cy = opener.edge === "top" ? top + box.height / 2 : bottom - box.height / 2;
       }
       slideEdge = opener.edge;
-    } else if (anchor.at === "cursor" && p.cursor) {
-      cx = p.cursor.x;
-      cy = p.cursor.y;
+    } else if (anchor.at === "cursor" && input.cursor) {
+      cx = input.cursor.x;
+      cy = input.cursor.y;
     } else if (anchor.at === "point") {
-      cx = p.width * (anchor.x ?? 50) / 100;
-      cy = p.height * (anchor.y ?? 50) / 100;
+      cx = input.width * (anchor.x ?? 0.5);
+      cy = input.height * (anchor.y ?? 0.5);
     }
     const clamp = (v, lo, hi) => hi < lo ? lo : Math.max(lo, Math.min(hi, v));
     const x = Math.round(clamp(cx - box.width / 2, left, right - box.width));
@@ -68,7 +68,7 @@ QtObject {
     return {
       "x": x,
       "y": y,
-      "slideEdge": slideEdge !== "" ? slideEdge : root.nearestEdge(x + box.width / 2, y + box.height / 2, p.width, p.height),
+      "slideEdge": slideEdge !== "" ? slideEdge : root.nearestEdge(x + box.width / 2, y + box.height / 2, input.width, input.height),
       "room": {
         "along": right - left,
         "across": bottom - top

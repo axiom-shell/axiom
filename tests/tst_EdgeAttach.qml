@@ -277,22 +277,62 @@ TestCase {
 
   function test_joins() {
     // Pushed back from the start, or within a connector gap of it
-    compare(EdgeAttach.joins(60, 100, 54, 946, 56, true, true), {
+    compare(EdgeAttach.joins({
+      "start": 60,
+      "length": 100,
+      "startLimit": 54,
+      "endLimit": 946,
+      "gap": 56,
+      "startJoinable": true,
+      "endJoinable": true
+    }), {
       "startJoined": true,
       "endJoined": false
     });
-    compare(EdgeAttach.joins(200, 100, 54, 946, 56, true, true), {
+    compare(EdgeAttach.joins({
+      "start": 200,
+      "length": 100,
+      "startLimit": 54,
+      "endLimit": 946,
+      "gap": 56,
+      "startJoinable": true,
+      "endJoinable": true
+    }), {
       "startJoined": false,
       "endJoined": false
     });
-    compare(EdgeAttach.joins(850, 100, 54, 946, 56, true, true), {
+    compare(EdgeAttach.joins({
+      "start": 850,
+      "length": 100,
+      "startLimit": 54,
+      "endLimit": 946,
+      "gap": 56,
+      "startJoinable": true,
+      "endJoinable": true
+    }), {
       "startJoined": false,
       "endJoined": true
     });
     // Nothing to join there
-    compare(EdgeAttach.joins(60, 100, 54, 946, 56, false, true).startJoined, false);
+    compare(EdgeAttach.joins({
+      "start": 60,
+      "length": 100,
+      "startLimit": 54,
+      "endLimit": 946,
+      "gap": 56,
+      "startJoinable": false,
+      "endJoinable": true
+    }).startJoined, false);
     // Content that fills any room joins both
-    compare(EdgeAttach.joins(0, Infinity, 54, 946, 56, true, true), {
+    compare(EdgeAttach.joins({
+      "start": 0,
+      "length": Infinity,
+      "startLimit": 54,
+      "endLimit": 946,
+      "gap": 56,
+      "startJoinable": true,
+      "endJoinable": true
+    }), {
       "startJoined": true,
       "endJoined": true
     });
@@ -531,6 +571,7 @@ TestCase {
     // the content staying put
     compare([p.start, p.end, p.contentStart, p.startFlush, p.endFlush], [100, 250, 150, true, false]);
     compare([p.stretch.start, p.stretch.end, p.stretch.startSquare], [100, 500, true]);
+    compare(p.stretch.startNeeded, 100);
     // Well inside, no stretch
     compare(EdgeAttach.place(spec({
       "pills": [pill(0, 1000)],
@@ -622,7 +663,7 @@ TestCase {
       "pillGrows": true
     };
     const p = EdgeAttach.place(spec(Object.assign({}, s, {
-      "joinableEnd": true
+      "endJoinable": true
     })));
     compare([p.end, p.endJoined, p.endFlush, p.endMargin], [960, true, false, 0]);
     compare([p.stretch.end, p.stretch.endJoined], [1000, true]);
@@ -631,7 +672,7 @@ TestCase {
     compare([q.end, q.endJoined, q.endFlush], [990, false, true]);
     // A box keeping its fillet short of the limit is left alone
     const r = EdgeAttach.place(spec(Object.assign({}, s, {
-      "joinableEnd": true,
+      "endJoinable": true,
       "aligned": 720,
       "length": 100
     })));
@@ -656,6 +697,7 @@ TestCase {
     }));
     compare([p.mode, p.start, p.end, p.startJoined, p.endJoined, p.startFlush, p.endFlush], ["pill", -2, 1002, true, true, false, false]);
     compare([p.stretch.index, p.stretch.start, p.stretch.end, p.stretch.startJoined, p.stretch.endJoined, p.stretch.startSquare, p.stretch.endSquare], [1, -3, 1003, true, true, false, false]);
+    compare([p.stretch.startNeeded, p.stretch.endNeeded], [-3, 1003]);
     // Not joining the edges, it runs flush into its pill's stretch
     const q = EdgeAttach.place(spec({
       "pills": [pill(20, 100), pill(450, 100), pill(880, 100)],
@@ -928,39 +970,84 @@ TestCase {
   function test_join_opening() {
     // A top bar's surface joined at its start covers the left edge's
     // stroke from the screen's top down to its join
-    compare(EdgeAttach.joinOpening("top", true, 10, 100, 60, 1440), {
+    compare(EdgeAttach.joinOpening({
+      "edgeName": "top",
+      "atStart": true,
+      "acrossAt": 10,
+      "depth": 100,
+      "cover": 60,
+      "span": 1440
+    }), {
       "edge": "left",
       "start": 0,
       "end": 70
     });
     // A left edge's joined at its end: the bottom edge's, from the left
-    compare(EdgeAttach.joinOpening("left", false, 12, 500, 40, 3440), {
+    compare(EdgeAttach.joinOpening({
+      "edgeName": "left",
+      "atStart": false,
+      "acrossAt": 12,
+      "depth": 500,
+      "cover": 40,
+      "span": 3440
+    }), {
       "edge": "bottom",
       "start": 0,
       "end": 52
     });
     // From the far side: a right edge's, up to the screen's width
-    compare(EdgeAttach.joinOpening("right", true, 3000, 400, 50, 3440), {
+    compare(EdgeAttach.joinOpening({
+      "edgeName": "right",
+      "atStart": true,
+      "acrossAt": 3000,
+      "depth": 400,
+      "cover": 50,
+      "span": 3440
+    }), {
       "edge": "top",
       "start": 3350,
       "end": 3440
     });
     // With its fillet: at the far end of its cover, which is the
     // stretch's end from the near side and its start from the far one
-    compare(EdgeAttach.joinOpening("top", true, 10, 100, 60, 1440, 24), {
+    compare(EdgeAttach.joinOpening({
+      "edgeName": "top",
+      "atStart": true,
+      "acrossAt": 10,
+      "depth": 100,
+      "cover": 60,
+      "span": 1440,
+      "fillet": 24
+    }), {
       "edge": "left",
       "start": 0,
       "end": 70,
       "endFillet": 24
     });
-    compare(EdgeAttach.joinOpening("right", true, 3000, 400, 50, 3440, 24), {
+    compare(EdgeAttach.joinOpening({
+      "edgeName": "right",
+      "atStart": true,
+      "acrossAt": 3000,
+      "depth": 400,
+      "cover": 50,
+      "span": 3440,
+      "fillet": 24
+    }), {
       "edge": "top",
       "start": 3350,
       "end": 3440,
       "startFillet": 24
     });
     // None, or a straight join's 0, adds nothing
-    compare(EdgeAttach.joinOpening("top", true, 10, 100, 60, 1440, 0), {
+    compare(EdgeAttach.joinOpening({
+      "edgeName": "top",
+      "atStart": true,
+      "acrossAt": 10,
+      "depth": 100,
+      "cover": 60,
+      "span": 1440,
+      "fillet": 0
+    }), {
       "edge": "left",
       "start": 0,
       "end": 70
@@ -970,7 +1057,14 @@ TestCase {
   function test_pill_join_filleted() {
     // A bar 1000 long, the surface at its end, its wall at 800; radius
     // 24 (a fillet and a corner need 48), no merge, stroke 3
-    const at = (pills, merge) => EdgeAttach.pillJoinFilleted(pills, 800, false, 24, merge ?? 0, 3);
+    const at = (pills, merge) => EdgeAttach.pillJoinFilleted({
+        "pills": pills,
+        "wall": 800,
+        "atStart": false,
+        "radius": 24,
+        "merge": merge ?? 0,
+        "stroke": 3
+      });
     // A pill running on well past the wall: filleted
     verify(at([
       {
@@ -1024,7 +1118,14 @@ TestCase {
       }
     ], 20));
     // The same from the start: the surface at the top, its wall at 200
-    const st = pills => EdgeAttach.pillJoinFilleted(pills, 200, true, 24, 0, 3);
+    const st = pills => EdgeAttach.pillJoinFilleted({
+        "pills": pills,
+        "wall": 200,
+        "atStart": true,
+        "radius": 24,
+        "merge": 0,
+        "stroke": 3
+      });
     verify(st([
       {
         "start": 0,
@@ -1049,7 +1150,14 @@ TestCase {
         "length": 100
       }
     ]));
-    verify(!EdgeAttach.pillJoinFilleted(null, 200, true, 24, 0, 3));
+    verify(!EdgeAttach.pillJoinFilleted({
+      "pills": null,
+      "wall": 200,
+      "atStart": true,
+      "radius": 24,
+      "merge": 0,
+      "stroke": 3
+    }));
   }
 
   function test_pill_grows_runs_flush_past_its_end() {
@@ -1068,7 +1176,7 @@ TestCase {
   function test_pill_fit_radii() {
     // A pill shorter than twice the radius shrinks the curve to half its
     // length, the pill keeping its length
-    compare(EdgeAttach.pillFitRadii({
+    compare(SurfaceEnds.pillFitRadii({
       "start": 100,
       "length": 30
     }, 26), {
@@ -1076,16 +1184,16 @@ TestCase {
       "rule": "pillFitRadii"
     });
     // Twice the radius or more fits whole
-    compare(EdgeAttach.pillFitRadii({
+    compare(SurfaceEnds.pillFitRadii({
       "start": 100,
       "length": 60
     }, 26), null);
-    compare(EdgeAttach.pillFitRadii({
+    compare(SurfaceEnds.pillFitRadii({
       "start": 100,
       "length": 52
     }, 26), null);
     // No pill, no curve
-    compare(EdgeAttach.pillFitRadii({
+    compare(SurfaceEnds.pillFitRadii({
       "start": 100,
       "length": 0
     }, 26), {
@@ -1105,18 +1213,18 @@ TestCase {
       "end": 700,
       "endSquare": true
     };
-    compare(EdgeAttach.progressStretch(rest, target, 0), null);
-    compare(EdgeAttach.progressStretch(rest, null, 1), null);
-    const half = EdgeAttach.progressStretch(rest, target, 0.5);
+    compare(SurfaceDrawn.progressStretch(rest, target, 0), null);
+    compare(SurfaceDrawn.progressStretch(rest, null, 1), null);
+    const half = SurfaceDrawn.progressStretch(rest, target, 0.5);
     compare(half.start, 350);
     compare(half.end, 650);
     compare(half.index, 2);
     verify(half.endSquare, "its flags kept");
-    const full = EdgeAttach.progressStretch(rest, target, 1);
+    const full = SurfaceDrawn.progressStretch(rest, target, 1);
     compare(full.start, 300);
     compare(full.end, 700);
     // Inside the pill's own span: never drawn back past it
-    const inside = EdgeAttach.progressStretch(rest, {
+    const inside = SurfaceDrawn.progressStretch(rest, {
       "index": 2,
       "start": 450,
       "end": 550
