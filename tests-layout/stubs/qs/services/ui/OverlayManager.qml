@@ -6,7 +6,7 @@ import QtQuick
 // `selectedViewIndex`, `selectedView()`) read, all fixed (nothing previewing,
 // nothing referencing the menu, saved, no page selected, a lock screen
 // edited), but `showingOthers`, which its toggle flips, and the page links
-// `availableLinks` lists. The clipboard, the
+// `availableLinks` lists (a link's label and summary are "label of <page>" and "fact of <page>"). The clipboard, the
 // entries a module moves to and the menu fields written are a test's to read
 // (`calls`: [name, ...args]), as the page link followed.
 QtObject {
@@ -37,7 +37,7 @@ QtObject {
   }
 
   function pageLinkSummary(link) {
-    return "";
+    return "fact of " + link;
   }
 
   function followPageLink(link) {
@@ -49,7 +49,7 @@ QtObject {
   }
 
   function pageLinkLabel(page) {
-    return "";
+    return "label of " + page;
   }
 
   function openedBy(widget) {

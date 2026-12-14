@@ -12,7 +12,7 @@ import qs.components.reusable
 // its edge menu or page, selected in the layouts editor; see
 // OverlayManager.openedBy), or anything else (`run`, a function, named by
 // `text` with `icon`: a form field's action, SchemaPropertiesForm's
-// fieldAction). Named from what it leads to unless `text` is set. Followed as a link, so the navigator offers the way back.
+// fieldAction). A page link ends in ↗ (it leaves this page), the others in →. Named from what it leads to unless `text` is set. Followed as a link, so the navigator offers the way back.
 // Hidden when the setting has no card (hidden by the compositor, say), the
 // page isn't in the overlay or the widget opens nothing (`available`).
 Item {
@@ -87,7 +87,7 @@ Item {
     }
 
     StyledIcon {
-      text: "arrow_forward"
+      text: root.run === null && root.target === null && root.opens === null && root.page !== "" ? "arrow_outward" : "arrow_forward"
       size: "xs"
       tone: "accent"
     }

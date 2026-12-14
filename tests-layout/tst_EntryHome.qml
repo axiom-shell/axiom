@@ -749,22 +749,6 @@ TestCase {
     compare(tiles(home).find(t => t.modelData === "a2").tag, "");
   }
 
-  function test_an_entry_outward_gives_its_tile_outward() {
-    const home = sectionedHome({
-      "ids": ["a1", "a2"]
-    });
-    root.entryKeys = Object.assign({}, root.entryKeys, {
-      "a1": {
-        "section": "a",
-        "outward": true
-      }
-    });
-    waitForRendering(home);
-    tryVerify(() => tiles(home).length === 2);
-    compare(tiles(home).find(t => t.modelData === "a1").outward, true);
-    compare(tiles(home).find(t => t.modelData === "a2").outward, false);
-  }
-
   function test_a_card_section_draws_short_card_tiles() {
     const home = sectionedHome({
       "ids": ["a1", "b1"]
@@ -1298,6 +1282,22 @@ TestCase {
     tryCompare(list, "height", before - 30 - Style.cardGap);
     shown.visible = false;
     tryCompare(list, "height", before);
+  }
+
+  function test_a_hidden_footer_child_turning_visible_brings_the_footer_back() {
+    const home = createTemporaryObject(homeComp, root, {
+      "width": 300
+    });
+    waitForRendering(home);
+    const list = listOf(home);
+    const before = list.height;
+    const item = Qt.createQmlObject("import QtQuick; Item { implicitWidth: 10; implicitHeight: 30 }", home);
+    home.footer.push(item);
+    tryCompare(list, "height", before - 30 - Style.cardGap);
+    item.visible = false;
+    tryCompare(list, "height", before);
+    item.visible = true;
+    tryCompare(list, "height", before - 30 - Style.cardGap);
   }
 
   function test_a_centred_search_stays_mid_line_while_save_and_discard_come_and_go() {

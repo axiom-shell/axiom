@@ -12,8 +12,8 @@ import qs.components.views.Settings
 // switcher pick or closing the detail clears the search, and Save and Discard show while
 // the draft is dirty. The detail is built only once a tile opens it, and its
 // jump strip lists the cards of a one-category fixture schema, while no search
-// is set. A Tools tile shows only while its page link is available, marks
-// that it leaves the page, and a click follows the link without opening a detail.
+// is set. The footer holds a link per tool page that is available, with its
+// fact, and a click follows it without opening a detail.
 TestCase {
   id: root
 
@@ -230,36 +230,55 @@ TestCase {
   }
 
   // One section per heading, in the schema's order, each holding its
-  // categories, with the Tools section after them
+  // categories (the tools are the footer's, not a section)
   function test_a_section_per_heading_holds_its_categories() {
     const home = make().home;
-    compare(home.sections.map(s => s.id), ["settings:Look", "settings:Shell", "settings:tools"]);
-    compare(home.sections.map(s => s.title), ["Look", "Shell", "Tools"]);
+    compare(home.sections.map(s => s.id), ["settings:Look", "settings:Shell"]);
+    compare(home.sections.map(s => s.title), ["Look", "Shell"]);
     compare(home.entryAt("Demo").section, "settings:Shell");
     compare(home.entryAt("Other").section, "settings:Look");
+    compare(home.ids, ["Demo", "Other"]);
   }
 
-  function toolTiles(page) {
-    return harness.findAll(page.home, it => it.outward === true && it.title !== undefined && it.visible);
+  function footerLinks(page) {
+    return harness.findAll(page.home, it => it.page !== undefined && it.followed !== undefined && it.visible);
   }
 
-  function test_a_tools_tile_shows_only_while_its_link_is_available() {
+  function test_the_footer_holds_a_link_per_available_tool_with_its_fact() {
+    OverlayManager.availableLinks = ["Keybinds", "Themes"];
     const page = make();
-    compare(root.toolTiles(page).length, 0);
-    OverlayManager.availableLinks = ["Keybinds"];
-    tryVerify(() => root.toolTiles(page).length === 1);
-    verify(page.home.rectOf("tool:Keybinds") !== null);
-    OverlayManager.availableLinks = [];
-    tryVerify(() => root.toolTiles(page).length === 0);
+    tryVerify(() => root.footerLinks(page).length === 2);
+    compare(root.footerLinks(page).map(link => link.label), ["label of Keybinds \u00b7 fact of Keybinds", "label of Themes \u00b7 fact of Themes"]);
+    compare(harness.findAll(root.footerLinks(page)[0], it => it.text === "arrow_outward" && it.visible).length, 1);
   }
 
-  function test_a_tools_tile_leaves_the_page_and_a_click_follows_its_link() {
+  function test_a_footer_built_with_no_tools_shows_them_once_they_are_available() {
+    const page = make();
+    wait(50);
+    compare(root.footerLinks(page).length, 0);
+    OverlayManager.availableLinks = ["Keybinds", "Themes"];
+    tryVerify(() => root.footerLinks(page).length === 2);
+  }
+
+  function test_a_footer_click_follows_its_link_without_opening_a_detail() {
     OverlayManager.availableLinks = ["Themes"];
     const page = make();
-    tryVerify(() => root.toolTiles(page).length === 1);
-    verify(root.toolTiles(page)[0].outward, "the tile marks that it leaves");
-    clickTile(page, "tool:Themes");
+    tryVerify(() => root.footerLinks(page).length === 1);
+    mouseClick(root.footerLinks(page)[0]);
     compare(OverlayManager.calls.filter(call => call[0] === "followPageLink").map(call => call[1]).join(), "Themes");
     compare(SettingsManager.page.detailShown, false);
+  }
+
+  function test_a_letter_typed_on_the_home_opens_the_results_and_the_next_one_follows() {
+    const page = make();
+    page.home.forceActiveFocus();
+    keyClick(Qt.Key_A);
+    compare(SettingsManager.query, "a");
+    compare(SettingsManager.page.detailShown, true);
+    tryVerify(() => page.detail !== null);
+    const input = searchOf(page.detail);
+    tryVerify(() => page.Window.activeFocusItem === input);
+    keyClick(Qt.Key_B);
+    compare(SettingsManager.query, "ab");
   }
 }

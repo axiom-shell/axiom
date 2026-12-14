@@ -20,9 +20,7 @@ import qs.components.methods
 // to a host that moves between tiles itself (ChoiceTiles, which sets `ringed`
 // on the tile its keys are on; `pressed` shows it pressed for a host's own press area over it). `marked` puts an UnsavedDot after the title
 // (unsaved edits); `dimmed` greys the content like a disabled tile does and
-// still takes clicks (an entry that does nothing yet). `outward` puts an
-// arrow_outward icon after a card's title and tag (a card that follows a link
-// off the page); the preview look draws nothing for it. `titleIcon` is the
+// still takes clicks (an entry that does nothing yet). `titleIcon` is the
 // preview look's icon before its title (a card draws `icon` there).
 Surface {
   id: root
@@ -45,8 +43,6 @@ Surface {
   property bool marked: false
   // Content greyed, clicks still taken
   property bool dimmed: false
-  // Follows a link off the page: an arrow_outward icon after a card's title
-  property bool outward: false
   property string disabledReason: ""
   // A Component drawn over the title, made once from the build queue (a
   // StreamedLoader with `always`; it fades in in place, never rising) with `previewProperties` (its root declares
@@ -155,14 +151,6 @@ Surface {
           visible: root.tag !== ""
           text: root.tag
           tone: root._tagTone
-        }
-
-        StyledIcon {
-          objectName: "outwardIcon"
-          Layout.alignment: Qt.AlignVCenter
-          visible: root.outward
-          text: "arrow_outward"
-          tone: "muted"
         }
       }
 
