@@ -227,8 +227,9 @@ TestCase {
     const text = root.named(item, "emblemText")[0];
     verify(emblem.visible && text.visible);
     const centre = emblem.mapToItem(screen, emblem.width / 2, emblem.height / 2);
-    fuzzyCompare(centre.x, screen.width / 2, 0.5);
-    fuzzyCompare(centre.y, screen.height / 2, 0.5);
+    // anchors.centerIn pixel-aligns (alignWhenCentered): the emblem's centre is within 1 px of the screen's, whichever way the font's heights round
+    fuzzyCompare(centre.x, screen.width / 2, 1);
+    fuzzyCompare(centre.y, screen.height / 2, 1);
     root.inside(emblem, screen, "emblem");
     root.inside(text, screen, "emblemText");
     verify(text.width <= screen.width - 2 * Style.space2 + 0.5, "the emblem text is elided to the screen");

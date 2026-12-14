@@ -34,6 +34,8 @@ TestCase {
 
   function init() {
     harness.configure({});
+    // Each test's tile starts with the pointer off it (a previous test's mouseMove would leave it over the new tile)
+    mouseMove(root, root.width - 2, root.height - 2);
   }
 
   function findAll(item, pred) {
