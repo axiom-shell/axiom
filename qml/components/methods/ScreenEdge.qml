@@ -117,6 +117,42 @@ QtObject {
     }
   }
 
+  // How far past its automatic gap a box `depth` deep held `distance`
+  // (0-0.5) off a screen edge sits: `distance` of the `room` left across the
+  // screen, less its depth, so 0.5 centres it (ScreenEdgeManager.heldGaps in
+  // px, edgeBox in fractions of the screen)
+  function heldAcross(distance, room, depth) {
+    return distance > 0 ? Math.min(distance, 0.5) * Math.max(0, room - depth) : 0;
+  }
+
+  // A box `width` × `height` (fractions of the screen) sitting on the screen
+  // edge like an edge surface: centred `along` it (0-1 from its start) and
+  // held `distance` (0-0.5) off it as heldAcross puts it, kept on screen:
+  // `{ edge (a config edge name), along, distance, width, height }` ->
+  // { x, y, width, height } in fractions of the screen
+  function edgeBox(input) {
+    const {
+      edge,
+      along,
+      distance,
+      width,
+      height
+    } = input;
+    const sideways = edge === "left" || edge === "right";
+    const length = sideways ? height : width;
+    const depth = sideways ? width : height;
+    return root.rectFrom({
+      "edge": root.fromConfig(edge),
+      "width": 1,
+      "height": 1,
+      "back": 0,
+      "start": Math.max(0, Math.min(along - length / 2, 1 - length)),
+      "near": root.heldAcross(distance, 1, depth),
+      "length": length,
+      "depth": depth
+    });
+  }
+
   // An edge-local rect (from `start` along the edge, `near` across it,
   // `length` by `depth`) in the item's coordinates:
   // `{ edge, width, height, back, start, near, length, depth }` ->

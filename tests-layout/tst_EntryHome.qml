@@ -120,6 +120,19 @@ TestCase {
     }
   }
 
+  // A parent that sees an Escape the home leaves unaccepted
+  Component {
+    id: escapeHostComp
+
+    Item {
+      property bool reached: false
+
+      width: 700
+      height: 300
+      Keys.onEscapePressed: reached = true
+    }
+  }
+
   function init() {
     harness.configure({});
     root.titles = ({});
@@ -866,6 +879,19 @@ TestCase {
     }), ["", false]);
   }
 
+  // An entry with no description (a Settings home tile) is not captioned "undefined"
+  function test_caption_without_a_description() {
+    failOnWarning(/Unable to assign/);
+    compare(captionOf({
+      "description": undefined
+    }), ["", false]);
+    compare(captionOf({
+      "origin": "builtin",
+      "hidden": true,
+      "description": undefined
+    }), ["Built-in · Hidden", true]);
+  }
+
   function test_an_entry_menu_replaces_the_homes_and_an_empty_one_takes_no_click() {
     root.entryKeys = {
       "w0": {
@@ -1201,5 +1227,247 @@ TestCase {
       wait(15);
       compare(tile.mapToItem(home, 0, 0).x, first);
     }
+  }
+
+  // The entry id of the tile holding the keys ("" when none does)
+  function focusedId(home) {
+    for (let it = home.Window.activeFocusItem; it; it = it.parent)
+      if (it.menus !== undefined && it.card !== undefined)
+        return it.modelData;
+    return "";
+  }
+
+  function listOf(home) {
+    return harness.findAll(home, it => it.contentY !== undefined && it.currentIndex !== undefined)[0];
+  }
+
+  // Sections a (a1..a4) and b (b1, b2) in a home of three columns: tile lines [a1 a2 a3] [a4] [b1 b2]
+  function arrowHome(extra) {
+    const home = sectionedHome(Object.assign({
+      "width": 700,
+      "ids": ["a1", "a2", "a3", "a4", "b1", "b2"]
+    }, extra ?? {}));
+    root.entryKeys = Object.assign({}, root.entryKeys, {
+      "a3": {
+        "section": "a"
+      },
+      "a4": {
+        "section": "a"
+      }
+    });
+    waitForRendering(home);
+    compare(home.columns, 3);
+    tryVerify(() => tiles(home).length === 6);
+    return home;
+  }
+
+  function test_the_footer_sits_under_the_list_and_stays_while_it_scrolls() {
+    const home = createTemporaryObject(homeComp, root, {
+      "width": 300
+    });
+    waitForRendering(home);
+    const list = listOf(home);
+    const before = list.height;
+    const mark = Qt.createQmlObject("import QtQuick; Rectangle { objectName: 'footerItem'; implicitWidth: 50; implicitHeight: 30 }", home);
+    home.footer.push(mark);
+    tryVerify(() => list.height < before);
+    compare(list.height, before - 30 - Style.cardGap, "the list gives the footer its height and the gap");
+    verify(mark.mapToItem(home, 0, 0).y >= list.mapToItem(home, 0, list.height).y, "under the list");
+    const at = mark.mapToItem(home, 0, 0).y;
+    list.contentY = 60;
+    compare(mark.mapToItem(home, 0, 0).y, at, "the scroll leaves it");
+    compare(home.footer.length, 1);
+  }
+
+  function test_a_footer_of_hidden_items_takes_no_height_and_no_gap() {
+    const home = createTemporaryObject(homeComp, root, {
+      "width": 300
+    });
+    waitForRendering(home);
+    const list = listOf(home);
+    const before = list.height;
+    const some = Qt.createQmlObject("import QtQuick; Repeater { model: 2; Item { visible: false; implicitHeight: 30; implicitWidth: 10 } }", home);
+    home.footer.push(some);
+    wait(50);
+    compare(list.height, before, "no height, no gap");
+    const shown = Qt.createQmlObject("import QtQuick; Item { implicitWidth: 10; implicitHeight: 30 }", home);
+    home.footer.push(shown);
+    tryCompare(list, "height", before - 30 - Style.cardGap);
+    shown.visible = false;
+    tryCompare(list, "height", before);
+  }
+
+  function test_a_hidden_footer_child_turning_visible_brings_the_footer_back() {
+    const home = createTemporaryObject(homeComp, root, {
+      "width": 300
+    });
+    waitForRendering(home);
+    const list = listOf(home);
+    const before = list.height;
+    const item = Qt.createQmlObject("import QtQuick; Item { implicitWidth: 10; implicitHeight: 30 }", home);
+    home.footer.push(item);
+    tryCompare(list, "height", before - 30 - Style.cardGap);
+    item.visible = false;
+    tryCompare(list, "height", before);
+    item.visible = true;
+    tryCompare(list, "height", before - 30 - Style.cardGap);
+  }
+
+  function test_a_centred_search_stays_mid_line_while_save_and_discard_come_and_go() {
+    const home = createTemporaryObject(homeComp, root, {
+      "width": 1400,
+      "searchWidth": 300,
+      "searchCentered": true
+    });
+    waitForRendering(home);
+    const search = harness.findAll(home, it => it.placeholderText === "Find")[0];
+    const centre = () => search.mapToItem(home, 0, 0).x + search.width / 2;
+    compare(search.width, 300);
+    verify(Math.abs(centre() - home.width / 2) <= 1, "centred on the line: " + centre());
+    const x = search.mapToItem(home, 0, 0).x;
+    home.dirty = true;
+    tryVerify(() => byText(home, "Save") !== null);
+    waitForRendering(home);
+    verify(Math.abs(search.mapToItem(home, 0, 0).x - x) <= 1, "Save and Discard take room from the right only");
+    home.searchCentered = false;
+    tryVerify(() => Math.abs(search.mapToItem(home, 0, 0).x - x) > 20);
+    const wide = createTemporaryObject(homeComp, root, {
+      "width": 1400
+    });
+    waitForRendering(wide);
+    compare(harness.findAll(wide, it => it.placeholderText === "Find")[0].width, Widget.textPx(240), "the default width");
+  }
+
+  function test_the_centred_line_wraps_before_its_sides_meet_the_search() {
+    const home = createTemporaryObject(homeComp, root, {
+      "width": 900,
+      "searchWidth": 360
+    });
+    waitForRendering(home);
+    const bar = harness.findAll(home, it => it.wrapAt !== undefined && it.searchWidth !== undefined)[0];
+    const plain = bar.wrapAt;
+    home.searchCentered = true;
+    verify(bar.wrapAt > plain, "centred wraps earlier than the plain line: " + bar.wrapAt + " vs " + plain);
+    verify(bar.wrapAt >= 360 + 2 * home.leadSize.width, "the wider side counts twice");
+  }
+
+  function test_an_entry_icon_is_a_preview_tiles_title_icon_and_a_cards_icon() {
+    const home = sectionedHome({
+      "ids": ["a1", "b1"]
+    });
+    root.entryKeys = Object.assign({}, root.entryKeys, {
+      "a1": {
+        "section": "a",
+        "icon": "palette"
+      },
+      "b1": {
+        "section": "b",
+        "icon": "build"
+      }
+    });
+    home.sections = home.sections.map(section => section.id !== "b" ? section : Object.assign({}, section, {
+        "look": "card"
+      }));
+    waitForRendering(home);
+    tryVerify(() => tiles(home).length === 2);
+    const preview = tiles(home).find(t => t.modelData === "a1");
+    const card = tiles(home).find(t => t.modelData === "b1");
+    compare(preview.titleIcon, "palette");
+    compare(preview.icon, "");
+    verify(!preview.card, "still the preview look");
+    compare(card.icon, "build");
+    compare(card.titleIcon, "");
+  }
+
+  function test_arrows_move_across_a_short_last_row_and_into_the_next_section() {
+    const home = arrowHome();
+    const list = listOf(home);
+    const index = list.currentIndex;
+    const walk = (from, key, to) => {
+      home.focusEntry(from);
+      compare(focusedId(home), from, "focus starts on " + from);
+      const y = list.contentY;
+      keyClick(key);
+      compare(focusedId(home), to, from + " " + key + " goes to " + to);
+      if (to === from)
+        compare(list.contentY, y, "an end leaves the scroll");
+    };
+    walk("a1", Qt.Key_Right, "a2");
+    walk("a3", Qt.Key_Right, "a4");
+    walk("a4", Qt.Key_Right, "b1");
+    walk("b1", Qt.Key_Left, "a4");
+    walk("a2", Qt.Key_Down, "a4");
+    walk("a3", Qt.Key_Down, "a4");
+    walk("a4", Qt.Key_Down, "b1");
+    walk("b2", Qt.Key_Up, "a4");
+    walk("a4", Qt.Key_Up, "a1");
+    walk("a1", Qt.Key_Down, "a4");
+    // The ends: no wrap, the keys stay put and the list does not move
+    walk("a1", Qt.Key_Left, "a1");
+    walk("a1", Qt.Key_Up, "a1");
+    walk("b2", Qt.Key_Right, "b2");
+    walk("b2", Qt.Key_Down, "b2");
+    compare(list.currentIndex, index);
+  }
+
+  function test_an_arrow_with_the_home_itself_holding_the_keys_focuses_the_first_tile() {
+    const home = arrowHome();
+    home.forceActiveFocus();
+    verify(home.activeFocus);
+    compare(focusedId(home), "");
+    keyClick(Qt.Key_Down);
+    compare(focusedId(home), "a1");
+    // From the search an arrow is left alone
+    harness.findAll(home, it => it.placeholderText === "Find")[0].input.forceActiveFocus();
+    keyClick(Qt.Key_Down);
+    compare(focusedId(home), "");
+  }
+
+  function test_a_typed_letter_lands_in_the_search_and_raises_one_edit() {
+    const home = arrowHome();
+    const edits = [];
+    home.searchEdited.connect(() => edits.push(home.searchText));
+    home.focusEntry("a2");
+    keyClick(Qt.Key_X);
+    compare(home.searchText, "x");
+    compare(edits, ["x"]);
+    const search = harness.findAll(home, it => it.placeholderText === "Find")[0];
+    verify(search.input.activeFocus, "the search has the keys");
+    compare(focusedId(home), "");
+    keyClick(Qt.Key_Y);
+    compare(home.searchText, "xy", "the field takes the next key itself");
+    compare(edits.length, 2);
+    compare(edits[1], "xy");
+  }
+
+  function test_control_escape_tab_and_backspace_are_not_forwarded_to_the_search() {
+    const home = arrowHome();
+    const edits = [];
+    home.searchEdited.connect(() => edits.push(home.searchText));
+    const search = harness.findAll(home, it => it.placeholderText === "Find")[0];
+    home.focusEntry("a2");
+    keyClick(Qt.Key_X, Qt.ControlModifier);
+    compare(home.searchText, "", "Ctrl+letter");
+    home.focusEntry("a2");
+    keyClick(Qt.Key_Escape);
+    keyClick(Qt.Key_Backspace);
+    compare(home.searchText, "");
+    compare(focusedId(home), "a2", "the tile keeps the keys");
+    keyClick(Qt.Key_Tab);
+    verify(!search.input.activeFocus, "Tab moves on, not into the search's text");
+    compare(home.searchText, "");
+    compare(edits.length, 0);
+  }
+
+  function test_escape_with_a_tile_focused_reaches_the_parent() {
+    const host = createTemporaryObject(escapeHostComp, root);
+    const home = createTemporaryObject(homeComp, host, {
+      "width": 700
+    });
+    waitForRendering(home);
+    home.focusEntry("w0");
+    compare(focusedId(home), "w0");
+    keyClick(Qt.Key_Escape);
+    compare(host.reached, true, "Escape reaches the parent");
   }
 }

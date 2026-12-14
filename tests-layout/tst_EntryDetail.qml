@@ -288,4 +288,43 @@ TestCase {
     });
     tryVerify(() => Math.abs(toolsGap(card)) <= 1, 1000, `gap ${toolsGap(card)}`);
   }
+
+  Component {
+    id: tallComp
+
+    EntryDetail {
+      width: 800
+      height: 600
+      title: "First"
+
+      Item {
+        Layout.fillWidth: true
+        implicitHeight: 2000
+      }
+
+      Item {
+        objectName: "lastChild"
+        Layout.fillWidth: true
+        implicitHeight: 20
+      }
+    }
+  }
+
+  function test_scroll_to_brings_a_descendant_into_view() {
+    harness.configure({});
+    const detail = createTemporaryObject(tallComp, root);
+    detail.open(null);
+    tryCompare(detail, "shown", true);
+    waitForRendering(detail);
+    const last = find(detail, it => it.objectName === "lastChild");
+    const flick = find(detail, it => it instanceof Flickable && it.contentHeight > 1000);
+    verify(last && flick);
+    compare(flick.contentY, 0);
+    detail.scrollTo(last, false);
+    tryVerify(() => flick.contentY > 1000, 2000, "the body scrolled to the last child");
+    tryVerify(() => {
+      const at = last.mapToItem(flick, 0, 0).y;
+      return at >= 0 && at < flick.height;
+    }, 2000, "the last child is in view");
+  }
 }

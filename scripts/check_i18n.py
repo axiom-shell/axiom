@@ -5,7 +5,7 @@ Keys come from:
   - every string literal passed to I18n.tr("...") in the QML, and
   - the config schema's titles, descriptions, card titles, empty labels,
     disabled notes, string enum values, `x-categories` names and card titles
-    and `x-libraryGroups` names (the settings UI and the editors' libraries
+    and `x-categoryHeadings` and `x-libraryGroups` names (the settings UI and the editors' libraries
     translate those themselves, so they need no code).
 
   scripts/check_i18n.py                 missing / unused entries per language,
@@ -109,8 +109,9 @@ def schema_strings(node, out, inherited=None):
             out.add(node["x-ref"]["usedBy"])
         if isinstance(node.get("x-categories"), list):
             out.update(c["name"] for c in node["x-categories"] if isinstance(c, dict) and isinstance(c.get("name"), str))
-        if isinstance(node.get("x-libraryGroups"), list):
-            out.update(g for g in node["x-libraryGroups"] if isinstance(g, str))
+        for key in ("x-categoryHeadings", "x-libraryGroups"):
+            if isinstance(node.get(key), list):
+                out.update(g for g in node[key] if isinstance(g, str))
         if isinstance(node.get("x-hookup"), list):
             out.update(t["where"] for t in node["x-hookup"] if isinstance(t, dict) and isinstance(t.get("where"), str))
         for key in ("x-enumLabels", "x-enumGroups", "x-tileHint"):
@@ -176,7 +177,7 @@ def collect_keys():
                         keys.setdefault(unescape(literal), f"{rel}:{line_no}")
     schema = set()
     root = json.loads(SCHEMA.read_text())
-    schema_strings({"x-categories": root.get("x-categories", []), "x-libraryGroups": root.get("x-libraryGroups", [])}, schema)
+    schema_strings({key: root.get(key, []) for key in ("x-categories", "x-categoryHeadings", "x-libraryGroups")}, schema)
     schema_strings(root["properties"], schema)
     schema_strings(root["definitions"], schema)
     for s in schema:

@@ -25,8 +25,8 @@ import qs.components.methods
 // `visible`, so `wanted: visible` would build it only once on screen and drop
 // it whenever the page slides away. `rise: false` fades only: the settings
 // cards and SchemaPropertiesForm fields set it, since a category switch
-// slides the whole page in and two motions made it jitter (the sidebar and
-// page entrances keep the rise); the slide's Translate and its animation are
+// slides the whole page in and two motions made it jitter (page
+// entrances keep the rise); the slide's Translate and its animation are
 // made only for a loader that rises, so a fade-only loader costs ~25 % less
 // to build. Something drawn outside the loader that enters with its item
 // reads `opacity` and `riseOffset`. Anything can be loaded, a Popup included:
@@ -50,9 +50,6 @@ Loader {
   // Off: it only fades in, without sliding up (the settings cards and their
   // fields, which sit on a page that slides in itself)
   property bool rise: true
-  // Its build goes ahead of every other queued one (the settings sidebar,
-  // which otherwise arrives after all the cards)
-  property bool buildFirst: false
 
   // Streamed with `always` and still filling in (until the queue drains):
   // the loaders inside it stream too, so a settings card switched to fills
@@ -177,7 +174,7 @@ Loader {
     if (root.stream && (root.always || root._pageStreaming())) {
       root._streamed = true;
       root.streamsInside = root.always;
-      BuildQueueManager.request(root, () => root._granted = true, root.label, root.buildFirst);
+      BuildQueueManager.request(root, () => root._granted = true, root.label);
     } else {
       root._granted = true;
     }

@@ -273,4 +273,27 @@ TestCase {
     tryVerify(() => slot.mapToItem(tile, 0, 0).y === 12 + Widget.smallPadding / 2, 1000, "the slot's place at inset 12");
     verify(slot.mapToItem(tile, 0, slot.height).y <= label.mapToItem(tile, 0, 0).y);
   }
+
+  function test_title_icon_draws_before_the_title_on_the_preview_look_only() {
+    const tile = createTemporaryObject(tileComp, root, {
+      "titleIcon": "palette"
+    });
+    waitForRendering(tile);
+    const icons = it => findAll(it, it => it.text === "palette" && it.visible);
+    compare(icons(tile).length, 1, "the preview look draws it");
+    const icon = icons(tile)[0];
+    const label = findAll(tile, it => it.text === "Name" && it.visible)[0];
+    verify(icon.mapToItem(tile, 0, 0).x + icon.width <= label.mapToItem(tile, 0, 0).x + (label.width - label.implicitWidth) / 2 + 1, "before the title's text");
+    verify(Math.abs((icon.mapToItem(tile, 0, 0).x + label.mapToItem(tile, 0, 0).x + (label.width + label.implicitWidth) / 2) / 2 - tile.width / 2) <= 2, "the icon and title centred together");
+    tile.titleIcon = "";
+    compare(icons(tile).length, 0, "none while empty");
+    const bare = createTemporaryObject(tileComp, root);
+    compare(findAll(bare, it => it.visible && it.isSymbol === true).length, 0, "no icon without one");
+    const card = createTemporaryObject(tileComp, root, {
+      "icon": "star",
+      "description": "Text",
+      "titleIcon": "palette"
+    });
+    compare(findAll(card, it => it.text === "palette" && it.visible).length, 0, "a card draws its icon, not titleIcon");
+  }
 }

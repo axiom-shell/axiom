@@ -156,4 +156,48 @@ TestCase {
     verify(sink, "the inside sink");
     compare(sink.cursorShape, Qt.ArrowCursor);
   }
+
+  Component {
+    id: holderComp
+
+    FocusScope {
+      id: scope
+
+      property alias frame: frame
+      property alias before: before
+      property alias holder: holder
+
+      width: 600
+      height: 400
+
+      Item {
+        id: before
+        focus: true
+      }
+
+      ExpandFrame {
+        id: frame
+        anchors.fill: parent
+        focusHolder: holder
+
+        Item {
+          id: holder
+          anchors.fill: parent
+          focus: false
+        }
+      }
+    }
+  }
+
+  function test_focus_holder_takes_the_keys_on_open_and_collapse_returns_them() {
+    harness.configure({});
+    const scope = createTemporaryObject(holderComp, root);
+    scope.forceActiveFocus();
+    verify(scope.before.activeFocus, "focus starts on the item before");
+    scope.frame.open(null);
+    tryVerify(() => scope.holder.activeFocus, 1000, "the holder has the keys after the tick");
+    tryCompare(scope.frame, "shown", true);
+    scope.frame.collapse();
+    verify(scope.before.activeFocus, "the item before has them back");
+  }
 }

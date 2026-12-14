@@ -13,7 +13,7 @@ New translation keys are added by the pre-commit hook.
 
 ## The annotations
 - `x-card: {file, title, wide, folds, perField}` on a section: loads `views/Settings/<file>Card.qml` (the `Card` suffix is added) as the section's first card.
-  - `title` is required and is what the card and the sidebar show; the card's own QML sets none.
+  - `title` is required and is what the card and the detail's jump strip show; the card's own QML sets none.
   - `wide: true` spans every column, for a list or a form that needs the room.
   - `folds: true` makes it fold like the generated cards and gives it `foldKey` (`<Section>:<file>`).
   - `perField: true` instead makes each direct field its own card (`ThemeIntegrations`).

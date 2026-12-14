@@ -946,6 +946,16 @@ def main():
             if group not in library_groups:
                 errors.append(f"{definition} {name}: x-libraryGroup {group!r} isn't one of the schema's x-libraryGroups")
 
+    # Every settings category's `heading` is one of the root's `x-categoryHeadings`
+    # (the Settings home groups its tiles by them) and its `sample` has its file
+    headings = schema.get("x-categoryHeadings", [])
+    for category in schema.get("x-categories", []):
+        if category.get("heading") not in headings:
+            errors.append(f"x-categories {category.get('name')}: heading {category.get('heading')!r} isn't one of the schema's x-categoryHeadings")
+        sample = category.get("sample")
+        if sample and not (ROOT / f"qml/components/views/Settings/{sample}Sample.qml").exists():
+            errors.append(f"x-categories {category.get('name')}: sample {sample!r} has no qml/components/views/Settings/{sample}Sample.qml")
+
     # A module with a text field (in its file or a content part it uses) must
     # say whether the desktop hands it the keyboard: `x-keyboard`
     part_files = {f.stem: f for f in (ROOT / POPOUT_DIR / "parts").rglob("*.qml")}

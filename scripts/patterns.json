@@ -309,6 +309,8 @@
       "qml/components/views/",
       "qml/components/views/base/BaseView.qml",
       "qml/components/views/Settings/Settings.qml",
+      "qml/components/views/Settings/SettingsDetail.qml",
+      "qml/components/views/Settings/SettingsHome.qml",
       "qml/services/apps/CalendarPageState.qml",
       "qml/services/compositor/KeybindsPageState.qml",
       "qml/services/ui/EntryPageState.qml"

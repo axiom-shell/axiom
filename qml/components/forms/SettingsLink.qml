@@ -12,7 +12,9 @@ import qs.components.reusable
 // its edge menu or page, selected in the layouts editor; see
 // OverlayManager.openedBy), or anything else (`run`, a function, named by
 // `text` with `icon`: a form field's action, SchemaPropertiesForm's
-// fieldAction). Named from what it leads to unless `text` is set. Followed as a link, so the navigator offers the way back.
+// fieldAction). A page link ends in ↗ (it leaves this page), the others in →.
+// Named from what it leads to unless `text` is set. Followed as a link, so
+// the navigator offers the way back.
 // Hidden when the setting has no card (hidden by the compositor, say), the
 // page isn't in the overlay or the widget opens nothing (`available`).
 Item {
@@ -32,6 +34,8 @@ Item {
 
   readonly property var target: root.setting !== "" ? SettingsManager.locate(root.setting) : null
   readonly property var opens: root.widget !== null ? OverlayManager.openedBy(root.widget) : null
+  // What it leads to, the first of: "run", "setting", "widget", "page", else ""
+  readonly property string _kind: root.run ? "run" : root.target ? "setting" : root.opens ? "widget" : root.page !== "" ? "page" : ""
   readonly property string label: {
     if (root.text !== "")
       return root.text;
@@ -45,13 +49,13 @@ Item {
   signal followed
 
   function follow() {
-    if (root.run)
+    if (root._kind === "run")
       root.run();
-    else if (root.target)
+    else if (root._kind === "setting")
       SettingsManager.openSetting(root.setting, true);
-    else if (root.opens)
+    else if (root._kind === "widget")
       OverlayManager.editOpenedBy(root.widget);
-    else if (root.page !== "")
+    else if (root._kind === "page")
       OverlayManager.followPageLink(root.page);
     root.followed();
   }
@@ -87,7 +91,7 @@ Item {
     }
 
     StyledIcon {
-      text: "arrow_forward"
+      text: root._kind === "page" ? "arrow_outward" : "arrow_forward"
       size: "xs"
       tone: "accent"
     }

@@ -48,8 +48,6 @@ BaseView {
   readonly property bool narrowed: root.query !== "" || KeybindManager.page.filtering || root.lookupId !== ""
 
   readonly property int shownCount: root.sections.reduce((sum, section) => sum + section.binds.length, 0)
-  // The same before the search and chips narrow it
-  readonly property int totalCount: KeybindManager.keybindings.reduce((sum, section) => sum + section.binds.length, 0)
 
   // Masonry: each section goes to the shortest column, by row count
   readonly property var columns: KeybindFilter.columns(root.sections, root.columnCount)
@@ -199,7 +197,7 @@ BaseView {
         searchable: true
         searchPlaceholder: root.editing ? I18n.tr("Search binds by key, action or label") : I18n.tr("Search keybinds")
         count: root.editing ? KeybindManager.page.visibleIndices.length : root.shownCount
-        total: root.editing ? -1 : root.totalCount
+        total: root.editing ? -1 : KeybindManager.bindCount
         onSearchEdited: {
           if (root.editing)
             KeybindManager.page.editQuery = bar.searchText;

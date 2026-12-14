@@ -9,4 +9,8 @@ QtObject {
   function unsupportedNote(capability) {
     return "Not supported here";
   }
+
+  function unsupportedHint(capability) {
+    return "";
+  }
 }

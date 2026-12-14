@@ -150,20 +150,8 @@ Item {
     }
 
     // Its palette
-    Row {
-      spacing: Widget.spacing / 2
-
-      Repeater {
-        model: root.preview.colors ?? []
-
-        delegate: Rectangle {
-          required property string modelData
-          width: Widget.px(10)
-          height: Widget.px(10)
-          radius: width / 2
-          color: modelData
-        }
-      }
+    PaletteDots {
+      colors: root.preview.colors ?? []
     }
   }
 }

@@ -5,7 +5,69 @@ import QtQuick
 // settings card (SettingsGroupCard, SettingsField) reads. Fold state is kept
 // (setFoldOpen stores it, so a fold row flips through it like the real one);
 // nothing is ever changed or collapsed, and the schema and config are empty.
+// The Settings page's state is a test's to set: `categories`, `categoryHeadings`, `tools`,
+// `dirty` and `query`; `page` selects a shown category as the real one does,
+// the search leaves with the detail, and what the page asks of the manager is
+// in `calls` ([name, ...args]).
 QtObject {
+  id: root
+
+  readonly property EntryPageState page: EntryPageState {
+    id: pageState
+    detailId: root.category
+    selectEntry: id => {
+      if (root.categories.some(c => c.name === id))
+        root.category = id;
+    }
+  }
+  property Connections _pageWatch: Connections {
+    target: pageState
+    function onDetailShownChanged() {
+      if (!pageState.detailShown)
+        root.clearSearch();
+    }
+  }
+
+  property string category: ""
+  property string query: ""
+  property var categories: []
+  property var categoryHeadings: []
+  property var tools: []
+  property bool dirty: false
+  property var localConfig: ({})
+  property var pendingJump: null
+  property var calls: []
+  signal jumpRequested(string key, bool unfolded)
+
+  function clearSearch() {
+    query = "";
+  }
+
+  function jumpTo(key, row, setting) {
+    calls = calls.concat([["jumpTo", key]]);
+  }
+
+  function jumpDone() {
+    pendingJump = null;
+  }
+
+  function ensureLoaded() {
+  }
+
+  function setValue(path, value) {
+  }
+
+  function setDraftValue(path, value) {
+  }
+
+  function saveChanges() {
+    calls = calls.concat([["saveChanges"]]);
+  }
+
+  function resetChanges() {
+    calls = calls.concat([["resetChanges"]]);
+  }
+
   property var collapsed: ({})
   // Dotted path -> schema / value / { title, category } a link leads to
   // (empty: nothing found), for tests of the rows that read them

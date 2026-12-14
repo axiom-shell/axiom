@@ -38,6 +38,8 @@ QtObject {
   // The family Appearance.theme belongs to, or null; a shared light's is
   // the family it was switched to from
   readonly property var currentFamily: ThemeFamilies.current(themeFamilies, Appearance.theme, root._look.lightFrom ?? "")
+  // The current theme as shown: its family's label, else its key
+  readonly property string activeThemeLabel: root.currentFamily?.label ?? root.activeTheme
   readonly property bool isGenerating: _generating !== ""
   // The theme list's groups ("builtin", "imported", "generated") folded shut
   readonly property var foldedGroups: root._look.foldedGroups ?? []

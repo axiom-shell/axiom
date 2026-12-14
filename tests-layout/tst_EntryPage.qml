@@ -784,4 +784,92 @@ TestCase {
     verify(optionAt >= 0 && searchAt >= 0, "both are in the chain: " + optionAt + ", " + searchAt);
     verify(optionAt < searchAt, "the option " + optionAt + " before the search " + searchAt);
   }
+
+  // The page in a host whose `visible` the test sets (an overlay's idle or current page, or a page window)
+  function makeIn(host, state, tabs) {
+    const page = createTemporaryObject(pageComp, host, {
+      "page": state,
+      "tabs": tabs ?? [tab("mine", "", state, homeComp, tabDetailComp)]
+    });
+    root.made.push(page);
+    return page;
+  }
+
+  function hostComp() {
+    return Qt.createQmlObject("import QtQuick; Item { width: 700; height: 500 }", root);
+  }
+
+  function holdsKeys(item) {
+    for (let it = root.Window.window.activeFocusItem; it; it = it.parent)
+      if (it === item)
+        return true;
+    return false;
+  }
+
+  function test_the_home_takes_the_keys_when_the_page_is_shown_after_it_is_built() {
+    const host = hostComp();
+    host.visible = false;
+    const page = makeIn(host, createTemporaryObject(stateComp, root));
+    tryVerify(() => page.home !== null);
+    wait(50);
+    verify(!holdsKeys(page.home), "a hidden page takes nothing");
+    host.visible = true;
+    tryVerify(() => holdsKeys(page.home), 1000, "the home has the keys once shown");
+    host.destroy();
+  }
+
+  function test_the_home_built_while_the_page_is_shown_takes_the_keys() {
+    const host = hostComp();
+    const page = makeIn(host, createTemporaryObject(stateComp, root));
+    tryVerify(() => page.home !== null);
+    tryVerify(() => holdsKeys(page.home), 1000, "the home built under a shown page has the keys");
+    host.destroy();
+  }
+
+  function test_a_shown_page_with_a_detail_open_leaves_the_detail_its_keys() {
+    const host = hostComp();
+    const state = createTemporaryObject(stateComp, root);
+    state.openDetail("a", null);
+    const page = makeIn(host, state);
+    tryVerify(() => page.detail !== null);
+    tryCompare(page.detail, "shown", true);
+    host.visible = false;
+    host.visible = true;
+    wait(50);
+    compare(page.home, null);
+    verify(holdsKeys(page.detail), "the detail keeps the keys");
+    host.destroy();
+  }
+
+  function test_the_bar_keeps_the_keys_after_an_arrow_picks_a_tab_whose_home_is_built() {
+    const host = hostComp();
+    const states = {
+      "page": createTemporaryObject(stateComp, root),
+      "a1": createTemporaryObject(stateComp, root),
+      "a2": createTemporaryObject(stateComp, root)
+    };
+    const page = makeIn(host, states.page, [
+      {
+        "id": "a",
+        "label": "Group A",
+        "options": [tab("1", "A1", states.a1, homeComp, tabDetailComp), tab("2", "A2", states.a2, homeA2Comp, tabDetailComp)]
+      },
+      {
+        "id": "b",
+        "label": "Group B",
+        "options": [tab("1", "B1", states.a1, homeB1Comp, tabDetailComp), tab("2", "B2", null)]
+      }
+    ]);
+    const bar = tabBarOf(page);
+    tryVerify(() => bar.visible);
+    optionNamed(bar, "A1").forceActiveFocus();
+    keyClick(Qt.Key_Right);
+    tryCompare(states.page, "homeTab", "a/2");
+    tryVerify(() => optionNamed(bar, "A2").activeFocus, 1000, "A2 has the keys");
+    tryVerify(() => page.home?.objectName === "homeA2", 1000);
+    wait(100);
+    verify(optionNamed(bar, "A2").activeFocus, "the bar keeps the keys after the new home is built");
+    verify(!holdsKeys(page.home));
+    host.destroy();
+  }
 }

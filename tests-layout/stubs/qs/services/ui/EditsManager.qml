@@ -6,6 +6,7 @@ import qs.config
 // field tells it about typing and ScrollMemory asks where a list was left;
 // here that does nothing (every list starts at the top); a case sets
 // `typingField`/`typingWindow` to stand for typed text, which commitTyping() commits.
+// A home section's fold is kept in `closedSections`.
 QtObject {
   // The editor libraries' A-Z / By category choice
   property bool libraryGrouped: true
@@ -38,6 +39,22 @@ QtObject {
 
   function setPreviewsFolded(value) {
     previewsFolded = value;
+  }
+
+  // The home sections' fold, kept by id (open until closed)
+  property var closedSections: ({})
+
+  function layoutSectionOpen(id) {
+    return closedSections[id] !== true;
+  }
+
+  function setLayoutSectionOpen(id, open) {
+    const next = Object.assign({}, closedSections);
+    if (open)
+      delete next[id];
+    else
+      next[id] = true;
+    closedSections = next;
   }
 
   function scrollOf(key) {

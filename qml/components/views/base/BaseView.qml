@@ -17,8 +17,7 @@ Item {
 
   // In a window of its own (a page window's grid): it fills the window's
   // height, and its main area grows wider than in the overlay: editorWidth's
-  // cap rises from 2.8 to 3.4 card units, and Settings' content takes the
-  // room beside its sidebar (windowedWidth), up to 3 units
+  // cap rises from 2.8 to 3.4 card units
   readonly property bool windowed: root.grid?.windowed ?? false
   // Hand-built pages are two cards tall (in a window, its height); one
   // that's a single card is this wide, and an editor's side panel (the

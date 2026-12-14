@@ -18,7 +18,8 @@ import qs.components.reusable
 // reparented: it takes the home loader's entrance (`opacity`, `riseOffset`),
 // so it holds still across a switch of tab. A coming-soon tab shows the bar and a ComingSoon, nothing else.
 // `page` holds the tab shown (`homeTab`, `lastTabs`); each leaf's own `page`
-// holds its home's and detail's state.
+// holds its home's and detail's state. While the page is on screen (its own
+// `visible`) its home takes the keys, so typing and arrows reach it.
 Item {
   id: root
 
@@ -69,6 +70,16 @@ Item {
 
   Component.onCompleted: root._resolveTab()
   onTabsChanged: root._resolveTab()
+  // On screen (the overlay open, the page current): the home takes the keys, so typing and arrows work at once
+  onVisibleChanged: Qt.callLater(root._takeKeys)
+
+  // The home takes the keys, a tick after the host's own focus on opening and
+  // before the bar's own (an arrow on the bar queues that after it selects the
+  // tab), unless a detail shows or Back is under way
+  function _takeKeys() {
+    if (root.visible && root.home && !(root._tabPage?.detailShown ?? false) && !root._shrinking)
+      homeLoader.focusItem();
+  }
 
   // The leaf `page.homeTab` names (a group's id: the option it showed last,
   // else its first; unknown or "": the first leaf). A new leaf first gets
@@ -224,6 +235,8 @@ Item {
     onItemChanged: {
       if (root._shrinking)
         Qt.callLater(root._collapse);
+      else
+        Qt.callLater(root._takeKeys);
     }
   }
 

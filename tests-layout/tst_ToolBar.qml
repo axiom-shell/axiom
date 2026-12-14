@@ -100,4 +100,63 @@ TestCase {
     bar.countWithFilters = false;
     tryVerify(() => count.mapToItem(bar, 0, 0).y < chipAt.y);
   }
+
+  function test_search_input_takes_the_keys_and_types_into_the_search() {
+    const bar = createTemporaryObject(barComp, root, {
+      "searchable": true
+    });
+    waitForRendering(bar);
+    verify(!bar.searchInput.activeFocus);
+    bar.searchInput.forceActiveFocus();
+    verify(bar.searchInput.activeFocus, "the search field has the keys");
+    keyClick(Qt.Key_A);
+    compare(bar.searchText, "a");
+  }
+
+  function test_search_centred_data() {
+    return [
+      {
+        "tag": "empty tail",
+        "leading": 0,
+        "trailing": 0
+      },
+      {
+        "tag": "a 100 px trailing control (Save and Discard)",
+        "leading": 0,
+        "trailing": 100
+      },
+      {
+        "tag": "leading wider than the tail",
+        "leading": 200,
+        "trailing": 50
+      }
+    ];
+  }
+
+  function test_search_centred(data) {
+    const bar = createTemporaryObject(barComp, root, {
+      "width": 800,
+      "searchable": true,
+      "searchPlaceholder": "Find",
+      "searchWidth": 200,
+      "searchCentered": true
+    });
+    const item = (width, name) => Qt.createQmlObject("import QtQuick; Rectangle { objectName: '" + name + "'; implicitWidth: " + width + "; implicitHeight: 20 }", bar);
+    if (data.leading > 0)
+      bar.leading.push(item(data.leading, "leadItem"));
+    if (data.trailing > 0)
+      bar.trailing.push(item(data.trailing, "tailItem"));
+    waitForRendering(bar);
+    const search = harness.findAll(bar, it => it.placeholderText === "Find")[0];
+    const centre = () => search.mapToItem(bar, 0, 0).x + search.width / 2;
+    verify(Math.abs(centre() - bar.width / 2) <= 1, "centred on the line: " + centre());
+    const x = search.mapToItem(bar, 0, 0).x;
+    bar.trailing.push(item(100, "moreTail"));
+    waitForRendering(bar);
+    compare(search.mapToItem(bar, 0, 0).x, x, "a trailing control moves it by 0");
+    const tail = harness.findAll(bar, it => it.objectName === "moreTail")[0];
+    verify(Math.abs(tail.mapToItem(bar, 0, 0).x + tail.width - bar.width) <= 1, "the tail still ends the row");
+    bar.searchCentered = false;
+    tryVerify(() => search.mapToItem(bar, 0, 0).x > x + 20, 1000, "uncentred, it goes to the tail");
+  }
 }

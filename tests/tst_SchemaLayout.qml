@@ -316,8 +316,8 @@ TestCase {
     }).popout), ["popout"]);
   }
 
-  // A `$ref` property's fields are rows once the schema is resolved (the
-  // settings page's Changed from default and /config list Bars.style.*)
+  // A `$ref` property's fields are rows once the schema is resolved (/config
+  // lists Bars.style.*)
   function test_rows_of_a_resolved_ref() {
     const refSchema = {
       "definitions": {
@@ -1529,10 +1529,13 @@ TestCase {
       "default": ""
     };
     const categories = SchemaLayout.categories({
+      "x-categoryHeadings": ["Top", "Rest"],
       "x-categories": [
         {
           "name": "B",
-          "icon": "star"
+          "icon": "star",
+          "heading": "Top",
+          "sample": "Bee"
         },
         {
           "name": "Empty"
@@ -1575,6 +1578,12 @@ TestCase {
     });
     compare(categories.map(c => c.name), ["B", "Tools", "A", "Three"]);
     compare(categories[0].icon, "star");
+    verify(!("summary" in categories[0]), "no summary");
+    compare(categories[0].heading, "Top");
+    compare(categories[0].sample, "Bee");
+    compare(categories[1].sample, "");
+    // A category the root leaves out comes under the last heading
+    compare(categories[2].heading, "Rest");
     compare(categories[0].sections, ["Two"]);
     compare(categories[0].links, ["Themes"]);
     compare(categories[1].cards, [
@@ -1642,6 +1651,173 @@ TestCase {
     compare(SchemaLayout.categories(schema).map(c => c.name), ["Dev"]);
   }
 
+  // A marking translator, as I18n.tr fills `{n}` from its arguments
+  function mark(text, ...args) {
+    return "«" + text.replace(/\{(\d+)\}/g, (m, i) => args[i]) + "»";
+  }
+
+  function test_option_labels_data() {
+    return [
+      {
+        "tag": "enum as words",
+        "schema": {
+          "enum": ["top", "accentText"]
+        },
+        "labels": {
+          "top": "«Top»",
+          "accentText": "«Accent text»"
+        }
+      },
+      {
+        "tag": "x-enumLabels over the words",
+        "schema": {
+          "enum": ["a", "b"],
+          "x-enumLabels": {
+            "a": "Alpha"
+          }
+        },
+        "labels": {
+          "a": "«Alpha»",
+          "b": "«B»"
+        }
+      },
+      {
+        "tag": "items.enum",
+        "schema": {
+          "type": "array",
+          "items": {
+            "enum": ["x"],
+            "x-enumLabels": {
+              "x": "Ex"
+            }
+          }
+        },
+        "labels": {
+          "x": "«Ex»"
+        }
+      },
+      {
+        "tag": "x-emptyLabel names the empty value",
+        "schema": {
+          "enum": ["a"],
+          "x-emptyLabel": "Auto"
+        },
+        "labels": {
+          "a": "«A»",
+          "": "«Auto»"
+        }
+      },
+      {
+        "tag": "no options",
+        "schema": {
+          "type": "string"
+        },
+        "labels": {}
+      }
+    ];
+  }
+
+  function test_option_labels(data) {
+    compare(SchemaLayout.optionLabels(data.schema, test.mark), data.labels);
+  }
+
+  function test_value_text_data() {
+    const enumSchema = {
+      "enum": ["a", "b"]
+    };
+    return [
+      {
+        "tag": "true",
+        "schema": {},
+        "value": true,
+        "text": "«On»"
+      },
+      {
+        "tag": "false",
+        "schema": {},
+        "value": false,
+        "text": "«Off»"
+      },
+      {
+        "tag": "number",
+        "schema": {},
+        "value": 7,
+        "text": "7"
+      },
+      {
+        "tag": "number with a unit",
+        "schema": {
+          "x-unit": "px"
+        },
+        "value": 680,
+        "text": "«680 «px»»"
+      },
+      {
+        "tag": "a duration shown in its unit",
+        "schema": {
+          "x-unit": "s"
+        },
+        "value": 5000,
+        "text": "«5 «s»»"
+      },
+      {
+        "tag": "enum label",
+        "schema": enumSchema,
+        "labels": {
+          "a": "Alpha"
+        },
+        "value": "a",
+        "text": "Alpha"
+      },
+      {
+        "tag": "enum without a label",
+        "schema": enumSchema,
+        "labels": {},
+        "value": "b",
+        "text": "«b»"
+      },
+      {
+        "tag": "empty",
+        "schema": {},
+        "value": "",
+        "text": "«Empty»"
+      },
+      {
+        "tag": "free string",
+        "schema": {},
+        "value": "monospace",
+        "text": "monospace"
+      },
+      {
+        "tag": "string array",
+        "schema": {},
+        "labels": {
+          "x": "Ex"
+        },
+        "value": ["x", "y"],
+        "text": "Ex, y"
+      },
+      {
+        "tag": "empty array",
+        "schema": {},
+        "value": [],
+        "text": "«None»"
+      },
+      {
+        "tag": "object",
+        "schema": {},
+        "value": {
+          "a": 1
+        },
+        "text": ""
+      }
+    ];
+  }
+
+  function test_value_text(data) {
+    compare(SchemaLayout.valueText(data.schema, data.value, data.labels ?? {}, test.mark), data.text);
+  }
+
   function test_real_schema_categories() {
     const categories = SchemaLayout.categories(schema);
     verify(categories.length > 3);
@@ -1656,6 +1832,9 @@ TestCase {
       for (const key of category.sections)
         verify(SchemaLayout.groups(schema, key).length > 0, key);
     }
+    // Each category's heading is one of the root's, which the home groups by
+    for (const category of categories)
+      verify(schema["x-categoryHeadings"].includes(category.heading), "heading declared: " + category.name);
     // The bars themselves are the bar editor's; their shared style is here
     verify(!SchemaLayout.groups(schema, "Bars").some(group => group.rows.some(row => row.path[1] === "items")), "Bars.items is edited by the bar editor");
   }
@@ -1890,6 +2069,9 @@ TestCase {
           visit(node[key], `${where}.${key}`);
     };
     visit(schema, "");
+    for (const link of schema["x-tools"] ?? [])
+      if (!pageOk(link))
+        bad.push(`x-tools ${link}`);
     compare(bad, []);
   }
 

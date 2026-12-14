@@ -2,7 +2,7 @@ import QtQuick
 import QtTest
 import qs.config
 import qs.components.methods
-import qs.components.views.Layouts
+import qs.components.views.base
 
 // LayoutSchematic: a layout's modules, the screen outline and the edge strip
 // at the places the detail canvas's calls give, at the tile's size.

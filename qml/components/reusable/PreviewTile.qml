@@ -20,13 +20,16 @@ import qs.components.methods
 // to a host that moves between tiles itself (ChoiceTiles, which sets `ringed`
 // on the tile its keys are on; `pressed` shows it pressed for a host's own press area over it). `marked` puts an UnsavedDot after the title
 // (unsaved edits); `dimmed` greys the content like a disabled tile does and
-// still takes clicks (an entry that does nothing yet).
+// still takes clicks (an entry that does nothing yet). `titleIcon` is the
+// preview look's icon before its title (a card draws `icon` there).
 Surface {
   id: root
 
   // -- Public API --
   property string title: ""
   property string icon: ""
+  // The preview look's icon before the title ("" none)
+  property string titleIcon: ""
   property string description: ""
   property string tag: ""
   // The preview look's muted line under the title, and how many lines it
@@ -281,6 +284,7 @@ Surface {
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.bottom: parent.bottom
+      anchors.leftMargin: titleMark.visible ? titleMark.width + Widget.spacing / 2 : 0
       anchors.bottomMargin: root.captionRoom
       height: Widget.height - Widget.smallPadding
       textFormat: Text.PlainText
@@ -290,6 +294,15 @@ Surface {
       overflow: "line"
       text: root.title
       textColor: root.selected ? Style.inkAccentContainer.text : Style.inkSurface.text
+    }
+
+    // Before the title's text, the pair centred in the tile
+    StyledIcon {
+      id: titleMark
+      anchors.verticalCenter: previewTitle.verticalCenter
+      x: previewTitle.x - width - Widget.spacing / 2 + (previewTitle.width - Math.min(previewTitle.width, previewTitle.implicitWidth)) / 2
+      visible: root.titleIcon !== ""
+      text: root.titleIcon
     }
 
     // After the centred title's text, never past the tile

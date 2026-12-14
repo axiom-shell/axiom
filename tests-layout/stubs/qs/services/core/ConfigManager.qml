@@ -22,6 +22,8 @@ QtObject {
       }
     })
   property string configDir: ""
+  // The schema SettingsContent lists (a test sets it)
+  property var configSchema: ({})
 
   // A save the backend refused (each ConfigDraft listens)
   signal saveRefused(var refused)

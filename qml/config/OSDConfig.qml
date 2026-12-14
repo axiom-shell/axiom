@@ -179,6 +179,16 @@ QtObject {
         }));
   }))
 
+  // Where `osd` sits along its edge, 0-1
+  function position(osd) {
+    return osd.position / 100;
+  }
+
+  // How far `osd` is held off its edge, 0-0.5
+  function distance(osd) {
+    return osd.distance / 100;
+  }
+
   // The name on its tab: its own, else its bars' (in its `barOrder`, as
   // the host shows them), else what it shows as
   // icons (so the default isn't named by all of them), else with its

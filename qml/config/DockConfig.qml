@@ -31,6 +31,16 @@ QtObject {
     return dock.visibility === "always" && dock.reserveSpace && !(dock.detached && dock.distance > 0);
   }
 
+  // Where `dock` sits along its edge, 0-1
+  function position(dock) {
+    return dock.position / 100;
+  }
+
+  // How far `dock` is held off its edge, 0-0.5
+  function distance(dock) {
+    return dock.distance / 100;
+  }
+
   // The dock's box colours. Auto ('') is the theme's surface and the
   // frame's outline (D-56), read before Style.resolve (which turns '' into
   // transparent)

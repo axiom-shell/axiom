@@ -137,7 +137,7 @@ ColumnLayout {
     property string heading: ""
     property var keys: []
     // A fold, shut until opened (kept with the page's folds), and open in
-    // search results and the changed list
+    // search results
     property bool folds: false
     readonly property string foldKey: root.row ? root.row.path.join(".") + ":" + piece.title : ""
     readonly property bool open: !piece.folds || root.form?.listing === true || SettingsManager.isFoldOpen(piece.foldKey)
@@ -253,7 +253,7 @@ ColumnLayout {
     }).size, Appearance.baseFontSize, thickness, BarsConfig.referenceThickness, root.values.textScale);
   }
 
-  // A jump to a setting in a shut fold (a link, Changed from default)
+  // A jump to a setting in a shut fold (a link)
   // opens it first
   function _openFoldFor(jump) {
     if (!root.row || !jump?.setting)

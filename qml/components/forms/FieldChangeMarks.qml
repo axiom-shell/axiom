@@ -26,21 +26,7 @@ Item {
   readonly property bool atDefault: root.defaultValue === undefined || JSON.stringify(root.current) === JSON.stringify(root.defaultValue)
   // The default as the field shows it, for the reset button's tooltip
   // ("" for one with no short form, an object)
-  readonly property string defaultText: {
-    const value = root.defaultValue;
-    if (typeof value === "boolean")
-      return value ? I18n.tr("On") : I18n.tr("Off");
-    if (typeof value === "number") {
-      const unit = root.schema?.["x-unit"] ?? "";
-      const shown = Math.round(value / SchemaLayout.unitScale(unit));
-      return unit === "" ? String(shown) : I18n.tr("{0} {1}", shown, I18n.tr(unit));
-    }
-    if (typeof value === "string")
-      return root.optionLabels?.[value] ?? (value === "" ? I18n.tr("Empty") : root.schema?.enum ? I18n.tr(value) : value);
-    if (Array.isArray(value) && value.every(v => typeof v === "string"))
-      return value.length === 0 ? I18n.tr("None") : value.map(v => root.optionLabels?.[v] ?? v).join(", ");
-    return "";
-  }
+  readonly property string defaultText: SchemaLayout.valueText(root.schema, root.defaultValue, root.optionLabels, (text, ...args) => I18n.tr(text, ...args))
 
   // The reset button: with a copy of the default to write
   signal reset(var value)

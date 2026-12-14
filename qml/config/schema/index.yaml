@@ -7,22 +7,24 @@
 $schema: 'http://json-schema.org/draft-07/schema#'
 title: Axiom Configuration Schema
 type: object
+x-categoryHeadings: [Look, Shell, Desktop, System]
 x-categories:
-  - {name: General, icon: home, cards: [{card: OutsideChanges, title: Changes outside axiom}, {card: DeveloperOptions, title: Developer options}]}
-  - {name: Look & Feel, icon: palette}
-  - {name: Compositor, icon: desktop_windows}
-  - {name: Workspaces, icon: grid_view}
-  - {name: Overlay & Popouts, icon: layers}
-  - {name: Dock, icon: dock_to_bottom}
-  - {name: OSD, icon: picture_in_picture}
-  - {name: Launcher, icon: rocket_launch}
-  - {name: Notifications, icon: notifications}
-  - {name: Screen & Power, icon: power_settings_new}
-  - {name: Calendar, icon: calendar_month}
-  - {name: Modules, icon: widgets}
-  - {name: Theme integrations, icon: format_paint}
-  - {name: System, icon: computer, cards: [{card: SystemInfo, title: System info, first: true}, {card: Dependencies, title: Optional packages}, {card: SavedConfigs, title: Saved configurations}]}
-  - {name: Development, icon: code, showIf: {/$devOptions: true}, cards: [{card: DevTree, title: Dev tree}, {card: DevConfigDiff, title: Dev config and live}]}
+  - {name: Look & Feel, heading: Look, sample: Look, icon: palette}
+  - {name: Theme integrations, heading: Look, sample: Palette, icon: format_paint}
+  - {name: Overlay & Popouts, heading: Shell, sample: Overlay, icon: layers}
+  - {name: Dock, heading: Shell, sample: Dock, icon: dock_to_bottom}
+  - {name: OSD, heading: Shell, sample: OSD, icon: picture_in_picture}
+  - {name: Launcher, heading: Shell, sample: Launcher, icon: rocket_launch}
+  - {name: Notifications, heading: Shell, sample: Notifications, icon: notifications}
+  - {name: Workspaces, heading: Shell, sample: Workspaces, icon: grid_view}
+  - {name: Modules, heading: Shell, icon: widgets}
+  - {name: Calendar, heading: Shell, sample: Calendar, icon: calendar_month}
+  - {name: Compositor, heading: Desktop, icon: desktop_windows}
+  - {name: Screen & Power, heading: Desktop, icon: power_settings_new}
+  - {name: General, heading: System, icon: home, cards: [{card: OutsideChanges, title: Changes outside axiom}, {card: DeveloperOptions, title: Developer options}]}
+  - {name: System, heading: System, icon: computer, cards: [{card: SystemInfo, title: System info, first: true}, {card: Dependencies, title: Optional packages}, {card: SavedConfigs, title: Saved configurations}]}
+  - {name: Development, heading: System, icon: code, showIf: {/$devOptions: true}, cards: [{card: DevTree, title: Dev tree}, {card: DevConfigDiff, title: Dev config and live}]}
+x-tools: [Layouts, Keybinds, Themes]
 x-libraryGroups:
   - Desktop
   - Time & weather
