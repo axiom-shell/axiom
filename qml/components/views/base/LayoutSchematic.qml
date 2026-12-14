@@ -4,7 +4,8 @@ import qs.config
 import qs.components.methods
 
 // A layout drawn as plain rects: the detail's canvas (GridCanvas) at a
-// tile's size, for the Layouts home, centred with one cell of room round
+// tile's size, for the Layouts home and the Settings home's pictures
+// (PlacementSample, WorkspacesSample), centred with one cell of room round
 // the modules (a screen: a cell round the screen). Modules are bare boxes,
 // a menu's or a bar's screen is an outline with its edge as a strip in the accent (only with a screen box).
 // Nothing is live and it takes no input (the tile takes the click).

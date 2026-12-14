@@ -199,20 +199,10 @@ TitledCard {
         }
       }
 
-      Row {
+      PaletteDots {
+        implicitHeight: Widget.px(12)
         spacing: Widget.spacing
-
-        Repeater {
-          model: tile.preview.colors ?? []
-
-          delegate: Rectangle {
-            required property string modelData
-            width: Widget.px(12)
-            height: Widget.px(12)
-            radius: width / 2
-            color: modelData
-          }
-        }
+        colors: tile.preview.colors ?? []
       }
     }
 

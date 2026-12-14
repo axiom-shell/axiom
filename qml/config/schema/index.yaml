@@ -9,16 +9,16 @@ title: Axiom Configuration Schema
 type: object
 x-categoryHeadings: [Look, Shell, Desktop, System]
 x-categories:
-  - {name: Look & Feel, heading: Look, icon: palette}
-  - {name: Theme integrations, heading: Look, icon: format_paint}
-  - {name: Overlay & Popouts, heading: Shell, icon: layers}
-  - {name: Dock, heading: Shell, icon: dock_to_bottom}
-  - {name: OSD, heading: Shell, icon: picture_in_picture}
-  - {name: Launcher, heading: Shell, icon: rocket_launch}
-  - {name: Notifications, heading: Shell, icon: notifications}
-  - {name: Workspaces, heading: Shell, icon: grid_view}
+  - {name: Look & Feel, heading: Look, sample: Look, icon: palette}
+  - {name: Theme integrations, heading: Look, sample: Palette, icon: format_paint}
+  - {name: Overlay & Popouts, heading: Shell, sample: Overlay, icon: layers}
+  - {name: Dock, heading: Shell, sample: Dock, icon: dock_to_bottom}
+  - {name: OSD, heading: Shell, sample: OSD, icon: picture_in_picture}
+  - {name: Launcher, heading: Shell, sample: Launcher, icon: rocket_launch}
+  - {name: Notifications, heading: Shell, sample: Notifications, icon: notifications}
+  - {name: Workspaces, heading: Shell, sample: Workspaces, icon: grid_view}
   - {name: Modules, heading: Shell, icon: widgets}
-  - {name: Calendar, heading: Shell, icon: calendar_month}
+  - {name: Calendar, heading: Shell, sample: Calendar, icon: calendar_month}
   - {name: Compositor, heading: Desktop, icon: desktop_windows}
   - {name: Screen & Power, heading: Desktop, icon: power_settings_new}
   - {name: General, heading: System, icon: home, cards: [{card: OutsideChanges, title: Changes outside axiom}, {card: DeveloperOptions, title: Developer options}]}

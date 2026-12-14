@@ -64,7 +64,7 @@ TestCase {
       "name": "Other",
       "icon": "star",
       "heading": "Look",
-      "sample": "",
+      "sample": "Look",
       "cards": [],
       "sections": [],
       "links": []
@@ -238,6 +238,28 @@ TestCase {
     compare(home.entryAt("Demo").section, "settings:Shell");
     compare(home.entryAt("Other").section, "settings:Look");
     compare(home.ids, ["Demo", "Other"]);
+  }
+
+  // A category with a `sample` shows its picture (a Loader of the
+  // <sample>Sample.qml, built) and no large icon; one without shows a large
+  // icon and no picture
+  function test_a_tile_shows_its_sample_or_a_large_icon() {
+    const home = make().home;
+    const samples = harness.findAll(home, it => it.source !== undefined && it.status !== undefined && String(it.source).endsWith("Sample.qml"));
+    compare(samples.length, 1);
+    verify(String(samples[0].source).endsWith("/LookSample.qml"));
+    tryCompare(samples[0], "status", Loader.Ready);
+    const icons = () => harness.findAll(home, it => it.size === "xl" && it.visible && it.text !== undefined).map(icon => icon.text);
+    tryVerify(() => icons().length === 1);
+    compare(icons(), ["tune"]);
+  }
+
+  function test_a_tile_has_no_description_and_no_tag() {
+    const home = make().home;
+    for (const id of ["Demo", "Other"]) {
+      compare(home.entryAt(id).description, undefined);
+      compare(home.entryAt(id).tag, undefined);
+    }
   }
 
   function footerLinks(page) {

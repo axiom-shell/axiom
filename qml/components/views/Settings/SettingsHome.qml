@@ -3,10 +3,12 @@ import QtQuick
 import qs.config
 import qs.services.ui
 import qs.components.forms
+import qs.components.reusable
 import qs.components.views.base
 
-// Settings' home: a card tile per category (its icon, name and a dot while it
-// has unsaved edits), in a section per heading the schema names (each folds), with the search over
+// Settings' home: a tile per category (its picture, or a large icon, over its
+// icon and name, and a dot while it has unsaved edits), in a section per
+// heading the schema names (each folds), with the search over
 // every setting (it opens a category's detail to list its results) and
 // Save/Discard while the draft has unsaved edits (an EntryHome over SettingsManager; Settings hosts it),
 // and a pinned footer of links (↗: each leaves the page, with its summary)
@@ -33,7 +35,7 @@ EntryHome {
         "id": "settings:" + heading,
         "title": I18n.tr(heading),
         "open": EditsManager.layoutSectionOpen("settings:" + heading),
-        "look": "card"
+        "look": "preview"
       }))
   onSectionToggled: (id, open) => EditsManager.setLayoutSectionOpen(id, open)
   entryAt: id => {
@@ -47,6 +49,29 @@ EntryHome {
       "title": I18n.tr(id),
       "marked": category.sections.some(section => SettingsManager.hasChangesUnder(section))
     };
+  }
+
+  // A category's picture: its `sample` (views/Settings/<sample>Sample.qml,
+  // by URL) or, with none, a large icon
+  preview: Component {
+    Item {
+      id: picture
+
+      required property string entryId
+      readonly property var category: SettingsManager.categories.find(c => c.name === picture.entryId)
+
+      Loader {
+        anchors.fill: parent
+        source: picture.category?.sample ? Qt.resolvedUrl(picture.category.sample + "Sample.qml") : ""
+      }
+
+      StyledIcon {
+        anchors.centerIn: parent
+        visible: !picture.category?.sample
+        text: picture.category?.icon ?? ""
+        size: "xl"
+      }
+    }
   }
 
   footer: Repeater {

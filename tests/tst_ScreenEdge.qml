@@ -41,6 +41,138 @@ TestCase {
     compare(ScreenEdge.edgeSpot("", 0.5, 0), Qt.point(0.5, 1), "anything else is the bottom edge");
   }
 
+  function expectBox(got, want, message) {
+    for (const key of ["x", "y", "width", "height"])
+      fuzzyCompare(got[key], want[key], 1e-9, `${message} ${key}`);
+  }
+
+  function test_edge_box_edges() {
+    // A 0.2 × 0.1 box, centred at 0.5 along its edge, 0.1 from it
+    expectBox(ScreenEdge.edgeBox({
+      "edge": "top",
+      "along": 0.5,
+      "across": 0.1,
+      "width": 0.2,
+      "height": 0.1
+    }), {
+      "x": 0.4,
+      "y": 0.1,
+      "width": 0.2,
+      "height": 0.1
+    }, "top");
+    expectBox(ScreenEdge.edgeBox({
+      "edge": "bottom",
+      "along": 0.5,
+      "across": 0.1,
+      "width": 0.2,
+      "height": 0.1
+    }), {
+      "x": 0.4,
+      "y": 0.8,
+      "width": 0.2,
+      "height": 0.1
+    }, "bottom");
+    expectBox(ScreenEdge.edgeBox({
+      "edge": "left",
+      "along": 0.5,
+      "across": 0.1,
+      "width": 0.2,
+      "height": 0.1
+    }), {
+      "x": 0.1,
+      "y": 0.45,
+      "width": 0.2,
+      "height": 0.1
+    }, "left");
+    expectBox(ScreenEdge.edgeBox({
+      "edge": "right",
+      "along": 0.5,
+      "across": 0.1,
+      "width": 0.2,
+      "height": 0.1
+    }), {
+      "x": 0.7,
+      "y": 0.45,
+      "width": 0.2,
+      "height": 0.1
+    }, "right");
+  }
+
+  function test_edge_box_is_rect_from() {
+    // Well inside the screen it is rectFrom's one formula, with no clamp
+    for (const edge of ["top", "bottom", "left", "right"]) {
+      const sideways = edge === "left" || edge === "right";
+      const length = sideways ? 0.1 : 0.2;
+      const depth = sideways ? 0.2 : 0.1;
+      expectBox(ScreenEdge.edgeBox({
+        "edge": edge,
+        "along": 0.5,
+        "across": 0.2,
+        "width": 0.2,
+        "height": 0.1
+      }), ScreenEdge.rectFrom({
+        "edge": ScreenEdge.fromConfig(edge),
+        "width": 1,
+        "height": 1,
+        "back": 0,
+        "start": 0.5 - length / 2,
+        "near": 0.2,
+        "length": length,
+        "depth": depth
+      }), edge);
+    }
+  }
+
+  function test_edge_box_kept_on_screen() {
+    expectBox(ScreenEdge.edgeBox({
+      "edge": "top",
+      "along": 0,
+      "across": 0,
+      "width": 0.2,
+      "height": 0.1
+    }), {
+      "x": 0,
+      "y": 0,
+      "width": 0.2,
+      "height": 0.1
+    }, "a corner box stays inside");
+    expectBox(ScreenEdge.edgeBox({
+      "edge": "bottom",
+      "along": 1,
+      "across": 1,
+      "width": 0.2,
+      "height": 0.1
+    }), {
+      "x": 0.8,
+      "y": 0,
+      "width": 0.2,
+      "height": 0.1
+    }, "the far end, held off the far side");
+    expectBox(ScreenEdge.edgeBox({
+      "edge": "right",
+      "along": 0.5,
+      "across": 5,
+      "width": 0.2,
+      "height": 0.1
+    }), {
+      "x": 0,
+      "y": 0.45,
+      "width": 0.2,
+      "height": 0.1
+    }, "across is held to the screen");
+  }
+
+  function test_edge_box_detached() {
+    const box = ScreenEdge.edgeBox({
+      "edge": "left",
+      "along": 0.5,
+      "across": 0.3,
+      "width": 0.2,
+      "height": 0.1
+    });
+    fuzzyCompare(box.x, 0.3, 1e-9, "held off its edge by across");
+  }
+
   function test_spot_place_nearest() {
     compare(ScreenEdge.spotPlace(0.3, 0.1, "bottom"), {
       "edge": "top",
