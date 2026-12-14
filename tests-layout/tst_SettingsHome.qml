@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import qs.config
+import qs.services.compositor
 import qs.services.core
 import qs.services.ui
 import qs.components.hosts.overlay
@@ -92,11 +93,12 @@ TestCase {
   readonly property var ownCategory: ({
       "name": "Own",
       "icon": "extension",
+      "heading": "Shell",
+      "sample": "",
       "detail": "DetailBody",
       "cards": [],
       "sections": ["Own"],
-      "links": [],
-      "summary": []
+      "links": []
     })
 
   OverlayGrid {
@@ -287,6 +289,46 @@ TestCase {
     const icons = () => harness.findAll(home, it => it.size === "xl" && it.visible && it.text !== undefined).map(icon => icon.text);
     tryVerify(() => icons().length === 1);
     compare(icons(), ["tune"]);
+  }
+
+  // The Monitors tile's picture draws the saved profile's outputs, one box
+  // each (the stub's one profile has two), and with no saved profile one stand-in
+  function test_the_monitors_tile_draws_the_saved_arrangement() {
+    SettingsManager.categories = [
+      {
+        "name": "Monitors",
+        "icon": "monitor",
+        "heading": "Shell",
+        "sample": "Monitors",
+        "cards": [],
+        "sections": [],
+        "links": []
+      }
+    ];
+    const home = make().home;
+    const samples = () => harness.findAll(home, it => it.source !== undefined && it.status !== undefined && String(it.source).endsWith("Sample.qml"));
+    tryVerify(() => samples().length === 1);
+    verify(String(samples()[0].source).endsWith("/MonitorsSample.qml"));
+    tryCompare(samples()[0], "status", Loader.Ready);
+    const maps = () => harness.findAll(samples()[0].item, it => it.rects !== undefined && it.delegate !== undefined);
+    compare(maps().length, 1);
+    compare(maps()[0].rects.length, 2);
+    compare(harness.findAll(maps()[0], it => it.radius !== undefined && it.border !== undefined).length, 2);
+    CompositorConfigManager.monitorProfile = "Nowhere";
+    compare(maps()[0].rects.length, 2);
+    // No detected profile ("") picks the first, not a profile named ""
+    const desk = MonitorsConfig.profiles[0];
+    MonitorsConfig.profiles = [desk,
+      {
+        "id": "p2",
+        "name": "",
+        "outputs": [desk.outputs[0]]
+      }
+    ];
+    CompositorConfigManager.monitorProfile = "";
+    compare(maps()[0].rects.length, 2);
+    MonitorsConfig.profiles = [];
+    compare(maps()[0].rects.length, 1);
   }
 
   function test_a_tile_has_no_description_and_no_tag() {
