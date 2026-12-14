@@ -551,7 +551,7 @@ function _restOf(scene, bar) {
           "island": bar.island
         })),
     "restSections": (fixture.pills?.[bar.id] ?? []).map((pill, i) => ({
-          "name": ["left", "center", "right"][i],
+          "name": BarSections.sectionNames[i],
           "start": pill.start,
           "length": pill.length,
           "widgets": fixture.widgets?.[pill.id] ?? [

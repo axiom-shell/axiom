@@ -933,14 +933,15 @@ QtObject {
       });
     }
   }
+  // Its reach leaves from the side its submenu opens toward
+  readonly property real _submenuShift: root.submenu?.openToLeft ? root._stretch.startShift : root._stretch.endShift
   property PillStretch _submenuStretch: PillStretch {
     container: root.container
     tracks: true
     restPill: root._restPill
     restStretch: root.showing ? (root.submenu?.submenuReach ?? null) : null
-    // Its reach leaves from the side its submenu opens toward
-    startShift: root.submenu?.openToLeft ? root._stretch.startShift : root._stretch.endShift
-    endShift: root.submenu?.openToLeft ? root._stretch.startShift : root._stretch.endShift
+    startShift: root._submenuShift
+    endShift: root._submenuShift
     opening: {
       if (!root.showing || !root.onPill || !root.submenuSpan)
         return null;

@@ -2494,18 +2494,62 @@ var rows = [
     "steps": [
       {
         "expect": {
+          "box": {
+            "start": 52,
+            "end": 252
+          },
+          "attach": {
+            "barId": ""
+          },
           "ends": {
             "start": {
-              "line": 52
+              "outcome": "wall",
+              "line": 52,
+              "fillet": 12,
+              "sink": null,
+              "sinkId": null,
+              "face": "none",
+              "rule": "wallFillet"
+            },
+            "end": {
+              "outcome": "join",
+              "line": null,
+              "fillet": 26,
+              "sink": "frame",
+              "sinkId": null,
+              "face": "border",
+              "rule": "borderJoins"
             }
           }
         }
       },
       {
         "expect": {
+          "box": {
+            "start": 52,
+            "end": 252
+          },
+          "attach": {
+            "barId": ""
+          },
           "ends": {
             "start": {
-              "line": 52
+              "outcome": "wall",
+              "line": 52,
+              "fillet": 12,
+              "sink": null,
+              "sinkId": null,
+              "face": "none",
+              "rule": "wallFillet"
+            },
+            "end": {
+              "outcome": "join",
+              "line": null,
+              "fillet": 26,
+              "sink": "frame",
+              "sinkId": null,
+              "face": "border",
+              "rule": "borderJoins"
             }
           }
         }

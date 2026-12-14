@@ -5,19 +5,18 @@ import qs.components.methods.chrome
 
 // What each end of a surface does against what it meets, and the rules that
 // decide it, for each kind of surface alike: a joined end (a pill shorter
-// than its fillet shrinks it, pillFitRadii), a wall at the
-// windows' line with its fillet shrunk to the room there (wallFillet), a
-// flush or free end, the room an end keeps (endRoom, ownFilletMargin) and
-// where the box goes by default across its edge (attachBaseOf). Pure:
-// callers pass the scene's model and the shape metrics. SurfaceContext.sides
-// reads the rooms; SurfaceBox the pill join (pillJoinFilletAt) and the bare
-// edge (bareEdgeOf).
+// than its fillet shrinks it, pillFitRadii), a wall at the windows' line with
+// its fillet shrunk to the room there (wallFillet), a flush or free end, the
+// room an end keeps (endRoom, ownFilletMargin) and where the box goes by
+// default across its edge (attachBaseOf). Pure: callers pass the scene's model
+// and the shape metrics. SurfaceContext.sides reads the rooms; SurfaceBox the
+// pill join (pillJoinFilletAt) and the bare edge (bareEdgeOf).
 QtObject {
   id: root
 
   // Room a side wall's fillet takes along the edge: none on a bare screen
-  // edge, which the surface runs straight off, else ChromeEngine.filletMargin's (none
-  // with a radius too tight for one)
+  // edge, which the surface runs straight off, else ChromeEngine.filletMargin's
+  // (none with a radius too tight for one)
   function ownFilletMargin(ownBare, stroke, radius) {
     return ownBare ? 0 : ChromeEngine.filletMargin({
       "strokeWidth": stroke,

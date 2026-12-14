@@ -32,9 +32,10 @@ QtObject {
    * stroke, past the frame a pill bar on the border reaches back over: its
    * stripCover, for a box grown from the outer edge; a pill's or island's
    * far stroke; a solid bar's own inner stroke; or a transparent bar's
-   * inner edge, moved so its box is in line with the windows,
-   * the detachedGap, as SurfaceRest.detachedGap decides it), attachClearance: the extra depth a merged
-   * box's content keeps clear of where the pills would be by }
+   * inner edge, moved so its box is in line with the windows, the
+   * detachedGap, as SurfaceRest.detachedGap decides it), attachClearance: the
+   * extra depth a merged box's content keeps clear of where the pills would be
+   * by }
    */
   function _attachFor(mode, bar, params) {
     if (!bar)
