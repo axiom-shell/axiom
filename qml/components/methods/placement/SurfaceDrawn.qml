@@ -15,6 +15,16 @@ import qs.components.methods.chrome
 QtObject {
   id: root
 
+  // One surface as drawn this frame, `{ contacts, stretch, cover }`, from
+  // `solve`'s `result`, `motion` and `state`
+  function surfaceDrawnOf(input) {
+    return {
+      "contacts": root.contactsOf(input),
+      "stretch": root.pillStretchOf(input),
+      "cover": root.coverOf(input)
+    };
+  }
+
   // What a surface's ends touch at `motion.progress` (0..1, nothing before
   // it starts out), the start end first: `[{ sink, sinkId, edgeName (the
   // perpendicular edge touched), start, end, startFillet, endFillet,

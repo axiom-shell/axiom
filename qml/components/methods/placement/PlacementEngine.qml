@@ -48,20 +48,15 @@ QtObject {
         "out": {
           "edges": "EdgeBands.sceneEdges",
           "edges.*.stack": "EdgeBands.stacksOn",
-          "edges.*.bands": "EdgeBands.sceneEdges",
           "edges.*.bands.*.face": "EdgeBands.faceOf",
           "edges.*": "EdgeBands.stackEdgeOf",
-          "edges.*.menuZone": "EdgeBands.sceneEdges",
-          "edges.*.frameLine": "EdgeBands.sceneEdges",
-          "edges.*.cornerLine": "EdgeBands.sceneEdges",
           "edges.*.foreign": "EdgeBands.foreignOf",
           "edges.*.rule": "EdgeBands.foreignOf",
           "edges.*.lags": "EdgeBands.foreignOf",
-          "edges.*.windowsLine": "EdgeBands.sceneEdges",
-          "barsById": "PlacementEngine.model",
+          "barsById": "EdgeBands.screenSceneOf",
           "workArea": "EdgeBands.workAreaInsideWindowsLines",
-          "fullscreen": "PlacementEngine.model",
-          "overlayOpen": "PlacementEngine.model",
+          "fullscreen": "EdgeBands.screenSceneOf",
+          "overlayOpen": "EdgeBands.screenSceneOf",
           "problems": "EdgeBands.sceneProblems"
         }
       },
@@ -133,20 +128,7 @@ QtObject {
       env,
       tuning = root.tuning
     } = input;
-    const edges = EdgeBands.sceneEdges({
-      "state": state,
-      "env": env
-    });
-    return {
-      "edges": edges,
-      "barsById": state.bars.reduce((byId, bar) => Object.assign(byId, {
-          [bar.id]: bar
-        }), {}),
-      "workArea": EdgeBands.workAreaInsideWindowsLines(edges, env.screen),
-      "fullscreen": state.fullscreen,
-      "overlayOpen": state.overlayOpen,
-      "problems": EdgeBands.sceneProblems(edges)
-    };
+    return EdgeBands.screenSceneOf(input, tuning);
   }
 
   // One surface at rest on `model`'s scene (SurfaceRest.surfaceRestOf)
@@ -162,7 +144,7 @@ QtObject {
   }
 
   // One surface as drawn this frame, `{ contacts, stretch, cover }`, from
-  // `solve`'s `result`, `motion` and `state` (SurfaceDrawn.contactsOf)
+  // `solve`'s `result`, `motion` and `state` (SurfaceDrawn.surfaceDrawnOf)
   function drawn(input) {
     const {
       result,
@@ -170,11 +152,7 @@ QtObject {
       state,
       tuning
     } = input;
-    return {
-      "contacts": SurfaceDrawn.contactsOf(input),
-      "stretch": SurfaceDrawn.pillStretchOf(input),
-      "cover": SurfaceDrawn.coverOf(input)
-    };
+    return SurfaceDrawn.surfaceDrawnOf(input);
   }
 
   // Where a detached box sliding in draws itself and where the backing
