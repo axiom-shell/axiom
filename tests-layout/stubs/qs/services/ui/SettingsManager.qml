@@ -135,6 +135,10 @@ QtObject {
     return false;
   }
 
+  function showIfValue(key) {
+    return undefined;
+  }
+
   function schemaAt(path) {
     return schemas[path.join(".")];
   }

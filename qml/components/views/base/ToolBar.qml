@@ -11,7 +11,7 @@ import qs.components.reusable
 // `searchWidth`), the search never narrower than 160 px of text. `filters` is
 // a second row of its own, taking no room while nothing in it shows; with
 // `countWithFilters` the count sits at that row's end instead of the first
-// line's tail.
+// line's tail. It never stretches in its column.
 ColumnLayout {
   id: root
 
@@ -42,6 +42,8 @@ ColumnLayout {
   signal searchEdited
 
   Layout.fillWidth: true
+  // A nested layout stretches by default
+  Layout.fillHeight: false
   spacing: 0
 
   RowLayout {

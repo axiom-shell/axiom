@@ -2,13 +2,19 @@ package windowrules
 
 import (
 	"reflect"
+	"slices"
 	"testing"
+
+	"github.com/axiom-shell/axiom/backend/internal/jsonx"
 )
+
+// allEffects is a WindowEffects with every effect set.
+var allEffects = WindowEffects{Float: true, Width: 1, Height: 2, Center: true, Workspace: "3", Follow: true, Special: Special{ID: "s"},
+	Monitor: "DP-1", Fullscreen: true, Maximize: true, Pin: true, Opacity: 50, NoBlur: true, NoFocus: true, NoScreenShare: true, Tearing: true}
 
 func TestKeys(t *testing.T) {
 	t.Parallel()
-	all := WindowEffects{Float: true, Width: 1, Height: 2, Center: true, Workspace: "3", Follow: true, Special: Special{ID: "s"},
-		Monitor: "DP-1", Fullscreen: true, Maximize: true, Pin: true, Opacity: 50, NoBlur: true, NoFocus: true, NoScreenShare: true, Tearing: true}
+	all := allEffects
 	want := []string{"monitor", "workspace", "follow", "special", "float", "size", "center", "fullscreen",
 		"maximize", "pin", "opacity", "noBlur", "noFocus", "noScreenShare", "tearing"}
 	if got := all.Keys(); !reflect.DeepEqual(got, want) {
@@ -22,6 +28,51 @@ func TestKeys(t *testing.T) {
 	}
 	if got := (WindowEffects{Width: 5}).Keys(); got != nil {
 		t.Errorf("half a size: %v", got)
+	}
+}
+
+// TestKeysCoverTheSchema ties effectKeys and has to the schema: a window
+// effect added to the schema without a has case, or dropped from it, fails.
+func TestKeysCoverTheSchema(t *testing.T) {
+	t.Parallel()
+	s, err := realSchema()
+	if err != nil {
+		t.Fatal(err)
+	}
+	node := s.Root()
+	for _, key := range []string{"definitions", "WindowRule", "properties", "window", "properties"} {
+		obj, ok := node.(*jsonx.Object)
+		if !ok {
+			t.Fatalf("no object before %q", key)
+		}
+		node = obj.Value(key)
+	}
+	props, ok := node.(*jsonx.Object)
+	if !ok {
+		t.Fatal("definitions.WindowRule.properties.window.properties is not an object")
+	}
+	want := slices.Sorted(slices.Values(props.Keys()))
+	if got := slices.Sorted(slices.Values(effectKeys)); !reflect.DeepEqual(got, want) {
+		t.Errorf("effectKeys %v, schema %v", got, want)
+	}
+	set := allEffects.Keys()
+	for _, key := range want {
+		if !slices.Contains(set, key) {
+			t.Errorf("schema effect %q is not set by a WindowEffects with everything set", key)
+		}
+	}
+}
+
+// TestSchemaDefaultsSetNoEffect is that an unset effect is the schema's default.
+func TestSchemaDefaultsSetNoEffect(t *testing.T) {
+	t.Parallel()
+	filled, _, _ := section(t, `{"rules":[{"id":"r","windows":[{"conditions":[]}]}]}`)
+	rules := Parse(filled).Rules
+	if len(rules) != 1 {
+		t.Fatalf("rules: %v", rules)
+	}
+	if got := rules[0].Window.Keys(); got != nil {
+		t.Errorf("defaults set effects: %v", got)
 	}
 }
 

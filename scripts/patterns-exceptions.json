@@ -330,6 +330,12 @@
     ],
     "reason": "the custom-widget family's own parts: CustomElement loads them for every custom widget"
   },
+  "qml/components/reusable/DashedOutline.qml": {
+    "rules": [
+      "piece-home"
+    ],
+    "reason": "its users are all views (the layouts canvas, the window rule tiles), but in views/base it would make a cycle; kept in reusable"
+  },
   "PresetSheet.PageSheet": {
     "rules": [
       "layering"
@@ -480,13 +486,7 @@
     ],
     "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
   },
-  "WindowRules.ToolBar": {
-    "rules": [
-      "layering"
-    ],
-    "reason": "the overlay host imports each page's folder so qs scans it, and BaseView types its grid as OverlayGrid: a views <-> hosts/overlay module cycle, which each kit type a page names sits on; it goes with the cycle (an entry that waives nothing fails)"
-  },
-  "WindowRules.InspectorHost": {
+  "WindowRules.EntryHome": {
     "rules": [
       "layering"
     ],

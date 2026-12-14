@@ -51,11 +51,14 @@ QtObject {
   property var _state: null
 
   // Apply to open windows: gives every open window what the saved rules
-  // would give it (the compositor's written rules too); `callback` (optional)
-  // gets how many windows it moved
+  // would give it (the compositor's written rules too); with `ruleId`, only
+  // the windows that rule matches; `callback` (optional) gets how many
+  // windows it moved (no rule id: no `rule` key, which an older daemon takes)
   // rpc: windowRules.applyNow
-  function applyNow(callback) {
-    BackendManager.call("windowRules.applyNow", {}, (error, result) => {
+  function applyNow(ruleId, callback) {
+    BackendManager.call("windowRules.applyNow", {
+      "rule": ruleId || undefined
+    }, (error, result) => {
       if (error)
         console.warn("WindowRulesManager: applyNow failed:", error);
       callback?.(error ? 0 : result.windows);
@@ -72,7 +75,7 @@ QtObject {
   }
 
   // A built-in switch (a WindowRules.switches key) as a rule of the user's
-  // (Copy as rule), for an unsaved WindowRules section's values: `callback`
+  // (Make my own), for an unsaved WindowRules section's values: `callback`
   // gets the rule ({ icon, windows, window, shell }) or null
   // rpc: windowRules.builtin
   function builtin(key, section, callback) {
@@ -109,14 +112,19 @@ QtObject {
     }, (error, result) => callback(error ? null : result));
   }
 
-  // A new unsaved rule from the focused window, on the editor's draft, its
-  // sheet open in Settings › Window rules
-  function newFromFocused() {
+  // A new unsaved rule from the window `id` ("" the focused one), on the
+  // editor's draft, selected
+  function newFromWindow(id) {
     root.editor.ensureLoaded();
-    root.fromWindow("", result => {
+    root.fromWindow(id, result => {
       if (result)
         root.editor.addRuleFrom(result);
     });
+  }
+
+  // A new unsaved rule from the focused window
+  function newFromFocused() {
+    root.newFromWindow("");
   }
 
   // The installed apps matching `query` as options: { value (the desktop

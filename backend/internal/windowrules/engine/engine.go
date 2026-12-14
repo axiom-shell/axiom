@@ -98,7 +98,10 @@ type Engine struct {
 }
 
 // applyRequest is Apply's call into the loop.
-type applyRequest struct{ reply chan int }
+type applyRequest struct {
+	rule  string // "": every rule
+	reply chan int
+}
 
 // entry is one open window in the loop's table.
 type entry struct {
@@ -223,12 +226,13 @@ func (e *Engine) SetReport(report any) {
 // Apply gives every open window, those from before the daemon started too,
 // what the saved rules would give it (Apply to open windows): written rules
 // as well, no follow, a special workspace not shown. It returns how many
-// windows got any step. Nothing happens without a report or a dispatcher.
-func (e *Engine) Apply(ctx context.Context) (int, error) {
+// windows got any step. With a rule id, only the windows that rule matches,
+// each with its whole plan. Nothing happens without a report or a dispatcher.
+func (e *Engine) Apply(ctx context.Context, rule string) (int, error) {
 	if e.o.Place == nil {
 		return 0, nil
 	}
-	req := applyRequest{reply: make(chan int, 1)}
+	req := applyRequest{rule: rule, reply: make(chan int, 1)}
 	select {
 	case e.apply <- req:
 	case <-ctx.Done():
@@ -317,7 +321,7 @@ func (e *Engine) Run(ctx context.Context) error {
 		case <-e.kick:
 			l.configure()
 		case req := <-e.apply:
-			req.reply <- l.applyNow()
+			req.reply <- l.applyNow(req.rule)
 		case <-timer.C:
 		}
 		next := l.recompute()
@@ -572,8 +576,9 @@ func (l *loop) placePass(now time.Time) {
 	}
 }
 
-// applyNow is Apply to open windows: every window, from before too.
-func (l *loop) applyNow() int {
+// applyNow is Apply to open windows: every window, from before too. With a
+// rule id, only the windows that rule matches.
+func (l *loop) applyNow(rule string) int {
 	if l.reports == nil {
 		return 0
 	}
@@ -582,6 +587,9 @@ func (l *loop) applyNow() int {
 	for i := range l.table {
 		if t := &l.table[i]; !t.opened.IsZero() && now.Sub(t.opened) <= l.e.o.PlaceGrace {
 			continue // placePass owns a window in its grace
+		}
+		if rule != "" && !slices.ContainsFunc(l.table[i].kinds, func(km windowrules.KindMatch) bool { return l.rules[km.Rule].ID == rule }) {
+			continue // a window the rule doesn't match
 		}
 		if batches := l.planFor(&l.table[i], true); len(batches) > 0 {
 			n++

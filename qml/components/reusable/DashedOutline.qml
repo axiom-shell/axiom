@@ -3,7 +3,8 @@ import QtQuick
 
 // A dashed outline round its box in `ink`, its corners rounded by
 // `radius`: a growing module's reach (CanvasModule) and the page-size
-// outlines (GridCanvas) on the layouts canvas
+// outlines (GridCanvas) on the layouts canvas, and a window rule tile's
+// stand-in and ghost (RuleSchematic)
 Canvas {
   id: root
 

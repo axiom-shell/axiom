@@ -14,12 +14,16 @@ import qs.components.views.base
 // hosts it). A category with a `detail` shows that hand-built body
 // (views/<detail>/<detail>.qml: an Item with `settingsLinks` and `grid`
 // inputs, a save model of `dirty`, `canSave`, `canReset`, `saveLabel`,
-// `save()` and `reset()`, and optionally `takeJump(jump)`) under the same
-// toolbar, with the header's Save/Discard calling the body's, in place of
-// the cards; a search or the changed list (`shownDetail` "") shows the
+// `save()` and `reset()`, and optionally `takeJump(jump)`, `searchPlaceholder`
+// and `searchText` (a body with a placeholder takes the toolbar's search: its
+// text is the body's `searchText`, never SettingsManager.query) and
+// `toolbarTrailing`, a Component of controls at the toolbar's trailing start)
+// under the same toolbar, with the header's Save/Discard calling the body's, in
+// place of the cards; a search or the changed list (`shownDetail` "") shows the
 // results in SettingsContent either way, and clearing it builds the body
 // again. The strip, More in and Fold all read the loaded SettingsContent, so
-// they hide with a body. Dev mode's banner sits fixed above the toolbar. The
+// they hide with a body, and so does the Changed chip (it lists generated
+// settings). Dev mode's banner sits fixed above the toolbar. The
 // keys go to the search while a search is typed on the home, which was opened
 // by it.
 EntryDetail {
@@ -36,6 +40,8 @@ EntryDetail {
   // members are by convention)
   readonly property SettingsContent _content: contentLoader.item as SettingsContent
   readonly property var _body: bodyLoader.item
+  // The body takes the toolbar's search
+  readonly property bool _bodySearch: (root._body?.searchPlaceholder ?? "") !== ""
 
   title: root.shownDetail !== "" ? I18n.tr(root.category.name) : root._content?.title ?? ""
   icon: root.category?.icon ?? ""
@@ -82,9 +88,13 @@ EntryDetail {
     ToolBar {
       id: bar
       searchable: true
-      searchPlaceholder: I18n.tr("Search settings")
-      searchText: SettingsManager.query
-      onSearchEdited: SettingsManager.query = bar.searchText
+      searchPlaceholder: root._bodySearch ? root._body.searchPlaceholder : I18n.tr("Search settings")
+      onSearchEdited: {
+        if (root._bodySearch)
+          root._body.searchText = bar.searchText;
+        else
+          SettingsManager.query = bar.searchText;
+      }
 
       // The cards, one per title, a click scrolls to one
       leading: JumpStrip {
@@ -97,9 +107,16 @@ EntryDetail {
       }
 
       trailing: [
+        // The body's own controls
+        Loader {
+          active: root._body?.toolbarTrailing != null
+          visible: active
+          sourceComponent: root._body?.toolbarTrailing ?? null
+        },
         // Every setting off its default, from every category; a click while
         // it shows takes the set again
         ToggleChip {
+          visible: root.shownDetail === ""
           text: I18n.tr("Changed from default ({0})", SettingsManager.nonDefaultPaths.length)
           checked: SettingsManager.changedOnly
           onToggled: SettingsManager.showChanged()
@@ -120,6 +137,32 @@ EntryDetail {
           }
         }
       ]
+    }
+  }
+
+  // The bar's text from the owner of the search (the body's, else the settings')
+  function _pushSearch() {
+    const text = root._bodySearch ? root._body.searchText : SettingsManager.query;
+    if (bar.searchText !== text)
+      bar.searchText = text;
+  }
+
+  Component.onCompleted: root._pushSearch()
+  on_BodyChanged: root._pushSearch()
+  on_BodySearchChanged: root._pushSearch()
+
+  Connections {
+    target: SettingsManager
+    function onQueryChanged() {
+      root._pushSearch();
+    }
+  }
+
+  Connections {
+    target: root._body
+    ignoreUnknownSignals: true
+    function onSearchTextChanged() {
+      root._pushSearch();
     }
   }
 

@@ -10,7 +10,8 @@ import qs.components.content.base
 // A page's home of entry tiles (the entry-page kit; ToolPane's tabs and empty
 // state over TileFlow's columns). One line holds, from the start, the room
 // for the page's tab bar and on its right the search (`searchPlaceholder`,
-// `searchText`, `searchEdited`), the sort (`sortOptions`, `sortBy`,
+// `searchText`, `searchEdited`; `searchable` false leaves it out, and the
+// line shows only while it holds something), the sort (`sortOptions`, `sortBy`,
 // `sortPicked`), the add button (`addText`, `addRequested`; `addRect` is
 // where it is, for a sheet beside it) and help (`helpTooltip`,
 // `helpRequested`) and, while `dirty`, Save and Discard (`save`, `reset`);
@@ -22,15 +23,15 @@ import qs.components.content.base
 // of at least `minTileWidth` as fit: `preview`
 // is made in every tile's box (a page-tone frame) with its `entryId`, and
 // `entryAt(id)` gives what the tile shows ({ id, title, description, section,
-// origin, hidden, marked, dimmed, icon, tag, outward, menuItems }; null for one being removed: its
+// origin, hidden, marked, dimmed, selected, icon, tag, tagTone, tooltip, outward, menuItems }; null for one being removed: its
 // tile keeps what it showed until `ids` drops it; in sections such an id has
 // none, so its tile goes at once): an entry changing in place
 // updates its tile, never rebuilds it. `ids` are the shown entries in order.
-// `sections` ([{ id, title, open, reorderable, hideable, look, emptyText, actions }]; [] is one unnamed
+// `sections` ([{ id, title, open, reorderable, hideable, look, emptyText, hint, actions }]; [] is one unnamed
 // section) groups them: each entry's `section` names its section, which has a
 // ListSection row (title, count) folding by click (`sectionToggled(id,
 // open)` asks for the state, the page keeps it) and, while open, its tiles;
-// its `actions` ([{ id, icon, tooltip, menuItems }]) are buttons at the row's
+// its `hint` is the line under its title while it has tiles, its `actions` ([{ id, icon, tooltip, menuItems }]) are buttons at the row's
 // right end, a click `sectionTriggered(sectionId, actionId)` (with `menuItems`,
 // the home's menu opens under the button and its pick is
 // `sectionTriggered(sectionId, itemId)`). Under the pointer a tile shows a grip
@@ -67,6 +68,9 @@ Item {
   // The search's text: set it to push text in; typing sets it too
   property string searchText: ""
   property string searchPlaceholder: ""
+  // False for a page whose search is elsewhere (a Settings body's, in the
+  // detail's toolbar): the home has no search field
+  property bool searchable: true
   // [{ group, value, label }]: a chip each, in a row under the line
   property var filterChips: []
   // group -> [values] on, as EntryPageState.filters
@@ -117,15 +121,17 @@ Item {
   property var ids: []
   readonly property int count: root.ids.length
   property int total: -1
-  // [{ id, title, open, reorderable, hideable, look, emptyText, actions }]: the sections in
+  // [{ id, title, open, reorderable, hideable, look, emptyText, hint, actions }]: the sections in
   // order ([] one unnamed section); `open` is the fold, `hideable` shows an eye on its tiles, `look` ("preview", the
   // default, or "card": short card tiles) the look of its tiles, `emptyText` (optional)
-  // the line under the title while the section is empty, `actions` ([{ id,
+  // the line under the title while the section is empty, `hint` (optional) the
+  // line while it has tiles, `actions` ([{ id,
   // icon, tooltip, menuItems }], optional) the buttons at the row's right end
   property var sections: []
   // id -> { id, title, description, section, origin ("mine" or "builtin"),
-  // hidden, marked, dimmed, icon, outward, menuItems }: description is the tile's muted line,
-  // section an id of `sections`, `icon` (optional) a card tile's icon, `tag` (optional) a badge on the tile, `outward` (optional) an arrow_outward icon after a card's title (it leaves the page), `menuItems` optional; null for an id the data
+  // hidden, marked, dimmed, selected, icon, outward, menuItems }: description is the tile's muted line,
+  // section an id of `sections`, `icon` (optional) a card tile's icon, `tag` (optional) a badge on the tile
+  // (`tagTone`, optional: its StatusChip tone), `tooltip` (optional) the tile's hover text, `selected` (optional) the tile being edited, `outward` (optional) an arrow_outward icon after a card's title (it leaves the page), `menuItems` optional; null for an id the data
   // no longer has
   property var entryAt: id => null
   // StyledContextMenu items for a tile's right click, for an entry with no
@@ -278,7 +284,7 @@ Item {
       ListSection {
         title: row.section.title
         count: row.modelData.count
-        hint: row.modelData.count === 0 ? (row.section.emptyText ?? "") : ""
+        hint: row.modelData.count === 0 ? (row.section.emptyText ?? "") : (row.section.hint ?? "")
         collapsible: true
         open: row.section.open
         onToggled: root.sectionToggled(row.section.id, !row.section.open)
@@ -379,6 +385,9 @@ Item {
           description: tile._card ? tile._caption : ""
           caption: tile._card ? "" : tile._caption
           tag: tile.entry.tag ?? ""
+          tagTone: tile.entry.tagTone ?? "accent"
+          selected: tile.entry.selected ?? false
+          tooltipText: tile.entry.tooltip ?? ""
           outward: tile.entry.outward ?? false
           captionLines: 1
           inset: Style.space3
@@ -462,11 +471,11 @@ Item {
     ToolBar {
       id: bar
 
-      // A nested layout stretches by default
-      Layout.fillHeight: false
+      // Only while it holds something
+      visible: root.searchable || root.addText !== "" || root.sortOptions.length > 0 || root.helpTooltip !== "" || root.leadSize.width > 0 || root.filterChips.length > 0 || root.dirty
       // The room the page's bar's label row reaches into above the line
       Layout.topMargin: root.leadTop
-      searchable: true
+      searchable: root.searchable
       searchPlaceholder: root.searchPlaceholder
       searchWidth: Widget.textPx(240)
       count: root.sections.length > 0 && !root._narrowed ? -1 : root.count

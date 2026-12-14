@@ -15,7 +15,7 @@ import qs.components.methods
 // it in the accent (an unselected one tints under the pointer); a non-empty
 // `disabledReason` ignores clicks and says why: a card greys its content and
 // shows the reason under the description (a warning line), a preview tile greys and says it in a tooltip
-// on hover. `clicked` on a click or Space/Enter; `menus` makes a right click
+// on hover; a tile that isn't disabled shows its `tooltipText` there, if set. `clicked` on a click or Space/Enter; `menus` makes a right click
 // `menuRequested(x, y)` (off, the click is left to what is under the tile). `tabStop: false` leaves the Tab stop
 // to a host that moves between tiles itself (ChoiceTiles, which sets `ringed`
 // on the tile its keys are on; `pressed` shows it pressed for a host's own press area over it). `marked` puts an UnsavedDot after the title
@@ -45,6 +45,8 @@ Surface {
   // Follows a link off the page: an arrow_outward icon after a card's title
   property bool outward: false
   property string disabledReason: ""
+  // Hover text, while the tile isn't disabled (a disabled preview tile says its reason instead)
+  property string tooltipText: ""
   // A Component drawn over the title, made once from the build queue (a
   // StreamedLoader with `always`; it fades in in place, never rising) with `previewProperties` (its root declares
   // them as `required property`s) and kept up to date in place: only a
@@ -334,10 +336,10 @@ Surface {
   }
 
   LazyLoader {
-    active: hover.hovered && root.disabled && !root.card
+    active: hover.hovered && (root.disabled ? !root.card : root.tooltipText !== "")
     StyledToolTip {
       target: root
-      text: root.disabledReason
+      text: root.disabled ? root.disabledReason : root.tooltipText
     }
   }
 }

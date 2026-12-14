@@ -1271,14 +1271,6 @@
       "cycle:GroupColumns"
     ]
   },
-  "qml/components/views/WindowRules/WindowRules.qml": {
-    "layering": [
-      "cycle:EntryListRow",
-      "cycle:EntryListTarget",
-      "cycle:Layouts",
-      "cycle:ListSection"
-    ]
-  },
   "qml/components/views/base/BaseView.qml": {
     "layering": [
       "cycle:OverlayGrid"

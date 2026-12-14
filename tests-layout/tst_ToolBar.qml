@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import QtTest
 import qs.config
 import qs.components.views.base
@@ -6,7 +7,8 @@ import qs.components.views.base
 // ToolBar's count caption: the bare number, or "count of total" while a
 // search or chips narrow the list under its `total`; a fixed `searchWidth`
 // (the search at the row's right, a wrapped tail at the right beside it) and
-// `countWithFilters` (the count at the filters row's end).
+// `countWithFilters` (the count at the filters row's end); its height in a
+// column (it never stretches, the item beside it gets the rest).
 TestCase {
   id: root
 
@@ -25,6 +27,29 @@ TestCase {
 
     ToolBar {
       width: 700
+    }
+  }
+
+  Component {
+    id: colComp
+
+    ColumnLayout {
+      width: 700
+      height: 600
+
+      ToolBar {
+        trailing: [
+          Item {
+            implicitWidth: 20
+            implicitHeight: 20
+          }
+        ]
+      }
+
+      Item {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+      }
     }
   }
 
@@ -111,5 +136,14 @@ TestCase {
     verify(bar.searchInput.activeFocus, "the search field has the keys");
     keyClick(Qt.Key_A);
     compare(bar.searchText, "a");
+  }
+
+  function test_it_keeps_its_height_in_a_column() {
+    const col = createTemporaryObject(colComp, root);
+    waitForRendering(col);
+    const bar = col.children[0];
+    const filler = col.children[1];
+    compare(bar.height, bar.implicitHeight);
+    compare(filler.height, 600 - bar.height - col.spacing);
   }
 }

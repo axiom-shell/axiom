@@ -11,7 +11,8 @@ import qs.services.ui
 // Go finds in it (compositor.checkRules on the draft, 300 ms after the last
 // edit; the saved rules' are compositor.state's), and how many open windows
 // each rule's conditions match (windowRules.match on the draft, while the
-// body holds the editor: acquire/release). Unsaved rules are never shown to
+// body holds the editor: acquire/release), and the built-ins' rules for
+// their tiles (windowRules.builtin, while the body holds the editor). Unsaved rules are never shown to
 // the compositor: no preview.
 // Not a singleton: WindowRulesManager owns it.
 QtObject {
@@ -22,6 +23,10 @@ QtObject {
   readonly property bool isDirty: _draft.isDirty
   // The draft's built-in switches (WindowRules.switches)
   readonly property var switches: _draft.local?.switches ?? ({})
+  // The built-ins as rules, for their tiles: switch key → the rule
+  // WindowRulesManager.builtin gives ({ icon, windows, window, shell });
+  // absent while unknown. Filled while a body holds the editor
+  readonly property var builtinRules: root._builtinRules
 
   property int selectedIndex: 0
   readonly property var selected: rules[selectedIndex] ?? null
@@ -78,9 +83,9 @@ QtObject {
     root.selectedIndex = Math.max(0, Math.min(index, root.rules.length - 1));
   }
 
-  // Opens the rule at `index` in its sheet in Settings › Window rules: a row's
-  // click and every rule added (New rule, a copy, Copy as rule, a rule from a
-  // window)
+  // Opens the rule at `index` in its popup in Settings › Window rules: a
+  // tile's click and every rule added (New rule, a copy, Make my own, a rule
+  // from a window)
   function editRule(index) {
     root.select(index);
     SettingsManager.page.openInspector("rule");
@@ -93,43 +98,37 @@ QtObject {
     return !saved || !Utils.deepEqual(saved, item);
   }
 
-  // A new rule, last (lowest priority), selected, its sheet open
+  // A new rule, last (lowest priority), selected
   function add() {
-    EditsManager.commitTyping();
-    const local = root._local();
     const name = I18n.tr("New rule");
-    const rule = ({
-        "id": Utils.newId(Utils.slug(name) || "rule", local.rules),
-        "name": name,
-        "windows": [
-          {
-            "conditions": [root._newCondition()]
-          }
-        ]
-      });
-    local.rules.push(ConfigManager.withDefaults(rule, "WindowRule"));
-    root._apply();
-    root.editRule(local.rules.length - 1);
+    root._addRule(name, {
+      "windows": [
+        {
+          "conditions": [root._newCondition()]
+        }
+      ]
+    });
   }
 
-  // A new rule, last, selected and its sheet open, from what a window gave
+  // A new rule, last and selected, from what a window gave
   // (WindowRulesManager.fromWindow's result): named after its installed
   // app, else its title, else its app id
   function addRuleFrom(result) {
-    EditsManager.commitTyping();
-    const local = root._local();
-    if (!local || !result?.kind)
+    if (!result?.kind)
       return;
     const window = result.window ?? ({});
     const name = (window.appId ? DesktopEntries.heuristicLookup(window.appId)?.name : "") || window.title || window.appId || I18n.tr("New rule");
-    const rule = ({
-        "id": Utils.newId(Utils.slug(name) || "rule", local.rules),
-        "name": name,
-        "windows": [result.kind]
-      });
-    local.rules.push(ConfigManager.withDefaults(rule, "WindowRule"));
-    root._apply();
-    root.editRule(local.rules.length - 1);
+    root._addRule(name, {
+      "windows": [result.kind]
+    });
+  }
+
+  // A new rule, last and selected, for an installed app (its desktop file
+  // name), named after it
+  function addRuleForApp(desktopId) {
+    root._addRule(WindowRulesManager.appOption(desktopId).label, {
+      "windows": [root._appKind(desktopId)]
+    });
   }
 
   // Adds a kind to the rule `ruleId` (found by id: the selection may have
@@ -160,18 +159,10 @@ QtObject {
 
   // Add app: a kind for an installed app, for the rule selected now
   function addApp(desktopId) {
-    root.addKindFrom(root.selectedId, {
-      "conditions": [
-        {
-          "field": "app",
-          "op": "is",
-          "value": desktopId
-        }
-      ]
-    });
+    root.addKindFrom(root.selectedId, root._appKind(desktopId));
   }
 
-  // The copy goes under the rule, selected, its sheet open
+  // The copy goes under the rule, selected
   function duplicate(index) {
     EditsManager.commitTyping();
     const local = root._local();
@@ -261,11 +252,31 @@ QtObject {
       return;
     target[last] = value;
     root._apply();
+    // The games switch's rule is the one built from switch values
+    if (path[0] === "gamesSpecial")
+      root._fetchBuiltins(["gamesSpecial"]);
   }
 
-  // Copy as rule: the built-in switch `key` (a WindowRules.switches key)
+  // The schema entry that names and describes switch `key`
+  function switchField(key) {
+    const props = ConfigManager.configSchema.properties.WindowRules.properties.switches.properties;
+    return key === "gamesSpecial" ? props.gamesSpecial.properties.enabled : props[key];
+  }
+
+  // Whether switch `key` is on
+  function switchEnabled(key) {
+    const value = root.switches[key];
+    return value === true || value?.enabled === true;
+  }
+
+  // Turns switch `key` on or off
+  function setSwitchEnabled(key, enabled) {
+    root.setSwitch(key === "gamesSpecial" ? [key, "enabled"] : [key], enabled);
+  }
+
+  // Make my own: the built-in switch `key` (a WindowRules.switches key)
   // as a rule of the user's: last among the user's rules (just above the
-  // built-ins, where the switch ranked), selected, its sheet open and unsaved,
+  // built-ins, where the switch ranked), selected and unsaved,
   // with the switch turned off so it isn't done twice
   function copySwitch(key) {
     EditsManager.commitTyping();
@@ -273,20 +284,12 @@ QtObject {
     if (!draft)
       return;
     WindowRulesManager.builtin(key, draft, builtinRule => {
-      const local = root._local();
-      if (!builtinRule || !local)
+      if (!builtinRule)
         return;
       // The switch's own title, a schema string
-      const props = ConfigManager.configSchema.properties.WindowRules.properties.switches.properties;
-      const name = I18n.tr(key === "gamesSpecial" ? props.gamesSpecial.properties.enabled.title : props[key].title);
-      const rule = Object.assign({
-        "id": Utils.newId(Utils.slug(name) || "rule", local.rules),
-        "name": name
-      }, builtinRule);
-      local.rules.push(ConfigManager.withDefaults(rule, "WindowRule"));
-      root._apply();
-      root.setSwitch(key === "gamesSpecial" ? [key, "enabled"] : [key], false);
-      root.editRule(local.rules.length - 1);
+      const name = I18n.tr(root.switchField(key).title);
+      root._addRule(name, builtinRule);
+      root.setSwitchEnabled(key, false);
     });
   }
 
@@ -378,6 +381,8 @@ QtObject {
       root._draftReport = null;
       ++root._sequence;
       root._checkSoon();
+      if (root._counting.active)
+        root._fetchBuiltins(Object.keys(root.switches));
     }
   }
 
@@ -419,6 +424,8 @@ QtObject {
 
     function onActiveChanged() {
       root._count();
+      if (root._counting.active && _draft.local !== null)
+        root._fetchBuiltins(Object.keys(root.switches));
     }
   }
 
@@ -450,12 +457,65 @@ QtObject {
     });
   }
 
+  // The built-ins' rules by switch key, and the number of the newest request
+  // per key (an overtaken reply is dropped)
+  property var _builtinRules: ({})
+  property var _builtinSequence: ({})
+
+  // Asks the daemon for the rule of each switch in `keys`, for the draft's
+  // switch values; only sets `_builtinRules`, never the draft
+  function _fetchBuiltins(keys) {
+    const local = root._local();
+    if (!local)
+      return;
+    for (const key of keys) {
+      const sequence = (root._builtinSequence[key] ?? 0) + 1;
+      root._builtinSequence[key] = sequence;
+      WindowRulesManager.builtin(key, local, rule => {
+        if (!rule || sequence !== root._builtinSequence[key])
+          return;
+        const next = Object.assign({}, root._builtinRules);
+        next[key] = rule;
+        root._builtinRules = next;
+      });
+    }
+  }
+
   function _local() {
     return _draft.local;
   }
 
   function _selectedRule() {
     return root._local().rules[root.selectedIndex] ?? null;
+  }
+
+  // The app kind for a desktop file name
+  function _appKind(desktopId) {
+    return {
+      "conditions": [
+        {
+          "field": "app",
+          "op": "is",
+          "value": desktopId
+        }
+      ]
+    };
+  }
+
+  // Pushes a rule last, `{ id, name, ...fields }` (the fields' keys win),
+  // with its defaults, and selects it
+  function _addRule(name, fields) {
+    EditsManager.commitTyping();
+    const local = root._local();
+    if (!local)
+      return;
+    const rule = Object.assign({
+      "id": Utils.newId(Utils.slug(name) || "rule", local.rules),
+      "name": name
+    }, fields);
+    local.rules.push(ConfigManager.withDefaults(rule, "WindowRule"));
+    root._apply();
+    root.editRule(local.rules.length - 1);
   }
 
   function _newCondition() {

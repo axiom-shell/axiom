@@ -4,6 +4,7 @@ import qs.config
 import qs.services.core
 import qs.services.ui
 import qs.components.hosts.overlay
+import qs.components.reusable
 import qs.components.views.Settings
 
 // Settings.qml's page (over the stub SettingsManager): the home's
@@ -20,7 +21,11 @@ import qs.components.views.Settings
 // chip kept and its strip, More in and Fold all hidden; a search or the
 // changed list shows SettingsContent and clearing it builds the body again,
 // and a pending jump is handed to the body; the tile carries its dot while
-// the body's draft is unsaved, and a listed group of it is a card of links. A Tools tile shows only while its page link is available, marks
+// the body's draft is unsaved, and a listed group of it is a card of links.
+// The Changed chip hides while a hand-built body shows; a body with a
+// `searchPlaceholder` takes the toolbar's search (its `searchText`, never the
+// settings' query, and the bar's text follows whichever owns it across a body
+// swap) and its `toolbarTrailing` shows in the toolbar. A Tools tile shows only while its page link is available, marks
 // that it leaves the page, and a click follows the link without opening a detail.
 TestCase {
   id: root
@@ -403,18 +408,80 @@ TestCase {
     compare(SettingsManager.calls.filter(call => call[0] === "resetChanges").length, 0);
   }
 
-  function test_the_toolbar_keeps_the_search_and_chip_and_hides_the_strip_links_and_fold_all() {
+  function test_the_toolbar_keeps_the_search_and_hides_the_chip_strip_links_and_fold_all() {
     SettingsManager.nonDefaultPaths = ["Own.x"];
     const page = make();
     root.openOwn(page);
     verify(root.searchOf(page.detail) !== undefined, "the search box shows");
     verify(root.searchOf(page.detail).visible);
-    verify(root.chipOf(page.detail, I18n.tr("Changed from default ({0})", 1)) !== undefined, "the Changed chip shows");
+    verify(root.chipOf(page.detail, I18n.tr("Changed from default ({0})", 1)) === undefined, "no Changed chip");
     const strip = harness.findAll(page.detail, it => it.items !== undefined && it.jumpRequested !== undefined)[0];
     verify(strip !== undefined);
     verify(!strip.visible, "no strip");
     compare(harness.findAll(page.detail, it => it.text === "More in" && it.visible).length, 0);
     compare(harness.findAll(page.detail, it => (it.text === "Fold all" || it.text === "Unfold all") && it.visible).length, 0);
+  }
+
+  function placeholderSearch(page, text) {
+    return harness.findAll(page.detail, it => it.placeholderText === text && it.cursorPosition !== undefined)[0];
+  }
+
+  function test_a_body_with_a_placeholder_takes_the_search() {
+    const page = make();
+    const body = root.openOwn(page);
+    body.searchPlaceholder = "Search rules";
+    const input = root.placeholderSearch(page, "Search rules");
+    verify(input !== undefined && input.visible, "the bar shows the body's placeholder");
+    compare(root.searchOf(page.detail), undefined);
+    input.forceActiveFocus();
+    keyClick(Qt.Key_F);
+    keyClick(Qt.Key_I);
+    compare(body.searchText, "fi");
+    compare(SettingsManager.query, "");
+    wait(50);
+    compare(root.bodyOf(page), body);
+    compare(root.builds(), 1);
+  }
+
+  function test_the_bar_text_follows_the_search_owner() {
+    SettingsManager.categories = root.fixtureCategories.concat([root.ownCategory]);
+    const page = make();
+    const body = root.openOwn(page);
+    body.searchPlaceholder = "Search rules";
+    const input = root.placeholderSearch(page, "Search rules");
+    input.forceActiveFocus();
+    for (const key of [Qt.Key_F, Qt.Key_I, Qt.Key_R, Qt.Key_E])
+      keyClick(key);
+    compare(body.searchText, "fire");
+    compare(input.text, "fire");
+    body.searchText = "x";
+    tryCompare(input, "text", "x");
+    body.searchText = "fire";
+    page.detail.openRequested("Demo");
+    tryCompare(page.detail, "shownDetail", "");
+    tryVerify(() => root.bodyOf(page) === null);
+    tryVerify(() => root.searchOf(page.detail) !== undefined);
+    compare(root.searchOf(page.detail).text, "");
+    page.detail.openRequested("Own");
+    tryVerify(() => root.bodyOf(page) !== null);
+    root.bodyOf(page).searchPlaceholder = "Search rules";
+    compare(root.placeholderSearch(page, "Search rules").text, "");
+  }
+
+  function test_a_body_toolbar_trailing_shows_in_the_toolbar() {
+    const page = make();
+    const body = root.openOwn(page);
+    compare(harness.findAll(page.detail, it => it.text === "Extra" && it.visible).length, 0);
+    body.toolbarTrailing = extraComp;
+    tryVerify(() => harness.findAll(page.detail, it => it.text === "Extra" && it.visible && it.clicked !== undefined).length === 1);
+  }
+
+  Component {
+    id: extraComp
+
+    StyledTextButton {
+      text: "Extra"
+    }
   }
 
   function builds() {

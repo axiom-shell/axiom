@@ -88,6 +88,9 @@ func TestWindowRulesMethods(t *testing.T) {
 	if err := c.Call(context.Background(), "windowRules.applyNow", struct{}{}, &ap); err != nil || ap.Windows == nil || *ap.Windows != 0 {
 		t.Errorf("applyNow %+v, %v", ap, err)
 	}
+	if err := c.Call(context.Background(), "windowRules.applyNow", map[string]any{"rule": "nope"}, &ap); err != nil || ap.Windows == nil || *ap.Windows != 0 {
+		t.Errorf("applyNow unknown rule %+v, %v", ap, err)
+	}
 }
 
 // Only the shell overrides (a test daemon can't hand out the shell's connection:

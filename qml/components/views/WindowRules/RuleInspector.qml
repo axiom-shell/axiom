@@ -6,15 +6,16 @@ import qs.services.core
 import qs.services.compositor
 import qs.services.system
 import qs.components.methods
+import qs.components.methods.windowrules
 import qs.components.reusable
 import qs.components.forms
 import qs.components.views.base
 
-// The rule's sheet in Settings › Window rules: the selected rule. Its name,
-// icon and switch; its kinds of window and their conditions; what happens
-// when one opens (greyed where the compositor can't); and the rule's
-// problems. Built anew for each selection (a KeyedLoader), so typed text never
-// lands on another rule; conditions are read by index.
+// The rule's editor in its popup in Settings › Window rules: the selected
+// rule. Its name, icon and switch; its kinds of window and their conditions;
+// what happens when one opens (greyed where the compositor can't); and the
+// rule's problems. Built anew for each selection (a KeyedLoader), so typed
+// text never lands on another rule; conditions are read by index.
 ColumnLayout {
   id: root
 
@@ -58,9 +59,6 @@ ColumnLayout {
       ];
     return [];
   }
-  // The open windows the picker lists, taken when it opens
-  property var windowTypes: []
-  property var appTypes: []
   readonly property var generalNotes: root.general.map(issue => ({
         "level": "error",
         "text": root.editor.issueText(issue)
@@ -130,18 +128,7 @@ ColumnLayout {
           implicitHeight: Widget.height
           iconText: "select_window"
           text: I18n.tr("Add from open window")
-          onClicked: WindowRulesManager.windows(list => {
-            if (!list)
-              return;
-            root.windowTypes = list.map(w => ({
-                  "type": w.id,
-                  "label": w.title || w.appId || w.id,
-                  "image": AppIconManager.resolveWindowIcon(w.appId, w.title),
-                  "detail": WindowRulesManager.windowDetail(w),
-                  "keywords": [w.appId, w.process?.name ?? ""]
-                }));
-            windowPicker.openAt(fromWindowButton);
-          })
+          onClicked: pickers.openWindows(fromWindowButton)
         }
 
         StyledTextButton {
@@ -149,14 +136,7 @@ ColumnLayout {
           implicitHeight: Widget.height
           iconText: "apps"
           text: I18n.tr("Add app")
-          onClicked: {
-            root.appTypes = WindowRulesManager.apps("").map(o => ({
-                  "type": o.value,
-                  "label": o.label,
-                  "image": o.image
-                }));
-            appPicker.openAt(addAppButton);
-          }
+          onClicked: pickers.openApps(addAppButton)
         }
       }
     }
@@ -168,7 +148,7 @@ ColumnLayout {
       SchemaPropertiesForm {
         Layout.fillWidth: true
         propertiesSchema: root.schema.window.properties
-        order: ["float", "size", "center", "workspace", "follow", "special", "monitor", "fullscreen", "maximize", "pin", "opacity", "noBlur", "noFocus", "noScreenShare", "tearing"]
+        order: WindowRuleSchematic.windowKeys
         values: root.rule.window ?? ({})
         onEdited: (path, value) => root.editor.set(["window"].concat(path), value)
       }
@@ -185,8 +165,7 @@ ColumnLayout {
       SchemaPropertiesForm {
         Layout.fillWidth: true
         propertiesSchema: root.schema.shell.properties
-        // The other effects follow in their own PRs
-        order: ["dnd", "keepAwake", "powerProfile", "hideFrom", "pauseBinds", "pauseOsd", "hideBar"]
+        order: WindowRuleSchematic.shellKeys
         values: root.rule.shell ?? ({})
         onEdited: (path, value) => root.editor.set(["shell"].concat(path), value)
       }
@@ -208,23 +187,9 @@ ColumnLayout {
     }
   }
 
-  // Names and titles aren't translation keys
-  TypePickerPopup {
-    id: windowPicker
-    parent: root
-    implicitWidth: Widget.px(420)
-    types: root.windowTypes
-    labelOf: type => type.label
-    placeholderText: I18n.tr("Search open windows")
-    onTypeSelected: type => root.editor.addKindFromWindow(type)
-  }
-
-  TypePickerPopup {
-    id: appPicker
-    parent: root
-    types: root.appTypes
-    labelOf: type => type.label
-    placeholderText: I18n.tr("Search apps")
-    onTypeSelected: type => root.editor.addApp(type)
+  RulePickers {
+    id: pickers
+    onWindowPicked: id => root.editor.addKindFromWindow(id)
+    onAppPicked: desktopId => root.editor.addApp(desktopId)
   }
 }

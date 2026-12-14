@@ -15,6 +15,9 @@ Item {
   property bool canSave: true
   property bool canReset: true
   property string saveLabel: "Save"
+  property string searchPlaceholder: ""
+  property string searchText: ""
+  property Component toolbarTrailing: null
   property int saves: 0
   property int resets: 0
   property var jumps: []
