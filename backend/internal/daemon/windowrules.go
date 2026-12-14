@@ -158,11 +158,14 @@ func (d *Daemon) windowRulesMethods(reg *rpc.Registry) {
 		}
 		return fromResult{}, axerr.New(axerr.NotFound, "no such window")
 	})
-	// Apply to open windows: the saved rules, now, on every open window
-	rpc.Handle(reg, "windowRules.applyNow", func(ctx context.Context, c *rpc.Conn, _ struct{}) (struct {
+	// Apply to open windows: the saved rules, now, on every open window, or
+	// only on the windows one rule matches
+	rpc.Handle(reg, "windowRules.applyNow", func(ctx context.Context, c *rpc.Conn, p struct {
+		Rule string `json:"rule"`
+	}) (struct {
 		Windows int `json:"windows"`
 	}, error) {
-		n, err := d.windowRules.Apply(ctx)
+		n, err := d.windowRules.Apply(ctx, p.Rule)
 		return struct {
 			Windows int `json:"windows"`
 		}{n}, err

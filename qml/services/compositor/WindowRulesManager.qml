@@ -51,11 +51,14 @@ QtObject {
   property var _state: null
 
   // Apply to open windows: gives every open window what the saved rules
-  // would give it (the compositor's written rules too); `callback` (optional)
-  // gets how many windows it moved
+  // would give it (the compositor's written rules too); with `ruleId`, only
+  // the windows that rule matches; `callback` (optional) gets how many
+  // windows it moved (no rule id: no `rule` key, which an older daemon takes)
   // rpc: windowRules.applyNow
-  function applyNow(callback) {
-    BackendManager.call("windowRules.applyNow", {}, (error, result) => {
+  function applyNow(ruleId, callback) {
+    BackendManager.call("windowRules.applyNow", {
+      "rule": ruleId || undefined
+    }, (error, result) => {
       if (error)
         console.warn("WindowRulesManager: applyNow failed:", error);
       callback?.(error ? 0 : result.windows);

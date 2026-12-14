@@ -806,7 +806,7 @@ func TestApplyNow(t *testing.T) {
 	r.run()
 	r.send(windows.Reset, footWin("1"), footWin("2"), win("3", "other"))
 	r.waitFor("matched", func(s State) bool { return len(s.Rules) == 1 })
-	n, err := r.e.Apply(context.Background())
+	n, err := r.e.Apply(context.Background(), "")
 	if err != nil || n != 2 {
 		t.Fatalf("Apply: %d %v", n, err)
 	}
@@ -820,6 +820,34 @@ func TestApplyNow(t *testing.T) {
 	}
 }
 
+func TestApplyNowOneRule(t *testing.T) {
+	t.Parallel()
+	r, p := placeRig(t)
+	r.e.SetConfig(rulesOf(t,
+		placeRule("p", appFoot, `{"workspace":"3"}`),
+		placeRule("q", `{"field":"appId","op":"is","value":"other"}`, `{"workspace":"4"}`),
+	), nil)
+	r.e.SetReport(report(t,
+		`{"rule":"p","placed":[],"dropped":[],"live":[],"skipped":[]}`,
+		`{"rule":"q","placed":[],"dropped":[],"live":[],"skipped":[]}`))
+	r.run()
+	r.send(windows.Reset, footWin("1"), footWin("2"), win("3", "other"))
+	r.waitFor("matched", func(s State) bool { return len(s.Rules) == 2 })
+	n, err := r.e.Apply(context.Background(), "q")
+	if err != nil || n != 1 {
+		t.Fatalf("Apply q: %d %v", n, err)
+	}
+	if !testkit.Eventually(func() bool { return len(p.got()) == 1 }) {
+		t.Fatalf("batches %v", kindsOf(p.got()))
+	}
+	if got := kindsOf(p.settled()); !reflect.DeepEqual(got, []string{"3:move"}) {
+		t.Errorf("batches %v", got)
+	}
+	if n, err := r.e.Apply(context.Background(), "nope"); err != nil || n != 0 {
+		t.Errorf("unknown rule: %d %v", n, err)
+	}
+}
+
 func TestApplyNowSkipsWindowsInGrace(t *testing.T) {
 	t.Parallel()
 	r, p := placeRig(t)
@@ -830,11 +858,11 @@ func TestApplyNowSkipsWindowsInGrace(t *testing.T) {
 	r.send(windows.Opened, footWin("1"))
 	r.waitFor("matched", func(s State) bool { return len(s.Rules) == 1 })
 	// placePass owns a window within its grace
-	if n, err := r.e.Apply(context.Background()); err != nil || n != 0 {
+	if n, err := r.e.Apply(context.Background(), ""); err != nil || n != 0 {
 		t.Fatalf("Apply in grace: %d %v", n, err)
 	}
 	r.advance(time.Second)
-	if n, err := r.e.Apply(context.Background()); err != nil || n != 1 {
+	if n, err := r.e.Apply(context.Background(), ""); err != nil || n != 1 {
 		t.Fatalf("Apply after grace: %d %v", n, err)
 	}
 	if !testkit.Eventually(func() bool { return len(p.got()) == 1 }) {
@@ -849,11 +877,11 @@ func TestApplyNowWithoutReportOrPlacer(t *testing.T) {
 	r.run()
 	r.send(windows.Reset, footWin("1"))
 	r.waitFor("matched", func(s State) bool { return len(s.Rules) == 1 })
-	if n, err := r.e.Apply(context.Background()); n != 0 || err != nil || len(p.settled()) != 0 {
+	if n, err := r.e.Apply(context.Background(), ""); n != 0 || err != nil || len(p.settled()) != 0 {
 		t.Errorf("without a report: %d %v", n, err)
 	}
 	bare := New(Options{})
-	if n, err := bare.Apply(context.Background()); n != 0 || err != nil {
+	if n, err := bare.Apply(context.Background(), ""); n != 0 || err != nil {
 		t.Errorf("without a dispatcher: %d %v", n, err)
 	}
 }
