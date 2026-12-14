@@ -30,6 +30,7 @@
     "({0} remaining)": "",
     "({0} to full)": "",
     "+1 min": "",
+    "+{0}": "",
     "+{0} more": "",
     "-1 adds none.": "",
     "0 is the start (left/top), 100 the end.": "",

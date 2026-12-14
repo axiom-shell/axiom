@@ -330,6 +330,12 @@
     ],
     "reason": "the custom-widget family's own parts: CustomElement loads them for every custom widget"
   },
+  "qml/components/reusable/DashedOutline.qml": {
+    "rules": [
+      "piece-home"
+    ],
+    "reason": "a static dashed outline the layouts canvas and the window rule tiles draw; both are views"
+  },
   "PresetSheet.PageSheet": {
     "rules": [
       "layering"
