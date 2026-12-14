@@ -6,13 +6,13 @@ import qs.components.forms
 import qs.components.reusable
 import qs.components.views.base
 
-// Settings' home: a tile per category (its picture, or a large icon, over its
-// icon and name, and a dot while it has unsaved edits), in a section per
-// heading the schema names (each folds), with the search over
-// every setting (it opens a category's detail to list its results) and
-// Save/Discard while the draft has unsaved edits (an EntryHome over SettingsManager; Settings hosts it),
-// and a pinned footer of links (↗: each leaves the page, with its summary)
-// to the tool pages while they are in the overlay.
+// Settings' home (an EntryHome over SettingsManager; Settings hosts it): a tile
+// per category (its picture, or a large icon, over its icon and name, and a dot
+// while it has unsaved edits), in a section per heading the schema names (each
+// folds), with the search over every setting (it opens a category's detail to
+// list its results) and Save/Discard while the draft has unsaved edits, and a
+// pinned footer of links (↗: each leaves the page, with its summary) to the
+// tool pages while they are in the overlay.
 EntryHome {
   id: root
 

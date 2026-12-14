@@ -10,7 +10,7 @@ PlacementSample {
     {
       "edge": ScreenEdge.name(NotificationsConfig.edge),
       "along": NotificationsConfig.position,
-      "across": 0,
+      "distance": 0,
       "width": Math.min(1, NotificationsConfig.width / Math.max(1, Screen.width)),
       "height": 0.14
     }

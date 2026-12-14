@@ -42,14 +42,14 @@ TestCase {
         {
           "edge": "top",
           "along": 0.5,
-          "across": 0,
+          "distance": 0,
           "width": 0.5,
           "height": 0.5
         },
         {
           "edge": "left",
           "along": 0.5,
-          "across": 0,
+          "distance": 0,
           "width": 0.1,
           "height": 0.3
         }
@@ -72,7 +72,7 @@ TestCase {
         {
           "edge": "bottom",
           "along": 1,
-          "across": 0,
+          "distance": 0,
           "width": 0.01,
           "height": 0.01
         }
@@ -83,6 +83,24 @@ TestCase {
     compare(place.h, 1);
     compare(place.x, 15);
     compare(place.y, 9);
+  }
+
+  // A held box sits as heldGaps holds it: `distance` of the room left past
+  // its depth, so 0.5 centres it
+  function test_a_held_box_sits_as_held_gaps_holds_it() {
+    const sample = createTemporaryObject(sampleComp, root, {
+      "places": [
+        {
+          "edge": "top",
+          "along": 0.5,
+          "distance": 0.5,
+          "width": 0.5,
+          "height": 0.4
+        }
+      ]
+    });
+    fuzzyCompare(sample._modules[0].place.y, 3, 1e-9);
+    fuzzyCompare(sample._modules[0].place.h, 4, 1e-9);
   }
 
   function test_no_places_no_boxes() {

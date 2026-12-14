@@ -10,7 +10,7 @@ PlacementSample {
     {
       "edge": ScreenEdge.name(LauncherConfig.edge),
       "along": LauncherConfig.position,
-      "across": LauncherConfig.detached ? LauncherConfig.distance : 0,
+      "distance": LauncherConfig.detached ? LauncherConfig.distance : 0,
       "width": Math.min(1, LauncherConfig.width / Math.max(1, Screen.width)),
       "height": 0.4
     }

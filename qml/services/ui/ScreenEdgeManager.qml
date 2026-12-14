@@ -399,7 +399,7 @@ QtObject {
     const span = (vertical ? screen?.width : screen?.height) ?? 0;
     const room = span - line(location) - gaps.across - line(far) - root.detachedGaps(screen, far, null, bare).across;
     return {
-      "across": gaps.across + Math.min(distance, 0.5) * Math.max(0, room - depth),
+      "across": gaps.across + ScreenEdge.heldAcross(distance, room, depth),
       "start": gaps.start,
       "end": gaps.end
     };

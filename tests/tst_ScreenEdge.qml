@@ -47,39 +47,39 @@ TestCase {
   }
 
   function test_edge_box_edges() {
-    // A 0.2 × 0.1 box, centred at 0.5 along its edge, 0.1 from it
+    // A 0.2 × 0.1 box, centred at 0.5 along its edge, held 0.5 (centred across)
     expectBox(ScreenEdge.edgeBox({
       "edge": "top",
       "along": 0.5,
-      "across": 0.1,
+      "distance": 0.5,
       "width": 0.2,
       "height": 0.1
     }), {
       "x": 0.4,
-      "y": 0.1,
+      "y": 0.45,
       "width": 0.2,
       "height": 0.1
     }, "top");
     expectBox(ScreenEdge.edgeBox({
       "edge": "bottom",
       "along": 0.5,
-      "across": 0.1,
+      "distance": 0.5,
       "width": 0.2,
       "height": 0.1
     }), {
       "x": 0.4,
-      "y": 0.8,
+      "y": 0.45,
       "width": 0.2,
       "height": 0.1
     }, "bottom");
     expectBox(ScreenEdge.edgeBox({
       "edge": "left",
       "along": 0.5,
-      "across": 0.1,
+      "distance": 0.5,
       "width": 0.2,
       "height": 0.1
     }), {
-      "x": 0.1,
+      "x": 0.4,
       "y": 0.45,
       "width": 0.2,
       "height": 0.1
@@ -87,11 +87,11 @@ TestCase {
     expectBox(ScreenEdge.edgeBox({
       "edge": "right",
       "along": 0.5,
-      "across": 0.1,
+      "distance": 0.5,
       "width": 0.2,
       "height": 0.1
     }), {
-      "x": 0.7,
+      "x": 0.4,
       "y": 0.45,
       "width": 0.2,
       "height": 0.1
@@ -107,7 +107,7 @@ TestCase {
       expectBox(ScreenEdge.edgeBox({
         "edge": edge,
         "along": 0.5,
-        "across": 0.2,
+        "distance": 0.2,
         "width": 0.2,
         "height": 0.1
       }), ScreenEdge.rectFrom({
@@ -116,7 +116,7 @@ TestCase {
         "height": 1,
         "back": 0,
         "start": 0.5 - length / 2,
-        "near": 0.2,
+        "near": ScreenEdge.heldAcross(0.2, 1, depth),
         "length": length,
         "depth": depth
       }), edge);
@@ -127,7 +127,7 @@ TestCase {
     expectBox(ScreenEdge.edgeBox({
       "edge": "top",
       "along": 0,
-      "across": 0,
+      "distance": 0,
       "width": 0.2,
       "height": 0.1
     }), {
@@ -139,23 +139,23 @@ TestCase {
     expectBox(ScreenEdge.edgeBox({
       "edge": "bottom",
       "along": 1,
-      "across": 1,
+      "distance": 1,
       "width": 0.2,
       "height": 0.1
     }), {
       "x": 0.8,
-      "y": 0,
+      "y": 0.45,
       "width": 0.2,
       "height": 0.1
-    }, "the far end, held off the far side");
+    }, "the far end, a distance past 0.5 centred");
     expectBox(ScreenEdge.edgeBox({
       "edge": "right",
       "along": 0.5,
-      "across": 5,
+      "distance": 5,
       "width": 0.2,
       "height": 0.1
     }), {
-      "x": 0,
+      "x": 0.4,
       "y": 0.45,
       "width": 0.2,
       "height": 0.1
@@ -166,11 +166,19 @@ TestCase {
     const box = ScreenEdge.edgeBox({
       "edge": "left",
       "along": 0.5,
-      "across": 0.3,
+      "distance": 0.3,
       "width": 0.2,
       "height": 0.1
     });
-    fuzzyCompare(box.x, 0.3, 1e-9, "held off its edge by across");
+    fuzzyCompare(box.x, 0.24, 1e-9, "held 0.3 of the room left past its depth");
+  }
+
+  function test_held_across() {
+    compare(ScreenEdge.heldAcross(0, 1, 0.4), 0, "attached");
+    fuzzyCompare(ScreenEdge.heldAcross(0.5, 1, 0.4), 0.3, 1e-9, "0.5 centres it");
+    fuzzyCompare(ScreenEdge.heldAcross(0.9, 1, 0.4), 0.3, 1e-9, "past 0.5 still centres it");
+    fuzzyCompare(ScreenEdge.heldAcross(0.25, 1000, 200), 200, 1e-9, "in px as in fractions");
+    compare(ScreenEdge.heldAcross(0.5, 0.3, 0.4), 0, "no room past its depth");
   }
 
   function test_spot_place_nearest() {

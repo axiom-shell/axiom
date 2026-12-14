@@ -13,7 +13,7 @@ import qs.components.views.base
 Item {
   id: root
 
-  // [{ edge ("top", …), along, across, width, height }], fractions of the screen
+  // [{ edge ("top", …), along, distance, width, height }], fractions of the screen
   property var places: []
   // The screen edge marked with a strip, or ""
   property string edge: ""

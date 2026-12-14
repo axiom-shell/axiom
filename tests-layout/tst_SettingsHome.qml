@@ -245,10 +245,10 @@ TestCase {
   // icon and no picture
   function test_a_tile_shows_its_sample_or_a_large_icon() {
     const home = make().home;
-    const samples = harness.findAll(home, it => it.source !== undefined && it.status !== undefined && String(it.source).endsWith("Sample.qml"));
-    compare(samples.length, 1);
-    verify(String(samples[0].source).endsWith("/LookSample.qml"));
-    tryCompare(samples[0], "status", Loader.Ready);
+    const samples = () => harness.findAll(home, it => it.source !== undefined && it.status !== undefined && String(it.source).endsWith("Sample.qml"));
+    tryVerify(() => samples().length === 1);
+    verify(String(samples()[0].source).endsWith("/LookSample.qml"));
+    tryCompare(samples()[0], "status", Loader.Ready);
     const icons = () => harness.findAll(home, it => it.size === "xl" && it.visible && it.text !== undefined).map(icon => icon.text);
     tryVerify(() => icons().length === 1);
     compare(icons(), ["tune"]);

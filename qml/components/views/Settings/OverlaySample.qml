@@ -31,12 +31,12 @@ PlacementSample {
     {
       "edge": "top",
       "along": 0.5,
-      "across": 0.2,
+      "distance": 0.5,
       "width": 0.5,
       "height": 0.6
     }
   ].concat(HotCornersConfig.items.map(item => Object.assign({
-      "across": 0,
+      "distance": 0,
       "width": 0.1,
       "height": 0.14
     }, root._corners[item.corner])))
