@@ -5,7 +5,7 @@ import qs.services.ui
 import qs.components.views.base
 
 // Settings' home: a card tile per category (its icon, name and a dot while it
-// has unsaved edits), in the one section that folds, with the search over
+// has unsaved edits), in a section per heading the schema names (each folds), with the search over
 // every setting (it opens a category's detail to list its results) and
 // Save/Discard while the draft has unsaved edits (an EntryHome over SettingsManager; Settings hosts it),
 // and a Tools section of link tiles (↗: each leaves the page, with its summary)
@@ -25,20 +25,19 @@ EntryHome {
   dirty: SettingsManager.dirty
   onSave: SettingsManager.saveChanges()
   onReset: SettingsManager.resetChanges()
-  sections: [
-    {
-      "id": "settings:categories",
-      "title": I18n.tr("Categories"),
-      "open": EditsManager.layoutSectionOpen("settings:categories"),
-      "look": "card"
-    },
+  sections: SettingsManager.categoryHeadings.map(heading => ({
+        "id": "settings:" + heading,
+        "title": I18n.tr(heading),
+        "open": EditsManager.layoutSectionOpen("settings:" + heading),
+        "look": "card"
+      })).concat([
     {
       "id": "settings:tools",
       "title": I18n.tr("Tools"),
       "open": EditsManager.layoutSectionOpen("settings:tools"),
       "look": "card"
     }
-  ]
+  ])
   onSectionToggled: (id, open) => EditsManager.setLayoutSectionOpen(id, open)
   // A tool tile opens no detail (the page ignores its id): it follows its link
   onOpenRequested: id => {
@@ -62,7 +61,7 @@ EntryHome {
       return null;
     return {
       "id": id,
-      "section": "settings:categories",
+      "section": "settings:" + category.heading,
       "icon": category.icon,
       "title": I18n.tr(id),
       "marked": category.sections.some(section => SettingsManager.hasChangesUnder(section))

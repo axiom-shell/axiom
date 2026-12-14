@@ -818,9 +818,11 @@ QtObject {
     return null;
   }
 
-  // [{ name, icon, cards: [{ card, title, first }],
+  // [{ name, icon, heading, sample, cards: [{ card, title, first }],
   // sections: [key], links: [page type] }]: the root's `x-categories` in
-  // order (`icon`, and `cards`, the category's own hand-built cards:
+  // order (`icon`; `heading`, one of the root's `x-categoryHeadings`, the
+  // last for a category left out of `x-categories`; `sample`, its picture's
+  // name, "" for none; and `cards`, the category's own hand-built cards:
   // settings/<card>Card.qml, wide, titled `title` on the card, ahead of
   // the sections' with `first`), then any
   // other `x-category` in schema order. A section without `x-category` is
@@ -833,6 +835,8 @@ QtObject {
     const make = (name, declared) => ({
           "name": name,
           "icon": declared?.icon ?? "settings",
+          "heading": declared?.heading ?? (schema?.["x-categoryHeadings"] ?? []).slice(-1)[0] ?? "",
+          "sample": declared?.sample ?? "",
           "cards": Array.prototype.map.call(declared?.cards ?? [], own => Object.assign({
               "card": own.card,
               "title": own.title ?? ""

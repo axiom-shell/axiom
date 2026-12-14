@@ -54,18 +54,20 @@ TestCase {
     {
       "name": "Demo",
       "icon": "tune",
+      "heading": "Shell",
+      "sample": "",
       "cards": [],
       "sections": ["Demo"],
-      "links": [],
-      "summary": []
+      "links": []
     },
     {
       "name": "Other",
       "icon": "star",
+      "heading": "Look",
+      "sample": "",
       "cards": [],
       "sections": [],
-      "links": [],
-      "summary": []
+      "links": []
     }
   ]
 
@@ -94,6 +96,7 @@ TestCase {
     SettingsManager.categories = root.fixtureCategories;
     SettingsManager.dirty = false;
     SettingsManager.calls = [];
+    SettingsManager.categoryHeadings = ["Look", "Shell"];
     SettingsManager.tools = ["Layouts", "Keybinds", "Themes"];
     OverlayManager.availableLinks = [];
     OverlayManager.calls = [];
@@ -224,6 +227,16 @@ TestCase {
     compare(SettingsManager.calls.find(call => call[0] === "jumpTo")[1], strip.items[0].id);
     SettingsManager.query = "first";
     tryVerify(() => !strip.visible);
+  }
+
+  // One section per heading, in the schema's order, each holding its
+  // categories, with the Tools section after them
+  function test_a_section_per_heading_holds_its_categories() {
+    const home = make().home;
+    compare(home.sections.map(s => s.id), ["settings:Look", "settings:Shell", "settings:tools"]);
+    compare(home.sections.map(s => s.title), ["Look", "Shell", "Tools"]);
+    compare(home.entryAt("Demo").section, "settings:Shell");
+    compare(home.entryAt("Other").section, "settings:Look");
   }
 
   function toolTiles(page) {

@@ -1529,10 +1529,13 @@ TestCase {
       "default": ""
     };
     const categories = SchemaLayout.categories({
+      "x-categoryHeadings": ["Top", "Rest"],
       "x-categories": [
         {
           "name": "B",
-          "icon": "star"
+          "icon": "star",
+          "heading": "Top",
+          "sample": "Bee"
         },
         {
           "name": "Empty"
@@ -1576,6 +1579,11 @@ TestCase {
     compare(categories.map(c => c.name), ["B", "Tools", "A", "Three"]);
     compare(categories[0].icon, "star");
     verify(!("summary" in categories[0]), "no summary");
+    compare(categories[0].heading, "Top");
+    compare(categories[0].sample, "Bee");
+    compare(categories[1].sample, "");
+    // A category the root leaves out comes under the last heading
+    compare(categories[2].heading, "Rest");
     compare(categories[0].sections, ["Two"]);
     compare(categories[0].links, ["Themes"]);
     compare(categories[1].cards, [
@@ -1824,6 +1832,9 @@ TestCase {
       for (const key of category.sections)
         verify(SchemaLayout.groups(schema, key).length > 0, key);
     }
+    // Each category's heading is one of the root's, which the home groups by
+    for (const category of categories)
+      verify(schema["x-categoryHeadings"].includes(category.heading), "heading declared: " + category.name);
     // The bars themselves are the bar editor's; their shared style is here
     verify(!SchemaLayout.groups(schema, "Bars").some(group => group.rows.some(row => row.path[1] === "items")), "Bars.items is edited by the bar editor");
   }

@@ -553,6 +553,7 @@ class CheckStructure(unittest.TestCase):
         "qml/components/views/Reach/: not a OverlayView type and not used anywhere",
         "BarWidget type 'Ghost' has no qml/components/surfaces/bar/widgets/Ghost/Ghost.qml",
         "x-libraryGroup 'Nope' isn't one of the schema's x-libraryGroups",
+        "x-categories Look & Feel: heading 'Nope' isn't one of the schema's x-categoryHeadings",
         "OverlayModule Calculator: has a text field but no x-keyboard",
         "OverlayModule Power: x-lockActions 'ghost' isn't one of",
         "schema x-card 'Ghost' has no qml/components/views/Settings/GhostCard.qml",
@@ -589,6 +590,7 @@ class CheckStructure(unittest.TestCase):
                 defs["BarWidget"]["oneOf"].append({"properties": {"type": {"const": "Ghost"}}, "x-libraryGroup": "Nope"})
                 del defs["CalculatorOverlayModule"]["x-keyboard"]
                 defs["PowerOverlayModule"]["x-lockActions"] = ["ghost"]
+                s["x-categories"][0]["heading"] = "Nope"
                 s["x-card"], s["x-intro"] = {"file": "Ghost"}, "GhostIntro"
                 s["x-showIf"] = {"/$supports.ghostCapability": True}
                 items = s["properties"]["Overlay"]["properties"]["items"]

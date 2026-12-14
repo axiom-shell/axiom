@@ -176,6 +176,8 @@ QtObject {
   readonly property var categories: JSON.parse(root._categoriesKey)
   // The page links the Settings home lists as tools (the root's `x-tools`)
   readonly property var tools: ConfigManager.configSchema["x-tools"]
+  // The sections the home groups its categories into (the root's `x-categoryHeadings`)
+  readonly property var categoryHeadings: ConfigManager.configSchema["x-categoryHeadings"]
 
   // The sections the page shows: some show only with a compositor or a
   // config mode (their `x-showIf`), which moves where a setting is

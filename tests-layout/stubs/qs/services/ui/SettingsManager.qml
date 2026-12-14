@@ -5,7 +5,7 @@ import QtQuick
 // settings card (SettingsGroupCard, SettingsField) reads. Fold state is kept
 // (setFoldOpen stores it, so a fold row flips through it like the real one);
 // nothing is ever changed or collapsed, and the schema and config are empty.
-// The Settings page's state is a test's to set: `categories`, `tools`,
+// The Settings page's state is a test's to set: `categories`, `categoryHeadings`, `tools`,
 // `dirty` and `query`; `page` selects a shown category as the real one does,
 // the search leaves with the detail, and what the page asks of the manager is
 // in `calls` ([name, ...args]).
@@ -31,6 +31,7 @@ QtObject {
   property string category: ""
   property string query: ""
   property var categories: []
+  property var categoryHeadings: []
   property var tools: []
   property bool dirty: false
   property var localConfig: ({})
