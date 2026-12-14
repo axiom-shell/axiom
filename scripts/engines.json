@@ -244,6 +244,7 @@
         "SurfaceBox",
         "SurfaceContext",
         "SurfaceRest",
+        "SurfaceSticky",
         "SurfaceRects",
         "SubmenuPlace",
         "EdgeAttach",

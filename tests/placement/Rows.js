@@ -2463,5 +2463,232 @@ var rows = [
         "$count": 0
       }
     }
+  },
+  {
+    "id": "PL-47",
+    "why": "a surface's first answer is kept as its `prev` when its claim opens",
+    "call": "prevFor",
+    "input": {
+      "outcome": "open",
+      "prev": null,
+      "result": {
+        "attach": {
+          "barId": "top"
+        }
+      }
+    },
+    "expect": {
+      "prev": {
+        "attach": {
+          "barId": "top"
+        }
+      },
+      "rule": "prevSeededOnOpen"
+    }
+  },
+  {
+    "id": "PL-48",
+    "why": "seeding `prev` changes no output: the same request given its own answer as `prev` answers it again",
+    "call": "solve",
+    "fixture": "userBar4Solve",
+    "steps": [
+      {
+        "expect": {
+          "ends": {
+            "start": {
+              "line": 52
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "ends": {
+            "start": {
+              "line": 52
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "PL-49",
+    "why": "a bar the surface followed that has left the scene is dropped: it is solved fresh, its attach rule saying so",
+    "call": "solve",
+    "fixture": "barGoneStickySolve",
+    "expect": {
+      "attach": {
+        "barId": "",
+        "rule": "stickyDropsGone"
+      }
+    }
+  },
+  {
+    "id": "PL-50",
+    "why": "a bar kept revealed by the surface counts as shown though the scene has it hidden, so the first answer never records it hidden",
+    "call": "solve",
+    "fixture": "autoHideSolidTopSolve",
+    "with": {
+      "request": {
+        "barsKeptRevealed": [
+          "top"
+        ]
+      }
+    },
+    "expect": {
+      "ends": {
+        "start": {
+          "sink": "bar",
+          "sinkId": "top",
+          "face": "stroke"
+        }
+      },
+      "rules": {
+        "ends": "keptRevealedCountsAsRevealed"
+      }
+    }
+  },
+  {
+    "id": "PL-51",
+    "why": "a bar sliding out beside an open surface re-shapes its end to what it would be had it opened now (I-5: both cases follow the scene)",
+    "call": "solve",
+    "fixture": "autoHideSolidTopStickySolve",
+    "expect": {
+      "ends": {
+        "start": {
+          "outcome": "join",
+          "line": null,
+          "fillet": 12,
+          "sink": "screen",
+          "sinkId": null,
+          "face": "bare",
+          "rule": "endsFollowScene"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-52",
+    "why": "a menu's strip opening beside an open surface re-shapes its end the same way (I-5)",
+    "call": "solve",
+    "fixture": "stripTopStickySolve",
+    "expect": {
+      "ends": {
+        "start": {
+          "outcome": "join",
+          "line": null,
+          "fillet": 26,
+          "sink": "frame",
+          "sinkId": null,
+          "face": "strip",
+          "rule": "endsFollowScene"
+        }
+      }
+    }
+  },
+  {
+    "id": "PL-53",
+    "why": "zones never follow claim outcomes: the box beside a dock keeps its place when it is given its own answer as `prev` (`zonesIgnoreOutcomes`)",
+    "call": "solve",
+    "fixture": "dockBottomLeftSolve",
+    "steps": [
+      {
+        "expect": {
+          "box": {
+            "start": 52,
+            "end": 252
+          },
+          "rules": {
+            "box": "ownZoneExcluded"
+          }
+        }
+      },
+      {
+        "expect": {
+          "box": {
+            "start": 52,
+            "end": 252
+          },
+          "rules": {
+            "box": "ownZoneExcluded"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "PL-104",
+    "why": "`prev` is kept while the claim yields",
+    "call": "prevFor",
+    "input": {
+      "outcome": "yielded",
+      "prev": {
+        "attach": {
+          "barId": "b1"
+        }
+      },
+      "result": {
+        "attach": {
+          "barId": "top"
+        }
+      }
+    },
+    "expect": {
+      "prev": {
+        "attach": {
+          "barId": "b1"
+        }
+      },
+      "rule": "prevSeededOnOpen"
+    }
+  },
+  {
+    "id": "PL-105",
+    "why": "`prev` is kept while the claim closes",
+    "call": "prevFor",
+    "input": {
+      "outcome": "closing",
+      "prev": {
+        "attach": {
+          "barId": "b1"
+        }
+      },
+      "result": {
+        "attach": {
+          "barId": "top"
+        }
+      }
+    },
+    "expect": {
+      "prev": {
+        "attach": {
+          "barId": "b1"
+        }
+      },
+      "rule": "prevSeededOnOpen"
+    }
+  },
+  {
+    "id": "PL-106",
+    "why": "`prev` clears once the surface leaves claims, so a reopen starts fresh",
+    "call": "prevFor",
+    "input": {
+      "outcome": "released",
+      "prev": {
+        "attach": {
+          "barId": "b1"
+        }
+      },
+      "result": {
+        "attach": {
+          "barId": "top"
+        }
+      }
+    },
+    "expect": {
+      "prev": null,
+      "rule": "prevSeededOnOpen"
+    }
   }
 ];

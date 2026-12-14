@@ -8,7 +8,7 @@ import qs.components.methods
 // side, join, parentStretch, rules, problems, frameLine, frame, screen }`.
 // `request` is `{ id, surface, screenName, edgeName, anchor: { kind, at, barId,
 // x, y, position }, content, rest, follow, detached, slides, origin, opener,
-// cursor, spot, gap, spacing, slideEdge, growth }`;
+// cursor, spot, gap, spacing, slideEdge, growth, barsKeptRevealed }`;
 // `anchor.kind` names which point of the box lies at `anchor.at`, screen px
 // along: `start`, `centre` or `end` (a free menu's, `at` unread: `centre`,
 // `cursor` or `point` at `x`/`y` %); `origin` `{ x, y, width, height, known, window }` the layer's rect, `window` the window it is of where that is not this cut's (an adapter's rest cut).
@@ -39,7 +39,7 @@ import qs.components.methods
 // the rule that decided
 // its box (`anchorWithinRoom` where the room its content reaches at its anchor
 // capped it), what its ends met over a fullscreen window
-// (`edgesBareOverFullscreen`) and how it slides, `frameLine` the line across it
+// (`edgesBareOverFullscreen`; `keptRevealedCountsAsRevealed` where a kept bar counted shown) and how it slides, `frameLine` the line across it
 // used, `frame` its `sides()`, `screen` the screen's `{ name, width, height }`.
 // Over a fullscreen window an edge popout, edge menu, free menu, OSD, launcher
 // or toast is placed on a bare scene (every edge without bars, zones or border,
@@ -47,7 +47,7 @@ import qs.components.methods
 // of the edge stages, its box is FreeMenuPlace's over the work area less every
 // shown bar's line plus the gap, its ends are free and its `frame` null.
 // The stages run on one record, each from the keys before it: bare scene,
-// attach, ends, held, gaps, detachedGap, dockZone, params, frame, room,
+// kept bars shown (keptRevealed), attach, ends, held, gaps, detachedGap, dockZone, params, frame, room,
 // joins, length, ends and frame at that length (boxEndsOf), box (a toast's:
 // insets, growth, slots, box), growth (a bar popout's), slideEdge,
 // slideDistance, the slots' `hidden` and `leave`, outline, reach, window,
@@ -74,6 +74,8 @@ QtObject {
           "distance": 0
         }
       });
+    s.keptRevealed = SurfaceSticky.keptRevealedCountsAsRevealed(s);
+    s.model = s.keptRevealed.model;
     if (s.request.surface === "freeMenu")
       root._freeStagesOf(s);
     else if (s.request.surface === "submenu")
@@ -88,7 +90,9 @@ QtObject {
     s.window = s.box && s.request.surface !== "submenu" ? SurfaceRects.surfaceWindowOf(s) : null;
     s.footprint = s.box ? SurfaceRects.footprintOf(s) : null;
     s.footprints = s.slots && ToastMotion.toastFootprintsOf(s);
-    return root._restResultOf(s);
+    return SurfaceSticky.stickyResultOf(Object.assign({}, input, {
+      "result": root._restResultOf(s)
+    }));
   }
 
   // A free menu's stages: no edge, so attached to none, ends free, its box
@@ -197,7 +201,7 @@ QtObject {
       "parentStretch": s.parentStretch ?? null,
       "rules": {
         "box": boxRule,
-        "ends": s.bare ? "edgesBareOverFullscreen" : null,
+        "ends": s.bare ? "edgesBareOverFullscreen" : s.keptRevealed.rule,
         "side": s.side ? "sideByRoom" : null,
         "slide": s.attach.rule
       },

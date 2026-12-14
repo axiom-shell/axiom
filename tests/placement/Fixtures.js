@@ -679,6 +679,48 @@ function _solveOf(fixture) {
   };
 }
 
+// PlacementEngine.solve's input for `after` (_solveOf's request on `edgeName`)
+// with `prev` the answer to the same request over `before`'s scene
+function _stickyOf(before, after, edgeName) {
+  const request = fixture => {
+    const input = _solveOf(fixture);
+    input.request.edgeName = edgeName;
+    return input;
+  };
+  return Object.assign(request(after), {
+    "prev": PlacementEngine.solve(request(before))
+  });
+}
+
+// autoHideSolidTop's scene after the bar slid out, its `prev` the answer with
+// it shown
+function autoHideSolidTopStickySolve() {
+  const shown = autoHideSolidTop();
+  shown.away = [];
+  return _stickyOf(shown, autoHideSolidTop(), "left");
+}
+
+// stripTop's scene, its `prev` the answer before the menu's strip opened
+function stripTopStickySolve() {
+  return _stickyOf(userBar4(), stripTop(), "left");
+}
+
+// A top popout over a scene of `b1` alone, its `prev` the answer over `b1`
+// and `b2` (the bar it followed)
+function barGoneStickySolve() {
+  const both = _fixture([
+    {
+      "id": "b1",
+      "surface": "bar"
+    },
+    {
+      "id": "b2",
+      "surface": "pills"
+    }
+  ]);
+  return _stickyOf(both, _fixture([both.entries[0]]), "top");
+}
+
 function userBar4Solve() {
   return _solveOf(userBar4());
 }

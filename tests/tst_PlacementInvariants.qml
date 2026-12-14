@@ -506,6 +506,22 @@ TestCase {
     root.verifyNone(bad);
   }
 
+  // An answer given as its own `prev` is itself (the sticky pass stamps only what differs from it)
+  function test_prev_fixed_point() {
+    const bad = [];
+    for (const scene of root.scenes)
+      for (const request of root.requestsOf(scene)) {
+        const input = root.solveInput(scene, request);
+        const first = PlacementEngine.solve(input);
+        const second = PlacementEngine.solve(Object.assign({}, input, {
+          "prev": first
+        }));
+        if (JSON.stringify(first) !== JSON.stringify(second))
+          bad.push(`${root.tagOf(scene, request)}: its own answer as prev changes it`);
+      }
+    root.verifyNone(bad);
+  }
+
   // The stretch a box (or a submenu's join) carries lies over its whole rest
   // pill, as solved and as drawn (pill space), exact: SurfaceDrawn.progressStretch
   // never draws it inside the pill, nor does SurfaceDrawn round it inside
