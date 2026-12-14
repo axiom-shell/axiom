@@ -440,6 +440,11 @@ QtObject {
     });
   }
 
+  // Whether a monitor rule is laid out on its own: not off, not mirroring
+  function isPlaced(rule) {
+    return !rule.disabled && !rule.mirror;
+  }
+
   // A rule's rect in the layout, from its mode (or the monitor's own when
   // "preferred" or unreadable)
   function ruleRect(rule, monitor) {
