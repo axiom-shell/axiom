@@ -569,6 +569,7 @@ class CheckStructure(unittest.TestCase):
         "DevMode/: color-field ghostColor is a colour field of DevMode that nothing uses",
         "Updates/Updates.qml:",
         "color-field names failedColor, not a colour field of Updates",
+        "schema x-categories detail 'Ghost' has no qml/components/views/Ghost/Ghost.qml",
         "Button lists state-color-name, which it no longer breaks",
         "Spacer has no reason",
         "Time names ghost-rule, not a rule",
@@ -594,6 +595,7 @@ class CheckStructure(unittest.TestCase):
                 s["x-categories"][0]["heading"] = "Nope"
                 s["x-categories"][1]["sample"] = "Nope"
                 s["x-card"], s["x-intro"] = {"file": "Ghost"}, "GhostIntro"
+                s["x-categories"].append({"name": "Ghost", "icon": "home", "detail": "Ghost"})
                 s["x-showIf"] = {"/$supports.ghostCapability": True}
                 items = s["properties"]["Overlay"]["properties"]["items"]
                 items["default"] = [v for v in items["default"] if v.get("type") != "Keybinds"]

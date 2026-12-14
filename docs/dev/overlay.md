@@ -10,7 +10,7 @@ Notes are shared documents behind modules; their own doc says how.
 - `Overlay.items` drives the overlay's pages, as `Bars` drives the bar. Views and modules are `oneOf`s discriminated by `type`, like `BarWidget`, and everything loads by naming convention, so there are no lookup tables.
 - Page order (`OverlayPages.buildViewsModel`; `viewsModel[i].index` is the view's place in config): the user's own (Custom) pages in config order, the tool pages (view types with `x-tool`) in config order, then the pinned Layouts page. A view with `visible: false` stays in config and isn't shown.
 - A link to another page goes through `ShellManager.followLink(type)`. `OverlayPages` keeps the page it left (linkOrigin, back chip: `ShellManager.linkOrigin`), and the navigator shows the chip with that page's icon before its arrows until the user navigates themselves (`step`, a tab), another switch comes from outside, or the overlay closes. The chip calls `ShellManager.followLinkBack()`. A link within the same page keeps the way back it already has; one followed from a page window sets `window:<type>`.
-- While a page is kept, its panels keep where they were scrolled to in `EditsManager` (TitledCard.scrollKey, ScrollMemory in `reusable/`): each settings category, Themes, Keybinds, Layouts and its sheet (per sheet target), Monitors and its inspector. A Notes module keeps each note's place the same way, by its path.
+- While a page is kept, its panels keep where they were scrolled to in `EditsManager` (TitledCard.scrollKey, ScrollMemory in `reusable/`): each settings category, Themes, Keybinds, Layouts and its sheet (per sheet target), the Monitors body and its inspector. A Notes module keeps each note's place the same way, by its path.
 
 ### The grid
 - A Custom view is a grid of modules, each with a `place` `{ x, y, w, h }`. With `grid.fine` ("Double grid") there are eight units to a card: `Custom.qml` lays the page out at `OverlayConfig.pageUnit` (`GridPlacement.fineUnit`), where two units and their gap span one card unit (rounded down, never over). `OverlayManager.fitOf` and the onboarding fit use it too. Toggling it rescales the places (`GridPlacement.scalePlace`), as for menus and screen layouts.
@@ -107,7 +107,7 @@ Notes are shared documents behind modules; their own doc says how.
 - Close on outside click is a real click on the overlay's own background only: its grab ending never closes it, because that is also keyboard focus leaving (a polkit prompt closing) or another surface's grab starting over it on Hyprland.
 - Keep-warm: `close()` keeps the pages built for `keptFor` (10 s, a constant), so reopening within it keeps selection, undo, unsaved edits, scroll and search text. Closed pages stop polling within it; after it the page is rebuilt as on a first open.
 - `OverlayPanel.reduced` (cheaper drawing over a fullscreen window) is decided as the overlay opens, via `ClosedLatch`, so a window going fullscreen while the overlay is open or kept changes nothing until it opens again.
-- Monitors doesn't pop out because it reflows the outputs under its own window; Layouts doesn't because it previews the overlay at screen size.
+- In a Settings window the Monitors category opens like any other; Layouts doesn't because it previews the overlay at screen size.
 - `showHeader` and `showSearch` are each ANDed with the room rule, so a card never shows more than it did and a popout honours them too.
 
 ## Engines and patterns

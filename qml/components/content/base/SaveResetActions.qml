@@ -14,7 +14,7 @@ import qs.services.ui
 // primary StyledTextButton, Discard a text one.
 // `shown` tells whether they show.
 // `canReset: false` hides Discard while `dirty` means something else (the
-// Monitors page's draft differing from the monitors).
+// Monitors body's draft differing from the monitors).
 RowLayout {
   id: root
 

@@ -8,11 +8,12 @@ import qs.components.views.base
 
 // Settings' home (an EntryHome over SettingsManager; Settings hosts it): a tile
 // per category (its picture, or a large icon, over its icon and name, and a dot
-// while it has unsaved edits), in a section per heading the schema names (each
-// folds), with the search over every setting (it opens a category's detail to
-// list its results) and Save/Discard while the draft has unsaved edits, and a
-// pinned footer of links (↗: each leaves the page, with its summary) to the
-// tool pages while they are in the overlay.
+// while it has unsaved edits, its own draft for a hand-built category), in a
+// section per heading the schema names (each folds), with the search over every
+// setting (it opens a category's detail to list its results) and Save/Discard
+// while the draft has unsaved edits, and a pinned footer of links (↗: each
+// leaves the page, with its summary) to the tool pages while they are in the
+// overlay.
 EntryHome {
   id: root
 
@@ -47,7 +48,7 @@ EntryHome {
       "section": "settings:" + category.heading,
       "icon": category.icon,
       "title": I18n.tr(id),
-      "marked": category.sections.some(section => SettingsManager.hasChangesUnder(section))
+      "marked": category.sections.some(section => SettingsManager.hasChangesUnder(section)) || (category.detail !== "" && EditsManager.unsaved.includes(category.detail))
     };
   }
 
@@ -89,7 +90,7 @@ EntryHome {
   // (the first shown if none), without stopping at the home
   function _openResults() {
     const page = SettingsManager.page;
-    if (page.detailShown || SettingsManager.query === "")
+    if (page.detailShown || !SettingsManager.listing)
       return;
     const kept = SettingsManager.categories.find(c => c.name === SettingsManager.category) ?? SettingsManager.categories[0];
     if (kept)

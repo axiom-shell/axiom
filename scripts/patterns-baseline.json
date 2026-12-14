@@ -919,11 +919,6 @@
       "ModalHeader:surfaces"
     ]
   },
-  "qml/components/reusable/MonitorMap.qml": {
-    "piece-home": [
-      "MonitorMap:surfaces"
-    ]
-  },
   "qml/components/reusable/PinnedList.qml": {
     "piece-home": [
       "PinnedList:views"

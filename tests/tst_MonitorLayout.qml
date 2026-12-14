@@ -537,6 +537,27 @@ TestCase {
     compare(MonitorLayout.snapshot(live, [moved])[0].vrr, 0, "not a rule the monitors show");
   }
 
+  function test_is_placed() {
+    verify(MonitorLayout.isPlaced({
+      "output": "A",
+      "disabled": false,
+      "mirror": ""
+    }));
+    verify(!MonitorLayout.isPlaced({
+      "output": "A",
+      "disabled": true,
+      "mirror": ""
+    }));
+    verify(!MonitorLayout.isPlaced({
+      "output": "A",
+      "disabled": false,
+      "mirror": "desc:Main"
+    }));
+    verify(MonitorLayout.isPlaced({
+      "output": "A"
+    }));
+  }
+
   function test_restored() {
     const live = _mirrored();
     const before = live.map(monitor => MonitorLayout.ruleFromMonitor(monitor, live));

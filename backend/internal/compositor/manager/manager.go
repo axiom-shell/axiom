@@ -725,7 +725,7 @@ func (m *Manager) state() *jsonx.Object {
 	for _, c := range m.monitorConflict {
 		conflicts.Append(c)
 	}
-	// The saved monitor profile for what's connected (the Monitors page's
+	// The saved monitor profile for what's connected (Settings › Monitors'
 	// "(connected)")
 	monitorProfile := ""
 	if m.profiles != nil {

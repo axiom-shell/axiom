@@ -99,7 +99,7 @@ func connected(output string, outputs []Output) bool {
 // so the profile turning one on is picked rather than none. A profile
 // listing exactly those wins (a disabled rule's output may be missing),
 // else the one turning on most of them; ties go to the earlier profile
-// (compositor.state names it for the Monitors page).
+// (compositor.state names it for Settings › Monitors).
 func MatchProfile(profiles any, outputs []Output) int {
 	on := enabled(outputs)
 	if len(on) == 0 {

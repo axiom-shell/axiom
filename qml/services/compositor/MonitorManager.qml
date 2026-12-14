@@ -9,7 +9,7 @@ import qs.services.core
 import qs.services.system
 import qs.services.ui
 
-// The Monitors page: the connected outputs (CompositorManager.
+// Settings › Monitors' data: the connected outputs (CompositorManager.
 // withOutputDetails, read at startup and when monitors come, go or the
 // config reloads; never polled) and the editor for Monitors.items, a
 // draft of profiles (each a layout for one set of monitors). The saved
@@ -257,7 +257,7 @@ Singleton {
   // -- Checks --
 
   // Outputs laid out on their own (not disabled, not mirroring)
-  readonly property var placedRules: rules.filter(rule => !rule.disabled && !rule.mirror)
+  readonly property var placedRules: rules.filter(rule => MonitorLayout.isPlaced(rule))
   readonly property var placedRects: placedRules.map(rule => rectFor(rule))
 
   // [{ level: "error" | "warning", text }]: errors block Apply
@@ -280,7 +280,7 @@ Singleton {
         "text": I18n.tr("{0} doesn't touch the others, so the cursor can't reach it", root.labelFor(placed[index]))
       });
     for (const rule of root.rules) {
-      if (rule.mirror && !root.rules.some(other => other.output === rule.mirror && !other.disabled && !other.mirror))
+      if (rule.mirror && !root.rules.some(other => other.output === rule.mirror && MonitorLayout.isPlaced(other)))
         result.push({
           "level": "error",
           "text": I18n.tr("{0} mirrors a monitor that isn't shown", root.labelFor(rule))
@@ -595,7 +595,7 @@ Singleton {
     target: "monitors"
 
     function open(): void {
-      ShellManager.openOverlayPage("Monitors");
+      OverlayManager.openPageLink("Settings:Monitors");
     }
 
     function keep(): void {

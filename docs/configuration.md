@@ -4,7 +4,7 @@
 
 ## The config file
 
-Everything is configured from inside the shell (see [Features](features.md)). Open the overlay, and use the **Settings**, **Layouts** (your bars are in its Bars section), **Keybinds**, **Monitors** and **Themes** pages. Any single setting can also be set from the launcher: `/config Appearance.font.size 14`.
+Everything is configured from inside the shell (see [Features](features.md)). Open the overlay, and use the **Settings**, **Layouts** (your bars are in its Bars section), **Keybinds** and **Themes** pages (Monitors is one of Settings' categories). Any single setting can also be set from the launcher: `/config Appearance.font.size 14`.
 
 - Settings are saved to `~/.config/axiom/config.json`. The `axiom` binary owns that file: it checks every change against the schema and writes it atomically. You never need to open it, but axiom notices when the file changes, so editing it by hand also works.
 - From a terminal or a script, `axiom config` reads and changes it while axiom runs, and the shell shows the change at once: `axiom config get Appearance.font`, `axiom config set Appearance.font.size 14`, `axiom config reset Appearance.font.size`. `axiom config validate` checks a file without changing anything, `axiom config share FILE` prints a shared file as Export would write it (only its look), and `axiom config path` shows where everything is.

@@ -115,6 +115,17 @@ TestCase {
     compare(keys(SettingsSearch.filter(index, "style")), ["S.style:S.style"], "the card's title: its row once");
   }
 
+  function test_listed_section() {
+    compare(SettingsSearch.listedSection({
+      "section": "Clock",
+      "title": "Clock"
+    }), "");
+    compare(SettingsSearch.listedSection({
+      "section": "Bar",
+      "title": "Clock"
+    }), "Bar");
+  }
+
   function test_empty() {
     const index = SettingsSearch.index(groups, tr);
     compare(SettingsSearch.filter(index, "zzz"), []);

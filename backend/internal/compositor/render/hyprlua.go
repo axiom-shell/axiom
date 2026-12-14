@@ -524,7 +524,7 @@ func MonitorCalls(rules any, mirrorName any) []string {
 }
 
 // RevertMonitorCalls is MonitorCalls for rules that picture the outputs
-// as they were (the Monitors page's revert): vrr is always said, so a
+// as they were (Settings › Monitors' revert): vrr is always said, so a
 // trial that turned VRR on doesn't leave it on. A rule's vrr 0 is sent as
 // globalVrr (misc:vrr as Hyprland has it): Hyprland reads vrr 2 back as
 // off outside fullscreen, so 0 there may mean the global setting. The

@@ -71,6 +71,8 @@ QtObject {
   // The selected category and the search text
   property string category: ""
   property string query: ""
+  // The page lists results (a search), in SettingsContent, whatever the category
+  readonly property bool listing: root.query !== ""
 
   // Leaves the search: no text
   function clearSearch() {
@@ -178,6 +180,9 @@ QtObject {
   readonly property var tools: ConfigManager.configSchema["x-tools"]
   // The sections the home groups its categories into (the root's `x-categoryHeadings`)
   readonly property var categoryHeadings: ConfigManager.configSchema["x-categoryHeadings"]
+  // The page links of the shown hand-built categories (what a page picker
+  // offers besides pages)
+  readonly property var detailLinks: root.categories.filter(c => c.detail !== "").map(c => "Settings:" + c.detail)
 
   // The sections the page shows: some show only with a compositor or a
   // config mode (their `x-showIf`), which moves where a setting is
@@ -185,12 +190,16 @@ QtObject {
   readonly property string _shownKey: root._shownSections.join(",")
 
   // Opens the overlay's settings page on a category's detail (a category's
-  // name)
-  function openCategory(name) {
+  // name). `link`: followed from another page, which the navigator then
+  // offers to go back to (ShellManager.followLink)
+  function openCategory(name, link) {
     root.clearSearch();
     root.category = name;
     root.page.openDetail(root.category, null);
-    ShellManager.openOverlayPage("Settings");
+    if (link === true)
+      ShellManager.followLink("Settings");
+    else
+      ShellManager.openOverlayPage("Settings");
   }
 
   // Opens the page on the card showing a setting (a key path, dotted or
@@ -531,7 +540,7 @@ QtObject {
     case "marketSymbols":
       return MarketsConfig.symbols.map(item => item.id);
     case "overlayPages":
-      return ["", ...OverlayConfig.views.map(view => OverlayConfig.pageKey(view)).filter(key => key !== "")];
+      return ["", ...OverlayConfig.views.map(view => OverlayConfig.pageKey(view)).filter(key => key !== ""), ...root.detailLinks];
     case "notes":
       return ["", ...NotesManager.allNotes];
     case "noteFolders":

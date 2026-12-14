@@ -46,7 +46,7 @@ PanelWindow {
   }
 
   // Every focus grab lets input through to it while it shows, so Keep /
-  // Revert work over the overlay the Monitors page applied from
+  // Revert work over the overlay Settings › Monitors applied from
   ModalCard {
     id: card
     window: root

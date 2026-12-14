@@ -1,6 +1,7 @@
 import QtQuick
 import QtTest
 import qs.config
+import qs.services.compositor
 import qs.services.core
 import qs.services.ui
 import qs.components.hosts.overlay
@@ -13,7 +14,14 @@ import qs.components.views.Settings
 // the draft is dirty. The detail is built only once a tile opens it, and its
 // jump strip lists the cards of a one-category fixture schema, while no search
 // is set. The footer holds a link per tool page that is available, with its
-// fact, and a click follows it without opening a detail.
+// fact, and a click follows it without opening a detail. A category with a
+// `detail` ("Own": tests-layout/DetailBody.qml) loads that body instead of the
+// cards, with the page's grid and `settingsLinks`, its save model in the
+// header, the toolbar's search kept and its strip, More in and Fold all
+// hidden; a search shows SettingsContent and clearing it builds the body
+// again, and a pending jump is handed to the body; the tile carries its dot
+// while the body's draft is unsaved, and a listed group of it is a card of
+// links.
 TestCase {
   id: root
 
@@ -27,7 +35,7 @@ TestCase {
     id: harness
   }
 
-  // Two cards in the "Demo" category's one section
+  // Two cards in the "Demo" category's one section, one row in "Own"'s
   readonly property var fixtureSchema: ({
       "properties": {
         "Demo": {
@@ -45,6 +53,17 @@ TestCase {
               "title": "Second",
               "default": false,
               "x-group": "Beta"
+            }
+          }
+        },
+        "Own": {
+          "type": "object",
+          "title": "Own",
+          "properties": {
+            "x": {
+              "type": "boolean",
+              "title": "X",
+              "default": false
             }
           }
         }
@@ -71,6 +90,17 @@ TestCase {
     }
   ]
 
+  readonly property var ownCategory: ({
+      "name": "Own",
+      "icon": "extension",
+      "heading": "Shell",
+      "sample": "",
+      "detail": "DetailBody",
+      "cards": [],
+      "sections": ["Own"],
+      "links": []
+    })
+
   OverlayGrid {
     id: testGrid
 
@@ -90,11 +120,18 @@ TestCase {
   property var made: []
   property var view: null
 
+  function initTestCase() {
+    Paths.viewBase = Qt.resolvedUrl(".");
+  }
+
   function init() {
     harness.configure({});
     ConfigManager.configSchema = root.fixtureSchema;
     SettingsManager.categories = root.fixtureCategories;
     SettingsManager.dirty = false;
+    SettingsManager.pendingJump = null;
+    SettingsManager.located = ({});
+    EditsManager.unsaved = [];
     SettingsManager.calls = [];
     SettingsManager.categoryHeadings = ["Look", "Shell"];
     SettingsManager.tools = ["Layouts", "Keybinds", "Themes"];
@@ -131,8 +168,8 @@ TestCase {
     mouseClick(page.home, rect[0] + rect[2] / 2, rect[1] + rect[3] / 2);
   }
 
-  function openDetail(page) {
-    clickTile(page, "Demo");
+  function openDetail(page, id = "Demo") {
+    clickTile(page, id);
     tryVerify(() => page.detail !== null);
     tryCompare(page.detail, "shown", true);
     tryCompare(page, "home", null);
@@ -254,6 +291,46 @@ TestCase {
     compare(icons(), ["tune"]);
   }
 
+  // The Monitors tile's picture draws the saved profile's outputs, one box
+  // each (the stub's one profile has two), and with no saved profile one stand-in
+  function test_the_monitors_tile_draws_the_saved_arrangement() {
+    SettingsManager.categories = [
+      {
+        "name": "Monitors",
+        "icon": "monitor",
+        "heading": "Shell",
+        "sample": "Monitors",
+        "cards": [],
+        "sections": [],
+        "links": []
+      }
+    ];
+    const home = make().home;
+    const samples = () => harness.findAll(home, it => it.source !== undefined && it.status !== undefined && String(it.source).endsWith("Sample.qml"));
+    tryVerify(() => samples().length === 1);
+    verify(String(samples()[0].source).endsWith("/MonitorsSample.qml"));
+    tryCompare(samples()[0], "status", Loader.Ready);
+    const maps = () => harness.findAll(samples()[0].item, it => it.rects !== undefined && it.delegate !== undefined);
+    compare(maps().length, 1);
+    compare(maps()[0].rects.length, 2);
+    compare(harness.findAll(maps()[0], it => it.radius !== undefined && it.border !== undefined).length, 2);
+    CompositorConfigManager.monitorProfile = "Nowhere";
+    compare(maps()[0].rects.length, 2);
+    // No detected profile ("") picks the first, not a profile named ""
+    const desk = MonitorsConfig.profiles[0];
+    MonitorsConfig.profiles = [desk,
+      {
+        "id": "p2",
+        "name": "",
+        "outputs": [desk.outputs[0]]
+      }
+    ];
+    CompositorConfigManager.monitorProfile = "";
+    compare(maps()[0].rects.length, 2);
+    MonitorsConfig.profiles = [];
+    compare(maps()[0].rects.length, 1);
+  }
+
   function test_a_tile_has_no_description_and_no_tag() {
     const home = make().home;
     for (const id of ["Demo", "Other"]) {
@@ -302,5 +379,179 @@ TestCase {
     tryVerify(() => page.Window.activeFocusItem === input);
     keyClick(Qt.Key_B);
     compare(SettingsManager.query, "ab");
+  }
+
+  function bodyOf(page) {
+    return harness.findAll(page.detail, it => it.takeJump !== undefined && it.settingsLinks !== undefined)[0] ?? null;
+  }
+
+  function contentCount(page) {
+    return harness.findAll(page.detail, it => it.cardLinks !== undefined).length;
+  }
+
+  function saveButton(page) {
+    return harness.findAll(page.detail, it => it.text === (root.bodyOf(page)?.saveLabel ?? "Save") && it.kind === "primary" && it.visible)[0];
+  }
+
+  function openOwn(page) {
+    SettingsManager.categories = root.fixtureCategories.concat([root.ownCategory]);
+    openDetail(page, "Own");
+    tryVerify(() => root.bodyOf(page) !== null);
+    return root.bodyOf(page);
+  }
+
+  function test_a_hand_built_category_loads_its_body_with_the_grid_and_no_cards() {
+    SettingsManager.categories = root.fixtureCategories.concat([root.ownCategory]);
+    const page = make();
+    const body = root.openOwn(page);
+    compare(body.settingsLinks, true);
+    compare(body.grid, testGrid);
+    compare(page.detail.shownDetail, "DetailBody");
+    compare(root.contentCount(page), 0);
+  }
+
+  function test_a_hand_built_body_sits_at_the_top_of_the_pane_body() {
+    SettingsManager.categories = root.fixtureCategories.concat([root.ownCategory]);
+    const page = make();
+    root.openOwn(page);
+    const loader = harness.findAll(page.detail, it => it.label === "settings detail DetailBody")[0];
+    verify(loader !== undefined);
+    tryCompare(loader, "y", 0);
+  }
+
+  function test_switching_from_a_generated_category_loads_the_body() {
+    SettingsManager.categories = root.fixtureCategories.concat([root.ownCategory]);
+    const page = make();
+    openDetail(page);
+    compare(root.bodyOf(page), null);
+    compare(root.contentCount(page), 1);
+    page.detail.openRequested("Own");
+    tryVerify(() => root.bodyOf(page) !== null);
+    compare(root.contentCount(page), 0);
+    compare(root.builds(), 1);
+    page.detail.openRequested("Demo");
+    tryCompare(page.detail, "shownDetail", "");
+    tryVerify(() => root.bodyOf(page) === null);
+    compare(root.contentCount(page), 1);
+  }
+
+  function test_a_hand_built_category_is_opened_once_its_box_has_settled() {
+    const page = make();
+    root.openOwn(page);
+    compare(page.home, null);
+  }
+
+  function test_the_header_follows_the_bodys_save_model() {
+    const page = make();
+    const body = root.openOwn(page);
+    compare(page.detail.title, "Own");
+    compare(root.saveButton(page), undefined);
+    body.dirty = true;
+    tryVerify(() => root.saveButton(page) !== undefined);
+    compare(root.saveButton(page).label, "Save");
+    body.saveLabel = "Apply";
+    tryCompare(root.saveButton(page), "label", "Apply");
+    body.canSave = false;
+    tryCompare(root.saveButton(page), "enabled", false);
+    body.canSave = true;
+    tryCompare(root.saveButton(page), "enabled", true);
+    waitForRendering(page);
+    mouseClick(root.saveButton(page));
+    compare(body.saves, 1);
+    compare(SettingsManager.calls.filter(call => call[0] === "saveChanges").length, 0);
+    mouseClick(harness.findAll(page.detail, it => it.label === "Discard" && it.visible)[0]);
+    compare(body.resets, 1);
+    compare(SettingsManager.calls.filter(call => call[0] === "resetChanges").length, 0);
+  }
+
+  function test_the_toolbar_keeps_the_search_and_hides_the_strip_links_and_fold_all() {
+    const page = make();
+    root.openOwn(page);
+    verify(root.searchOf(page.detail) !== undefined, "the search box shows");
+    verify(root.searchOf(page.detail).visible);
+    const strip = harness.findAll(page.detail, it => it.items !== undefined && it.jumpRequested !== undefined)[0];
+    verify(strip !== undefined);
+    verify(!strip.visible, "no strip");
+    compare(harness.findAll(page.detail, it => it.text === "More in" && it.visible).length, 0);
+    compare(harness.findAll(page.detail, it => (it.text === "Fold all" || it.text === "Unfold all") && it.visible).length, 0);
+  }
+
+  function builds() {
+    return SettingsManager.calls.filter(call => call[0] === "bodyBuilt").length;
+  }
+
+  function test_a_query_lists_results_and_clearing_it_builds_the_body_again() {
+    const page = make();
+    const first = root.openOwn(page);
+    first.dirty = true;
+    SettingsManager.query = "abc";
+    tryVerify(() => root.bodyOf(page) === null);
+    tryCompare(page.detail, "shownDetail", "");
+    tryVerify(() => root.contentCount(page) === 1);
+    SettingsManager.query = "";
+    tryVerify(() => root.bodyOf(page) !== null);
+    compare(root.bodyOf(page).dirty, false);
+    compare(root.bodyOf(page).settingsLinks, true);
+    compare(root.contentCount(page), 0);
+    wait(50);
+    compare(root.builds(), 2);
+  }
+
+  function test_a_pending_jump_is_handed_to_the_body_once_it_loads() {
+    SettingsManager.pendingJump = {
+      "key": "x",
+      "row": ["Own", "x"],
+      "setting": ["Own", "x"]
+    };
+    const page = make();
+    const body = root.openOwn(page);
+    tryCompare(SettingsManager, "pendingJump", null);
+    compare(body.jumps.length, 1);
+    compare(body.jumps[0].row, ["Own", "x"]);
+    compare(body.jumps[0].key, "x");
+  }
+
+  function test_a_jump_while_the_body_is_loaded_reaches_it_at_once() {
+    const page = make();
+    const body = root.openOwn(page);
+    compare(body.jumps.length, 0);
+    SettingsManager.pendingJump = {
+      "key": "x",
+      "row": ["Own", "x"],
+      "setting": ["Own", "x"]
+    };
+    SettingsManager.jumpRequested("x", false);
+    compare(body.jumps.length, 1);
+    compare(SettingsManager.pendingJump, null);
+  }
+
+  function test_a_hand_built_tile_is_marked_while_its_draft_is_unsaved() {
+    SettingsManager.categories = root.fixtureCategories.concat([root.ownCategory]);
+    const page = make();
+    compare(page.home.entryAt("Own").marked, false);
+    EditsManager.unsaved = ["DetailBody"];
+    compare(page.home.entryAt("Own").marked, true);
+    compare(page.home.entryAt("Demo").marked, false);
+  }
+
+  function test_a_listed_group_of_a_hand_built_category_is_a_card_of_links() {
+    SettingsManager.categories = root.fixtureCategories.concat([root.ownCategory]);
+    SettingsManager.located = {
+      "Own.x": {
+        "title": "X",
+        "category": "Own"
+      }
+    };
+    const page = make();
+    root.openOwn(page);
+    SettingsManager.query = "x";
+    tryVerify(() => root.contentCount(page) === 1);
+    const cards = () => harness.findAll(page.detail, it => it.foldable === false && it.bodySpacing !== undefined && it.title === "Own");
+    tryVerify(() => cards().length === 1);
+    const links = harness.findAll(cards()[0], it => it.links !== undefined && it.shows !== undefined)[0];
+    verify(links !== undefined, "the card holds a FieldLinks");
+    tryCompare(links, "shows", true);
+    compare(harness.findAll(links, it => it.setting === "Own.x").length, 1);
+    compare(harness.findAll(page.detail, it => it.group !== undefined && it.showSection !== undefined && it.group.category === "Own").length, 0);
   }
 }

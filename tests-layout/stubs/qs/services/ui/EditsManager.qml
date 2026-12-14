@@ -8,6 +8,9 @@ import qs.config
 // `typingField`/`typingWindow` to stand for typed text, which commitTyping() commits.
 // A home section's fold is kept in `closedSections`.
 QtObject {
+  // Drafts with unsaved edits, by name
+  property var unsaved: []
+
   // The editor libraries' A-Z / By category choice
   property bool libraryGrouped: true
 
