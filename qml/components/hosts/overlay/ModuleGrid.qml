@@ -9,8 +9,7 @@ import qs.components.reusable
 // A Custom page's, an edge menu's or the lock screen's modules, each in its
 // own place on a grid of quarter cards (GridPlacement). The grid is as big
 // as its modules reach (or its `extent`), at the card size of `grid`;
-// `stretch` grows it into room. Modules with `properties.grow` take more
-// rows while their content wants them, pushing those under them down.
+// `stretch` grows it into room.
 Item {
   id: root
 
@@ -38,14 +37,6 @@ Item {
   // (a lock screen's grid), null for just the modules
   property var extent: null
 
-  // Growing: a module with `properties.grow` takes up to that many rows
-  // more under its place while its content wants them (its
-  // `wantedHeight`), pushing what's under it down (GridPlacement.grown).
-  // Not on a bounded grid (the lock screen's, the greeter's). `growth` is
-  // the rows each has now, set a tick after what they want changes, so a
-  // module's size never feeds back into itself in one pass
-  readonly property bool growable: root.extent === null && (root.host?.kind === "overlay" || root.host?.kind === "menu")
-  property var growth: []
   // Each module's backdropInk (null: the default text colour), by place in
   // `modules`, for what is drawn behind a bare module (ScreenLayoutView)
   property var inks: []
@@ -54,15 +45,8 @@ Item {
     next[index] = ink;
     root.inks = next;
   }
-  // Where the grid's edge is (GridPlacement.grown): -1 at its top (a page,
-  // a top or side menu), 1 at its bottom (a bottom menu). Growing takes the
-  // free rows in its columns that way first, then grows away from it
-  property int growTowards: -1
-  // Where each module is shown: its place, grown
-  readonly property var places: {
-    const placed = (root.modules ?? []).map(module => module?.place ?? null);
-    return root.growth.some(n => n > 0) ? GridPlacement.grown(placed, root.growth, root.growTowards) : placed;
-  }
+  // Where each module is shown: its place
+  readonly property var places: (root.modules ?? []).map(module => module?.place ?? null)
 
   function _boundsOf(places) {
     const reach = GridPlacement.bounds(places.map(place => ({
@@ -75,30 +59,6 @@ Item {
   }
   readonly property var bounds: root._boundsOf(root.places)
   readonly property var sizes: root.grid.sizes(root.bounds, root.stretch)
-  // As placed, ungrown: its unit is what growth counts rows in
-  readonly property var _placedSizes: root.grid.sizes(GridPlacement.bounds(root.modules), root.stretch)
-
-  // The rows `px` takes, at least one
-  function rowsFor(px) {
-    const unit = root._placedSizes.unitH;
-    const gap = root._placedSizes.gap;
-    return Math.max(1, Math.ceil((px + gap) / (unit + gap)));
-  }
-
-  property var _pendingGrowth: ({})
-  function _setGrowth(index, rows) {
-    root._pendingGrowth[index] = rows;
-    Qt.callLater(root._applyGrowth);
-  }
-  function _applyGrowth() {
-    const count = root.modules?.length ?? 0;
-    const next = [];
-    for (let i = 0; i < count; i++)
-      next.push(root._pendingGrowth[i] ?? root.growth[i] ?? 0);
-    root._pendingGrowth = {};
-    if (JSON.stringify(next) !== JSON.stringify(root.growth))
-      root.growth = next;
-  }
 
   // Slots glide to new places once first laid out (a tiled menu's tiles
   // with them)
@@ -172,7 +132,7 @@ Item {
   }
 
   // Each module's card where it's going ({ x, y, width, height } px in
-  // the grid, its place grown; null for one with no place): what a tiled
+  // the grid, at its place; null for one with no place): what a tiled
   // menu draws its tiles under (MenuTile)
   readonly property var cardRects: root.places.map(place => place ? GridPlacement.rectPx(place, root.sizes, root.grid.drawnZoom) : null)
 
@@ -216,7 +176,7 @@ Item {
         id: slot
         required property int index
         readonly property var module: root.modules[slot.index]
-        // As shown: grown, or pushed down by one that is
+        // As shown: its place
         readonly property var place: root.places[slot.index] ?? slot.module?.place ?? {
           "x": 0,
           "y": 0,
@@ -225,21 +185,7 @@ Item {
         }
         readonly property var r: GridPlacement.rectPx(slot.place, root.sizes, root.grid.drawnZoom)
 
-        // The rows more its content wants, up to its `grow`
-        readonly property int wantRows: {
-          const grow = root.growable ? (slot.module?.properties?.grow ?? 0) : 0;
-          const wanted = moduleSlot.growHeight;
-          const placed = slot.module?.place;
-          if (grow <= 0 || !(wanted > 0) || !placed)
-            return 0;
-          // Two units wide or less, two rows or less is compact
-          // (SlotContext): three at the least
-          const rows = Math.max(root.rowsFor(wanted), placed.w <= 2 ? 3 : 1);
-          return Math.max(0, Math.min(grow, rows - placed.h));
-        }
-        onWantRowsChanged: root._setGrowth(slot.index, slot.wantRows)
         Component.onCompleted: {
-          root._setGrowth(slot.index, slot.wantRows);
           root._setInk(slot.index, moduleSlot.backdropInk);
         }
         Connections {

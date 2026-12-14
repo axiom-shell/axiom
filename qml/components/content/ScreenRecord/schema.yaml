@@ -3,7 +3,6 @@ link: {setting: Screenshots}
 icon: screen_record
 group: Tools
 defaultSize: [4, 4]
-grow: standard
 settings:
   showHeader: {type: boolean, title: Header, default: true}
   count:

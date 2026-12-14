@@ -33,12 +33,12 @@ TestCase {
   }
 
   // The expected result (Go's fillPopoutModules rule, written out again): the
-  // settings a widget's popout module takes from the card, all but `grow` and
-  // what the widget supplies (`fromWidget`)
+  // settings a widget's popout module takes from the card, all but what the widget
+  // supplies (`fromWidget`)
   function moduleSettings(widget) {
     const module = widget["x-popoutModule"];
     const settings = root.defs[module.type + "OverlayModule"].properties.properties?.properties ?? ({});
-    return Utils.pick(settings, Object.keys(settings).filter(key => key !== "grow" && !(module.fromWidget ?? []).includes(key)));
+    return Utils.pick(settings, Object.keys(settings).filter(key => !(module.fromWidget ?? []).includes(key)));
   }
 
   // The card schemas of a widget type (SchemaLayout.widgetCards)

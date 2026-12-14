@@ -86,11 +86,6 @@ Panel {
   fullMinHeight: Appearance.fontSize * 11
 
   implicitWidth: Widget.textPx(400)
-  // Grows to show every group and the open Quiet list (from compact, to
-  // the full layout); nothing listed, back to its place
-  readonly property bool _quietListed: root.hasQuiet && quietFold.open
-  wantedHeight: !root.hasAlerts && !root._quietListed ? 0 : root.body.height > 0 ? root.height + (root.hasAlerts ? list.implicitHeight - scroll.height : 0) + (root._quietListed ? quietFold.implicitHeight - quietScroll.height : 0) : 1
-
   // Groups by key, and their keys newest first, for the alerts and the
   // silent ones. The Repeaters are keyed by the key strings, so a group's
   // card (and whether it's expanded) survives notifications coming and

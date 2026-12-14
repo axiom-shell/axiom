@@ -35,10 +35,6 @@ Item {
   // Card only: the content draws its own box (a `background`) even when
   // bare, so it keeps its padding (see SlotContext)
   property bool drawsBox: false
-  // Card only: the height (px) its content wants, and what the grid grows
-  // it to (see SlotContext)
-  property alias wantedHeight: slot.wantedHeight
-  readonly property alias growHeight: slot.growHeight
   // Card only: the grid showing it, and growing a detail over it, as on
   // Card
   property var expander: null

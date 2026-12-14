@@ -304,11 +304,6 @@
       "ShapeShadow:bakeTimer"
     ]
   },
-  "qml/components/hosts/overlay/ModuleGrid.qml": {
-    "short-params": [
-      "rowsFor:px"
-    ]
-  },
   "qml/components/hosts/overlay/OverlayPageNavigator.qml": {
     "bool-is-prefix": [
       "OverlayPageNavigator:isCurrent"

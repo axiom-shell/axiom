@@ -102,8 +102,8 @@ EdgePopout {
   // (and, not held, join) the perpendicular edges. A column under a top
   // or bottom edge is as wide as it is
   reachLength: root._body ? (root._bodyVertical !== root.vertical ? root._body.implicitWidth : root._body.fillsEdge ? Infinity : root._body.naturalLength) : 0
-  // Growing modules make a top or bottom menu deeper: room for the most
-  maxContentDepth: !root.vertical && root._body ? root._body.maxGrownHeight : 0
+  // The body's height, so its window isn't resized as the pill eases
+  maxContentDepth: !root.vertical && root._body ? root._body.naturalHeight : 0
   // The body's length cap, as a free menu's (FreeMenu.maxLength): along
   // the edge its box's room less padding, a column under a top or bottom
   // edge the screen's height from the edge to the far side's reserve

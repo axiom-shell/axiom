@@ -29,12 +29,6 @@ Item {
   property int visibleRows: 5
 
   signal offActionClicked
-  // What the list is short of (or, negative, has to spare) to show every
-  // row, all of them when the controls above leave it no height; off, all
-  // of it is spare; 0 until laid out (no width yet). For a card that grows
-  // (wantedHeight)
-  readonly property real overflow: scroll.width <= 0 ? 0 : root.on ? list.implicitHeight - scroll.height : -scroll.height
-
   // One row's height (DeviceRow.rowHeight): its two lines, or a button
   readonly property real rowHeight: Math.max(titleMetrics.height + statusMetrics.height, Widget.iconButton) + Widget.spacing * 2
   function rowsHeight(rows) {

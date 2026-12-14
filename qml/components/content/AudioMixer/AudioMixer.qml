@@ -52,15 +52,12 @@ Panel {
   }
   readonly property real listHeight: root.rowsHeight(4) // a row count, not a size
   // Set by the tabs and list while built (not in a short card): the
-  // list's view height, and how much more its rows want
+  // list's view height
   property real viewHeight: 0
-  property real overflow: 0
   maxImplicitHeight: root.embedded ? 0 : root.implicitHeight + root.listHeight - root.viewHeight
 
   implicitWidth: Widget.textPx(380)
   fullMinWidth: Appearance.fontSize * 12
-  // Grows to list every app or device (a short card stays the slider)
-  wantedHeight: root.sliderOnly || root.viewHeight <= 0 ? 0 : root.height + root.overflow
   fullMinHeight: Appearance.fontSize * 3.5
 
   function deviceName(node) {
@@ -200,11 +197,6 @@ Panel {
           target: root
           property: "viewHeight"
           value: scroll.height
-        }
-        Binding {
-          target: root
-          property: "overflow"
-          value: list.implicitHeight - scroll.height
         }
 
         StyledTabBar {

@@ -395,6 +395,25 @@ var all = []Step{
 	{Version: 121, Run: v121},
 	// v122: the Custom widgets page went (custom widgets are edited in Layouts › Widgets): its item is dropped, references to it open Layouts (v122.go)
 	{Version: 122, Run: v122},
+	// v123: modules no longer grow: every module's grow setting is dropped, and its properties with it when grow was the only one
+	{Version: 123, Run: func(cfg *jsonx.Object) []string {
+		changed := 0
+		for _, host := range moduleHosts {
+			changed += eachItemProps(cfg.Value(host), func(module, props *jsonx.Object) bool {
+				if !props.Delete("grow") {
+					return false
+				}
+				if props.Len() == 0 {
+					module.Delete("properties")
+				}
+				return true
+			})
+		}
+		if changed == 0 {
+			return nil
+		}
+		return []string{fmt.Sprintf("%d module(s): grow removed (modules no longer grow)", changed)}
+	}},
 }
 
 // object is the object at path in cfg, nil when any part isn't one.

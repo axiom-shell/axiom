@@ -50,7 +50,6 @@ Panel {
   fullMinHeight: Appearance.fontSize * 3.5
   wantsKeyboardFocus: root.showSearch
   spacing: Widget.spacing
-  wantedHeight: root.compact || root.strip ? 0 : root.height > 0 ? root.height + list.contentHeight - list.height : 0
 
   // The text with its lines run together (a preview), or what an image is
   function previewOf(entry) {

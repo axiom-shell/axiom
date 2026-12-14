@@ -86,10 +86,6 @@ Panel {
     }
   }
 
-  // Grows to list every day (from compact, to the full layout); empty,
-  // back to its place; editing, as it is
-  wantedHeight: root.session.active ? root.height : root.groups.length === 0 ? 0 : days.height > 0 ? root.height + days.contentHeight - days.height : 1
-
   // A ListView, so only the days in view are built
   ListView {
     id: days

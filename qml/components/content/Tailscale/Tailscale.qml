@@ -484,9 +484,6 @@ Panel {
     Layout.fillWidth: true
   }
 
-  // Grows to list every device (from compact, to the full layout)
-  wantedHeight: !TailscaleManager.connected ? 0 : root.compact ? 1 : root.height > 0 ? root.height + list.overflow : 0
-
   Skeleton {
     visible: !TailscaleManager.known
     Layout.fillWidth: true

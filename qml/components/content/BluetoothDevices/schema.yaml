@@ -2,4 +2,3 @@ label: Bluetooth devices
 keyboard: true
 icon: bluetooth
 group: Network & devices
-grow: standard

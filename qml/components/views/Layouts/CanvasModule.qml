@@ -8,8 +8,7 @@ import qs.components.reusable
 // One module on the layouts canvas: its icon and name (plus a hint for
 // modules whose look depends on their properties). Click to edit it, drag
 // it to move it (onto a module of its size: they swap; onto others: they
-// make way), drag any edge or corner to resize it from that side. One
-// that grows (`properties.grow`) shows how far, dashed, round it. With
+// make way), drag any edge or corner to resize it from that side. With
 // `showSettings`, the primary selection has a settings button in its
 // top-right corner (above the tile's content, clear of the resize zones;
 // above the tile on a small one, or one it doesn't fit inside).
@@ -84,25 +83,6 @@ Rectangle {
   opacity: root.carried ? Style.opacityDisabled : 1
 
   Glide on opacity {}
-
-  // How far it may grow (`properties.grow`, see ModuleGrid): { up, down }
-  // rows (GridCanvas.growthOf, GridPlacement.growthAround): the most it
-  // can take alone, drawn as a dashed outline round its tallest, under it
-  property var growth: ({
-      "up": 0,
-      "down": 0
-    })
-  DashedOutline {
-    id: growOutline
-    visible: root.growth.up + root.growth.down > 0 && !root.carried
-    z: -1
-    y: -root.growth.up * root.step
-    width: root.width
-    height: root.height + (root.growth.up + root.growth.down) * root.step
-    ink: Style.accent
-    radius: root.radius
-    alpha: 0.7
-  }
 
   Loader {
     id: content

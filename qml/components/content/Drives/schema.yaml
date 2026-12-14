@@ -2,4 +2,3 @@ label: Removable drives
 keyboard: true
 icon: usb
 group: Network & devices
-grow: standard
