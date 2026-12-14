@@ -84,7 +84,7 @@ QtObject {
   }
 
   // Opens the rule at `index` in its popup in Settings › Window rules: a
-  // tile's click and every rule added (New rule, a copy, Copy as rule, a rule
+  // tile's click and every rule added (New rule, a copy, Make my own, a rule
   // from a window)
   function editRule(index) {
     root.select(index);
@@ -274,7 +274,7 @@ QtObject {
     root.setSwitch(key === "gamesSpecial" ? [key, "enabled"] : [key], enabled);
   }
 
-  // Copy as rule: the built-in switch `key` (a WindowRules.switches key)
+  // Make my own: the built-in switch `key` (a WindowRules.switches key)
   // as a rule of the user's: last among the user's rules (just above the
   // built-ins, where the switch ranked), selected and unsaved,
   // with the switch turned off so it isn't done twice

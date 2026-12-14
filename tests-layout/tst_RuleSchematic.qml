@@ -105,12 +105,13 @@ TestCase {
     for (const icon of effects) {
       root.inside(icon, item, "effect");
       fuzzyCompare(icon.width, Style.iconSm, 0.5);
-      fuzzyCompare(icon.height, Style.iconSm, 0.5);
+      fuzzyCompare(icon.height, more.height, 0.5);
     }
     verify(more.visible);
     compare(more.text, "+" + (all.length - effects.length));
     root.inside(more, item, "more");
-    verify(more.height <= Style.iconSm + 0.5, "the more is no taller than the icons");
+    verify(more.implicitHeight <= more.height + 0.5, "the +n's text fits its row");
+    verify(more.mapToItem(item, 0, 0).y + (more.height + more.implicitHeight) / 2 <= item.height + 0.5, "the +n's text ends inside the box");
     const last = effects[effects.length - 1].mapToItem(item, 0, 0).x + effects[effects.length - 1].width;
     verify(last + Style.space1 <= more.mapToItem(item, 0, 0).x + 0.5, "the more sits a gap after the last effect");
   }
@@ -155,7 +156,8 @@ TestCase {
     const item = root.make([root.entry("float")]);
     verify(root.named(item, "standIn")[0].visible);
     verify(!root.named(item, "window")[0].visible);
-    verify(!root.named(item, "ghost")[0].visible);
+    verify(root.named(item, "outline")[0].visible);
+    compare(root.named(item, "outline")[0].ink, Style.accent);
   }
 
   function test_a_sized_and_centred_float_is_solid() {
@@ -165,11 +167,13 @@ TestCase {
       }), root.entry("center")]);
     verify(root.named(item, "window")[0].visible);
     verify(!root.named(item, "standIn")[0].visible);
+    verify(!root.named(item, "outline")[0].visible);
   }
 
   function test_no_effects_draws_only_the_ghost() {
     const item = root.make([]);
-    verify(root.named(item, "ghost")[0].visible);
+    verify(root.named(item, "outline")[0].visible);
+    compare(root.named(item, "outline")[0].ink, Style.borderStrong);
     verify(!root.named(item, "window")[0].visible);
     verify(!root.named(item, "standIn")[0].visible);
     compare(root.named(item, "effect").length, 0);
@@ -180,7 +184,7 @@ TestCase {
     verify(root.named(item, "screen")[0].visible);
     verify(!root.named(item, "window")[0].visible);
     verify(!root.named(item, "standIn")[0].visible);
-    verify(!root.named(item, "ghost")[0].visible);
+    verify(!root.named(item, "outline")[0].visible);
     compare(root.named(item, "effect").length, 0);
     verify(!root.named(item, "more")[0].visible);
   }
@@ -200,23 +204,24 @@ TestCase {
     compare(root.make([]).enabled, false);
   }
 
-  function makeEmblem(emblem) {
+  function makeEmblem(emblem, screenSize = root.screenSize) {
     const box = root.boxSize();
     return createTemporaryObject(schematicComp, root, {
       "effects": [],
       "emblem": emblem,
+      "screenSize": screenSize,
       "width": box.width,
       "height": box.height
     });
   }
 
-  function checkEmblemCentred() {
+  function checkEmblemCentred(screenSize) {
     const item = root.makeEmblem({
       "key": "workspace",
       "icon": "send",
       "text": "workspace-with-a-very-long-name",
       "applies": true
-    });
+    }, screenSize);
     const screen = root.named(item, "screen")[0];
     const emblem = root.named(item, "emblem")[0];
     const text = root.named(item, "emblemText")[0];
@@ -230,12 +235,45 @@ TestCase {
     verify(text.truncated, "the long text is elided");
   }
 
-  function test_the_emblem_is_centred_on_the_screen_and_inside_it() {
-    root.checkEmblemCentred();
+  function test_the_emblem_is_centred_on_the_screen_and_inside_it_data() {
+    return [
+      {
+        "tag": "1920x1080",
+        "screenSize": ({
+            "width": 1920,
+            "height": 1080
+          })
+      },
+      {
+        "tag": "2560x1080",
+        "screenSize": ({
+            "width": 2560,
+            "height": 1080
+          })
+      },
+      {
+        "tag": "5120x1440",
+        "screenSize": ({
+            "width": 5120,
+            "height": 1440
+          })
+      },
+      {
+        "tag": "1080x1920",
+        "screenSize": ({
+            "width": 1080,
+            "height": 1920
+          })
+      }
+    ];
+  }
+
+  function test_the_emblem_is_centred_on_the_screen_and_inside_it(data) {
+    root.checkEmblemCentred(data.screenSize);
     harness.configure({
       "fontSize": 22
     });
-    root.checkEmblemCentred();
+    root.checkEmblemCentred(data.screenSize);
     harness.configure({});
   }
 

@@ -25,7 +25,9 @@ Item {
 
   // The band the tile's tag sits in, kept clear
   readonly property real tagRoom: Widget.smallHeight + 2 * Style.space1
-  readonly property real _fitScale: WorkspaceGeometry.fitScale(root.width, root.height - root.tagRoom - Style.iconSm - Style.space1, root.screenSize.width, root.screenSize.height, 0, 1, 1)
+  // The effects row's height: the icons' size, or the +n label's line when taller (it is at every text size)
+  readonly property real _rowHeight: Math.max(Style.iconSm, Math.ceil(moreMetrics.height))
+  readonly property real _fitScale: WorkspaceGeometry.fitScale(root.width, root.height - root.tagRoom - root._rowHeight - Style.space1, root.screenSize.width, root.screenSize.height, 0, 1, 1)
   readonly property var _place: root.effects ? WindowRuleSchematic.place(root.effects, root.screenSize) : null
   // The effects through a string: a keystroke that leaves them equal rebuilds no icon
   readonly property string _effectsKey: JSON.stringify(root.effects ?? [])
@@ -75,30 +77,21 @@ Item {
       radius: Style.radiusMin
     }
 
-    Item {
+    Rectangle {
+      id: standIn
       objectName: "standIn"
       visible: root._place?.mode === "floating" && !(root._place.sized && root._place.placed)
       anchors.fill: parent
-
-      Rectangle {
-        anchors.fill: parent
-        color: Style.accentContainer
-        opacity: Style.opacityDisabled
-        radius: Style.radiusMin
-      }
-
-      DashedOutline {
-        anchors.fill: parent
-        ink: Style.accent
-        radius: Style.radiusMin
-      }
+      color: Style.accentContainer
+      opacity: Style.opacityDisabled
+      radius: Style.radiusMin
     }
 
     DashedOutline {
-      objectName: "ghost"
-      visible: root._place?.mode === "tiled"
+      objectName: "outline"
+      visible: root._place?.mode === "tiled" || standIn.visible
       anchors.fill: parent
-      ink: Style.borderStrong
+      ink: root._place?.mode === "tiled" ? Style.borderStrong : Style.accent
       radius: Style.radiusMin
     }
   }
@@ -141,9 +134,9 @@ Item {
         required property var modelData
 
         objectName: "effect"
-        // A cell of exactly iconSm, so the row's room is the spec's
+        // A cell of exactly iconSm across, one row tall: the row's room is the spec's
         width: Style.iconSm
-        height: Style.iconSm
+        height: root._rowHeight
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         text: WindowRuleSchematic.effectIcon(modelData)
@@ -161,7 +154,7 @@ Item {
     visible: root._place !== null && root._shownCount < (root.effects ?? []).length
     x: screen.x + root._shownCount * (Style.iconSm + Style.space1)
     y: screen.y + screen.height + Style.space1
-    height: Style.iconSm
+    height: root._rowHeight
     verticalAlignment: Text.AlignVCenter
     role: "label"
     tone: "muted"

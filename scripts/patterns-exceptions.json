@@ -334,7 +334,7 @@
     "rules": [
       "piece-home"
     ],
-    "reason": "a static dashed outline the layouts canvas and the window rule tiles draw; both are views"
+    "reason": "its users are all views (the layouts canvas, the window rule tiles), but in views/base it would make a cycle; kept in reusable"
   },
   "PresetSheet.PageSheet": {
     "rules": [

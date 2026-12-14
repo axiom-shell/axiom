@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import qs.components.methods
 import qs.components.methods.windowrules
 
 // What a window rule's tile draws (WindowRuleSchematic)
@@ -482,6 +483,12 @@ TestCase {
     }
   }
 
+  function test_schema_defaults_set_no_effect() {
+    compare(WindowRuleSchematic.effectsOn(SchemaValidation.applyDefaults({
+      "id": "r"
+    }, test.definition, test.schema), test.definition, test.allSupported), []);
+  }
+
   function test_power_profile_icon_follows_the_profile() {
     compare(WindowRuleSchematic.effectIcon({
       "key": "powerProfile",
@@ -517,7 +524,7 @@ TestCase {
       "width": 800,
       "height": 600
     }), "800 × 600");
-    compare(one("window", "opacity", 80), "Opacity 80%");
+    compare(one("window", "opacity", 80), "Opacity 80 %");
     compare(one("window", "monitor", "DP-1"), "Monitor DP-1");
     compare(one("window", "special", "games"), "Special games");
     compare(one("window", "float", true), "Float");

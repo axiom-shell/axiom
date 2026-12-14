@@ -5,10 +5,11 @@ import qs.services.ui
 
 // Stand-in for the shell's WindowRulesManager in the layout harness: an editor
 // double a test drives, which records its calls ([name, ...args] in
-// `editor.calls`). A test sets `rules`, `selected`, `selectedId` and
-// `switches` as the real editor's draft would; `select` and `editRule` follow
-// the selection as the real ones do, and `reset` notes the page's inspector
-// key at the time it was called.
+// `editor.calls`). A test sets `rules`, `selectedIndex` and `switches` as the
+// real editor's draft would; `selected` and `selectedId` follow as the
+// editor's do, `select` clamps and `editRule` opens the popup as the real ones
+// do, and `reset` notes the page's inspector key at the time it was called
+// and, when `resetTo` is set, reloads the draft to it as the real one does.
 QtObject {
   id: root
 
@@ -20,8 +21,8 @@ QtObject {
 
     property var rules: []
     property int selectedIndex: 0
-    property var selected: null
-    property string selectedId: ""
+    readonly property var selected: ed.rules[ed.selectedIndex] ?? null
+    readonly property string selectedId: ed.selected?.id ?? ""
     property var switches: ({})
     property var builtinRules: ({})
     property var report: ({
@@ -31,6 +32,7 @@ QtObject {
     property bool isDirty: false
     property var calls: []
     property string inspectorAtReset: "unset"
+    property var resetTo: null
 
     function _note(name, args) {
       ed.calls = ed.calls.concat([[name].concat(args)]);
@@ -47,9 +49,7 @@ QtObject {
 
     function select(index) {
       ed._note("select", [index]);
-      ed.selectedIndex = index;
-      ed.selected = ed.rules[index] ?? null;
-      ed.selectedId = ed.selected?.id ?? "";
+      ed.selectedIndex = Math.max(0, Math.min(index, ed.rules.length - 1));
     }
 
     function editRule(index) {
@@ -61,6 +61,10 @@ QtObject {
       ed._note("add", []);
     }
 
+    function save() {
+      ed._note("save", []);
+    }
+
     function remove(index) {
       ed._note("remove", [index]);
     }
@@ -68,6 +72,10 @@ QtObject {
     function reset() {
       ed.inspectorAtReset = SettingsManager.page.inspector;
       ed._note("reset", []);
+      if (ed.resetTo) {
+        ed.rules = ed.resetTo;
+        ed.selectedIndex = Math.max(0, Math.min(ed.selectedIndex, ed.rules.length - 1));
+      }
     }
 
     function openCount(index) {

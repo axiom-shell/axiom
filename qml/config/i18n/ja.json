@@ -4742,7 +4742,6 @@
     "Workspace {0}": "",
     "Special {0}": "",
     "Monitor {0}": "",
-    "Opacity {0}%": "",
     "On every workspace": "",
     "No focus": "",
     "Hidden from sharing": "",
@@ -4756,6 +4755,7 @@
     "From the focused window": "",
     "From an open window": "",
     "For an app": "",
-    "gamesSpecial": ""
+    "gamesSpecial": "",
+    "Opacity {0}": ""
   }
 }

@@ -177,7 +177,7 @@ func (d *Daemon) windowRulesMethods(reg *rpc.Registry) {
 	type builtinResult struct {
 		Rule json.RawMessage `json:"rule"`
 	}
-	// A built-in switch as a rule of the user's (Copy as rule), for the
+	// A built-in switch as a rule of the user's (Make my own), for the
 	// draft's own values (an unsaved special workspace included)
 	rpc.Handle(reg, "windowRules.builtin", func(ctx context.Context, c *rpc.Conn, p builtinParams) (builtinResult, error) {
 		filled, err := fillWindowRules(d.store.Pipeline().Schema(), p.Section)

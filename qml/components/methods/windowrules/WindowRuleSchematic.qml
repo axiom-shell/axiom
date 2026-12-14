@@ -105,7 +105,7 @@ QtObject {
   }
 
   // The value of a window effect, or undefined while it isn't set
-  // (WindowEffects.has, backend/internal/windowrules/model.go)
+  // (WindowEffects.has, backend/internal/windowrules/model.go; both sides' tests tie the keys and the unset values to the schema)
   function _windowValue(window, key) {
     switch (key) {
     case "monitor":
@@ -256,7 +256,7 @@ QtObject {
   // definition (a title is the words of a key with no short word),
   // `translationOf` the translator (`I18n.tr`; passed so this stays pure).
   // Runtime keys: I18n.tr("{0} × {1}"), I18n.tr("Workspace {0}"),
-  // I18n.tr("Special {0}"), I18n.tr("Monitor {0}"), I18n.tr("Opacity {0}%"),
+  // I18n.tr("Special {0}"), I18n.tr("Monitor {0}"), I18n.tr("Opacity {0}"),
   // I18n.tr("On every workspace"), I18n.tr("No focus"),
   // I18n.tr("Hidden from sharing"), I18n.tr("Caffeine"), I18n.tr("Hidden"),
   // I18n.tr("Pause OSDs"), I18n.tr("Hide the bar"), I18n.tr("{0} · {1}"),
@@ -283,7 +283,7 @@ QtObject {
     case "monitor":
       return translationOf("Monitor {0}", value);
     case "opacity":
-      return translationOf("Opacity {0}%", value);
+      return translationOf("Opacity {0}", SchemaLayout.valueText(root._fieldSchemaOf(effect, definition), value, {}, translationOf));
     case "powerProfile":
       return SchemaLayout.optionLabels(root._fieldSchemaOf(effect, definition), translationOf)[value];
     default:

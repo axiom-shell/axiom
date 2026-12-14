@@ -83,6 +83,8 @@ FocusScope {
 
   // The popup body showing ("rule" or "switches"), kept through the shrink
   property string _shownKey: ""
+  // The editor calls Remove and Discard wait with until the popup has shrunk
+  property var _afterCloseQueue: []
   property Item _newButton: null
 
   function save() {
@@ -90,8 +92,19 @@ FocusScope {
   }
 
   function reset() {
-    root.page.closeInspector();
-    root.editor.reset();
+    root._afterClose(() => root.editor.reset());
+  }
+
+  // Runs done once the popup has shrunk (at once if none shows): Remove and
+  // Discard change what the shrinking popup shows (as LauncherManager.afterClose).
+  // Dropped if the popup grows again first
+  function _afterClose(done) {
+    if (!frame.visible) {
+      done();
+      return;
+    }
+    root._afterCloseQueue = root._afterCloseQueue.concat([done]);
+    frame.collapse();
   }
 
   function _ruleEffects(rule) {
@@ -376,7 +389,11 @@ FocusScope {
       root._shownKey = "";
       if (root.page.inspector === "rule" || root.page.inspector === "switches")
         root.page.closeInspector();
+      const queued = root._afterCloseQueue;
+      root._afterCloseQueue = [];
+      queued.forEach(done => done());
     }
+    onSettled: root._afterCloseQueue = []
 
     Loader {
       anchors.fill: parent
@@ -462,10 +479,14 @@ FocusScope {
           canRemove: true
           removeTooltip: I18n.tr("Remove this rule")
           onDuplicate: root.editor.duplicate(root.editor.selectedIndex)
-          // Closed first: remove selects a neighbour, which would reopen the shrinking popup
+          // After the shrink: remove selects a neighbour, which the popup would show while it shrinks
           onRemove: {
-            root.page.closeInspector();
-            root.editor.remove(root.editor.selectedIndex);
+            const id = root.editor.selectedId;
+            root._afterClose(() => {
+              const index = root._ruleIndex("rule:" + id);
+              if (index >= 0)
+                root.editor.remove(index);
+            });
           }
 
           StyledIconButton {

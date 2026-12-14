@@ -8,7 +8,7 @@ import qs.components.reusable
 // The pickers of Settings › Window rules: the open windows and the installed
 // apps, each a searchable TypePickerPopup under the button that opened it
 // (`openWindows(anchor)`, `openApps(anchor)`); a pick is `windowPicked(id)`
-// (a window id) or `appPicked(desktopId)`. RuleInspector's Add kind buttons
+// (a window id) or `appPicked(desktopId)`. RuleInspector's Add from open window and Add app buttons
 // and the body's New rule menu use it. It draws nothing itself.
 Item {
   id: root

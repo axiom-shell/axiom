@@ -11,8 +11,8 @@ import qs.components.views.WindowRules
 // tile's click grows the popup and Escape shrinks it and gives the keys back
 // (a second Escape leaves the detail), a new selection while it is shown
 // swaps without reopening, an edit that keeps the selection never reopens it,
-// Discard closes it before the editor resets, and a selection that goes
-// stale closes it. The popup's content runs on a sparse schema and logs
+// Remove and Discard wait for the shrink before the editor call, and a
+// selection that goes stale closes it. The popup's content runs on a sparse schema and logs
 // TypeErrors: the cases check the frame and the inspector key, never the
 // content.
 TestCase {
@@ -114,6 +114,7 @@ TestCase {
     editor.rules = [root.rule("a"), root.rule("b")];
     editor.select(0);
     editor.calls = [];
+    editor.resetTo = null;
     SettingsManager.page.closeInspector();
     const scope = createTemporaryObject(scopeComp, root);
     verify(scope);
@@ -177,27 +178,75 @@ TestCase {
       "signalName": "closed"
     });
     const editor = WindowRulesManager.editor;
-    editor.selected = Object.assign({}, editor.selected);
+    editor.rules = editor.rules.map(rule => Object.assign({}, rule, {
+        "name": rule.name + "!"
+      }));
     wait(100);
     compare(shown.count, 0);
     compare(closed.count, 0);
     verify(frame.shown);
   }
 
-  function test_discard_closes_the_popup_before_the_reset() {
+  function callsOf(name) {
+    return WindowRulesManager.editor.calls.filter(call => call[0] === name);
+  }
+
+  function test_discard_waits_for_the_shrink() {
     const scope = root.make();
     const frame = root.frameOf(scope);
     root.open(scope, "a");
     scope.body.reset();
+    verify(!frame.shown);
+    compare(root.callsOf("reset").length, 0);
+    wait(Appearance.animNormal / 2);
+    compare(root.callsOf("reset").length, 0);
+    verify(frame.visible);
+    tryCompare(frame, "visible", false);
+    compare(root.callsOf("reset").length, 1);
     compare(WindowRulesManager.editor.inspectorAtReset, "");
-    tryCompare(frame, "shown", false);
+  }
+
+  function test_remove_waits_for_the_shrink() {
+    const scope = root.make();
+    const frame = root.frameOf(scope);
+    WindowRulesManager.editor.editRule(1);
+    tryCompare(frame, "shown", true);
+    const header = harness.findAll(scope, it => it.removeTooltip !== undefined)[0];
+    verify(header);
+    header.remove();
+    compare(root.callsOf("remove").length, 0);
+    verify(!frame.shown);
+    tryCompare(frame, "visible", false);
+    compare(WindowRulesManager.editor.calls.filter(call => call[0] === "remove"), [["remove", 1]]);
+    compare(SettingsManager.page.inspector, "");
+  }
+
+  function test_discard_of_a_new_rule_leaves_no_popup() {
+    const scope = root.make();
+    const frame = root.frameOf(scope);
+    const editor = WindowRulesManager.editor;
+    const kept = [root.rule("a"), root.rule("b")];
+    editor.rules = kept.concat([root.rule("new")]);
+    editor.resetTo = kept;
+    editor.editRule(2);
+    tryCompare(frame, "shown", true);
+    scope.body.reset();
+    tryCompare(frame, "visible", false);
+    const shown = createTemporaryObject(spyComp, root, {
+      "target": frame,
+      "signalName": "shownChanged"
+    });
+    wait(2 * Appearance.animNormal);
+    compare(shown.count, 0);
+    verify(!frame.visible);
+    compare(SettingsManager.page.inspector, "");
   }
 
   function test_a_stale_selection_closes_the_popup() {
     const scope = root.make();
     const frame = root.frameOf(scope);
     root.open(scope, "a");
-    WindowRulesManager.editor.selectedId = "";
+    WindowRulesManager.editor.rules = [];
     compare(SettingsManager.page.inspector, "");
     tryCompare(frame, "shown", false);
   }
