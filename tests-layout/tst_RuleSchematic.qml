@@ -36,7 +36,7 @@ TestCase {
     id: schematicComp
 
     RuleSchematic {
-      icon: "star"
+      emblem: null
       screenSize: root.screenSize
     }
   }
@@ -102,11 +102,15 @@ TestCase {
     const effects = root.named(item, "effect");
     const more = root.named(item, "more")[0];
     verify(effects.length > 0 && effects.length < all.length, "some effects shown");
-    for (const icon of effects)
+    for (const icon of effects) {
       root.inside(icon, item, "effect");
+      fuzzyCompare(icon.width, Style.iconSm, 0.5);
+      fuzzyCompare(icon.height, Style.iconSm, 0.5);
+    }
     verify(more.visible);
     compare(more.text, "+" + (all.length - effects.length));
     root.inside(more, item, "more");
+    verify(more.height <= Style.iconSm + 0.5, "the more is no taller than the icons");
     const last = effects[effects.length - 1].mapToItem(item, 0, 0).x + effects[effects.length - 1].width;
     verify(last + Style.space1 <= more.mapToItem(item, 0, 0).x + 0.5, "the more sits a gap after the last effect");
   }
@@ -194,5 +198,58 @@ TestCase {
 
   function test_takes_no_input() {
     compare(root.make([]).enabled, false);
+  }
+
+  function makeEmblem(emblem) {
+    const box = root.boxSize();
+    return createTemporaryObject(schematicComp, root, {
+      "effects": [],
+      "emblem": emblem,
+      "width": box.width,
+      "height": box.height
+    });
+  }
+
+  function checkEmblemCentred() {
+    const item = root.makeEmblem({
+      "key": "workspace",
+      "icon": "send",
+      "text": "workspace-with-a-very-long-name",
+      "applies": true
+    });
+    const screen = root.named(item, "screen")[0];
+    const emblem = root.named(item, "emblem")[0];
+    const text = root.named(item, "emblemText")[0];
+    verify(emblem.visible && text.visible);
+    const centre = emblem.mapToItem(screen, emblem.width / 2, emblem.height / 2);
+    fuzzyCompare(centre.x, screen.width / 2, 0.5);
+    fuzzyCompare(centre.y, screen.height / 2, 0.5);
+    root.inside(emblem, screen, "emblem");
+    root.inside(text, screen, "emblemText");
+    verify(text.width <= screen.width - 2 * Style.space2 + 0.5, "the emblem text is elided to the screen");
+    verify(text.truncated, "the long text is elided");
+  }
+
+  function test_the_emblem_is_centred_on_the_screen_and_inside_it() {
+    root.checkEmblemCentred();
+    harness.configure({
+      "fontSize": 22
+    });
+    root.checkEmblemCentred();
+    harness.configure({});
+  }
+
+  function test_an_emblem_that_does_not_apply_is_greyed() {
+    const item = root.makeEmblem({
+      "key": "special",
+      "icon": "star",
+      "text": "games",
+      "applies": false
+    });
+    compare(root.named(item, "emblem")[0].opacity, Style.opacityDisabled);
+  }
+
+  function test_no_emblem_draws_none() {
+    verify(!root.named(root.makeEmblem(null), "emblem")[0].visible);
   }
 }

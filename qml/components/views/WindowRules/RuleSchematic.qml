@@ -8,30 +8,31 @@ import qs.components.reusable
 // What a window rule does, drawn at a tile's size: a mini screen with the
 // window where WindowRuleSchematic.place puts it (solid when the rule sets
 // its size and spot, a dashed stand-in when the compositor chooses, a dashed
-// ghost while the layout does), the rule's icon in it and, under the screen,
-// one small icon per effect (greyed while it doesn't apply here, a "+n" for
-// those that don't fit). The top band stays clear for the tile's tag.
+// ghost while the layout does), one emblem centred on it
+// (WindowRuleSchematic.emblem: the effect that says most, with its value) and,
+// under the screen, one icon per effect (greyed while it doesn't apply here, a
+// "+n" for those that don't fit). The top band stays clear for the tile's tag.
 // Nothing is live and it takes no input (the tile takes the click).
 Item {
   id: root
 
   // WindowRuleSchematic.effectsOn's entries; null while they aren't known (the screen alone)
   property var effects: null
-  // The rule's own icon, drawn in the window
-  property string icon: ""
+  // WindowRuleSchematic.emblem's { key, icon, text, applies }, drawn large on the screen; null none
+  property var emblem: null
   // The screen drawn, { width, height } px
   required property var screenSize
 
   // The band the tile's tag sits in, kept clear
   readonly property real tagRoom: Widget.smallHeight + 2 * Style.space1
-  readonly property real _fitScale: WorkspaceGeometry.fitScale(root.width, root.height - root.tagRoom - Style.iconXs - Style.space1, root.screenSize.width, root.screenSize.height, 0, 1, 1)
+  readonly property real _fitScale: WorkspaceGeometry.fitScale(root.width, root.height - root.tagRoom - Style.iconSm - Style.space1, root.screenSize.width, root.screenSize.height, 0, 1, 1)
   readonly property var _place: root.effects ? WindowRuleSchematic.place(root.effects, root.screenSize) : null
   // The effects through a string: a keystroke that leaves them equal rebuilds no icon
   readonly property string _effectsKey: JSON.stringify(root.effects ?? [])
   // As many icons as fit before the "+n"
   readonly property int _shownCount: {
     const count = (root.effects ?? []).length;
-    const cell = Style.iconXs + Style.space1;
+    const cell = Style.iconSm + Style.space1;
     return count * cell - Style.space1 <= screen.width ? count : Math.max(0, Math.floor((screen.width - moreMetrics.width) / cell));
   }
 
@@ -100,13 +101,30 @@ Item {
       ink: Style.borderStrong
       radius: Style.radiusMin
     }
+  }
+
+  Column {
+    objectName: "emblem"
+    visible: root.emblem !== null && root._place !== null
+    anchors.centerIn: screen
+    spacing: 0
+    opacity: root.emblem?.applies === false ? Style.opacityDisabled : 1
 
     StyledIcon {
-      visible: win.width >= 2 * Style.iconSm && win.height >= 2 * Style.iconSm
-      anchors.centerIn: parent
-      text: root.icon
-      size: "sm"
-      tone: root._place?.mode === "tiled" ? "muted" : "accent"
+      anchors.horizontalCenter: parent.horizontalCenter
+      text: root.emblem?.icon ?? ""
+      size: "lg"
+      tone: root._place?.mode === "tiled" ? "text" : "accent"
+    }
+
+    StyledText {
+      objectName: "emblemText"
+      visible: (root.emblem?.text ?? "") !== ""
+      anchors.horizontalCenter: parent.horizontalCenter
+      width: Math.min(implicitWidth, screen.width - 2 * Style.space2)
+      role: "label"
+      tone: root._place?.mode === "tiled" ? "text" : "accent"
+      text: root.emblem?.text ?? ""
     }
   }
 
@@ -123,13 +141,13 @@ Item {
         required property var modelData
 
         objectName: "effect"
-        // A cell of exactly iconXs, so the row's room is the spec's
-        width: Style.iconXs
-        height: Style.iconXs
+        // A cell of exactly iconSm, so the row's room is the spec's
+        width: Style.iconSm
+        height: Style.iconSm
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         text: WindowRuleSchematic.effectIcon(modelData)
-        size: "xs"
+        size: "sm"
         tone: "muted"
         opacity: modelData.applies ? 1 : Style.opacityDisabled
       }
@@ -141,11 +159,11 @@ Item {
 
     objectName: "more"
     visible: root._place !== null && root._shownCount < (root.effects ?? []).length
-    x: screen.x + root._shownCount * (Style.iconXs + Style.space1)
+    x: screen.x + root._shownCount * (Style.iconSm + Style.space1)
     y: screen.y + screen.height + Style.space1
-    height: Style.iconXs
+    height: Style.iconSm
     verticalAlignment: Text.AlignVCenter
-    role: "caption"
+    role: "label"
     tone: "muted"
     text: root._moreText((root.effects ?? []).length - root._shownCount)
   }

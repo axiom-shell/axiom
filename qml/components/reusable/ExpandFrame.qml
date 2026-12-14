@@ -64,6 +64,10 @@ Item {
       return;
     root._grown = false;
     glideTimeout.restart();
+    // The keys leave the hidden frame: given back to a scope it sits in, they would come back to it
+    root.focus = false;
+    if (root.focusHolder)
+      root.focusHolder.focus = false;
     if (root._focusBefore)
       root._focusBefore.forceActiveFocus();
     root._focusBefore = null;

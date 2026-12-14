@@ -566,4 +566,136 @@ TestCase {
     compare(test.caption([off]), "Doesn't apply here");
     compare(test.caption([float, off, center]), "Float · Center");
   }
+
+  function emblemOf(rule, icon, valueOf) {
+    return WindowRuleSchematic.emblem(test.effects(rule, valueOf), icon, test.definition, test.tr);
+  }
+
+  function test_the_emblem_is_the_first_effect_the_window_cant_show() {
+    let e = test.emblemOf({
+      "window": {
+        "workspace": "3",
+        "follow": true
+      }
+    }, "");
+    compare(e.key, "workspace");
+    compare(e.icon, "send");
+    compare(e.text, "3");
+    e = test.emblemOf({
+      "window": {
+        "float": true,
+        "size": {
+          "width": 800,
+          "height": 600
+        },
+        "center": true,
+        "workspace": "2",
+        "opacity": 90
+      }
+    }, "");
+    compare(e.key, "workspace");
+    compare(e.text, "2");
+    e = test.emblemOf({
+      "window": {
+        "opacity": 80
+      }
+    }, "");
+    compare(e.key, "opacity");
+    compare(e.text, "80 %");
+    e = test.emblemOf({
+      "window": {
+        "monitor": "DP-1"
+      }
+    }, "");
+    compare(e.text, "DP-1");
+    e = test.emblemOf({
+      "shell": {
+        "dnd": {
+          "enabled": true
+        }
+      }
+    }, "");
+    compare(e.icon, "do_not_disturb_on");
+    compare(e.text, "");
+    e = test.emblemOf({
+      "shell": {
+        "powerProfile": {
+          "enabled": true,
+          "profile": "powerSaver"
+        }
+      }
+    }, "");
+    compare(e.icon, "energy_savings_leaf");
+    compare(e.text, "Power saver");
+  }
+
+  function test_an_effect_that_does_not_apply_is_skipped_for_one_that_does() {
+    const e = test.emblemOf({
+      "window": {
+        "special": {
+          "id": "games"
+        },
+        "workspace": "3"
+      }
+    }, "", name => name !== "/$supports.namedSpecial");
+    compare(e.key, "workspace");
+    verify(e.applies);
+  }
+
+  function test_the_emblem_falls_back_to_the_rules_icon_then_the_placement() {
+    const float = {
+      "window": {
+        "float": true
+      }
+    };
+    let e = test.emblemOf(float, "select_window");
+    compare(e.key, "float");
+    compare(e.icon, "picture_in_picture");
+    compare(e.text, "");
+    compare(test.emblemOf(float, "").icon, "picture_in_picture");
+    e = test.emblemOf(float, "tune");
+    compare(e.key, "");
+    compare(e.icon, "tune");
+    verify(e.applies);
+    compare(test.emblemOf({
+      "window": {
+        "fullscreen": true,
+        "float": true
+      }
+    }, "").key, "fullscreen");
+    compare(test.emblemOf({
+      "window": {
+        "maximize": true
+      }
+    }, "").icon, "fit_screen");
+    compare(test.emblemOf({
+      "window": {
+        "size": {
+          "width": 800,
+          "height": 600
+        }
+      }
+    }, "").icon, "open_in_full");
+  }
+
+  function test_an_emblem_that_does_not_apply_is_greyed() {
+    const e = test.emblemOf({
+      "window": {
+        "special": {
+          "id": "games"
+        }
+      }
+    }, "", name => name !== "/$supports.namedSpecial");
+    compare(e.icon, "star");
+    compare(e.text, "games");
+    verify(!e.applies);
+  }
+
+  function test_no_effects_and_the_default_icon_have_no_emblem() {
+    compare(test.emblemOf({}, "select_window"), null);
+    compare(test.emblemOf({}, ""), null);
+    const e = test.emblemOf({}, "tune");
+    compare(e.icon, "tune");
+    compare(e.key, "");
+  }
 }

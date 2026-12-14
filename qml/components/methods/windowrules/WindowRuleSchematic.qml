@@ -4,7 +4,8 @@ import qs.components.methods
 
 // What a window rule's tile draws (pure): which of the rule's effects are on
 // (as the daemon's WindowEffects.has reads them), where the rule puts the
-// window on the screen, each effect's icon and the tile's caption line. The
+// window on the screen, each effect's icon, the tile's emblem (the one mark
+// drawn large) and the tile's caption line. The
 // tile's drawing (RuleSchematic) and the rule form's order (RuleInspector)
 // read it. Rects are 0-1 of the screen; the caption line is translated
 // through the translator the host passes.
@@ -29,6 +30,9 @@ QtObject {
       "width": 1920,
       "height": 1080
     })
+
+  // The keys `place` reads
+  readonly property var _placementKeys: ["float", "size", "center", "fullscreen", "maximize"]
 
   readonly property var _icons: ({
       "float": "picture_in_picture",
@@ -127,20 +131,18 @@ QtObject {
   // null): { mode: "fullscreen" | "maximized" | "floating" | "tiled", x, y,
   // width, height, sized, placed }, the rect 0-1 of the screen, `sized` and
   // `placed` whether the rule sets the size and the spot (else the drawing is
-  // a stand-in). Only entries with `applies` count. Fullscreen is drawn over
-  // maximize over float: a drawing choice (a rule with both fullscreen and
-  // maximize leaves the outcome to the compositor); float is applied first,
-  // so either of the others beats it. Size and center count only on a
-  // floating window
+  // a stand-in). Only entries with `applies` count. Size and center count
+  // only on a floating window
   function place(effects, screen) {
     const on = {};
     for (const effect of effects ?? []) {
       if (effect.applies)
         on[effect.key] = effect;
     }
+    const mode = root._modeKey(effects);
     const m = root.workInset;
     const work = 1 - 2 * m;
-    if (on.fullscreen) {
+    if (mode === "fullscreen") {
       return {
         "mode": "fullscreen",
         "x": 0,
@@ -151,7 +153,7 @@ QtObject {
         "placed": true
       };
     }
-    if (on.maximize) {
+    if (mode === "maximize") {
       return {
         "mode": "maximized",
         "x": m,
@@ -162,7 +164,7 @@ QtObject {
         "placed": true
       };
     }
-    if (!on.float) {
+    if (mode !== "float") {
       return {
         "mode": "tiled",
         "x": m,
@@ -186,6 +188,16 @@ QtObject {
     };
   }
 
+  // The key that decides where `place` puts the window: "fullscreen",
+  // "maximize" or "float", the first of them with an entry that applies, else
+  // "". Fullscreen is drawn over maximize over float: a drawing choice (a
+  // rule with both fullscreen and maximize leaves the outcome to the
+  // compositor); float is applied first, so either of the others beats it
+  function _modeKey(effects) {
+    const keys = (effects ?? []).filter(effect => effect.applies).map(effect => effect.key);
+    return ["fullscreen", "maximize", "float"].find(key => keys.includes(key)) ?? "";
+  }
+
   // A fraction of the screen kept between minShown and the work area
   function _clamp(fraction) {
     return Math.max(root.minShown, Math.min(fraction, 1 - 2 * root.workInset));
@@ -196,6 +208,46 @@ QtObject {
     if (effect?.key === "powerProfile")
       return effect.value === "powerSaver" ? "energy_savings_leaf" : "speed";
     return root._icons[effect?.key] ?? "";
+  }
+
+  // The tile's emblem, the one mark drawn large: { key, icon, text, applies }
+  // or null. In: effectsOn's entries, the rule's raw `icon`, the WindowRule
+  // `definition`, the translator. The first that holds: an applying entry
+  // that isn't a placement key (the window's rect can't show it); the rule's
+  // own icon when it isn't the schema's default (key ""); the entry whose
+  // key decides `place`'s mode; the first entry (it may not apply); else
+  // null. `text` is the value as its field shows it ("" for a true or a size)
+  function emblem(effects, icon, definition, translationOf) {
+    const entries = effects ?? [];
+    const shown = entries.find(effect => effect.applies && !root._placementKeys.includes(effect.key));
+    if (!shown && icon !== "" && icon !== definition.properties.icon.default)
+      return {
+        "key": "",
+        "icon": icon,
+        "text": "",
+        "applies": true
+      };
+    const effect = shown ?? entries.find(entry => entry.applies && entry.key === root._modeKey(entries)) ?? entries[0];
+    if (!effect)
+      return null;
+    const field = root._fieldSchemaOf(effect, definition);
+    const value = effect.value;
+    return {
+      "key": effect.key,
+      "icon": root.effectIcon(effect),
+      "text": typeof value === "string" || typeof value === "number" ? SchemaLayout.valueText(field, value, SchemaLayout.optionLabels(field, translationOf), translationOf) : "",
+      "applies": effect.applies
+    };
+  }
+
+  // The schema of an effectsOn entry's own field: special's `id`,
+  // powerProfile's `profile`, else the key's under its group
+  function _fieldSchemaOf(effect, definition) {
+    if (effect.key === "special")
+      return definition.properties.window.properties.special.properties.id;
+    if (effect.key === "powerProfile")
+      return definition.properties.shell.properties.powerProfile.properties.profile;
+    return definition.properties[effect.group].properties[effect.key];
   }
 
   // The tile's caption line: the effectsOn entries that apply, each as its
@@ -233,9 +285,9 @@ QtObject {
     case "opacity":
       return translationOf("Opacity {0}%", value);
     case "powerProfile":
-      return SchemaLayout.optionLabels(definition.properties.shell.properties.powerProfile.properties.profile, translationOf)[value];
+      return SchemaLayout.optionLabels(root._fieldSchemaOf(effect, definition), translationOf)[value];
     default:
-      return root._words[effect.key] !== undefined ? translationOf(root._words[effect.key]) : translationOf(definition.properties[effect.group].properties[effect.key].title);
+      return root._words[effect.key] !== undefined ? translationOf(root._words[effect.key]) : translationOf(root._fieldSchemaOf(effect, definition).title);
     }
   }
 }

@@ -257,6 +257,23 @@ QtObject {
       root._fetchBuiltins(["gamesSpecial"]);
   }
 
+  // The schema entry that names and describes switch `key`
+  function switchField(key) {
+    const props = ConfigManager.configSchema.properties.WindowRules.properties.switches.properties;
+    return key === "gamesSpecial" ? props.gamesSpecial.properties.enabled : props[key];
+  }
+
+  // Whether switch `key` is on
+  function switchEnabled(key) {
+    const value = root.switches[key];
+    return value === true || value?.enabled === true;
+  }
+
+  // Turns switch `key` on or off
+  function setSwitchEnabled(key, enabled) {
+    root.setSwitch(key === "gamesSpecial" ? [key, "enabled"] : [key], enabled);
+  }
+
   // Copy as rule: the built-in switch `key` (a WindowRules.switches key)
   // as a rule of the user's: last among the user's rules (just above the
   // built-ins, where the switch ranked), selected and unsaved,
@@ -270,10 +287,9 @@ QtObject {
       if (!builtinRule)
         return;
       // The switch's own title, a schema string
-      const props = ConfigManager.configSchema.properties.WindowRules.properties.switches.properties;
-      const name = I18n.tr(key === "gamesSpecial" ? props.gamesSpecial.properties.enabled.title : props[key].title);
+      const name = I18n.tr(root.switchField(key).title);
       root._addRule(name, builtinRule);
-      root.setSwitch(key === "gamesSpecial" ? [key, "enabled"] : [key], false);
+      root.setSwitchEnabled(key, false);
     });
   }
 

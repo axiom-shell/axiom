@@ -189,6 +189,36 @@ TestCase {
     }
   }
 
+  Component {
+    id: loneComp
+
+    FocusScope {
+      id: scope
+
+      property alias frame: frame
+
+      width: 600
+      height: 400
+
+      ExpandFrame {
+        id: frame
+        anchors.fill: parent
+      }
+    }
+  }
+
+  function test_collapse_gives_the_keys_to_the_scope_it_sits_in() {
+    harness.configure({});
+    const scope = createTemporaryObject(loneComp, root);
+    verify(scope);
+    scope.forceActiveFocus();
+    scope.frame.open(null);
+    tryVerify(() => scope.frame.activeFocus);
+    scope.frame.collapse();
+    verify(scope.activeFocus);
+    verify(!scope.frame.activeFocus);
+  }
+
   function test_focus_holder_takes_the_keys_on_open_and_collapse_returns_them() {
     harness.configure({});
     const scope = createTemporaryObject(holderComp, root);
