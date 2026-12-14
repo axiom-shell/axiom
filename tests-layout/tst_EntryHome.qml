@@ -12,7 +12,8 @@ import qs.components.views.base
 // a tile dragged to reorder within its section, keyed rows kept through a
 // fold, a search and a drop, and keyed tiles sliding within their row, a card section's short tiles, the eye and grip shown
 // under the pointer, the count while narrowed, a row an
-// unfold adds landing under its header.
+// unfold adds landing under its header, an entry's tag tone, selected and
+// tooltip, a section's hint while it has tiles, and no line while the home isn't searchable.
 TestCase {
   id: root
 
@@ -734,6 +735,86 @@ TestCase {
     compare(tagged.tag, "T");
     verify(!tagged.card, "a tag makes no card");
     compare(tiles(home).find(t => t.modelData === "a2").tag, "");
+  }
+
+  function test_an_entry_tag_tone_reaches_its_tile() {
+    const home = sectionedHome({
+      "ids": ["a1", "a2"]
+    });
+    root.entryKeys = Object.assign({}, root.entryKeys, {
+      "a1": {
+        "section": "a",
+        "tag": "T",
+        "tagTone": "error"
+      },
+      "a2": {
+        "section": "a",
+        "tag": "T"
+      }
+    });
+    waitForRendering(home);
+    tryVerify(() => tiles(home).length === 2);
+    compare(tiles(home).find(t => t.modelData === "a1").tagTone, "error");
+    compare(tiles(home).find(t => t.modelData === "a2").tagTone, "accent", "the default");
+  }
+
+  function test_an_entry_selected_and_tooltip_reach_its_tile() {
+    const home = sectionedHome({
+      "ids": ["a1", "a2"]
+    });
+    root.entryKeys = Object.assign({}, root.entryKeys, {
+      "a1": {
+        "section": "a",
+        "selected": true,
+        "tooltip": "About a1"
+      }
+    });
+    waitForRendering(home);
+    tryVerify(() => tiles(home).length === 2);
+    const one = tiles(home).find(t => t.modelData === "a1");
+    const two = tiles(home).find(t => t.modelData === "a2");
+    compare(one.selected, true);
+    compare(one.tooltipText, "About a1");
+    compare(two.selected, false);
+    compare(two.tooltipText, "");
+  }
+
+  function test_a_section_hint_shows_while_it_has_tiles() {
+    const home = sectionedHome({
+      "ids": ["a1", "a2"],
+      "total": 2
+    });
+    home.sections = home.sections.map(section => Object.assign({}, section, {
+        "emptyText": "None yet",
+        "hint": "Drag to order"
+      }));
+    waitForRendering(home);
+    tryVerify(() => harness.findAll(home, it => it.text === "Drag to order" && it.visible).length === 1);
+    compare(harness.findAll(home, it => it.text === "None yet" && it.visible).length, 1, "the empty section says emptyText, not the hint");
+    home.ids = ["a1", "a2", "b1"];
+    tryVerify(() => harness.findAll(home, it => it.text === "None yet" && it.visible).length === 0);
+    compare(harness.findAll(home, it => it.text === "Drag to order" && it.visible).length, 2);
+  }
+
+  function test_not_searchable_hides_the_line() {
+    const loose = {
+      "addText": "",
+      "sortOptions": [],
+      "helpTooltip": "",
+      "filterChips": []
+    };
+    const home = createTemporaryObject(homeComp, root, Object.assign({
+      "searchable": false
+    }, loose));
+    waitForRendering(home);
+    const list = harness.findAll(home, it => it.contentY !== undefined && it.model !== undefined)[0];
+    compare(harness.findAll(home, it => it.placeholderText === "Find" && it.visible).length, 0, "no search field");
+    compare(list.mapToItem(home, 0, 0).y, 0, "the list starts at the top");
+    const searchable = createTemporaryObject(homeComp, root, loose);
+    waitForRendering(searchable);
+    verify(harness.findAll(searchable, it => it.placeholderText === "Find" && it.visible).length > 0, "searchable by default");
+    const second = harness.findAll(searchable, it => it.contentY !== undefined && it.model !== undefined)[0];
+    verify(second.mapToItem(searchable, 0, 0).y > 0, "the line takes room");
   }
 
   function test_an_entry_outward_gives_its_tile_outward() {

@@ -7,7 +7,8 @@ import qs.components.methods
 // PreviewTile's preview look (the layout harness): titles are plain text, a
 // caption reserves its lines so tiles in a row stay even, and a click on the
 // caption is a click on the tile; `marked` shows the unsaved dot and `dimmed`
-// greys the content while clicks still count; a preview fades in without rising.
+// greys the content while clicks still count; a preview fades in without rising;
+// `tooltipText` shows on hover, a disabled reason winning.
 TestCase {
   id: root
 
@@ -214,6 +215,38 @@ TestCase {
     tile.disabledReason = "";
     tile.selected = true;
     compare(layer.visible, false);
+  }
+
+  // The tile's hover tooltip: its LazyLoader (a stand-in in the harness that builds nothing) and the tip it would make
+  function tipOf(tile) {
+    const lazy = tile.data.find(it => it.active !== undefined && it.component !== undefined);
+    return {
+      "lazy": lazy,
+      "make": () => lazy.component.createObject(tile)
+    };
+  }
+
+  function test_tooltip_text_shows_on_hover_and_a_reason_wins() {
+    const tile = createTemporaryObject(tileComp, root, {
+      "tooltipText": "About it"
+    });
+    waitForRendering(tile);
+    const tip = tipOf(tile);
+    compare(tip.lazy.active, false, "not before the pointer is over it");
+    mouseMove(tile, 4, tile.height - Widget.height / 2);
+    tryVerify(() => tip.lazy.active, 1000, "a tooltipText shows on hover");
+    compare(tip.make().text, "About it");
+    tile.disabledReason = "Not here";
+    compare(tip.lazy.active, true);
+    compare(tip.make().text, "Not here");
+    tile.disabledReason = "";
+    tile.tooltipText = "";
+    compare(tip.lazy.active, false, "no text, no tooltip");
+    tile.icon = "star";
+    tile.tooltipText = "On a card";
+    compare(tip.lazy.active, true, "a card shows its tooltipText too");
+    tile.disabledReason = "Card reason";
+    compare(tip.lazy.active, false, "a disabled card says its reason in its own line");
   }
 
   function test_border_shows_only_under_the_pointer() {
