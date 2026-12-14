@@ -25,8 +25,10 @@ import QtQuick
 // launcher or toast is placed bare; a submenu stands beside its parent's box:
 // its `side` by room, its `join` on the parent's bar and the `parentStretch` it
 // asks (SubmenuPlace); with its `prev` it stamps what a scene change moved
-// (SurfaceSticky). `drawn` answers it per frame (`contacts`, `stretch`,
-// `cover`; SurfaceDrawn); `attachedAt`, `overBarsOf` and `prevFor` are extras.
+// (SurfaceSticky); `attach.glide` is where its widget rests and how each part
+// of its box follows it. `drawn` answers it per frame (`contacts`, `stretch`,
+// `cover`, `anchorShift`: its pill's glide per part; SurfaceDrawn);
+// `attachedAt`, `overBarsOf` and `prevFor` are extras.
 //
 // Invariants: windows start past the bars, the menu and dock zones and what
 // other programs reserve, the compositor's gaps on; the work area is the
@@ -36,9 +38,8 @@ import QtQuick
 //
 // Known gaps: owners read the scene through `sceneOn`, hosts the answer through
 // `EdgePlacement`; engines-baseline.json lists the files still calling
-// placement files directly. The hosts pass no `prev` yet and the fullscreen
-// latch stays theirs; an end-anchored side box beside another program's
-// bar (off the screen) is not solved yet.
+// placement files directly. Hosts keep the fullscreen latch; an end-anchored
+// side box beside another program's bar (off the screen) is not solved yet.
 QtObject {
   id: root
 
